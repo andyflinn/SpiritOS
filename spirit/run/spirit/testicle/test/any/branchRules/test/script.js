@@ -39,14 +39,12 @@ plant(APP_KEEPS + '/script.js', "'use strict';\nif (typeof require !== 'function
 plant(APP_KEEPS + '/engine/script.js', "'use strict';\nappServer.publish({});\n");
 plant(APP_BREAKS + '/script.js', "'use strict';\nmodule.exports = { verbs: ['go', 'subscribe'] };\n");
 plant(APP_BREAKS + '/engine/script.js', "'use strict';\nspirit.eventStream.publish({});\n");
-const GIT = { made: false };
-try { execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
 const RULE_TITLE = 'its manifest has no kind or operated: the node operates the server';
 async function verdict(scriptPath, title) {
   const kept = [];
   const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
-  RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } });
+  RULE.checks(scriptPath, { test: T, run: PLANT, files: function () { return SPIRIT.requireScript('spirit/testicle/run/none/script.js').filesOf(PLANT); }, spirit: SPIRIT, node: { node: null } });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
   try { return (await one.body()) === true; } catch (e) { return null; }
@@ -54,9 +52,6 @@ async function verdict(scriptPath, title) {
 
 test.run('it hands out appliesTo, its resource node, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'node' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
-test.run('the planted run is a git tree', 0.2, function () {
-  return GIT.made || false;
 }, test.limit.quick);
 test.run('a folder of the old format, its <name>.json naming no kind, is not judged by the old manifest rule', 0.4, async function () {
   return (await verdict(KEEPS, RULE_TITLE)) === null;
@@ -88,14 +83,30 @@ const REQUIRES = 'an app with a server or cgi script does a spirit require of sp
 const NONE_OF_FIVE = 'it declares none of the five verbs spirit/server/app/verbs describes';
 const THROUGH = 'it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own';
 const LEAVES = 'its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server\'s';
-[[LEAVES, 'leaves by the app server'], [REQUIRES, 'requires the shared verbs'], [NONE_OF_FIVE, 'declares none of the five'], [THROUGH, 'publishes through the app server']].forEach(function (pair) {
-  test.run('a planted cgi app that ' + pair[1] + ' keeps that rule', 0.4, async function () {
-    return (await verdict(APP_KEEPS, pair[0])) === true;
-  }, test.limit.quick);
-  test.run('a planted cgi app that breaks it is red: ' + pair[1], 0.4, async function () {
-    return (await verdict(APP_BREAKS, pair[0])) === false;
-  }, test.limit.quick);
-});
+test.run('a planted cgi app that leaves by the app server keeps that rule', 0.4, async function () {
+  return (await verdict(APP_KEEPS, LEAVES)) === true;
+}, test.limit.quick);
+test.run('a planted cgi app that breaks it is red: leaves by the app server', 0.4, async function () {
+  return (await verdict(APP_BREAKS, LEAVES)) === false;
+}, test.limit.quick);
+test.run('a planted cgi app that requires the shared verbs keeps that rule', 0.4, async function () {
+  return (await verdict(APP_KEEPS, REQUIRES)) === true;
+}, test.limit.quick);
+test.run('a planted cgi app that breaks it is red: requires the shared verbs', 0.4, async function () {
+  return (await verdict(APP_BREAKS, REQUIRES)) === false;
+}, test.limit.quick);
+test.run('a planted cgi app that declares none of the five keeps that rule', 0.4, async function () {
+  return (await verdict(APP_KEEPS, NONE_OF_FIVE)) === true;
+}, test.limit.quick);
+test.run('a planted cgi app that breaks it is red: declares none of the five', 0.4, async function () {
+  return (await verdict(APP_BREAKS, NONE_OF_FIVE)) === false;
+}, test.limit.quick);
+test.run('a planted cgi app that publishes through the app server keeps that rule', 0.4, async function () {
+  return (await verdict(APP_KEEPS, THROUGH)) === true;
+}, test.limit.quick);
+test.run('a planted cgi app that breaks it is red: publishes through the app server', 0.4, async function () {
+  return (await verdict(APP_BREAKS, THROUGH)) === false;
+}, test.limit.quick);
 
 {
   const http = require('http');
@@ -279,7 +290,7 @@ const LEAVES = 'its cgi script ends its own process only for a bad start, exit 2
   }, test.limit.long, { why: 'it runs the node runner on the one-place copy' });
 }
 
-test.run('in a batch it asks git for the tree once, however many scripts it judges; outside a batch it asks again for every script', 0.2, async function () {
+test.run('it starts no git for the tree: it reads the files it is handed in tools.files', 0.2, async function () {
   const cp = require('child_process');
   const was = cp.execFileSync;
   const S = require(require('path').join(__dirname, '../../../../..', 'script.js'));
@@ -287,9 +298,10 @@ test.run('in a batch it asks git for the tree once, however many scripts it judg
   const RUN_AT = require('path').resolve(require.resolve(require('path').join(__dirname, '../../../../..', 'script.js')), '..', '..');
   const TWO = ['spirit/app/desk/element/deskDetails/script.js', 'spirit/app/file/element/script.js'];
   let asked = 0;
+  let listed = 0;
   cp.execFileSync = function (cmd) { if (cmd === 'git') asked += 1; return was.apply(this, arguments); };
   const judge = async function (batch) {
-    const tools = { run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
+    const tools = { files: function () { listed += 1; return S.requireScript('spirit/testicle/run/none/script.js').filesOf(RUN_AT); }, run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
     for (const one of TWO) {
       const bodies = [];
       tools.test = { limit: test.limit, run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
@@ -298,8 +310,7 @@ test.run('in a batch it asks git for the tree once, however many scripts it judg
     }
   };
   try {
-    asked = 0; await judge(true); const inBatch = asked;
-    asked = 0; await judge(false); const outside = asked;
-    return (inBatch > 0 && outside === inBatch * 2) || false;
+    await judge(true); await judge(false);
+    return (asked === 0 && listed > 0) || false;
   } finally { cp.execFileSync = was; }
 }, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });

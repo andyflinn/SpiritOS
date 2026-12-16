@@ -1,13 +1,5 @@
 'use strict';
 function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
-function gitOnce(tools, args, opts) {
-  const key = String(opts && opts.cwd) + ' ' + args.join(' ');
-  const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;
-  if (keep && Object.prototype.hasOwnProperty.call(keep, key)) return keep[key];
-  const out = require('child_process').execFileSync('git', args, opts);
-  if (keep) keep[key] = out;
-  return out;
-}
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -28,7 +20,7 @@ function checks(scriptPath, tools) {
   const takesOp = function (rel) { const r = requestOf(rel); return !!r && Object.prototype.hasOwnProperty.call(r, 'op'); };
   function branches() {
     const out = new Map();
-    gitOnce(tools, ['ls-files'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').forEach(function (f) {
+    tools.files().all.forEach(function (f) {
       if (!/^spirit\/.*\.json$/.test(f) || underTest(f) || VENDORED_FOLDERS.holds(f)) return;
       const script = path.posix.dirname(f) + '/script.js';
       if (!requestOf(f) || !fs.existsSync(path.join(RUN, script))) return;

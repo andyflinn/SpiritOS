@@ -11,9 +11,7 @@ const ROUTE = 'spirit/testicle/test/app/any/appTreeRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); }
-const GIT = { made: false };
 fs.mkdirSync(PLANT, { recursive: true });
-try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
 
 const INTRINSIC = 'an intrinsic app holds no type folder and no element but its face, element/script.js';
 const AGENTS = 'an app that is no branch holds no AGENTS.md and no <verb>.json';
@@ -22,7 +20,7 @@ async function verdicts(title) {
   const kept = [];
   const T = { limit: test.limit, run: function () {}, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); },
     after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
-  RULE.checks('', { test: T, run: PLANT, spirit: SPIRIT, forbids: {} });
+  RULE.checks('', { test: T, run: PLANT, files: function () { return SPIRIT.requireScript('spirit/testicle/run/none/script.js').filesOf(PLANT); }, spirit: SPIRIT, forbids: {} });
   const one = kept.filter(function (k) { return k.title === title; })[0];
   if (!one) return null;
   const files = typeof one.files === 'function' ? await one.files() : one.files;
@@ -77,7 +75,6 @@ test.run('it hands out appliesTo, its resource none, own false, its forbids and 
 test.run('it applies to a file of an app, a type file, and the whole tree, and not to a trunk script', 0.4, function () {
   return (RULE.appliesTo('spirit/app/zz/x.js') && RULE.appliesTo('spirit/type/string/zz/script.js') && RULE.appliesTo('') && !RULE.appliesTo('spirit/net/script.js')) || false;
 }, test.limit.quick);
-test.run('the planted run is a git tree', 0.2, function () { return GIT.made || false; }, test.limit.quick);
 test.run('the intrinsic rule judges the elements and types of intrinsic apps', 0.4, async function () {
   V.i = await verdicts(INTRINSIC);
   return (!!V.i && 'spirit/app/zzfat/element/extra/script.js' in V.i) || false;
@@ -153,7 +150,7 @@ test.run("an element whose folder's other parts another app uses keeps the eleme
   return (!!V.e && V.e['spirit/element/zzElParts/script.js'] === true) || false;
 }, test.limit.quick);
 
-test.run('in a batch it asks git for the tree once, however many scripts it judges; outside a batch it asks again for every script', 0.2, async function () {
+test.run('it starts no git for the tree: it reads the files it is handed in tools.files', 0.2, async function () {
   const cp = require('child_process');
   const was = cp.execFileSync;
   const S = require(require('path').join(__dirname, '../../../../../..', 'script.js'));
@@ -161,9 +158,10 @@ test.run('in a batch it asks git for the tree once, however many scripts it judg
   const RUN_AT = require('path').resolve(require.resolve(require('path').join(__dirname, '../../../../../..', 'script.js')), '..', '..');
   const TWO = ['spirit/app/desk/element/deskDetails/script.js', 'spirit/app/file/element/script.js'];
   let asked = 0;
+  let listed = 0;
   cp.execFileSync = function (cmd) { if (cmd === 'git') asked += 1; return was.apply(this, arguments); };
   const judge = async function (batch) {
-    const tools = { run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
+    const tools = { files: function () { listed += 1; return S.requireScript('spirit/testicle/run/none/script.js').filesOf(RUN_AT); }, run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
     for (const one of TWO) {
       const bodies = [];
       tools.test = { limit: test.limit, run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
@@ -172,8 +170,7 @@ test.run('in a batch it asks git for the tree once, however many scripts it judg
     }
   };
   try {
-    asked = 0; await judge(true); const inBatch = asked;
-    asked = 0; await judge(false); const outside = asked;
-    return (inBatch > 0 && outside === inBatch * 2) || false;
+    await judge(true); await judge(false);
+    return (asked === 0 && listed > 0) || false;
   } finally { cp.execFileSync = was; }
 }, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });

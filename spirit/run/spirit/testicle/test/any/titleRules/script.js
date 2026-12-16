@@ -1,13 +1,5 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
-function gitOnce(tools, args, opts) {
-  const key = String(opts && opts.cwd) + ' ' + args.join(' ');
-  const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;
-  if (keep && Object.prototype.hasOwnProperty.call(keep, key)) return keep[key];
-  const out = require('child_process').execFileSync('git', args, opts);
-  if (keep) keep[key] = out;
-  return out;
-}
 
 function appliesTo(scriptPath) {
   return true;
@@ -20,7 +12,6 @@ const test = tools.test;
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const RUN = tools.run;
 const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
 
@@ -139,8 +130,7 @@ function judge(src) {
 }
 
 function tree() {
-  return gitOnce(tools, ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' })
-    .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); })
+  return tools.files().all.map(function (f) { return f.replace(/^spirit\/run\//, ''); })
     .filter(function (f) { try { return fs.statSync(path.join(RUN, f)).isFile(); } catch (e) { return false; } });
 }
 function isSuite(f) { return /\.js$/.test(f) && f.split('/').slice(0, -1).indexOf('test') !== -1 && TOOLS.indexOf(f) === -1 && !VENDORED_FOLDERS.holds(path.join(RUN, f)); }

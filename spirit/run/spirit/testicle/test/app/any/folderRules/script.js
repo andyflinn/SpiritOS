@@ -1,16 +1,7 @@
 'use strict';
 const SPIRIT = require('../../../../../script.js');
-function gitOnce(tools, args, opts) {
-  const key = String(opts && opts.cwd) + ' ' + args.join(' ');
-  const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;
-  if (keep && Object.prototype.hasOwnProperty.call(keep, key)) return keep[key];
-  const out = require('child_process').execFileSync('git', args, opts);
-  if (keep) keep[key] = out;
-  return out;
-}
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 
 function appliesTo(scriptPath) {
   const p = String(scriptPath || '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
@@ -25,8 +16,7 @@ function code(rel) { let t = ''; try { t = fs.readFileSync(path.join(RUN, rel), 
 function isFile(rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } }
 function isDir(rel) { try { return fs.statSync(path.join(RUN, rel)).isDirectory(); } catch (e) { return false; } }
 
-const TREE = gitOnce(tools, ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' })
-  .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile);
+const TREE = tools.files().all.map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile);
 const BRANCH_TESTS = 'test';
 const APP_FILTER = { app: SPIRIT.isAppPath };
 function treeHas(rel) { return TREE.some(function (f) { return f === rel || f.indexOf(rel + '/') === 0; }); }
