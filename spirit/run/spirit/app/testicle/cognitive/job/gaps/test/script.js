@@ -571,17 +571,22 @@ test.run('a run over scripts none of which was ever judged sends no eta: no time
   heard.stop();
   return (!!done && etasIn(heard.text.slice(mark)).length === 0) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a run over a script whose earlier request took six seconds tells an eta at every step: at most six seconds, more than three at the first step, never rising, at least two different values, never below zero', 0.9, async function () {
-  plantOne('etaone', 'DOCetaone MARKSLOW', 6000);
+test.run('a run of three scripts each answered in about 2.5 s tells no eta before its first script is done, then an eta figured from this run alone: at least one, never below zero, at most 3 s for every script of the run', 0.9, async function () {
+  ['etaa', 'etab', 'etac'].forEach(function (n) { plantOne(n, 'DOC' + n + ' MARKSLOW', 0); });
   const heard = listen();
   await new Promise(function (r) { setTimeout(r, 500); });
   const mark = heard.text.length;
-  await runApp(Z + 'etaone/script.js');
-  const done = await until(function () { return /etaone\/script\.js[^"]{0,20}nothing wrong/.test(heard.text); }, 40000);
+  await runApp('');
+  const done = await until(function () { return ['etaa', 'etab', 'etac'].every(function (n) { return new RegExp(n + '\\/script\\.js[^"]{0,20}nothing wrong').test(heard.text.slice(mark)); }); }, 60000);
   heard.stop();
-  const seen = etasIn(heard.text.slice(mark)).filter(function (x, i, all) { return i === 0 || x !== all[i - 1]; });
-  return (!!done && seen.length >= 2 && seen[0] > 3000 && seen.every(function (x, i) { return x >= 0 && x <= 6000 && (i === 0 || x <= seen[i - 1]); })) || false;
-}, test.limit.slow, { why: 'the agent run is waited for' });
+  const said = heard.text.slice(mark);
+  const of = /\(1 of (\d+)\)/.exec(said);
+  const total = of ? Number(of[1]) : 0;
+  const first = said.search(/nothing wrong|answered by/);
+  const before = first === -1 ? [] : etasIn(said.slice(0, first));
+  const after = first === -1 ? [] : etasIn(said.slice(first));
+  return (!!done && total >= 3 && before.length === 0 && after.length >= 1 && after.every(function (x) { return x >= 0 && x <= total * 3000; })) || false;
+}, test.limit.long, { why: 'the agent runs over three scripts of 2.5 s each' });
 test.run('when a run is over the job tells its end: the stream carries the state end for the gaps job, so the status tab and the icons drop it', 0.9, async function () {
   plantOne('etaend', 'DOCetaend MARKFINE', 0);
   const heard = listen();

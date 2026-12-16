@@ -34,7 +34,7 @@ A `test/script.json` that holds only an old `gaps` root is no `scriptJson`, so a
 
 ## Its eta
 
-Box v48+ (goal/G49.70): the job tells an eta (processJob.progress, the fourth word, in milliseconds) at every step: the sum of the earlier request times (`executionTime` in the head of the newest run of each script's `test/script.json`, red ones included) of the scripts still left in the batch, a script with none taking the average of those that have one, less what the running request has taken so far, never below zero; the request just finished counts as taken. When no script of the batch has a time at all, no eta is sent. The test runs one script that was never judged (no eta ever seen) and one whose earlier request took six seconds (an eta of at most six seconds, above three at its first step, never rising, at least two different values).
+The eta is figured from this run alone (goal/G49.70, 2c103ef04; Andy: *"the gaps prediction can only be for the current run"*): none until the run's first script is done; then, at every step, the mean time of this run's finished scripts for each script still left, the running one counted by what is left of that mean, never below zero (processJob.progress, the fourth word, in milliseconds). The test runs one script that was never judged (a run of one: no eta ever seen) and a run of three scripts the stand-in answers in about 2.5 s each (no eta before the first is done, then at least one, never below zero, at most 3 s for every script of the run).
 
 ## Its end is told (goal/G49.70)
 
