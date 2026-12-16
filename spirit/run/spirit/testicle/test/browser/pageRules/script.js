@@ -45,8 +45,6 @@ const MOST_BYTES = (function () {
 })();
 const LOADER_REL = path.relative(RUN, require.resolve('../../../../script.js')).split(path.sep).join('/');
 const WATCH = String.raw`(function () {
-  // The longest a probe waits for a redraw before it says none came (a limit, not a wait: its redraw ends it).
-  var PROBE_LIMIT_MS = 1000;
   // The watch keeps to the page's document, under the rules' own path (goal/G49.42): nothing of it on the window, nothing in
   // the spirit object, where a plain object would stand in the loader's way.
   var PR = document["spirit/testicle/test/browser/pageRules"] = {};
@@ -190,7 +188,7 @@ const WATCH = String.raw`(function () {
         var mark = 'zzprobe' + i;
         var changed = 0;
         // ENDED BY ITS REDRAW (box v144: no fixed sleeps): the wait ends at the first change of its box; one that never
-        // redraws is given up at the limit, PROBE_LIMIT_MS, red.
+        // redraws by the second drawn frame is red (goal/G49.70: no wait on a clock).
         var redrawn = null;
         var mo = new MutationObserver(function (l) { changed += l.length; if (redrawn) redrawn(); });
         mo.observe(box, { subtree: true, childList: true, attributes: true, characterData: true });
@@ -210,7 +208,7 @@ const WATCH = String.raw`(function () {
         // list that shows only some rows still takes it. A table holding none has no row of the shape its element shows: not judged,
         // as a box that shows nothing is not.
         var table = !whole && parts.length >= 2 && parts[1] !== '' ? parts.slice(0, 2).join('/') : '';
-        function waited() { return new Promise(function (r) { redrawn = r; setTimeout(r, PROBE_LIMIT_MS); }); }
+        function waited() { return new Promise(function (r) { redrawn = r; requestAnimationFrame(function () { requestAnimationFrame(r); }); }); }
         return waited().then(function () {
           try { if (whole && before !== undefined) D.setPath(at, before); else D.delPath(at); } catch (e) { /* left */ }
           if (changed > 0 || !table || typeof D.rowsOf !== 'function') return { redrew: changed > 0 };
@@ -609,10 +607,10 @@ async function probes(P) {
     P.cycle = JSON.parse(await page.evaluate('(function () { var W = document["spirit/testicle/test/browser/pageRules"].watch; var file = ' + JSON.stringify(rel) + ';' +
       ' var el = ' + JSON.stringify(placeKeys(rel)) + '.reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit);' +
       ' if (!W || !W.held || !el || typeof el.create !== "function") return JSON.stringify(null);' +
-      ' var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };' +
+      ' var frames = function () { return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); }); };' +
       ' var box = document.createElement("div"); box.setAttribute("data-spirit-cycle", ""); document.body.appendChild(box); var before = W.held(); box.remove();' +
       ' document.body.appendChild(box);' +
-      ' return Promise.resolve(el.create(box)).then(function (m) { return wait(1000).then(function () { if (m && typeof m.destroy === "function") m.destroy(); return wait(500); }); })' +
+      ' return Promise.resolve(el.create(box)).then(function (m) { return frames().then(function () { if (m && typeof m.destroy === "function") m.destroy(); return frames(); }); })' +
       '   .then(function () { var after = W.held(); return JSON.stringify({ before: before, after: after, emptied: box.childElementCount === 0 }); }, function (e) { return JSON.stringify({ error: String(e && e.message || e) }); }); }())'));
   }
   P.stage = 'done';

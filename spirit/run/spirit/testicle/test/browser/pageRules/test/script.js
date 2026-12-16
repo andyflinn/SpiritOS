@@ -94,7 +94,7 @@ test.run('the general test runs on six elements with the hung script among them,
       if (/chrome/.test(p.args) && /--headless/.test(p.args) && /--user-data-dir=/.test(p.args) && !/--type=/.test(p.args)) W.chromes.add(p.pid);
     });
     if (!W.firstAt && newestTested(ELEMENTS[0]) > W.startAt) W.firstAt = Date.now();
-    await sleep(250);
+    await Promise.race([done, sleep(90)]);
   }
   if (!ended) {
     W.hung = true;
