@@ -325,11 +325,12 @@ test.run('its spirit.branch answer names no spirit.relay: a node does not serve 
   const t = PLANTED.tree;
   return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.relay') === -1 && t.indexOf('relay') === -1) || false;
 }, test.limit.quick);
-test.run('it serves spirit/zzloaded/script.js, and never spirit/zzloaded/server/script.js', 0.4, async function () {
+test.run('it serves spirit/zzloaded/script.js and its spirit/zzloaded/server/script.js alike, a file of the tree as on github, and refuses spirit/state', 0.4, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
   const open = await statusOf('spirit/zzloaded/script.js');
-  const hidden = await statusOf('spirit/zzloaded/server/script.js');
-  return (open === 200 && hidden !== 200 && hidden !== 0) || false;
+  const node = await statusOf('spirit/zzloaded/server/script.js');
+  const state = await statusOf('spirit/state/environment.json');
+  return (open === 200 && node === 200 && state !== 200 && state !== 0) || false;
 }, test.limit.quick);
 
 const REPO_ROOT = path.resolve(RUN, '..', '..');
@@ -1194,9 +1195,9 @@ test.run('the verbs that act took the whole garbage, bad strings, missing, extra
 const NODE_CODE = (function () {
   let t = '';
   try { t = fs.readFileSync(path.join(RUN, 'spirit', 'server', 'script.js'), 'utf8'); } catch (e) { return ''; }
-  const from = t.indexOf('// ══ THE NODE'); const to = t.indexOf('// ══ THE RELAY');
+  const from = t.indexOf('function startNode() {'); const to = t.indexOf('function relayPart(');
   if (from === -1 || to <= from) return '';
-  return t.slice(from, to).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+  return t.slice(from, to);
 })();
 test.run('the node in spirit/server/script.js, startNode(), asks the disc for no file and lists no folder: no existsSync, no readdirSync', 0.2, function () {
   return (NODE_CODE.length > 0 && !/\bexistsSync\b|\breaddirSync\b|\breaddir\(/.test(NODE_CODE)) || false;
