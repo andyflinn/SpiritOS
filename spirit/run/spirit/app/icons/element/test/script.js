@@ -6,9 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
-function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function read(f) { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return null; } }
 function json(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 const bare = function (g) { return String(g || '').replace(/[︎️]/g, ''); };
@@ -21,8 +20,6 @@ test.after(function () {
     try { if (c.kid) c.kid.kill(); } catch (e) {  }
   });
   const node = W.node || {};
-  try { if (node.child) node.child.kill(); } catch (e) {  }
-  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
 const mount = async function (page) {
@@ -42,7 +39,7 @@ const armed = function () { return W.chrome.evaluate('(function () { var b = ' +
 const inSet = function () { return json(W.SET) || {}; };
 
 test.run('a scratch node comes up with Icons switched on, and a Chrome page opens', 0.2, async function () {
-  W.node = await scratchNode({ servers: ['spirit.app.icons'] });
+  W.node = await providedNode({ servers: ['spirit.app.icons'] });
   W.chrome = await providedPage(findChrome());
   W.up = !!(W.node.up && !W.chrome.error && W.node.root);
   return W.up || false;
@@ -52,7 +49,7 @@ test.run('the system set is read, and four glyphs it does not hold are found', 0
   const run = path.join(W.node.root, 'spirit', 'run');
   W.SET = path.join(run, 'spirit', 'state', 'app', 'icons', 'data', 'iconSet.json');
   const system = json(path.join(run, 'spirit', 'iconSet.json')) || {};
-  const known = Object.keys(system).map(bare);
+  const known = Object.keys(system).concat(Object.keys(json(W.SET) || {})).map(bare);
   const fresh = [];
   for (let cp = 0x1F300; cp <= 0x1FAFF && fresh.length < 6; cp++) { const g = String.fromCodePoint(cp); if (/\p{Extended_Pictographic}/u.test(g) && known.indexOf(g) === -1) fresh.push(g); }
   W.sys = Object.keys(system)[0];
@@ -86,13 +83,13 @@ test.run('the list shows the set, with its first glyph among it', 0.2, async fun
 }, test.limit.quick);
 test.run('an Add with no icon says paste an icon first', 0.2, async function () {
   if (!W.drew) return false;
+  W.t0 = read(W.SET);
   await add(W.chrome, '', 'nothing');
   return await until(function () { return text(W.chrome).then(function (t) { return t.indexOf('paste an icon first') !== -1; }); }, 3000) ? true : false;
 }, test.limit.quick);
 test.run('an Add with no icon writes nothing', 0.2, async function () {
   if (!W.drew) return false;
-  await sleep(600);
-  return !fs.existsSync(W.SET) || false;
+  return read(W.SET) === W.t0 || false;
 }, test.limit.quick);
 
 test.run('an Add writes the new glyph with its keywords, split at the commas', 0.2, async function () {
@@ -153,10 +150,9 @@ test.run('a change of the icon\'s keywords writes them', 0.2, async function () 
 test.run('Remove is an armingButton: a first press arms it', 0.2, async function () {
   if (!W.drew) return false;
   await W.chrome.evaluate('(function () { var b = ' + REMOVE + '; if (b) b.click(); return !!b; }())');
-  await sleep(1200);
-  W.wasArmed = await armed();
-  return W.wasArmed ? true : false;
-}, test.limit.slow, { why: 'it presses Remove and waits 1.2 s' });
+  W.wasArmed = !!(await until(armed, 5000));
+  return W.wasArmed;
+}, test.limit.quick);
 test.run('the first press of Remove removes nothing', 0.2, function () {
   if (!W.drew) return false;
   return W.fresh[0] in inSet() || false;
@@ -164,8 +160,7 @@ test.run('the first press of Remove removes nothing', 0.2, function () {
 test.run('a click elsewhere disarms Remove, so the button resets back to its original state', 0.2, async function () {
   if (!W.drew) return false;
   await W.chrome.evaluate('(function () { var b = ' + REMOVE + '; var l = b && b.closest(".app-container"); var t = (l && (l.querySelector(".panel-heading") || l.querySelector("label"))) || document.body; t.click(); return true; }())');
-  await sleep(500);
-  return W.wasArmed && !(await armed()) ? true : false;
+  return W.wasArmed && !!(await until(function () { return armed().then(function (a) { return !a; }); }, 5000));
 }, test.limit.quick);
 test.run('after the disarm still nothing is removed', 0.2, function () {
   if (!W.drew) return false;
@@ -174,7 +169,7 @@ test.run('after the disarm still nothing is removed', 0.2, function () {
 test.run('a second press of Remove removes the icon from the set', 0.2, async function () {
   if (!W.drew) return false;
   await W.chrome.evaluate('(function () { var b = ' + REMOVE + '; if (b) b.click(); return !!b; }())');
-  await sleep(300);
+  await until(armed, 5000);
   await W.chrome.evaluate('(function () { var b = ' + REMOVE + '; if (b) b.click(); return !!b; }())');
   return await until(function () { return Promise.resolve(!(W.fresh[0] in inSet())); }, 8000) ? true : false;
 }, test.limit.quick);
