@@ -31,6 +31,9 @@ plant('keeps', 'spirit/zzLab/script.js', "'use strict';\nmodule.exports = {};\n"
 plant('breaks', 'spirit/zzLab/script.js', "'use strict';\nmodule.exports = {};\n");
 plantRepo('keeps', 'README/HARNESS/HUMAN_TOOLS.md', '# The human tools\n');
 plantRepo('breaks', 'README/HARNESS/HUMAN_TOOLS.md', '# The human tools\n\n- presenceShow.js\n');
+plant('keeps', 'spirit/testicle/test/zz/zzRules/script.js', "'use strict';\nfunction checks(p, tools) { const n = tools.node.node; return n; }\nmodule.exports = { checks: checks };\n");
+plant('keeps', 'spirit/testicle/test/zz/zzRules/test/script.js', "'use strict';\nconst H = {};\nif (H.scratchNode) H.scratchNode({});\n");
+plant('breaks', 'spirit/testicle/test/zz/zzRules/script.js', "'use strict';\nfunction checks(p, tools) { if (!tools.node.node) return H.sharedChrome(); return tools.node.node; }\nmodule.exports = { checks: checks };\n");
 const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks') };
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
@@ -45,4 +48,11 @@ test.run('a planted HUMAN_TOOLS.md that names neither keeps the rule', 0.4, asyn
 }, test.limit.quick);
 test.run('a planted HUMAN_TOOLS.md that names presenceShow.js is red', 0.4, async function () {
   return (await verdict('breaks', '', RULE_TITLE)) === false;
+}, test.limit.quick);
+const STARTER_TITLE = 'no general test names a function that starts a lab node, a lab tree or a browser: no file under spirit/testicle/test/ holds scratchNode, scratchTree, startNodeOn, scratchRelay, scratchFaceRelay, sharedChrome, renewChrome, handOut or ensure, anywhere in it';
+test.run('a planted general rule that only takes the node it is handed keeps the starter rule, and its own test folder naming scratchNode is not judged', 0.6, async function () {
+  return (await verdict('keeps', '', STARTER_TITLE)) === true;
+}, test.limit.quick);
+test.run('a planted general rule that starts a browser only inside an if, when no node is handed, is red', 0.6, async function () {
+  return (await verdict('breaks', '', STARTER_TITLE)) === false;
 }, test.limit.quick);
