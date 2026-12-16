@@ -1081,7 +1081,7 @@ test.run('in debug mode, a run whose measuring is silent for 15 s and then answe
   if (!WR.ready) return false;
   const r = publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-silent'), '--asks', '1', '--debug', 'true'], Object.assign({}, STOOD_IN, { PD_MEASURE_SILENT_MS: '15000' }));
   return (r.status === 0 && !(r.jobs || []).some(function (j) { return j.status === 'failed'; })) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measuring silent 15 s' });
+}, test.limit.long, { why: 'it runs publishdata as a process, its measuring silent 15 s, which alone fills the limit of a slow test' });
 const modeSets = function (all) { return all.filter(function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && typeof x.args.preferences.interactive === 'boolean'; }); };
 const modeReads = function (all) { return all.filter(function (x) { return x.verb === 'preferences' && !(x.args && x.args.preferences); }); };
 const lastModeIs = function (all, v) { const sets = modeSets(all); return sets.length > 0 && sets[sets.length - 1].args.preferences.interactive === v; };
