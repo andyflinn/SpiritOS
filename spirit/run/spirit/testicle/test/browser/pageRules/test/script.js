@@ -53,8 +53,10 @@ async function scratch() {
     req.on('end', function () {
       let j = null; try { j = JSON.parse(body); } catch (e) { j = null; }
       if (j && /\.testicle\.result$/.test(String(j.call || '')) && j.args && j.args.script) SCR.sets.push({ at: Date.now(), args: j.args });
+      const a = (j && j.args) || {};
       res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ ok: true }));
+      if (j && /\.suite\.set$/.test(String(j.call || ''))) { res.end(JSON.stringify({ script: String(a.script || ''), suite: String(a.suite || ''), success: a.success === true })); return; }
+      res.end(JSON.stringify({ key: String(a.script) + '|' + String(a.suite) + '|' + String(a.test), id: SCR.sets.length, script: String(a.script || ''), suite: String(a.suite || ''), test: String(a.test || ''), current: true, verified: a.verified === true, tested: Date.now(), judged: '', suiteHash: '00', severity: Number(a.severity) || 0, ms: Math.max(0, Math.floor(Number(a.ms) || 0)), limitMs: 0 }));
     });
   });
   await new Promise(function (r) { SCR.server.listen(0, '127.0.0.1', r); });
