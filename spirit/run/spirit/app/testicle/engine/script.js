@@ -44,6 +44,7 @@ if (!STATE) {
 fs.mkdirSync(STATE, { recursive: true });
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const testModule = spirit.requireScript('spirit/testicle/testModule/script.js');
+const STAND_IN = 'spirit/app/testicle/temp';
 
 const db = new DatabaseSync(path.join(STATE, 'testicle.db'));
 db.exec('PRAGMA busy_timeout = 5000');
@@ -783,21 +784,28 @@ function pairs() {
   made.then(null, function () { if (pairsKept && pairsKept.made === made) pairsKept = null; });
   return made;
 }
+const RUNNERS_DIR = 'spirit/testicle/run';
+function runnersNow() {
+  const at = function (base) {
+    let names = [];
+    try { names = fs.readdirSync(path.join(RUN, ...(base ? base.split('/') : []), ...RUNNERS_DIR.split('/'))); } catch (e) { names = []; }
+    return names.map(function (n) { return (base ? base + '/' : '') + RUNNERS_DIR + '/' + n + '/script.js'; }).filter(function (r) { return there(r) && inScope(r) && !(DEBUG && ownSuite(r)); });
+  };
+  return at('').concat(DEBUG ? at(STAND_IN) : []);
+}
+function production(p) { return /\.js$/.test(p) && inScope(p) && !KIND.underTest(p) && !testModule.isRunner(p) && !(DEBUG && p === CLASSIFY); }
+function worldOf(r) { return r.indexOf(STAND_IN + '/') === 0 ? STAND_IN : ''; }
 function pairsFresh() {
   return Promise.resolve().then(function () {
-    const byFile = Object.create(null);
-    const bySuite = Object.create(null);
-    const tests = Object.create(null);
-    testModule.testsFor('').forEach(function (t) {
-      const p = [t.test, t.file || ''];
-      if (!inScope(p[0]) || (p[1] && !inScope(p[1]))) return;
-      if (DEBUG && (ownSuite(p[0]) || p[1] === CLASSIFY)) return;
-      tests[p[0]] = true;
-      if (!p[1]) return;
-      (byFile[p[1]] = byFile[p[1]] || []).push(p[0]);
-      (bySuite[p[0]] = bySuite[p[0]] || []).push(p[1]);
-    });
-    return { byFile: byFile, bySuite: bySuite, tests: tests };
+    const runners = runnersNow();
+    return {
+      forFile: function (rel) { return production(rel) ? runners.filter(function (r) { const w = worldOf(r); return !w || rel.indexOf(w + '/') === 0; }) : []; },
+      forSuite: function (rel) {
+        if (runners.indexOf(rel) === -1) return [];
+        const w = worldOf(rel);
+        return scripts.all().filter(function (r) { return !r.deleted && production(r.name) && (!w || r.name.indexOf(w + '/') === 0); }).map(function (r) { return r.name; });
+      },
+    };
   });
 }
 
@@ -817,7 +825,7 @@ function apply(changed, P) {
   const suiteChanged = function (file, suite) { const was = suiteTable.get(file, suite); return !was || !!was.deleted || was.hash !== hash(suite); };
   const scriptUp = function (rel) {
     fileUp(rel);
-    const suites = (P.byFile[rel] || []).slice();
+    const suites = P.forFile(rel).slice();
     const own = ownTestOf(rel);
     if (there(own) && suites.indexOf(own) === -1) suites.push(own);
     suiteTable.ofScript(rel).forEach(function (r) { if (!r.deleted && isCognitive(r.suite) && there(r.suite) && suites.indexOf(r.suite) === -1) suites.push(r.suite); });
@@ -850,7 +858,7 @@ function apply(changed, P) {
           if (asScript && !asScript.deleted) { before('script|' + rel, function () { return asScript; }); scripts.gone(rel, now); files.add(rel); }
           return;
         }
-        const concerned = (P.bySuite[rel] || []).slice();
+        const concerned = P.forSuite(rel).slice();
         const own = fileOfOwnTest(rel);
         if (there(own) && concerned.indexOf(own) === -1) concerned.push(own);
         concerned.forEach(function (file) { if (!scripts.get(file)) scriptUp(file); if (suiteChanged(file, rel)) suiteUp(file, rel); });
@@ -1278,7 +1286,7 @@ function runAll() {
   runAllAsked += 1;
   told();
   pairs().then(function (P) {
-    const missing = Object.keys(P.byFile).filter(function (rel) { const row = scripts.get(rel); return inScope(rel) && there(rel) && (!row || row.deleted); });
+    const missing = treeScripts().filter(function (rel) { const row = scripts.get(rel); return production(rel) && there(rel) && (!row || row.deleted); });
     if (missing.length) apply(missing, P);
   }, function () {  }).then(startRunAll).then(null, function (e) { logError('run.all', e); }).then(function () { runAllAsked -= 1; told(); });
   return { started: true };
