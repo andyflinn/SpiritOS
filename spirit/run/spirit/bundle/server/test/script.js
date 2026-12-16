@@ -3,7 +3,7 @@
 
 const LOADER = require('../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/bundle/server/script.js';
 const BRANCH = 'spirit/bundle/script.js';
 const NAME = 'spirit.bundle';
@@ -55,9 +55,9 @@ test.run('on a relay it hands the same answers as on a node', 0.2, function () {
 }, test.limit.quick);
 
 test.run('a scratch node comes up', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   return (!!W.node && W.node.up) || false;
-}, test.limit.long, { why: 'it starts a scratch node' });
+}, test.limit.long, { why: 'it takes the node testicle provides' });
 const OWN = 'node';
 const LABEL = 'Zz Quokka Bundle';
 function numbered(v) {

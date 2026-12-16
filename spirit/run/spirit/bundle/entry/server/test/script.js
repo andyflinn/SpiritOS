@@ -3,7 +3,7 @@
 
 const LOADER = require('../../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const NAME = 'spirit.bundle.entry';
 const OWN = 'node';
 const ONE = 'Zz Entry Bundle';
@@ -30,12 +30,12 @@ function numbered(v) {
 const held = async function (label, path) { return (await ask(NAME + '.get', { owner: OWN, label: label, path: path })).status === 200; };
 
 test.run('a scratch node comes up, with two bundles of its own', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   if (!W.node || !W.node.up) return false;
   const a = await ask('spirit.bundle.add', { label: ONE });
   const b = await ask('spirit.bundle.add', { label: TWO });
   return (a.status === 200 && b.status === 200) || false;
-}, test.limit.long, { why: 'it starts a scratch node' });
+}, test.limit.long, { why: 'it takes the node testicle provides' });
 test.run('add puts a whole branch into a bundle by its path, the answer carrying no number', 0.2, async function () {
   const r = await ask(NAME + '.add', { owner: OWN, label: ONE, path: BRANCH });
   return (r.status === 200 && !!r.body && !numbered(r.body)) || false;

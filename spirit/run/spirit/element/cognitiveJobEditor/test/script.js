@@ -42,7 +42,7 @@ test.run('spirit/element/cognitiveJobEditor/script.js exists', 0.2, function () 
 test.run('a scratch node with two planted jobs comes up and its face page opens in Chrome', 0.2, async function () {
   const chrome = H.findChrome();
   if (!chrome) return false;
-  const node = X.node = await H.scratchNode();
+  const node = X.node = await H.providedNode();
   if (!node.up) return false;
   const run = path.join(node.root, 'spirit', 'run');
   const put = function (rel, text) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.writeFileSync(path.join(run, rel), text); };

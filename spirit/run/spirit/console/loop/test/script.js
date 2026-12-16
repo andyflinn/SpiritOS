@@ -46,9 +46,9 @@ test.run('spirit/console/loop/script.js exists', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'console', 'loop', 'script.js')) || false;
 }, test.limit.quick);
 test.run('a scratch node comes up', 0.2, async function () {
-  W.node = await H.scratchNode({});
+  W.node = await H.providedNode({});
   return (!!W.node && W.node.up) || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+}, test.limit.slow, { why: 'it takes the node testicle provides' });
 const dropState = function () {
   try { if (W.node) fs.rmSync(STATE(), { force: true }); } catch (e) {  }
   try { if (W.node) fs.rmSync(path.join(W.node.root, 'terminal.js'), { force: true }); } catch (e) {  }

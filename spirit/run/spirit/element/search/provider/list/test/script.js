@@ -3,7 +3,7 @@
 
 const S = require('../../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/element/search/provider/list/script.js';
 const API = 'spirit/api/openaichat';
@@ -31,7 +31,7 @@ const open = function (n) { return soon(function () { return page('!!T.mounts.' 
 const press = function (n, words) { return soon(function () { return page('T.press(' + JSON.stringify(n) + ', ' + JSON.stringify(words) + ')'); }); };
 
 test.run('a scratch node comes up with two providers and a pairing, and Chrome on its page', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   if (!W.node || !W.node.up) return false;
   W.alpha = ((await call('spirit.provider.add', { icon: '🅰', label: 'zalpha', url: 'http://127.0.0.1:8881/v1' })) || {}).id || '';
   W.beta = ((await call('spirit.provider.add', { icon: '🅱', label: 'zbeta', url: 'http://127.0.0.1:8882/v1' })) || {}).id || '';

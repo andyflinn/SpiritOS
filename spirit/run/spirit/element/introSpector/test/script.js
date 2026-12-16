@@ -6,16 +6,16 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 
 let node = null;
 let chrome = null;
 let made, text, html, reply, SEL, tree, pick, keys, labels, jsonCase, empty;
 test.run('a scratch node comes up for this suite', 0.2, async function () {
-  node = await scratchNode();
+  node = await providedNode();
   return !!node.up || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+}, test.limit.slow, { why: 'it takes the node testicle provides' });
 test.run('a Chrome page opens', 0.2, async function () {
   chrome = await providedPage(findChrome());
   return !chrome.error || false;

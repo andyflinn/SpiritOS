@@ -542,7 +542,7 @@ test.run('the file spirit/client/script.js exists', 0.2, function () {
 const ask = async function (js) { try { return JSON.parse(await F.page.evaluate(js)); } catch (e) { return { threw: true }; } };
 test.run("a scratch node's page in Chrome answers what spirit.client holds", 0.2, async function () {
   const chrome = H.findChrome();
-  F.node = await H.scratchNode();
+  F.node = await H.providedNode();
   F.page = chrome && F.node.up ? await H.providedPage(chrome) : null;
   if (!F.page || F.page.error) return false;
   await F.page.send('Page.navigate', { url: F.node.base + '/' });

@@ -36,9 +36,9 @@ test.run('spirit/console/command/script.js exists', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'console', 'command', 'script.js')) || false;
 }, test.limit.quick);
 test.run('a scratch node comes up', 0.2, async function () {
-  W.node = await H.scratchNode({});
+  W.node = await H.providedNode({});
   return (!!W.node && W.node.up) || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+}, test.limit.slow, { why: 'it takes the node testicle provides' });
 test.after(async function () {
   try { if (W.node) await W.node.release(); } catch (e) {  }
   try { if (W.node) H.freeTree(W.node); } catch (e) {  }
