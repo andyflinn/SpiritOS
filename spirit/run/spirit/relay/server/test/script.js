@@ -1009,10 +1009,16 @@ test.run('a stranger\'s search on the relay finds a member by the name the membe
   ONE.byOwn = r;
   return (!!r && r.text.indexOf(NA.ka) !== -1) || false;
 }, test.limit.long, { why: 'it posts a search to the relay and waits up to 15 s for its receipt' });
-test.run('a stranger\'s search on the relay is neither matched nor answered by the owner\'s own name, the face logins, the email or emailVerified', 0.6, async function () {
+test.run('a stranger\'s search on the relay is ranked by the members\' own names alone: the owner\'s own name for a member neither raises it nor is answered, nor are the face logins, the email or emailVerified', 0.6, async function () {
   if (!ONE.labelled || !ONE.byOwn || ONE.byOwn.text.indexOf(NA.ka) === -1) return false;
   const byMine = await relayAsk(ONE.b, ONE.streamB, { search: { q: 'Zzsecret' } });
-  return (!!byMine && byMine.text.indexOf(NA.ka) === -1 && !/Zzsecret|faceLogins|"email"|emailVerified|myLabel/.test(ONE.byOwn.text)) || false;
+  let matches = null;
+  try { matches = JSON.parse(byMine.text).body.matches; } catch (e) { matches = null; }
+  if (!Array.isArray(matches) || !matches.length) return false;
+  const publicOnly = matches.map(function (m) { return { publicKey: m.publicKey, publicLabel: m.publicLabel, claimedAt: Number(m.claimed) || 0, via: null }; });
+  const expected = LOADER.requireScript('spirit/relay/peerRank/script.js').rank(publicOnly, 'Zzsecret').rows.map(function (r) { return r.publicKey; });
+  const got = matches.map(function (m) { return m.publicKey; });
+  return (JSON.stringify(got) === JSON.stringify(expected) && !/Zzsecret|faceLogins|"email"|emailVerified|myLabel/.test(byMine.text + ONE.byOwn.text)) || false;
 }, test.limit.long, { why: 'it posts a search to the relay and waits up to 15 s for its receipt' });
 
 test.run('the owner names zzbee on his home node', 0.2, async function () {
