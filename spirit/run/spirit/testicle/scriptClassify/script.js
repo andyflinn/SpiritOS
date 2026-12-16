@@ -13,7 +13,6 @@ const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const LOAD_MS = 3000;
 const NODE_ONLY = ['spirit/server/script.js'];
 function neverLoaded(rel) { return NODE_ONLY.indexOf(rel) !== -1 || KIND.underTest(rel); }
-const BARE = 'zz-classify.html';
 const LACKS_NODE = /answered 404|\b(require|process|module|exports|__dirname|__filename|Buffer|global) is not defined\b|Cannot find module|\bfs\b.*not defined/;
 const LACKS_BROWSER = /\b(window|document|navigator|location|localStorage|sessionStorage|HTMLElement|customElements|getComputedStyle) is not defined\b/;
 
@@ -84,8 +83,6 @@ async function ownScratch() {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'node.json'), JSON.stringify({ active: true }));
   });
-  fs.writeFileSync(path.join(run, 'spirit', 'test', BARE), '<!doctype html><html><head><meta charset="utf-8"><script>window.pageErrors = [];' +
-    ' window.addEventListener("error", function (e) { window.pageErrors.push(String(e.message)); });</script><script src="/spirit/script.js"></script></head><body></body></html>\n');
   const port = await freePort();
   const child = LABH.startNodeOn(run, port, { windowsHide: true });
   const base = 'http://127.0.0.1:' + port;
@@ -94,6 +91,7 @@ async function ownScratch() {
   };
   const up = await until(function () { return post('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 60000);
   if (up) await post('spirit.debug', { debug: { on: true } }).catch(function () {  });
+  if (up) { process.env.SPIRIT_MOUNT_BASE = base; process.env.SPIRIT_MOUNT_RUN = run; }
   return { root: root, base: base, child: child, up: up };
 }
 async function handedScratch() {
@@ -106,8 +104,6 @@ async function handedScratch() {
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(from, to);
   });
-  fs.writeFileSync(path.join(run, 'spirit', 'test', BARE), '<!doctype html><html><head><meta charset="utf-8"><script>window.pageErrors = [];' +
-    ' window.addEventListener("error", function (e) { window.pageErrors.push(String(e.message)); });</script><script src="/spirit/script.js"></script></head><body></body></html>\n');
   const post = function (call, args) {
     return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
       .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
@@ -146,25 +142,24 @@ function freshPage(w) {
   try { if (old && old.kid) old.kid.kill(); } catch (e) {  }
   try { if (old && old.profile) setTimeout(function () { try { fs.rmSync(old.profile, { recursive: true, force: true }); } catch (e) {  } }, 1000); } catch (e) {  }
 }
-async function loadOnPage(rel) {
+const PR = SPIRIT.requireScript('spirit/testicle/test/browser/pageRules/script.js');
+const MOUNT_MS = 20000;
+async function mountLoad(rel) {
   const w = await world();
-  if (w.error) return { err: true, tool: true };
+  if (w.error) return { page: { err: true, tool: true }, P: null };
   if (!w.page) {
     w.page = await chromePage(findChrome());
-    if (!w.page || w.page.error) { w.page = null; return { err: true, tool: true }; }
+    if (!w.page || w.page.error) { w.page = null; return { page: { err: true, tool: true }, P: null }; }
   }
-  await w.page.send('Page.navigate', { url: w.node.base + '/spirit/test/' + BARE });
-  const up = w.page.evaluate('new Promise(function (r) { (function look() { if (window.spirit && typeof window.spirit.requireScript === "function") return r(true); setTimeout(look, 10); }()); })').then(Boolean, function () { return false; });
-  const ready = await Promise.race([up, new Promise(function (r) { setTimeout(function () { r(false); }, WAIT); })]);
-  if (!ready) return { err: true, tool: true };
-  await w.page.evaluate('window.scriptToClassify = ' + JSON.stringify(rel));
-  const ask = w.page.evaluate('Promise.resolve(window.spirit.startPage()).then(function () { window.pageErrors = [];' +
-    ' return spirit.requireScript(window.scriptToClassify); }).then(function (m) { var names = []; try { if (m && (typeof m === "object" || typeof m === "function")) names = Object.keys(m).sort(); } catch (e) { names = []; } return JSON.stringify({ err: (window.pageErrors || []).join("; "), exposed: names }); },' +
-    ' function (e) { return JSON.stringify({ err: String(e && e.message || e) }); })');
-  const late = new Promise(function (r) { setTimeout(function () { r(null); }, LOAD_MS); });
-  const got = await Promise.race([ask, late]);
-  if (got === null) { freshPage(w); return { err: true, hung: true }; }
-  try { return JSON.parse(got); } catch (e) { return { err: true }; }
+  const node = { base: w.node.base, run: path.join(w.node.root, 'spirit', 'run'), root: w.node.root, shared: true, up: true, debug: true };
+  const P = { stage: 'chrome', fail: false, node: node, page: w.page, keep: true, close: function () { return Promise.resolve(); } };
+  const done = PR.loadMount(P, w.page, node, rel).then(function () { return true; }, function () { return false; });
+  const got = await Promise.race([done, new Promise(function (r) { setTimeout(function () { r(null); }, MOUNT_MS); })]);
+  if (got === null || (got && P.debugStatus === 200 && !P.report)) { freshPage(w); return { page: { err: true, hung: true }, P: null }; }
+  if (!got || P.debugStatus !== 200) return { page: { err: true, tool: true }, P: null };
+  const r = P.report;
+  PR.staged(P);
+  return { page: { err: r.required ? (r.loadErrors || []).join('; ') : String(r.error || 'not loaded'), exposed: Array.isArray(r.exposed) ? r.exposed : [] }, P: P };
 }
 
 const REFUSED_BY_NODE = /^(?:Uncaught \(in promise\) )?(?:Error: )?no interface for the branch [\w.]+$/;
@@ -203,9 +198,21 @@ function compiles(rel) {
   try { new (require('vm').Script)('(function (exports, require, module, __filename, __dirname) {' + src.replace(/^#!.*/, '') + '\n})', { filename: rel }); return true; }
   catch (e) { return false; }
 }
+const NONE = SPIRIT.requireScript('spirit/testicle/run/none/script.js');
+const BROWSER = posix(path.relative(RUN, path.join(__dirname, '..', 'run', 'browser', 'script.js')));
+let browserList = null;
+function browserRules(rel, P) {
+  browserList = browserList || NONE.found();
+  const own = Object.create(test);
+  own.run = function (title, severity, body, limit, opts) { return test.run(title, severity, body, limit, Object.assign({}, opts || {}, { suite: BROWSER })); };
+  own.over = function (title, severity, files, judge, limit, opts) { return test.over(title, severity, files, judge, limit, Object.assign({}, opts || {}, { suite: BROWSER })); };
+  const tools = { test: own, run: RUN, spirit: SPIRIT, node: { node: P.node, chrome: null }, forbids: NONE.forbidsOf(browserList), runner: path.join(RUN, BROWSER), batch: true,
+    seed: function (key) { return key === 'page:' + rel ? P : undefined; } };
+  return Promise.resolve(NONE.runModules('browser', browserList, [rel], tools, 'script')).then(null, function () {  });
+}
 const TOOL_DOWN = 3;
 if (AS_COMMAND && typeof process.send === 'function') process.on('disconnect', function () { process.exit(TOOL_DOWN); });
-function classify(rel, broken) {
+function classify(rel, broken, loaded) {
   test.run('no folder of its path is named with a digit', 0.9, function () {
     return !path.posix.dirname(rel).split('/').some(function (step) { return /[0-9]/.test(step); });
   }, test.limit.quick, { script: rel, why: 'it reads the folders of the path' });
@@ -217,10 +224,9 @@ function classify(rel, broken) {
     try {
       if (neverLoaded(rel)) k = { browserOnly: false, nodeOnly: true };
       else if (fs.existsSync(path.join(RUN, rel))) {
-        const w = await world();
-        node = w.nodeR[rel] || await loadOnNode(path.join(w.node.root, 'spirit', 'run'), rel);
-        page = await loadOnPage(rel);
-        k = classOf(node, page);
+        node = loaded.node;
+        page = loaded.page;
+        k = loaded.k;
       }
     } catch (e) { k = null; }
     if (!k) return false;
@@ -245,7 +251,16 @@ if (toLoad.length) {
     if (!held) return;
     held = false; clearTimeout(late);
     if (w.error) toolDown();
-    else toLoad.forEach(function (rel) { classify(rel, false); });
+    else return (async function () {
+      const run = path.join(w.node.root, 'spirit', 'run');
+      for (const rel of toLoad) {
+        const node = w.nodeR[rel] || await loadOnNode(run, rel);
+        const m = await mountLoad(rel);
+        const k = classOf(node, m.page);
+        classify(rel, false, { node: node, page: m.page, k: k });
+        if (m.P && k && !k.nodeOnly) await browserRules(rel, m.P);
+      }
+    }()).then(function () { test.release(); }, function () { test.release(); });
     test.release();
   }, function () { if (!held) return; held = false; clearTimeout(late); toolDown(); test.release(); });
 }

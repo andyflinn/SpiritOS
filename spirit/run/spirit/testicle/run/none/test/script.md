@@ -23,3 +23,7 @@ The test plants six tiny modules in a tree of its own (one of each resource, one
 - a setup step that does not come up within its limit is not up (`timed`);
 - a resource is needed only when one of its modules applies to a script handed (`needed`);
 - handed many scripts, only the first one's checks are made before `runModules` returns, the others later, so results flow from the start and testicle's 60 s limit between results is not spent preparing (goal/G49.65).
+
+## A load handed in (goal/G49.70)
+
+- tools.seed(key), when the caller gives it, hands tools.shared the value for that key instead of making it: the classifier hands the browser rules the page load it already made.

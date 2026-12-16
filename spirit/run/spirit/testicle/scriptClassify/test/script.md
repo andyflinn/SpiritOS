@@ -50,3 +50,11 @@ Andy: *"a digit in a function or folder name is 0.9"*, then, when base26 was hit
 ## A server's served verbs are exposed (goal/G49.70)
 
 Andy: *"even servers expose functions, by implication the handlers of every verb they expose, and those had better correspond to the verb names in a predictable pattern"*. A planted server script gives appServer.serve the verbs `item.get` and `model.add`; exposed.set is told, once, the exact spirit paths `spirit.zzclassify.served.item.get` and `spirit.zzclassify.served.model.add`: the script's own path, then the verb name as written. The pattern is wsl's proposal; Andy decides it.
+
+## One load per script, the browser rules on it (goal/G49.70)
+
+Andy: *"i'm missing the move of tests into the classifier, elimination of unnecessary page loads"*.
+
+- The classifier loads each script once in a page, on the mount page with the page rules' own load (pageRules' loadMount), and classifies from its report: what it hands out, its load errors, or the refusal of its loading. No bare page of its own any more.
+- It then runs the browser rules of that script on that same load, its rows filed under the browser runner's name (spirit/testicle/run/browser/script.js), so testicle finds that pair judged and loads the script no second time; a browser red is that suite's verdict and never the classification's.
+- Its scratch node is the shared node of those rules, named to them as the mount node.

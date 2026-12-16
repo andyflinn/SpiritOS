@@ -436,3 +436,9 @@ vendored code left out; with no file, all of them in one check; with a file, tha
   sure that elements get cleaned up."*): an element with a destroy is created once more in a box of its own, left a second,
   destroyed, and the box taken away. The page then holds no more listeners on window or document, no more intervals and no
   more elements than before, and the box was empty.
+
+## The classifier hands its load (goal/G49.70)
+
+- loadMount's report holds what the mount page tells: required, exposed and loadErrors besides state and error, so the classifier classifies from that one load.
+- staged(P) says what a load is (mounted, no element, or neither), for open() and for a load the classifier made.
+- A load handed in (P.keep) is never closed by the rule: the classifier's page goes on to its next script.

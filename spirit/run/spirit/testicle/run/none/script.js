@@ -100,7 +100,10 @@ function runModules(resource, list, given, tools, order) {
   const mine = list.filter(function (r) { return !r.module || r.module.resource === resource; });
   const toolsOf = {};
   let sharedNow = Object.create(null);
-  const shared = function (key, make) { if (!(key in sharedNow)) sharedNow[key] = Promise.resolve().then(make); return sharedNow[key]; };
+  const shared = function (key, make) {
+    if (!(key in sharedNow)) { const handed = typeof tools.seed === 'function' ? tools.seed(key) : undefined; sharedNow[key] = Promise.resolve().then(handed !== undefined ? function () { return handed; } : make); }
+    return sharedNow[key];
+  };
   const dropShared = async function () {
     const held = sharedNow;
     sharedNow = Object.create(null);

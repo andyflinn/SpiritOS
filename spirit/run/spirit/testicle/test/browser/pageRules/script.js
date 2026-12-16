@@ -353,7 +353,7 @@ async function loadMount(P, page, node, rel) {
   await page.send('Page.navigate', { url: node.base + address });
   let report = null;
   await until(function () {
-    return page.evaluate('JSON.stringify(document.getElementById("mount-box").report ? { state: document.getElementById("mount-box").report.state, error: String(document.getElementById("mount-box").report.error || "") } : null)').then(function (s) {
+    return page.evaluate('JSON.stringify(document.getElementById("mount-box").report ? { state: document.getElementById("mount-box").report.state, error: String(document.getElementById("mount-box").report.error || ""), required: document.getElementById("mount-box").report.required === true, exposed: document.getElementById("mount-box").report.exposed || [], loadErrors: document.getElementById("mount-box").report.loadErrors || [] } : null)').then(function (s) {
       report = s ? JSON.parse(s) : null; return !!report && report.state !== 'loading';
     });
   }, WAIT);
@@ -444,6 +444,9 @@ async function open(rel) {
   drawing = P;
   if (page.error) { P.fail = true; return P; }
   await loadMount(P, page, node, rel);
+  return staged(P);
+}
+function staged(P) {
   if (P.debugStatus !== 200) return P;
   const report = P.report;
   if (report && report.state === 'failed' && /(?:places|hands back) no element with a create/.test(report.error)) { P.noElement = true; P.stage = 'no element'; return P; }
@@ -839,7 +842,7 @@ function checks(scriptPath, tools) {
     const d = { rel: rel, full: full };
     if (EXEMPT.indexOf(rel) !== -1) { test.forScript(rel, function () {  }); return; }
     d.P = d.full && pageScript(d.rel) ? await session(tools) : null;
-    OPENED.splice(0).concat(d.P && d.P.page ? [d.P.page] : []).forEach(function (pg) {
+    OPENED.splice(0).concat(d.P && d.P.page && !d.P.keep ? [d.P.page] : []).forEach(function (pg) {
       try { if (pg.sock) pg.sock.close(); } catch (e) {  }
       try { if (pg.kid) pg.kid.kill(); } catch (e) {  }
     });
@@ -853,4 +856,4 @@ function checks(scriptPath, tools) {
 }
 
 const FORBIDS_NAMES = [];
-module.exports = { loadMount: loadMount, opened: opened, appliesTo: appliesTo, resource: 'browser', own: false, stage: 1, forbids: FORBIDS_NAMES, checks: checks };
+module.exports = { loadMount: loadMount, staged: staged, opened: opened, appliesTo: appliesTo, resource: 'browser', own: false, stage: 1, forbids: FORBIDS_NAMES, checks: checks };
