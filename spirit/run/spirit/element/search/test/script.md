@@ -178,7 +178,7 @@ Andy, on G41.26: *"why do the icons in the probabilitySearch row have different 
 element? I'd like it, if the controls in the search bubble look better aligned."*
 
 Asked of a real browser, since widths and places are layout: `./search-bubble-laid.html`, opened at
-`/spirit/element/search/test/search-bubble-laid.html` on a scratch node
+`/spirit/element/search/test/search-bubble-laid.html` on the provided node
 (`spirit/testicle/headLessChrome/script.js`), a pane and a dropdown, each with a filter.
 
 ### Requirements
@@ -200,7 +200,7 @@ In a pane and in a dropdown's pane alike:
 
 ## A search dropdown's list floats (once search-popup.js)
 
-goal/G43.18. Its test is the popup part of `./script.js` (once `./search-popup.js`): real clicks and keys in a real Chrome on a scratch node's face page, three search dropdowns of 40 rows, each in a 48 px box that cuts off what overflows it (as a row of a panel does), a block drawn over the space below the first two, and the third low in the window.
+goal/G43.18. Its test is the popup part of `./script.js` (once `./search-popup.js`): real clicks and keys in a real Chrome on the provided node's face page, three search dropdowns of 40 rows, each in a 48 px box that cuts off what overflows it (as a row of a panel does), a block drawn over the space below the first two, and the third low in the window.
 
 Andy: *"is it possible to have a "popup" element, which floats it's contents above all windows, but only one in the whole browser window can be active? only bound by the window size but not neccessarily filling it? all dropdown panels should be part of that"*, then *"and the actual dropdown control stays where it is? just the popped list would "float"? then do that for the lists in the search-dropdown please."*
 
@@ -254,7 +254,7 @@ table: a new record adds its one row at its place; a changed record repaints its
 and shows rows; a sort or new words move them"*, *"It is the shared search element, so every search in the face gets
 it"*.
 
-In a real Chrome on a scratch node, a list of five rows with a filter, a selector, two sortable columns and a search
+In a real Chrome on the provided node, a list of five rows with a filter, a selector, two sortable columns and a search
 field; the page marks each row's `<tr>` as it is first drawn. A sort, and a sort back, move the same five elements; a
 new record adds its one row between its neighbours by name, the five others the same elements; a changed record shows
 its new text in the same element, every other row the same; a filter and a selector hide rows and show them again,
@@ -264,7 +264,7 @@ the rows go back. Throughout, the table is the one first drawn, and no row eleme
 What it must try to break: a list rebuilt from its HTML on any change; a row element made again for a key it already
 drew; a hidden row taken out of the page; a new record that redraws its neighbours.
 
-- On a reconnect a search runs once more by itself (box v148): a search on a scratch node's page, the node restarted, asks again with nothing typed, and its new row is drawn beside the one it held.
+- On a reconnect a search runs once more by itself (box v148): a search on the provided node's page, the node restarted, asks again with nothing typed, and its new row is drawn beside the one it held.
 
 ## One verb filter
 

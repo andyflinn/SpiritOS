@@ -1037,8 +1037,8 @@ test.run('it requires spirit/search/string/script.js, spirit/search/object/scrip
     });
   };
   PAGE_LOAD.runAsPage(FILE);
-  await new Promise(function (r) { setTimeout(r, 300); });
   NEED = ['spirit/search/string/script.js', 'spirit/search/object/script.js', 'spirit/listLimiter/script.js'];
+  await PAGE_LOAD.until(function () { return NEED.every(function (n) { return asked10.indexOf(n) !== -1; }); }, 3000);
   return (NEED.every(function (n) { return asked10.indexOf(n) !== -1; })) ? true : false;
 }, test.limit.quick);
 test.run('once loaded, with nothing preloaded, it draws and ranks: typing ze puts zed first', 0.2, function () {
@@ -1117,7 +1117,7 @@ async function keptPart() {
   const path = require('path');
   const RUN = path.resolve(__dirname, '..', '..', '..', '..');
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-  const { scratchNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
   let node, chrome, made = '';
   const ok = function () { return made === 'made'; };
@@ -1142,14 +1142,17 @@ async function keptPart() {
   const FIVE = [{ key: 'a', name: 'ann', who: 'x', kind: 'red', n: 5 }, { key: 'b', name: 'bob', who: 'y', kind: 'green', n: 4 },
     { key: 'd', name: 'dan', who: 'x', kind: 'red', n: 3 }, { key: 'e', name: 'eve', who: 'y', kind: 'green', n: 2 }, { key: 'f', name: 'fay', who: 'x', kind: 'red', n: 1 }];
   const FIVE_KEYS = FIVE.map(function (r) { return r.key; });
+  const shownBe = function (ok) { return until(function () { return ev('return K.shown();').then(ok); }, 5000); };
+  const shownIs = function (keys) { return shownBe(function (s) { return JSON.stringify(s) === JSON.stringify(keys); }); };
+  const SIX = ['a', 'b', 'c', 'd', 'e', 'f'];
 
-  test.run('a scratch node and a Chrome page come up for the kept rows', 0.2, async function () {
+  test.run('the provided node answers and a Chrome page opens for the kept rows', 0.2, async function () {
     await freeWorlds();
-    node = await scratchNode();
+    node = await providedNode();
     WORLDS.push(function () { return free(); });
     chrome = await providedPage(findChrome());
     return (node.up && !chrome.error) ? true : false;
-  }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
+  }, test.limit.slow, { why: 'it opens a Chrome page on the provided node' });
   test.run('a list of five rows is drawn with a filter, a selector, two sortable columns and a search field, and each row is marked', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await chrome.send('Page.navigate', { url: node.base + '/' });
@@ -1162,41 +1165,41 @@ async function keptPart() {
       'K.list = spirit.element.search.create(b, { data: K.b, columns: [{ field: "name", label: "Name", sort: "text" }, { field: "n", label: "N", sort: "number" }], ' +
       '  filters: [{ name: "kind", multi: true, keepOne: true, choices: [{ value: "red", word: "red" }, { value: "green", word: "green" }], test: function (row, off) { var o = off || {}; return row && !o[row.kind] ? 1 : 0; } }], ' +
       '  selectors: [{ name: "who", element: K.who, test: function (row) { return !K.who.value || row.who === K.who.value ? 1 : 0; } }] }); ' +
-      'return new Promise(function (r) { setTimeout(r, 300); }).then(function () { K.mark(); K.watch(); K.firstTable = K.table(); return K.trs().length === 5 ? "made" : null; }); }, function () { return null; })');
+      'return new Promise(function (r) { var n = 0; (function go() { n += 1; if (n > 600 || (K.trs().length === 5)) requestAnimationFrame(function () { requestAnimationFrame(r); }); else requestAnimationFrame(go); }()); }).then(function () { K.mark(); K.watch(); K.firstTable = K.table(); return K.trs().length === 5 ? "made" : null; }); }, function () { return null; })');
     return ok() || false;
   }, test.limit.slow, { why: 'it opens the face page and loads the search' });
 
   test.run('a sort by name moves the same five row elements into the order of their names', 0.2, async function () {
     if (!ok()) return false;
     if (!(await ev('return K.sort("name");'))) return false;
-    await sleep(300);
+    await shownBe(function (s) { return JSON.stringify(s) === JSON.stringify(FIVE_KEYS) || JSON.stringify(s) === JSON.stringify(FIVE_KEYS.slice().reverse()); });
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(' + JSON.stringify(FIVE_KEYS) + ');');
     const order = shown.slice().sort(function (x, y) { return FIVE_KEYS.indexOf(x) - FIVE_KEYS.indexOf(y); });
     return (!notSame.length && shown.length === 5 && (JSON.stringify(shown) === JSON.stringify(order) || JSON.stringify(shown) === JSON.stringify(order.slice().reverse()))) || false;
-  }, test.limit.slow, { why: 'it sorts and waits 300 ms for the rows to move' });
+  }, test.limit.slow, { why: 'it sorts and waits for the rows to move' });
   test.run('a sort the other way moves the same five row elements back, reversed', 0.2, async function () {
     if (!ok()) return false;
     const before = await ev('return K.shown();');
     await ev('return K.sort("name");');
-    await sleep(300);
+    await shownIs(before.slice().reverse());
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(' + JSON.stringify(FIVE_KEYS) + ');');
     return (!notSame.length && JSON.stringify(shown) === JSON.stringify(before.slice().reverse())) || false;
-  }, test.limit.slow, { why: 'it sorts and waits 300 ms for the rows to move' });
+  }, test.limit.slow, { why: 'it sorts and waits for the rows to move' });
   test.run('the rows are sorted by name, a to f', 0.2, async function () {
     if (!ok()) return false;
-    for (let i = 0; i < 2; i++) { const s = await ev('return K.shown();'); if (s[0] === 'a') return true; await ev('return K.sort("name");'); await sleep(300); }
+    for (let i = 0; i < 2; i++) { const s = await ev('return K.shown();'); if (s[0] === 'a') return true; await ev('return K.sort("name");'); await shownBe(function (x) { return x[0] === 'a'; }); }
     return false;
-  }, test.limit.slow, { why: 'it may sort twice, waiting 300 ms each' });
+  }, test.limit.slow, { why: 'it may sort twice, waiting for the rows each time' });
 
   test.run('a new record adds its one row, and the five row elements already drawn stay the same', 0.2, async function () {
     if (!ok()) return false;
     await ev('K.rows = K.rows.concat([{ key: "c", name: "cat", who: "y", kind: "green", n: 9 }]); window.__fill(K.b, K.rows); K.list.redraw(); return true;');
-    await sleep(300);
+    await shownBe(function (s) { return s.indexOf('c') !== -1; });
     const notSame = await ev('return K.same(' + JSON.stringify(FIVE_KEYS) + ');');
     return !notSame.length || false;
-  }, test.limit.slow, { why: 'it adds a record and waits 300 ms for its row' });
+  }, test.limit.slow, { why: 'it adds a record and waits for its row' });
   test.run('the new record\'s row shows at its place, cat between bob and dan', 0.2, async function () {
     if (!ok()) return false;
     const shown = await ev('return K.shown();');
@@ -1211,11 +1214,11 @@ async function keptPart() {
   test.run('a changed record repaints its own row with its new text, in the same element', 0.2, async function () {
     if (!ok()) return false;
     await ev('K.rows = K.rows.map(function (r) { return r.key === "d" ? Object.assign({}, r, { n: 33 }) : r; }); window.__fill(K.b, K.rows); K.list.redraw(); return true;');
-    await sleep(300);
+    await until(function () { return ev('return K.text("d");').then(function (t) { return /33/.test(String(t)); }); }, 5000);
     const t = await ev('return K.text("d");');
     const notSame = await ev('return K.same(["d"]);');
     return (/33/.test(String(t)) && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it changes a record and waits 300 ms for the row' });
+  }, test.limit.slow, { why: 'it changes a record and waits for the row' });
   test.run('a changed record leaves every other row element the same', 0.2, async function () {
     if (!ok()) return false;
     const notSame = await ev('return K.same(["a", "b", "c", "e", "f"]);');
@@ -1225,10 +1228,10 @@ async function keptPart() {
   test.run('with the green filter choice off, the green rows are hidden and the red ones show', 0.2, async function () {
     if (!ok()) return false;
     if (!(await ev('return K.press("green");'))) return false;
-    await sleep(300);
+    await shownIs(['a', 'd', 'f']);
     const shown = await ev('return K.shown();');
     return JSON.stringify(shown) === JSON.stringify(['a', 'd', 'f']) || false;
-  }, test.limit.slow, { why: 'it presses the filter and waits 300 ms' });
+  }, test.limit.slow, { why: 'it presses the filter and waits for the rows' });
   test.run('a filter hides rows without taking them out, so the six row elements are the same and the hidden ones are still in the page', 0.2, async function () {
     if (!ok()) return false;
     const notSame = await ev('return K.same(["a", "b", "c", "d", "e", "f"]);');
@@ -1237,36 +1240,36 @@ async function keptPart() {
   test.run('with the filter turned back, the same row elements show again in their place', 0.2, async function () {
     if (!ok()) return false;
     await ev('return K.press("green");');
-    await sleep(300);
+    await shownIs(SIX);
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(["a", "b", "c", "d", "e", "f"]);');
     return (JSON.stringify(shown) === JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f']) && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it presses the filter and waits 300 ms' });
+  }, test.limit.slow, { why: 'it presses the filter and waits for the rows' });
   test.run('with y chosen in the selector, only y\'s rows show and every row element is the same', 0.2, async function () {
     if (!ok()) return false;
     await ev('K.pickWho("y"); return true;');
-    await sleep(300);
+    await shownIs(['b', 'c', 'e']);
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(["a", "b", "c", "d", "e", "f"]);');
     return (JSON.stringify(shown) === JSON.stringify(['b', 'c', 'e']) && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it picks in the selector and waits 300 ms' });
+  }, test.limit.slow, { why: 'it picks in the selector and waits for the rows' });
   test.run('with the selector unselected, every row shows again in the same row elements', 0.2, async function () {
     if (!ok()) return false;
     await ev('K.pickWho(""); return true;');
-    await sleep(300);
+    await shownIs(SIX);
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(["a", "b", "c", "d", "e", "f"]);');
     return (JSON.stringify(shown) === JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f']) && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it clears the selector and waits 300 ms' });
+  }, test.limit.slow, { why: 'it clears the selector and waits for the rows' });
 
   test.run('typing "eve" moves eve\'s row first, the same element', 0.2, async function () {
     if (!ok()) return false;
     if (!(await ev('return K.type("eve");'))) return false;
-    await sleep(600);
+    await shownBe(function (s) { return s[0] === 'e'; });
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(["e"]);');
     return (shown[0] === 'e' && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it types words and waits 600 ms for the rows' });
+  }, test.limit.slow, { why: 'it types words and waits for the rows' });
   test.run('with words typed, every row element kept is the same', 0.2, async function () {
     if (!ok()) return false;
     const notSame = await ev('return K.same(K.shown());');
@@ -1275,11 +1278,11 @@ async function keptPart() {
   test.run('with the words cleared, the same row elements move back to their order', 0.2, async function () {
     if (!ok()) return false;
     await ev('return K.type("");');
-    await sleep(600);
+    await shownIs(SIX);
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(["a", "b", "c", "d", "e", "f"]);');
     return (JSON.stringify(shown) === JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f']) && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it clears the words and waits 600 ms for the rows' });
+  }, test.limit.slow, { why: 'it clears the words and waits for the rows' });
 
   test.run('in all of this the list never redrew, its table being the one first drawn', 0.2, async function () {
     if (!ok()) return false;
@@ -1295,9 +1298,7 @@ async function keptPart() {
     if (free.done) return;
     free.done = true;
     if (chrome && chrome.kid) chrome.kid.kill();
-    if (node && node.child) node.child.kill();
     try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
-    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
   };
   test.after(free);
 }
@@ -1318,15 +1319,15 @@ async function bubblePart() {
     chrome = H.findChrome();
     return (!!chrome) ? true : false;
   }, test.limit.quick);
-  test.run('a scratch node comes up with its DEBUG on', 0.2, async function () {
+  test.run('the provided node answers with its DEBUG on', 0.2, async function () {
     if (!chrome) return false;
     await freeWorlds();
-    node = await H.scratchNode();
+    node = await H.providedNode();
     WORLDS.push(function () { return free(); });
     page = null;
     return (node.up && node.debug) ? true : false;
-  }, test.limit.slow, { why: 'it starts a scratch node' });
-  test.run('a Chrome page opens on the scratch node', 0.2, async function () {
+  }, test.limit.slow, { why: 'it asks the provided node' });
+  test.run('a Chrome page opens on the provided node', 0.2, async function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     page = await H.providedPage(chrome);
@@ -1433,9 +1434,7 @@ async function bubblePart() {
     if (free.done) return;
     free.done = true;
     if (page && page.kid) page.kid.kill();
-    if (node && node.child) node.child.kill();
     try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
-    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
   };
   test.after(free);
 }
@@ -1446,16 +1445,16 @@ async function popupPart() {
   const path = require('path');
   const RUN = path.resolve(__dirname, '..', '..', '..', '..');
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-  const { scratchNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
   let node, chrome, made, a0, a1, b1, a2, l1;
-  test.run('a scratch node and a Chrome page come up for the dropdowns', 0.2, async function () {
+  test.run('the provided node answers and a Chrome page opens for the dropdowns', 0.2, async function () {
     await freeWorlds();
-    node = await scratchNode();
+    node = await providedNode();
     WORLDS.push(function () { return free(); });
     chrome = await providedPage(findChrome());
     return (node.up && !chrome.error) ? true : false;
-  }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
+  }, test.limit.slow, { why: 'it opens a Chrome page on the provided node' });
   test.run('three search dropdowns of 40 rows, each in a 48 px box cutting off its overflow, a block over the space below the first two', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await chrome.send('Page.navigate', { url: node.base + '/' });
@@ -1477,21 +1476,20 @@ async function popupPart() {
       'return JSON.stringify({ field: [Math.round(f.left), Math.round(f.top)], fieldInBox: f.top >= b.top - 1 && f.bottom <= b.bottom + 1, open: open, list: [Math.round(l.left), Math.round(l.top), Math.round(l.right), Math.round(l.bottom)], ' +
       'below: l.bottom > b.bottom + 20, seen: !!hit && z.list.contains(hit), inWindow: l.top >= 0 && l.left >= 0 && l.bottom <= window.innerHeight && l.right <= window.innerWidth, fills: l.height >= window.innerHeight - 2 && l.width >= window.innerWidth - 2 }); }())').then(JSON.parse);
   };
-  const press = function (k) { return chrome.evaluate('window.__z[' + JSON.stringify(k) + '].field.click(); true').then(function () { return sleep(600); }); };
+  const press = function (k) { return chrome.evaluate('window.__z[' + JSON.stringify(k) + '].field.click(); true').then(function () { return until(function () { return look(k).then(function (l) { return l.open; }); }, 5000); }); };
   const key = async function (k, code) {
     await chrome.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k, windowsVirtualKeyCode: code });
     await chrome.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k, windowsVirtualKeyCode: code });
-    await sleep(400);
   };
   test.run('pressing the first dropdown opens its list', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
-    await sleep(800);
+    await until(function () { return look('a').then(function (l) { return !l.open && l.fieldInBox; }); }, 5000);
     a0 = await look('a');
     await press('a');
     a1 = await look('a');
     return (a1.open) ? true : false;
-  }, test.limit.slow, { why: 'it waits 1.4 s for the list to open' });
+  }, test.limit.slow, { why: 'it waits for the list to open' });
   test.run('the first dropdown\'s field stays where it was, in its box', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
@@ -1524,6 +1522,7 @@ async function popupPart() {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
     await key('Escape', 27);
+    await until(function () { return look('b').then(function (l) { return !l.open; }); }, 5000);
     return (!(await look('b')).open) ? true : false;
   }, test.limit.quick);
   test.run('a press outside closes the open list', 0.2, async function () {
@@ -1531,9 +1530,9 @@ async function popupPart() {
     if (made !== 'made') return false;
     await press('a');
     await chrome.evaluate('(function () { var e = document.elementFromPoint(window.innerWidth - 5, 5) || document.body; e.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); e.click(); }()); true');
-    await sleep(500);
+    await until(function () { return look('a').then(function (l) { return !l.open; }); }, 5000);
     return (!(await look('a')).open) ? true : false;
-  }, test.limit.slow, { why: 'it waits 1.1 s for the list to open and close' });
+  }, test.limit.slow, { why: 'it waits for the list to open and close' });
   test.run('a dropdown low in the window opens its list inside the window, seen', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
@@ -1546,8 +1545,6 @@ async function popupPart() {
     free.done = true;
     try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) {  }
     try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
-    try { if (node && node.child) node.child.kill(); } catch (e) {  }
-    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
   };
   test.after(free);
 }
@@ -1558,7 +1555,7 @@ async function tilesPart() {
   const path = require('path');
   const RUN = path.resolve(__dirname, '..', '..', '..', '..');
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-  const { scratchNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
   const match = LOADER.requireScript('spirit/search/object/script.js');
 
   let table, node, chrome, loaded, plain, nest, searching, nest2, best, expected, probe, missed, none, order, picked1,
@@ -1581,13 +1578,13 @@ async function tilesPart() {
     const row = { label: 'Nest' };
     return (match.probabilityStringObjectMatch('Nest', row) > 0) ? true : false;
   }, test.limit.quick);
-  test.run('a scratch node and a Chrome page come up for the tiles', 0.2, async function () {
+  test.run('the provided node answers and a Chrome page opens for the tiles', 0.2, async function () {
     await freeWorlds();
-    node = await scratchNode();
+    node = await providedNode();
     WORLDS.push(function () { return free(); });
     chrome = await providedPage(findChrome());
     return (node.up && !chrome.error) ? true : false;
-  }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
+  }, test.limit.slow, { why: 'it opens a Chrome page on the provided node' });
   const js = function (s) { return chrome.evaluate(s); };
   test.run('the search element loads on the page', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
@@ -1599,7 +1596,7 @@ async function tilesPart() {
   const read = async function () {
     return JSON.parse(await js('(function () { var c = window.__box; var tiles = [].map.call(c.querySelectorAll(".app-icon"), function (t) { var r = t.getBoundingClientRect(); var bar = t.querySelector(".list-rank"); var fill = bar ? (bar.querySelector("div div") || bar.firstElementChild) : null; var img = [].filter.call(t.querySelectorAll("*"), function (e) { return !e.children.length && /[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}]/u.test(e.textContent); })[0]; var lab = [].filter.call(t.querySelectorAll("*"), function (e) { return !e.children.length && /^(Alpha|Nest|Gamma)$/.test(e.textContent.trim()); })[0]; var rect = function (e) { if (!e) return null; var b = e.getBoundingClientRect(); return { t: Math.round(b.top - r.top), b: Math.round(b.bottom - r.top), l: Math.round(b.left - r.left), r: Math.round(b.right - r.left), w: Math.round(b.width), h: Math.round(b.height) }; }; return { text: t.innerText.replace(/\\s+/g, " ").trim(), w: Math.round(r.width), h: Math.round(r.height), img: rect(img), lab: rect(lab), hasBar: !!bar, bar: rect(bar), fill: rect(fill), colour: fill ? getComputedStyle(fill).borderTopColor : "", number: bar ? bar.getAttribute("title") : "", title: t.getAttribute("title") }; }); var inputs = [].filter.call(c.querySelectorAll("input"), function (i) { return i.getClientRects().length && i.type !== "checkbox"; }); return JSON.stringify({ tiles: tiles, inputs: inputs.length, headers: c.querySelectorAll("th").length, sorts: c.querySelectorAll("[data-sort]").length, tables: c.querySelectorAll("table").length }); })()'));
   };
-  const type = async function (w) { await js('(function () { var i = [].filter.call(window.__box.querySelectorAll("input"), function (x) { return x.getClientRects().length && x.type !== "checkbox"; })[0]; i.value = ' + JSON.stringify(w) + '; i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()'); await sleep(500); };
+  const type = async function (w, done) { await js('(function () { var i = [].filter.call(window.__box.querySelectorAll("input"), function (x) { return x.getClientRects().length && x.type !== "checkbox"; })[0]; i.value = ' + JSON.stringify(w) + '; i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()'); if (done) await until(function () { return read().then(done); }, 5000); };
   test.run('the tiles face draws one tile per row', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:800px;height:500px;display:flex;flex-direction:column;background:#111"; window.__box = d; window.__picked = []; window.__rows = [{ key: "alpha", label: "Alpha", icon: "🅰️" }, { key: "nest", label: "Nest", icon: "🧩", stats: { cpu: 12 }, files: [{ name: "a.txt" }] }, { key: "gamma", label: "Gamma", icon: "🍀" }]; ' + PAGE_DATA + ' window.__rowsB = window.__branchOf(window.__rows); window.__plainTile = function (row, key) { var n = document.createElement("div"); n.className = "app-icon"; var ic = document.createElement("span"); ic.className = "icon"; ic.textContent = row.icon || ""; var bar = document.createElement("div"); bar.className = "tile-bar"; var lb = document.createElement("span"); lb.className = "label"; lb.textContent = row.label || ""; n.appendChild(ic); n.appendChild(bar); n.appendChild(lb); n.addEventListener("click", function () { (window.__picked = window.__picked || []).push(key); }); return n; }; window.__made = window.spirit.element.search.create(d, { face: "tiles", tile: window.__plainTile, data: window.__rowsB, columns: [{ field: "label", label: "Label" }], pick: function (row, key) { window.__picked.push(key); } }); if (window.__made.refresh) window.__made.refresh(); return true; })()');
@@ -1625,7 +1622,7 @@ async function tilesPart() {
   }, test.limit.quick);
   const contained = async function (face) {
     return JSON.parse(await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:820px;top:0;width:400px;height:240px;display:flex;flex-direction:column;background:#111"; var rows = []; for (var i = 0; i < 40; i++) rows.push({ key: "r" + i, label: "Row " + i, icon: "🅰️" }); ' + PAGE_DATA + ' var rowsB = window.__branchOf(rows); var made = window.spirit.element.search.create(d, { face: ' + JSON.stringify(face) + ', tile: window.__plainTile, data: rowsB, columns: [{ field: "label", label: "Label" }] }); if (made.refresh) made.refresh();' +
-      ' return new Promise(function (r) { setTimeout(r, 500); }).then(function () { var box = d.getBoundingClientRect(); var lowest = 0; [].forEach.call(d.querySelectorAll("*"), function (e) { var b = e.getBoundingClientRect(); if (!b.width || !b.height) return; var cut = false; for (var p = e.parentElement; p && p !== d; p = p.parentElement) { var o = getComputedStyle(p).overflowY; if ((o === "auto" || o === "scroll" || o === "hidden") && b.bottom > p.getBoundingClientRect().bottom + 1) { cut = true; break; } } if (!cut) lowest = Math.max(lowest, Math.round(b.bottom)); });' +
+      ' return new Promise(function (r) { var n = 0; (function go() { n += 1; if (n > 600 || (d.querySelectorAll(".app-icon, tr[data-key]").length > 0)) requestAnimationFrame(function () { requestAnimationFrame(r); }); else requestAnimationFrame(go); }()); }).then(function () { var box = d.getBoundingClientRect(); var lowest = 0; [].forEach.call(d.querySelectorAll("*"), function (e) { var b = e.getBoundingClientRect(); if (!b.width || !b.height) return; var cut = false; for (var p = e.parentElement; p && p !== d; p = p.parentElement) { var o = getComputedStyle(p).overflowY; if ((o === "auto" || o === "scroll" || o === "hidden") && b.bottom > p.getBoundingClientRect().bottom + 1) { cut = true; break; } } if (!cut) lowest = Math.max(lowest, Math.round(b.bottom)); });' +
       ' var scrolls = [].some.call([d].concat([].slice.call(d.querySelectorAll("*"))), function (e) { var o = getComputedStyle(e).overflowY; return (o === "auto" || o === "scroll") && e.scrollHeight > e.clientHeight + 1; }); var out = { boxBottom: Math.round(box.bottom), lowest: lowest, scrolls: scrolls }; made.destroy(); d.remove(); return JSON.stringify(out); }); })()'));
   };
   let inTiles = null, inList = null;
@@ -1633,7 +1630,7 @@ async function tilesPart() {
     if (!node || !node.up || !chrome || chrome.error) return false;
     try { inTiles = await contained('tiles'); inList = await contained('pane'); } catch (e) { return false; }
     return (!!inTiles && !!inList) || false;
-  }, test.limit.slow, { why: 'it draws two boxes in Chrome, 500 ms each' });
+  }, test.limit.slow, { why: 'it draws two boxes in Chrome' });
   test.run('as tiles, nothing of the list is drawn below its box', 0.2, function () {
     if (!inTiles) return false;
     return inTiles.lowest <= inTiles.boxBottom + 1 || false;
@@ -1665,11 +1662,11 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('the tiles still stand side by side once words were typed and cleared', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    await type('ga');
-    await type('');
+    await type('ga', function (r) { return r.tiles.some(function (t) { return t.hasBar && t.fill && t.fill.w > 0; }); });
+    await type('', function (r) { return r.tiles.length === 3 && r.tiles.every(function (t) { return !t.hasBar || !t.fill || t.fill.w === 0; }); });
     const ts = await sideBySide();
     return (ts.length === 3 && ts.every(function (t) { return t.top === ts[0].top; })) || false;
-  }, test.limit.slow, { why: 'it types twice, waiting 500 ms each' });
+  }, test.limit.slow, { why: 'it types twice, waiting for the tiles each time' });
   test.run('the tiles face has one search field', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (plain.inputs === 1) ? true : false;
@@ -1685,7 +1682,7 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('with words the label stands where it stood', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    await type('Nest');
+    await type('Nest', function (r) { return r.tiles.length === 3 && /Nest/.test(r.tiles[0].text) && r.tiles[0].hasBar && !!r.tiles[0].fill && r.tiles[0].fill.w > 0; });
     searching = await read();
     nest2 = searching.tiles.filter(function (t) { return /Nest/.test(t.text); })[0] || {};
     return (!!nest2.lab && !!nest.lab && nest2.lab.t === nest.lab.t && nest2.h === nest.h) ? true : false;
@@ -1719,13 +1716,13 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('all three tiles stay while words are typed', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    await type('Nest');
+    await type('Nest', function (r) { return /Nest/.test(r.tiles[0] && r.tiles[0].text); });
     missed = searching.tiles.slice(1);
     return (searching.tiles.length === 3) ? true : false;
   }, test.limit.quick);
   test.run('with words sharing no letter with a tile, the tiles stay and every bar is empty (the lowest place)', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    await type('#####');
+    await type('#####', function (r) { return r.tiles.length === 3 && r.tiles.every(function (t) { return t.hasBar && (!t.fill || t.fill.w === 0); }); });
     none = await read();
     return (none.tiles.length === 3 && none.tiles.every(function (t) { return t.hasBar && (!t.fill || t.fill.w === 0); })) ? true : false;
   }, test.limit.quick);
@@ -1733,30 +1730,32 @@ async function tilesPart() {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (missed.length === 2) ? true : false;
   }, test.limit.quick);
-  const press = async function (key) { await js('(function () { var at = document.activeElement || document.body; at.dispatchEvent(new KeyboardEvent("keydown", { key: ' + JSON.stringify(key) + ', bubbles: true, cancelable: true })); return true; })()'); await sleep(120); };
+  const press = async function (key) { await js('(function () { var at = document.activeElement || document.body; at.dispatchEvent(new KeyboardEvent("keydown", { key: ' + JSON.stringify(key) + ', bubbles: true, cancelable: true })); return true; })()'); };
   test.run('pressing Right, Right, Left and Enter picks one tile', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    await type('');
+    await type('', function (r) { return r.tiles.length === 3 && r.tiles.every(function (t) { return !t.hasBar || !t.fill || t.fill.w === 0; }); });
     await js('[].filter.call(window.__box.querySelectorAll("input"), function (x) { return x.getClientRects().length && x.type !== "checkbox"; })[0].focus(); true');
     order = (await read()).tiles.map(function (t) { return t.text; });
     await press('ArrowRight');
     await press('ArrowRight');
     await press('ArrowLeft');
     await press('Enter');
+    await until(function () { return js('window.__picked.length >= 1'); }, 5000);
     picked1 = JSON.parse(await js('JSON.stringify(window.__picked)'));
     return (picked1.length === 1) ? true : false;
-  }, test.limit.slow, { why: 'it types and presses four keys, waiting each' });
+  }, test.limit.slow, { why: 'it types and presses four keys' });
   test.run('a further Right and Enter picks the next tile', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await press('ArrowRight');
     await press('Enter');
+    await until(function () { return js('window.__picked.length >= 2'); }, 5000);
     picked2 = JSON.parse(await js('JSON.stringify(window.__picked)'));
     return (picked2.length === 2 && picked2[0] !== picked2[1]) ? true : false;
   }, test.limit.quick);
   test.run('pressing the Gamma tile picks gamma', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await js('window.__picked.length = 0; [].filter.call(window.__box.querySelectorAll(".app-icon"), function (t) { return /Gamma/.test(t.innerText); })[0].click(); true');
-    await sleep(150);
+    await until(function () { return js('window.__picked[0] === "gamma"'); }, 5000);
     return (await js('window.__picked[0] === "gamma"')) ? true : false;
   }, test.limit.quick);
   const tip = async function (label) {
@@ -1778,11 +1777,11 @@ async function tilesPart() {
   }, test.limit.quick);
   test.run('a pane stays a table with headers', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
-    pane = await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:500px;height:200px"; window.spirit.element.search.create(d, { data: window.__rowsB, columns: [{ field: "label", label: "Label" }] }); return new Promise(function (r) { setTimeout(function () { var n = JSON.stringify({ tiles: d.querySelectorAll(".app-icon").length, headers: d.querySelectorAll("th").length }); d.remove(); r(n); }, 300); }); })()');
+    pane = await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:500px;height:200px"; window.spirit.element.search.create(d, { data: window.__rowsB, columns: [{ field: "label", label: "Label" }] }); return new Promise(function (r) { var k = 0; (function go() { k += 1; if (k > 600 || d.querySelectorAll("tr[data-key]").length > 0) requestAnimationFrame(function () { var n = JSON.stringify({ tiles: d.querySelectorAll(".app-icon").length, headers: d.querySelectorAll("th").length }); d.remove(); r(n); }); else requestAnimationFrame(go); }()); }); })()');
     pn = JSON.parse(pane);
     return (pn.tiles === 0 && pn.headers > 0) ? true : false;
   }, test.limit.quick);
-  const make = function (opts) { return js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:800px;height:500px;display:flex;flex-direction:column;background:#111"; window.__t = d; window.__faces = []; window.__tl = window.spirit.element.search.create(d, Object.assign({ tile: window.__plainTile, data: window.__rowsB, columns: [{ field: "label", label: "Label" }], onFace: function (f) { window.__faces.push(f); } }, ' + JSON.stringify(opts) + ')); if (window.__tl.refresh) window.__tl.refresh(); return new Promise(function (r) { setTimeout(function () { r(true); }, 300); }); })()'); };
+  const make = function (opts) { return js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:800px;height:500px;display:flex;flex-direction:column;background:#111"; window.__t = d; window.__faces = []; window.__tl = window.spirit.element.search.create(d, Object.assign({ tile: window.__plainTile, data: window.__rowsB, columns: [{ field: "label", label: "Label" }], onFace: function (f) { window.__faces.push(f); } }, ' + JSON.stringify(opts) + ')); if (window.__tl.refresh) window.__tl.refresh(); return new Promise(function (r) { var n = 0; (function go() { n += 1; if (n > 600 || d.querySelectorAll(".app-icon, .zz-tile, tr[data-key], [id$=field]").length > 0) requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); else requestAnimationFrame(go); }()); }); })()'); };
   const drop = function () { return js('(function () { if (window.__t) window.__t.remove(); return true; })()'); };
   const toggles = function () { return js('window.__t.querySelectorAll(".list-toggle").length'); };
   test.run('a dropdown has no toggle, even with a tile part', 0.2, async function () {
@@ -1840,7 +1839,7 @@ async function tilesPart() {
     return js('(function () { if (window.__t) window.__t.remove(); var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:800px;height:500px;display:flex;flex-direction:column;background:#111"; window.__t = d; window.__tilePressed = []; window.__tPicked = []; ' +
       'var o = Object.assign({ data: window.__rowsB, columns: [{ field: "label", label: "Label" }], pick: function (row, key) { window.__tPicked.push(key); } }, ' + JSON.stringify(o) + '); ' +
       (o.withTile ? 'o.tile = function (row, key) { var n = document.createElement("div"); n.className = "zz-tile"; n.setAttribute("data-key", key); n.textContent = "tile " + key; n.addEventListener("click", function () { window.__tilePressed.push(key); }); return n; }; ' : '') +
-      'delete o.withTile; window.__tl = window.spirit.element.search.create(d, o); if (window.__tl.refresh) window.__tl.refresh(); return new Promise(function (r) { setTimeout(function () { r(true); }, 300); }); })()');
+      'delete o.withTile; window.__tl = window.spirit.element.search.create(d, o); if (window.__tl.refresh) window.__tl.refresh(); return new Promise(function (r) { var n = 0; (function go() { n += 1; if (n > 600 || d.querySelectorAll(".app-icon, .zz-tile, tr[data-key], [id$=field]").length > 0) requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); else requestAnimationFrame(go); }()); }); })()');
   };
   const own = function () { return js('JSON.stringify({ toggles: window.__t.querySelectorAll(".list-toggle").length, plain: window.__t.querySelectorAll(".app-icon").length, mine: window.__t.querySelectorAll(".zz-tile").length, headers: window.__t.querySelectorAll("th").length })'); };
   let tp = null, noPart = null, noPartTiles = null;
@@ -1891,20 +1890,18 @@ async function tilesPart() {
     if (free.done) return;
     free.done = true;
     if (chrome && chrome.kid) chrome.kid.kill();
-    if (node && node.child) node.child.kill();
     try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
-    try { if (node && typeof node.release === 'function') await node.release(); else if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
   };
   test.after(free);
 }
 
 
 async function reconnectPart() {
-  const { scratchNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
   let node, chrome, made, asked0 = 0;
-  test.run('a search on a scratch node\'s face page, asking through its own search and refreshed as its mounter does, draws its first answer', 0.2, async function () {
+  test.run('a search on the provided node\'s face page, asking through its own search and refreshed as its mounter does, draws its first answer', 0.2, async function () {
     await freeWorlds();
-    node = await scratchNode();
+    node = await providedNode();
     WORLDS.push(function () { return free(); });
     chrome = await providedPage(findChrome());
     if (!node.up || chrome.error) return false;
@@ -1920,7 +1917,7 @@ async function reconnectPart() {
     const linked = await until(function () { return chrome.evaluate('window.__r.up === true'); }, 15000);
     asked0 = await chrome.evaluate('window.__r.asked');
     return (!!first && !!linked) || false;
-  }, test.limit.slow, { why: 'it starts a node, opens Chrome, waits for the stream' });
+  }, test.limit.slow, { why: 'it opens Chrome on the provided node and waits for the stream' });
   test.run('when the node restarts under the search and the stream is back, the search asks once more by itself, nothing typed', 0.8, async function () {
     if (made !== 'made') return false;
     await node.restart();
@@ -1937,7 +1934,6 @@ async function reconnectPart() {
     if (free.done) return;
     free.done = true;
     if (chrome && chrome.kid) chrome.kid.kill();
-    try { if (node && typeof node.release === 'function') await node.release(); } catch (e) {  }
   };
   test.after(free);
 }
