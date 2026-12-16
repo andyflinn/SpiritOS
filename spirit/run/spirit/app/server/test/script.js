@@ -5,7 +5,7 @@ const LOADER = require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/app/server/script.js';
 const BRANCH = 'spirit/app/script.js';
 const NAME = 'spirit.app';
@@ -35,7 +35,7 @@ async function rowOf(key) {
 }
 
 const W = { declared: [], node: null, rows: [], plain: null, intrinsic: null };
-test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) {  } });
+test.after(async function () { if (W.plain) await ask(NAME + '.active', { key: W.plain.key, active: W.plain.active === true }); });
 
 test.run('spirit.requireScript of its path hands back verbs, and nothing else', 0.2, function () {
   return (!!M && typeof M.verbs === 'function' && same(Object.keys(M), ['verbs'])) || false;
@@ -58,10 +58,10 @@ test.run('on a relay it hands the same answers as on a node', 0.2, function () {
   return (!!got && node.length > 0 && same(Object.keys(got).sort(), node)) || false;
 }, test.limit.quick);
 
-test.run('a scratch node comes up', 0.2, async function () {
-  W.node = await scratchNode();
+test.run('the provided node is up', 0.2, async function () {
+  W.node = await providedNode();
   return (!!W.node && W.node.up) || false;
-}, test.limit.long, { why: 'it starts a scratch node' });
+}, test.limit.quick);
 test.run('search with no q answers the node\'s apps as {ok, items, more}, each label its row as JSON under the item\'s key', 0.2, async function () {
   const r = await ask(NAME + '.search', {});
   W.rows = rowsOf(r);
