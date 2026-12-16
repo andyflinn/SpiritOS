@@ -2,16 +2,13 @@
 
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
-const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
-const REPO = path.resolve(RUN, '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
 const VENDORED_FOLDERS = LOADER.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-const { freePort, until, sleep, providedPage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until, providedNode, providedPage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -27,12 +24,7 @@ const PANEL = path.join(RUN, 'spirit', 'element', 'panel', 'script.js');
 const USERS = { appSelector: path.join(RUN, 'spirit', 'element', 'script.js'), file: path.join(RUN, 'spirit', 'app', 'file', 'element', 'script.js') };
 const PLANT = { 'zzFiles/notes.txt': 'alpha\nbeta\n' };
 
-function scratch() {
-  const root = LABH.scratchTree().root;
-  const run = path.join(root, 'spirit', 'run');
-  Object.keys(PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), PLANT[f]); });
-  return { root: root, run: run };
-}
+
 async function call(base, verb, args) {
   try {
     const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
@@ -40,14 +32,6 @@ async function call(base, verb, args) {
     return { status: r.status, text: text, body: parsed(text) };
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
-async function boot(run) {
-  const port = await freePort();
-  const child = LABH.startNodeOn(run, port);
-  const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
-  return { child: child, base: base, up: !!up };
-}
-function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 
 const HANDS = '(function () {' +
   'function box() { return document.getElementById("zzBox"); }' +
@@ -73,7 +57,7 @@ const HANDS = '(function () {' +
   '  markedShown: function (name) { return all("[data-zz-" + name + "]").length; },' +
   '}; return "hands"; }())';
 
-let pushing, s, live, c, heardBefore, N, where, bars, marks, detail, agent, off, loaded, planted, found, people,
+let pushing, c, heardBefore, N, where, bars, marks, detail, agent, off, loaded, planted, found, people,
   relay, contact, D, planted2, listBar, a, b, thrown;
 test.run('spirit/element/panel/script.js is there', 0.2, function () {
   return (fs.existsSync(PANEL)) ? true : false;
@@ -94,15 +78,15 @@ test.run('no app or element under spirit/ calls navigation.push', 0.2, function 
   pushing = codeNaming(/navigation\.push\s*\(/).filter(function (f) { return f.split(path.sep)[0] === 'spirit'; });
   return (!pushing.length) ? true : false;
 }, test.limit.quick);
-test.run('a scratch node comes up', 0.2, async function () {
-  s = scratch();
-  live = [];
+test.run('the provided node answers, with a notes file planted in its tree', 0.2, async function () {
   c = null;
   heardBefore = Infinity;
-  N = await boot(s.run);
-  live.push(N.child);
-  return (N.up) ? true : false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+  N = await providedNode();
+  if (!N.up || !N.run) return false;
+  const p = PLANTER.planter(N.run, test);
+  Object.keys(PLANT).forEach(function (f) { p.plant(f, PLANT[f]); });
+  return true;
+}, test.limit.quick);
 test.run('Chrome is here', 0.2, function () {
   if (!N || !N.up) return false;
   where = findChrome();
@@ -117,7 +101,7 @@ test.run('a Chrome page opens', 0.2, async function () {
 const open = async function () {
   await c.evaluate('window.__zzOld = true').catch(function () {});
   await c.send('Page.navigate', { url: N.base + '/' });
-  const up = await until(function () { return c.evaluate('!window.__zzOld && !!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream)'); }, 20000);
+  const up = await until(function () { return c.evaluate('!window.__zzOld && !!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body)'); }, 20000);
   await c.evaluate(HANDS);
   return up;
 };
@@ -128,6 +112,7 @@ test.run('the face shell has its spirit', 0.2, async function () {
   return (await open()) ? true : false;
 }, test.limit.slow, { why: 'it opens a Chrome page, which takes past a second on Windows' });
 const T = function (expr) { return c.evaluate('window.__t.' + expr); };
+const layer = function (name) { return until(function () { return T('markLayer(' + JSON.stringify(name) + ')').then(function (n) { return n > 0 ? n : 0; }); }, 10000).then(function (n) { return n || 0; }); };
 const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 8000); };
 const selector = function (face) {
   return c.evaluate('(function () { if (window.__sel) window.__sel.destroy(); var old = document.getElementById("zzBox"); if (old) old.remove(); var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return spirit.requireScript("spirit/element/script.js").then(function () { window.__sel = spirit.element.create(b, { face: ' + JSON.stringify(face) + ' }); return "made"; }); }())');
@@ -229,7 +214,7 @@ test.run('Files reopened in the same session shows what was there, with its word
   if (!where) return false;
   if (!c || c.error) return false;
   await T('type("notes")');
-  await sleep(500);
+  await waitFor('rows().indexOf("zzFiles/notes.txt") !== -1', 10000);
   await T('close("Files")');
   await waitFor('bars().length === 0');
   await T('press("spirit.app.file")');
@@ -264,11 +249,10 @@ test.run('the Agent\'s ✕ hides the detail, which stays on the page, out of vie
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
-  await sleep(1000);
-  detail = await T('markLayer("detail")');
+  detail = await layer('detail');
   await T('close("Agent")');
   return (await waitFor('bars().length === 0 && rows().indexOf("spirit.app.agent") !== -1') && detail > 0 && (await T('marked("detail")')) > 0) ? true : false;
-}, test.limit.slow, { why: 'it waits a second, then closes the Agent and waits' });
+}, test.limit.slow, { why: 'it waits for the detail to be drawn, then closes the Agent and waits' });
 test.run('when the Agent is pressed again, the same detail shows', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -296,12 +280,11 @@ test.run('app.active switches the Agent off', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
-  await sleep(2000);
-  agent = await T('markLayer("agent")');
+  agent = await layer('agent');
   heardBefore = c.heard.length;
   off = await call(N.base, 'spirit.app.active', { key: 'spirit.app.agent', active: false });
   return (off.status === 200) ? true : false;
-}, test.limit.slow, { why: 'it waits 2 s, then asks the node to switch it off' });
+}, test.limit.slow, { why: 'it waits for the Agent to be drawn, then asks the node to switch it off' });
 test.run('the Agent\'s open layer leaves the view', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -327,10 +310,9 @@ test.run('after the shell boots again none of the Agent is loaded', 0.2, async f
   await open();
   await selector('tiles');
   await waitFor('tiles().indexOf("spirit.app.file") !== -1', 10000);
-  await sleep(2000);
   loaded = await c.evaluate('performance.getEntriesByType("resource").map(function (e) { return e.name.replace(/^https?:\\/\\/[^/]+/, ""); }).filter(function (n) { return /\\/spirit\\/app\\/agent\\//.test(n); })');
   return (Array.isArray(loaded) && !loaded.length && (await c.evaluate('!(window.spirit.app && window.spirit.app.agent)'))) ? true : false;
-}, test.limit.slow, { why: 'it reboots the shell and waits 2 s for any load' });
+}, test.limit.slow, { why: 'it reboots the shell and waits for its tiles' });
 const zzKey = require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
 test.run('a person is in the book', 0.2, async function () {
   if (!N || !N.up) return false;
@@ -443,8 +425,7 @@ const openOne = async function (key, mark) {
 await T('markBefore()');
 await T('openRow(' + JSON.stringify(key) + ')');
 const up = await waitFor('bars().length === 1 && bars()[0] !== ' + JSON.stringify(listBar), 10000);
-await sleep(1000);
-return up ? T('markLayer(' + JSON.stringify(mark) + ')') : 0;
+return up ? layer(mark) : 0;
 };
 const closeOne = async function () { const b = (await T('bars()'))[0]; await T('close(' + JSON.stringify(String(b || '').slice(-12)) + ')'); return waitFor('bars()[0] === ' + JSON.stringify(listBar), 10000); };
 const inView = function () { return c.evaluate('String((document.getElementById("zzBox") || {}).innerText || "")'); };
@@ -500,10 +481,6 @@ test.run('no uncaught error is thrown on the page outside the Agent, up to the A
     .filter(function (m) { const d = (m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description) || m.params.exceptionDetails.text; return !/^\s+at .*spirit\/app\/agent\//m.test(String(d)); }).length;
   return thrown === 0;
 }, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
-test.after(async function () {
-  if (N) await stop(N.child);
-  (live || []).forEach(function (x) { try { x.kill(); } catch (e) {  } });
+test.after(function () {
   if (c && c.kid) { try { c.kid.kill(); } catch (e) {  } }
-  await sleep(300);
-  try { if (s) LABH.freeTree(s); } catch (e) {  }
 });
