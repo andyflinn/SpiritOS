@@ -7,7 +7,7 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 ## Requirements
 
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `node`, own `true` (it turns the apps of its scripts on in its copy and writes the copy's environment).
-- Handed two scripts in one run, it makes one copy of the tree with a node of its own for both.
+- Handed two scripts in one run, it takes the one node its runner hands it for both, and starts no node of its own (goal/G49.70, Andy: *"all general tests broswer or node or none, MUST rely only on the browser and the node provided"*); on it, it turns on the apps of the scripts it judges (spirit.app.active, then their verb lists), as the node is reset.
 - A planted script whose `module.exports` is its value keeps *"on the node, the script loads, answers at once and stands at spirit.<path minus spirit>"*; one whose `module.exports` is a promise is red on it.
 - One pollution rule, the node's face of the page rules' window, console, interval and wire checks (goal/G49.42; Andy: *"the equivalent form of pollution can be in run://, on the window object or the node's"*, *"are you going to apply all those rules to run://, gobalThis AND window??????"*, *"GO!"*). Loading a script, per script and over the whole tree:
   - leaves nothing new in run:// beside `spirit/` (judged for a program too);

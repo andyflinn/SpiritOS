@@ -37,14 +37,16 @@ const RUNWISE = 'on the node, loading it leaves nothing new in run:// beside spi
 const SILENT = 'on the node, loading it prints nothing';
 const TIMERS = 'on the node, loading it leaves no timer running';
 const WIRE = 'on the node, every connection it opens as it loads goes through spirit';
-const COPY = 'a copy of the tree with a node of its own is made to require the scripts in';
+const COPY = 'the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in';
 const V = {};
 const said = function (script, title) { return (V[script] || {})[title]; };
-test.run('the module judges the planted scripts in one copy of the tree', 0.4, async function () {
+test.run('the module judges the planted scripts on the one node it is handed, as a runner hands it', 0.4, async function () {
+  const N = await SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').scratchNode({});
+  if (!N || !N.up) return false;
   const kept = [];
   const afters = [];
   const T = { limit: test.limit, run: function (t, severity, body, limit, opts) { kept.push({ title: t, body: body, script: (opts && opts.script) || '' }); }, after: function (fn) { afters.push(fn); }, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
-  const tools = { test: T, run: PLANT, spirit: SPIRIT, before: function (run) { Object.keys(FILES).forEach(function (rel) { plantIn(run, rel, FILES[rel]); }); } };
+  const tools = { test: T, run: PLANT, spirit: SPIRIT, node: { node: N }, before: function (run) { Object.keys(FILES).forEach(function (rel) { plantIn(run, rel, FILES[rel]); }); } };
   Object.keys(FILES).forEach(function (rel) { RULE.checks(rel, tools); });
   try {
     for (const k of kept) {
@@ -52,14 +54,14 @@ test.run('the module judges the planted scripts in one copy of the tree', 0.4, a
       try { v = (await k.body()) === true; } catch (e) { v = null; }
       (V[k.script] = V[k.script] || {})[k.title] = v;
     }
-  } finally { for (const fn of afters) { try { await fn(); } catch (e) {  } } }
+  } finally { for (const fn of afters) { try { await fn(); } catch (e) {  } } try { await N.release(); } catch (e) {  } }
   return kept.filter(function (k) { return k.title === COPY; }).length === 1 || false;
-}, test.limit.long, { why: 'it starts a scratch node and requires the planted scripts' });
+}, test.limit.long, { why: 'it starts the node a runner would hand and requires the planted scripts on it' });
 
-test.run('it hands out appliesTo, its resource node, own true, its forbids and checks', 0.4, function () {
-  return (typeof RULE.appliesTo === 'function' && RULE.resource === 'node' && RULE.own === true && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
+test.run('it hands out appliesTo, its resource node, own false (it takes the node it is handed), its forbids and checks', 0.4, function () {
+  return (typeof RULE.appliesTo === 'function' && RULE.resource === 'node' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
-test.run('a copy of the tree with a node of its own is made, once for all the scripts', 0.4, function () {
+test.run('the handed node is taken once for all the scripts, no node of its own started', 0.4, function () {
   return said('', COPY) === true;
 }, test.limit.quick);
 test.run('a planted script that answers at once with its value keeps the rule', 0.4, function () {

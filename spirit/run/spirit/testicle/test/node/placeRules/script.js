@@ -24,23 +24,24 @@ function checks(scriptPath, tools) {
   if (rel) E.given.push(rel);
   if (!E.said) {
     E.said = true;
-    const { scratchNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-    test.run('a copy of the tree with a node of its own is made to require the scripts in', 0.2, async function () {
+    const { until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+    test.run('the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in', 0.2, async function () {
+      const n = tools.node && tools.node.node;
+      if (!n || !n.base || !(n.run || n.root)) return false;
+      E.node = n;
+      E.run = n.run || path.join(n.root, 'spirit', 'run');
+      if (typeof tools.before === 'function') await tools.before(E.run);
       const apps = (E.given.length ? E.given : tools.files().all.filter(function (f) { return f.indexOf('spirit/app/') === 0; }))
-        .map(function (f) { return (/^spirit\/app\/([^/]+)\//.exec(f) || [])[1]; }).filter(function (a, i, all) { return a && all.indexOf(a) === i; });
-      E.node = await scratchNode({ servers: apps.map(function (n) { return SPIRIT.dottedPath('spirit/app/' + n); }), before: tools.before });
-      if (!E.node || !E.node.up) return false;
-      if (!E.node.root) return false;
-      E.root = E.node.root;
-      E.run = path.join(E.root, 'spirit', 'run');
+        .map(function (f) { return (/^spirit\/app\/([^/]+)\//.exec(f) || [])[1]; }).filter(function (x, i, all) { return x && all.indexOf(x) === i; });
+      const post = function (call, args) { return fetch(n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) }).then(function (r) { return r.json().then(function (x) { return { status: r.status, body: x }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; }); };
+      for (const name of apps.map(function (x) { return SPIRIT.dottedPath('spirit/app/' + x); })) {
+        await post('spirit.app.active', { key: name, active: true });
+        await until(function () { return post('spirit.verb', { branch: name, which: '' }).then(function (r) { return !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 15000);
+      }
       const env = path.join(E.run, 'spirit', 'state', 'environment.json');
-      if (!fs.existsSync(env)) { fs.mkdirSync(path.dirname(env), { recursive: true }); fs.writeFileSync(env, JSON.stringify({ PORT: Number(new URL(E.node.base).port) })); }
+      if (!fs.existsSync(env)) { fs.mkdirSync(path.dirname(env), { recursive: true }); fs.writeFileSync(env, JSON.stringify({ PORT: Number(new URL(n.base).port) })); }
       return fs.existsSync(path.join(E.run, 'spirit/script.js')) || false;
-    }, test.limit.slow, { why: 'it starts a scratch node on a copy of the tree' });
-    test.after(async function () {
-      if (E.node && E.node.child) { try { E.node.child.kill(); } catch (e) {  } await new Promise(function (r) { setTimeout(r, 300); }); }
-      if (E.root) try { SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(E); } catch (e) {  }
-    });
+    }, test.limit.slow, { why: 'it turns on, on the node it is handed, the apps of the scripts it judges' });
   }
 
   if (!rel) {
@@ -122,4 +123,4 @@ function checks(scriptPath, tools) {
 }
 
 const FORBIDS_NAMES = [];
-module.exports = { appliesTo: appliesTo, resource: 'node', own: true, forbids: FORBIDS_NAMES, checks: checks };
+module.exports = { appliesTo: appliesTo, resource: 'node', own: false, forbids: FORBIDS_NAMES, checks: checks };
