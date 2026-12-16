@@ -100,7 +100,7 @@ vertically"*.
 ### Opened on an item, in a real browser (goal/G41.22)
 
 The page above has no layout, so what fills and what scrolls is asked of Chrome: `./deskDetails-opened.html`, opened at
-`/spirit/app/desk/element/deskDetails/test/deskDetails-opened.html` on a scratch node (`spirit/testicle/headLessChrome/script.js`),
+`/spirit/app/desk/element/deskDetails/test/deskDetails-opened.html` on the node its run provides, goal/G49.70 (`spirit/testicle/headLessChrome/script.js`),
 opens the panel in the home page's app area (`#app-container` > `#app-header`, `#app-content`, under `/shell.css`) on
 an item with 200 chat lines and a long box. The desk is a stand-in that answers the reads.
 
@@ -133,7 +133,7 @@ an item with 200 chat lines and a long box. The desk is a stand-in that answers 
 Andy: *"while your mucking with desk, can you make sure that all delete and close buttons are armingButton's? box."* The box: every Delete and every Close press in Desk (its rows, the item detail, the rule dialog) is an armingButton, and *"A test presses each one once on the real page and finds that nothing happened."*
 
 - **Every Close is an armingButton**: a done item's (desk/G3.8 pressed it at once) and a goal's with nothing open (goal/G6.6 pressed it at once), as the early Close and a goal's with items open already were. The first press arms it and writes nothing, the second sends `press.close`.
-- **On the real page**: a scratch node with desk on, a goal, an item pressed done and an item in design mode; each detail opened from Desk's List. The done item's Close pressed once leaves it done and stands armed; the design item's Delete pressed once leaves it there, its status as before and still offering Delete, and stands armed.
+- **On the real page**: the node its run provides, with desk on, a goal, an item pressed done and an item in design mode; each detail opened from Desk's List. The done item's Close pressed once leaves it done and stands armed; the design item's Delete pressed once leaves it there, its status as before and still offering Delete, and stands armed.
 
 ## What its test must try to break (goal/G43.30)
 
@@ -173,9 +173,9 @@ A goal's Close counts its open items from the rows the page holds (goal/G48.8); 
 ## The job row: [job] [Review] (goal/G49.49)
 
 The box: *"Desk's item detail has a row [job] [Review]; the item's box goes to the job; the answer lands in the item's
-chat."* Asked of a real browser on a scratch node with the agent and desk on and a stand-in provider: the detail shows a
+chat."* Asked of the browser and the node its run provides, with the agent and desk on and a stand-in provider, its review job file, pairing, provider and model put back after: the detail shows a
 `Review` button beside a job dropdown; with the job picked and Review pressed the header gets the item's title and box;
-the line `from: job/model/provider` lands in that item's chat; with the page closed right after the press it still lands.
+the line `from: job/model/provider` lands in that item's chat; with the page closed right after the press, the stand-in holding its answer until the page is gone, it still lands.
 
 ### What its test must try to break
 
@@ -185,6 +185,6 @@ No Review button; a box or title not handed over; the line in another item; a ru
 
 The box, point 10: *"Desk's Review names chat.reply instead of chat.add"*, the callback's `into` argument taking the wrapped
 reply, `answer`. The code of Review names the callback `spirit.app.desk.chat.reply`, into `answer`, and no longer `chat.add`.
-The scratch node rates its one model 1, for a job names no model and a model that Fill adds is at 0; with that model rated 0
+The test rates its one model 1, for a job names no model and a model that Fill adds is at 0; with that model rated 0
 and Review pressed, the line says `Not answered: no model is rated above 0` and the stand-in provider is asked for nothing.
 

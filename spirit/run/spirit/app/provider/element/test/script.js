@@ -3,14 +3,29 @@
 
 const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/app/provider/element/script.js';
 const API = 'spirit/api/openaichat';
 const W = { node: null, chrome: null, alpha: '', beta: '', pair: '', boxes: 0 };
+const askNode = async function (node, name, args) {
+  try { const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
+};
+const defaultOf = async function (node, api) {
+  const r = await askNode(node, 'spirit.provider.offer.search', { text: '', api: api });
+  const rows = ((r && r.items) || []).map(function (i) { try { return Object.assign({ id: i.key }, JSON.parse(i.label)); } catch (e) { return null; } });
+  const d = rows.filter(function (x) { return x && x.default; })[0];
+  return d ? d.id : '';
+};
+const putBack = async function (node, oldDefault, offers, providers) {
+  if (!node || !node.up) return;
+  if (oldDefault) await askNode(node, 'spirit.provider.offer.set', { id: oldDefault, default: true });
+  for (const id of offers) if (id) await askNode(node, 'spirit.provider.offer.delete', { id: id });
+  for (const id of providers) if (id) await askNode(node, 'spirit.provider.delete', { id: id });
+};
 test.after(async function () {
   try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) {  }
-  try { if (W.node) await W.node.release(); } catch (e) {  }
+  await putBack(W.node, W.oldDefault, [W.pair], [W.alpha, W.beta]);
 });
 async function call(name, args) {
   try { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
@@ -30,9 +45,10 @@ const says = function (n, words) { return soon(async function () { return (await
 const open = function (n) { return soon(function () { return page('!!T.mounts.' + n + ' && T.open(' + JSON.stringify(n) + ')'); }); };
 const press = function (n, words) { return soon(function () { return page('T.press(' + JSON.stringify(n) + ', ' + JSON.stringify(words) + ')'); }); };
 
-test.run('a scratch node comes up with two providers and a pairing, and Chrome on its page', 0.2, async function () {
-  W.node = await scratchNode();
+test.run('the provided node is handed two providers and a pairing, and Chrome on its page', 0.2, async function () {
+  W.node = await providedNode();
   if (!W.node || !W.node.up) return false;
+  W.oldDefault = await defaultOf(W.node, API);
   W.alpha = ((await call('spirit.provider.add', { icon: '🅰', label: 'zalpha', url: 'http://127.0.0.1:8881/v1' })) || {}).id || '';
   W.beta = ((await call('spirit.provider.add', { icon: '🅱', label: 'zbeta', url: 'http://127.0.0.1:8882/v1' })) || {}).id || '';
   W.pair = ((await call('spirit.provider.offer.add', { api: API, provider: W.alpha, icon: '💬', label: 'zpairone', default: true })) || {}).id || '';
@@ -68,7 +84,7 @@ const NEW_KEY = 'sk-ui-new-9876543210fedcba';
 const W = { node: null, chrome: null, provider: '', offer: '' };
 test.after(async function () {
   try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) {  }
-  try { if (W.node) await W.node.release(); } catch (e) {  }
+  await putBack(W.node, W.oldDefault, [W.offer], [W.provider]);
 });
 
 async function call(name, args) {
@@ -89,9 +105,10 @@ const HELPERS = "window.T = { root: function () { return document.getElementById
   " button: function (t) { return T.shown('button').filter(function (b) { return b.textContent.trim() === t; }); }," +
   " type: function (i, v) { i.focus(); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); i.blur(); } }; true";
 
-test.run('a scratch node comes up with a provider and a pairing, and Chrome on its page', 0.2, async function () {
-  W.node = await scratchNode();
+test.run('the provided node is handed a provider and a pairing, and Chrome on its page', 0.2, async function () {
+  W.node = await providedNode();
   if (!W.node || !W.node.up) return false;
+  W.oldDefault = await defaultOf(W.node, 'spirit/api/openaichat');
   const p = await call('spirit.provider.add', { icon: '🦙', label: 'seeded', url: 'http://127.0.0.1:8888/v1', secrets: { key: KEY } });
   W.provider = (p && p.id) || '';
   const o = await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: W.provider, icon: '💬', label: 'seedchat', default: true });
@@ -128,12 +145,11 @@ test.run('the detail shows that the key is set, and never the key', 0.2, async f
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('going through the key field without typing keeps the key', 0.2, async function () {
   const there = await page("(function () { var k = T.shown('input[data-secret=key]')[0]; if (!k) return false; k.focus(); k.dispatchEvent(new Event('change', { bubbles: true })); k.blur(); return true; })()");
-  await sleep(500);
   return (there === true && (await secrets()) === 'key') || false;
 }, test.limit.quick);
 test.run('removing the key takes two presses', 0.2, async function () {
   const first = await page("(function () { var b = T.button('Remove key')[0]; if (!b) return false; b.click(); return true; })()");
-  await sleep(500);
+  await soon(function () { return page("T.shown('button[data-armed]').length > 0"); });
   const after = await secrets();
   await page("(function () { var b = T.shown('button[data-armed]')[0]; if (b) b.click(); })()");
   const gone = await soon(async function () { return (await secrets()) === ''; });
@@ -154,7 +170,7 @@ test.run('the detail lists the provider\'s pairing', 0.2, async function () {
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('deleting a provider a pairing names takes two presses, is refused, and says so', 0.2, async function () {
   const pressed = await page("(function () { var b = T.button('Delete').pop(); if (!b) return false; b.scrollIntoView(); b.click(); return true; })()");
-  await sleep(300);
+  await soon(function () { return page("T.shown('button[data-armed]').length > 0"); });
   await page("(function () { var b = T.shown('button[data-armed]')[0]; if (b) b.click(); })()");
   const said = await soon(async function () { const t = await page('T.text()'); return /pairing/i.test(String(t).split('Delete this provider')[1] || ''); });
   return (pressed === true && said && !!(await row())) || false;

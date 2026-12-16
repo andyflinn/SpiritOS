@@ -533,19 +533,16 @@ test.run('a change that is no chat line (a check) repaints the panel and leaves 
 }, test.limit.quick);
 const OPENED = '/spirit/app/desk/element/deskDetails/test/deskDetails-opened.html';
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-function stop(node, page) {
-  if (page && page.kid) page.kid.kill();
-  if (node && node.child) node.child.kill();
-  try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
-  try { if (node && node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
+function stop(page) {
+  try { if (page && page.kid) page.kid.kill(); } catch (e) {  }
 }
-function stopOpened() { stop(S.nodeFacts, S.page); S.nodeFacts = S.page = null; }
-function stopPressing() { stop(S.scratch, S.page2); S.scratch = S.page2 = null; }
+function stopOpened() { stop(S.page); S.nodeFacts = S.page = null; }
+function stopPressing() { stop(S.page2); S.provided = S.page2 = null; }
 test.after(function () { stopOpened(); stopPressing(); });
-test.run('Chrome opens a scratch node with its DEBUG on, and its page measures the panel opened on an item', 0.2, async function () {
+test.run('Chrome opens the provided node with its DEBUG on, and its page measures the panel opened on an item', 0.2, async function () {
   S.chrome = H.findChrome();
   if (!S.chrome) return false;
-  const node = S.nodeFacts = await H.scratchNode();
+  const node = S.nodeFacts = await H.providedNode();
   const page = S.page = node.up && node.debug ? await H.providedPage(S.chrome) : null;
   if (!page || page.error) return false;
   await page.send('Page.navigate', { url: node.base + OPENED });
@@ -553,7 +550,7 @@ test.run('Chrome opens a scratch node with its DEBUG on, and its page measures t
   const s = await page.evaluate('window.opened()').catch(function () { return ''; });
   try { S.m = JSON.parse(s); } catch (e) { S.m = null; }
   return !!S.m || false;
-}, test.limit.slow, { why: 'it starts a scratch node and opens a page in Chrome' });
+}, test.limit.slow, { why: 'it opens a page of the provided node in Chrome' });
 test.run('the page does not scroll, and the chat input is on screen', 0.2, function () {
   const m = S.m;
   if (!m) return false;
@@ -632,20 +629,19 @@ async function detailOffers(title, id, what) {
 async function pressOnce(id) {
   if (!S.there) return false;
   await S.page2.evaluate('(function () { var b = ' + btn(id) + '; if (b) b.click(); return !!b; })()');
-  await new Promise(function (r) { setTimeout(r, 1500); });
-  return S.page2.evaluate('(function () { var b = ' + btn(id) + '; return !!b && b.hasAttribute("data-armed"); })()');
+  return !!(await H.until(function () { return S.page2.evaluate('(function () { var b = ' + btn(id) + '; return !!b && b.hasAttribute("data-armed"); })()'); }, 5000));
 }
 test.run('there is an item done, and an item in design mode offering Delete', 0.2, async function () {
   stopOpened();
   S.readyPromise = false;
   if (!S.chrome) return false;
-  const scratch = S.scratch = await H.scratchNode();
-  const page = S.page2 = scratch.up ? await H.providedPage(S.chrome) : null;
+  const provided = S.provided = await H.providedNode({ servers: [DESK_ID] });
+  const page = S.page2 = provided.up ? await H.providedPage(S.chrome) : null;
   if (!page || page.error) return false;
-  await page.send('Page.navigate', { url: scratch.base + '/' });
+  await page.send('Page.navigate', { url: provided.base + '/' });
   await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.requireScript)').then(Boolean); }, H.WAIT);
   await call('spirit.app.active', { key: DESK_ID, active: true });
-  await H.until(function () { return call(DESK_ID + '.items.search', { text: '' }).then(function (r) { return r.ok !== false; }); }, 40000);
+  await H.until(function () { return call(DESK_ID + '.items.search', { text: '', currentGoalOnly: false, goalsOnly: false, includeClosed: false }).then(function (r) { return r.ok !== false; }); }, 40000);
   const g = await call(DESK_ID + '.goal.add', { title: 'Pressing goal' });
   await call(DESK_ID + '.press.make.current', { id: g.id });
   const done = S.done = await call(DESK_ID + '.item.add', { goal: g.id, title: 'A done item to close' });
@@ -656,7 +652,7 @@ test.run('there is an item done, and an item in design mode offering Delete', 0.
   await page.evaluate("(function () { var d = document.createElement('div'); d.id = 'zzDesk'; d.style.height = '800px'; document.body.appendChild(d); return Promise.resolve(window.spirit.requireScript('spirit/app/desk/element/script.js')).then(function (E) { E.create(d, {}); return true; }); })()");
   S.readyPromise = true;
   return (before.done.status === 'done' && (before.design.buttons || []).indexOf('delete') !== -1) || false;
-}, test.limit.long, { why: 'it starts a scratch node and opens a page in Chrome' });
+}, test.limit.long, { why: 'it waits for the desk on the provided node and opens a page in Chrome' });
 test.run('the detail of "A done item to close" offers Close', 0.2, function () {
   return detailOffers('A done item to close', 'dd-close', 'Close');
 }, test.limit.quick);
@@ -665,7 +661,7 @@ test.run('with its Close pressed once, the item is still done and nothing is clo
   S.closeArmed = await pressOnce('dd-close');
   const afterClose = await state(S.done.id);
   return afterClose.status === 'done' || false;
-}, test.limit.slow, { why: 'it presses Close and waits 1.5 s' });
+}, test.limit.slow, { why: 'it presses Close and waits for it to arm' });
 test.run('its Close then stands armed, waiting for the second press', 0.2, function () {
   return S.closeArmed === true || false;
 }, test.limit.quick);
@@ -680,7 +676,7 @@ test.run('with its Delete pressed once, the item is still there, its status as b
   const design = S.design, before = S.beforePress;
   const afterDelete = await state(design.id);
   return (afterDelete.id === design.id && afterDelete.status === before.design.status && afterDelete.status !== 'closed' && (afterDelete.buttons || []).indexOf('delete') !== -1) || false;
-}, test.limit.slow, { why: 'it presses Delete and waits 1.5 s' });
+}, test.limit.slow, { why: 'it presses Delete and waits for it to arm' });
 test.run('its Delete then stands armed, waiting for the second press', 0.2, function () {
   stopPressing();
   return S.deleteArmed === true || false;
@@ -702,13 +698,23 @@ test.run('the item detail has no chat search', 0.2, function () {
 
 {
 const NODE = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const W = { node: null, chrome: null, server: null, asked: [], wait: 0, item: '', second: '', third: '', model: '' };
+const W = { node: null, chrome: null, server: null, asked: [], hold: false, held: [], item: '', second: '', third: '', model: '', provider: '', offer: '', oldDefault: '', reviewAt: '', review: null };
 const HEADER = 'revjob\nTitle: &title\nDescription:\n&box';
 const completions = function () { return W.asked.filter(function (x) { return /completions$/.test(x.url); }); };
+const putBack = async function () {
+  if (W.reviewAt && W.review !== null) { try { fs.writeFileSync(W.reviewAt, W.review); } catch (e) {  } }
+  W.reviewAt = '';
+  if (W.oldDefault) await door('spirit.provider.offer.set', { id: W.oldDefault, default: true });
+  if (W.offer) await door('spirit.provider.offer.delete', { id: W.offer });
+  if (W.model) await door('spirit.app.agent.model.delete', { id: W.model });
+  if (W.provider) await door('spirit.provider.delete', { id: W.provider });
+  W.oldDefault = W.offer = W.model = W.provider = '';
+};
 const stop = async function () {
   try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) {  }
+  W.held.splice(0).forEach(function (f) { f(); });
+  try { await putBack(); } catch (e) {  }
   try { if (W.server) W.server.close(); } catch (e) {  }
-  try { if (W.node) await W.node.release(); } catch (e) {  }
   W.chrome = W.server = W.node = null;
 };
 test.after(stop);
@@ -725,7 +731,7 @@ async function openItem(title) {
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
   await NODE.until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
   await page('window.spirit.readyPromise.then(function () { return ' + mountDesk + '; })');
-  return !!(await NODE.until(function () { return page("(function () { var all = Array.prototype.slice.call(document.querySelectorAll('#zzDesk *')).filter(function (x) { return x.tagName === 'TD' && x.textContent.indexOf(" + JSON.stringify(title) + ") !== -1 && !x.closest('.app-container'); }); if (!all.length) return false; all[all.length - 1].click(); return true; })()"); }, 15000));
+  return !!(await NODE.until(function () { return page("(function () { var t = " + JSON.stringify(title) + "; if (Array.prototype.some.call(document.querySelectorAll('#zzDesk .app-container'), function (c) { return c.getClientRects().length && c.innerText.indexOf(t) !== -1; })) return true; var all = Array.prototype.slice.call(document.querySelectorAll('#zzDesk *')).filter(function (x) { return x.tagName === 'TD' && x.textContent.indexOf(t) !== -1 && !x.closest('.app-container'); }); if (all.length) all[all.length - 1].click(); return false; })()"); }, 15000));
 }
 const press = function () { return page('(function () { var b = ' + reviewButton + '; if (!b) return false; b.click(); return true; })()'); };
 
@@ -737,19 +743,26 @@ test.run('a node with agent and desk, the review job file, and an item with a bo
       W.asked.push({ url: q.url, body: b });
       s.writeHead(200, { 'content-type': 'application/json' });
       if (/models$/.test(q.url)) { s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-rev' }] })); return; }
-      setTimeout(function () { s.end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: 'finding' + completions().length }, finish_reason: 'stop' }] })); }, W.wait).unref();
+      const answer = function () { s.end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: 'finding' + completions().length }, finish_reason: 'stop' }] })); };
+      if (W.hold) W.held.push(answer); else answer();
     });
   });
   await new Promise(function (r) { W.server.listen(0, '127.0.0.1', r); });
-  W.node = await NODE.scratchNode({ servers: ['spirit.app.agent', 'spirit.app.desk'], before: function (run) {
+  W.node = await NODE.providedNode({ servers: ['spirit.app.agent', 'spirit.app.desk'], before: function (run) {
     const at = path.join(run, 'spirit', 'app', 'desk', 'cognitive', 'job', 'review.json');
+    try { W.review = fs.readFileSync(at, 'utf8'); } catch (e) { W.review = null; }
+    W.reviewAt = at;
     fs.mkdirSync(path.dirname(at), { recursive: true });
     fs.writeFileSync(at, JSON.stringify({ prompt: HEADER }));
   } });
   if (!W.node || !W.node.up) return false;
-  await NODE.until(async function () { return !!(await door('spirit.app.agent.model.search', {})).items && !!(await door('spirit.app.desk.items.search', { text: '' })).items; }, 40000);
+  await NODE.until(async function () { return !!(await door('spirit.app.agent.model.search', {})).items && !!(await door('spirit.app.desk.items.search', { text: '', currentGoalOnly: false, goalsOnly: false, includeClosed: false })).items; }, 40000);
+  const offers = await door('spirit.provider.offer.search', { text: '', api: 'spirit/api/openaichat' });
+  W.oldDefault = ((offers.items || []).filter(function (i) { try { return !!JSON.parse(i.label).default; } catch (e) { return false; } })[0] || {}).key || '';
   const p = await door('spirit.provider.add', { icon: '🦙', label: 'local-rev', url: 'http://127.0.0.1:' + W.server.address().port + '/v1' });
-  await door('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: p.id, icon: '🅰', label: 'one', default: true });
+  W.provider = p.id || '';
+  const o = await door('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: p.id, icon: '🅰', label: 'one', default: true });
+  W.offer = o.id || '';
   await door('spirit.app.agent.model.fill', {});
   const found = await door('spirit.app.agent.model.search', { text: 'm-rev' });
   const model = ((found.items || [])[0] || {}).key;
@@ -769,7 +782,7 @@ test.run('a node with agent and desk, the review job file, and an item with a bo
   W.chrome = await NODE.providedPage(NODE.findChrome());
   if (!W.item || !W.chrome || W.chrome.error) return false;
   return (await openItem('Review me')) || false;
-}, test.limit.long, { why: 'a node, two app servers and a browser are started' });
+}, test.limit.long, { why: 'it waits for two app servers on the provided node and opens a page in Chrome' });
 test.run('the item detail shows a Review button', 0.2, async function () {
   if (!W.chrome) return false;
   return !!(await NODE.until(function () { return page('!!' + reviewButton); }, 10000)) || false;
@@ -806,18 +819,20 @@ test.run('with the only model rated 0 and Review pressed, the line says Not answ
 }, test.limit.long, { why: 'the stand-in is asked for nothing, the callback is waited for' });
 test.run('with the page closed right after Review is pressed, the line still lands', 0.2, async function () {
   if (!W.chrome || !completions().length) return false;
-  W.wait = 5000;
+  W.hold = true;
   if (!(await openItem('Close on me'))) return false;
   if (!(await NODE.until(function () { return page('!!' + reviewButton); }, 10000))) return false;
   const n = completions().length;
   if (!(await press())) return false;
   await NODE.until(function () { return Promise.resolve(completions().length > n); }, 10000);
   await W.chrome.send('Page.navigate', { url: 'about:blank' });
+  W.hold = false;
+  W.held.splice(0).forEach(function (f) { f(); });
   let got = [];
   await NODE.until(async function () { got = await jobLines(W.second); return got.length > 0; }, 25000);
   await stop();
   return (completions().length === n + 1 && got.length === 1 && got[0].indexOf('from: review/m-rev/local-rev\n\n') === 0) || false;
-}, test.limit.long, { why: 'the stand-in answers after the page is gone' });
+}, test.limit.long, { why: 'the stand-in answers once the page is gone' });
 }
 
 test.run('the review prompt is a job file of the desk, a cognitiveJob with the title and the box to fill in', 0.5, function () {

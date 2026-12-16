@@ -366,12 +366,8 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
 
 {
   const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-  const { until, sleep, providedPage, findChrome } = LABH;
+  const { until, providedPage, findChrome } = LABH;
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
-  function scratch() {
-    const root = LABH.scratchTree().root;
-    return { root: root, run: path.join(root, 'spirit', 'run') };
-  }
   async function call(base, verb, args) {
     try {
       const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
@@ -387,7 +383,7 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
   const path = require('path');
   const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
   const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-  const { scratchNode, providedPage, findChrome, sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
   const ICON = { model: '🧬', persona: '🧙' };
@@ -396,27 +392,39 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
 
   let STOP = false;
   let N, c, home, M, Pe, J, B, where, LEAF, press, appOpen, CENTRE, tabs, tabOf, tool, pressRow, waitTab, MODEL_TAB, PERSONA_TAB, JOB_TAB, again, stacked, before, chatWords, chat, styleOf, closed, hadPersona, opened, afterClose, hadJob, hadBundle, fresh, filled, saved, onlyOne, threw;
+  const rowsLabelled = async function (table, labels) {
+    const ids = [];
+    for (const label of labels) {
+      const r = await home('spirit.app.agent.' + table + '.search', { text: '', label: label });
+      ((r.body && r.body.items) || []).forEach(function (i) { try { if (JSON.parse(i.label).label === label) ids.push(i.key); } catch (e) {  } });
+    }
+    return ids;
+  };
+  const sweep = async function () {
+    if (!home) return;
+    for (const id of await rowsLabelled('persona', ['zzPersona', 'zzSaved'])) await home('spirit.app.agent.persona.delete', { id: id });
+    for (const id of await rowsLabelled('model', ['zzModel', 'zzModelTwo'])) await home('spirit.app.agent.model.delete', { id: id });
+    await home('spirit.bundle.delete', { owner: 'node', label: 'zzNodeBundle' });
+  };
   test.after(async function () {
-    try { if (c && c.sock) c.sock.close(); if (c && c.kid) c.kid.kill(); } catch (e) {  }
-    try { if (c && c.profile) fs.rmSync(c.profile, { recursive: true, force: true }); } catch (e) {  }
-    try { if (N && N.child) N.child.kill(); } catch (e) {  }
-    try { if (N && N.root) LABH.freeTree(N); } catch (e) {  }
+    try { if (c && c.kid) c.kid.kill(); } catch (e) {  }
+    try { await sweep(); } catch (e) {  }
   });
   test.run('the agent server answers, and a model stands', 0.2, async function () {
     if (STOP) return false;
-      N = await scratchNode();
-      c = null;
+    N = await providedNode({ servers: ['spirit.app.agent'] });
+    c = null;
     if (!N.up) { STOP = true; return false; }
     home = async function (verb, args) {
       const r = await fetch(N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
       const text = await r.text();
       return { status: r.status, text: text, body: parsed(text) };
     };
-    await home('spirit.app.active', { key: 'spirit.app.agent', active: true });
+    await sweep();
     M = null;
     await until(function () { return home('spirit.app.agent.model.add', { icon: ICON.model, label: 'zzModel' }).then(function (a) { M = a; return a.status === 200 && !!(a.body && a.body.id); }); }, 20000);
     return (!!(M && M.body && M.body.id)) ? true : false;
-  }, test.limit.slow, { why: 'it starts a scratch node and sets a model' });
+  }, test.limit.slow, { why: 'it waits for the agent verbs on the provided node and sets a model' });
   test.run('a persona is added', 0.2, async function () {
     if (STOP) return false;
     if (!(M && M.body && M.body.id)) { STOP = true; return false; }
@@ -491,7 +499,7 @@ async function tabOpens(kind, row) {
 
     await tool('model');
     await until(function () { return pressRow('zzModel'); }, 6000);
-    await sleep(500);
+    await until(function () { return tabOf(ICON.model + ' zzModel').then(function (t) { return t.length === 1 && t[0].on; }); }, 3000);
     again = await tabOf(ICON.model + ' zzModel');
     return (again.length === 1 && again[0].on) ? true : false;
   }, test.limit.quick);
@@ -499,16 +507,16 @@ async function tabOpens(kind, row) {
     if (STOP) return false;
 
     await c.evaluate('(function () { var A = window.spirit.app.agent.client; window.__live = 0; window.__rowPath = ' + JSON.stringify('/' + M.body.id) + '; A.tables.forEach(function (t) { var B = A[t]; var made = B.watch; B.watch = function (id, fn) { var mine = typeof id === "string" && "/" + id === window.__rowPath; var off = made.call(B, id, fn); if (!mine) return off; window.__live++; var done = false; return function () { if (!done) { done = true; window.__live--; } return off(); }; }; }); return true; }())');
-    for (let i = 0; i < 3; i++) { await pressRow('zzModel'); await sleep(250); }
+    for (let i = 0; i < 3; i++) await pressRow('zzModel');
     stacked = await c.evaluate('window.__live');
     return (stacked === 0) ? true : false;
-  }, test.limit.slow, { why: 'it presses a row three times, 250 ms apart' });
+  }, test.limit.quick);
   test.run('showing another tool closes none of the open tabs', 0.2, async function () {
     if (STOP) return false;
 
     before = (await tabs()).length;
     await tool('persona');
-    await sleep(500);
+    await until(function () { return c.evaluate('!!document.querySelector("[data-tool=persona][data-current]")'); }, 3000);
     return (before >= 2 && (await tabs()).length === before) ? true : false;
   }, test.limit.quick);
   test.run('a persona picked opens its chat as a tab named by the chat icon and the persona, and it is active', 0.2, async function () {
@@ -612,7 +620,7 @@ async function tabOpens(kind, row) {
     if (STOP) return false;
     const pressed = await until(function () { return pressRow('zzSaved'); }, 6000);
     if (!pressed) return false;
-    await sleep(600);
+    await until(function () { return tabs().then(function (ts) { return ts.some(function (t) { return t.text.indexOf('zzSaved') !== -1 && t.on; }); }); }, 3000);
     onlyOne = (await tabs()).filter(function (t) { return t.text.indexOf('zzSaved') !== -1; });
     return (onlyOne.length === 1 && onlyOne[0].on) ? true : false;
   }, test.limit.slow, { why: 'the saved row reaches the list over the node\'s stream, after the save' });

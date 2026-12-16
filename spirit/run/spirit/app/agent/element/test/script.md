@@ -62,7 +62,7 @@ on a persona in the left hand \"💬 Select Persona\" pane, the chat pane shows 
 
 ## The centreTabs part (once in ./agent.js)
 
-goal/G41.31. The agent app's centre is a tabContainer, judged by real clicks in a real Chrome on a scratch node, at `/face.html`.
+goal/G41.31. The agent app's centre is a tabContainer, judged by real clicks in the Chrome and on the node its run provides (goal/G49.70), its zz rows swept before and after, at `/face.html`.
 
 ### Requirements
 

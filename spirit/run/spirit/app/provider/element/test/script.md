@@ -10,11 +10,11 @@ The Providers app: a wrapper that mounts the provider search as a pane, handing 
 
 A dropdown for a pane; an open not handed on; content left after destroy.
 
-Asked of a scratch node and headless Chrome: two providers, one of them serving the chat api with one pairing.
+Asked of the node and the Chrome its run provides (goal/G49.70), the providers and pairing it adds removed after and the default pairing given back: two providers, one of them serving the chat api with one pairing.
 
 ## As its owner uses it
 
-On a scratch node and headless Chrome of its own (goal/G49.47).
+On the node and the Chrome its run provides (goal/G49.70), what it adds removed after.
 
 - The list shows each provider's label and url; a press on a row opens its detail.
 - Wherever an icon is given, it is picked with the icon picker.
