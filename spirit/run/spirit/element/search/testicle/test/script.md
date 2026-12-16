@@ -31,11 +31,11 @@ opens).
 
 ## What its test does
 
-A scratch node with testicle on; two planted scripts with their own tests; through `testicle.testicle.set` a passing test
+The world: the provided node, stopped, its testicle data set aside and testicle switched on through the planter, the general suites stubbed, started again; at the end its own data and switch are put back and it is restarted, as found; two planted scripts with their own tests; through `testicle.testicle.set` a passing test
 of alpha at severity 1 with a long title, a failing test of beta at 1, and a test of alpha in a general suite set passing,
 then failing at 0, so two of its rows are kept; and 2 failing tests of gamma, a third planted script in a folder of its
 own, so all of them fit one answer however long a title is. The search mounted alone in Chrome on `/face.html`, after all
-of them were set. The scratch node's own classifier passes every script of its tree at 0.8 while the test runs, so a
+of them were set. The node's own classifier passes every script of its tree at 0.8 while the test runs, so a
 planted pass that must show with nothing narrowed is set at 1, above those; a pass at 0 is a quiet pass, which one
 unnarrowed answer does not hold.
 

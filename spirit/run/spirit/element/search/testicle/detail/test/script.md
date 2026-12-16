@@ -2,7 +2,8 @@
 
 One test's detail (goal/G47.1, the search cycle): its history of flips, what testicle's face shows in a closable tab when a
 test row is clicked. Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). The world
-of `../../test/script.js`: a scratch node with testicle on, a test flipped three times through `testicle.testicle.set`,
+of `../../test/script.js`: the provided node with testicle on, its testicle data set aside through the planter and put back at the end, a test
+flipped three times through `testicle.testicle.set`, a second apart,
 the detail mounted alone on `/face.html` in a real Chrome.
 
 - `create(container, { script, suite, test })` loads alone through `spirit.requireScript` and answers `{ destroy }`.
@@ -28,7 +29,8 @@ the detail mounted alone on `/face.html` in a real Chrome.
   and the typed one; a refusal is said below the forms and the title line stays.
 - The current row (its own current flag) is drawn in bold, the older rows in normal weight (Andy: *"current row in bold
   sound like the most simple approach. let's try it."*).
-- `destroy` empties its container, and nothing is drawn there after.
+- `destroy` empties its container, and nothing is drawn there after: a flip set on the node is drawn by a second detail
+  mounted for the same test, and the destroyed one's container stays empty.
 
 ## What its test must try to break
 

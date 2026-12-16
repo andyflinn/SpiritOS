@@ -3,14 +3,14 @@
 
 const S = require('../../../../../script.js');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const { spawn, execSync, execFileSync } = require('child_process');
+const { execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { freePort, until, sleep, providedPage, findChrome } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until, providedPage, providedNode, findChrome } = LABH;
+const { planter } = S.requireScript('spirit/testicle/planter/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
@@ -24,17 +24,36 @@ PLANT[AS] = '\'use strict\';\n// the test of alpha\n';
 const FLIPS = 'alpha flips between passing and failing, and this long title of it is shown in full above its history';
 const OTHER = 'alpha does something else';
 
-function scratch() {
-  const root = LABH.scratchTree().root;
-  const run = path.join(root, 'spirit', 'run');
-  Object.keys(PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), PLANT[f]); });
-  const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
-  fs.mkdirSync(on, { recursive: true });
-  fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
+const STATE = 'spirit/state/app/testicle';
+const DBS = ['testicle.db', 'testicle.db-wal', 'testicle.db-shm'].map(function (f) { return STATE + '/data/' + f; });
+const STUB = '\'use strict\';\n';
+function pathsIn(dir) {
+  const out = [];
+  (function walk(d) {
+    let l = [];
+    try { l = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    l.forEach(function (e) { const f = path.join(d, e.name); out.push(f); if (e.isDirectory()) walk(f); });
+  }(dir));
+  return out;
+}
+let P = null, found = [], zHad = true;
+async function provided() {
+  const n = await providedNode({});
+  if (!n.up || !n.run || !(await n.stop())) return n;
+  P = planter(n.run, test);
+  zHad = fs.existsSync(path.join(n.run, Z));
+  found = pathsIn(path.join(n.run, STATE)).map(function (f) { return path.relative(n.run, f); });
+  found.filter(function (r) { return !fs.statSync(path.join(n.run, r)).isDirectory(); }).concat(DBS).forEach(function (r) { P.remove(r); });
+  Object.keys(PLANT).forEach(function (f) { P.plant(f, PLANT[f]); });
+  P.plant(STATE + '/node.json', JSON.stringify({ active: true }));
   execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
     .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f); })
-    .forEach(function (f) { fs.writeFileSync(path.join(root, f), '\'use strict\';\n// a stub in this scratch tree: it judges nothing\n'); });
-  return { root: root, run: run };
+    .map(function (f) { return f.slice('spirit/run/'.length); })
+    .filter(function (r) { return fs.existsSync(path.join(n.run, r)); })
+    .forEach(function (r) { P.plant(r, STUB); });
+  if (!(await n.start())) return n;
+  n.up = !!(await until(function () { return call(n.base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200; }); }, 60000));
+  return n;
 }
 async function call(base, verb, args) {
   try {
@@ -43,19 +62,10 @@ async function call(base, verb, args) {
     return { status: r.status, text: text, body: parsed(text) };
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
-async function boot(run) {
-  const port = await freePort();
-  const child = LABH.startNodeOn(run, port);
-  const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return call(base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200; }); }, 60000);
-  return { child: child, base: base, up: !!up };
-}
-function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 function base(p) { return p.slice(p.lastIndexOf('/') + 1); }
 
-let s = null, N = null, c = null, made = '', planted = false;
+let N = null, c = null, made = '', planted = false;
 const keys = [];
-const live = [];
 const mounted = function () { return !N || !N.up || !c || !!c.error || !c.evaluate || made !== 'made' || !planted; };
 const view = function (id) {
   return c.evaluate('(function () { var b = document.getElementById(' + JSON.stringify(id) + '); if (!b) return null; var t = b.querySelector("[data-history=\\"title\\"]");' +
@@ -70,31 +80,33 @@ const mount = function (id, opts) {
 
 test.after(async function () {
   try { if (c && c.kid) c.kid.kill(); } catch (e) {  }
-  for (const k of live) await stop(k);
-  try { if (s) LABH.freeTree(s); } catch (e) {  }
+  if (!P || !N || !N.stop) return;
+  await N.stop();
+  if (!zHad) fs.rmSync(path.join(N.run, Z), { recursive: true, force: true });
+  pathsIn(path.join(N.run, STATE)).reverse().filter(function (f) { return found.indexOf(path.relative(N.run, f)) === -1; }).forEach(function (f) { fs.rmSync(f, { recursive: true, force: true }); });
+  P.restore();
+  await N.start();
 });
 
 test.run('spirit/element/search/testicle/detail/script.js is there', 0.2, function () {
   return fs.existsSync(MODULE) || false;
 }, test.limit.quick);
-test.run('a scratch node comes up with testicle on', 0.2, async function () {
-  s = scratch();
-  N = await boot(s.run); live.push(N.child);
-  if (!N.up) return false;
-  N.up = !!(await until(function () { return call(N.base, 'spirit.app.testicle.busy').then(function (r) { return r.status === 200; }); }, 30000));
+test.run('the provided node comes up again with testicle on and its data set aside', 0.2, async function () {
+  N = await provided();
   return N.up || false;
-}, test.limit.long, { why: 'it starts a scratch node and waits for testicle' });
+}, test.limit.long, { why: 'it restarts the provided node and waits for testicle' });
+const nextSecond = function () { const now = Math.floor(Date.now() / 1000); return until(function () { return Promise.resolve(Math.floor(Date.now() / 1000) > now); }, 5000); };
 const settle = async function (script, suite, success) { return call(N.base, 'spirit.app.testicle.suite.set', { script: script, suite: suite, success: success }); };
 test.run('the test flips three times, passing, failing and passing, and another test of its suite is set', 0.2, async function () {
   if (!N || !N.up) return false;
   const out = [];
-  for (const v of [true, false, true]) { out.push(await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: FLIPS, verified: v, severity: 0.3 })); await sleep(1100); }
+  for (const v of [true, false, true]) { out.push(await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: FLIPS, verified: v, severity: 0.3 })); await nextSecond(); }
   out.push(await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: OTHER, verified: false, severity: 0.5 }));
   out.push(await settle(A, AS, false));
   planted = out.every(function (r) { return r.status === 200; });
   out.slice(0, 3).forEach(function (r) { if (r.body && r.body.key) keys.push(r.body.key); });
   return (planted && keys.length === 3 && new Set(keys).size === 3) || false;
-}, test.limit.slow, { why: 'it sets four rows, waiting 1.1 s between flips' });
+}, test.limit.slow, { why: 'it sets four rows, waiting for the next second between flips' });
 test.run('the face page has its spirit', 0.2, async function () {
   if (!N || !N.up) return false;
   const where = findChrome();
@@ -253,8 +265,9 @@ test.run('destroy leaves its container empty', 0.2, async function () {
 test.run('once the detail is destroyed, a flip set on the node draws nothing in its container', 0.2, async function () {
   if (mounted()) return false;
   const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: FLIPS, verified: true, severity: 0.3 });
-  if (r.status !== 200) return false;
-  await sleep(2000);
+  if (r.status !== 200 || !r.body || !r.body.key) return false;
+  if ((await mount('zzLater', { script: A, suite: AS, test: FLIPS })) !== 'made') return false;
+  const drawn = await until(function () { return view('zzLater').then(function (v) { return !!v && v.rows.length > 0 && v.rows[0].key === r.body.key; }); }, 10000);
   const after = await c.evaluate('(function () { var b = document.getElementById("zzBox"); return b ? b.innerHTML : null; }())');
-  return after === '' || false;
-}, test.limit.slow, { why: 'it sets a flip on the node and waits 2 s' });
+  return (!!drawn && after === '') || false;
+}, test.limit.slow, { why: 'it sets a flip on the node and waits until a new detail draws it' });

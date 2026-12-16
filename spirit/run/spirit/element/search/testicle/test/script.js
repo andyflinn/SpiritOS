@@ -3,14 +3,14 @@
 
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const { spawn, execSync } = require('child_process');
+const { execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { freePort, until, sleep, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until, providedPage, providedNode, findChrome } = LABH;
+const { planter } = SPIRIT.requireScript('spirit/testicle/planter/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); } catch (e) { return ''; } }
@@ -38,18 +38,37 @@ const LONG = 'alpha answers every question it is asked, however long the questio
 const FAILS = 'beta fails';
 const FLIPS = 'alpha flips';
 
-function scratch() {
-  const root = LABH.scratchTree().root;
-  const run = path.join(root, 'spirit', 'run');
-  Object.keys(PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), PLANT[f]); });
-  const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
-  fs.mkdirSync(on, { recursive: true });
-  fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
-  const gen = generalFor(run, A);
+const STATE = 'spirit/state/app/testicle';
+const DBS = ['testicle.db', 'testicle.db-wal', 'testicle.db-shm'].map(function (f) { return STATE + '/data/' + f; });
+const STUB = '\'use strict\';\n';
+function pathsIn(dir) {
+  const out = [];
+  (function walk(d) {
+    let l = [];
+    try { l = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    l.forEach(function (e) { const f = path.join(d, e.name); out.push(f); if (e.isDirectory()) walk(f); });
+  }(dir));
+  return out;
+}
+let P = null, found = [], zHad = [true, true];
+async function provided() {
+  const n = await providedNode({});
+  if (!n.up || !n.run || !(await n.stop())) return n;
+  P = planter(n.run, test);
+  zHad = [Z, Z2].map(function (z) { return fs.existsSync(path.join(n.run, z)); });
+  found = pathsIn(path.join(n.run, STATE)).map(function (f) { return path.relative(n.run, f); });
+  found.filter(function (r) { return !fs.statSync(path.join(n.run, r)).isDirectory(); }).concat(DBS).forEach(function (r) { P.remove(r); });
+  Object.keys(PLANT).forEach(function (f) { P.plant(f, PLANT[f]); });
+  P.plant(STATE + '/node.json', JSON.stringify({ active: true }));
+  n.gen = generalFor(n.run, A);
   execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
     .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f) || /spirit\/testicle\/run\/(none|node|browser)\/script\.js$/.test(f); })
-    .forEach(function (f) { fs.writeFileSync(path.join(root, f), '\'use strict\';\n// a stub in this scratch tree: it judges nothing\n'); });
-  return { root: root, run: run, gen: gen };
+    .map(function (f) { return f.slice('spirit/run/'.length); })
+    .filter(function (r) { return fs.existsSync(path.join(n.run, r)); })
+    .forEach(function (r) { P.plant(r, STUB); });
+  if (!(await n.start())) return n;
+  n.up = !!(await until(function () { return call(n.base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200; }); }, 60000));
+  return n;
 }
 async function call(base, verb, args) {
   try {
@@ -58,14 +77,6 @@ async function call(base, verb, args) {
     return { status: r.status, text: text, body: parsed(text) };
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
-async function boot(run) {
-  const port = await freePort();
-  const child = LABH.startNodeOn(run, port);
-  const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
-  return { child: child, base: base, up: !!up };
-}
-function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 function generalFor(run, name) {
   const rel = 'spirit/testicle/run/none/script.js';
   return name && fs.existsSync(path.join(run, rel)) ? rel : '';
@@ -97,8 +108,7 @@ const HANDS = '(function () {' +
   '  noneSel: function (i) { var s = sel(i); var n = s ? s.querySelector("button[id$=\\"none\\"]") : null; if (!n) return false; n.click(); return true; },' +
   '}; return "hands"; }())';
 
-let s = null, N = null, c = null, made = '', GEN = '', planted = false, drawn = [], cols = [], byTitle = {};
-const live = [];
+let N = null, c = null, made = '', GEN = '', planted = false, drawn = [], cols = [], byTitle = {};
 const T = function (expr) { return c.evaluate('window.__t.' + expr); };
 const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 10000); };
 const mounted = function () { return !N || !N.up || !c || !!c.error || !c.evaluate || made !== 'made' || !planted; };
@@ -107,8 +117,12 @@ let current = {};
 
 test.after(async function () {
   try { if (c && c.kid) c.kid.kill(); } catch (e) {  }
-  for (const k of live) await stop(k);
-  try { if (s) LABH.freeTree(s); } catch (e) {  }
+  if (!P || !N || !N.stop) return;
+  await N.stop();
+  [Z, Z2].forEach(function (z, i) { if (!zHad[i]) fs.rmSync(path.join(N.run, z), { recursive: true, force: true }); });
+  pathsIn(path.join(N.run, STATE)).reverse().filter(function (f) { return found.indexOf(path.relative(N.run, f)) === -1; }).forEach(function (f) { fs.rmSync(f, { recursive: true, force: true }); });
+  P.restore();
+  await N.start();
 });
 
 test.run('spirit/element/search/testicle/script.js is there', 0.2, function () {
@@ -123,14 +137,13 @@ test.run('its script selector is the file search, spirit/element/search/file/scr
   return /['"]spirit\/element\/search\/file\/script\.js['"]/.test(src) || false;
 }, test.limit.quick);
 
-test.run('a scratch node comes up with testicle on', 0.2, async function () {
-  s = scratch();
-  N = await boot(s.run); live.push(N.child);
+test.run('the provided node comes up again with testicle on and its data set aside', 0.2, async function () {
+  N = await provided();
   return N.up || false;
-}, test.limit.long, { why: 'it starts a scratch node' });
+}, test.limit.long, { why: 'it restarts the provided node and waits for testicle' });
 test.run('tests of the planted scripts are set on the node', 0.2, async function () {
   if (!N || !N.up) return false;
-  GEN = s.gen;
+  GEN = N.gen;
   if (!GEN) return false;
   const sets = [
     { script: A, suite: AS, test: LONG, verified: true, severity: 1 },
@@ -141,14 +154,14 @@ test.run('tests of the planted scripts are set on the node', 0.2, async function
   let first = null;
   await until(function () { return plant(sets[0]).then(function (r) { first = r; return r.status !== 503; }); }, 30000);
   out.push(first);
-  for (const a of sets.slice(1)) { out.push(await plant(a)); await sleep(20); }
+  for (const a of sets.slice(1)) out.push(await plant(a));
   out.push(await plant({ script: A, suite: GEN, test: FLIPS, verified: false, severity: 0 }));
   out.push(await settle(A, AS, true), await settle(B, BS, false), await settle(A, GEN, false));
   planted = out.every(function (r) { return r.status === 200; });
   out.forEach(function (r, i) { const b = r.body || {}; if (r.status === 200 && b.key) current[i === 3 ? FLIPS : i === 0 ? LONG : i === 1 ? FAILS : 'replaced'] = b; });
   return planted || false;
 }, test.limit.slow, { why: 'it waits for testicle, then sets four rows' });
-const plant = async function (args) { let r = null; for (let i = 0; i < 300; i++) { r = await call(N.base, 'spirit.app.testicle.testicle.result', args); if (r.status !== 503) return r; await sleep(100); } return r; };
+const plant = async function (args) { let r = null; await until(async function () { r = await call(N.base, 'spirit.app.testicle.testicle.result', args); return r.status !== 503; }, 30000); return r; };
 const settle = async function (script, suite, success) { return call(N.base, 'spirit.app.testicle.suite.set', { script: script, suite: suite, success: success }); };
 let gammaPlanted = false;
 test.run('gamma\'s 2 failed tests are set on the node before the page opens', 0.2, async function () {
@@ -234,7 +247,7 @@ test.run('typed words show the tests they find, the best match first', 0.2, asyn
   const titled = function (row) { return !!row && row.cells.some(function (cl) { return cl.text === 'gamma fails its question ' + GAMMA_REDS; }); };
   const ok = await until(function () { return T('cells()').then(function (rows) { return !!rows && rows.length > 0 && titled(rows[0]); }); }, 10000);
   await T('typeMain("")');
-  await sleep(500);
+  await waitFor('keys().filter(function (k) { return k.indexOf("' + Z + '") === 0; }).length >= 3', 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it types words and waits for the matches' });
 
@@ -302,30 +315,30 @@ const ordered = function (list, i, dir) {
 const sortsBy = async function (i) {
   if (mounted()) return false;
   if (!(await T('sortBy(' + i + ')'))) return false;
-  await sleep(200);
+  await until(function () { return columnNow(i).then(function (l) { return ordered(l, i, 'asc') || ordered(l, i, 'desc'); }); }, 5000);
   const first = await columnNow(i);
   await T('sortBy(' + i + ')');
-  await sleep(200);
+  await until(function () { return columnNow(i).then(function (l) { return JSON.stringify(l) !== JSON.stringify(first); }); }, 5000);
   const second = await columnNow(i);
   const one = ordered(first, i, 'asc') ? 'asc' : ordered(first, i, 'desc') ? 'desc' : '';
   const other = one === 'asc' ? 'desc' : 'asc';
   return (!!one && ordered(second, i, other) && JSON.stringify(first) !== JSON.stringify(second)) || false;
 };
-test.run('a press on the severity header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(1); }, test.limit.slow, { why: 'it presses the header twice, 200 ms apart' });
-test.run('a press on the title header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(2); }, test.limit.slow, { why: 'it presses the header twice, 200 ms apart' });
-test.run('a press on the script header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(3); }, test.limit.slow, { why: 'it presses the header twice, 200 ms apart' });
-test.run('a press on the suite header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(4); }, test.limit.slow, { why: 'it presses the header twice, 200 ms apart' });
+test.run('a press on the severity header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(1); }, test.limit.slow, { why: 'it presses the header twice, waiting for each order' });
+test.run('a press on the title header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(2); }, test.limit.slow, { why: 'it presses the header twice, waiting for each order' });
+test.run('a press on the script header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(3); }, test.limit.slow, { why: 'it presses the header twice, waiting for each order' });
+test.run('a press on the suite header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(4); }, test.limit.slow, { why: 'it presses the header twice, waiting for each order' });
 test.run('a press on the header of the result sorts the failures and the successes apart, a second press the other way', 0.2, async function () {
   if (mounted()) return false;
+  const grouped = function (l) { const f = l.indexOf('✅'), x = l.indexOf('❌'); return f !== -1 && x !== -1 && (l.lastIndexOf('✅') < x || l.lastIndexOf('❌') < f); };
   if (!(await T('sortBy(0)'))) return false;
-  await sleep(200);
+  await until(function () { return columnNow(0).then(grouped); }, 5000);
   const first = await columnNow(0);
   await T('sortBy(0)');
-  await sleep(200);
+  await until(function () { return columnNow(0).then(function (l) { return grouped(l) && l[0] !== first[0]; }); }, 5000);
   const second = await columnNow(0);
-  const grouped = function (l) { const f = l.indexOf('✅'), x = l.indexOf('❌'); return f !== -1 && x !== -1 && (l.lastIndexOf('✅') < x || l.lastIndexOf('❌') < f); };
   return (grouped(first) && grouped(second) && first[0] !== second[0]) || false;
-}, test.limit.slow, { why: 'it presses the header twice, 200 ms apart' });
+}, test.limit.slow, { why: 'it presses the header twice, waiting for each order' });
 
 test.run('it has the filters red and green, both on once green was pressed', 0.2, async function () {
   if (mounted()) return false;
@@ -341,15 +354,15 @@ test.run('with red off and green on, only the successes show', 0.2, async functi
 test.run('with red off, a press on green leaves it on: both off is refused', 0.2, async function () {
   if (mounted()) return false;
   await T('press("green")');
-  await sleep(300);
+  await waitFor('filter("green").on', 5000);
   const green = await T('filter("green")');
   const shown = await columnNow(0);
   return (!!green && green.on && shown.length > 0 && shown.every(function (v) { return v === '✅'; })) || false;
-}, test.limit.slow, { why: 'it presses green and waits 300 ms' });
+}, test.limit.slow, { why: 'it presses green and reads the filter' });
 test.run('with green off and red on, only the failures show', 0.2, async function () {
   if (mounted()) return false;
   await T('press("red")');
-  await sleep(200);
+  await waitFor('filter("red").on && filter("green").on', 5000);
   await T('press("green")');
   const ok = await until(function () { return columnNow(0).then(function (l) { return l.length > 0 && l.every(function (v) { return v === '❌'; }); }); }, 5000);
   const red = await T('filter("red")'), green = await T('filter("green")');
@@ -358,17 +371,16 @@ test.run('with green off and red on, only the failures show', 0.2, async functio
 test.run('with red off, a press on red leaves it on: both off is refused', 0.2, async function () {
   if (mounted()) return false;
   await T('press("red")');
-  await sleep(300);
+  await until(function () { return columnNow(0).then(function (l) { return l.length > 0 && l.every(function (v) { return v === '❌'; }); }); }, 5000);
   const red = await T('filter("red")');
   return (!!red && red.on) || false;
-}, test.limit.slow, { why: 'it presses red and waits 300 ms' });
+}, test.limit.slow, { why: 'it presses red and reads the filter' });
 test.run('both filters are on again', 0.2, async function () {
   if (mounted()) return false;
   await T('press("green")');
-  await sleep(300);
-  const red = await T('filter("red")'), green = await T('filter("green")');
-  return (!!red && !!green && red.on && green.on) || false;
-}, test.limit.slow, { why: 'it presses green and waits 300 ms' });
+  const ok = await waitFor('filter("red").on && filter("green").on', 5000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it presses green and waits for both filters on' });
 
 test.run('it has two selectors, the script selector first, the suite selector second, each a dropdown', 0.2, async function () {
   if (mounted()) return false;
@@ -439,8 +451,7 @@ test.run('with no script chosen, the suite selector lists the suites of every sc
 test.run('with no script chosen, a suite of two scripts is listed once', 0.2, async function () {
   if (mounted()) return false;
   await T('typeSel(1, ' + JSON.stringify(path.posix.basename(path.posix.dirname(GEN))) + ')');
-  await waitFor('selRows(1).length > 0', 10000);
-  await sleep(500);
+  await until(function () { return T('selRows(1)').then(function (keys) { return suiteKeysOf(keys || [], GEN).length > 0; }); }, 10000);
   const keys = (await T('selRows(1)')) || [];
   return suiteKeysOf(keys, GEN).length === 1 || false;
 }, test.limit.slow, { why: 'it types in the selector and waits for its rows' });
@@ -488,6 +499,7 @@ const plantedCells = function () { return T('cells()').then(function (rows) { re
 let many = false, opened = '';
 const results = function () { return plantedCells().then(function (rows) { return rows.map(function (r) { return (r.cells[0] || {}).text; }); }); };
 const titles = function () { return plantedCells().then(function (rows) { return rows.map(titleOf); }); };
+const steady = function (ready) { let last = -1; return until(function () { return results().then(function (l) { const n = (l || []).length; const still = n === last && ready(l || []); last = n; return still; }); }, 30000); };
 const reopened = function () { return !N || !N.up || !many || opened !== 'made'; };
 test.run('the node holds 110 passing tests of beta at severity 1, 25 failing tests of alpha at 0.3, and alpha\'s quiet pass at 0', 0.2, async function () {
   if (!N || !N.up) return false;
@@ -510,9 +522,7 @@ test.run('a fresh page opens the search again with no words and no selector', 0.
     ' var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:1400px;height:800px;display:flex;"; document.body.appendChild(b);' +
     ' window.__made = E.create(b, {}); return window.__made && typeof window.__made.destroy === "function" ? "made" : false; }, function () { return false; })');
   if (opened !== 'made') return false;
-  let last = -1, now = 0;
-  for (let i = 0; i < 30; i++) { now = ((await results()) || []).length; if (now === last && now > 0) break; last = now; await sleep(1000); }
-  return now > 0 || false;
+  return !!(await steady(function (l) { return l.length > 0; })) || false;
 }, test.limit.long, { why: 'it reloads the page and mounts the search again' });
 const severities = function () { return plantedCells().then(function (rows) { return rows.map(function (r) { return Number((r.cells[1] || {}).text); }); }); };
 test.run('when opened with no words and no selector, the reds one answer holds show, and no success', 0.2, async function () {
@@ -530,10 +540,8 @@ test.run('green is pressed on the fresh page, and both filters are on', 0.2, asy
   await T('press("green")');
   const ok = await waitFor('filter("green").on && filter("red").on', 5000);
   if (!ok) return false;
-  let last = -1, now = 0;
-  for (let i = 0; i < 30; i++) { now = ((await results()) || []).length; if (now === last && now > 0) break; last = now; await sleep(1000); }
-  return now > 0 || false;
-}, test.limit.long, { why: 'it presses green and waits for the rows to settle' });
+  return !!(await steady(function (l) { return l.indexOf('✅') !== -1; })) || false;
+}, test.limit.long, { why: 'it presses green and waits for the successes to be drawn' });
 test.run('with both filters on, the reds show first', 0.2, async function () {
   if (reopened()) return false;
   const got = (await results()) || [];
@@ -554,7 +562,7 @@ test.run('with green off, the failures one answer holds show, and no success', 0
 test.run('with red off and green on, the successes one answer holds show, and no failure', 0.2, async function () {
   if (reopened()) return false;
   await T('press("green")');
-  await sleep(300);
+  await waitFor('filter("green").on && filter("red").on', 5000);
   await T('press("red")');
   const ok = await until(function () { return results().then(function (l) { return l.length > 0 && l.every(function (v) { return v === '✅'; }); }); }, 15000);
   return !!ok || false;
@@ -573,7 +581,7 @@ test.run('with the script unselected, alpha\'s own suite chosen and green alone,
   if (reopened()) return false;
   await T('openSel(0)');
   if (!(await T('noneSel(0)'))) return false;
-  await sleep(500);
+  await until(function () { return columnNow(3).then(function (l) { return l.indexOf(base(B)) !== -1; }); }, 15000);
   await T('openSel(1)');
   await T('typeSel(1, "zzTsearch")');
   await until(function () { return T('selRows(1)').then(function (keys) { return suiteKeysOf(keys || [], AS).length > 0; }); }, 15000);
@@ -588,10 +596,9 @@ test.run('the suite is unselected, and red and green are both on', 0.2, async fu
   await T('openSel(1)');
   if (!(await T('noneSel(1)'))) return false;
   await T('press("red")');
-  await sleep(500);
-  const red = await T('filter("red")'), green = await T('filter("green")');
-  return (!!red && !!green && red.on && green.on) || false;
-}, test.limit.slow, { why: 'it unselects the suite, presses red, waits 500 ms' });
+  const ok = await waitFor('filter("red").on && filter("green").on', 5000);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it unselects the suite, presses red, waits for both filters on' });
 test.run('typed words show the tests they find: "quokka" shows the quiet pass', 0.2, async function () {
   if (reopened()) return false;
   if (!(await T('typeMain("quokka")'))) return false;

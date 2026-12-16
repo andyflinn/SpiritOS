@@ -3,7 +3,8 @@
 The testicle list (goal/G47.1, the search cycle): every current test row of testicle's test table, the probability search
 over the testicle branch testicle's cache manager keeps, with a script selector (the file search as a dropdown) and a
 suite selector (`../suite.js`). Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72).
-The world of `../../test/script.js`: a scratch node with testicle on, the general suites stubbed, tests set through
+The world of `../../test/script.js`: the provided node with testicle on, its testicle data set aside through the planter and put back at the end, the
+general suites stubbed, tests set through
 `testicle.testicle.set`, the list mounted alone on `/face.html` in a real Chrome.
 
 - `create(container, { pick })` loads alone through `spirit.requireScript` and answers `{ destroy }`.
