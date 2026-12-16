@@ -662,7 +662,7 @@ function suiteEnv(env) {
 let timesRuns = 0;
 function listEnv() {
   try {
-    const file = path.join(spirit.requireScript('spirit/tempFolder/script.js')('spirit/app/testicle/scripts'), 'list.json');
+    const file = path.join(spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit/app/testicle/scripts'), 'list.json');
     fs.writeFileSync(file, JSON.stringify(scripts.all().filter(function (r) { return !r.deleted && thereKeep(r.name); }).map(function (r) { return r.name; })));
     return { SPIRIT_SCRIPT_LIST: file };
   } catch (e) { logError('listEnv', e); return {}; }
@@ -679,7 +679,7 @@ function timesEnv(j) {
   });
   if (!Object.keys(times).length && !Object.keys(limits).length) return {};
   try {
-    j.timesDir = spirit.requireScript('spirit/tempFolder/script.js')('spirit/app/testicle/times/run' + (++timesRuns));
+    j.timesDir = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit/app/testicle/times/run' + (++timesRuns));
     const env = {};
     if (Object.keys(times).length) { env.SPIRIT_TEST_TIMES = path.join(j.timesDir, 'times.json'); fs.writeFileSync(env.SPIRIT_TEST_TIMES, JSON.stringify(times)); }
     if (Object.keys(limits).length) { env.SPIRIT_TEST_LIMITS = path.join(j.timesDir, 'limits.json'); fs.writeFileSync(env.SPIRIT_TEST_LIMITS, JSON.stringify(limits)); }

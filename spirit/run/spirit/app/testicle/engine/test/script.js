@@ -30,7 +30,7 @@ const head = function (paths) {
     'const ME = ' + JSON.stringify(paths.me) + ';\n' +
     "const C = (function () { try { return JSON.parse(fs.readFileSync(CTRL, 'utf8'))[ME] || {}; } catch (e) { return {}; } }());\n" +
     "const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
-    "function log(ev, more) { fs.appendFileSync(LOG, JSON.stringify(Object.assign({ suite: ME, ev: ev, at: Date.now(), pid: process.pid, given: given, job: !!process.env.SPIRIT_JOB_ID, lab: process.env.SPIRIT_LAB_SHA || '', labHead: process.env.SPIRIT_LAB_HEAD || '' }, more || {})) + '\\n'); }\n" +
+    "function log(ev, more) { fs.appendFileSync(LOG, JSON.stringify(Object.assign({ suite: ME, ev: ev, at: Date.now(), pid: process.pid, given: given, job: !!process.env.SPIRIT_JOB_ID, lab: process.env.SPIRIT_LAB_SHA || '', labHead: process.env.SPIRIT_LAB_HEAD || '', timed: !!process.env.SPIRIT_TEST_TIMES, listed: (function () { try { return JSON.parse(fs.readFileSync(process.env.SPIRIT_SCRIPT_LIST, 'utf8')).length; } catch (e) { return -1; } }()) }, more || {})) + '\\n'); }\n" +
     "function alive() { let ls = []; try { ls = fs.readFileSync(LOG, 'utf8').split('\\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean); } catch (e) { return []; }\n" +
     "  const ended = {}; ls.forEach(function (l) { if (l.ev === 'end') ended[l.pid] = true; });\n" +
     "  return ls.filter(function (l) { if (l.ev !== 'start' || l.pid === process.pid || ended[l.pid]) return false; try { process.kill(l.pid, 0); return true; } catch (e) { return false; } }).map(function (l) { return l.suite; }); }\n" +
@@ -689,6 +689,18 @@ test.run('a run leaving a process behind is red on "it leaves no process behind"
   await idle(15000);
   return (!!red && gone) || false;
 }, test.limit.slow, { why: 'it waits for the leftover check after the run' });
+
+test.run('every suite the engine starts is handed SPIRIT_SCRIPT_LIST, a file listing the scripts of testicle\'s table', 0.6, function () {
+  const starts = runlog().filter(function (l) { return l.ev === 'start'; });
+  return (starts.length > 0 && starts.every(function (l) { return l.listed > 0; })) || false;
+}, test.limit.quick);
+
+test.run('a suite run again after its tests were timed is handed SPIRIT_TEST_TIMES, their known times', 0.6, function () {
+  const seen = Object.create(null);
+  let again = false;
+  runlog().filter(function (l) { return l.ev === 'start'; }).forEach(function (l) { if (seen[l.suite] && l.timed) again = true; seen[l.suite] = true; });
+  return again || false;
+}, test.limit.quick);
 
 const LITTER = 'it leaves nothing new in the run folder', STRAY = 'it leaves no temp folder behind';
 const dropTemp = function (suite) {
