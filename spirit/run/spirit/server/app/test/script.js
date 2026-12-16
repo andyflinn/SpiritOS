@@ -8,13 +8,11 @@ const http = require('http');
 const Module = require('module');
 const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/server/app/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const SELF_FILE = __filename;
 const CHILD = process.argv[2] === '--child' ? String(process.argv[3] || '') : '';
-const TREE_LAB = CHILD ? null : LABH.scratchTree();
-const TREE = CHILD ? String(process.argv[7] || '') : TREE_LAB.run;
+const TREE = CHILD ? String(process.argv[7] || '') : path.resolve(process.env.SPIRIT_MOUNT_RUN || '');
 const subject = function () { return require(path.join(TREE, SUBJECT)); };
 const BRANCH = 'zzstream';
 const SHED_BRANCH = 'zzshed';
@@ -22,10 +20,11 @@ const idOf = function (n) { return LOADER.dottedPath('spirit/app/' + n); };
 const BRANCH_ID = idOf(BRANCH);
 const TRANSLATOR = 'spirit/app/' + BRANCH + '/client/script.js';
 function plantBranches() {
-  const at = function (n) { const d = path.join(TREE, 'spirit', 'app', n); fs.mkdirSync(path.join(d, 'client'), { recursive: true }); fs.mkdirSync(path.join(d, 'element'), { recursive: true }); fs.writeFileSync(path.join(d, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'Zz ' + n, intrinsic: false })); fs.writeFileSync(path.join(d, 'element', 'script.js'), "'use strict';\n// its face, so the folder is an app of one kind at least (goal/G49.31)\n"); return d; };
-  const head = "'use strict';\n// Planted by spirit/server/app/test/script.js for its stream checks, and removed when it ends.\n";
-  fs.writeFileSync(path.join(at(BRANCH), 'script.js'), head + 'module.exports = { verbs: {} };\n');
-  fs.writeFileSync(path.join(at(BRANCH), 'client', 'script.js'), head + [
+  const at = function (n) { const d = path.join(TREE, 'spirit', 'app', n); P.plant(path.relative(TREE, path.join(d, 'manifest.json')), JSON.stringify({ icon: '🧪', label: 'Zz ' + n, intrinsic: false })); P.plant(path.relative(TREE, path.join(d, 'element', 'script.js')), "'use strict';\n"); return d; };
+  const head = "'use strict';\n";
+  const put = function (f, text) { P.plant(path.relative(TREE, f), text); };
+  put(path.join(at(BRANCH), 'script.js'), head + 'module.exports = { verbs: {} };\n');
+  put(path.join(at(BRANCH), 'client', 'script.js'), head + [
     "const D = require('../../../script.js').requireScript('spirit/client/script.js');",
     "module.exports = D.makeStore({}, '" + BRANCH_ID + "', function (V) {",
     "  D.addTranslator({ onJob: function (job) {",
@@ -35,8 +34,8 @@ function plantBranches() {
     "  return { item: function (id) { return id ? V.get('rows/' + id) || null : null; } };",
     "});",
   ].join('\n') + '\n');
-  fs.writeFileSync(path.join(at(SHED_BRANCH), 'script.js'), head + 'module.exports = { verbs: {} };\n');
-  fs.writeFileSync(path.join(at(SHED_BRANCH), 'client', 'script.js'), head + [
+  put(path.join(at(SHED_BRANCH), 'script.js'), head + 'module.exports = { verbs: {} };\n');
+  put(path.join(at(SHED_BRANCH), 'client', 'script.js'), head + [
     "module.exports = { cache: { shed: function (rows, limit, bytes) {",
     "  const kept = rows.slice();",
     "  while (kept.length > 1 && bytes(kept) > limit) kept.pop();",
@@ -44,8 +43,9 @@ function plantBranches() {
     "} } };",
   ].join('\n') + '\n');
 }
-function removeBranches() { [BRANCH, SHED_BRANCH].forEach(function (n) { try { fs.rmSync(path.join(TREE, 'spirit', 'app', n), { recursive: true, force: true }); } catch (e) {  } }); }
 const test = CHILD ? null : LOADER.requireScript('spirit/testicle/testReport/script.js');
+const P = CHILD ? null : LOADER.requireScript('spirit/testicle/planter/script.js').planter(TREE, test);
+const plantAt = function (f, text) { return P.plant(path.relative(TREE, f), text); };
 const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/appServer/' + name + tempAsked); }
@@ -75,13 +75,14 @@ function post(verb, args, callerKey) {
 }
 const gate = { held: false, refuse: false, waiting: [] };
 const posts = [];
+const delivered = [];
 const flaky = [];
 function deliver(json) {
   let parsed = null;
   try { parsed = JSON.parse(json); } catch (e) { parsed = null; }
   posts.push(parsed);
   if (gate.refuse) return Promise.reject(new Error());
-  const go = function () { return post('listener', { json: json }, PUBLISHER).then(function (r) { return r.status === 200 ? r.body : Promise.reject(new Error()); }); };
+  const go = function () { return post('listener', { json: json }, PUBLISHER).then(function (r) { if (r.status !== 200) return Promise.reject(new Error()); delivered.push({ at: Date.now(), json: json }); return r.body; }); };
   if (!gate.held) return go();
   return new Promise(function (resolve, reject) { gate.waiting.push(function () { go().then(resolve, reject); }); });
 }
@@ -235,10 +236,15 @@ async function child(mode) {
     out.subscribed = await s.subscribe(PUBLISHER, FAM);
     await tick(200);
     const long = function (n) { return 'a row long enough to fill the cache, number ' + n + ' '.repeat(12000) + '.'; };
-    for (let i = 1; i <= 700; i++) { await tick(5); A.publish(row(item(i, { title: long(i) }))); }
+    for (let i = 1; i <= 700; i++) { await new Promise(setImmediate); A.publish(row(item(i, { title: long(i) }))); }
     await tick(300);
-    for (let i = 1; i <= 700; i++) { await tick(5); A.publish(row(item(i, { title: long(i) }, 'b'))); }
-    await tick(1500);
+    for (let i = 1; i <= 700; i++) { await new Promise(setImmediate); A.publish(row(item(i, { title: long(i) }, 'b'))); }
+    const end = Date.now() + 25000;
+    const last = function () { return delivered.filter(function (d) { return d.json.indexOf('"b700"') !== -1; })[0]; };
+    while (!last() && Date.now() < end) await tick(20);
+    const landed = last() ? last().at : Infinity;
+    const saved = function () { try { return fs.statSync(cacheFile(NAME)).mtimeMs >= landed; } catch (e) { return false; } };
+    while (!saved() && Date.now() < end) await tick(20);
     let file = null;
     try { file = JSON.parse(fs.readFileSync(cacheFile(NAME), 'utf8')); } catch (e) { file = null; }
     out.kept = file && Array.isArray(file.rows) ? file.rows.map(function (r) { return r && r.item ? r.item.id : ''; }) : [];
@@ -986,13 +992,13 @@ function ownPart() {
   const SIDES = ['listener', 'remote', 'subscribe', 'unsubscribe'];
   const sided = function (r) { return Array.isArray(r.verbs) && SIDES.every(function (v) { return r.verbs.indexOf(v) !== -1; }) && r.verbs.indexOf('streamListener') === -1; };
   test.run('a server with a publisher only, as the desk is, names listener, subscribe, unsubscribe and remote, and no streamListener', 0.2, function () {
-    const r = runChild('publisherOnly', 'zzPubOnly');
-    clearCache('zzPubOnly');
+    const r = runChild('publisherOnly', 'zzpubonly');
+    clearCache('zzpubonly');
     return sided(r) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
   test.run('a server with a stream only, as deskClient is, names listener, subscribe, unsubscribe and remote, and no streamListener', 0.2, function () {
-    const r = runChild('streamOnly', 'zzStreamOnly');
-    clearCache('zzStreamOnly');
+    const r = runChild('streamOnly', 'zzstreamonly');
+    clearCache('zzstreamonly');
     return sided(r) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
   const SELFSUB = {};
@@ -1006,9 +1012,9 @@ function ownPart() {
   }, test.limit.slow, { why: 'it runs the server in a child process' });
   const SW = {};
   test.run("switched to a remote and sent a row, the server holds that row in its branch's client", 0.2, function () {
-    clearCache('zzSwitchProbe');
-    SW.r = runChild('remoteSwitch', 'zzSwitchProbe', BRANCH);
-    clearCache('zzSwitchProbe');
+    clearCache('zzswitchprobe');
+    SW.r = runChild('remoteSwitch', 'zzswitchprobe', BRANCH);
+    clearCache('zzswitchprobe');
     const r = SW.r || {};
     return (r.toFirst === 200 && r.firstPush === 200 && !!r.first && r.first.a1 === true) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
@@ -1035,26 +1041,26 @@ function ownPart() {
     return (r.selfStatus === 200 && allOf(r.toPages) && Array.isArray(r.byPost) && r.byPost.length === 0) || false;
   }, test.limit.quick);
   test.run('in server mode a subscribe under this node\'s own key publishes its bootstrap to its pages, none by peerPost', 0.2, function () {
-    clearCache('zzSelfServer');
-    const r = runChild('selfServer', 'zzSelfServer');
-    clearCache('zzSelfServer');
+    clearCache('zzselfserver');
+    const r = runChild('selfServer', 'zzselfserver');
+    clearCache('zzselfserver');
     return (r.selfStatus === 200 && allOf(r.toPages) && Array.isArray(r.byPost) && r.byPost.length === 0) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
 
   const C = {};
   test.run('a client with the cache switch on takes the push', 0.2, function () {
-    clearCache('cacheProbe');
-    C.one = runChild('first', 'cacheProbe');
+    clearCache('cacheprobe');
+    C.one = runChild('first', 'cacheprobe');
     return (C.one.subscribed === true && !!C.one.one && !!C.one.two) || false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it runs the server in a child process' });
   test.run('it saves the cache as spirit/state/<client>/<sender key>.json', 0.2, function () {
-    const file = cacheFile('cacheProbe');
+    const file = cacheFile('cacheprobe');
     let text = '';
     try { text = fs.readFileSync(file, 'utf8'); } catch (e) { text = ''; }
     return text.indexOf('item 2') !== -1 || false;
   }, test.limit.quick);
   test.run('started again, it reads its cache back before it subscribes', 0.2, function () {
-    C.two = runChild('restart', 'cacheProbe');
+    C.two = runChild('restart', 'cacheprobe');
     return (!!C.two.readOne && !!C.two.readTwo) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
   test.run('a sender of a new run pushes in full, its rows take precedence, and a kept row it does not carry stays', 0.2, function () {
@@ -1062,25 +1068,25 @@ function ownPart() {
     return (two.subscribed === true && two.title === 'item 1, renamed' && !!two.two) || false;
   }, test.limit.quick);
   test.run('without the switch no cache file is kept', 0.2, function () {
-    clearCache('cacheOff');
-    runChild('off', 'cacheOff');
-    return !fs.existsSync(cacheFile('cacheOff')) || false;
-  }, test.limit.quick);
+    clearCache('cacheoff');
+    runChild('off', 'cacheoff');
+    return !fs.existsSync(cacheFile('cacheoff')) || false;
+  }, test.limit.slow, { why: 'it runs the server in a child process' });
   test.run('a sender whose branch has no folder on this node is not cached', 0.2, function () {
-    clearCache('cacheNoFam');
-    runChild('nobranch', 'cacheNoFam', 'noSuchServer');
-    return !fs.existsSync(cacheFile('cacheNoFam')) || false;
-  }, test.limit.quick);
+    clearCache('cachenofam');
+    runChild('nobranch', 'cachenofam', 'noSuchServer');
+    return !fs.existsSync(cacheFile('cachenofam')) || false;
+  }, test.limit.slow, { why: 'it runs the server in a child process' });
   test.run('within the limit the cache keeps every row the sender sends, no filtering on the client side', 0.2, function () {
-    clearCache('cacheEvery');
-    const every = runChild('every', 'cacheEvery');
+    clearCache('cacheevery');
+    const every = runChild('every', 'cacheevery');
     return (Array.isArray(every.a) && every.a.length === 3 && Array.isArray(every.b) && every.b.length === 3) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
   test.run('the cache keeps to the node cap, 16 MB and never below 4 MB, past it rows go', 0.2, function () {
-    clearCache('cacheLimit');
-    C.full = runChild('limit', 'cacheLimit');
+    clearCache('cachelimit');
+    C.full = runChild('limit', 'cachelimit');
     let size = -1;
-    try { size = fs.statSync(cacheFile('cacheLimit')).size; } catch (e) { size = -1; }
+    try { size = fs.statSync(cacheFile('cachelimit')).size; } catch (e) { size = -1; }
     const kept = Array.isArray(C.full.kept) ? C.full.kept : [];
     return (size > 4 * 1024 * 1024 && size <= 16 * 1024 * 1024 && kept.length > 1 && kept.length < 1401) || false;
   }, test.limit.slow, { why: 'it runs the server in a child process' });
@@ -1090,8 +1096,8 @@ function ownPart() {
     return (tail(kept, 'b700') && kept.indexOf('b1') !== -1) || false;
   }, test.limit.quick);
   test.run('past the limit, a branch with a shed of its own is shed by it, never by the app server\'s default', 0.2, function () {
-    clearCache('cacheShed');
-    const shed = runChild('limit', 'cacheShed', SHED_BRANCH);
+    clearCache('cacheshed');
+    const shed = runChild('limit', 'cacheshed', SHED_BRANCH);
     const kept = Array.isArray(shed.kept) ? shed.kept : [];
     const sent = ['head'];
     for (let i = 1; i <= 700; i++) sent.push('a' + i);
@@ -1104,30 +1110,23 @@ function ownPart() {
 function sharedVerbsPart() {
   const { spawn } = require('child_process');
   const FIVE = ['debug', 'listener', 'remote', 'subscribe', 'unsubscribe'];
-  const made = [];
   const kids = [];
   test.after(function () {
     kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
-    made.forEach(function (d) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {  } });
   });
   const where = path.join(TREE, 'spirit', 'state', 'environment.json');
   const giveItANode = function () {
     if (fs.existsSync(where)) return;
-    made.push(where);
-    fs.mkdirSync(path.dirname(where), { recursive: true });
-    fs.writeFileSync(where, JSON.stringify({ PORT: 9 }));
+    plantAt(where, JSON.stringify({ PORT: 9 }));
   };
   const plantApp = function (name, verbs, reply, handled) {
     const dir = path.join(TREE, 'spirit', 'app', name);
-    made.push(dir);
     giveItANode();
-    fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'z', label: name, intrinsic: false }));
-    fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: " + JSON.stringify(verbs) + " };\n");
-    verbs.forEach(function (v) { fs.writeFileSync(path.join(dir, v + '.json'), JSON.stringify({ description: v, request: {}, reply: reply })); });
-    fs.writeFileSync(path.join(dir, 'server', 'script.js'), "'use strict';\nrequire('../../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ " +
+    plantAt(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'z', label: name, intrinsic: false }));
+    plantAt(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+    plantAt(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: " + JSON.stringify(verbs) + " };\n");
+    verbs.forEach(function (v) { plantAt(path.join(dir, v + '.json'), JSON.stringify({ description: v, request: {}, reply: reply })); });
+    plantAt(path.join(dir, 'server', 'script.js'), "'use strict';\nrequire('../../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ " +
       verbs.map(function (v) { return "'" + v + "': { handler: function () { return " + handled + "; } }"; }).join(', ') + " });\n");
   };
   const start = function (name) {
@@ -1254,22 +1253,17 @@ function cgiLeavesPart() {
   test.after(function () {
     kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
     try { if (stand.server) stand.server.close(); } catch (e) {  }
-    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {  }
-    try { if (stand.was === null) fs.rmSync(where, { force: true }); else fs.writeFileSync(where, stand.was); } catch (e) {  }
   });
   const plant = function () {
-    fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
-    fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'z', label: NAME_, intrinsic: false }));
-    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['go'] };\n");
-    fs.writeFileSync(path.join(dir, 'go.json'), JSON.stringify({ description: 'go', request: {}, reply: {} }));
-    fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), "'use strict';\nrequire('../../../script.js');\nconst S = spirit.requireScript('spirit/server/app/script.js');\n" +
+    plantAt(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'z', label: NAME_, intrinsic: false }));
+    plantAt(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+    plantAt(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['go'] };\n");
+    plantAt(path.join(dir, 'go.json'), JSON.stringify({ description: 'go', request: {}, reply: {} }));
+    plantAt(path.join(dir, 'cgi', 'script.js'), "'use strict';\nrequire('../../../script.js');\nconst S = spirit.requireScript('spirit/server/app/script.js');\n" +
       "S.serve({ go: { handler: function () { S.publish({ zz: 'one' }); S.publish({ zz: 'two' }); return {}; } } }, {});\n");
   };
   const standUp = function () {
     return new Promise(function (resolve) {
-      try { stand.was = fs.readFileSync(where, 'utf8'); } catch (e) { stand.was = null; }
       stand.server = http.createServer(function (req, res) {
         let text = '';
         req.on('data', function (c) { text += c; });
@@ -1284,8 +1278,7 @@ function cgiLeavesPart() {
       });
       stand.server.listen(0, '127.0.0.1', function () {
         stand.port = stand.server.address().port;
-        fs.mkdirSync(path.dirname(where), { recursive: true });
-        fs.writeFileSync(where, JSON.stringify({ PORT: stand.port }));
+        plantAt(where, JSON.stringify({ PORT: stand.port }));
         resolve();
       });
     });
@@ -1361,9 +1354,7 @@ if (CHILD) {
 } else {
   plantBranches();
   test.after(function () {
-    removeBranches();
-    try { TREE_LAB.release(); } catch (e) {  }
-    ['cacheProbe', 'cacheOff', 'cacheNoFam', 'cacheEvery', 'cacheLimit', 'cacheShed'].forEach(clearCache);
+    ['cacheprobe', 'cacheoff', 'cachenofam', 'cacheevery', 'cachelimit', 'cacheshed'].forEach(clearCache);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {  }
   });
   gateSection();
