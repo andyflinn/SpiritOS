@@ -3,14 +3,13 @@
 
 const S = require('../../../../script.js');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const { spawn, execSync, execFileSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { freePort, until, sleep, providedPage, findChrome } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, providedPage, findChrome } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { planter } = S.requireScript('spirit/testicle/planter/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
@@ -24,21 +23,22 @@ const PLANT = {};
 [A, B].forEach(function (f) { PLANT[f] = '\'use strict\';\n// ' + f + '\n'; });
 [AS, BS].forEach(function (f) { PLANT[f] = '\'use strict\';\n// the test of ' + f + '\n'; });
 
-function scratch() {
-  const root = LABH.scratchTree().root;
-  const run = path.join(root, 'spirit', 'run');
-  Object.keys(PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), PLANT[f]); });
-  const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
-  fs.mkdirSync(on, { recursive: true });
-  fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
-  const gen = generalFor(run, A);
+async function scratch() {
+  const n = await providedNode({});
+  if (!n.up || !n.run) return { up: false };
+  const P = planter(n.run, test);
+  await n.stop();
+  Object.keys(PLANT).forEach(function (f) { P.plant(f, PLANT[f]); });
+  P.plant('spirit/state/app/testicle/node.json', JSON.stringify({ active: true }));
+  const gen = generalFor(n.run, A);
   execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
     .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f); })
-    .forEach(function (f) { fs.writeFileSync(path.join(root, f), '\'use strict\';\n// a stub in this scratch tree: it judges nothing\n'); });
-  return { root: root, run: run, gen: gen };
+    .forEach(function (f) { P.plant(f.replace(/^spirit\/run\//, ''), '\'use strict\';\nmodule.exports = {};\n'); });
+  const up = await n.start();
+  return { n: n, P: P, run: n.run, gen: gen, up: up };
 }
 async function call(base, verb, args) {
-  for (let left = 25; ; left -= 1) {
+  for (let left = 200; ; left -= 1) {
     let out = null;
     try {
       const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
@@ -46,17 +46,9 @@ async function call(base, verb, args) {
       out = { status: r.status, text: text, body: parsed(text) };
     } catch (e) { out = { status: 0, text: '', body: null }; }
     if (!(out.status === 503 && out.body && out.body.code === 'app-not-running') || left <= 0) return out;
-    await new Promise(function (res) { setTimeout(res, 400); });
+    await new Promise(function (res) { setTimeout(res, 50); });
   }
 }
-async function boot(run) {
-  const port = await freePort();
-  const child = LABH.startNodeOn(run, port);
-  const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return call(base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200; }); }, 60000);
-  return { child: child, base: base, up: !!up };
-}
-function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 function generalFor(run, name) {
   return execFileSync(process.execPath, [path.join(run, 'spirit', 'testicle', 'testModule', 'script.js')], { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
     .map(function (l) { return l.split(' '); }).filter(function (p) { return p[1] === name && /^spirit\/testicle\/run\//.test(p[0]); }).map(function (p) { return p[0]; })[0] || '';
@@ -64,7 +56,6 @@ function generalFor(run, name) {
 function base(p) { return p.slice(p.lastIndexOf('/') + 1); }
 
 let s = null, N = null, c = null, made = '', planted = false;
-const live = [];
 const notMounted = function () { return !N || !N.up || !c || !!c.error || !c.evaluate || made !== 'made' || !planted; };
 const view = function (id) {
   return c.evaluate('(function () { var b = document.getElementById(' + JSON.stringify(id) + '); if (!b) return null; var root = b.firstElementChild;' +
@@ -80,21 +71,23 @@ const mount = function (id, opts) {
 };
 
 test.after(async function () {
-  try { if (c && c.kid) c.kid.kill(); } catch (e) {  }
-  for (const k of live) await stop(k);
-  try { if (s) LABH.freeTree(s); } catch (e) {  }
+  try { if (c && c.sock) c.sock.close(); } catch (e) {  }
+  if (!s || !s.P) return;
+  await s.n.stop();
+  s.P.restore();
+  await s.n.start();
 });
 
 test.run('spirit/element/search/suite/script.js is there', 0.2, function () {
   return fs.existsSync(MODULE) || false;
 }, test.limit.quick);
-test.run('a scratch node comes up with testicle on', 0.2, async function () {
-  s = scratch();
-  N = await boot(s.run); live.push(N.child);
+test.run('the provided node comes up again with testicle on, the scripts planted in its tree', 0.2, async function () {
+  s = await scratch();
+  N = { up: !!s.up, base: s.n ? s.n.base : '' };
   if (!N.up) return false;
   N.up = !!(await until(function () { return call(N.base, 'spirit.app.testicle.busy').then(function (r) { return r.status === 200; }); }, 30000));
   return N.up || false;
-}, test.limit.long, { why: 'it starts a scratch node and waits for testicle' });
+}, test.limit.long, { why: 'it restarts the provided node and waits for testicle' });
 test.run('tests of alpha and beta are set, each in its own suite', 0.2, async function () {
   if (!N || !N.up) return false;
   const out = [];
@@ -159,9 +152,7 @@ test.run('its pick is handed on: a row chosen in the dropdown is handed to it, b
   await until(function () { return view('zzDrop').then(function (v) { return !!v && v.keys.indexOf(k) !== -1; }); }, 10000);
   const pressed = await c.evaluate('(function () { var r = Array.prototype.filter.call(document.querySelectorAll("#zzDrop [id$=\\"popup\\"] tr[data-key]"), function (r) { return r.getAttribute("data-key") === ' + JSON.stringify(k) + '; })[0]; if (!r) return false; r.click(); return true; }())');
   if (!pressed) return false;
-  await sleep(300);
-  const got = await c.evaluate('window.__picked');
-  return (Array.isArray(got) && got.indexOf(k) !== -1) || false;
+  return !!(await until(function () { return c.evaluate('window.__picked').then(function (got) { return Array.isArray(got) && got.indexOf(k) !== -1; }); }, 5000)) || false;
 }, test.limit.slow, { why: 'it opens the dropdown and presses a row' });
 
 test.run('destroy takes its root out of the container', 0.2, async function () {
@@ -174,7 +165,6 @@ test.run('destroy lets its list go: a suite row written after draws nothing', 0.
   const before = await c.evaluate('(function () { var r = window.zzBox; return r.innerHTML; }())');
   const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: 'alpha later', verified: false, severity: 0.2 });
   if (r.status !== 200) return false;
-  await sleep(1500);
-  const after = await c.evaluate('(function () { var r = window.zzBox; return r.innerHTML; }())');
-  return (before === '' && after === '') || false;
-}, test.limit.slow, { why: 'it sets a row on the node and waits 1.5 s' });
+  const drew = await until(function () { return c.evaluate('(function () { var r = window.zzBox; return r.innerHTML !== ""; }())'); }, 1500);
+  return (before === '' && !drew) || false;
+}, test.limit.slow, { why: 'it sets a row on the node and watches 1.5 s for a draw' });

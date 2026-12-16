@@ -2,7 +2,8 @@
 
 The suite selector (goal/G47.1, the UI cycle): a thin element over its own list, `./suite/list.js`, which it loads
 itself (rule/26). Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). The world of
-`../../testicle/test/script.js`: a scratch node with testicle on, the general suites stubbed, tests set through `testicle.testicle.set`,
+`../../testicle/test/script.js`: the provided node, stopped, its scripts, testicle's node.json and the general-suite stubs planted
+through the planter, restarted with testicle on (all put back and the node restarted at the suite's end), tests set through `testicle.testicle.set`,
 the selector mounted alone on `/face.html` in a real Chrome.
 
 - `create(container, { script, face, placeholder, all, pick })` loads alone through `spirit.requireScript`, appends its own

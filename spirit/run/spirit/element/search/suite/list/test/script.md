@@ -2,8 +2,8 @@
 
 The suite list (goal/G47.1, the UI cycle): the suites of one production file, a view of testicle's suite rows, what
 testicle's file detail draws through the suite selector. Owed since the rule *"every production script has its own
-test"* (goal/G47.1, box v72). The world of `../../../testicle/test/script.js`: a scratch node with testicle on, the general suites
-stubbed, tests set through `testicle.testicle.set` (which makes the suite rows), the list mounted alone on `/face.html`
+test"* (goal/G47.1, box v72). The world of `../../../testicle/test/script.js`: the provided node, stopped, its scripts, testicle's node.json and the general-suite stubs planted
+through the planter, restarted with testicle on (all put back and the node restarted at the suite's end), tests set through `testicle.testicle.set` (which makes the suite rows), the list mounted alone on `/face.html`
 in a real Chrome.
 
 - `create(container, { script, face, placeholder, all, pick })` loads alone through `spirit.requireScript` and answers
