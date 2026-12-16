@@ -67,12 +67,12 @@ test.run('a scratch relay and a scratch node come up, the node\'s own key read f
   W.own = String(((await ask('spirit.card', {})).body || {}).publicKey || '');
   return !!W.own || false;
 }, test.limit.long, { why: 'it starts a scratch relay and a scratch node' });
-test.run('add puts the scratch relay on the list by its url once its card answers, {ok, url, relayKey}, its key the relay\'s', 0.2, async function () {
+test.run('add puts the scratch relay on the list by its url once its card answers, a contactLink {url, relayKey}, its key the relay\'s', 0.2, async function () {
   if (!W.relay || !W.relay.up) return false;
   const r = await ask(NAME + '.add', { url: W.relay.base, label: 'Zz Relay' });
   W.relayKey = String((r.body && r.body.relayKey) || '');
   const key = auth.loadIdentity(W.relay.run).publicKey;
-  return (r.status === 200 && same(r.body, { ok: true, url: W.relay.base, relayKey: key })) || false;
+  return (r.status === 200 && same(r.body, { url: W.relay.base, relayKey: key })) || false;
 }, test.limit.quick);
 test.run('add of a url whose relay gives no card is refused 502', 0.2, async function () {
   const r = await ask(NAME + '.add', { url: 'http://127.0.0.1:1', label: 'Zz Nobody' });
@@ -86,9 +86,9 @@ test.run('block of a key with no row makes one, named by publicLabel, answering 
 test.run('block of this node\'s own key is refused 400', 0.8, async function () {
   return ((await ask(NAME + '.block', { publicKey: W.own })).status === 400) || false;
 }, test.limit.quick);
-test.run('get answers a row by its key, {ok, key, person}, the person with every field its description names', 0.2, async function () {
+test.run('get answers a row by its key, a contactRow {key, person}, the person with every field its description names', 0.2, async function () {
   const r = await ask(NAME + '.get', { key: PERSON });
-  return (r.status === 200 && r.body.ok === true && r.body.key === PERSON &&
+  return (r.status === 200 && !('ok' in r.body) && r.body.key === PERSON &&
     has(r.body.person, ['publicKey', 'publicLabel', 'caption', 'myLabel', 'keep', 'mine', 'relay', 'blocked', 'seated', 'faceable', 'url', 'bytesHeld'])) || false;
 }, test.limit.quick);
 test.run('get of a relay\'s row also answers the relay\'s row, and no report (its owner hears that on the stream)', 0.2, async function () {
@@ -100,10 +100,10 @@ test.run('get of a relay\'s row also answers the relay\'s row, and no report (it
 test.run('get of a key with no row is refused 404', 0.2, async function () {
   return ((await ask(NAME + '.get', { key: auth.generateIdentity('zzNobody').publicKey })).status === 404) || false;
 }, test.limit.quick);
-test.run('search with no q answers the one table as {ok, items, more}, each label the row as JSON, its name and flags', 0.2, async function () {
+test.run('search with no q answers the one table as a contactPage {items, more}, each label the row as JSON, its name and flags', 0.2, async function () {
   const r = await ask(NAME + '.search', {});
   const rows = rowsOf(r);
-  return (r.status === 200 && r.body.ok === true && typeof r.body.more === 'boolean' && rows.some(function (x) { return x.key === PERSON; }) &&
+  return (r.status === 200 && !('ok' in r.body) && typeof r.body.more === 'boolean' && rows.some(function (x) { return x.key === PERSON; }) &&
     rows.every(function (x) { return has(x.row, ['name', 'publicLabel', 'present'].concat(FLAGS)) && FLAGS.every(function (f) { return typeof x.row[f] === 'boolean'; }); })) || false;
 }, test.limit.quick);
 test.run('search with the relay yes-filter answers relay rows alone, the scratch relay among them with its url', 0.2, async function () {

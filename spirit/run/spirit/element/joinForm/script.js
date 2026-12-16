@@ -84,7 +84,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     if (joinLink) args.link = joinLink;
     return spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.join(args); }).then(function (said) {
       said = said || {};
-      if (said.ok) return { ok: true, text: 'An email in your inbox at ' + email + ' holds a confirmation link. Open it on this computer within 10 minutes.' };
+      if (said.url) return { ok: true, text: 'An email in your inbox at ' + email + ' holds a confirmation link. Open it on this computer within 10 minutes.' };
       return { ok: false, text: String(said.error || 'the relay did not answer') };
     }, function (e) { return { ok: false, text: String((e && e.message) || e) }; });
   }

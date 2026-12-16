@@ -416,7 +416,7 @@ function createHub(rootDir) {
     var q = String((body && body.q) || '').trim();
     var r = searchPeople(buildPeople(rootDir), q, body);
     if (!networkOut && d.jobs) networkSearch(q, d);
-    return { ok: true, status: 200, items: r.items, more: r.more };
+    return { status: 200, items: r.items, more: r.more };
   }
 
   function networkSearch(q, d) {
@@ -444,11 +444,11 @@ function createHub(rootDir) {
 
   function contactGet(body, deps) {
     var key = String((body && body.key) || '');
-    if (!key) return { ok: false, status: 400, error: 'key required' };
+    if (!key) return { status: 400, error: 'key required' };
     var person = buildPeople(rootDir).filter(function (p) { return p.publicKey === key; })[0];
-    if (!person) return { ok: false, status: 404, error: 'not in the book' };
+    if (!person) return { status: 404, error: 'not in the book' };
     if (person.present === null || person.present === undefined) { person = Object.assign({}, person); delete person.present; }
-    var out = { ok: true, status: 200, key: key, person: person };
+    var out = { status: 200, key: key, person: person };
     var bounded = function (o) { return limits.boundedGet(o); };
     var row = relayKeys.byKey(rootDir, key);
     if (!row) return bounded(out);
@@ -758,21 +758,21 @@ function createHub(rootDir) {
   function relayAdd(body, deps) {
     var url = String((body && body.url) || '').trim().replace(/\/+$/, '');
     var label = String((body && body.label) || '').trim();
-    if (!label) return Promise.resolve({ ok: false, status: 400, error: 'a label is required' });
+    if (!label) return Promise.resolve({ status: 400, error: 'a label is required' });
     var labelBad = labelProblem(label);
-    if (labelBad) return Promise.resolve({ ok: false, status: 400, error: labelBad });
+    if (labelBad) return Promise.resolve({ status: 400, error: labelBad });
     try { assertRelayUrl(url); }
-    catch (e) { return Promise.resolve({ ok: false, status: 400, error: e.message }); }
+    catch (e) { return Promise.resolve({ status: 400, error: e.message }); }
     if (!deps || !deps.router || typeof deps.router.relayKey !== 'function') {
-      return Promise.resolve({ ok: false, status: 503, error: 'no router to ask the relay with' });
+      return Promise.resolve({ status: 503, error: 'no router to ask the relay with' });
     }
     return deps.router.relayKey(url).then(function (card) {
       if (!relayKeys.list(rootDir, url, label, card.relayPublicKey)) {
-        return { ok: false, status: 409, error: 'that relay could not be listed under its key' };
+        return { status: 409, error: 'that relay could not be listed under its key' };
       }
-      return { ok: true, status: 200, url: url, relayKey: card.relayPublicKey };
+      return { status: 200, url: url, relayKey: card.relayPublicKey };
     }, function (e) {
-      return { ok: false, status: 502, error: 'no card from that relay: ' + ((e && e.message) || 'no answer') };
+      return { status: 502, error: 'no card from that relay: ' + ((e && e.message) || 'no answer') };
     });
   }
 
@@ -782,25 +782,25 @@ function createHub(rootDir) {
     var email = String((body && body.email) || '').trim();
     var code = String((body && body.code) || '').trim();
     var router = deps && deps.router;
-    if (!url) return Promise.resolve({ ok: false, status: 400, error: 'which relay? give its url' });
-    if (!email && !code) return Promise.resolve({ ok: false, status: 400, error: 'an email to ask with, or the code from the mail' });
-    if (!router || typeof router.join !== 'function') return Promise.resolve({ ok: false, status: 503, error: 'this node has no router to join with' });
+    if (!url) return Promise.resolve({ status: 400, error: 'which relay? give its url' });
+    if (!email && !code) return Promise.resolve({ status: 400, error: 'an email to ask with, or the code from the mail' });
+    if (!router || typeof router.join !== 'function') return Promise.resolve({ status: 503, error: 'this node has no router to join with' });
     var link = String((body && body.link) || '').trim() ||
       ('http://127.0.0.1:' + (Number(deps && deps.port) || 0) + '/?app=join');
     return Promise.resolve().then(function () { return router.join(url, email, link, code); }).then(function (said) {
       if (!code) {
         if (said.ok) joinAskedOf = url;
-        return said.ok ? { ok: true, status: 200, url: url } : { ok: false, status: said.status || 502, error: said.error || 'the relay refused' };
+        return said.ok ? { status: 200, url: url } : { status: said.status || 502, error: said.error || 'the relay refused' };
       }
-      if (!said.ok) return { ok: false, status: said.status || 502, error: said.error || 'the relay refused' };
+      if (!said.ok) return { status: said.status || 502, error: said.error || 'the relay refused' };
       var label = String((said.peer && said.peer.publicLabel) || '');
       try { ownerBadge.addRelay(rootDir, url, '', said.relayPublicKey || ''); } catch (e) {  }
       try { relayKeys.seat(rootDir, url); } catch (e) {  }
       if (deps.probe) { try { router.startStreams(deps.probe); } catch (e) {  } }
       joinAskedOf = '';
-      return { ok: true, status: said.status === 200 ? 200 : 201, url: url, label: label };
+      return { status: said.status === 200 ? 200 : 201, url: url, label: label };
     }, function (e) {
-      return { ok: false, status: 502, error: 'no answer from that relay: ' + ((e && e.message) || 'no answer') };
+      return { status: 502, error: 'no answer from that relay: ' + ((e && e.message) || 'no answer') };
     });
   }
 
@@ -845,40 +845,40 @@ function createHub(rootDir) {
   function relayFace(body, deps) {
     var url = String((body && body.url) || '').trim().replace(/\/+$/, '');
     var name = String((body && body.name) || '').trim();
-    if (!url || !name) return Promise.resolve({ ok: false, status: 400, error: 'a relay url and a face name are required' });
-    if (!deps || !deps.router) return Promise.resolve({ ok: false, status: 503, error: 'no router to ask the relay with' });
+    if (!url || !name) return Promise.resolve({ status: 400, error: 'a relay url and a face name are required' });
+    if (!deps || !deps.router) return Promise.resolve({ status: 503, error: 'no router to ask the relay with' });
     var row = relayKeys.byUrl(rootDir, url);
-    if (!row) return Promise.resolve({ ok: false, status: 404, error: 'that relay is not on this node\'s list' });
+    if (!row) return Promise.resolve({ status: 404, error: 'that relay is not on this node\'s list' });
     var holder = nodeStore.open(rootDir).contact.byFace(name.toLowerCase());
-    if (holder && holder.publicKey !== row.key) return Promise.resolve({ ok: false, status: 409, error: 'this node holds that face name on another relay' });
+    if (holder && holder.publicKey !== row.key) return Promise.resolve({ status: 409, error: 'this node holds that face name on another relay' });
     var made = systemCall('face', { name: name });
     return sendPacket(deps.router, row.url, row.key, made.text, { call: made.call }).then(function (answer) {
-      if (!answer || !answer.ok) return { ok: false, status: (answer && answer.status) || 502, error: (answer && answer.error) || 'the relay did not answer' };
+      if (!answer || !answer.ok) return { status: (answer && answer.status) || 502, error: (answer && answer.error) || 'the relay did not answer' };
       var said = null;
       try { var env = arrivals.envelopeOf(answer.text); said = env ? env.body : null; } catch (e) { said = null; }
-      if (!said || typeof said !== 'object') return { ok: false, status: 502, error: 'the relay answered something this node cannot read' };
-      if (said.ok !== true) return { ok: false, status: said.status || 400, error: said.error || 'the relay refused' };
-      return { ok: true, status: 200, url: row.url, name: said.name, email: said.email };
+      if (!said || typeof said !== 'object') return { status: 502, error: 'the relay answered something this node cannot read' };
+      if (said.ok !== true) return { status: said.status || 400, error: said.error || 'the relay refused' };
+      return { status: 200, url: row.url, name: said.name, email: said.email };
     }, function (e) {
-      return { ok: false, status: 502, error: 'no answer from that relay: ' + ((e && e.message) || 'no answer') };
+      return { status: 502, error: 'no answer from that relay: ' + ((e && e.message) || 'no answer') };
     });
   }
 
   var LEAVE_ASK_MS = 3000;
   function relayLeave(body, deps) {
     var url = ownerBadge.normalizeUrl(String((body && body.key) || ''));
-    if (!url) return Promise.resolve({ ok: false, status: 400, error: 'which relay? give its key, its url' });
-    if (!deps || !deps.router) return Promise.resolve({ ok: false, status: 503, error: 'no router to ask the relay with' });
+    if (!url) return Promise.resolve({ status: 400, error: 'which relay? give its key, its url' });
+    if (!deps || !deps.router) return Promise.resolve({ status: 503, error: 'no router to ask the relay with' });
     var row = relayKeys.byUrl(rootDir, url);
-    if (!row || !row.seated) return Promise.resolve({ ok: false, status: 404, error: 'this node holds no seat on that relay' });
+    if (!row || !row.seated) return Promise.resolve({ status: 404, error: 'this node holds no seat on that relay' });
     var reports = typeof deps.router.relayStatus === 'function' ? (deps.router.relayStatus() || {}) : {};
-    if (reports[url]) return Promise.resolve({ ok: false, status: 409, error: 'you own this relay: its owner keeps his seat' });
+    if (reports[url]) return Promise.resolve({ status: 409, error: 'you own this relay: its owner keeps his seat' });
     var me = auth.loadIdentity(rootDir);
     var made = systemCall('remove.peer', { key: me.publicKey });
     function shed() {
       relayKeys.unseat(rootDir, row.url);
       relayKeys.keepFace(rootDir, row.url, '');
-      return { ok: true, status: 200, key: row.url };
+      return { status: 200, url: row.url };
     }
     return new Promise(function (resolve) {
       var timer = setTimeout(function () { resolve(shed()); }, LEAVE_ASK_MS);

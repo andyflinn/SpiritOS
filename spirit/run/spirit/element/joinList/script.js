@@ -10,11 +10,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   function relaysOf(c, name) {
     function said(e) { return { status: (e && e.status) || 0, text: '', body: (e && e.body) || { ok: false, error: String((e && e.message) || e) } }; }
     return Promise.resolve(c.search({ q: '*', relay: true, keep: true })).then(function (s) {
-      if (!s || !s.ok) return { status: 200, text: JSON.stringify(s || {}), body: s };
+      if (!s || !Array.isArray(s.items)) return { status: 200, text: JSON.stringify(s || {}), body: s };
       return Promise.all((s.items || []).map(function (i) { return Promise.resolve(c.get({ key: i.key })).then(null, function () { return null; }); })).then(function (gets) {
         var rows = [];
         var relayStatus = {};
-        gets.forEach(function (g) { if (!g || !g.ok || !g.relay) return; rows.push(g.relay); if (g.report) relayStatus[g.relay.url] = g.report; });
+        gets.forEach(function (g) { if (!g || !g.relay) return; rows.push(g.relay); if (g.report) relayStatus[g.relay.url] = g.report; });
         var ownedUrls = rows.filter(function (r) { return r.owned; }).map(function (r) { return r.url; });
         var body = { name: name || '', rows: rows, ownedUrls: ownedUrls,
           claimedUrls: rows.filter(function (r) { return r.owned || r.claimed; }).map(function (r) { return r.url; }),

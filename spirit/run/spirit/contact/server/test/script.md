@@ -12,12 +12,12 @@ The people are keys made by the test; the relay is a scratch relay (`scratchRela
 - `spirit.requireScript` of its path hands back `{ verbs }` and nothing else.
 - On a node, `verbs(node)` hands an answer for each verb `spirit/contact/script.js` declares and for no other, each with its handler, a function, and no request or reply of its own: those are its `<verb>.json`'s, which the node sets (goal/G49.42, the
   one place); on a relay (`spirit.IS_RELAY`) the same answers.
-- **add**: the scratch relay by its url once its card answers, `{ ok, url, relayKey }`, the key the relay's own; a url whose
+- **add**: the scratch relay by its url once its card answers, a contactLink `{ url, relayKey }`, the key the relay's own; a url whose
   relay gives no card is 502.
 - **block**: a key with no row gets one, named by publicLabel, `{ publicKey, keep, blocked: true }`; this node's own key is 400.
-- **get**: `{ ok, key, person }`, the person with every field its description names; a relay's row also its relay row and
+- **get**: a contactRow `{ key, person }`, the person with every field its description names; a relay's row also its relay row and
   report; a key with no row is 404.
-- **search**: `{ ok, items, more }`, each label the row as JSON with its name and its flags, booleans; the relay and blocked
+- **search**: a contactPage `{ items, more }`, each label the row as JSON with its name and its flags, booleans; the relay and blocked
   yes-filters answer those rows alone.
 - **unblock**: the block off and nothing more, a person never added staying out of the contacts; **accept**: kept and
   unblocked; **label**: `{ publicKey, myLabel, caption }`, the caption the name, an empty one writing the

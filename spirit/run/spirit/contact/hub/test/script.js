@@ -215,7 +215,7 @@ test.run('leaving a relay that does not answer still clears the seat on this nod
   seen.set(silent, { relay: true, keep: true, seated: true, url: 'https://silent.example', label: 'silent' });
   const a = await W.relayHub.relayLeave({ key: 'https://silent.example' }, { router: { post: function () { return Promise.reject(new Error('no answer')); }, relayStatus: function () { return {}; } } });
   const row = relayKeys.byUrl(W.relayHome, 'https://silent.example') || {};
-  return (a.ok === true && !row.seated) || false;
+  return (a.status === 200 && a.url === 'https://silent.example' && !('ok' in a) && !row.seated) || false;
 }, test.limit.quick);
 test.run('leaving a relay that answers with a refusal still clears the seat on this node, and succeeds', 0.4, async function () {
   if (!W.relayHub) return false;
@@ -226,7 +226,7 @@ test.run('leaving a relay that answers with a refusal still clears the seat on t
   seen.set(grumpy, { relay: true, keep: true, seated: true, url: 'https://grumpy.example', label: 'grumpy' });
   const a = await W.relayHub.relayLeave({ key: 'https://grumpy.example' }, { router: { post: function () { return Promise.resolve({ ok: false, status: 500, error: 'no' }); }, relayStatus: function () { return {}; } } });
   const row = relayKeys.byUrl(W.relayHome, 'https://grumpy.example') || {};
-  return (a.ok === true && !row.seated) || false;
+  return (a.status === 200 && !('ok' in a) && !row.seated) || false;
 }, test.limit.quick);
 test.run('leaving a relay whose answer never comes still clears the seat on this node within five seconds, and succeeds', 0.4, async function () {
   if (!W.relayHub) return false;
@@ -240,7 +240,7 @@ test.run('leaving a relay whose answer never comes still clears the seat on this
     new Promise(function (resolve) { setTimeout(function () { resolve({ ok: false, hung: true }); }, 5000); }),
   ]);
   const row = relayKeys.byUrl(W.relayHome, 'https://hanging.example') || {};
-  return (a.ok === true && !a.hung && !row.seated) || false;
+  return (a.status === 200 && !('ok' in a) && !a.hung && !row.seated) || false;
 }, test.limit.slow, { why: 'it waits seconds for a relay that never answers' });
 test.run('leaving a relay this node owns is still refused', 0.4, async function () {
   if (!W.relayHub) return false;
@@ -248,7 +248,7 @@ test.run('leaving a relay this node owns is still refused', 0.4, async function 
   const seen = SPIRIT.requireScript('spirit/seenPeers/script.js').createSeenPeers({ rootDir: W.relayHome });
   seen.set(relayAuth.generateIdentity().publicKey, { relay: true, keep: true, seated: true, url: 'https://mine.example', label: 'mine' });
   const a = await W.relayHub.relayLeave({ key: 'https://mine.example' }, { router: { post: function () { return Promise.resolve({ ok: true }); }, relayStatus: function () { return { 'https://mine.example': {} }; } } });
-  return (a.ok === false && a.status === 409) || false;
+  return (!('ok' in a) && a.status === 409) || false;
 }, test.limit.quick);
 test.run('forgetting a plain relay, with noderoutes.net still listed, takes it off the list', 0.4, async function () {
   if (!W.relayHub) return false;
