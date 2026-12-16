@@ -48,7 +48,7 @@ const WATCH = String.raw`(function () {
   // The watch keeps to the page's document, under the rules' own path (goal/G49.42): nothing of it on the window, nothing in
   // the spirit object, where a plain object would stand in the loader's way.
   var PR = document["spirit/testicle/test/browser/pageRules"] = {};
-  var W = PR.watch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [] };
+  var W = PR.watch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [], required: [], selfCalls: [] };
   W.listeners = []; W.intervals = [];
   [window, document].forEach(function (t) {
     var add = t.addEventListener, remove = t.removeEventListener;
@@ -67,6 +67,8 @@ const WATCH = String.raw`(function () {
   function spirits(f) { return SPIRIT.test(file(f)); }
   function caller() { var f = frames()[0] || ''; return { file: file(f), spirit: spirits(f) }; }
   function moduleMade() { return frames().some(function (f) { var x = file(f); return !!x && !SPIRIT.test(x); }); }
+  var REL = String(new URLSearchParams(location.search).get('module') || '') + '.js';
+  function itself() { return frames().some(function (f) { return file(f).replace(/^\//, '') === REL; }); }
   var READ_OPS = ['search', 'get', 'list', 'status', 'card', 'read', 'tree', 'history'];
   var READ_VERB = /\.(search|get|list|status|card|read|tree|history|load|loadFile|ls|stat)$/;
   function isWrite(body) {
@@ -129,7 +131,7 @@ const WATCH = String.raw`(function () {
     // EVERY BRANCH IT CALLS (goal/G47.1; Andy: "EVERY FUCKING ELEMENT REQUIRES THE FUCKING INTERFACES IT FUCKING NEEDS"): the
     // branch of each call its code made, read or write, spirit's own asks (the stream, the node's lists spirit.branch and spirit.verb;
     // goal/G49.45) left out.
-    if (moduleMade()) { try { var cb = JSON.parse(String((o && o.body) || '')); var fam = cb && typeof cb.call === 'string' && cb.call !== 'spirit.branch' && cb.call !== 'spirit.verb' && cb.call !== 'spirit.subscribe' ? cb.call : ''; if (fam && W.branches.indexOf(fam) === -1) W.branches.push(fam); } catch (e) { /* no call */ } }
+    if (moduleMade()) { try { var cb = JSON.parse(String((o && o.body) || '')); var fam = cb && typeof cb.call === 'string' && cb.call !== 'spirit.branch' && cb.call !== 'spirit.verb' && cb.call !== 'spirit.subscribe' ? cb.call : ''; if (fam && W.branches.indexOf(fam) === -1) W.branches.push(fam); if (fam && itself()) W.selfCalls.push({ name: fam, req: W.required.slice() }); } catch (e) { /* no call */ } }
     var w = moduleMade() ? isWrite(o && o.body) : null;
     if (!w) return realFetch.apply(this, arguments);
     W.writes.push(w); opened();
@@ -141,7 +143,8 @@ const WATCH = String.raw`(function () {
   if (navigator.sendBeacon) { var sb = navigator.sendBeacon.bind(navigator); navigator.sendBeacon = function (url) { W.net.push(Object.assign({ kind: 'sendBeacon', url: String(url) }, caller())); return sb.apply(null, arguments); }; }
   function kept(kind, fn) {
     return function () {
-      var s = { kind: kind, mine: moduleMade(), live: true, path: kind === 'data.watch' ? String(arguments[0] || '') : '' }; W.subs.push(s);
+      var watching = kind === 'data.watch' || kind === 'data.watchPath';
+      var s = { kind: kind, mine: moduleMade(), self: watching && itself(), req: W.required.slice(), live: true, path: watching ? String(arguments[0] || '') : '' }; W.subs.push(s);
       // A WATCH ANSWERED IS THE NODE'S WORD (rule/19: "what it draws from the stream is its stream's, not its own"): the store's change reaches
       // a watcher while a write is out, and what the watcher then draws ends the watch, as a stream event does.
       var args = Array.prototype.map.call(arguments, function (a) { return kind === 'data.watch' && typeof a === 'function' ? function () { streamed(); return a.apply(this, arguments); } : a; });
@@ -253,6 +256,10 @@ const WATCH = String.raw`(function () {
   function hook(o) {
     if (!o || typeof o !== 'object' || o.__watched) return;
     Object.defineProperty(o, '__watched', { value: true });
+    var rq = o.requireScript;
+    var keepReq = function (f) { if (typeof f !== 'function' || f.__kept) return f; var g = function (want) { if (itself()) W.required.push(String(want)); return f.apply(this, arguments); }; g.__kept = true; return g; };
+    Object.defineProperty(o, 'requireScript', { configurable: true, enumerable: true, get: function () { return rq; }, set: function (v) { rq = keepReq(v); } });
+    rq = keepReq(rq);
     var els = o.element;
     Object.defineProperty(o, 'element', { configurable: true, enumerable: true, get: function () { return els; }, set: function (v) { els = v; searches(v); } });
     searches(els);
@@ -580,7 +587,12 @@ async function probes(P) {
   P.usedBranches = [];
   const used = function (name) { const b = branchOfName(name); if (b && P.usedBranches.indexOf(b) === -1) P.usedBranches.push(b); };
   (W.branches || []).forEach(used);
-  (W.subs || []).forEach(function (x) { if (x.mine && x.kind === 'data.watch' && x.path) used(String(x.path).split('/')[0]); });
+  (W.subs || []).forEach(function (x) { if (x.mine && (x.kind === 'data.watch' || x.kind === 'data.watchPath') && x.path) used(String(x.path).split('/')[0]); });
+  const before = function (name, req) { const b = branchOfName(name); if (!b) return true; const dir = b.split('.').join('/'); return (req || []).some(function (r) { const w = String(r).replace(/^\.?\//, '').replace(/\.js$/, ''); return w === dir + '/script' || w === dir + '/client/script' || w === dir; }); };
+  P.unrequired = [];
+  const unrequired = function (name, req) { const b = branchOfName(name); if (b && !before(name, req) && P.unrequired.indexOf(b) === -1) P.unrequired.push(b); };
+  (W.subs || []).forEach(function (x) { if (x.self && (x.kind === 'data.watch' || x.kind === 'data.watchPath') && x.path) unrequired(String(x.path).split('/')[0], x.req); });
+  (W.selfCalls || []).forEach(function (c) { unrequired(c.name, c.req); });
   P.unloaded = JSON.parse(await page.evaluate('JSON.stringify(' + JSON.stringify(P.usedBranches) + '.filter(function (f) { var at = f.split(".").slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit || {}); return !(at && (at.api || at.verbs)); }))'));
 
   await until(function () {
@@ -751,9 +763,9 @@ function oneFile(P) {
   }
   if (mounted && !(P.usedBranches || []).length) {}
   else {
-    test.run('every BRANCH it calls or watches, it required that BRANCH\'s interface itself', 0.8, function () {
+    test.run('every BRANCH it calls or watches, it required that BRANCH\'s interface itself, before the call or the watch', 0.8, function () {
       if (notDrawn()) return false;
-      return !P.unloaded.length || false;
+      return (!P.unloaded.length && !(P.unrequired || []).length) || false;
     }, test.limit.quick);
   }
   if (mounted && !W.writes.length) {}

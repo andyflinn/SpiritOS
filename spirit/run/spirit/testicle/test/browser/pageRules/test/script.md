@@ -444,3 +444,5 @@ vendored code left out; with no file, all of them in one check; with a file, tha
 - A load handed in (P.keep) is never closed by the rule: the classifier's page goes on to its next script.
 
 - No wait on a clock inside the page (goal/G49.70, Andy: *"enforce this"*): a probe on a listened path ends at the first change of the box, or at the second drawn frame with none, red; the leak check builds the element again, waits two drawn frames, destroys it, waits two drawn frames, and compares; the reporter cannot see timers inside Chrome, so these are held to it here.
+
+- Every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch (goal/G49.70, Andy: *"that does NOT assert that an element spirit.requireScript() all it branches it actually needs"*): the page records each spirit.requireScript the element's own file makes, and with each of its own calls and watches (a watch on the store or through a branch's view) the list as it stood at that moment; a branch whose interface or client is not in that list is red. Nothing a child or another script loads can cover for it; no request leaves the page for it.
