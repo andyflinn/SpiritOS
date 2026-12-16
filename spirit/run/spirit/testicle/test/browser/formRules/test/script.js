@@ -18,7 +18,7 @@ async function walked(script) {
   await W.page.evaluate('(function () { document.body.innerHTML = "<div id=zzapp></div>"; return true; }())');
   await W.page.evaluate(STAND);
   await W.page.evaluate('(function () { var root = document.getElementById("zzapp"); ' + script + ' return true; }())');
-  try { return await RULE.walk(W.page, { settle: 250 }); } catch (e) { return null; }
+  try { return await RULE.walk(W.page); } catch (e) { return null; }
 }
 const none = function (f) { return f.lost.length + f.replaced.length + f.cursor.length + f.dropped.length === 0; };
 const SLOW = { why: 'a form is typed into and given time to save' };

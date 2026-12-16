@@ -6,7 +6,6 @@ const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const APP = /^spirit\/app\/([^/]+)\/element\/script\.js$/;
 function appliesTo(scriptPath) { return APP.test(String(scriptPath || '')); }
 
-const SETTLE_MS = 1200;
 const PER_PANEL = 8;
 const SEND_WORDS = '^(add|send|ask|save|create|post|log ?in|join|invite|claim|redeem|accept|connect|rename|change|set|apply|ok|go)\\b';
 
@@ -43,11 +42,11 @@ function wordsFor(field, n) {
   return 'zz' + n + 'zz';
 }
 
-async function walk(page, opts) {
-  const o = opts || {};
-  const settle = o.settle || SETTLE_MS;
+async function walk(page) {
   const ev = function (x) { return page.evaluate(x); };
+  const frame = function () { return ev("new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })"); };
   const Z = function (fn, ...args) { return ev('zzF.' + fn + '(' + args.map(function (a) { return JSON.stringify(a); }).join(',') + ')'); };
+  const answered = function (from, words) { return H.until(function () { return Z('sent', from, words).then(function (c) { return c.every(function (x) { return x.done; }); }); }, 2000); };
   const found = { fields: 0, saved: 0, refusals: 0, judged: [], tools: [], lost: [], replaced: [], cursor: [], dropped: [] };
   const done = new Set();
   let n = 0;
@@ -56,7 +55,7 @@ async function walk(page, opts) {
     if (!(await Z('enter', field.id, over))) return '';
     const words = wordsFor(field, ++n);
     await page.send('Input.insertText', { text: field.code ? ' ' + words : words });
-    await H.sleep(field.code ? 400 : 100);
+    await frame();
     return words;
   };
   const sig = function (f) { return f.words + '|' + f.input + '|' + f.code + '|' + f.nth; };
@@ -82,9 +81,12 @@ async function walk(page, opts) {
       if (ahead) await page.send('Input.insertText', { text: key });
       else await Z('leave');
       const kept = ahead ? was + key : '';
-      await H.sleep(settle);
-      const calls = await Z('sent', mark, words);
+      await frame();
+      let calls = await Z('sent', mark, words);
       if (calls.length) {
+        await answered(mark, words);
+        await frame();
+        calls = await Z('sent', mark, words);
         found.saved += 1;
         const gone = [];
         for (const id of here) if (!(await Z('here', id))) gone.push(id);
@@ -101,9 +103,9 @@ async function walk(page, opts) {
       const given = [[f, words]];
       for (const p of send.picks) {
         if (!(await Z('press', p))) continue;
-        await H.sleep(settle);
+        await frame();
         await Z('first');
-        await H.sleep(300);
+        await frame();
       }
       for (const g of send.group) {
         if (g.id === f.id || !((ahead && g.id === ahead.id) || (await Z('value', g.id)) === '')) continue;
@@ -117,8 +119,9 @@ async function walk(page, opts) {
       const from = await Z('mark');
       const said = await ev('zzF.root().innerText');
       await Z('press', send.button);
-      await H.sleep(settle);
-      const out = await Z('sent', from, words);
+      await frame();
+      let out = await Z('sent', from, words);
+      if (out.length) { await answered(from, words); await frame(); out = await Z('sent', from, words); }
       const standing = async function () { for (const [g, w] of given) if (!((await Z('here', g.id)) && String(await Z('value', g.id)).indexOf(w) !== -1)) return false; return true; };
       if (!out.length) { if ((await ev('zzF.root().innerText')) !== said && (await standing())) found.refusals += 1; else found.lost.push(label); continue; }
       found.saved += 1;
@@ -134,13 +137,13 @@ async function walk(page, opts) {
   const tools = (await Z('tools')) || [];
   found.tools = tools;
   for (const tool of tools.length ? tools : ['']) {
-    if (tool) { if (!(await Z('tool', tool))) continue; await H.sleep(settle); }
+    if (tool) { if (!(await Z('tool', tool))) continue; await frame(); }
     await panel(tool);
     for (const add of (await Z('adds')) || []) {
       if (done.has('add ' + add)) continue;
       done.add('add ' + add);
       if (!(await Z('press', add))) continue;
-      await H.sleep(settle);
+      await frame();
       await panel(tool + ' add');
       if (tool) await Z('tool', tool);
     }
@@ -148,7 +151,7 @@ async function walk(page, opts) {
         for (let i = 0; i < rows.length; i++) {
       if (tool) await Z('tool', tool);
       if (!(await Z('press', rows[i]))) continue;
-      await H.sleep(settle);
+      await frame();
       await panel(tool + ' row' + i);
     }
   }
@@ -168,7 +171,8 @@ async function session(tools, rel) {
       " var d = document.createElement('div'); d.id = 'zzapp'; d.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column'; d.className = 'fill'; document.body.appendChild(d);" +
       " return s.requireScript(" + JSON.stringify(rel) + ").then(function (A) { var stack = null; return s.requireScript('spirit/element/script.js').then(function () { A.create(d, {}); return true; }); }); }); })");
     if (made !== true) return W;
-    await H.sleep(SETTLE_MS * 2);
+    await H.until(function () { return W.page.evaluate("!!document.getElementById(\"zzapp\") && document.getElementById(\"zzapp\").childElementCount > 0"); }, 2000);
+    await W.page.evaluate("new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })");
     W.found = await walk(W.page);
     return W;
   } finally {

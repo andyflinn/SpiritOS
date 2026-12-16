@@ -22,3 +22,5 @@ name: it presses the app's tools, its Add buttons and the first row of each list
 
 A module that passes a form drawn anew, a field nobody saves or a dead button; a module that faults a good form; a form
 behind Add or behind a row never reached.
+
+- No wait on a clock (goal/G49.70, Andy: *"why wait for anything???"*): after typing, leaving a field, pressing a button, a tool, Add or a row, it looks at the next drawn frame; the field reaches the node when the page sent its save, seen as it leaves; only where the answer decides (a redraw after the save, a refusal) it waits for that save's answer, at most 2 s, and looks one frame later. It slept 1.2 s after each step and 2.4 s after building the app.
