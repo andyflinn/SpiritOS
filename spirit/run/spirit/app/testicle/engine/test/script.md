@@ -520,3 +520,9 @@ Cancel kills publishdata's whole process tree, so its own undo never runs, and t
 - The red count counts only rows of scripts on the disc (goal/G49.70, Andy's Red 583 against 79 reported on 13 December; cw found rows of a script spelled openaiChat that is gone from the disc): the red count in testicle's stream is the same after a red row of a script gone from the disc is planted as before it; a red row of a script on the disc raises it by one. The red plants the first and then the second row in testicle's own database and reads the counts of the stream.
 
 - While testicle is busy the stream never says ttl 0 and every status message carries the whole state (goal/G49.70, Andy: *"WHERE THE FUCK ARE THE STATUS BUBBLES"* after a restart in auto): the page shows the ETA and time/test tiles only while ttl is above 0, and a fresh start in auto said busy true with ttl 0 while 937 suites were owed; each message replaces the node's last one, so each carries busy, running, ttl, owed, reds and blues.
+
+## A hung or crashed general red comes back only on its own change (goal/G49.70)
+
+Andy: *"NO SECOND TRIES"*. A general row judged red with the reason hung or crashed is not flagged again when the tree changes shape (a json or md written anywhere, a script come or gone); it is owed again only when its own script or its suite changes. Before, every red general row came back on each such change, and a batch that hung started over on the same scripts without end.
+
+- Its test must kill a general batch on a hung script, write a json into the scope, and find the row still unflagged; then change that script and find it flagged.
