@@ -14,7 +14,7 @@ the old serveCommon and node server scripts folded in here when their code did).
 - No file stands at an old path.
 - It hands --app to spirit/server/app/script.js, and requires neither the old node server folder nor the old relay server folder.
 
-Each start runs in a lab tree of its own, which it lets go once its check is done.
+Each start runs in the provided node's tree, on its port: the suite stops that node, launches the server with the flags under test, ends it, and starts the node again (goal/G49.70: a general test starts no lab node; Andy: *"a suite may start stop the common node"*). The relay's broken store is planted over the node's own through the planter, its journal files kept aside, and put back before the node starts again.
 
 ## One server (goal/G49.25, box v16)
 
@@ -22,7 +22,7 @@ spirit/server/script.js is the node and the relay; --app still goes to spirit/se
 folders under spirit/server/ hold no script.js. Launched with --relay it sets spirit.IS_RELAY true in the statement right after its
 require of spirit/script.js, and no other product script sets it true. Required by another script it starts nothing (the
 process ends by itself) and hands out every helper serveCommon handed out at f3e398ecb. It requires spirit/fs/script.js and
-mounts, by a written name, only spirit and spirit.fs. A scratch node with planted trunk branches serves spirit.zzLoaded (new
+mounts, by a written name, only spirit and spirit.fs. The provided node, restarted with trunk branches planted through the planter, serves spirit.zzLoaded (new
 shape) and spirit.zzOld (old shape) unnamed, no spirit.relay although spirit/relay carries the mark, and never a branch's
 server/ folder.
 
@@ -115,7 +115,7 @@ passing: the server MUST not CRASH or HANG."*
 
 #### How
 
-- A scratch copy of `spirit/run` on a node of its own (`spirit/testicle/headLessChrome/script.js`), its app servers turned on at home, every one of the tree, each app folder whose `<name>.json` says `node.mount` true and holds its `<name>.js`, read from the folders and none named in the test (goal/G47.4)
+- The provided node (`spirit/testicle/headLessChrome/script.js`, providedNode), its app servers turned on at home, every one of the tree, each app folder whose `<name>.json` says `node.mount` true and holds its `<name>.js`, read from the folders and none named in the test (goal/G47.4)
   by a `face.home` sidecar each (desk, chat; the file server, intrinsic, runs on every node).
   The list names agent too, but agent is an app of `spirit/app/` now, started by `active` in its `node.json`, which a
   sidecar does not set. Neither Andy's node nor an agent's is touched.
@@ -136,8 +136,11 @@ passing: the server MUST not CRASH or HANG."*
   - **A verb that acts** (deletes, rotates, stops, sends, writes, runs; known by a word in its name) gets the whole
     garbage too, bad strings, missing and extraneous included, with its real handler (Andy, G41.30: *"A verb that acts
     (deletes, rotates, stops, sends) gets only garbage that breaks the shape ... never meets a bad string. - fill this
-    gap"*), on a throwaway scratch node of its own, after the first node is judged and let go. Verb by verb, a plain call
-    after each batch; a node that dies is judged against the verb that killed it and replaced by a fresh one.
+    gap"*), on the provided node restarted, after the reading verbs are judged. Each app's verbs one after the other, four apps
+    side by side, twenty calls in flight in all, a plain call after each batch; a node that dies is judged against the
+    verb that killed it and restarted. The built-in verbs of one-shot apps (debug, listener, remote, subscribe,
+    unsubscribe) are one code for all of them and each call starts a process, so their garbage goes to one one-shot app;
+    every app's own verbs get theirs.
 - **Pairs, over the wire** (the box: *"Pairs, not every combination"*; Andy, G41.30: *"Pairs run against the gate in
   memory, not over the wire. - close this gap!"*): for every verb of two arguments or more, eight kinds an argument can
   be given (a bad string, the five other JSON types, left out, or kept with an extraneous argument beside it), and a set
@@ -156,7 +159,7 @@ passing: the server MUST not CRASH or HANG."*
 Per the box, *"the server MUST not CRASH or HANG"*:
 
 - every ask is answered with a status within 10 s; never a 500, a 504, a 5xx that says nothing, or a handler that
-  failed. A 502 or 503 that says why (a relay or a peer not reachable on a scratch node) is an answer;
+  failed. A 502 or 503 that says why (a relay or a peer not reachable from the node) is an answer;
 - after every batch of 20 asks, and after every raw request, the node answers a plain call within 3 s;
 - the node is still running at the end.
 
@@ -172,11 +175,11 @@ What it reports without judging (not a crash, so not red by the box's words): ho
   scratchRelay).
 - **The shared gate in memory** (the box: *"Every permutation is thrown at that check directly, in memory"*) is
   `spirit/server/app/test/script.js`'s, not this file's.
-- **A server not up judges nothing**: every server it turns on must be in the node's `spirit.branch` answer, on the scratch node and on
-  each throwaway node, or the run is red saying which.
+- **A server not up judges nothing**: every server it turns on must be in the node's `spirit.branch` answer, before the reading verbs and after
+  each restart, or the run is red saying which.
 - **The file routes hand out nothing outside what they serve** (goal/G47.6, box: *"the node's file routes refuse ../, also
   encoded"*): the climbing addresses above check only that the node answers and lives; one more check reads the answers:
-  no climbing address, plain or encoded (`%2e%2e`, `%2f`, `%5c`), brings back the scratch node's identity.json, its node.json
+  no climbing address, plain or encoded (`%2e%2e`, `%2f`, `%5c`), brings back the node's identity.json, its node.json
   or the machine's passwd.
 
 #### Reads the cache, never the disc (goal/G49.2)

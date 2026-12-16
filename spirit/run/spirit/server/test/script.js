@@ -7,95 +7,98 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const PLANTER = S.requireScript('spirit/testicle/planter/script.js');
 
 const { spawn: spawnL, execFileSync: execL } = require('child_process');
-const L = { trees: [], kids: [] };
-function labTree() {
-  const t = H.scratchTree();
-  L.trees.push(t);
-  const file = path.join(t.run, 'spirit', 'state', 'config.json');
-  let cfg = {}; try { cfg = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch (e) { cfg = {}; }
-  if (!cfg.spiritHome) { cfg.spiritHome = path.join(path.dirname(path.dirname(t.run)), '.spiritHome'); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(cfg, null, 2)); }
-  return t;
-}
+const L = { kids: [], node: null };
+const common = async function () { if (!L.node) L.node = await H.providedNode(); return L.node; };
 function launch(run, args) {
-  const kid = spawnL(process.execPath, ['spirit/server/script.js'].concat(args), { cwd: run, stdio: 'ignore' });
+  const env = Object.assign({}, process.env);
+  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
+  const kid = spawnL(process.execPath, ['spirit/server/script.js'].concat(args), { cwd: run, stdio: 'ignore', env: env });
   const r = { kid: kid, code: null };
   kid.on('exit', function (c) { r.code = c; });
   L.kids.push(kid);
   return r;
 }
+async function launchOnCommon(args) {
+  const n = await common();
+  if (!n.run || !(await n.stop())) return null;
+  return { n: n, port: n.port, r: launch(n.run, args.concat(['--port', String(n.port)])) };
+}
 function answers(port) { return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; }); }
 async function nodeComesUp(modeArgs) {
-  const t = labTree();
-  const port = await H.freePort();
-  const r = launch(t.run, modeArgs.concat(['--port', String(port)]));
-  const up = await H.until(function () { return r.code !== null ? Promise.resolve(false) : answers(port); }, 60000);
-  await done(t, r);
+  const l = await launchOnCommon(modeArgs);
+  if (!l) return false;
+  const up = await H.until(function () { return l.r.code !== null ? Promise.resolve(false) : answers(l.port); }, 60000);
+  await done(l);
   return !!up;
 }
-function done(t, r) {
-  try { if (r && r.kid) r.kid.kill(); } catch (e) {  }
-  const i = L.trees.indexOf(t); if (i !== -1) L.trees.splice(i, 1);
-  return new Promise(function (res) { setTimeout(function () { try { t.release(); } catch (e) {  } res(); }, 500); });
+async function done(l) {
+  try { if (l.r.code === null) l.r.kid.kill(); } catch (e) {  }
+  await H.until(function () { return l.r.code !== null || l.r.kid.signalCode !== null; }, 15000);
+  return l.n.start();
 }
 test.after(function () {
   L.kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
-  L.trees.forEach(function (t) { try { t.release(); } catch (e) {  } });
 });
 test.run('the launcher, spirit/server/script.js, with no mode and --port, starts a node on that port', 0.4, async function () {
   return (await nodeComesUp([])) || false;
-}, test.limit.long, { why: 'it launches a node in a lab tree and waits for it' });
+}, test.limit.long, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
 test.run('the launcher, spirit/server/script.js, with --node and --port, starts a node on that port', 0.4, async function () {
   return (await nodeComesUp(['--node'])) || false;
-}, test.limit.long, { why: 'it launches a node in a lab tree and waits for it' });
+}, test.limit.long, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
 const debugCall = function (port, on) {
   return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.debug', args: { debug: on === undefined ? {} : { on: on } } }) })
     .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
 };
 test.run('a node started with --no-debug refuses spirit.debug turning debug on, and a read still answers debug false', 0.9, async function () {
-  const t = labTree();
-  const port = await H.freePort();
-  const r = launch(t.run, ['--no-debug', '--port', String(port)]);
-  const up = await H.until(function () { return r.code !== null ? Promise.resolve(false) : answers(port); }, 60000);
+  const l = await launchOnCommon(['--no-debug']);
+  if (!l) return false;
+  const port = l.port;
+  const up = await H.until(function () { return l.r.code !== null ? Promise.resolve(false) : answers(port); }, 60000);
   const on = up ? await debugCall(port, true) : null;
   const read = up ? await debugCall(port) : null;
-  await done(t, r);
+  await done(l);
   return (!!up && !!on && !(on.status === 200 && on.body && on.body.debug === true) && !!read && read.status === 200 && read.body && read.body.debug === false) || false;
-}, test.limit.long, { why: 'it launches a node in a lab tree and waits for it' });
+}, test.limit.long, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
 test.run('a node started without --no-debug still turns debug on when asked', 0.9, async function () {
-  const t = labTree();
-  const port = await H.freePort();
-  const r = launch(t.run, ['--port', String(port)]);
-  const up = await H.until(function () { return r.code !== null ? Promise.resolve(false) : answers(port); }, 60000);
-  const on = up ? await debugCall(port, true) : null;
-  await done(t, r);
-  return (!!up && !!on && on.status === 200 && !!on.body && on.body.debug === true) || false;
-}, test.limit.long, { why: 'it launches a node in a lab tree and waits for it' });
+  const n = await common();
+  if (!n.up) return false;
+  const on = await debugCall(n.port, true);
+  return (!!on && on.status === 200 && !!on.body && on.body.debug === true) || false;
+}, test.limit.quick);
 test.run('--no-debug is a known option: the launcher accepts it, and --help names it', 0.6, function () {
   const out = require('child_process').spawnSync(process.execPath, ['spirit/server/script.js', '--help'], { cwd: RUN, encoding: 'utf8', timeout: 30000 });
   return (out.status === 0 && /--no-debug/.test(String(out.stdout) + String(out.stderr))) || false;
 }, test.limit.slow, { why: 'it starts the launcher for its help text' });
 test.run('the launcher refuses a mode it does not know: it exits, with a code that is not 0, and serves nothing', 0.8, async function () {
-  const t = labTree();
-  const port = await H.freePort();
-  const r = launch(t.run, ['--zznosuchmode', '--port', String(port)]);
-  await H.until(function () { return Promise.resolve(r.code !== null); }, 15000);
-  const served = await answers(port);
-  await done(t, r);
-  return (r.code !== null && r.code !== 0 && !served) || false;
-}, test.limit.slow, { why: 'it launches the server and waits for it to exit' });
+  const l = await launchOnCommon(['--zznosuchmode']);
+  if (!l) return false;
+  await H.until(function () { return Promise.resolve(l.r.code !== null); }, 15000);
+  const served = await answers(l.port);
+  const code = l.r.code;
+  await done(l);
+  return (code !== null && code !== 0 && !served) || false;
+}, test.limit.slow, { why: 'it stops the provided node, launches the server in its tree and waits for it to exit' });
 test.run('a relay the launcher starts with --relay, whose store cannot open, exits 78 for systemd', 0.8, async function () {
-  const t = labTree();
-  const db = path.join(t.run, 'spirit', 'state', 'node.db');
-  fs.mkdirSync(path.dirname(db), { recursive: true }); fs.writeFileSync(db, 'not a database at all, so the store refuses to open');
-  const port = await H.freePort();
-  const r = launch(t.run, ['--relay', '--port', String(port)]);
-  await H.until(function () { return Promise.resolve(r.code !== null); }, 30000);
-  const code = r.code;
-  await done(t, r);
+  const n = await common();
+  if (!n.run || !(await n.stop())) return false;
+  const p = PLANTER.planter(n.run, test);
+  p.remove('spirit/state/node.db-wal');
+  p.remove('spirit/state/node.db-shm');
+  p.remove('spirit/state/node.db-journal');
+  p.plant('spirit/state/node.db', 'not a database at all, so the store refuses to open');
+  const l = { n: n, port: n.port, r: launch(n.run, ['--relay', '--port', String(n.port)]) };
+  await H.until(function () { return Promise.resolve(l.r.code !== null); }, 30000);
+  const code = l.r.code;
+  try { if (l.r.code === null) l.r.kid.kill(); } catch (e) {  }
+  await H.until(function () { return l.r.code !== null || l.r.kid.signalCode !== null; }, 15000);
+  ['spirit/state/node.db-wal', 'spirit/state/node.db-shm', 'spirit/state/node.db-journal'].forEach(function (j) { p.remove(j); });
+  p.restore();
+  await n.start();
   return code === 78 || false;
-}, test.limit.slow, { why: 'it launches a relay and waits for it to exit' });
+}, test.limit.slow, { why: 'it stops the provided node, launches a relay in its tree on a broken store and waits for it to exit' });
 const OLD_PATHS = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'spirit/' + 'serveCommon.js', 'node' + 'Agent.js', 'node' + 'Chat.js', 'node' + 'Desk.js', 'node' + 'Icons.js'];
 const OLD_FILES = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'spirit/' + 'serveCommon.js', 'spirit/app/agent/node' + 'Agent.js', 'spirit/app/chat/node' + 'Chat.js', 'spirit/app/desk/node' + 'Desk.js', 'spirit/app/icons/node' + 'Icons.js'];
 test.run('no tracked file names an old path: none of the three moved core files, none of the four node<Name>.js', 0.4, function () {
@@ -172,7 +175,7 @@ function clientOf(name) {
 }
 const ZZ_REPLY_SAY = { description: 'Says a word back.', request: { word: 'spirit/type/string/word/script.js' }, reply: { said: 'spirit/type/string/word/script.js' } };
 function plantBranches(run) {
-  const put = function (rel, text) { const f = path.join(run, rel); if (fs.existsSync(f)) return; fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
+  const put = function (rel, text) { const f = path.join(run, rel); if (fs.existsSync(f)) return; fs.writeFileSync(f, text); };
   ['zzloaded', 'relay'].forEach(function (b) {
     put('spirit/' + b + '/script.js', "'use strict';\n// a planted trunk branch, new shape (goal/G49.25's test)\n" +
       "if (typeof require === 'function') require('../script.js').requireScript('spirit/" + b + "/client/script.js'); else window.spirit.requireScript('spirit/" + b + "/client/script.js');\n" +
@@ -208,18 +211,12 @@ function askNode(call, args) {
 function branchList(b) { return b && Array.isArray(b.branches) ? b.branches : null; }
 function verbList(b) { return b && Array.isArray(b.verbs) ? b.verbs : null; }
 function statusOf(rel) { return fetch(PLANTED.node.base + '/' + rel).then(function (r) { return r.status; }, function () { return 0; }); }
-test.run('a scratch node comes up on a tree with planted trunk branches: spirit/zzloaded, a folder of the old shape spirit/zzold, and a marked spirit/relay', 0.4, async function () {
-  PLANTED.node = await H.scratchNode({ own: true, before: plantBranches });
-  L.kids.push({ kill: function () { try { PLANTED.node.release(); } catch (e) {  } } });
+test.run('the provided node comes up with planted trunk branches: spirit/zzloaded, a folder of the old shape spirit/zzold, and a marked spirit/relay', 0.4, async function () {
+  PLANTED.node = await H.providedNode({ before: PLANTER.planted(plantBranches, test) });
   if (!PLANTED.node || !PLANTED.node.up) return false;
-  const end = Date.now() + 30000;
-  while (Date.now() < end) {
-    PLANTED.tree = branchList(await askNode('spirit.branch', {}));
-    if (PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1) break;
-    await new Promise(function (r) { setTimeout(r, 500); });
-  }
+  await H.until(function () { return askNode('spirit.branch', {}).then(function (b) { PLANTED.tree = branchList(b); return !!(PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1); }); }, 30000);
   return !!(PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1) || false;
-}, test.limit.long, { why: 'it starts a scratch node and polls its spirit.branch answer' });
+}, test.limit.long, { why: 'it plants into the provided node, restarts it and asks its spirit.branch answer' });
 const REPLY = { node: {}, sender: null, standIn: null };
 test.after(function () { try { if (REPLY.standIn) REPLY.standIn.close(); } catch (e) {  } });
 test.run('a reply its <verb>.json describes goes out from the node as the handler made it', 0.6, async function () {
@@ -248,14 +245,16 @@ test.run('a caller of its own, its node a stand-in answering as the handler does
     });
   });
   await new Promise(function (r) { REPLY.standIn.listen(0, '127.0.0.1', r); });
-  const t = labTree();
-  plantBranches(t.run);
+  const n = await common();
+  if (!n.run) return false;
+  const t = { run: n.run };
+  PLANTER.planted(plantBranches, test)(t.run);
   const env = path.join(t.run, 'spirit', 'state', 'environment.json');
   let cur = {}; try { cur = JSON.parse(fs.readFileSync(env, 'utf8')) || {}; } catch (e) { cur = {}; }
   cur.PORT = REPLY.standIn.address().port;
-  fs.mkdirSync(path.dirname(env), { recursive: true });
-  fs.writeFileSync(env, JSON.stringify(cur));
-  const outAt = path.join(path.dirname(path.dirname(t.run)), 'zzreplycaller.json');
+  const p = PLANTER.planter(t.run, test);
+  p.plant('spirit/state/environment.json', JSON.stringify(cur));
+  const outAt = path.join(ownTemp('replycaller'), 'zzreplycaller.json');
   const CALLER = "const fs = require('fs');\nconst s = require(process.argv[1] + '/spirit/script.js');\n" +
     "Promise.resolve(s.requireScript('spirit/zzreply/script.js')).then(function (b) { return Promise.all(['fine', 'bad'].map(function (w) { return Promise.resolve().then(function () { return b.say({ word: w }); }).then(function (r) { return { word: w, reply: r }; }, function (e) { return { word: w, code: e && e.code, words: e && e.message }; }); })); })" +
     ".then(function (out) { fs.writeFileSync(process.argv[2], JSON.stringify(out)); }, function (e) { fs.writeFileSync(process.argv[2], JSON.stringify({ threw: String(e) })); }).then(function () { process.exit(0); });\n";
@@ -264,6 +263,7 @@ test.run('a caller of its own, its node a stand-in answering as the handler does
     const timer = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, 60000);
     kid.on('exit', function () { clearTimeout(timer); resolve(); });
   });
+  p.restore();
   try { REPLY.sender = JSON.parse(fs.readFileSync(outAt, 'utf8')); } catch (e) { REPLY.sender = null; }
   return Array.isArray(REPLY.sender) && REPLY.sender.length === 2 || false;
 }, test.limit.slow, { why: 'it starts a caller process of its own' });
@@ -302,13 +302,13 @@ test.run('with an app switched off, asked spirit.branch, the node leaves that ap
   if (!PLANTED.node || !PLANTED.node.up) return false;
   const off = await askNode('spirit.app.active', { key: OFF, active: false });
   if (!off || off.ok === false) return false;
-  await new Promise(function (r) { setTimeout(r, 1000); });
+  await H.until(function () { return askNode('spirit.branch', {}).then(function (b) { const l = branchList(b); return !!l && l.indexOf(OFF) === -1; }); }, 10000);
   SMALL.offBranches = branchList(await askNode('spirit.branch', {}));
   SMALL.offVerbs = verbList(await askNode('spirit.verb', { branch: OFF, which: '' }));
   await askNode('spirit.app.active', { key: OFF, active: true });
   const b = SMALL.offBranches;
   return (Array.isArray(b) && b.indexOf('spirit.fs') !== -1 && b.indexOf(OFF) === -1) || false;
-}, test.limit.slow, { why: 'it switches an app off on its scratch node, asks, and switches it on again' });
+}, test.limit.slow, { why: 'it switches an app off on the node, waits for it to go, asks, and switches it on again' });
 test.run('with an app switched off, asked spirit.verb with that branch, the node names none of its verbs', 0.4, function () {
   if (!SMALL.offBranches) return false;
   return (!Array.isArray(SMALL.offVerbs) || SMALL.offVerbs.length === 0) || false;
@@ -671,21 +671,18 @@ test.run('it holds no page address map: no PAGE_FILES and no pageFile', 0.2, fun
 
 const FACE = path.join(RUN, 'spirit', 'shell', 'face.html');
 const net = require('net');
-const { sleep, scratchNode } = H;
+
 
 const W = { node: null, page: null, face: '', r: null, body: '', ready: false };
 function letGo(node, page) {
   if (page && page.kid) { try { page.kid.kill(); } catch (e) {  } }
-  if (node && node.child) { try { node.child.kill(); } catch (e) {  } }
-  try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
-  try { if (node && node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 }
 
-test.run('a scratch node comes up for this suite', 0.2, async function () {
-  W.node = await H.scratchNode();
+test.run('the provided node answers', 0.2, async function () {
+  W.node = await common();
   W.face = fs.readFileSync(FACE, 'utf8');
   return W.node.up || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+}, test.limit.quick);
 test.run('a GET of "/" answers 200', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
   W.r = await fetch(W.node.base + '/');
@@ -702,16 +699,13 @@ test.run('the body of "/" is spirit/shell/face.html as it stands on the disc', 0
 }, test.limit.quick);
 const OWN_INDEX = '<!DOCTYPE html><title>zz the owner\'s own page</title>\n';
 const homeIs = async function (want) {
-  for (let i = 0; i < 40; i += 1) {
-    const r = await fetch(W.node.base + '/').then(function (x) { return x.text().then(function (b) { return { status: x.status, body: b }; }); }, function () { return { status: 0, body: '' }; });
-    if (r.status === 200 && r.body === want) return true;
-    await sleep(250);
-  }
-  return false;
+  return H.until(function () {
+    return fetch(W.node.base + '/').then(function (x) { return x.text().then(function (b) { return x.status === 200 && b === want; }); }, function () { return false; });
+  }, 10000);
 };
 test.run('with a run://index.html in the node\'s tree, "/" answers it, byte for byte', 0.4, async function () {
   if (!W.node || !W.node.up || !W.node.run) return false;
-  fs.writeFileSync(path.join(W.node.run, 'index.html'), OWN_INDEX);
+  PLANTER.planter(W.node.run, test).plant('index.html', OWN_INDEX);
   return homeIs(OWN_INDEX);
 }, test.limit.slow, { why: 'it waits for the node to see a file written into its tree' });
 test.run('with a run://index.html in the node\'s tree, /spirit/shell/face.html still answers face.html', 0.4, async function () {
@@ -724,7 +718,6 @@ test.run('with run://index.html taken away again, "/" answers face.html', 0.4, a
   fs.rmSync(path.join(W.node.run, 'index.html'), { force: true });
   return homeIs(W.face);
 }, test.limit.slow, { why: 'it waits for the node to see a file taken out of its tree' });
-test.after(function () { try { if (W.node && W.node.run) fs.rmSync(path.join(W.node.run, 'index.html'), { force: true }); } catch (e) {  } });
 const rawGet = function (p) {
   return new Promise(function (resolve) {
     const port = Number(new URL(W.node.base).port);
@@ -753,21 +746,21 @@ test.run('a raw GET of /media/%2e%2e/spirit/state/identity.json, its dots encode
 }, test.limit.quick);
 test.run('a link outside spirit/ to spirit/state/ does not serve identity.json through it', 0.8, async function () {
   if (!stateThere()) return false;
-  const link = path.join(W.node.run, 'zzstatelink');
-  try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join(W.node.run, 'spirit', 'state'), link, 'junction'); } catch (e) { return false; }
-  try { return refused(await rawGet('/zzstatelink/identity.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) {  } }
+  const p = PLANTER.planter(W.node.run, test);
+  try { p.link(path.join(W.node.run, 'spirit', 'state'), 'zzstatelink', 'junction'); } catch (e) { p.restore(); return false; }
+  try { return refused(await rawGet('/zzstatelink/identity.json')) || false; } finally { p.restore(); }
 }, test.limit.quick);
 test.run('a link outside spirit/ to spirit/state/identity.json itself cannot be planted, or does not serve it', 0.8, async function () {
   if (!stateThere()) return false;
-  const link = path.join(W.node.run, 'zzstatefile.json');
-  try { fs.rmSync(link, { force: true }); fs.symlinkSync(path.join('spirit', 'state', 'identity.json'), link, 'file'); } catch (e) { return (!!e && e.code === 'EPERM') || false; }
-  try { return refused(await rawGet('/zzstatefile.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) {  } }
+  const p = PLANTER.planter(W.node.run, test);
+  try { p.link(path.join('spirit', 'state', 'identity.json'), 'zzstatefile.json', 'file'); } catch (e) { p.restore(); return (!!e && e.code === 'EPERM') || false; }
+  try { return refused(await rawGet('/zzstatefile.json')) || false; } finally { p.restore(); }
 }, test.limit.quick);
 test.run('a second name outside spirit/ of spirit/state/identity.json, a hard link, does not serve it', 0.8, async function () {
   if (!stateThere()) return false;
-  const link = path.join(W.node.run, 'zzstatehard.json');
-  try { fs.rmSync(link, { force: true }); fs.linkSync(path.join(W.node.run, 'spirit', 'state', 'identity.json'), link); } catch (e) { return false; }
-  try { return refused(await rawGet('/zzstatehard.json')) || false; } finally { try { fs.rmSync(link, { force: true }); } catch (e) {  } }
+  const p = PLANTER.planter(W.node.run, test);
+  try { p.hardLink('spirit/state/identity.json', 'zzstatehard.json'); } catch (e) { p.restore(); return false; }
+  try { return refused(await rawGet('/zzstatehard.json')) || false; } finally { p.restore(); }
 }, test.limit.quick);
 
 const OLD_DOOR = '/' + 'api' + '/spirit';
@@ -830,6 +823,7 @@ const SERVER_IDS = SERVERS.map(function (n) { return S.dottedPath('spirit/app/' 
 const ASK_MS = 10000;
 const PLAIN_MS = 3000;
 const BATCH = 20;
+const LANES = 4;
 let HOST = '127.0.0.1';
 
 const KINDS = {
@@ -911,18 +905,22 @@ function pairsFor(proto) {
 function raw(base, head, body, opts) {
   const u = new URL(base);
   const o = opts || {};
-  return new Promise(function (resolve) {
+  let stop = function () {};
+  const p = new Promise(function (resolve) {
     let got = '';
     let done = false;
     const s = net.connect(Number(u.port), u.hostname);
-    const finish = function (r) { if (done) return; done = true; s.destroy(); resolve(r); };
+    const finish = function (r) { if (done) return; done = true; clearTimeout(timer); s.destroy(); resolve(r); };
     const timer = setTimeout(function () { finish(got ? answer() : { hung: true }); }, o.ms || ASK_MS);
+    stop = function () { finish(got ? answer() : { hung: true }); };
     function answer() { const m = /^HTTP\/1\.[01] (\d{3})/.exec(got); const at = got.indexOf('\r\n\r\n') + 4; let body = got.slice(at, at + 400); if (/\r\ntransfer-encoding:\s*chunked/i.test(got.slice(0, at))) body = body.replace(/^[0-9a-fA-F]+\r\n/, ''); return { status: m ? Number(m[1]) : 0, text: body.slice(0, 300) }; }
     s.on('connect', function () { s.write(head); if (body) s.write(body); });
     s.on('data', function (d) { got += d.toString('latin1'); if (/\r\n\r\n/.test(got) && o.keepOpen) { clearTimeout(timer); finish(answer()); } });
     s.on('end', function () { clearTimeout(timer); finish(got ? answer() : { status: 0, text: '' }); });
     s.on('error', function (e) { clearTimeout(timer); finish(got ? answer() : { error: true }); });
   });
+  p.stop = function () { stop(); return p; };
+  return p;
 }
 function postHead(p, len, type) {
   return 'POST ' + p + ' HTTP/1.1\r\nHost: ' + HOST + '\r\nConnection: close\r\n' + (type === null ? '' : 'Content-Type: ' + (type || 'application/json') + '\r\n') + 'Content-Length: ' + len + '\r\n\r\n';
@@ -942,35 +940,33 @@ function broke(r) {
 
 
 async function upNode() {
-  const node = await scratchNode({ servers: SERVERS.map(function (n) { return S.dottedPath('spirit/app/' + n); }) });
+  const node = await H.providedNode({ servers: SERVERS.map(function (n) { return S.dottedPath('spirit/app/' + n); }) });
   if (!node.up) return { node: node, base: '', plain: null };
   const base = node.base;
   const host = new URL(base).host;
   const plain = async function () { const r = await raw(base, 'POST /spirit HTTP/1.1\r\nHost: ' + host + '\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: 34\r\n\r\n', '{"call":"spirit.branch","args":{}}', { ms: PLAIN_MS }); return r && r.status === 200; };
   let t = null;
-  for (let i = 0; i < 60; i++) {
+  await H.until(async function () {
     t = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.json(); }).catch(function () { return null; });
-    if (SERVER_IDS.every(function (s) { return branchList(t) && branchList(t).indexOf(s) !== -1; })) break;
-    await sleep(500);
-  }
+    return SERVER_IDS.every(function (s) { return branchList(t) && branchList(t).indexOf(s) !== -1; });
+  }, 30000);
   const missing = SERVER_IDS.filter(function (s) { return !(branchList(t) && branchList(t).indexOf(s) !== -1); });
   return { node: node, base: base, plain: plain, missing: missing };
 }
 const G = { node: null, base: '', plain: null, tree: null, asks: [], RAWS: [], readingAsks: [], actingAsks: [], actingVerbs: [], killer: false, made: [] };
-test.run('the scratch node for the garbage comes up, with every app server it turned on named in its api', 0.2, async function () {
+test.run('the provided node for the garbage comes up, with every app server it turned on named in its api', 0.2, async function () {
   letGo(W.node, W.page); W.node = null; W.page = null;
-  const node = G.node = await scratchNode({ servers: SERVERS.map(function (n) { return S.dottedPath('spirit/app/' + n); }) });
+  const node = G.node = await H.providedNode({ servers: SERVERS.map(function (n) { return S.dottedPath('spirit/app/' + n); }) });
   if (!node.up) return false;
   const base = G.base = node.base;
   HOST = new URL(base).host;
   G.plain = async function () { const r = await raw(base, postHead('/spirit', 34), '{"call":"spirit.branch","args":{}}', { ms: PLAIN_MS }); return r && r.status === 200; };
   const ask = function (call, args) { return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args }) }).then(function (r) { return r.json(); }).catch(function () { return null; }); };
   let names = null;
-  for (let i = 0; i < 60; i++) {
+  await H.until(async function () {
     names = branchList(await ask('spirit.branch', {}));
-    if (Array.isArray(names) && SERVER_IDS.every(function (s) { return names.indexOf(s) !== -1; })) break;
-    await sleep(500);
-  }
+    return Array.isArray(names) && SERVER_IDS.every(function (s) { return names.indexOf(s) !== -1; });
+  }, 30000);
   if (!Array.isArray(names)) { G.tree = null; return false; }
   const tree = {};
   for (const fam of names) {
@@ -1022,7 +1018,7 @@ test.run('the scratch node for the garbage comes up, with every app server it tu
   G.actingVerbs = G.actingAsks.map(function (a) { return a.name; }).filter(function (n, k, l) { return l.indexOf(n) === k; });
   const missingServers = SERVER_IDS.filter(function (s) { return !tree[s]; });
   return !missingServers.length || false;
-}, test.limit.long, { why: 'it starts a scratch node and waits for its app servers' });
+}, test.limit.long, { why: 'it turns the node\'s app servers on and waits for them' });
 
 const hungAfter = [];
 let thrown = false;
@@ -1069,25 +1065,19 @@ test.run('no climbing address, plain or encoded, brings back the node\'s identit
     if (r && r.status === 200 && marks.some(function (m) { return (r.text || '').indexOf(m) !== -1; })) leaked.push(p);
   }
   return leaked.length === 0;
-}, test.limit.slow, { why: 'it sends ten raw requests to the scratch node' });
+}, test.limit.slow, { why: 'it sends ten raw requests to the node' });
 
-const HELD = {};
 function throwRaw(r0) { return raw(G.base, r0.head || postHead('/spirit', Buffer.byteLength(r0.body || ''), r0.type), r0.body, { keepOpen: r0.keepOpen }); }
-function held(ri) {
-  if (!(ri in HELD)) G.RAWS.forEach(function (r, i) { if (i >= ri && r.keepOpen && !(i in HELD)) HELD[i] = throwRaw(r); });
-  return HELD[ri];
-}
+
 async function door(ri) {
   if (!G.tree) return false;
   const r0 = G.RAWS[ri];
   if (G.killer) return false;
-  const node = G.node;
-  const r = r0.keepOpen ? await held(ri) : await throwRaw(r0);
+  const asked = throwRaw(r0);
+  const r = r0.keepOpen ? await H.until(G.plain, 5000).then(function () { return asked.stop(); }) : await asked;
   let why = r0.keepOpen && r.hung ? false : broke(r);
-  let alive = await G.plain();
-  if (!alive) { await sleep(500); alive = await G.plain(); }
-  if (!alive) why = true;
-  if (node.child && node.child.exitCode !== null && !G.killer) { G.killer = true; why = true; }
+  const alive = (await G.plain()) || (await H.until(G.plain, 1000));
+  if (!alive) { G.killer = true; why = true; }
   return !why;
 }
 test.run('a body that is not JSON is answered, and the node still answers', 0.2, function () { return door(0); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
@@ -1147,50 +1137,69 @@ test.run('a POST to /%00 is answered, and the node still answers', 0.2, function
 test.run('a GET of /index.html%00.js is answered, and the node still answers', 0.2, function () { return door(54); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 test.run('a POST to /index.html%00.js is answered, and the node still answers', 0.2, function () { return door(55); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
 
-test.run('the scratch node is still running and answers', 0.2, async function () {
+test.run('the node is still running and answers', 0.2, async function () {
   if (!G.tree) return false;
-  const node = G.node;
-  return (node.child && node.child.exitCode === null && await G.plain()) || false;
-}, test.limit.slow, { why: 'it sends a plain call to the scratch node' });
+  return (!G.killer && await G.plain()) || false;
+}, test.limit.slow, { why: 'it sends a plain call to the node' });
 
 let B = null;
-test.run('the throwaway node for the verbs that act comes up, with every app server it turned on named in its api', 0.2, async function () {
+test.run('the node, restarted for the verbs that act, comes up, with every app server it turned on named in its api', 0.2, async function () {
   if (!G.tree) return false;
-  try { if (G.node.child) G.node.child.kill(); } catch (e) {  }
-  B = await upNode(); G.made.push(B.node);
+  if (!(await G.node.restart())) return false;
+  B = await upNode();
   if (!B.plain) return false;
   HOST = new URL(B.base).host;
   return !B.missing.length || false;
-}, test.limit.long, { why: 'it starts a fresh scratch node with its app servers' });
-test.run('the verbs that act took the whole garbage, bad strings, missing, extraneous and pairs, without crashing or hanging', 0.2, async function () {
+}, test.limit.long, { why: 'it restarts the node and turns its app servers on' });
+test.run('the verbs that act took the whole garbage, bad strings, missing, extraneous and pairs, without crashing or hanging; the built-in verbs of one-shot apps, one code for all of them, through one such app', 0.2, async function () {
   if (!B || !B.plain) return false;
   const actingAsks = G.actingAsks; const actingVerbs = G.actingVerbs;
-  const broken = {}; const fresh = []; let n = 0; const t0 = Date.now();
-  for (const name of actingVerbs) {
-    const mine = actingAsks.filter(function (a) { return a.name === name; });
-    for (let i = 0; i < mine.length; i += BATCH) {
-      const batch = mine.slice(i, i + BATCH);
-      const got = await Promise.all(batch.map(function (a) { return call(B.base, { call: a.name, args: a.args }); }));
-      n += batch.length;
-      got.forEach(function (r) { if (broke(r)) broken[name] = true; });
-      let alive = await B.plain();
-      if (!alive) { await sleep(500); alive = await B.plain(); }
-      if (!alive) {
-        broken[name] = true;
-        try { if (B.node.child) B.node.child.kill(); } catch (e) {  }
-        B = await upNode(); G.made.push(B.node);
-        if (!B.plain) return false;
-        if (B.missing.length) fresh.push(name);
-        HOST = new URL(B.base).host;
-        break;
+  const broken = {}; const fresh = []; let gaveUp = false; let reviving = null;
+  const revive = function () {
+    if (!reviving) reviving = B.node.restart().then(upNode).then(function (b) { B = b; if (b.plain) HOST = new URL(b.base).host; reviving = null; return b; });
+    return reviving;
+  };
+  const AUTO = ['debug', 'listener', 'remote', 'subscribe', 'unsubscribe'];
+  const oneShot = function (branch) { return fs.existsSync(path.join(RUN, ...S.slashedPath(branch).split('/'), 'cgi', 'script.js')); };
+  let autoAt = '';
+  const thrown = actingVerbs.filter(function (name) {
+    const at = name.lastIndexOf('.');
+    const branch = name.slice(0, at);
+    if (AUTO.indexOf(name.slice(at + 1)) === -1 || !oneShot(branch)) return true;
+    if (!autoAt) autoAt = branch;
+    return branch === autoAt;
+  });
+  const groups = {};
+  thrown.forEach(function (name) { const b = name.slice(0, name.lastIndexOf('.')); (groups[b] = groups[b] || []).push(name); });
+  const waiting = Object.keys(groups);
+  const lane = async function () { for (let branch = waiting.shift(); branch; branch = waiting.shift()) await oneApp(branch); };
+  const oneApp = async function (branch) {
+    for (const name of groups[branch]) {
+      if (gaveUp) return;
+      const mine = actingAsks.filter(function (a) { return a.name === name; });
+      for (let i = 0; i < mine.length; i += BATCH / LANES) {
+        const batch = mine.slice(i, i + BATCH / LANES);
+        const got = await Promise.all(batch.map(function (a) { return call(B.base, { call: a.name, args: a.args }); }));
+        got.forEach(function (r) { if (broke(r)) broken[name] = true; });
+        const alive = (await B.plain()) || (await H.until(function () { return B.plain(); }, 1000));
+        if (!alive) {
+          broken[name] = true;
+          const b = await revive();
+          if (!b.plain) { gaveUp = true; return; }
+          if (b.missing.length) fresh.push(name);
+          break;
+        }
       }
     }
-  }
-  const bad = actingVerbs.filter(function (name) { return broken[name]; });
-  const fine = actingVerbs.length - bad.length;
+  };
+  const lanes = []; for (let l = 0; l < LANES; l++) lanes.push(lane());
+  await Promise.all(lanes);
+  if (gaveUp) return false;
+  const bad = thrown.filter(function (name) { return broken[name]; });
+  const fine = thrown.length - bad.length;
   if (fine <= 0) return false;
   return !(bad.length || fresh.length);
-}, test.limit.long, { why: 'it throws the acting verbs their garbage, in batches' });
+}, test.limit.long, { why: 'it throws the acting verbs their garbage, in batches, each app beside the others' });
 
 const NODE_CODE = (function () {
   let t = '';
@@ -1205,8 +1214,6 @@ test.run('the node in spirit/server/script.js, startNode(), asks the disc for no
 
 test.after(function () {
   letGo(W.node, W.page);
-  if (G.node) letGo(G.node, null);
-  G.made.forEach(function (b) { letGo(b, null); });
 });
 
 test.run('spirit/owner/ is gone, and no product script requires a file of it', 0.4, function () {
@@ -1237,14 +1244,12 @@ test.run('spirit/puppetMode/ is gone, and no product script requires a file of i
   return (!fs.existsSync(path.join(RUN, 'spirit', 'puppetMode')) && productHits(['-F', "'spirit/puppetMode/"]).length === 0) || false;
 }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
 test.run('who owns a node stays: relayAuth.loadOwner reads the key owner.json names', 0.4, function () {
-  const t = H.scratchTree();
-  try {
-    const auth = S.requireScript('spirit/relayAuth/script.js');
-    const owner = auth.generateIdentity('zzowner');
-    auth.writeOwner(t.run, owner.publicKey);
-    return auth.loadOwner(t.run, function () {}) === owner.publicKey || false;
-  } finally { H.freeTree(t); }
-}, test.limit.slow, { why: 'it takes a lab tree and makes a key pair' });
+  const run = ownTemp('owner');
+  const auth = S.requireScript('spirit/relayAuth/script.js');
+  const owner = auth.generateIdentity('zzowner');
+  auth.writeOwner(run, owner.publicKey);
+  return auth.loadOwner(run, function () {}) === owner.publicKey || false;
+}, test.limit.slow, { why: 'it makes a key pair' });
 
 test.run('spirit/peerFile/script.js moved to spirit/peer/file/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/peer/file/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/peerFile/script.js')) && productHits(['-F', "'spirit/peerFile/script.js'"]).length === 0) || false;
@@ -1303,15 +1308,16 @@ test.run('spirit/search/object.js moved to spirit/search/object/script.js, and n
   return (fs.existsSync(path.join(RUN, 'spirit/search/object/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/search/object.js')) && productHits(['-F', "'spirit/search/object.js'"]).length === 0) || false;
 }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
 test.run('a verb behind authVerb whose store throws is answered with the thrown message in extra.why, the code store-unavailable kept: the grants cannot be read is no longer the only word', 0.9, async function () {
-  const n = await H.scratchNode();
+  const n = await common();
+  const { DatabaseSync } = require('node:sqlite');
+  const dbAt = path.join(n.run, 'spirit', 'state', 'node.db');
   try {
     if (!n.up) return false;
-    const { DatabaseSync } = require('node:sqlite');
-    const db = new DatabaseSync(path.join(n.run, 'spirit', 'state', 'node.db'));
+    const db = new DatabaseSync(dbAt);
     db.exec("CREATE TRIGGER zzfail BEFORE INSERT ON provider BEGIN SELECT RAISE(ABORT, 'zzboom'); END");
     db.close();
     const r = await fetch(n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.provider.add', args: { icon: '✴', label: 'zz', url: 'http://127.0.0.1:1/v1' } }) });
     const body = await r.json();
     return (r.status === 503 && body.code === 'store-unavailable' && /zzboom/.test(JSON.stringify(body.extra || {}))) || false;
-  } finally { await n.release(); }
-}, test.limit.slow, { why: 'it starts a node, makes its provider table refuse an insert and adds a provider' });
+  } finally { try { const db = new DatabaseSync(dbAt); db.exec('DROP TRIGGER IF EXISTS zzfail'); db.close(); } catch (e) {  } }
+}, test.limit.slow, { why: 'it makes the provided node\'s provider table refuse an insert and adds a provider' });
