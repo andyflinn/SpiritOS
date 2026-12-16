@@ -776,14 +776,7 @@ function press(script, suite, title) {
   if (!job && !quiet) nextJob();
 }
 
-let pairsKept = null;
-function pairs() {
-  if (pairsKept && pairsKept.at === treeChangedAt) return pairsKept.made;
-  const made = pairsFresh();
-  pairsKept = { at: treeChangedAt, made: made };
-  made.then(null, function () { if (pairsKept && pairsKept.made === made) pairsKept = null; });
-  return made;
-}
+function pairs() { return pairsFresh(); }
 const RUNNERS_DIR = 'spirit/testicle/run';
 function runnersNow() {
   const at = function (base) {
@@ -793,7 +786,7 @@ function runnersNow() {
   };
   return at('').concat(DEBUG ? at(STAND_IN) : []);
 }
-function production(p) { return /\.js$/.test(p) && inScope(p) && !KIND.underTest(p) && !testModule.isRunner(p) && !(DEBUG && p === CLASSIFY); }
+function production(p) { return /\.js$/.test(p) && inScope(p) && !KIND.underTest(p) && !testModule.isRunner(p) && testModule.TOOLS.indexOf(p) === -1 && testModule.SPECIAL.indexOf(p) === -1 && !(DEBUG && p === CLASSIFY); }
 function worldOf(r) { return r.indexOf(STAND_IN + '/') === 0 ? STAND_IN : ''; }
 function pairsFresh() {
   return Promise.resolve().then(function () {
