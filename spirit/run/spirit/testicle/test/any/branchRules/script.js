@@ -305,10 +305,10 @@ async function treeOf() {
 }
 function branchIn(b) { const t = N.tree || {}; return t[b.branch] || null; }
 if (onNode.length || relayHere.length) {
-  test.run('a scratch node comes up for this suite', 0.2, async function () {
-    if (!N.node) N.node = tools.node.node || (tools.node.node = await H.scratchNode({ shared: true }));
-    return N.node.up || false;
-  }, test.limit.slow, { why: 'it starts a scratch node' });
+  test.run('the node its runner hands it is up', 0.2, function () {
+    if (!N.node) N.node = (tools.node && tools.node.node) || null;
+    return (!!N.node && N.node.up === true) || false;
+  }, test.limit.quick);
   const apisHere = onNode.filter(function (b) { return /^spirit\/api\//.test(b.dir); });
   if (apisHere.length) {
     test.run('an api is served once it has a default pairing: the scratch node holds a provider and one pairing for each', 0.2, async function () {
@@ -497,16 +497,6 @@ process.exit(0);
   }
 }
 
-test.after(async function () {
-  if (!N.node || N.node.letGo) return;
-  N.node.letGo = true;
-  if (N.node && N.node.shared) { try { await N.node.release(); } catch (e) {  } }
-  else if (N.node) {
-    try { if (N.node.child) N.node.child.kill(); } catch (e) {  }
-    await H.sleep(300);
-    try { if (N.node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(N.node); } catch (e) {  }
-  }
-});
 }
 
 const FORBIDS_NAMES = [];

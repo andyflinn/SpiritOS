@@ -27,11 +27,11 @@ const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
 function moduleRules(full) { return MODULE.moduleRulesAt(RUN, full); }
 const NODE_NEVER_LOADED = ['spirit/server/script.js', 'spirit/server/relay/script.js'];
 const TEMP_DOOR = ['spirit/tempFolder/script.js', 'spirit/tempFolder/test/script.js', 'spirit/testicle/headLessChrome/test/script.js'];
-const NG_LAB = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const LOAD = SPIRIT.requireScript('spirit/testicle/loadProbe/script.js');
-async function nodeGlobalsOf(rel, full) {
-  const n = await NG_LAB.scratchNode({ shared: true, start: false });
-  try { return await nodeGlobalsIn((n && n.run) || '', rel, full); } finally { if (n && !n.shared) { try { NG_LAB.freeTree(n); } catch (e) {  } } }
+function nodeGlobalsOf(rel, full) {
+  const n = tools.node && tools.node.node;
+  const run = n ? n.run || (n.root ? path.join(n.root, 'spirit', 'run') : '') : '';
+  return nodeGlobalsIn(run, rel, full);
 }
 async function nodeGlobalsIn(run, rel, full) {
   const NG = { run: run };
@@ -63,7 +63,7 @@ function oneFile() {
     test.run('loaded in a node, it adds nothing to the global object or to process but spirit', 0.7, async function () {
       const g = await nodeGlobalsOf(rel, full);
       return !!g && Array.isArray(g.leaks) && !g.leaks.length || false;
-    }, test.limit.slow, { why: 'it loads the script in a node of its own' });
+    }, test.limit.slow, { why: 'it loads the script in the tree of the node its runner hands it' });
   }
   if (/^spirit\/.+\.js$/.test(rel) && !VENDORED_FOLDERS.holds(rel) && TEMP_DOOR.indexOf(rel) === -1) {
     test.run('it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js', 0.4, function () {

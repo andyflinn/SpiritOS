@@ -6,7 +6,7 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 
 ## Requirements
 
-- It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `node`, own `false` (it uses the run's one shared scratch node).
+- It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `node`, own `false` (it uses the node its runner hands it, and is red without one; it starts none).
 - The planted run is a git tree, since the module reads the tree from git.
 - On it, a folder of the old format, its own `<name>.json` naming a `kind` or none, is no branch: the old manifest rule
   (*"its manifest has no kind or operated: the node operates the server"*) judges neither (goal/G49.38).
@@ -32,7 +32,7 @@ goal/G47.1; folded here from the old spirit-sibling-general test of spirit/test 
 
 The runner is run on `spirit/bundle/script.js` and `spirit/zznewshape/script.js`, handed a node as testicle hands one (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`): an address in front of a real scratch node that counts what reaches it.
 
-- The scratch node of each script's run comes up.
+- The node handed to each script's run is up.
 - Each script uses the node it is handed, so calls naming `spirit.bundle` and calls naming `spirit.zznewshape` both reach it.
 
 ## Its contract, as the old runner's spec said it (moved here, goal/G49.27, step 3: the runners of spirit/testicle/run/ have no part of their own)

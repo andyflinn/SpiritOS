@@ -186,8 +186,8 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     });
     return /Test completed/.test(H.out) || false;
   }, test.limit.long, { why: 'it runs the node runner on two scripts' });
-  test.run('the scratch node of each script\'s run comes up', 0.4, function () {
-    const up = H.out.split('\n').filter(function (l) { return /a scratch node comes up for this suite ✅\s*$/.test(l); }).length;
+  test.run('the node handed to each script\'s run is up', 0.4, function () {
+    const up = H.out.split('\n').filter(function (l) { return /the node its runner hands it is up ✅\s*$/.test(l); }).length;
     return up === SCRIPTS.length || false;
   }, test.limit.quick);
   test.run('each script uses the node it is handed, so calls naming spirit.bundle and calls naming spirit.zznewshape both reach it', 0.8, function () {

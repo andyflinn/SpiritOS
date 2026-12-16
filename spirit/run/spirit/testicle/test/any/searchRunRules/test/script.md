@@ -4,7 +4,7 @@ goal/G49.61, box v10 (Andy, 2026-12-09: *"every fucking search must return the f
 
 ## Requirements
 
-- It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `node`, own `false`.
+- It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `node`, own `false`. It uses the node its runner hands it and starts none: it turns its search apps on there (`spirit.app.active`), waits until they answer, and plants one row for each search, once per node (goal/G49.70, Andy: *"all general tests broswer or node or none, MUST rely only on the browser and the node provided."*).
 - On a planted run with a stand-in node: searches that answer the same count with and without words keep *"every search answers as many rows for words that fit nothing as for no words"*; one that answers fewer rows with words is red on it.
 - A search the node refuses, or that has no row, is red on *"every search was judged"*: never green on nothing (Andy, G41.28). Searches that all answer rows keep both rules.
 

@@ -94,16 +94,26 @@ function raw(call, args) {
 }
 const itemsOf = function (r) { return r && r.status === 200 && r.body && Array.isArray(r.body.items) ? r.body.items : null; };
 
-test.run('a scratch node comes up for this suite', 0.2, async function () {
-  if (!N.node) N.node = tools.node.node && tools.node.node.planted === true ? tools.node.node : await H.scratchNode({ shared: true, servers: PLANTS.servers, before: PLANTS.before });
-  if (!N.node.up) return false;
-  if (!N.node.planted) {
-    N.planted = await PLANTS.plant(raw);
-    if (N.planted.failed.length) process.stderr.write('searchRunRules, not planted: ' + N.planted.failed.join('; ') + '\n');
-    return !N.planted.failed.length || false;
+test.run('the node its runner hands it is up, its search apps on and its rows planted', 0.2, async function () {
+  if (!N.node) N.node = (tools.node && tools.node.node) || null;
+  if (!N.node || !N.node.up) return false;
+  if (N.node.planted) return true;
+  const run = N.node.run || (N.node.root ? path.join(N.node.root, 'spirit', 'run') : '');
+  if (run) PLANTS.before(run);
+  for (const name of PLANTS.servers) {
+    await raw('spirit.app.active', { key: name, active: true });
+    await H.until(function () { return raw('spirit.verb', { branch: name, which: '' }).then(function (r) { return !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, ASK_MS);
   }
-  return true;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+  const served = async function (call, args) {
+    let last = null;
+    await H.until(function () { return raw(call, args).then(function (r) { last = r; return r.status !== 503; }); }, ASK_MS);
+    return last;
+  };
+  N.planted = await PLANTS.plant(served);
+  if (N.planted.failed.length) process.stderr.write('searchRunRules, not planted: ' + N.planted.failed.join('; ') + '\n');
+  N.node.planted = !N.planted.failed.length;
+  return N.node.planted || false;
+}, test.limit.slow, { why: 'it turns on the search apps on the node it is handed and plants a row for each search' });
 let asked = null;
 async function askAll() {
   if (asked) return asked;
@@ -127,7 +137,7 @@ test.run('every search answers as many rows for words that fit nothing as for no
   if (bad.length) process.stderr.write('searchRunRules: ' + bad.join('; ') + '\n');
   return !bad.length || false;
 }, test.limit.slow, { why: 'it asks every search verb twice' });
-test.run('every search was judged: none refused, none without a row on the scratch node', 0.4, async function () {
+test.run('every search was judged: none refused, none without a row on the node', 0.4, async function () {
   if (!N.node || !N.node.up) return false;
   const all = await askAll();
   if (!all.length) return false;

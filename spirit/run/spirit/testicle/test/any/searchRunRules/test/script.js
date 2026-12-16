@@ -29,7 +29,7 @@ function stub(which, plain) {
   };
 }
 const RULE_DROPPED = 'every search answers as many rows for words that fit nothing as for no words: the words only rank';
-const RULE_JUDGED = 'every search was judged: none refused, none without a row on the scratch node';
+const RULE_JUDGED = 'every search was judged: none refused, none without a row on the node';
 async function verdict(which, title, plain) {
   const real = global.fetch;
   global.fetch = stub(which, plain);
