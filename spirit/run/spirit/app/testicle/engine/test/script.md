@@ -14,7 +14,7 @@ one test flaking in a timeout of 1 second"*, *"i do expect every behaviour to be
 permutations are deliberate, conscious choices"*. The test judges testicle's bookkeeping only; its UI elements are judged on a
 fake stream in their own tests, and its production scripts by every general test on a real node.
 
-- **A scratch node, testicle on in debug mode** (box v143). Since goal/G49.41 (cw, 3c10aa123, ab2cbd8a0, 624e5edbb) debug mode runs
+- **The provided node, testicle on in debug mode** (box v143; goal/G49.70, Andy: *"a suite may start stop the common node. a suite also may fucking cleanup after itself"*). The suite stops the node its runner provides and plants its tree through `spirit/testicle/planter/script.js`: every file it writes, changes or removes in that tree, the node's `spirit/state/app/testicle/` and publishdata's cgi script among them, is kept by the planter, and at its end the suite stops the node, the planter puts every file back, and the node starts again, so the next suite finds it as it was. Since goal/G49.41 (cw, 3c10aa123, ab2cbd8a0, 624e5edbb) debug mode runs
   nothing real: the classifier and the general tests are stand-ins the test plants under the git-ignored `temp/` of `spirit/app/testicle/`, at their own
   paths (`temp/spirit/testicle/scriptClassify/script.js`, `temp/spirit/test/script-sibling-{general,node,browser}.js`); no node and
   Chrome are handed; a run's limit is 10 s (cw, d20aa40a4), above a test's own 1 s.
@@ -397,6 +397,8 @@ suite starved on the lab. Set to auto, two planted suites of 25 seconds each run
 throughout. A stray left on a lab node while the first runs is ended before the second goes on. Each suite marks its
 start with a file in the copy's root, since no verb says which suite runs now.
 
+A testicle run inside a world, as this suite runs one on the node its runner provides (goal/G49.70), sweeps every loiterer but the lab slot it runs in, found up its own process chain: the world's node and Chrome stand. Before this, its sweep ended the world's Chrome, and the next suite's pages drew nothing. After the runs above, the world's Chrome still answers.
+
 ## A completed run sheds the titles it did not report (goal/G47.4)
 
 The box: *"titles that did not report for a completed run of a script/suite combination, will be completely erased from
@@ -513,7 +515,7 @@ Not red here: the eta of the gaps job.
 
 ### The lab hold after a Cancel of publishdata (goal/G49.70, Andy: the simple version)
 
-Cancel kills publishdata's whole process tree, so its own undo never runs, and the lab hold it set (`labsHeld`) stays on: while it is on, testicle's engine starts nothing, not even the classifier, so the next publishdata run waits for a classification that never starts. Testicle clears `labsHeld` when the job's row says it was cancelled (its row keeps status running; the state says cancelled and the log has the line). The mode is left as it is. The tests run a scratch node whose publishdata cgi is a stand-in that holds the labs and hangs: after `spirit.job.cancel` the hold is false within 20 seconds and the mode is as the job left it, and a second run and cancel do the same.
+Cancel kills publishdata's whole process tree, so its own undo never runs, and the lab hold it set (`labsHeld`) stays on: while it is on, testicle's engine starts nothing, not even the classifier, so the next publishdata run waits for a classification that never starts. Testicle clears `labsHeld` when the job's row says it was cancelled (its row keeps status running; the state says cancelled and the log has the line). The mode is left as it is. The tests run the provided node with publishdata's cgi swapped for a stand-in that holds the labs and hangs: after `spirit.job.cancel` the hold is false within 20 seconds and the mode is as the job left it, and a second run and cancel do the same.
 
 - Busy is one flag (goal/G49.70, Andy: *"MAKE SURE YOU CHECK THAT running status on ONE FUCKING PLACE"*, the 🛌 switching back and forth): in auto, with two suites flagged, testicle's stream carries busy true from the first job and never false between the two suites, and false once it is idle. The red reads the busy flags and the suites named in the running rows of the stream; fewer than two suites heard is a failure, so it cannot pass on one run.
 

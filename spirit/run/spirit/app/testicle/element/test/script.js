@@ -10,7 +10,8 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { freePort, until, sleep, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, sleep, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { planter } = SPIRIT.requireScript('spirit/testicle/planter/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -46,20 +47,29 @@ const PLANT = {
 const SHOWN = [Z + 'shown.js', Z + 'inner/alsoShown.js'];
 const HIDDEN = [Z + 'notes.md', Z + 'data.json', Z + 'test/shown.js'];
 
-function scratch() {
-  const root = LABH.scratchTree().root;
-  const run = path.join(root, 'spirit', 'run');
-  Object.keys(PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), PLANT[f]); });
-  const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
-  fs.mkdirSync(on, { recursive: true });
-  fs.writeFileSync(path.join(on, 'node.json'), JSON.stringify({ active: true }));
-  fs.mkdirSync(path.join(on, 'data'), { recursive: true });
-  fs.writeFileSync(path.join(on, 'data', 'preferences.json'), JSON.stringify({ debug: true }));
-  [T_SPIRIT + 'script.js', CLASSIFIER_STANDIN].concat(GENERALS).forEach(function (g) { fs.mkdirSync(path.dirname(path.join(run, g)), { recursive: true }); });
-  fs.writeFileSync(path.join(run, T_SPIRIT, 'script.js'), '\'use strict\';\n// the module the general stand-ins stand beside\n');
-  fs.writeFileSync(path.join(run, CLASSIFIER_STANDIN), FAKE_CLASSIFIER);
-  GENERALS.forEach(function (g) { fs.writeFileSync(path.join(run, g), MICRO_GENERAL); });
-  return { root: root, run: run };
+const filesIn = function (dir, keep) {
+  const out = [];
+  (function walk(d) {
+    let l = [];
+    try { l = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    l.forEach(function (e) { const f = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== 'node_modules' && e.name !== '.git') walk(f); } else if (!keep || keep(f)) out.push(f); });
+  }(dir));
+  return out;
+};
+async function provided() {
+  const n = await providedNode({});
+  if (!n.up || !n.run) return { up: false };
+  if (!(await n.stop())) return { up: false };
+  P = planter(n.run, test);
+  filesIn(path.join(n.run, 'spirit', 'state', 'app', 'testicle')).forEach(function (f) { P.remove(path.relative(n.run, f)); });
+  Object.keys(PLANT).forEach(function (f) { P.plant(f, PLANT[f]); });
+  P.plant('spirit/state/app/testicle/node.json', JSON.stringify({ active: true }));
+  P.plant('spirit/state/app/testicle/data/preferences.json', JSON.stringify({ debug: true }));
+  P.plant(T_SPIRIT + 'script.js', '\'use strict\';\n// the module the general stand-ins stand beside\n');
+  P.plant(CLASSIFIER_STANDIN, FAKE_CLASSIFIER);
+  GENERALS.forEach(function (g) { P.plant(g, MICRO_GENERAL); });
+  await n.start();
+  return n;
 }
 async function call(base, verb, args) {
   try {
@@ -68,15 +78,6 @@ async function call(base, verb, args) {
     return { status: r.status, text: text, body: parsed(text) };
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
-async function boot(run) {
-  const port = await freePort();
-  const child = LABH.startNodeOn(run, port);
-  const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
-  return { child: child, base: base, up: !!up };
-}
-function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
-
 function concerning(run, name) {
   const lines = require('child_process').execFileSync(process.execPath, [path.join(run, 'spirit', 'testicle', 'testModule', 'script.js')], { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
   const own = path.posix.join(path.posix.dirname(name), 'test', path.posix.basename(name));
@@ -124,7 +125,7 @@ const HANDS = '(function () {' +
   '}; return "hands"; }())';
 
 let own = null, id = {}, src = '', s = null, N = null, c = null, made = '', bare = [], rows = [], files = [], want1 = [], d1 = { rows: [] }, t1 = {}, two = [], etaBefore = null, clicked = false, goneShown = null, before = 0;
-const live = [];
+let P = null;
 const T = function (expr) { return c.evaluate('window.__t.' + expr); };
 const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 10000); };
 const named = function (rows, suite) { return rows.some(function (r) { return r.key === suite || r.key === SHOWN[0] + '|' + suite || String(r.text).indexOf(suite) !== -1; }); };
@@ -136,9 +137,11 @@ const etaOwn = Z + 'test/eta.js';
 const face = function () { return !!(N && N.up && c && !c.error && c.evaluate && made === 'made'); };
 
 test.after(async function () {
-  try { if (c && c.kid) c.kid.kill(); } catch (e) {  }
-  for (const k of live) await stop(k);
-  try { if (s) LABH.freeTree(s); } catch (e) {  }
+  try { if (c && c.sock) c.sock.close(); } catch (e) {  }
+  if (!P || !N || !N.stop) return;
+  await N.stop();
+  P.restore();
+  await N.start();
 });
 
 test.run('spirit/app/testicle/manifest.json is there and is JSON', 0.2, function () {
@@ -183,11 +186,11 @@ test.run('it draws the script search in its left pane, by create', 0.2, function
   return (/ANSWER\['spirit\/element\/search\/script\/script\.js'\]\.create\(/).test(src) || false;
 }, test.limit.quick);
 
-test.run('a scratch node comes up for this suite', 0.2, async function () {
-  s = scratch();
-  N = await boot(s.run); live.push(N.child);
+test.run('the provided node comes up again for this suite, over a testicle state of its own and its plants', 0.2, async function () {
+  N = await provided();
+  s = { run: N.run };
   return N.up || false;
-}, test.limit.long, { why: 'it starts a scratch node' });
+}, test.limit.long, { why: 'it restarts the provided node over its plants' });
 test.run('the node\'s face page opens in Chrome and has its spirit', 0.2, async function () {
   if (!N || !N.up) return false;
   const where = findChrome();
@@ -369,12 +372,10 @@ const cogRows = async function () { const x = await T('shown()'); return (x && x
 let cogWas = '', cogTab = null;
 test.run('the Cognitive tab is a file search panel showing test/script.json files and no other file, and none of their gaps', 0.8, async function () {
   if (!face()) return false;
-  const dir = path.join(s.run, COG_DIR, 'test');
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(s.run, COG_DIR, 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\n");
-  fs.writeFileSync(path.join(dir, 'script.md'), '# it\n');
-  fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'a'.repeat(64), head: {}, gaps: [cogGap('cogtab gap high', 0.9, 0.7, 'cogquote high'), cogGap('cogtab gap low', 0.2, 0.3, 'cogquote low')] } }));
+  P.plant(COG_DIR + 'script.js', "'use strict';\nmodule.exports = {};\n");
+  P.plant(COG_DIR + 'test/script.js', "'use strict';\n");
+  P.plant(COG_DIR + 'test/script.md', '# it\n');
+  P.plant(COG_STATE, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'a'.repeat(64), head: {}, gaps: [cogGap('cogtab gap high', 0.9, 0.7, 'cogquote high'), cogGap('cogtab gap low', 0.2, 0.3, 'cogquote low')] } }));
   cogWas = (((await T('tabs()')) || []).filter(function (t) { return t.selected; })[0] || {}).name;
   if (!(await T('selectTab("cognitive")'))) return false;
   if (!(await waitFor('typeCenter("cogfolder")', 10000))) return false;
@@ -398,21 +399,21 @@ const paneFills = async function () { const f = await c.evaluate(PANEFILL); retu
 test.run('the 🧠 folder tab fills its pane: what it shows reaches the pane\'s bottom and right edge', 0.6, async function () {
   if (!cogTab) return false;
   if (!(await T('selectTab(' + JSON.stringify(cogTab.name) + ')'))) return false;
-  await sleep(500);
-  return await paneFills();
+  return !!(await until(paneFills, 5000));
 }, test.limit.slow, { why: 'it selects the tab and measures it' });
 const gapRows = async function () { return (await T('table()')) || []; };
 const rowOf = function (rows, sentence) { return rows.filter(function (r) { return String(r[2] || '').indexOf('gap: ' + sentence) !== -1; })[0] || []; };
-const judged = function (gaps) { fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'c'.repeat(64), head: {}, gaps: gaps } })); };
+const judged = function (gaps) { P.plant(COG_STATE, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'c'.repeat(64), head: {}, gaps: gaps } })); };
 const GAPS = '(function () { var c = window.__t.center(); var t = c ? Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(function (e) { return e.offsetParent !== null; })[0] : null; return t ? Array.prototype.filter.call(t.querySelectorAll("table"), function (x) { return x.getClientRects().length > 0; })[0] || null : null; }())';
 const press = function (word) { return c.evaluate('(function () { var t = ' + GAPS + '; if (!t) return false; var h = Array.prototype.filter.call(t.querySelectorAll("th"), function (x) { return String(x.innerText || "").indexOf(' + JSON.stringify(word) + ') !== -1; })[0]; if (!h) return false; (h.querySelector("button") || h).click(); return true; }())'); };
 const column = async function (i) { return (await gapRows()).map(function (r) { return Number(r[i]); }); };
 const sortsBy = async function (word, i) {
+  const was = JSON.stringify(await column(i));
   if (!(await press(word))) return false;
-  await sleep(300);
+  await until(function () { return column(i).then(function (c0) { return JSON.stringify(c0) !== was; }); }, 3000);
   const first = await column(i);
   if (!(await press(word))) return false;
-  await sleep(300);
+  await until(function () { return column(i).then(function (c0) { return JSON.stringify(c0) !== JSON.stringify(first); }); }, 3000);
   const second = await column(i);
   const up = first.slice().sort(function (a, b) { return a - b; });
   const down = up.slice().reverse();
@@ -454,7 +455,7 @@ test.run('the rows sort by confidence at a press of its header, and the other wa
 test.run('above the table, outside it, stands the last run: model, provider, mode, when, how long, tokens in and out, and the job', 0.8, async function () {
   if (!face() || !cogTab) return false;
   const head = { job: 'zzjudging', model: 'zz-model-9', provider: 'zzprovider', mode: 'answered', startTime: Date.UTC(2031, 4, 17, 12, 0), executionTime: 118780, tokensIn: 69266, tokensOut: 16717 };
-  fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'd'.repeat(64), head: head, gaps: [cogGap('cogtab gap one', 0.5, 0.5, 'q one')] } }));
+  P.plant(COG_STATE, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'd'.repeat(64), head: head, gaps: [cogGap('cogtab gap one', 0.5, 0.5, 'q one')] } }));
   const read = function () { return c.evaluate('(function () { var t = ' + GAPS + '; var r = t && t.parentElement.querySelector(".cognitive-run"); if (!r) return null; return { text: String(r.innerText || ""), above: r.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1, inside: !!r.closest("table") }; }())'); };
   const there = await until(async function () { const x = await read(); return !!x && x.text.indexOf('zz-model-9') !== -1; }, 15000);
   const x = await read();
@@ -488,7 +489,7 @@ test.run('a run with no gap that sure shows 0, and a file with no run shows noth
   if (!face()) return false;
   judged([cogGap('s1', 0.5, 0.5, 'q')]);
   const zero = await sureIs('0');
-  fs.writeFileSync(path.join(s.run, COG_STATE), JSON.stringify({}));
+  P.plant(COG_STATE, JSON.stringify({}));
   const blank = await sureIs('');
   if (cogWas) await T('selectTab(' + JSON.stringify(cogWas) + ')');
   return (zero && blank) || false;
@@ -511,7 +512,7 @@ test.run('a script with no own test shows that test\'s name in red, right under 
 test.run('a script with its own test shows no red name under its title line', 0.2, async function () {
   if (!face()) return false;
   if (!(await T('click(' + JSON.stringify(F1) + ')')) || !(await waitFor('shown() && shown().first === ' + JSON.stringify(F1) + ' && shown().rows.length > 0', 10000))) return false;
-  await sleep(500);
+  await until(function () { return T('underTitle()').then(function (u0) { return !!u0; }); }, 5000);
   const u = await T('underTitle()');
   return (!!u && !u.red) || false;
 }, test.limit.slow, { why: 'it clicks a file, waits for its rows and 500 ms' });
@@ -531,14 +532,13 @@ test.run('before its own test is written, eta.js shows that test\'s name in red'
 }, test.limit.slow, { why: 'it waits for the red name to be drawn' });
 test.run("a suite written for the file reaches testicle's client on the page, its row kept under script|suite", 0.2, async function () {
   if (!face()) return false;
-  fs.writeFileSync(path.join(s.run, etaOwn), '\'use strict\';\n// the new test of eta\n');
+  P.plant(etaOwn, '\'use strict\';\n// the new test of eta\n');
   const probe = '(function () { var D = window.spirit && window.spirit.client; var V = D && D.viewAt ? D.viewAt("spirit.app.testicle") : null; var b = V && V.branch ? (V.branch("suite") || {}) : {}; var r = b[' + JSON.stringify(F3 + '|' + etaOwn) + ']; return !!r && !r.deleted; }())';
   return !!(await until(function () { return c.evaluate(probe); }, 5000)) || false;
 }, test.limit.slow, { why: 'it writes a suite and waits for the client row' });
 test.run('a suite written for the file shows in its open detail, with no click: the detail listens, the server publishes', 0.2, async function () {
   if (!face()) return false;
-  fs.mkdirSync(path.join(s.run, Z, 'test'), { recursive: true });
-  fs.writeFileSync(path.join(s.run, etaOwn), '\'use strict\';\n// the new test of eta\n');
+  P.plant(etaOwn, '\'use strict\';\n// the new test of eta\n');
   return !!(await until(function () { return T('shown()').then(function (d) { return !!d && d.rows.some(liveEta); }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it writes a suite and waits for the detail' });
 test.run('once its own test is written, the red name goes by itself', 0.2, async function () {
@@ -550,12 +550,12 @@ test.run('a suite removed from disc shows so in the open detail by itself: the d
   if (!face()) return false;
   const before = await T('shown()');
   if (!before || !before.rows.some(liveEta)) return false;
-  fs.rmSync(path.join(s.run, etaOwn), { force: true });
+  P.remove(etaOwn);
   return !!(await until(function () { return T('shown()').then(function (d) { return !!d && d.first === F3 && d.rows.length > 0 && !d.rows.some(liveEta); }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it removes a suite and waits for the detail' });
 test.run('eta\'s own test, written again, is listed again', 0.2, async function () {
   if (!face()) return false;
-  fs.writeFileSync(path.join(s.run, etaOwn), '\'use strict\';\n// the test of eta, again\n');
+  P.plant(etaOwn, '\'use strict\';\n// the test of eta, again\n');
   return !!(await until(function () { return T('shown()').then(function (d) { return !!d && d.rows.some(liveEta); }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it writes the suite again and waits for the row' });
 
@@ -565,7 +565,7 @@ test.run('gone.js is listed in the left pane', 0.2, async function () {
 }, test.limit.quick);
 test.run('gone.js, once removed, is still there to click', 0.2, async function () {
   if (!face()) return false;
-  fs.rmSync(path.join(s.run, F4));
+  P.remove(F4);
   clicked = await T('click(' + JSON.stringify(F4) + ')');
   return !!clicked || false;
 }, test.limit.quick);
@@ -847,10 +847,9 @@ const PANEL_LOCAL = function (ms) { return 'window.spirit.requireScript("spirit/
 let docTabs = 0;
 test.run('the script panel: doc.js is clicked, and its tab opens with its title, the full script name', 0.2, async function () {
   if (!face()) return false;
-  Object.keys(PANEL_PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(s.run, f)), { recursive: true }); fs.writeFileSync(path.join(s.run, f), PANEL_PLANT[f]); });
+  Object.keys(PANEL_PLANT).forEach(function (f) { P.plant(f, PANEL_PLANT[f]); });
   await c.evaluate('(function () { var b = document.querySelector("#zzBox button[data-side=\\"left\\"][data-tool=\\"files\\"]"); var l = b ? document.querySelector("#zzBox [id$=\\"pane-left\\"]") : null; if (b && !(l && l.querySelector(\"input[id$=text]\") && l.querySelector(\"input[id$=text]\").getClientRects().length)) b.click(); return !!b; }())');
-  await sleep(500);
-  await T('type("zzTesticle")');
+  await until(function () { return T('type("zzTesticle")'); }, 5000);
   await waitFor('rows().indexOf(' + JSON.stringify(DOC) + ') !== -1', 10000);
   const clk = await T('click(' + JSON.stringify(DOC) + ')');
   if (!clk) return false;
@@ -1052,7 +1051,7 @@ test.run('one press of Publish data calls the publishdata run verb once, with no
   if (!named) return false;
   await c.evaluate('(function () { var b = window.__zzPub; if (b && b.isConnected) b.click(); return true; }())');
   await until(function () { return c.evaluate('window.__pubCalls.length > 0'); }, 10000);
-  await new Promise(function (r) { setTimeout(r, 500); });
+  if (await until(function () { return c.evaluate('window.__pubCalls.length > 1'); }, 500)) return false;
   const calls = await c.evaluate('window.__pubCalls');
   return (Array.isArray(calls) && calls.length === 1 && (calls[0] === 'none' || calls[0] === '{}')) || false;
 }, test.limit.slow, { why: 'it presses the button and counts the calls' });
@@ -1121,7 +1120,7 @@ test.run('one press of that Cancel calls spirit.job.cancel once, with the publis
   if (!(await until(function () { return pubRow().then(function (r) { return !!r && r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000))) return false;
   await c.evaluate('(function () { var l = window.__t.left(); var f = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (x) { return String(x.textContent || "").indexOf("\ud83d\udcdd") !== -1; })[0]; var b = Array.prototype.slice.call(f.querySelectorAll("button")).filter(function (x) { return /^(cancel|abort)/i.test(String(x.innerText || x.textContent || "").trim()); })[0]; b.click(); return true; }())');
   await until(function () { return c.evaluate('window.__cancels.length > 0'); }, 10000);
-  await sleep(500);
+  if (await until(function () { return c.evaluate('window.__cancels.length > 1'); }, 500)) return false;
   const calls = await c.evaluate('window.__cancels');
   return (Array.isArray(calls) && calls.length === 1 && JSON.parse(calls[0]).id === PUBJOB) || false;
 }, test.limit.slow, { why: 'it presses the Cancel and counts the calls' });
@@ -1131,7 +1130,7 @@ async function endsAfterFive(job, want) {
   const began = Date.now();
   if (!(await until(function () { return pubRow().then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 10000))) return false;
   const shownAt = Date.now() - began;
-  await sleep(2000);
+  if (await until(function () { return pubRow().then(function (r) { return !r || r.text.indexOf(want) === -1; }); }, 2000)) return false;
   const still = await pubRow();
   if (!still || still.text.indexOf(want) === -1) return false;
   const gone = await until(function () { return pubRow().then(function (r) { return !!r && r.text.indexOf(want) === -1; }); }, 10000);
@@ -1194,7 +1193,7 @@ test.run('one press of that Cancel calls the testicle verb run.all.cancel once w
   if (!(await until(function () { return runRow().then(function (r) { return !!r && r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000))) return false;
   await c.evaluate('(function () { var l = window.__t.left(); var f = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (x) { return String(x.textContent || "").indexOf("\ud83c\udfc3") !== -1; })[0]; var b = Array.prototype.slice.call(f.querySelectorAll("button")).filter(function (x) { return /^(cancel|abort)/i.test(String(x.innerText || x.textContent || "").trim()); })[0]; b.click(); return true; }())');
   await until(function () { return c.evaluate('window.__rc.length > 0'); }, 10000);
-  await sleep(500);
+  if (await until(function () { return c.evaluate('window.__rc.length > 1 || window.__jc.length > 0'); }, 500)) return false;
   const rc = await c.evaluate('window.__rc'), jc = await c.evaluate('window.__jc');
   return (Array.isArray(rc) && rc.length === 1 && (rc[0] === 'none' || rc[0] === '{}') && Array.isArray(jc) && jc.length === 0) || false;
 }, test.limit.slow, { why: 'it presses the Cancel and counts the calls' });
@@ -1203,7 +1202,7 @@ async function runEndsAfterFive(job, want) {
   if (!(await feedPub(job))) return false;
   const began = Date.now();
   if (!(await until(function () { return runRow().then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 10000))) return false;
-  await sleep(2000);
+  if (await until(function () { return runRow().then(function (r) { return !r || r.text.indexOf(want) === -1; }); }, 2000)) return false;
   const still = await runRow();
   if (!still || still.text.indexOf(want) === -1) return false;
   const gone = await until(function () { return runRow().then(function (r) { return !!r && r.text.indexOf(want) === -1; }); }, 10000);
@@ -1255,8 +1254,14 @@ test.run('the 📖 tab of a script.json fills its pane: the CodeMirror of test/s
 }, test.limit.slow, { why: 'it waits for CodeMirror and measures it' });
 const CLEARBTN = '(function () { var l = window.__t.left(); if (!l) return null; var seen = function (e) { return !!e && e.getClientRects().length > 0; }; var bs = Array.prototype.slice.call(l.querySelectorAll("button")).filter(seen); var b = bs.filter(function (x) { return /erase all data/i.test(String(x.innerText || x.textContent || "")); })[0]; if (!b) return null; window.__zzClear = b; return String(b.innerText || b.textContent || "").trim(); }())';
 const CLEARCLICK = '(function () { var b = window.__zzClear; var l = window.__t.left(); if (!b || !b.isConnected) { b = l ? Array.prototype.slice.call(l.querySelectorAll("button")).filter(function (x) { return /clear/i.test(String(x.innerText || x.textContent || "")); })[0] : null; } if (!b) return false; b.click(); return true; }())';
+let keptJsons = false;
+const keepScriptJsons = function () {
+  if (keptJsons) return;
+  keptJsons = true;
+  filesIn(path.join(s.run, 'spirit'), function (f) { return path.basename(f) === 'script.json' && path.basename(path.dirname(f)) === 'test'; }).forEach(function (f) { P.plant(path.relative(s.run, f), fs.readFileSync(f)); });
+};
 const clearFile = function () { return path.join(s.run, 'spirit', 'fs', 'test', 'script.json'); };
-const plantFile = function () { fs.writeFileSync(clearFile(), JSON.stringify({ spec: { title: 'zz spec' }, fact: { exposed: ['zz'] }, cognitive: { job: 'j' } })); };
+const plantFile = function () { keepScriptJsons(); P.plant('spirit/fs/test/script.json', JSON.stringify({ spec: { title: 'zz spec' }, fact: { exposed: ['zz'] }, cognitive: { job: 'j' } })); };
 const fileNow = function () { try { return fs.readFileSync(clearFile(), 'utf8'); } catch (e) { return null; } };
 let runPanel = false;
 test.run('in manual, the run panel holds a button Erase All Data beside the runAll form, in the same panel', 0.6, async function () {
@@ -1280,7 +1285,7 @@ test.run('one press of Erase All Data clears nothing: the files are as they were
   const was = fileNow();
   const before = await c.evaluate(CLEARBTN);
   if (!(await c.evaluate(CLEARCLICK))) return false;
-  await sleep(2500);
+  await until(function () { return c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())').then(function (t) { return !!t && t !== before; }); }, 5000);
   armedText = await c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())');
   return (fileNow() === was && !!armedText && armedText !== before) || false;
 }, test.limit.slow, { why: 'it presses once and looks at the files and the button' });
@@ -1297,10 +1302,12 @@ test.run('the first press disarms after ten seconds: a press after them only arm
   const was = fileNow();
   const before = await c.evaluate(CLEARBTN);
   await c.evaluate(CLEARCLICK);
-  await sleep(11500);
+  await until(function () { return c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())').then(function (t) { return !!t && t !== before; }); }, 5000);
+  await until(function () { return c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())').then(function (t) { return t === before; }); }, 15000);
   const back = await c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())');
   await c.evaluate(CLEARCLICK);
-  await sleep(2500);
+  await until(function () { return c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())').then(function (t) { return !!t && t !== before; }); }, 5000);
+  if (await until(function () { return Promise.resolve(fileNow() !== was); }, 1000)) return false;
   return (!!before && back === before && fileNow() === was) || false;
 }, test.limit.long, { why: 'it arms, waits out the ten seconds and presses once more' });
 test.run('in auto the run panel shows no Erase All Data button, and in manual it is back', 0.6, async function () {
@@ -1368,7 +1375,6 @@ test.run('a row of the status tab is drawn once and kept: an update of another j
   for (let i = 0; i < 3; i++) {
     await feedNode({ id: 'spirit.zzother' + i, status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: i, total: 9, text: 'zzother' } } });
     await feedNode({ id: 'spirit.app.testicle.job.publishdata', alive: true });
-    await sleep(300);
   }
   return !!(await c.evaluate('(function () { var b = window.__keptBubble; return !!b && b.isConnected && b === ' + BUBBLE + ' && /zzkeptrow/.test(b.textContent); }())')) || false;
 }, test.limit.slow, { why: 'it feeds a running job, then other rows and ticks, and looks at the same element' });
@@ -1398,7 +1404,7 @@ const etaHeld = function (j, i) { return async function () {
     if (!first) return false;
     if (!(await feedNode(etaJob(j[1], 120000, 'running', Date.now() + 60)))) return false;
     if (!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === first; }); }, 10000))) return false;
-    await sleep(4000);
+    if (await until(function () { return etaTile(j[0]).then(function (t0) { return !t0 || t0.value !== first; }); }, 4000)) return false;
     const t = await etaTile(j[0]);
     const ok = !!t && t.value === first;
     await feedNode(etaJob(j[1], 120000, 'completed', Date.now() + 90));
@@ -1413,7 +1419,7 @@ const etaWholeRun = function (j, i) { return async function () {
     if (!(await feedNode(etaJob(j[1], 90000, 'running', Date.now() + 200)))) return false;
     const figure = await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === fig; }); }, 10000);
     if (!(await feedNode(etaJob(j[1], undefined, 'running', Date.now() + 300)))) return false;
-    await sleep(1500);
+    if (await until(function () { return etaTile(j[0]).then(function (t0) { return !t0 || t0.value !== fig; }); }, 1500)) return false;
     const kept = await etaTile(j[0]);
     await feedNode(etaJob(j[1], 90000, 'completed', Date.now() + 400));
     const gone = await until(function () { return etaTile(j[0]).then(function (t) { return !t; }); }, 10000);
@@ -1423,7 +1429,7 @@ const etaByTicks = function (j, i) { return async function () {
     if (!(await openStatusTab())) return false;
     if (!(await feedNode(etaJob(j[1], 90000, 'running', Date.now() + 100)))) return false;
     if (!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t; }); }, 10000))) return false;
-    for (let k = 0; k < 4; k += 1) { await sleep(2000); if (!(await feedNode(etaJob(j[1], 90000, 'completed', Date.now() + 200 + k), true))) return false; }
+    for (let k = 0; k < 4; k += 1) { if (await until(function () { return etaTile(j[0]).then(function (t0) { return !t0; }); }, 2000)) return false; if (!(await feedNode(etaJob(j[1], 90000, 'completed', Date.now() + 200 + k), true))) return false; }
     const kept = await etaTile(j[0]);
     const gone = await until(function () { return etaTile(j[0]).then(function (t) { return !t; }); }, 8000);
     return (!!kept && !!gone) || false;
@@ -1488,8 +1494,7 @@ test.run('the status tab shows a tile time/test with the average ms of the 128 t
   const next = await formatted(11000);
   if (!next || next === want || !(await until(function () { return etaTile('time/test').then(function (t) { return !!t && t.value === next; }); }, 10000))) return false;
   if (!(await feedNode(monitorTtl('', 60000)))) return false;
-  await sleep(1500);
-  if (!(await etaTile('time/test'))) return false;
+  if (await until(function () { return etaTile('time/test').then(function (t0) { return !t0; }); }, 1500)) return false;
   if (!(await feedNode(monitorTtl('', 0)))) return false;
   return !!(await until(function () { return etaTile('time/test').then(function (t) { return !t; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds a run, 129 test rows with tested times and one more, then a gap with ttl and an end, and reads the tile after each' });
@@ -1501,7 +1506,7 @@ test.run('a test row with no ms, as a search serves it, leaves time/test the ave
   const want = await formatted(20000);
   if (!want || !(await until(function () { return etaTile('time/test').then(function (t) { return !!t && t.value === want; }); }, 10000))) return false;
   for (let n = 331; n <= 340; n++) { const row = testRowFed(n, 0, base + n); delete row.app.testicle.row.ms; if (!(await feedNode(row))) return false; }
-  await sleep(1500);
+  if (await until(function () { return etaTile('time/test').then(function (t0) { return !t0 || t0.value !== want; }); }, 1500)) return false;
   const t = await etaTile('time/test');
   if (!(await feedNode(monitorTtl('', 0)))) return false;
   return (!!t && t.value === want) || false;
@@ -1514,7 +1519,7 @@ test.run('while a suite runs, the status tab shows one row Running: with the sui
   if (!(await feedNode(monitorTtl(running, 90000)))) return false;
   if (!(await until(function () { return nowRow().then(function (t) { return !!t && t.indexOf('Running: spirit/zz/test/script.js ') === 0 && t.indexOf(' on ') === -1 && secondsOf(t) >= 5; }); }, 10000))) return false;
   const first = secondsOf(await nowRow());
-  await sleep(2200);
+  await until(function () { return nowRow().then(function (t0) { return secondsOf(t0) >= first + 2; }); }, 5000);
   const later = secondsOf(await nowRow());
   if (!(later >= first + 2)) return false;
   if (!(await feedNode(monitorTtl('', 0)))) return false;
@@ -1534,7 +1539,7 @@ test.run('while the classifier runs, the status tab shows one row Classifying: w
   if (!(await feedNode(monitorTtl(running, 90000)))) return false;
   if (!(await until(function () { return nowRow().then(function (t) { return !!t && t.indexOf('Classifying: spirit/zz/script.js ') === 0 && secondsOf(t) >= 4; }); }, 10000))) return false;
   const first = secondsOf(await nowRow());
-  await sleep(2200);
+  await until(function () { return nowRow().then(function (t0) { return secondsOf(t0) >= first + 2; }); }, 5000);
   if (!(secondsOf(await nowRow()) >= first + 2)) return false;
   if (!(await feedNode(monitorTtl('', 0)))) return false;
   return !!(await until(function () { return nowRow().then(function (t) { return t === null; }); }, 10000)) || false;

@@ -293,7 +293,13 @@ function sweep(when) {
   const above = [];
   for (let at = process.pid, step = 0; step < 64; step += 1) { const up = pairs.filter(function (p) { return p[0] === at; })[0]; if (!up || !up[1] || above.indexOf(up[1]) !== -1) break; above.push(up[1]); at = up[1]; }
   above.push(process.ppid);
-  const spare = mine.concat(beside, above);
+  const held = [];
+  records.forEach(function (r) {
+    if (!r.pid || above.indexOf(r.pid) === -1) return;
+    const name = r.f.replace(/\.(lock|pid)$/, '');
+    records.forEach(function (o) { if (o.pid && o.f.replace(/\.(lock|pid)$/, '') === name) held.push.apply(held, treeOf(o.pid, pairs)); });
+  });
+  const spare = mine.concat(beside, above, held);
   const spared = function (pid) { return pid === process.pid || spare.indexOf(pid) !== -1; };
   let pids = [];
   records.forEach(function (r) {
