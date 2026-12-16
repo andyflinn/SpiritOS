@@ -8,7 +8,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const FILE = path.join(RUN, 'spirit', 'element', 'script.js');
@@ -40,7 +40,7 @@ test.after(stopAll);
     if (!fs.existsSync(FILE)) return false;
     identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'starter', 'manifest.json'), 'utf8'));
     node = await scratchNode();
-    chrome = await chromePage(findChrome());
+    chrome = await providedPage(findChrome());
     LIVE.push({ node: node, chrome: chrome });
     if (!node.up || chrome.error) return false;
     if (!node.root) return false;
@@ -569,7 +569,7 @@ test.after(stopAll);
   const os = require('os');
   const { spawn, execSync } = require('child_process');
   const REPO = path.resolve(RUN, '..', '..');
-  const { freePort, until, sleep, chromePage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { freePort, until, sleep, providedPage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
   function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
   async function call(base, verb, args) {
@@ -603,7 +603,7 @@ test.after(stopAll);
     if (!N || !N.up) return false;
     const where = findChrome();
     if (!where) return false;
-    c = await chromePage(where);
+    c = await providedPage(where);
     LIVE.push({ c: c });
     if (c.error) return false;
     W3.up = true;
@@ -654,7 +654,7 @@ test.after(stopAll);
     N4 = await boot(path.join(s4.root, 'spirit', 'run'));
     LIVE.push({ N: N4 });
     if (!N4.up) return false;
-    c4 = await chromePage(findChrome());
+    c4 = await providedPage(findChrome());
     LIVE.push({ c: c4 });
     if (c4.error) return false;
     await c4.send('Page.navigate', { url: N4.base + '/' });

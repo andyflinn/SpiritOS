@@ -126,7 +126,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
 }, test.limit.quick);
 
 (function () {
-  const { scratchNode, chromePage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { scratchNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
   const B = { node: null, chrome: null, server: null };
   test.after(async function () {
     try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) {  }
@@ -148,7 +148,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await call('spirit.app.agent.model.fill', {});
     const made = await call('spirit.app.agent.persona.add', { icon: '🧰', label: 'red persona' });
     B.persona = (made || {}).id || '';
-    B.chrome = await chromePage(findChrome());
+    B.chrome = await providedPage(findChrome());
     if (!made || !B.chrome || B.chrome.error) return false;
     await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
     await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
@@ -241,7 +241,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     const filled = await rCall('spirit.app.agent.model.fill', {});
     const made = await rCall('spirit.app.agent.persona.add', { icon: '🧙', label: 'Ada', persona: 'x' });
     R.persona = (made || {}).id || '';
-    R.chrome = await PAGE_LOAD.chromePage(PAGE_LOAD.findChrome());
+    R.chrome = await PAGE_LOAD.providedPage(PAGE_LOAD.findChrome());
     if (!filled || filled.added !== 3 || !R.persona || !R.chrome || R.chrome.error) return false;
     await R.chrome.send('Page.navigate', { url: R.node.base + '/' });
     await PAGE_LOAD.until(function () { return rPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

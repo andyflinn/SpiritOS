@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const SET = 'spirit/iconSet.json';
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -27,7 +27,7 @@ test.run('a scratch node comes up, with Chrome on its face page', 0.2, async fun
   if (!where) return false;
   N = await scratchNode();
   if (!N.up) return false;
-  const c = await chromePage(where);
+  const c = await providedPage(where);
   if (c.error) { if (c.kid) chrome = c; return false; }
   chrome = c;
   await chrome.send('Page.navigate', { url: N.base + '/' });

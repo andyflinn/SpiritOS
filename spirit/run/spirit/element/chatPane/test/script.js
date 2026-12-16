@@ -35,7 +35,7 @@ test.run('a scratch node comes up with its DEBUG on, and chatPane-laid.html is m
   if (!chrome) return false;
   const node = X.node = await H.scratchNode();
   if (!node.up || !node.debug) return false;
-  const page = X.page = await H.chromePage(chrome);
+  const page = X.page = await H.providedPage(chrome);
   if (page.error) return false;
   await page.send('Page.navigate', { url: node.base + ADDRESS });
   await H.until(function () { return page.evaluate('typeof window.laid === "function" && !!window.spirit').then(Boolean); }, H.WAIT);
@@ -131,7 +131,7 @@ test.run('Shift+Enter is left to the line, which adds the newline', 0.2, functio
 
 {
 const NODE = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
-const { scratchNode, chromePage, findChrome, until, sleep } = NODE;
+const { scratchNode, providedPage, findChrome, until, sleep } = NODE;
 const N = { node: null, chrome: null, one: '', other: '', persona: '' };
 
 const STAND = { server: null, port: 0, asked: [], slow: '', lists: { '/v1/models': ['m-one', 'm-two'], '/other/v1/models': ['m-other'] } };
@@ -193,7 +193,7 @@ test.run('a scratch node with the agent, a persona with a model, and the chat pa
   const model = found && found.items && found.items.map(shownRow).filter(function (i) { return i.label === 'm-other'; })[0];
   const made = await call('spirit.app.agent.persona.add', { icon: '🧙', label: 'red persona', persona: SYSTEM, model: (model || {}).id });
   N.persona = (made || {}).id || '';
-  N.chrome = await chromePage(findChrome());
+  N.chrome = await providedPage(findChrome());
   if (!N.chrome || N.chrome.error) return false;
   await N.chrome.send('Page.navigate', { url: N.node.base + '/' });
   await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

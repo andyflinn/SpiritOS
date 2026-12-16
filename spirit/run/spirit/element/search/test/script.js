@@ -1117,7 +1117,7 @@ async function keptPart() {
   const path = require('path');
   const RUN = path.resolve(__dirname, '..', '..', '..', '..');
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-  const { scratchNode, chromePage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { scratchNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
   let node, chrome, made = '';
   const ok = function () { return made === 'made'; };
@@ -1147,7 +1147,7 @@ async function keptPart() {
     await freeWorlds();
     node = await scratchNode();
     WORLDS.push(function () { return free(); });
-    chrome = await chromePage(findChrome());
+    chrome = await providedPage(findChrome());
     return (node.up && !chrome.error) ? true : false;
   }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
   test.run('a list of five rows is drawn with a filter, a selector, two sortable columns and a search field, and each row is marked', 0.2, async function () {
@@ -1329,7 +1329,7 @@ async function bubblePart() {
   test.run('a Chrome page opens on the scratch node', 0.2, async function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
-    page = await H.chromePage(chrome);
+    page = await H.providedPage(chrome);
     return (!page.error) ? true : false;
   }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the page lays out a pane and a dropdown', 0.2, async function () {
@@ -1446,14 +1446,14 @@ async function popupPart() {
   const path = require('path');
   const RUN = path.resolve(__dirname, '..', '..', '..', '..');
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-  const { scratchNode, chromePage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { scratchNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
   let node, chrome, made, a0, a1, b1, a2, l1;
   test.run('a scratch node and a Chrome page come up for the dropdowns', 0.2, async function () {
     await freeWorlds();
     node = await scratchNode();
     WORLDS.push(function () { return free(); });
-    chrome = await chromePage(findChrome());
+    chrome = await providedPage(findChrome());
     return (node.up && !chrome.error) ? true : false;
   }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
   test.run('three search dropdowns of 40 rows, each in a 48 px box cutting off its overflow, a block over the space below the first two', 0.2, async function () {
@@ -1558,7 +1558,7 @@ async function tilesPart() {
   const path = require('path');
   const RUN = path.resolve(__dirname, '..', '..', '..', '..');
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-  const { scratchNode, chromePage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { scratchNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
   const match = LOADER.requireScript('spirit/search/object/script.js');
 
   let table, node, chrome, loaded, plain, nest, searching, nest2, best, expected, probe, missed, none, order, picked1,
@@ -1585,7 +1585,7 @@ async function tilesPart() {
     await freeWorlds();
     node = await scratchNode();
     WORLDS.push(function () { return free(); });
-    chrome = await chromePage(findChrome());
+    chrome = await providedPage(findChrome());
     return (node.up && !chrome.error) ? true : false;
   }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
   const js = function (s) { return chrome.evaluate(s); };
@@ -1900,13 +1900,13 @@ async function tilesPart() {
 
 
 async function reconnectPart() {
-  const { scratchNode, chromePage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { scratchNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
   let node, chrome, made, asked0 = 0;
   test.run('a search on a scratch node\'s face page, asking through its own search and refreshed as its mounter does, draws its first answer', 0.2, async function () {
     await freeWorlds();
     node = await scratchNode();
     WORLDS.push(function () { return free(); });
-    chrome = await chromePage(findChrome());
+    chrome = await providedPage(findChrome());
     if (!node.up || chrome.error) return false;
     await chrome.send('Page.navigate', { url: node.base + '/' });
     await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

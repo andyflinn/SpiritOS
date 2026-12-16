@@ -9,7 +9,7 @@ const http = require('http');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, scratchFaceRelay, chromePage, findChrome, sleep, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, scratchFaceRelay, providedPage, findChrome, sleep, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const JS = path.join(__dirname, '..', '..', '..', '..');
 function load(file) { PAGE_LOAD.runAsPage(file); }
@@ -399,7 +399,7 @@ test.run('the browser holds the login', 0.2, async function () {
   if (!RF.F || !RF.F.sid) return false;
   const where = findChrome();
   if (!where) return false;
-  RF.chrome = await chromePage(where);
+  RF.chrome = await providedPage(where);
   if (RF.chrome.error) return false;
   RF.FACE = 'http://' + NAME + '.' + DOMAIN + ':' + RF.R.port + '/';
   const set = await RF.chrome.send('Network.setCookie', { name: 'spirit_face', value: RF.F.sid, url: RF.FACE, path: '/' });

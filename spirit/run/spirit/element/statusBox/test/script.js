@@ -44,7 +44,7 @@ test.run('the test publishes on testicle\'s job through spirit.publish', 0.2, as
 }, test.limit.slow, { why: 'it waits for testicle\'s job to stand' });
 test.run('a page loads the box by itself and mounts it alone', 0.2, async function () {
   if (!W.chrome || !W.node || !W.node.up) return false;
-  W.page = await H.chromePage(W.chrome);
+  W.page = await H.providedPage(W.chrome);
   if (W.page.error) return false;
   await W.page.send('Page.navigate', { url: W.node.base + '/spirit/app/testicle/pages/mount.html?module=' + REL.replace(/\.js$/, '') });
   W.ok = await H.until(function () { return ev('!!(window.spirit && window.spirit.element && window.spirit.element.statusBox)').then(function (v) { return v === true; }); }, H.WAIT);

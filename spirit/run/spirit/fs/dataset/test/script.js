@@ -132,7 +132,7 @@ const PAGE_ROWS = "(function () { try { var V = window.spirit.client.viewAt('spi
 async function pageRows() { try { return JSON.parse(await P.chrome.evaluate(PAGE_ROWS)); } catch (e) { return null; } }
 test.run('a page on the node holds the whole servable tree in the spirit.fs branch of its spirit.client', 0.4, async function () {
   if (!up()) return false;
-  P.chrome = await H.chromePage(H.findChrome());
+  P.chrome = await H.providedPage(H.findChrome());
   if (!P.chrome || P.chrome.error) return false;
   await P.chrome.send('Page.navigate', { url: W.node.base + '/' });
   await until(function () { return false; }, 1000);

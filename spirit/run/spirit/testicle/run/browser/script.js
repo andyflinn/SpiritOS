@@ -41,11 +41,15 @@ async function bootNode(W, servers, scratch) {
   }));
   return answers.every(Boolean);
 }
+const BROWSER = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
+function startChrome() {
+  return BROWSER.ensure().then(function (b) { return { port: b.port, pid: b.pid, close: function () { return BROWSER.stop(); } }; }, function (e) { return { error: String((e && e.message) || e) }; });
+}
 async function bootChrome(W, find, share) {
   if (process.env.SPIRIT_CHROME_PORT) return true;
   const found = (find || H.findChrome)();
   if (!found) return false;
-  W.chrome = await (share || H.sharedChrome)(found);
+  W.chrome = await (share || startChrome)(found);
   return !!W.chrome && !W.chrome.error;
 }
 

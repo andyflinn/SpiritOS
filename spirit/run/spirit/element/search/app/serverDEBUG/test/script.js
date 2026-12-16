@@ -10,7 +10,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { freePort, until, sleep, chromePage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { freePort, until, sleep, providedPage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -160,7 +160,7 @@ test.run('a Chrome page opens the face shell, and it has its spirit', 0.2, async
   if (!nodeUp()) return false;
   const where = findChrome();
   if (!where) return false;
-  c = await chromePage(where);
+  c = await providedPage(where);
   if (c.error) return false;
   return (await open()) ? true : false;
 }, test.limit.slow, { why: 'it opens the face page in Chrome' });

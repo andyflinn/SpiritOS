@@ -253,8 +253,8 @@ function classifyWatched(run, scripts, ms) {
     let open = true;
     kid.stdout.on('data', function (c) { out += c; });
     kid.stderr.on('data', function (c) { out += c; });
-    const look = function () { if (!open) return; familyOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 300); };
-    setTimeout(look, 300);
+    const look = function () { if (!open) return; familyOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 50); };
+    setTimeout(look, 50);
     const timer = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, ms);
     kid.on('close', function () {
       open = false;

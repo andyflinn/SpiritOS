@@ -89,7 +89,7 @@ function blankStrings(code) {
 }
 function namedLimit(arg) { const m = /^test\.limit\.(quick|slow|long)$/.exec(String(arg || '').trim()); return m ? m[1] : null; }
 function plainNumber(arg) { const a = String(arg || '').trim(); return /^\d+(\.\d+)?$|^\.\d+$/.test(a) ? Number(a) : null; }
-const PAGE_LOADS = /Page\.navigate|Page\.reload|(?:chrome|provided)Page\(|pageSpirit\(|startPage\(|readyPromise/;
+const PAGE_LOADS = /Page\.navigate|Page\.reload|providedPage\(|pageSpirit\(|startPage\(|readyPromise/;
 const DRIVES_CHROME = /\.evaluate\(|\.send\(/;
 function loadsPage(body) { const b = String(body || ''); return PAGE_LOADS.test(b) && DRIVES_CHROME.test(b); }
 function testsOf(src) {

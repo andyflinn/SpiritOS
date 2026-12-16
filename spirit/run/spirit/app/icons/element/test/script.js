@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, chromePage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function read(f) { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return null; } }
@@ -43,7 +43,7 @@ const inSet = function () { return json(W.SET) || {}; };
 
 test.run('a scratch node comes up with Icons switched on, and a Chrome page opens', 0.2, async function () {
   W.node = await scratchNode({ servers: ['spirit.app.icons'] });
-  W.chrome = await chromePage(findChrome());
+  W.chrome = await providedPage(findChrome());
   W.up = !!(W.node.up && !W.chrome.error && W.node.root);
   return W.up || false;
 }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
@@ -189,7 +189,7 @@ test.run('the list lets the removed icon go with no reload', 0.2, async function
 
 test.run('a second page shows the set', 0.2, async function () {
   if (!W.drew) return false;
-  const other = await chromePage(findChrome());
+  const other = await providedPage(findChrome());
   if (other.error) return false;
   W.other = other;
   const m2 = await mount(other);

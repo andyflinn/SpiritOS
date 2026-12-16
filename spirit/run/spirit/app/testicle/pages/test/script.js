@@ -82,7 +82,7 @@ const opened = async function (wants) {
   try {
     const s = await M.hand({ files: {} }, { pid: process.pid });
     for (const w of wants) {
-      const page = await H.chromePage(chrome);
+      const page = await H.providedPage(chrome);
       if (page.error) return false;
       try {
         await page.send('Page.navigate', { url: P.url(s.port, w[0]) || ('http://127.0.0.1:' + s.port + '/' + PAGE + '?module=' + w[0]) });
@@ -106,7 +106,7 @@ const reported = async function (files, module) {
   if (!chrome) return null;
   try {
     const s = await M.hand({ files: files }, { pid: process.pid });
-    const page = await H.chromePage(chrome);
+    const page = await H.providedPage(chrome);
     if (page.error) return null;
     try {
       await page.send('Page.navigate', { url: P.url(s.port, module) });

@@ -543,7 +543,7 @@ const ask = async function (js) { try { return JSON.parse(await F.page.evaluate(
 test.run("a scratch node's page in Chrome answers what spirit.client holds", 0.2, async function () {
   const chrome = H.findChrome();
   F.node = await H.scratchNode();
-  F.page = chrome && F.node.up ? await H.chromePage(chrome) : null;
+  F.page = chrome && F.node.up ? await H.providedPage(chrome) : null;
   if (!F.page || F.page.error) return false;
   await F.page.send('Page.navigate', { url: F.node.base + '/' });
   await H.until(function () { return F.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);

@@ -38,7 +38,7 @@ test.run('a scratch node comes up with chat switched on and its face page open i
   if (!chrome) return false;
   const node = X.node = await H.scratchNode();
   if (!node.up) return false;
-  const page = await H.chromePage(chrome);
+  const page = await H.providedPage(chrome);
   if (!page || page.error) { if (page && page.kid) X.page = page; return false; }
   X.page = page;
   await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: 'spirit.app.chat', active: true } }) });

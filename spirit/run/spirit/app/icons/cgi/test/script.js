@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, chromePage, findChrome, until, appRuns, watchRuns } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, providedPage, findChrome, until, appRuns, watchRuns } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const APP = path.join(RUN, 'spirit', 'app', 'icons');
@@ -85,7 +85,7 @@ test.run('script.js names its verbs', 0.2, function () {
 
 test.run('a scratch node with its own disc comes up with Icons and Desk switched on, and a Chrome page opens', 0.2, async function () {
   W.node = await scratchNode({ servers: ['spirit.app.icons', 'spirit.app.desk'] });
-  W.chrome = await chromePage(findChrome());
+  W.chrome = await providedPage(findChrome());
   if (!W.node.up || W.chrome.error) return false;
   if (!W.node.root) return false;
   const run = path.join(W.node.root, 'spirit', 'run');

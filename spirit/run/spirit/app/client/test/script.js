@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, chromePage, findChrome, until, sleep } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, providedPage, findChrome, until, sleep } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const APPS = path.join(RUN, 'spirit', 'app');
 const idOf = function (n) { return 'spirit.app.' + n; };
@@ -42,7 +42,7 @@ test.run('the tree has an app with a face that may be activated, and a cgi app',
 test.run('a scratch node comes up with a Chrome page on its face', 0.2, async function () {
   if (!W.apps) return false;
   W.node = await scratchNode();
-  W.chrome = await chromePage(findChrome());
+  W.chrome = await providedPage(findChrome());
   if (!W.node.up || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
   await until(function () { return W.chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

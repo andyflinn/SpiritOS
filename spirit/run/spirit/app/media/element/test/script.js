@@ -10,7 +10,7 @@ const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { freePort, until, sleep, chromePage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { freePort, until, sleep, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const NAME = 'media';
 const APP = path.join(RUN, 'spirit', 'app', NAME);
@@ -63,7 +63,7 @@ test.run('a Chrome page opens', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
   const where = findChrome();
   if (!where) return false;
-  W.c = await chromePage(where);
+  W.c = await providedPage(where);
   if (W.c.error) { W.c = null; return false; }
   return true;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });

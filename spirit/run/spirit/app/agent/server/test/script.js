@@ -10,7 +10,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { freePort, until, sleep, chromePage, findChrome } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { freePort, until, sleep, providedPage, findChrome } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -72,7 +72,7 @@ function filesUnder(dir) {
     if (!N.up) { STOP = true; return false; }
     where = findChrome();
     if (!where) { STOP = true; return false; }
-    c = await chromePage(where);
+    c = await providedPage(where);
     if (c.error) { STOP = true; return false; }
     open = async function () {
       await c.evaluate('window.__gone = true');

@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, chromePage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 
 let node = null;
@@ -17,7 +17,7 @@ test.run('a scratch node comes up for this suite', 0.2, async function () {
   return !!node.up || false;
 }, test.limit.slow, { why: 'it starts a scratch node' });
 test.run('a Chrome page opens', 0.2, async function () {
-  chrome = await chromePage(findChrome());
+  chrome = await providedPage(findChrome());
   return !chrome.error || false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.after(function () {

@@ -296,7 +296,7 @@ const waitFor = function (expr, ms) { return H.until(function () { return R.c.ev
     if (!R.N || !R.N.up) return false;
     const where = H.findChrome();
     if (!where) return false;
-    const c = await H.chromePage(where);
+    const c = await H.providedPage(where);
     if (c.error) return false;
     R.c = c;
     return true;

@@ -585,7 +585,7 @@ function rotatePart() {
   const { spawn } = require('child_process');
   const RUN = path.resolve(__dirname, '..', '..', '..', '..');
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-  const { freePort, until, sleep, chromePage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { freePort, until, sleep, providedPage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
   function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -664,7 +664,7 @@ function rotatePart() {
   test.run('a Chrome page opens', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
-    c = await chromePage(where);
+    c = await providedPage(where);
     return (!c.error) ? true : false;
   }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the face page has its spirit', 0.2, async function () {

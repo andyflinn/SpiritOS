@@ -25,7 +25,7 @@ test.run('a scratch node comes up and its face page, which loads markdown-it, op
   if (!chrome) return false;
   const node = X.node = await H.scratchNode();
   if (!node.up) return false;
-  const page = await H.chromePage(chrome);
+  const page = await H.providedPage(chrome);
   if (!page || page.error) { if (page && page.kid) X.page = page; return false; }
   X.page = page;
   await page.send('Page.navigate', { url: node.base + '/' });

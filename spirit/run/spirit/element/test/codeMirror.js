@@ -246,7 +246,7 @@ test.run('a scratch node comes up with a Chrome page on it', 0.2, async function
   if (!chrome) return false;
   L.node = await H.scratchNode();
   if (!L.node.up) return false;
-  L.page = await H.chromePage(chrome);
+  L.page = await H.providedPage(chrome);
   if (!L.page || L.page.error) return false;
   await L.page.send('Page.navigate', { url: L.node.base + '/' });
   const ready = await H.until(function () { return L.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);

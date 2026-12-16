@@ -546,7 +546,7 @@ test.run('Chrome opens a scratch node with its DEBUG on, and its page measures t
   S.chrome = H.findChrome();
   if (!S.chrome) return false;
   const node = S.nodeFacts = await H.scratchNode();
-  const page = S.page = node.up && node.debug ? await H.chromePage(S.chrome) : null;
+  const page = S.page = node.up && node.debug ? await H.providedPage(S.chrome) : null;
   if (!page || page.error) return false;
   await page.send('Page.navigate', { url: node.base + OPENED });
   await H.until(function () { return page.evaluate('typeof window.opened === "function" && !!window.spirit').then(Boolean); }, H.WAIT);
@@ -640,7 +640,7 @@ test.run('there is an item done, and an item in design mode offering Delete', 0.
   S.readyPromise = false;
   if (!S.chrome) return false;
   const scratch = S.scratch = await H.scratchNode();
-  const page = S.page2 = scratch.up ? await H.chromePage(S.chrome) : null;
+  const page = S.page2 = scratch.up ? await H.providedPage(S.chrome) : null;
   if (!page || page.error) return false;
   await page.send('Page.navigate', { url: scratch.base + '/' });
   await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.requireScript)').then(Boolean); }, H.WAIT);
@@ -766,7 +766,7 @@ test.run('a node with agent and desk, the review job file, and an item with a bo
   const unrated = await door('spirit.app.desk.item.add', { goal: g.id, title: 'Unrated me' });
   W.third = unrated.id || '';
   await door('spirit.app.desk.box.write', { id: W.third, version: 0, text: 'third words' });
-  W.chrome = await NODE.chromePage(NODE.findChrome());
+  W.chrome = await NODE.providedPage(NODE.findChrome());
   if (!W.item || !W.chrome || W.chrome.error) return false;
   return (await openItem('Review me')) || false;
 }, test.limit.long, { why: 'a node, two app servers and a browser are started' });

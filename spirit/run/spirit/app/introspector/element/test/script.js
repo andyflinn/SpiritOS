@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, chromePage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const APP = path.join(RUN, 'spirit', 'app', 'introSpector');
 
 function json(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -59,7 +59,7 @@ test.run('introSpector\'s element.js draws nothing itself, using neither innerHT
 
 test.run('a scratch node comes up with a Chrome page open on its face', 0.2, async function () {
   W.node = await scratchNode();
-  W.chrome = await chromePage(findChrome());
+  W.chrome = await providedPage(findChrome());
   if (!W.node.up || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
   await until(function () { return W.chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

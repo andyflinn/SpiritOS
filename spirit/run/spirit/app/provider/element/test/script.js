@@ -3,7 +3,7 @@
 
 const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, chromePage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/app/provider/element/script.js';
 const API = 'spirit/api/openaichat';
@@ -36,7 +36,7 @@ test.run('a scratch node comes up with two providers and a pairing, and Chrome o
   W.alpha = ((await call('spirit.provider.add', { icon: '🅰', label: 'zalpha', url: 'http://127.0.0.1:8881/v1' })) || {}).id || '';
   W.beta = ((await call('spirit.provider.add', { icon: '🅱', label: 'zbeta', url: 'http://127.0.0.1:8882/v1' })) || {}).id || '';
   W.pair = ((await call('spirit.provider.offer.add', { api: API, provider: W.alpha, icon: '💬', label: 'zpairone', default: true })) || {}).id || '';
-  W.chrome = await chromePage(findChrome());
+  W.chrome = await providedPage(findChrome());
   if (!W.chrome || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
   await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
@@ -96,7 +96,7 @@ test.run('a scratch node comes up with a provider and a pairing, and Chrome on i
   W.provider = (p && p.id) || '';
   const o = await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: W.provider, icon: '💬', label: 'seedchat', default: true });
   W.offer = (o && o.id) || '';
-  W.chrome = await chromePage(findChrome());
+  W.chrome = await providedPage(findChrome());
   if (!W.chrome || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
   await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

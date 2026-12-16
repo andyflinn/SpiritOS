@@ -366,7 +366,7 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
 
 {
   const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-  const { until, sleep, chromePage, findChrome } = LABH;
+  const { until, sleep, providedPage, findChrome } = LABH;
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
   function scratch() {
     const root = LABH.scratchTree().root;
@@ -387,7 +387,7 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
   const path = require('path');
   const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
   const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-  const { scratchNode, chromePage, findChrome, sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { scratchNode, providedPage, findChrome, sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
   const ICON = { model: '🧬', persona: '🧙' };
@@ -432,7 +432,7 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
     if (STOP) return false;
     where = findChrome();
     if (!where) { STOP = true; return false; }
-    c = await chromePage(where);
+    c = await providedPage(where);
     if (c.error) { STOP = true; return false; }
     await c.send('Page.navigate', { url: N.base + '/' });
     await until(function () { return c.evaluate('!!(window.spirit && window.spirit.eventStream)'); }, 20000);

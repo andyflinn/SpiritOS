@@ -226,7 +226,7 @@ test.run('a scratch node with the agent holds two providers with models, and the
   await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (a || {}).id, icon: '💬', label: 'a', default: true });
   await rCall('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: (b || {}).id, icon: '💬', label: 'b' });
   const filled = await rCall('spirit.app.agent.model.fill', {});
-  R.chrome = await PAGE_LOAD.chromePage(PAGE_LOAD.findChrome());
+  R.chrome = await PAGE_LOAD.providedPage(PAGE_LOAD.findChrome());
   if (!filled || filled.added !== 3 || !R.chrome || R.chrome.error) return false;
   await R.chrome.send('Page.navigate', { url: R.node.base + '/' });
   await PAGE_LOAD.until(function () { return rPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

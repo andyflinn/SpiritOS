@@ -793,7 +793,7 @@ function mountPart() {
   const { spawn, spawnSync, execSync } = require('child_process');
   const RUN = path.resolve(__dirname, '..', '..', '..', '..');
   const REPO = path.resolve(RUN, '..', '..');
-  let answer, freePort, until, sleep, chromePage, findChrome;
+  let answer, freePort, until, sleep, providedPage, findChrome;
 
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
   function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -935,7 +935,7 @@ function mountPart() {
 
   test.run('a scratch node comes up for the throwaway app', 0.2, async function () {
     ({ answer } = SPIRIT.requireScript('spirit/peer/door/script.js'));
-    ({ freePort, until, sleep, chromePage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js'));
+    ({ freePort, until, sleep, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js'));
     s = scratch();
     ranHelper = path.join(s.root, 'helper-ran.txt');
     ranElsewhere = path.join(s.root, 'elsewhere-ran.txt');
@@ -1184,7 +1184,7 @@ function mountPart() {
     if (noNode()) return false;
     const where = findChrome();
     if (!where) return false;
-    chrome = await chromePage(where);
+    chrome = await providedPage(where);
     if (chrome.error) return false;
     await chrome.send('Page.navigate', { url: N.base + '/' });
     return true;

@@ -1098,7 +1098,7 @@ function plantOldShape(run) {
 }
 test.run('a scratch node comes up with a headless page on it', 0.2, async function () {
   L.node = await H.scratchNode({ before: plantOldShape });
-  L.page = L.node.up ? await H.chromePage(H.findChrome()) : null;
+  L.page = L.node.up ? await H.providedPage(H.findChrome()) : null;
   if (!L.node.up || !L.page || L.page.error) { L.page = null; return false; }
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
@@ -1412,7 +1412,7 @@ test.run('spirit.faceLogin holds state, login and logout', 0.2, async function (
   if (!faceUp()) return false;
   const where = H.findChrome();
   if (!where) return false;
-  const chrome = FL.chrome = await H.chromePage(where);
+  const chrome = FL.chrome = await H.providedPage(where);
   if (chrome.error) { FL.chrome = null; return false; }
   await chrome.send('Page.navigate', { url: faceUrl() });
   await until(function () { return chrome.evaluate('!!window.spirit && document.readyState === "complete"'); }, 20000);
@@ -1525,7 +1525,7 @@ test.run('a page on a scratch node has its stream open', 0.2, async function () 
   SIL.node = await H.scratchNode();
   if (!SIL.node.up) return false;
   SIL.gate = await goBetween(Number(new URL(SIL.node.base).port));
-  SIL.page = await H.chromePage(H.findChrome());
+  SIL.page = await H.providedPage(H.findChrome());
   if (!SIL.page || SIL.page.error) return false;
   await SIL.page.send('Page.navigate', { url: SIL.gate.base + '/' });
   if (!(await H.until(function () { return SIL.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000))) return false;
@@ -1593,7 +1593,7 @@ test.run('a scratch node with the loader\'s planted scripts comes up, with a pag
     Object.keys(LD_PLANT).forEach(function (rel) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.writeFileSync(path.join(run, rel), LD_PLANT[rel]); });
   } });
   if (!LD.node.up) return false;
-  LD.page = await H.chromePage(H.findChrome());
+  LD.page = await H.providedPage(H.findChrome());
   if (!LD.page || LD.page.error) return false;
   await LD.page.send('Page.navigate', { url: LD.node.base + '/' });
   return !!(await H.until(function () { return LD.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000)) || false;

@@ -6,7 +6,8 @@ const { execFileSync } = require('child_process');
 const { Worker } = require('worker_threads');
 const AS_COMMAND = require.main === module;
 const test = AS_COMMAND ? SPIRIT.requireScript('spirit/testicle/testReport/script.js') : null;
-const { until, freePort, findChrome, chromePage, WAIT } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until, freePort, findChrome, providedPage, WAIT } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const BROWSER_JOB = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
 
 const RUN = path.join(__dirname, '..', '..', '..');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -123,11 +124,14 @@ async function world() {
   W = { node: null, page: null, error: false };
   W.node = process.env.SPIRIT_MOUNT_BASE && process.env.SPIRIT_MOUNT_RUN ? await handedScratch() : await ownScratch();
   if (!W.node.up) { W.error = true; return W; }
-  const chrome = findChrome();
-  if (!chrome) { W.error = true; return W; }
-  W.page = await chromePage(chrome);
+  if (!process.env.SPIRIT_CHROME_PORT) {
+    if (!findChrome()) { W.error = true; return W; }
+    const b = await BROWSER_JOB.ensure().then(null, function () { return null; });
+    if (!b || !b.port) { W.error = true; return W; }
+    process.env.SPIRIT_CHROME_PORT = String(b.port);
+  }
+  W.page = await providedPage();
   if (!W.page || W.page.error) { W.error = true; W.page = null; return W; }
-  if (W.page.port && !process.env.SPIRIT_CHROME_PORT) process.env.SPIRIT_CHROME_PORT = String(W.page.port);
   W.nodeR = Object.create(null);
   const run = path.join(W.node.root, 'spirit', 'run');
   const todo = SCRIPTS.filter(function (rel) { return !neverLoaded(rel) && fs.existsSync(path.join(RUN, rel)); });
@@ -151,7 +155,7 @@ async function mountLoad(rel) {
   const w = await world();
   if (w.error) return { page: { err: true, tool: true }, P: null };
   if (!w.page) {
-    w.page = await chromePage(findChrome());
+    w.page = await providedPage();
     if (!w.page || w.page.error) { w.page = null; return { page: { err: true, tool: true }, P: null }; }
   }
   const node = { base: w.node.base, run: path.join(w.node.root, 'spirit', 'run'), root: w.node.root, shared: true, up: true, debug: true };

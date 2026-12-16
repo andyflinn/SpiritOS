@@ -86,7 +86,7 @@ test.run('the app selector\'s tiles are drawn on a page', 0.2, async function ()
   if (!X.call) return false;
   const chrome = H.findChrome();
   if (!chrome) return false;
-  const page = X.page = await H.chromePage(chrome);
+  const page = X.page = await H.providedPage(chrome);
   if (!page || page.error) { X.page = page && page.kid ? page : null; return false; }
   await page.send('Page.navigate', { url: X.node.base + '/' });
   await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);

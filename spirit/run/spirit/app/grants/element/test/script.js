@@ -249,7 +249,7 @@ test.run('a Chrome page opens for the bundle lines', 0.2, async function () {
   if (!B.up) return false;
   const where = H.findChrome();
   if (!where) return false;
-  const c = await H.chromePage(where);
+  const c = await H.providedPage(where);
   if (c.error) return false;
   B.chrome = c;
   return true;
@@ -610,7 +610,7 @@ const wwaitFor = function (expr, ms) { return H.until(function () { return R.c.e
     if (!R.N || !R.N.up) return false;
     const where = H.findChrome();
     if (!where) return false;
-    const c = await H.chromePage(where);
+    const c = await H.providedPage(where);
     if (c.error) return false;
     R.c = c;
     return true;

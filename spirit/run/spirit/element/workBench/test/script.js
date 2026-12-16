@@ -245,7 +245,7 @@ test.run('a scratch node comes up with its DEBUG on', 0.2, async function () {
 }, test.limit.slow, { why: 'it starts a scratch node' });
 test.run('the page measures a workBench in each container', 0.2, async function () {
   if (!CH.chrome || !CH.node || !CH.node.up) return false;
-  CH.page = await H.chromePage(CH.chrome);
+  CH.page = await H.providedPage(CH.chrome);
   if (CH.page.error) return false;
   await CH.page.send('Page.navigate', { url: CH.node.base + ADDRESS });
   await H.until(function () { return CH.page.evaluate('typeof window.contained === "function" && !!window.spirit').then(Boolean); }, H.WAIT);

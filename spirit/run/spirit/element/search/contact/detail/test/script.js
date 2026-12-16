@@ -12,7 +12,7 @@ const SUBJECT = 'spirit/element/search/contact/detail/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const SRC = fs.readFileSync(FILE, 'utf8');
 
-const { scratchNode, scratchFaceRelay, chromePage, findChrome, sleep, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, scratchFaceRelay, providedPage, findChrome, sleep, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const settle = async function () {
   for (let i = 0; i < 30; i++) await new Promise(function (r) { setImmediate(r); });
@@ -968,7 +968,7 @@ test.run('In Chrome the contact detail is mounted for the relay\'s key, told it 
   if (!S.up) return false;
   const where = findChrome();
   if (!where) return false;
-  const chrome = await chromePage(where);
+  const chrome = await providedPage(where);
   S.chromeTried = chrome;
   if (chrome.error) return false;
   await chrome.send('Page.navigate', { url: S.N.base + '/' });

@@ -103,7 +103,7 @@ test.run('after the browser dies, the next ensure starts a new one on a new port
     const first = await B.ensure();
     process.kill(first.pid, 'SIGKILL');
     for (let i = 0; i < 60 && alive(first.pid); i++) await sleep(50);
-    await sleep(200);
+    for (let i = 0; i < 60 && B.isUp() !== false; i++) await sleep(50);
     const down = B.isUp() === false;
     const second = await B.ensure();
     return (down && second.pid !== first.pid && await answers(second.port)) || false;
@@ -113,7 +113,7 @@ test.run('stop ends the browser and its processes: the port no longer answers an
   if (!B) return false;
   const b = await B.ensure();
   await B.stop();
-  await sleep(300);
+  for (let i = 0; i < 60 && (alive(b.pid) || await listening(b.port)); i++) await sleep(50);
   return (B.isUp() === false && !alive(b.pid) && !(await listening(b.port))) || false;
 }, test.limit.slow, WHY);
 test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the handed one up', 0.9, async function () {
@@ -124,20 +124,19 @@ test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port a
   holder.stdout.on('data', function (d) { out += String(d); });
   const chromesOf = function (pid) { try { return execFileSync('pgrep', ['-P', String(pid), '-f', '--headless'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean); } catch (e) { return []; } };
   try {
-    for (let i = 0; i < 300 && !/port \d+/.test(out); i++) await sleep(100);
+    for (let i = 0; i < 600 && !/port \d+/.test(out); i++) await sleep(50);
     const handed = (/port (\d+)/.exec(out) || [])[1];
     if (!handed) return false;
     process.env.SPIRIT_CHROME_PORT = handed;
     const b = await B.ensure();
     const own = chromesOf(process.pid);
     await B.stop();
-    await sleep(300);
     return (String(b.port) === handed && own.length === 0 && await answers(handed)) || false;
   } finally {
     delete process.env.SPIRIT_CHROME_PORT;
     await B.stop();
     try { holder.stdin.write('stop\n'); } catch (e) { }
-    for (let i = 0; i < 100 && holder.exitCode === null; i++) await sleep(100);
+    for (let i = 0; i < 200 && holder.exitCode === null; i++) await sleep(50);
     if (holder.exitCode === null) holder.kill('SIGKILL');
   }
 }, test.limit.slow, WHY);

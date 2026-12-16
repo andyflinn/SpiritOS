@@ -49,7 +49,7 @@ test.run('a scratch node with two planted jobs comes up and its face page opens 
   put(ALPHA, JSON.stringify(ALPHA_JOB, null, 2)); put(BETA, JSON.stringify(BETA_JOB, null, 2));
   put(LEFT_OUT[0], '{}'); put(LEFT_OUT[1], '# not a job\n'); put(LEFT_OUT[2], JSON.stringify({ prompt: 'x' }));
   await H.sleep(3000);
-  const page = await H.chromePage(chrome);
+  const page = await H.providedPage(chrome);
   if (!page || page.error) { if (page && page.kid) X.page = page; return false; }
   X.page = page;
   await page.send('Page.navigate', { url: node.base + '/' });

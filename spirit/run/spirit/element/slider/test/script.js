@@ -43,7 +43,7 @@ test.run('a scratch node comes up, and a Chrome opens its page with the slider l
   if (!fs.existsSync(FILE) || !B.found) return false;
   B.node = await H.scratchNode();
   if (!B.node || !B.node.up) return false;
-  B.chrome = await H.chromePage(B.found);
+  B.chrome = await H.providedPage(B.found);
   if (!B.chrome || B.chrome.error) return false;
   await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
   await H.until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

@@ -27,7 +27,7 @@ async function bootPage(x, debug) {
   const chrome = H.findChrome();
   if (!chrome) return false;
   x.node = await H.scratchNode();
-  x.page = x.node.up && (!debug || x.node.debug) ? await H.chromePage(chrome) : null;
+  x.page = x.node.up && (!debug || x.node.debug) ? await H.providedPage(chrome) : null;
   if (!x.page || x.page.error) { x.page = x.page && x.page.error ? x.page : null; return false; }
   return true;
 }

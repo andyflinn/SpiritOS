@@ -14,7 +14,7 @@ test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/faceHome')
 const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
 const seal = SPIRIT.requireScript('spirit/seal/script.js');
 const { createFaceHome } = SPIRIT.requireScript('spirit/contact/faceHome/script.js');
-const { scratchNode, scratchFaceRelay, chromePage, findChrome, sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, scratchFaceRelay, providedPage, findChrome, sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const settle = async function () { for (let i = 0; i < 10; i++) await new Promise(function (r) { setImmediate(r); }); };
 
@@ -845,7 +845,7 @@ test.run('the browser holds the login', 0.2, async function () {
   if (!A.F || !A.F.sid) return false;
   const where = findChrome();
   if (!where) return false;
-  const chrome = await chromePage(where);
+  const chrome = await providedPage(where);
   if (chrome.error) return false;
   A.chrome = chrome;
   A.FACE = 'http://' + NAME + '.' + DOMAIN + ':' + A.R.port + '/';

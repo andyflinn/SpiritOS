@@ -3,7 +3,7 @@
 
 const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, chromePage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/provider/offer/script.js';
 const API = 'spirit/api/openaichat';
@@ -21,7 +21,7 @@ const idOf = function (r) { return (r && r.id) || ''; };
 async function up() {
   W.node = await scratchNode();
   if (!W.node || !W.node.up) return false;
-  W.chrome = await chromePage(findChrome());
+  W.chrome = await providedPage(findChrome());
   if (!W.chrome || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
   await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

@@ -471,7 +471,7 @@ test.run('a scratch node comes up with a persona, and Chrome on its page', 0.2, 
   const up = await PAGE_LOAD.until(async function () { return !!(await nodeAsk('debug', {})); }, 15000);
   const p = await nodeAsk('persona.add', { icon: '🧙', label: 'zzPersona', persona: 'first' });
   B.persona = (p && p.id) || '';
-  B.chrome = await PAGE_LOAD.chromePage(PAGE_LOAD.findChrome());
+  B.chrome = await PAGE_LOAD.providedPage(PAGE_LOAD.findChrome());
   if (!B.chrome || B.chrome.error) return false;
   await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
   const page = await PAGE_LOAD.until(function () { return inPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

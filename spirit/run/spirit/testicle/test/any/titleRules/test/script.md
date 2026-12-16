@@ -72,4 +72,4 @@ itself.
 
 ## A check loads a Chrome page (goal/G49.70)
 
-- A check loads a page when its body navigates or reloads, opens one through either opener (`chromePage(` or `providedPage(`; the pattern spells the first as `(?:chrome|provided)Page`, so no general rule file holds the word), builds one with `pageSpirit(` or `startPage(`, or waits on `readyPromise`; and drives it when it calls `.evaluate(` or `.send(`. Both make it a page load, which may not take `test.limit.quick`. An opener asked only to fail, as `providedPage` with no browser provided, drives nothing and is not one.
+- A check loads a page when its body navigates or reloads, opens one through the one opener, `providedPage(`, builds one with `pageSpirit(` or `startPage(`, or waits on `readyPromise`; and drives it when it calls `.evaluate(` or `.send(`. Both make it a page load, which may not take `test.limit.quick`. An opener asked only to fail, as `providedPage` with no browser provided, drives nothing and is not one.

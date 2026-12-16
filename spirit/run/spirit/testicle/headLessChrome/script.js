@@ -278,28 +278,11 @@ async function scratchFaceRelay(o) {
 }
 
 const browserJob = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
-let ownShared = null;
-async function sharedChrome(chrome) {
-  let b = null;
-  try { b = await browserJob.ensure(); } catch (e) { return { error: String((e && e.message) || e) }; }
-  ownShared = { kid: { pid: b.pid, kill: function () { return browserJob.stop(); } }, profile: '', port: b.port, chrome: chrome, close: function () { return browserJob.stop(); } };
-  return ownShared;
-}
-async function renewChrome() {
-  const old = ownShared;
-  if (!old) return '';
-  await old.close();
-  const fresh = await sharedChrome(old.chrome);
-  if (fresh.error) { delete process.env.SPIRIT_CHROME_PORT; return ''; }
-  process.env.SPIRIT_CHROME_PORT = String(fresh.port);
-  return String(fresh.port);
-}
 const OPEN_LIMIT_MS = 5000;
-async function pageOf(port, again) {
+async function pageOf(port) {
   const late = new Promise(function (r) { setTimeout(function () { r(null); }, OPEN_LIMIT_MS); });
   const opened = await Promise.race([openPage(port), late]);
   if (opened && !opened.error) return opened;
-  if (!again && ownShared && String(ownShared.port) === String(port)) { const p = await renewChrome(); if (p) return pageOf(p, true); }
   return opened || { error: 'the shared Chrome opened no page in ' + (OPEN_LIMIT_MS / 1000) + ' s' };
 }
 async function openPage(port) {
@@ -338,15 +321,6 @@ async function attach(url) {
   await page.send('Runtime.enable'); await page.send('Network.enable'); await page.send('Log.enable'); await page.send('Page.enable');
   return page;
 }
-async function chromePage(chrome) {
-  if (process.env.SPIRIT_CHROME_PORT) return pageOf(process.env.SPIRIT_CHROME_PORT);
-  let b = null;
-  try { b = await browserJob.ensure(); } catch (e) { return { error: String((e && e.message) || e) }; }
-  const page = await pageOf(b.port);
-  if (!page.error && page.kid) page.kid = { pid: b.pid, kill: page.kid.kill };
-  return page;
-}
-
 function providedPage() {
   const port = process.env.SPIRIT_CHROME_PORT;
   if (!port) return Promise.resolve({ error: 'no browser is provided: SPIRIT_CHROME_PORT names none' });
@@ -469,20 +443,19 @@ function publisher(node, appId) {
   return { send: send, play: play };
 }
 
-module.exports = { providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, sharedChrome: sharedChrome, renewChrome: renewChrome, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, chromePage: chromePage, WAIT: WAIT };
+module.exports = { providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
 
 if (require.main === module && process.argv.indexOf('--world') !== -1) {
   (async function () {
-    const found = findChrome();
-    const both = await Promise.all([scratchNode({}), found ? sharedChrome(found) : Promise.resolve(null)]);
+    const both = await Promise.all([scratchNode({}), findChrome() ? browserJob.ensure().then(null, function () { return null; }) : Promise.resolve(null)]);
     const node = both[0], chrome = both[1];
-    const out = { base: node && node.up ? node.base : '', run: node && node.up ? node.run : '', chromePort: chrome && !chrome.error ? String(chrome.port) : '' };
+    const out = { base: node && node.up ? node.base : '', run: node && node.up ? node.run : '', chromePort: chrome && chrome.port ? String(chrome.port) : '' };
     process.stdout.write('@@WORLD ' + JSON.stringify(out) + '\n');
     let ended = false;
     const end = async function () {
       if (ended) return;
       ended = true;
-      try { if (chrome && chrome.close) chrome.close(); } catch (e) {  }
+      try { if (chrome) await browserJob.stop(); } catch (e) {  }
       try { if (node && node.release) await node.release(); } catch (e) {  }
       process.exit(0);
     };

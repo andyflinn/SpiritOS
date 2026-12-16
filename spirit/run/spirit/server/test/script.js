@@ -796,7 +796,7 @@ test.run('a Chrome page opens at "/"', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
   const chrome = H.findChrome();
   if (!chrome) return false;
-  W.page = await H.chromePage(chrome);
+  W.page = await H.providedPage(chrome);
   if (!W.page || W.page.error) return false;
   await W.page.send('Page.navigate', { url: W.node.base + '/' });
   return true;

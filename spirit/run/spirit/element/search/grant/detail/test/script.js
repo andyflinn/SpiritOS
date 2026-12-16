@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, chromePage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 let node, chrome, js, mount, text, press, one;
 
@@ -21,7 +21,7 @@ test.run('spirit/element/search/grant/detail/script.js is there', 0.2, function 
 }, test.limit.quick);
 test.run('a scratch node comes up, and Chrome opens its face page', 0.2, async function () {
   node = await scratchNode();
-  chrome = await chromePage(findChrome());
+  chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
   await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

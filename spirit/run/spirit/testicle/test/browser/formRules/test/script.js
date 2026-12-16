@@ -4,7 +4,7 @@ const SPIRIT = require('../../../../../script.js');
 
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/browser/formRules/script.js');
-const { chromePage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const W = { page: null };
 test.after(async function () { try { if (W.page && W.page.kid) W.page.kid.kill(); } catch (e) {  } });
 
@@ -35,7 +35,7 @@ test.run('handed no node, it starts none of its own: its one test, the world, is
   return (Date.now() - t0 < 1000 && ran.length === 1 && /^the world/.test(ran[0].title) && ran[0].ok === false) || false;
 }, test.limit.slow, { why: 'it hands the rule no node and times it' });
 test.run('a headless Chrome comes up', 0.2, async function () {
-  W.page = await chromePage(findChrome());
+  W.page = await providedPage(findChrome());
   return (!!W.page && !W.page.error) || false;
 }, test.limit.slow, { why: 'a browser is started' });
 test.run('fields saved when they are left, showing their old value again at once, are faulted in nothing', 0.2, async function () {

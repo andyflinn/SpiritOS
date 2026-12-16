@@ -10,7 +10,7 @@ const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, scratchFaceRelay, chromePage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, scratchFaceRelay, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const SET = 'spirit/iconSet.json';
 const OWN = 'spirit/state/app/icons/data/iconSet.json';
@@ -112,7 +112,7 @@ test.run('a scratch node, a scratch relay and Chrome come up', 0.2, async functi
   const own = path.join(N.root, 'spirit', 'run', OWN);
   fs.mkdirSync(path.dirname(own), { recursive: true });
   fs.writeFileSync(own, JSON.stringify({ [PLANTED]: ['planted'] }));
-  const c = await chromePage(where);
+  const c = await providedPage(where);
   if (c.error) { if (c.kid) chrome = c; return false; }
   chrome = c;
   open = async function (url) {

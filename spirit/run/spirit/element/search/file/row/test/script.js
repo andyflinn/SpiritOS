@@ -216,7 +216,7 @@ test.run('a scratch node comes up with its DEBUG on, and Chrome opens the words 
   node = await H.scratchNode();
   put = function (rel, text) { const f = path.join(node.root, 'spirit', 'run', rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
   del = function (rel) { fs.rmSync(path.join(node.root, 'spirit', 'run', rel), { force: true }); };
-  const p = node.up && node.debug ? await H.chromePage(chrome) : null;
+  const p = node.up && node.debug ? await H.providedPage(chrome) : null;
   if (p && !p.error) page = p; else { if (p && p.kid) page = p; return false; }
   await page.send('Page.navigate', { url: node.base + '/spirit/element/search/file/row/test/row-words.html' });
   await H.until(function () { return page.evaluate('typeof window.ready === "function" && !!window.spirit').then(Boolean); }, H.WAIT);

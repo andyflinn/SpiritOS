@@ -156,48 +156,22 @@ test.run('with a git lock left in every personal node\'s repo and no git running
   unplant();
   return (gone && r !== 'waiting' && !r.error) || false;
 }, test.limit.long, { why: 'a child process asks lab for a tree' });
-function chromeChild(end) {
-  const code = 'const H = require(' + JSON.stringify(HELPER) + ');(async function () { const p = await H.chromePage(H.findChrome());' +
-    ' process.stdout.write("\\n@@" + JSON.stringify({ pid: p.kid && p.kid.pid, error: !!p.error }) + "\\n");' +
-    (end === 'exit' ? ' setTimeout(function () { process.exit(0); }, 300);' : ' setInterval(function () {}, 1000);') + ' }());';
-  const env = Object.assign({}, process.env);
-  delete env.SPIRIT_CHROME_PORT;
-  const kid = spawn(process.execPath, ['-e', code], { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: env });
-  let out = '';
-  const got = new Promise(function (resolve) {
-    kid.stdout.on('data', function (d) { out += d; const m = /\n@@(.*)\n/.exec(out); if (m) { try { resolve(JSON.parse(m[1])); } catch (e) { resolve({ error: true }); } } });
-    kid.on('close', function () { resolve(null); });
-  });
-  return { got: got, kid: kid, ended: new Promise(function (r) { kid.on('close', r); }) };
-}
-const alive = function (pid) { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
-const chromeGone = async function (end) {
-  const c = chromeChild(end);
-  const r = await within(c.got, 60000);
-  if (!r || r === 'waiting' || r.error || !r.pid) { try { c.kid.kill('SIGKILL'); } catch (e) {  } return false; }
-  if (end === 'kill') c.kid.kill('SIGTERM');
-  await within(c.ended, 15000);
-  let gone = false;
-  for (let i = 0; i < 20 && !gone; i++) { gone = !alive(r.pid); if (!gone) await sleep(250); }
-  if (!gone) { try { process.kill(r.pid, 'SIGKILL'); } catch (e) {  } }
-  return gone || false;
-};
-test.run('a test that ends leaves no Chrome of its own running', 0.4, function () { return chromeGone('exit'); }, test.limit.long, { why: 'a child process opens Chrome, ends, and is watched' });
-test.run('a test that is killed leaves no Chrome of its own running', 0.4, function () { return chromeGone('kill'); }, test.limit.long, { why: 'a child process opens Chrome and is killed' });
 const HANDED = {};
 test.run('a node and a Chrome are ready to hand on', 0.2, async function () {
   const H = require(HELPER);
   HANDED.node = await H.scratchNode();
   if (!HANDED.node.up) return false;
-  HANDED.chrome = await H.sharedChrome(H.findChrome());
-  if (HANDED.chrome.error) return false;
+  const job = require('../../../script.js').requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
+  const b = await job.ensure().then(null, function () { return null; });
+  if (!b || !b.port) return false;
+  HANDED.chrome = { port: b.port, close: function () { return job.stop(); } };
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node and a shared Chrome' });
+}, test.limit.slow, { why: 'it starts a scratch node and the one Chrome, through the browser job' });
 test.after(async function () { try { if (HANDED.chrome && HANDED.chrome.close) HANDED.chrome.close(); } catch (e) {  } try { if (HANDED.node && HANDED.node.release) await HANDED.node.release(); } catch (e) {  } });
-test.run('handed a node and a Chrome, scratchNode and chromePage start neither, and answer the handed ones with the tree and servers', 0.4, async function () {
+test.run('handed a node and a Chrome, scratchNode and providedPage start neither, and answer the handed ones with the tree and servers', 0.4, async function () {
   if (!HANDED.node || !HANDED.node.up || !HANDED.chrome || HANDED.chrome.error) return false;
   const code = 'const H = require(' + JSON.stringify(HELPER) + ');(async function () { const n = await H.scratchNode({ shared: true, servers: ["spirit.app.testicle"] });' +
-    ' const p = await H.chromePage(H.findChrome());' +
+    ' const p = await H.providedPage(H.findChrome());' +
     ' let served = false; for (let i = 0; i < 120 && !served; i++) { served = await fetch(n.base + "/spirit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ call: "spirit.verb", args: { branch: "spirit.app.testicle", which: "" } }) }).then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; }); if (!served) await H.sleep(250); }' +
     ' const title = p && p.evaluate ? await p.evaluate("1 + 1") : null;' +
     ' console.log("@@" + JSON.stringify({ base: n.base, run: n.run || "", root: n.root || "", served: served, page: title === 2, port: p && p.port })); try { p.kid.kill(); } catch (e) {} process.exit(0); }());';
@@ -233,7 +207,7 @@ test.run('handed a node and a Chrome, scratchNode and chromePage start neither, 
 const pageLeft = async function (end) {
   if (!HANDED.chrome || HANDED.chrome.error) return true;
   const mark = 'zzPage' + end + Date.now();
-  const code = 'const H = require(' + JSON.stringify(HELPER) + ');(async function () { const p = await H.chromePage(H.findChrome());' +
+  const code = 'const H = require(' + JSON.stringify(HELPER) + ');(async function () { const p = await H.providedPage(H.findChrome());' +
     ' const t = p && p.evaluate ? await p.evaluate(' + JSON.stringify('document.title = ' + JSON.stringify(mark)) + ') : null;' +
     ' process.stdout.write("\\n@@" + JSON.stringify({ titled: t === ' + JSON.stringify(mark) + ' }) + "\\n");' +
     (end === 'exit' ? ' try { p.kid.kill(); } catch (e) {} process.exit(0);' : ' setInterval(function () {}, 1000);') + ' }());';

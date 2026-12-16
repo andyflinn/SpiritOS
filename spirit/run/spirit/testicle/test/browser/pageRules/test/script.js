@@ -218,7 +218,7 @@ test.run('the real tree\'s git status is as it was before this test began', 0.4,
 test.run('its loadMount loads a script alone on the mount page, counts only that load\'s errors, and takes its watch script off the page after', 0.4, async function () {
   const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
   const node = await H.scratchNode({});
-  const page = node.up ? await H.chromePage(H.findChrome()) : null;
+  const page = node.up ? await H.providedPage(H.findChrome()) : null;
   try {
     if (!node.up || !page || page.error || typeof RULE.loadMount !== 'function') return false;
     page.heard.push({ method: 'Runtime.consoleAPICalled', params: { type: 'error', args: [] } });

@@ -28,7 +28,7 @@ test.run('a scratch node comes up with its DEBUG on', 0.2, async function () {
 }, test.limit.slow, { why: 'it starts a scratch node' });
 test.run('the page sizes its icons', 0.2, async function () {
   if (!W.chrome || !W.node || !W.node.up) return false;
-  W.page = await H.chromePage(W.chrome);
+  W.page = await H.providedPage(W.chrome);
   if (W.page.error) return false;
   await W.page.send('Page.navigate', { url: W.node.base + ADDRESS });
   await H.until(function () { return W.page.evaluate('typeof window.sized === "function" && !!window.spirit').then(Boolean); }, H.WAIT);

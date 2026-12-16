@@ -145,7 +145,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
 }, test.limit.quick);
 
 (function () {
-  const { scratchNode, chromePage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { scratchNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
   const B = { node: null, chrome: null, server: null, model: '' };
   test.after(async function () {
     try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) {  }
@@ -176,7 +176,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await call('spirit.app.agent.model.fill', {});
     const found = await call('spirit.app.agent.model.search', { text: 'm-rated' });
     B.model = ((((found || {}).items || [])[0]) || {}).key || '';
-    B.chrome = await chromePage(findChrome());
+    B.chrome = await providedPage(findChrome());
     if (!B.model || !B.chrome || B.chrome.error) return false;
     return (await draw()) === true || false;
   }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
