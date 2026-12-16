@@ -141,7 +141,7 @@
         var r = null;
         try { r = m && typeof m.running === 'string' && m.running ? JSON.parse(m.running) : null; } catch (e) { r = null; }
         if (!r || typeof r !== 'object') return null;
-        if (r.classifier) return { text: 'Classifying: ' + String(r.script || r.classifier), started: null };
+        if (r.classifier) return { text: 'Classifying: ' + String(r.script || r.classifier), started: Number(r.started) || null };
         if (!r.suite) return null;
         var suite = String(r.suite);
         var script = String(r.script || '');

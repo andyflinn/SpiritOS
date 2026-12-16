@@ -1528,10 +1528,14 @@ test.run('while a rule suite runs on a script, the running row lists the rule su
   if (!(await feedNode(monitorTtl('', 0)))) return false;
   return !!(await until(function () { return nowRow().then(function (t) { return t === null; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds a rule suite running on a script and reads the row, then feeds an end' });
-test.run('while the classifier runs, the status tab shows one row Classifying: with the whole file of the script being classified', 0.8, async function () {
+test.run('while the classifier runs, the status tab shows one row Classifying: with the whole file of the script being classified and the seconds since the classifier started, counting up', 0.8, async function () {
   if (!(await openStatusTab())) return false;
-  if (!(await feedNode(monitorTtl(RUNNING_CLASSIFY, 90000)))) return false;
-  if (!(await until(function () { return nowRow().then(function (t) { return t === 'Classifying: spirit/zz/script.js'; }); }, 10000))) return false;
+  const running = JSON.stringify({ classifier: 'classify', total: 5, classified: 1, script: 'spirit/zz/script.js', started: Date.now() - 4000 });
+  if (!(await feedNode(monitorTtl(running, 90000)))) return false;
+  if (!(await until(function () { return nowRow().then(function (t) { return !!t && t.indexOf('Classifying: spirit/zz/script.js ') === 0 && secondsOf(t) >= 4; }); }, 10000))) return false;
+  const first = secondsOf(await nowRow());
+  await sleep(2200);
+  if (!(secondsOf(await nowRow()) >= first + 2)) return false;
   if (!(await feedNode(monitorTtl('', 0)))) return false;
   return !!(await until(function () { return nowRow().then(function (t) { return t === null; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds a classify run and reads the row, then feeds an end' });
