@@ -460,49 +460,14 @@ function handWorld() {
   }
   return worldBoot;
 }
-const REPAIR_MS = 3000;
-function worldPost(base, call, args) {
-  const ask = fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) }).then(function (r) { return r.status; }, function () { return 0; });
-  return Promise.race([ask, new Promise(function (r) { const t = setTimeout(function () { r(0); }, REPAIR_MS); if (t.unref) t.unref(); })]);
-}
-function serverAppsOf(run) {
-  const apps = path.join(run, 'spirit', 'app');
-  let found = [];
-  try { found = fs.readdirSync(apps, { withFileTypes: true }).filter(function (d) { return d.isDirectory() && d.name !== 'testicle' && fs.existsSync(path.join(apps, d.name, 'server', 'script.js')); }); } catch (e) { return []; }
-  return found.map(function (d) { return spirit.dottedPath('spirit/app/' + d.name); });
-}
-function closeTabs(port) {
-  if (!port) return Promise.resolve();
-  return fetch('http://127.0.0.1:' + port + '/json/version').then(function (r) { return r.json(); }).then(function (v) {
-    if (!v || !v.webSocketDebuggerUrl) return;
-    return new Promise(function (resolve) {
-      const sock = new WebSocket(v.webSocketDebuggerUrl);
-      let n = 0;
-      const waiting = {};
-      const send = function (method, params) { const id = ++n; sock.send(JSON.stringify({ id: id, method: method, params: params || {} })); return new Promise(function (r) { waiting[id] = r; }); };
-      const done = function () { try { sock.close(); } catch (e) {  } resolve(); };
-      const late = setTimeout(done, REPAIR_MS);
-      if (late.unref) late.unref();
-      sock.onmessage = function (m) { let x = null; try { x = JSON.parse(String(m.data)); } catch (e) { x = null; } if (x && x.id && waiting[x.id]) { waiting[x.id](x); delete waiting[x.id]; } };
-      sock.onerror = function () { clearTimeout(late); done(); };
-      sock.onopen = function () {
-        send('Target.getBrowserContexts').then(function (x) {
-          const ids = (x && x.result && x.result.browserContextIds) || [];
-          return Promise.all(ids.map(function (id) { return send('Target.disposeBrowserContext', { browserContextId: id }); }));
-        }).then(function () { clearTimeout(late); done(); }, function () { clearTimeout(late); done(); });
-      };
-    });
-  }, function () {  });
-}
+const REPAIR = spirit.requireScript('spirit/app/testicle/engine/repair/script.js');
 function repairWorld(w) {
-  const base = w && w.env && w.env.SPIRIT_MOUNT_BASE;
-  if (!base) return w;
-  return worldPost(base, 'spirit.branch', {}).then(function (status) {
-    if (status !== 200) { logError('runner: the world node did not answer; started again', null); dropWorld(); return handWorld(); }
-    const apps = serverAppsOf(w.env.SPIRIT_MOUNT_RUN || '');
-    return Promise.all(apps.map(function (key) { return worldPost(base, 'spirit.app.active', { key: key, active: true }); }))
-      .then(function () { return closeTabs(w.env.SPIRIT_CHROME_PORT); })
-      .then(function () { return w; });
+  if (!w || !w.env || !w.env.SPIRIT_MOUNT_BASE) return w;
+  return REPAIR.repair(w.env).then(function (r) {
+    if (r.alive) return w;
+    logError('runner: the world node did not answer; started again', null);
+    dropWorld();
+    return handWorld();
   });
 }
 let worldDrop = false;
