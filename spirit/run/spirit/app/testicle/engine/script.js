@@ -228,7 +228,7 @@ function purgeMissing() {
 function pruneUnfit(script) { suiteTable.ofScript(script).forEach(function (r) { if (!r.deleted) unfit(script, r.suite); }); }
 function chooseJob() {
   if (preferences.get().labsHeld) return null;
-  if ((!preferences.get().interactive || front.length > 0) && there(CLASSIFY) && Date.now() >= classifyAfter) {
+  if ((!preferences.get().interactive || front.length > 0 || runAllNow) && there(CLASSIFY) && Date.now() >= classifyAfter) {
     const owed = scripts.unclassified().filter(function (r) { return classifiable(r.name) && there(r.name); });
     if (owed.length) {
       const hashes = Object.create(null);
@@ -241,7 +241,7 @@ function chooseJob() {
     if (f.resume) { const again = batchOf(f.suite); if (again) return again; continue; }
     if (there(f.script) && there(f.suite) && !ownSuite(f.suite) && !blocked(f.script) && !unfit(f.script, f.suite)) return f;
   }
-  if (preferences.get().interactive) return null;
+  if (preferences.get().interactive && !runAllNow) return null;
   const rows = suiteTable.flagged().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); });
   const red = function (r) { return r.outcome === 'red' ? 1 : 0; };
   rows.sort(function (a, b) { return (isGeneral(b.suite) - isGeneral(a.suite)) || (runnerRank(a.suite) - runnerRank(b.suite)) || (red(b) - red(a)) || ((Number(a.ms) || 0) - (Number(b.ms) || 0)) || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
@@ -1100,20 +1100,10 @@ function jobDebit(script, suite, name) {
   j.plan.delete(key);
   j.left = Math.max(0, j.left - ms);
 }
-var PAIR_KEEP_MS = 20000;
-var pairKept = new Map();
 function pairMs(r, fits) {
   if (!fits(r)) return -1;
-  const key = r.script + '\n' + r.suite;
-  const at = Date.now();
-  const k = pairKept.get(key);
-  if (k && at - k.at < PAIR_KEEP_MS) return k.ms;
-  if (pairKept.size > 5000) pairKept.clear();
-  const row = suiteTable.get(r.script, r.suite);
-  const whole = row && Number(row.ms) > 0 ? Number(row.ms) : 0;
-  const ms = whole || testsMs(r.script, r.suite, 0) || kindMs(r.suite);
-  pairKept.set(key, { at: at, ms: ms });
-  return ms;
+  const ms = Number(r.ms) > 0 ? Number(r.ms) : Number((suiteTable.get(r.script, r.suite) || {}).ms) || 0;
+  return ms > 0 ? ms : kindMs(r.suite);
 }
 var KIND_KEEP_MS = 60000;
 var kindKept = null;
@@ -1154,8 +1144,8 @@ function rawTtl() {
     if (!queuedKept || queuedKept.key !== key || Date.now() - queuedKept.at > QUEUED_KEEP_MS) {
       let queued = 0;
       let pending = false;
-      if (auto && !runAllNow) suiteTable.flagged().forEach(function (r) { if (!mine(r)) { const ms = pairMs(r, fits); if (ms >= 0) { pending = true; queued += ms; } } });
-      else front.forEach(function (f) { if (f.resume) { if (runAllNow && Number(f.ms) > 0) { pending = true; queued += Number(f.ms); } return; } if (!mine(f)) { const ms = runAllNow && Number(f.ms) > 0 ? Number(f.ms) : pairMs(f, fits); if (ms >= 0) { pending = true; queued += ms; } } });
+      if (auto) suiteTable.flagged().forEach(function (r) { if (!mine(r)) { const ms = pairMs(r, fits); if (ms >= 0) { pending = true; queued += ms; } } });
+      else front.forEach(function (f) { if (!mine(f)) { const ms = pairMs(f, fits); if (ms >= 0) { pending = true; queued += ms; } } });
       queuedKept = { key: key, at: Date.now(), queued: queued, pending: pending };
     }
     if (queuedKept.pending) workPending = true;
@@ -1247,19 +1237,10 @@ function startRunAll() {
     const row = { script: sr.name, suite: own, ms: 0 };
     if (!held[row.script + '|' + row.suite] && !isSuite(sr.name) && runnable(row)) rows.push(row);
   });
-  const queue = [];
-  const general = Object.create(null);
   rows.forEach(function (r) {
     suiteTable.put(r.script, r.suite, hashOf(r.suite), now);
     tell('suite', serve.suite(suiteTable.get(r.script, r.suite)), 'updated');
-    if (isGeneral(r.suite)) {
-      if (!general[r.suite]) { general[r.suite] = { resume: true, script: '', suite: r.suite, title: '', ms: 0 }; queue.push(general[r.suite]); }
-      general[r.suite].ms += Number(r.ms) || 0;
-    } else queue.push({ script: r.script, suite: r.suite, title: '', ms: Number(r.ms) || 0 });
   });
-  queue.sort(function (a, b) { return a.ms - b.ms || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
-  front.length = 0;
-  queue.forEach(function (q) { front.push({ resume: q.resume === true, script: q.script, suite: q.suite, title: '', ms: q.ms }); });
   runAllNow = { started: now, rows: rows };
   tellTtl();
   if (job) stopJob(job, 'run.all', true);

@@ -202,3 +202,7 @@ The tab's job rows were rebuilt, all of them, at every change of any job row, so
 - The time/test tile of the status tab (goal/G49.70, Andy: *"time/test, no fields, no verbs"*, *"the average time per test holds exactly the average of the last 128 tests that ran"*, tiles stay *"until the testicle is idle"*): a tile labelled time/test shows the average of the ms of the 128 test rows most recently tested (by their tested time), written with `spirit.formatTime`; it changes with each new test row. It stays while the monitor row's ttl is above 0, a gap between two suites with no run named does not take it away, and it goes at ttl 0. The red feeds 129 rows (the oldest 1000000 ms, the rest 10000), reads 10 s, feeds a 130th of 138000 ms and reads 11 s, the average of the newest 128, then holds ttl above 0 with no run, then ttl 0.
 
 - A job's ETA tile falls with the clock (goal/G49.70, Andy: *"this doesn't move AT ALL during a publishdata"*, the tile ETA publish): publishdata and the gaps job send their eta only when a step ends, so between two reports the tile stood still. The page counts the eta down from the moment the row arrived: four seconds after 120 s was fed it reads between 114 s and 117 s; a new row sets it right again.
+
+## Run All is an arming button (goal/G49.70, Andy: "make sure the runAll button in the UI is an arming button")
+
+- The first press of Run All Suites arms it ("Run All Suites? Press again"), a second within 10 s starts the run; a press anywhere else, or 10 s, disarms it. A running Run All is cancelled with one press of Cancel.

@@ -49,3 +49,8 @@ gets a container and appends itself"*).
 - Two buttons armed at once.
 - A listener left on the document once it is disarmed; a confirming press that the click elsewhere eats.
 - A disarm called twice that throws or re-arms.
+
+## Labels that follow their row, and arming only when asked (goal/G49.70)
+
+- label and armedLabel may be functions, read each time the button is drawn, so a button whose word changes (a job row's Run or Cancel) keeps its own word after it disarms.
+- armWhen, a function: while it answers false a press runs at once, unarmed (a running Run All is cancelled with one press; only starting one is armed).

@@ -4,10 +4,11 @@
 
   function attach(button, options) {
     var o = options || {};
-    var label = o.label != null ? String(o.label) : String(button.textContent || '');
-    var armedLabel = o.armedLabel != null ? String(o.armedLabel) : label + '? Press again';
+    var given = o.label != null ? o.label : String(button.textContent || '');
+    var labelOf = typeof given === 'function' ? function () { return String(given()); } : function () { return String(given); };
+    var armedOf = typeof o.armedLabel === 'function' ? function () { return String(o.armedLabel()); } : function () { return o.armedLabel != null ? String(o.armedLabel) : labelOf() + '? Press again'; };
     var on = false;
-    button.textContent = label;
+    button.textContent = labelOf();
 
     var armedBy = null;
     var timer = null;
@@ -25,7 +26,7 @@
       if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('click', elsewhere);
       if (loaded === button) loaded = null;
       button.removeAttribute('data-armed');
-      button.textContent = label;
+      button.textContent = labelOf();
     }
     function arm(e) {
       if (loaded && loaded !== button && typeof loaded.disarm === 'function') loaded.disarm();
@@ -33,13 +34,13 @@
       loaded = button;
       armedBy = e || null;
       button.setAttribute('data-armed', 'true');
-      button.textContent = armedLabel;
+      button.textContent = armedOf();
       if (Number(o.disarmAfter) > 0) timer = setTimeout(disarm, Number(o.disarmAfter));
       if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('click', elsewhere);
     }
     button.addEventListener('click', function (e) {
       if (e && typeof e.preventDefault === 'function') e.preventDefault();
-      if (!on) { arm(e); return; }
+      if (!on && !(typeof o.armWhen === 'function' && !o.armWhen())) { arm(e); return; }
       disarm();
       if (typeof o.run !== 'function') return;
       var answer = o.run();

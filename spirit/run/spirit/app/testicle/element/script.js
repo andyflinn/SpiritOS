@@ -157,15 +157,17 @@
       var T = ANSWER['spirit/app/testicle/script.js'];
       var jobsNow = ANSWER['spirit/job/script.js'] && ANSWER['spirit/job/script.js'].client;
       var bound = [];
-      function bindJobRow(host, icon, idle, id, start, cancel) {
+      function bindJobRow(host, icon, idle, id, start, cancel, arming) {
         var st = ENDS[id] || (ENDS[id] = { seen: false, stamp: 0, text: '', until: 0 });
         var active = false;
         var timer = null;
         var aliveTimer = null;
-        var row = ANSWER['spirit/element/rowForm/script.js'].create(host, { icon: icon, button: idle, press: function () {
+        var press = function () {
           if (active) return Promise.resolve(cancel()).then(function () { paint(); }, function () { flash('failed'); });
           return Promise.resolve(start()).then(null, function () { flash('failed'); });
-        } });
+        };
+        var row = ANSWER['spirit/element/rowForm/script.js'].create(host, arming ? { icon: icon, button: idle } : { icon: icon, button: idle, press: press });
+        if (arming) ANSWER['spirit/element/armingButton/script.js'].attach(row.button, { label: function () { return active ? 'Cancel' : idle; }, armedLabel: function () { return idle + '? Press again'; }, armWhen: function () { return !active; }, disarmAfter: 10000, run: press });
         function arm() {
           if (timer) clearTimeout(timer);
           timer = setTimeout(function () { timer = null; st.text = ''; row.span.textContent = ''; paint(); }, Math.max(0, st.until - Date.now()));
@@ -195,7 +197,7 @@
             row.span.textContent = showing ? st.text : '';
             if (showing && !timer) arm();
           }
-          row.button.textContent = active ? 'Cancel' : idle;
+          if (!(row.button.armed && row.button.armed())) row.button.textContent = active ? 'Cancel' : idle;
         }
         var stop = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function (changed) { if (!changed || changed === id) paint(); }) : null;
         var stopHear = jobsNow && typeof jobsNow.hear === 'function' ? jobsNow.hear(function (j) { if (j && String(j.id) === id) paint(); }) : null;
@@ -205,7 +207,7 @@
       }
       bindJobRow(box.querySelector('[data-run="all"]'), '🏃‍♂️', 'Run All Suites', 'spirit.app.testicle.job.run',
         function () { return T['run.all']({}); },
-        function () { return typeof T['run.all.cancel'] === 'function' ? T['run.all.cancel']({}) : undefined; });
+        function () { return typeof T['run.all.cancel'] === 'function' ? T['run.all.cancel']({}) : undefined; }, true);
       bindJobRow(box.querySelector('[data-run="publish"]'), '📝', 'Publish Data', 'spirit.app.testicle.job.publishdata',
         function () { return ANSWER['spirit/app/testicle/job/publishdata/script.js'].run({}); },
         function () { return ANSWER['spirit/job/script.js'].cancel({ id: 'spirit.app.testicle.job.publishdata' }); });
