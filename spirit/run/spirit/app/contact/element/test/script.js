@@ -2,16 +2,12 @@
 
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
-const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-const { freePort, until, sleep, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -29,10 +25,6 @@ function codeNaming(re) {
 const APP = path.join(RUN, 'spirit', 'app', 'contact');
 const COUNTERS = ['unansweredInbound', 'inboundPerDay', 'outboundPerDay'];
 
-function scratch() {
-  const root = LABH.scratchTree().root;
-  return { root: root, run: path.join(root, 'spirit', 'run') };
-}
 async function call(base, verb, args) {
   try {
     const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
@@ -40,21 +32,13 @@ async function call(base, verb, args) {
     return { status: r.status, text: text, body: parsed(text) };
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
-async function boot(run) {
-  const port = await freePort();
-  const child = LABH.startNodeOn(run, port);
-  const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
-  return { child: child, base: base, up: !!up };
-}
-function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
+const changed = function (before) { return until(function () { return shown().then(function (t) { return t !== before; }); }, 5000); };
 
-const W = { live: [] };
+const W = {};
 test.after(async function () {
-  W.live.forEach(function (x) { try { x.kill(); } catch (e) {  } });
-  if (W.c && W.c.kid) { try { W.c.kid.kill(); } catch (e) {  } }
-  await sleep(300);
-  if (W.s) { try { LABH.freeTree(W.s); } catch (e) {  } }
+  try { if (W.c && W.c.sock) W.c.sock.close(); } catch (e) {  }
+  try { if (W.c && W.c.kid) W.c.kid.kill(); } catch (e) {  }
+  if (W.off && W.N) await call(W.N.base, 'spirit.app.active', { key: 'contact', active: true });
 });
 
 test.run('spirit/element/contacts/ is gone', 0.2, function () {
@@ -98,14 +82,13 @@ test.run('it mounts on the shell, its face element/script.js, and has no server 
 }, test.limit.quick);
 
 
-test.run('a scratch node comes up for this suite', 0.2, async function () {
-  W.s = scratch();
-  const N = await boot(W.s.run); W.live.push(N.child);
+test.run('the provided node is up for this suite', 0.2, async function () {
+  const N = await providedNode();
   W.N = N;
   return N.up || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+}, test.limit.quick);
 
-test.run('the scratch node knows a contact', 0.2, async function () {
+test.run('the node knows a contact', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
   const found = await call(W.N.base, 'spirit.contact.search', { q: '' });
   W.items = (found.body && found.body.items) || [];
@@ -162,33 +145,34 @@ test.run('its tile opens the app, and under Relays the contact the node knows is
 }, test.limit.quick);
 test.run('a contact\'s detail no longer shows the inbound and outbound counters', 0.2, async function () {
   if (!W.page) return false;
+  const before = await shown();
   await press((W.relay || {}).name || 'noderoutes');
-  await sleep(1500);
+  await changed(before);
   const detail = await shown();
   return !/Unanswered inbound|Inbound rate|Outbound rate/.test(detail) || false;
-}, test.limit.slow, { why: 'it presses a contact and waits 1.5 s' });
+}, test.limit.quick);
 
 test.run('its detail shows no Activate and no Deactivate', 0.2, async function () {
   if (!W.page) return false;
   await selector('pane');
   await shows('Contacts');
+  const before = await shown();
   await press('Contacts');
-  await sleep(2000);
+  await changed(before);
   const panel = await shown();
   return panel.indexOf('Contacts') !== -1 && !/Activate|Deactivate/.test(panel) ? true : false;
-}, test.limit.slow, { why: 'it presses Contacts and waits 2 s' });
+}, test.limit.quick);
 
 test.run('after app.active switches it off, its tile is still there', 0.2, async function () {
   if (!W.page) return false;
+  W.off = true;
   await call(W.N.base, 'spirit.app.active', { key: 'contact', active: false });
   await selector('tiles');
-  await sleep(1500);
-  return (await shown()).indexOf('Contacts') !== -1 || false;
-}, test.limit.slow, { why: 'it switches the app off and waits 1.5 s' });
+  return await shows('Contacts') ? true : false;
+}, test.limit.quick);
 
 test.run('no uncaught error on the page, all the way', 0.2, async function () {
   if (!W.c) return false;
   const thrown = W.c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
-  await stop(W.N.child);
   return !thrown.length || false;
 }, test.limit.quick);

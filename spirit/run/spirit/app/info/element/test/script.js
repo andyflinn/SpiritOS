@@ -7,7 +7,6 @@ const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
-const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const SRC = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';
@@ -140,8 +139,6 @@ test.run('when nodeInfo is refused it says Info could not be loaded.', 0.2, asyn
 }, test.limit.quick);
 
 const os = require('os');
-const { spawn, execSync } = require('child_process');
-const REPO = path.resolve(RUN, '..', '..');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -152,14 +149,6 @@ const WANT = { label: 'Info', icon: 'ℹ️' };
 const APP_DIR = path.join(RUN, 'spirit', 'app', NAME);
 const KEY = 'spirit.app.' + NAME;
 const FILE_KEY = 'spirit.app.file';
-function treeFiles() {
-  return execSync('git ls-files --cached --others --exclude-standard -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 })
-    .split('\n').filter(Boolean).filter(function (f) { return fs.existsSync(path.join(REPO, f)) && fs.statSync(path.join(REPO, f)).isFile(); });
-}
-function scratch() {
-  const root = LABH.scratchTree().root;
-  return { root: root, run: path.join(root, 'spirit', 'run') };
-}
 async function call(base, verb, args) {
   try {
     const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
@@ -167,14 +156,6 @@ async function call(base, verb, args) {
     return { status: r.status, text: text, body: parsed(text) };
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
-async function boot(run) {
-  const port = await H.freePort();
-  const child = LABH.startNodeOn(run, port);
-  const base = 'http://127.0.0.1:' + port;
-  const up = await H.until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
-  return { child: child, base: base, up: !!up };
-}
-function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 const HANDS = '(function () {' +
   'function box() { return document.getElementById("zzBox"); }' +
   'function seen(e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; }' +
@@ -194,11 +175,9 @@ const T = function (expr) { return R.c.evaluate('window.__t.' + expr); };
 const waitFor = function (expr, ms) { return H.until(function () { return R.c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 8000); };
 
 {
-  test.after(async function () {
+  test.after(function () {
     try { if (R.c && R.c.sock) R.c.sock.close(); } catch (e) {  }
     try { if (R.c && R.c.kid) R.c.kid.kill(); } catch (e) {  }
-    if (R.N) await stop(R.N.child);
-    if (R.s) { try { LABH.freeTree(R.s); } catch (e) {  } }
   });
 
   const PARTS = SPIRIT.appParts('spirit/app/' + NAME);
@@ -274,11 +253,10 @@ const waitFor = function (expr, ms) { return H.until(function () { return R.c.ev
   }, test.limit.quick);
 
 
-  test.run('a scratch node comes up', 0.2, async function () {
-    R.s = scratch();
-    R.N = await boot(R.s.run);
+  test.run('the provided node is up', 0.2, async function () {
+    R.N = await H.providedNode();
     return R.N.up || false;
-  }, test.limit.slow, { why: 'it starts a scratch node' });
+  }, test.limit.quick);
 
   test.run('the node lists Files as intrinsic', 0.2, async function () {
     if (!R.N || !R.N.up) return false;

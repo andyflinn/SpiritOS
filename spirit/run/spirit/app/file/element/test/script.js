@@ -2,16 +2,12 @@
 
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
-const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-const { freePort, until, sleep, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -40,6 +36,7 @@ function codeNaming(re) {
 }
 
 const APP = path.join(RUN, 'spirit', 'app', 'file');
+const W = {};
 const PLANT = {
   'zzFiles/notes.txt': 'alpha\nbeta\nzzquokka and zzquokka\n',
   'zzFiles/pic.png': png(2400, 1600),
@@ -50,11 +47,10 @@ const PLANT = {
 };
 const ICON = { 'zzFiles/notes.txt': '📜', 'zzFiles/clip.mp4': '📹', 'zzFiles/pic.png': '🌇', 'zzFiles/song.mp3': '🔊', 'zzFiles/blob.zzq': '❔', 'zzFiles/inner': '📁' };
 
-function scratch() {
-  const root = LABH.scratchTree().root;
-  const run = path.join(root, 'spirit', 'run');
+function plant(run) {
+  W.planted = path.join(run, 'zzFiles');
+  if (fs.existsSync(W.planted)) fs.rmSync(W.planted, { recursive: true, force: true });
   Object.keys(PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), PLANT[f]); });
-  return { root: root, run: run };
 }
 async function call(base, verb, args) {
   try {
@@ -63,14 +59,6 @@ async function call(base, verb, args) {
     return { status: r.status, text: text, body: parsed(text) };
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
-async function boot(run) {
-  const port = await freePort();
-  const child = LABH.startNodeOn(run, port);
-  const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
-  return { child: child, base: base, up: !!up };
-}
-function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 
 const HANDS = '(function () {' +
   'function box() { return document.getElementById("zzBox"); }' +
@@ -101,12 +89,10 @@ const HANDS = '(function () {' +
   '  order: function (words) { var t = window.__t.text(); return words.map(function (w) { return t.indexOf(w); }); },' +
   '}; return "hands"; }())';
 
-const W = { live: [] };
-test.after(async function () {
-  W.live.forEach(function (x) { try { x.kill(); } catch (e) {  } });
-  if (W.c && W.c.kid) { try { W.c.kid.kill(); } catch (e) {  } }
-  await sleep(300);
-  if (W.s) { try { LABH.freeTree(W.s); } catch (e) {  } }
+test.after(function () {
+  try { if (W.c && W.c.sock) W.c.sock.close(); } catch (e) {  }
+  try { if (W.c && W.c.kid) W.c.kid.kill(); } catch (e) {  }
+  if (W.planted) { try { fs.rmSync(W.planted, { recursive: true, force: true }); } catch (e) {  } }
 });
 const OWN = function () { return readJson(path.join(APP, 'manifest.json')) || {}; };
 const PARTS = SPIRIT.appParts('spirit/app/file');
@@ -152,12 +138,11 @@ test.run('file.js draws with the shared list, spirit/element/search/file/script.
     ? true : false;
 }, test.limit.quick);
 
-test.run('a scratch node comes up for this suite', 0.2, async function () {
-  W.s = scratch();
-  const N = await boot(W.s.run); W.live.push(N.child);
+test.run('the provided node is up for this suite, the files planted in its tree', 0.2, async function () {
+  const N = await providedNode({ before: plant });
   W.N = N;
-  return N.up || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+  return N.up && !!W.planted ? true : false;
+}, test.limit.quick);
 test.run('a Chrome page opens for this suite', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
   const where = findChrome();
@@ -213,12 +198,12 @@ test.run('pressing Name again turns the order round', 0.2, async function () {
   if (!W.page) return false;
   const before = await T('rows()');
   await T('head("Name")');
-  await sleep(500);
+  await waitFor('rows().join("|") === ' + JSON.stringify(before.slice().reverse().join('|')), 5000);
   const after = await T('rows()');
   await T('head("Name")');
-  await sleep(300);
+  await waitFor('rows().join("|") === ' + JSON.stringify(before.join('|')), 5000);
   return before.length > 1 && short(after) === short(before.slice().reverse()) ? true : false;
-}, test.limit.slow, { why: 'it presses Name twice and waits 800 ms' });
+}, test.limit.quick);
 
 test.run('with no words a folder starts shut, its files not shown', 0.2, async function () {
   if (!W.page) return false;
@@ -453,6 +438,5 @@ test.run('fstat has no Open with in it', 0.2, async function () {
 test.run('the page throws no uncaught error, all the way through', 0.2, async function () {
   if (!W.c) return false;
   const thrown = W.c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
-  await stop(W.N.child);
   return !thrown.length || false;
 }, test.limit.quick);
