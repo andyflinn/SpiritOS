@@ -225,3 +225,51 @@ test.run('the classifier classifies a script as soon as its own load on the node
   const told = classOf(QUICK)[0];
   return (/Test completed\./.test(r.out) && isFinite(began) && !!told && told.at - began < 2500) || false;
 }, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads two scripts, one of them until the node load limit' });
+
+const APP_ELEMENTS = ['spirit/app/desk/element/script.js', 'spirit/app/contact/element/script.js'];
+const processRows = function () {
+  try {
+    const text = process.platform === 'win32'
+      ? require('child_process').execFileSync('powershell', ['-NoProfile', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { [string]$_.ProcessId + " " + [string]$_.ParentProcessId + " " + $_.CommandLine }'], { encoding: 'utf8', timeout: 20000, maxBuffer: 64 * 1024 * 1024, windowsHide: true })
+      : require('child_process').execFileSync('ps', ['-A', '-o', 'pid=,ppid=,args='], { encoding: 'utf8', timeout: 20000, maxBuffer: 64 * 1024 * 1024 });
+    return text.split(/\r?\n/).map(function (l) { const m = /^\s*(\d+)\s+(\d+)\s?(.*)$/.exec(l); return m ? { pid: Number(m[1]), ppid: Number(m[2]), args: m[3] } : null; }).filter(Boolean);
+  } catch (e) { return []; }
+};
+const familyOf = function (rows, root) {
+  const out = [];
+  const inside = Object.create(null);
+  inside[root] = true;
+  let grew = true;
+  while (grew) { grew = false; rows.forEach(function (r) { if (!inside[r.pid] && inside[r.ppid]) { inside[r.pid] = true; out.push(r); grew = true; } }); }
+  return out;
+};
+function classifyWatched(run, scripts, ms) {
+  return new Promise(function (resolve) {
+    const env = Object.assign({}, process.env);
+    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
+    const kid = spawn(process.execPath, [path.join(run, SUBJECT)].concat(scripts), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true });
+    const seen = Object.create(null);
+    let out = '';
+    let open = true;
+    kid.stdout.on('data', function (c) { out += c; });
+    kid.stderr.on('data', function (c) { out += c; });
+    const look = function () { if (!open) return; familyOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 300); };
+    setTimeout(look, 300);
+    const timer = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, ms);
+    kid.on('close', function () {
+      open = false;
+      clearTimeout(timer);
+      Object.keys(seen).forEach(function (pid) { try { process.kill(Number(pid)); } catch (e) {  } });
+      const args = Object.keys(seen).map(function (pid) { return seen[pid]; });
+      const dirs = Object.create(null);
+      args.filter(function (a) { return /--remote-debugging-port/.test(a) && !/--type=/.test(a); }).forEach(function (a) { const m = /--user-data-dir=("[^"]+"|\S+)/.exec(a); dirs[m ? m[1] : a] = true; });
+      const nodes = Object.keys(seen).filter(function (pid) { return /spirit[\\/]server[\\/]script\.js/.test(seen[pid]) && !/ --app /.test(seen[pid]); });
+      resolve({ out: out, chromes: Object.keys(dirs).length, nodes: nodes.length });
+    });
+  });
+}
+test.run('the classifier starts one headless Chrome and one node before it classifies, and nothing it runs starts another: two app elements classified, the classifier\'s processes hold one Chrome and one node', 0.9, async function () {
+  if (!W.tree) return false;
+  const r = await classifyWatched(W.tree.run, APP_ELEMENTS, test.limit.long - 5000);
+  return (r.chromes === 1 && r.nodes === 1) || false;
+}, test.limit.long, { why: 'it classifies two app elements and watches every process the classifier starts' });
