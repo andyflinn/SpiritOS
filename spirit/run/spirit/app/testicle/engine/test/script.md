@@ -558,3 +558,5 @@ Andy, 2026-12-16: the lab nodes are updated once per run. Testicle takes the lab
 - Before each suite on the world node (goal/G49.70, Andy: *"the risk of using the common, provided node is: all following tests might fail if the node is not repaired for every suite"*, *"and extra tabs are cleared before every suite"*): testicle asks the node a plain question, and starts it again if it does not answer within 3 s; turns on every app with a server; and disposes every browser context a suite left in the one Chrome, so each suite finds the default tab alone.
 
 - Every process testicle starts gets NODE_OPTIONS=--require=spirit/testicle/hidden/script.js, so every child of a suite, and their children, start with their window hidden (goal/G49.70, Andy: *"i have consol windows popping up all over my screen!"*).
+
+- Before every suite but the first on a world, testicle tells the world reset and waits for its answer (at most 60 s), then repairs it; a reset that fails starts a new world (goal/G49.70, Andy: *"after a suite most of spirit.state (except the key pairs) must be cleared"*).

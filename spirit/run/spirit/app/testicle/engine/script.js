@@ -417,7 +417,7 @@ function nextJob() {
   held.then(labEnv).then(function (lab) {
     if (DEBUG) launch(lab);
     else if (WHOLE_LAB.indexOf(j.suite) !== -1) { dropWorld(); launch(lab); }
-    else handWorld().then(repairWorld).then(function (w) { launch(Object.assign({}, lab, w.env)); }, function () { launch(lab); });
+    else handWorld().then(repairWorld).then(function (w) { w.used = true; launch(Object.assign({}, lab, w.env)); }, function () { launch(lab); });
   });
   armLimit(j, jobLimitMs());
 }
@@ -461,9 +461,29 @@ function handWorld() {
   return worldBoot;
 }
 const REPAIR = spirit.requireScript('spirit/app/testicle/engine/repair/script.js');
+const RESET_MS = 60000;
+function resetWorld(w) {
+  if (!w.used || !w.kid || !w.kid.stdin || !w.kid.handle) return Promise.resolve(true);
+  return new Promise(function (resolve) {
+    let done = false;
+    const finish = function (up) { if (done) return; done = true; resolve(up); };
+    w.kid.handle.onLine(function (line) {
+      if (done || !/^@@RESET /.test(line)) return;
+      let r = null;
+      try { r = JSON.parse(line.slice(8)); } catch (e) { r = null; }
+      finish(!!(r && r.up));
+    });
+    try { w.kid.stdin.write('reset\n'); } catch (e) { finish(false); }
+    const late = setTimeout(function () { finish(false); }, RESET_MS);
+    if (late.unref) late.unref();
+  });
+}
 function repairWorld(w) {
   if (!w || !w.env || !w.env.SPIRIT_MOUNT_BASE) return w;
-  return REPAIR.repair(w.env).then(function (r) {
+  return resetWorld(w).then(function (up) {
+    if (up) return REPAIR.repair(w.env);
+    return { alive: false };
+  }).then(function (r) {
     if (r.alive) return w;
     logError('runner: the world node did not answer; started again', null);
     dropWorld();

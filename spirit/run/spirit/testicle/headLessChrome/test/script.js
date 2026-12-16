@@ -350,3 +350,24 @@ test.run('the provided node\'s restart stops it and brings it back on the same a
   const up = await RS.n.restart();
   return (up && (await answersAt(RS.n.base)) && pidOf(RS.n) !== before) || false;
 }, test.limit.slow, { why: 'it restarts the provided node and waits until it answers' });
+test.run('the world, told reset, starts its node again on the same address with spirit/state cleared but its key pair and its port', 0.6, async function () {
+  const { spawn } = require('child_process');
+  const fs = require('fs');
+  const path = require('path');
+  const w = spawn(process.execPath, [path.join(__dirname, '..', 'script.js'), '--world'], { cwd: path.join(__dirname, '..', '..', '..', '..'), stdio: ['pipe', 'pipe', 'ignore'] });
+  let buf = '';
+  w.stdout.on('data', function (d) { buf += d; });
+  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  const line = async function (re) { let m = null; await H.until(function () { m = re.exec(buf); return !!m; }, 60000); if (m) buf = buf.slice(m.index + m[0].length); return m ? m[1] : null; };
+  try {
+    const world = JSON.parse((await line(/@@WORLD (.*)\n/)) || 'null');
+    if (!world || !world.base) return false;
+    const state = path.join(world.run, 'spirit', 'state');
+    const id = fs.readFileSync(path.join(state, 'identity.json'), 'utf8');
+    fs.writeFileSync(path.join(state, 'zzLeft.json'), '{}');
+    w.stdin.write('reset\n');
+    const r = JSON.parse((await line(/@@RESET (.*)\n/)) || 'null');
+    const answers = await fetch(world.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"call":"spirit.branch","args":{}}' }).then(function (x) { return x.status; }, function () { return 0; });
+    return (!!r && r.up === true && r.base === world.base && answers === 200 && !fs.existsSync(path.join(state, 'zzLeft.json')) && fs.readFileSync(path.join(state, 'identity.json'), 'utf8') === id) || false;
+  } finally { try { w.stdin.end(); } catch (e) {  } }
+}, test.limit.long, { why: 'it starts a world, plants state, and resets it' });

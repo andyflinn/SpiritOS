@@ -481,6 +481,30 @@ if (require.main === module && process.argv.indexOf('--world') !== -1) {
       try { if (node && node.release) await node.release(); } catch (e) {  }
       process.exit(0);
     };
+    const KEEP = ['identity.json', 'environment.json'];
+    const reset = async function () {
+      if (!node || typeof node.stop !== 'function') return false;
+      try { if (node.name) LAB.get().stopNode(node.name); } catch (e) {  }
+      await node.stop();
+      const quiet = await until(function () { return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"call":"spirit.branch","args":{}}' }).then(function () { return false; }, function () { return true; }); }, 10000);
+      if (!quiet) return false;
+      const state = path.join(node.run, 'spirit', 'state');
+      let names = [];
+      try { names = fs.readdirSync(state); } catch (e) { names = []; }
+      names.filter(function (n) { return KEEP.indexOf(n) === -1; }).forEach(function (n) { try { fs.rmSync(path.join(state, n), { recursive: true, force: true }); } catch (e) {  } });
+      return node.start();
+    };
+    let heard = '';
+    let resetting = Promise.resolve();
+    process.stdin.on('data', function (d) {
+      heard += String(d);
+      let at;
+      while ((at = heard.indexOf('\n')) !== -1) {
+        const line = heard.slice(0, at).trim();
+        heard = heard.slice(at + 1);
+        if (line === 'reset') resetting = resetting.then(reset).then(function (up) { process.stdout.write('@@RESET ' + JSON.stringify({ up: !!up, base: node && node.base }) + '\n'); }, function (e) { process.stdout.write('@@RESET ' + JSON.stringify({ up: false, error: String(e && e.message || e) }) + '\n'); });
+      }
+    });
     process.stdin.on('end', end);
     process.stdin.on('close', end);
     process.on('SIGTERM', end);
