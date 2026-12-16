@@ -119,12 +119,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       say('asking the relay…', false);
       var picked = (box._spFace.relays || []).filter(function (r) { return r && r.url === relay.value; })[0] || {};
       return spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.face({ key: picked.key || '', name: name.value }); }).then(function (said) { return said || {}; }, function (e) { return { ok: false, error: (e && e.message) || 'the relay did not answer' }; }).then(function (said) {
-        box._faceSaid = said.ok
+        box._faceSaid = said.url
           ? { text: 'the relay confirmed ' + said.name + ' for ' + said.email, bad: false }
           : { text: said.error || 'the relay did not answer', bad: true };
         say(box._faceSaid.text, box._faceSaid.bad);
         var reload = box._spFace && box._spFace.reload;
-        if (said.ok && typeof reload === 'function') return reload();
+        if (said.url && typeof reload === 'function') return reload();
       }).then(function () { busy = false; }, function () { busy = false; });
     }
     box.addEventListener('change', function (e) {

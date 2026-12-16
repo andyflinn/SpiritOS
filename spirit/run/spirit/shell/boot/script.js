@@ -220,8 +220,8 @@
       return ask('spirit.contact.join', { key: joinRelayKey, email: '', code: code });
     }).then(function (r) {
       var b = (r && r.body) || {};
-      say(b.ok && r.status === 200 ? 'Email address verified on ' + (b.url || 'the relay') + '.'
-        : b.ok ? 'Joined ' + (b.url || 'the relay') + (b.label ? ' as ' + b.label : '') + '.'
+      say(r && r.status === 200 && !!b.url ? 'Email address verified on ' + (b.url || 'the relay') + '.'
+        : r && r.status === 201 && !!b.url ? 'Joined ' + (b.url || 'the relay') + (b.label ? ' as ' + b.label : '') + '.'
         : 'The join did not finish: ' + (b.error || 'no answer') + '. Ask again with your email.');
     }, function (e) { say('The join did not finish: ' + ((e && e.message) || 'this node did not answer') + '.'); });
   }
