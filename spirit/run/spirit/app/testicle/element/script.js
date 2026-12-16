@@ -141,11 +141,12 @@
         var r = null;
         try { r = m && typeof m.running === 'string' && m.running ? JSON.parse(m.running) : null; } catch (e) { r = null; }
         if (!r || typeof r !== 'object') return null;
-        var W = ANSWER['spirit/element/testicleWords/script.js'];
-        var named = function (f) { f = String(f || ''); return W && typeof W.name === 'function' ? W.name(f) : f.slice(f.lastIndexOf('/') + 1); };
-        if (r.classifier) return { text: 'Classifying: ' + named(r.script || r.classifier), started: null };
+        if (r.classifier) return { text: 'Classifying: ' + String(r.script || r.classifier), started: null };
         if (!r.suite) return null;
-        return { text: 'Running: ' + named(r.suite), started: Number(r.started) || null };
+        var suite = String(r.suite);
+        var script = String(r.script || '');
+        var own = !!script && suite.indexOf(script.slice(0, script.lastIndexOf('/') + 1) + 'test/') === 0;
+        return { text: 'Running: ' + suite + (script && !own ? ' on ' + script : ''), started: Number(r.started) || null };
       }
       function paintNow() {
         var r = nowRunning();

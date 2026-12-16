@@ -1508,11 +1508,11 @@ test.run('a test row with no ms, as a search serves it, leaves time/test the ave
 }, test.limit.slow, { why: 'it feeds a run, 130 test rows with ms and ten without, and reads the tile' });
 const nowRow = function () { return c.evaluate('(function () { var b = Array.prototype.slice.call(window.__t.center().querySelectorAll(".tab-content")).filter(function (e) { return e.getClientRects().length > 0; }).reduce(function (found, tab) { return found || Array.prototype.slice.call(tab.querySelectorAll(".shell-bubble")).filter(function (b) { return /^(Running|Classifying): /.test(b.textContent); })[0] || null; }, null); return b ? b.textContent : null; }())'); };
 const secondsOf = function (text) { const m = /(\d+) s$/.exec(String(text || '')); return m ? Number(m[1]) : -1; };
-test.run('while a suite runs, the status tab shows one row Running: with the suite\'s name and the seconds since the suite started, counting up each second, and the row goes when nothing runs', 0.8, async function () {
+test.run('while a suite runs, the status tab shows one row Running: with the suite\'s whole file and the seconds since the suite started, counting up each second, and the row goes when nothing runs', 0.8, async function () {
   if (!(await openStatusTab())) return false;
   const running = JSON.stringify({ suite: 'spirit/zz/test/script.js', scripts: ['spirit/zz/script.js'], started: Date.now() - 5000, tested: 0, script: 'spirit/zz/script.js' });
   if (!(await feedNode(monitorTtl(running, 90000)))) return false;
-  if (!(await until(function () { return nowRow().then(function (t) { return !!t && /^Running: /.test(t) && t.indexOf('zz') !== -1 && secondsOf(t) >= 5; }); }, 10000))) return false;
+  if (!(await until(function () { return nowRow().then(function (t) { return !!t && t.indexOf('Running: spirit/zz/test/script.js ') === 0 && t.indexOf(' on ') === -1 && secondsOf(t) >= 5; }); }, 10000))) return false;
   const first = secondsOf(await nowRow());
   await sleep(2200);
   const later = secondsOf(await nowRow());
@@ -1520,10 +1520,18 @@ test.run('while a suite runs, the status tab shows one row Running: with the sui
   if (!(await feedNode(monitorTtl('', 0)))) return false;
   return !!(await until(function () { return nowRow().then(function (t) { return t === null; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds a running suite started five seconds ago, reads the row twice two seconds apart, then feeds an end' });
-test.run('while the classifier runs, the status tab shows one row Classifying: with the script being classified', 0.8, async function () {
+test.run('while a rule suite runs on a script, the running row lists the rule suite\'s whole file and the script\'s whole file: Running: spirit/testicle/run/lab/script.js on spirit/zz/script.js', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  const running = JSON.stringify({ suite: 'spirit/testicle/run/lab/script.js', scripts: ['spirit/zz/script.js'], started: Date.now() - 3000, tested: 0, script: 'spirit/zz/script.js' });
+  if (!(await feedNode(monitorTtl(running, 90000)))) return false;
+  if (!(await until(function () { return nowRow().then(function (t) { return !!t && t.indexOf('Running: spirit/testicle/run/lab/script.js on spirit/zz/script.js ') === 0 && secondsOf(t) >= 3; }); }, 10000))) return false;
+  if (!(await feedNode(monitorTtl('', 0)))) return false;
+  return !!(await until(function () { return nowRow().then(function (t) { return t === null; }); }, 10000)) || false;
+}, test.limit.slow, { why: 'it feeds a rule suite running on a script and reads the row, then feeds an end' });
+test.run('while the classifier runs, the status tab shows one row Classifying: with the whole file of the script being classified', 0.8, async function () {
   if (!(await openStatusTab())) return false;
   if (!(await feedNode(monitorTtl(RUNNING_CLASSIFY, 90000)))) return false;
-  if (!(await until(function () { return nowRow().then(function (t) { return !!t && /^Classifying: /.test(t) && t.indexOf('zz') !== -1; }); }, 10000))) return false;
+  if (!(await until(function () { return nowRow().then(function (t) { return t === 'Classifying: spirit/zz/script.js'; }); }, 10000))) return false;
   if (!(await feedNode(monitorTtl('', 0)))) return false;
   return !!(await until(function () { return nowRow().then(function (t) { return t === null; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds a classify run and reads the row, then feeds an end' });
