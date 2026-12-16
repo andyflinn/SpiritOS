@@ -121,6 +121,7 @@ test.run('the token, pasted into the Log in field, logs in', 0.2, function () {
 }, test.limit.quick);
 
 const MEMBERS = 500;
+function wordOf(stem, i) { let w = ''; let n = i; do { w = String.fromCharCode(97 + (n % 26)) + w; n = Math.floor(n / 26); } while (n > 0); return stem + w; }
 const GAP_MS = 250;
 const LS = { home: null, box: null, asker: null, heard: [], seated: 0, len: 0, posted: null, worst: 0, answered: false, ran: false };
 test.run('500 members are seated and connected', 0.2, function () {
@@ -132,7 +133,7 @@ test.run('500 members are seated and connected', 0.2, function () {
   const box = LS.box = S.requireScript('spirit/relay/processor/script.js').createRelay(LS.home);
   box.claim('owner', auth.sign(owner.privateKey, auth.claimMessage('owner')), owner.publicKey);
   for (let i = 0; i < MEMBERS; i++) {
-    const name = 'm' + i;
+    const name = wordOf('m', i);
     const id = auth.generateIdentity(name);
     const minted = box.mint('owner', name, 7, '');
     if (!minted || !minted.invite) continue;
@@ -278,9 +279,9 @@ test.run('two members are on their streams, and one posts to the other, who answ
   auth.writeOwner(RX.home, owner.publicKey);
   const box = S.requireScript('spirit/relay/processor/script.js').createRelay(RX.home);
   box.claim('owner', auth.sign(owner.privateKey, auth.claimMessage('owner')), owner.publicKey);
-  const heard = { A: [], B: [] };
+  const heard = { a: [], b: [] };
   const ids = {};
-  for (const n of ['A', 'B']) {
+  for (const n of ['a', 'b']) {
     const id = ids[n] = auth.generateIdentity(n);
     const minted = box.mint('owner', n, 7, '');
     if (!minted || !minted.invite) return false;
@@ -289,13 +290,13 @@ test.run('two members are on their streams, and one posts to the other, who answ
     const st = box.streamOpen(id.publicKey, auth.sign(id.privateKey, auth.streamMessage(id.publicKey, box.relayPublicKey())), { write: function (chunk) { heard[n].push(String(chunk)); return true; }, close: function () {} });
     if (st && st.ok === false) return false;
   }
-  const text = 'hello B';
-  const posted = await Promise.resolve(box.routePost(ids.A.publicKey, ids.B.publicKey, text, auth.sign(ids.A.privateKey, auth.postMessage(ids.A.publicKey, ids.B.publicKey, text)), 3000));
+  const text = 'hello b';
+  const posted = await Promise.resolve(box.routePost(ids.a.publicKey, ids.b.publicKey, text, auth.sign(ids.a.privateKey, auth.postMessage(ids.a.publicKey, ids.b.publicKey, text)), 3000));
   if (!posted || !posted.hash) return false;
-  const mark = { A: heard.A.length, B: heard.B.length };
-  RX.replied = box.routeReply(ids.B.publicKey, posted.hash, 'ok', auth.sign(ids.B.privateKey, auth.receiptMessage(posted.hash, 'ok')));
+  const mark = { a: heard.a.length, b: heard.b.length };
+  RX.replied = box.routeReply(ids.b.publicKey, posted.hash, 'ok', auth.sign(ids.b.privateKey, auth.receiptMessage(posted.hash, 'ok')));
   await new Promise(function (r) { setTimeout(r, 300); });
-  RX.after = { A: heard.A.slice(mark.A).join(''), B: heard.B.slice(mark.B).join('') };
+  RX.after = { A: heard.a.slice(mark.a).join(''), B: heard.b.slice(mark.b).join('') };
   return (!!RX.replied && RX.replied.ok === true && /event: reply/.test(RX.after.A)) || false;
 }, test.limit.slow, { why: 'it routes a post and a reply, then waits 300 ms' });
 test.run('after an exchange the relay sends the asker no route event', 0.2, function () {
@@ -382,7 +383,7 @@ test.run('a relay with a small RAM figure admits as many members as it serves wi
   if (!own || own.ok === false) return false;
   AD.seated = 1;
   for (let i = 0; i < AD.want + 3; i++) {
-    const name = 'seat' + i;
+    const name = wordOf('seat', i);
     const id = auth.generateIdentity(name);
     const minted = box.mint('owner', name, 7, '');
     if (!minted || minted.ok === false || !minted.invite) { AD.refused = true; break; }
