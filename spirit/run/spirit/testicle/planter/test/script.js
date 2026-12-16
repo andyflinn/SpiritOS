@@ -1,0 +1,53 @@
+'use strict';
+const SPIRIT = require('../../../script.js');
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
+const P = SPIRIT.requireScript('spirit/testicle/planter/script.js');
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
+const ROUTE = 'spirit/testicle/planter/test/script';
+const TREE = tempFolder(ROUTE);
+test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
+const seed = function () {
+  fs.rmSync(TREE, { recursive: true, force: true });
+  fs.mkdirSync(path.join(TREE, 'kept'), { recursive: true });
+  fs.writeFileSync(path.join(TREE, 'kept', 'old.js'), 'old');
+};
+const fake = function () { const afters = []; return { after: function (fn) { afters.push(fn); }, end: function () { afters.forEach(function (fn) { fn(); }); } }; };
+
+test.run('a planted file over an old one, a new file in new folders, and a removed file are all put back as they were when the suite ends', 0.6, function () {
+  seed();
+  const T = fake();
+  const p = P.planter(TREE, T);
+  p.plant('kept/old.js', 'new');
+  p.plant('a/b/c.js', 'made');
+  fs.writeFileSync(path.join(TREE, 'kept', 'gone.js'), 'there');
+  const q = P.planter(TREE);
+  q.remove('kept/gone.js');
+  const planted = fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'new' && fs.existsSync(path.join(TREE, 'a', 'b', 'c.js')) && !fs.existsSync(path.join(TREE, 'kept', 'gone.js'));
+  T.end();
+  q.restore();
+  return (planted && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && !fs.existsSync(path.join(TREE, 'a')) && fs.readFileSync(path.join(TREE, 'kept', 'gone.js'), 'utf8') === 'there') || false;
+}, test.limit.quick);
+test.run('a file planted twice is put back to what stood before the first plant', 0.4, function () {
+  seed();
+  const p = P.planter(TREE);
+  p.plant('kept/old.js', 'one');
+  p.plant('kept/old.js', 'two');
+  p.restore();
+  return fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' || false;
+}, test.limit.quick);
+test.run('it plants nothing outside the tree it is given', 0.4, function () {
+  seed();
+  const p = P.planter(TREE);
+  let refused = false;
+  try { p.plant('../escaped.js', 'x'); } catch (e) { refused = true; }
+  return (refused && !fs.existsSync(path.join(path.dirname(TREE), 'escaped.js'))) || false;
+}, test.limit.quick);
+test.run('a process that ends without its clean-up step, even by an error, still puts its plants back', 0.6, function () {
+  seed();
+  const code = "const P = require(" + JSON.stringify(path.join(__dirname, '..', 'script.js')) + "); const p = P.planter(" + JSON.stringify(TREE) + "); p.plant('kept/old.js', 'crash'); p.plant('x/y.js', 'z'); throw new Error('zz crash');";
+  spawnSync(process.execPath, ['-e', code], { stdio: 'ignore' });
+  return (fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && !fs.existsSync(path.join(TREE, 'x'))) || false;
+}, test.limit.slow, { why: 'it runs a child process that plants and throws' });

@@ -3,7 +3,7 @@
 
 const LOADER = require('../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/job/server/script.js';
 const BRANCH = 'spirit/job/script.js';
 const NAME = 'spirit.job';
@@ -54,9 +54,9 @@ test.run('on a relay it hands the same answers as on a node', 0.2, function () {
 }, test.limit.quick);
 
 test.run('a scratch node comes up', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   return (!!W.node && W.node.up) || false;
-}, test.limit.long, { why: 'it starts a scratch node' });
+}, test.limit.long, { why: 'it takes the node testicle provides' });
 test.run('search with no q answers the node\'s jobs as a bounded list, each keyed by its id', 0.2, async function () {
   const r = await ask(NAME + '.search', {});
   W.items = (r.body && r.body.items) || [];

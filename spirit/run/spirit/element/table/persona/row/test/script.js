@@ -126,7 +126,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
 }, test.limit.quick);
 
 (function () {
-  const { scratchNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
   const B = { node: null, chrome: null, server: null };
   test.after(async function () {
     try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) {  }
@@ -140,7 +140,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   test.run('in a real browser, a persona row is drawn on a node holding a model with a task and one without', 0.2, async function () {
     B.server = require('http').createServer(function (q, s) { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-plain' }, { id: 'm-painter', task: 'text-to-image' }] })); });
     await new Promise(function (r) { B.server.listen(0, '127.0.0.1', r); });
-    B.node = await scratchNode({ servers: ['spirit.app.agent'] });
+    B.node = await providedNode({ servers: ['spirit.app.agent'] });
     if (!B.node || !B.node.up) return false;
     await until(async function () { return !!(await call('spirit.app.agent.debug', {})); }, 30000);
     const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: 'http://127.0.0.1:' + B.server.address().port + '/v1' });
@@ -231,7 +231,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     R.server = require('http').createServer(function (q, s) { q.resume(); q.on('end', function () { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ data: (lists[q.url] || []).map(function (id) { return { id: id }; }) })); }); });
     await new Promise(function (r) { R.server.listen(0, '127.0.0.1', r); });
     const at = 'http://127.0.0.1:' + R.server.address().port;
-    R.node = await PAGE_LOAD.scratchNode({ servers: ['spirit.app.agent'] });
+    R.node = await PAGE_LOAD.providedNode({ servers: ['spirit.app.agent'] });
     if (!R.node || !R.node.up) return false;
     await PAGE_LOAD.until(async function () { return !!(await rCall('spirit.app.agent.debug', {})); }, 30000);
     const a = await rCall('spirit.provider.add', { icon: '🅰', label: 'Aprov', url: at + '/a/v1' });

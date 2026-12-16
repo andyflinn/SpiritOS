@@ -218,7 +218,7 @@ test.run('a scratch node with the agent holds two providers with models, and the
   R.server = require('http').createServer(function (q, s) { q.resume(); q.on('end', function () { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ data: (lists[q.url] || []).map(function (id) { return { id: id }; }) })); }); });
   await new Promise(function (r) { R.server.listen(0, '127.0.0.1', r); });
   const at = 'http://127.0.0.1:' + R.server.address().port;
-  R.node = await PAGE_LOAD.scratchNode({ servers: ['spirit.app.agent'] });
+  R.node = await PAGE_LOAD.providedNode({ servers: ['spirit.app.agent'] });
   if (!R.node || !R.node.up) return false;
   await PAGE_LOAD.until(async function () { return !!(await rCall('spirit.app.agent.debug', {})); }, 30000);
   const a = await rCall('spirit.provider.add', { icon: '🅰', label: 'Aprov', url: at + '/a/v1' });

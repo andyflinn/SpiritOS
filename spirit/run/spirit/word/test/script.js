@@ -328,7 +328,7 @@ test.run('no folder or file below takes a word reserved above it', 0.2, function
 
 test.run('a browser opens the page of a scratch node, for the asks below', 0.2, async function () {
   const chrome = H.findChrome();
-  W.node = await H.scratchNode();
+  W.node = await H.providedNode();
   W.page = chrome && W.node.up ? await H.providedPage(chrome) : null;
   if (!W.page || W.page.error) return false;
   const page = W.page;

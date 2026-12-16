@@ -29,9 +29,9 @@ test.run('Chrome is on this machine', 0.2, function () {
   return !!W.chrome || false;
 }, test.limit.quick);
 test.run('a scratch node comes up with its DEBUG on and testicle on', 0.2, async function () {
-  W.node = await H.scratchNode({ servers: ['spirit.app.testicle'] });
+  W.node = await H.providedNode({ servers: ['spirit.app.testicle'] });
   return (W.node.up && W.node.debug) || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+}, test.limit.slow, { why: 'it takes the node testicle provides' });
 test.run('a page loads the element by itself, and the panel is mounted', 0.2, async function () {
   if (!W.chrome || !W.node || !W.node.up) return false;
   W.page = await H.providedPage(W.chrome);

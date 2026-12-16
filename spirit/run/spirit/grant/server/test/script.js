@@ -3,7 +3,7 @@
 
 const LOADER = require('../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/grant/server/script.js';
 const BRANCH = 'spirit/grant/script.js';
 const NAME = 'spirit.grant';
@@ -52,7 +52,7 @@ test.run('on a relay it hands the same answers as on a node', 0.2, function () {
 }, test.limit.quick);
 
 test.run('a scratch node comes up, its own key read from its card', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   if (!W.node || !W.node.up) return false;
   W.own = String(((await ask('spirit.card', {})).body || {}).publicKey || '');
   W.path = W.declared.length ? NAME + '.' + W.declared[0] : '';
