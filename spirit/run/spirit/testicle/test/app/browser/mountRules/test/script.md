@@ -35,7 +35,7 @@ the box: *"a new general test, spirit/test/app-child-browser.js: every element u
 node with its app's server on, is red unless it loaded its own app's api.js and data.js."*
 
 - Its reach: a script under `spirit/app/<name>/`, in no test folder.
-- One scratch node (the tracked files) with the server of every app judged turned on, where the app's folder holds one
+- The one node its runner hands it, and the one browser its runner provides (goal/G49.70, Andy: *"general tests are not allowed to start lab nodes or browsers, even in an if (){ start shit: } block"*): it starts neither; handed none, it is red. On that node the server of every app judged is turned on (spirit.app.active), where the app's folder holds one
   (`spirit/app/<name>/<name>.js`; Andy: *"a server MUST be mounted if a mountable server exists in that app folder before a
   test is conducted"*); no page is opened before each of them answers its interface.
 - Each script is opened alone on the mount page (`spirit/app/testicle/pages/mount.html`, at the address `pages.url` gives), `spirit.js` and that file. Whether

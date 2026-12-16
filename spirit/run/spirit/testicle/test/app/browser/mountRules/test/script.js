@@ -10,8 +10,8 @@ const SUITE = 'spirit/testicle/run/browser/script.js';
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 
 const RULE = S.requireScript('spirit/testicle/test/app/browser/mountRules/script.js');
-test.run('it hands out appliesTo, its resource browser, own true, its forbids and checks', 0.4, function () {
-  return (typeof RULE.appliesTo === 'function' && RULE.resource === 'browser' && RULE.own === true && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
+test.run('it hands out appliesTo, its resource browser, own false (it takes the node its runner hands it), its forbids and checks', 0.4, function () {
+  return (typeof RULE.appliesTo === 'function' && RULE.resource === 'browser' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -123,7 +123,7 @@ test.run('the general test is run on six elements, the hang among them, and watc
       if (/chrome/.test(p.args) && /--headless/.test(p.args) && /--user-data-dir=/.test(p.args) && !/--type=/.test(p.args)) W.chromes.add(p.pid);
     });
     if (!W.firstAt && newestTested(ELEMENTS[0]) > W.startAt) W.firstAt = Date.now();
-    await sleep(250);
+    await Promise.race([done, sleep(90)]);
   }
   if (!ended) {
     W.hung = true;

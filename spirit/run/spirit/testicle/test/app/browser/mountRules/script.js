@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const { until, findChrome, scratchNode, chromePage } = H;
+const { until, findChrome, chromePage } = H;
 let test = null;
 const appOf = function (rel) { return (/^spirit\/app\/([^/]+)\/.+\.js$/.exec(rel) || [])[1] || ''; };
 const FILES = S.requireScript('spirit/fs/fileSystem/script.js');
@@ -24,8 +24,6 @@ function cleanup() {
   test.after(async function () {
     try { if (W.page && W.page.sock) W.page.sock.close(); } catch (e) {  }
     try { if (W.page && W.page.kid) W.page.kid.kill(); } catch (e) {  }
-    try { if (W.chrome && W.chrome.close) W.chrome.close(); } catch (e) {  }
-    if (W.node && W.node.release) await W.node.release();
   });
 }
 
@@ -55,20 +53,21 @@ async function sharedLoad(rel, tools) {
   W.reports[rel] = await heldOn(P.page, appOf(rel));
   return P;
 }
-async function world(tools) {
+async function world(tools, shared) {
   if (!TARGETS.length) { W.fail = true; return; }
   const chrome = findChrome();
   if (!chrome) { W.fail = true; return; }
-  const one = tools && typeof tools.shared === 'function' && TARGETS.length === 1 ? TARGETS[0] : '';
+  const one = shared && tools && typeof tools.shared === 'function' && TARGETS.length === 1 ? TARGETS[0] : '';
   if (one) {
     const P = await sharedLoad(one, tools);
     if (P.fail || !P.page) { W.fail = true; sayWorld(); W.worldSaid = true; judge(one); return; }
     if (!judgedApps().length) { sayWorld(); W.worldSaid = true; judge(one); return; }
   }
   const apps = Array.from(new Set(TARGETS.map(appOf))).filter(hasServer);
-  const chromeStarted = process.env.SPIRIT_CHROME_PORT ? Promise.resolve(null) : H.sharedChrome(chrome);
-  W.node = await scratchNode({ servers: apps.map(function (n) { return S.dottedPath('spirit/app/' + n); }) });
-  W.chrome = await chromeStarted;
+  if (!process.env.SPIRIT_CHROME_PORT) { W.fail = true; return; }
+  W.node = tools && tools.node && tools.node.node;
+  if (!W.node || !W.node.base) { W.fail = true; return; }
+  for (const a of apps) await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: S.dottedPath('spirit/app/' + a), active: true } }) }).then(null, function () {  });
   if (!W.node.up || !W.node.debug) { W.fail = true; return; }
   const silent = [];
   W.answered = {};
@@ -81,10 +80,6 @@ async function world(tools) {
     if (!ok) silent.push(a);
   }
   if (silent.length) { W.fail = true; return; }
-  if (W.chrome) {
-    if (W.chrome.error) { W.fail = true; return; }
-    process.env.SPIRIT_CHROME_PORT = String(W.chrome.port);
-  }
   sayWorld();
   W.worldSaid = true;
   const closePage = function () { try { if (W.page && W.page.sock) W.page.sock.close(); } catch (e) {  } try { if (W.page && W.page.kid) W.page.kid.kill(); } catch (e) {  } try { if (W.page && W.page.profile) fs.rmSync(W.page.profile, { recursive: true, force: true }); } catch (e) {  } W.page = null; };
@@ -245,7 +240,7 @@ function appliesTo(scriptPath) {
 }
 function start(R, tools) {
   TARGETS = (R.given.length ? R.given : tools.files().all.filter(function (f) { return f.indexOf('spirit/app/') === 0; })).filter(inReach);
-  return world(R.shared ? tools : null).then(null, function () { W.fail = true; }).then(function () {
+  return world(tools, !!R.shared).then(null, function () { W.fail = true; }).then(function () {
     if (!W.worldSaid) sayWorld();
     TARGETS.forEach(function (rel) { if (!W.judged[rel] && W.fail) judge(rel); });
     if (!W.apps) { W.appsFail = true; judgedApps().forEach(function (k) { judgeApp(Object.assign({ key: k }, declared(k))); }); }
@@ -270,4 +265,4 @@ function checks(scriptPath, tools) {
 }
 
 const FORBIDS_NAMES = [];
-module.exports = { appliesTo: appliesTo, resource: 'browser', own: true, forbids: FORBIDS_NAMES, checks: checks };
+module.exports = { appliesTo: appliesTo, resource: 'browser', own: false, forbids: FORBIDS_NAMES, checks: checks };
