@@ -284,8 +284,9 @@ function sweep(when) {
   } catch (e) {  }
   let profiles = '';
   try { profiles = spirit.requireScript('spirit/tempFolder/script.js').path('spirit/test/headLessChrome'); } catch (e) { profiles = ''; }
-  const chromes = profiles ? chromesOn(profiles) : [];
-  const pairs = records.length || chromes.length ? processPairs() : [];
+  const rows = process.platform === 'linux' || !(profiles || records.length) ? null : processRows();
+  const chromes = profiles ? chromesOn(profiles, rows) : [];
+  const pairs = records.length || chromes.length ? processPairs(rows) : [];
   const mine = world && world.kid && world.kid.pid ? treeOf(world.kid.pid, pairs) : [];
   const beside = [];
   pairs.forEach(function (p) { if (p[1] === process.ppid && p[0] !== process.pid && records.some(function (r) { return r.pid === p[0]; })) beside.push.apply(beside, treeOf(p[0], pairs)); });
@@ -306,7 +307,15 @@ function sweep(when) {
   logError('sweep ' + when + ': ending ' + pids.length + ' loitering process(es): ' + pids.join(' '), null);
   pids.forEach(endTree);
 }
-function processPairs() {
+function processRows() {
+  const list = process.platform === 'win32'
+    ? ['powershell', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)" }']]
+    : ['ps', ['-A', '-o', 'pid=,ppid=,args=']];
+  let out = '';
+  try { out = execFileSync(list[0], list[1], { encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1 << 24 }); } catch (e) { return []; }
+  return out.split(/\r?\n/).map(function (l) { const m = /^\s*(\d+)\s+(\d+)\s?(.*)$/.exec(l); return m ? [Number(m[1]), Number(m[2]), m[3] || ''] : null; }).filter(Boolean);
+}
+function processPairs(rows) {
   let pairs = [];
   try {
     if (process.platform === 'linux') {
@@ -314,11 +323,7 @@ function processPairs() {
         try { const st = fs.readFileSync('/proc/' + d + '/stat', 'utf8'); return [Number(d), Number(st.slice(st.lastIndexOf(')') + 2).split(' ')[1])]; } catch (e) { return null; }
       }).filter(Boolean);
     } else {
-      const list = process.platform === 'win32'
-        ? ['powershell', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId)" }']]
-        : ['ps', ['-A', '-o', 'pid=,ppid=']];
-      pairs = execFileSync(list[0], list[1], { encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1 << 24 }).split(/\r?\n/)
-        .map(function (l) { const m = /^\s*(\d+)\s+(\d+)/.exec(l); return m ? [Number(m[1]), Number(m[2])] : null; }).filter(Boolean);
+      pairs = (rows || processRows()).map(function (r) { return [r[0], r[1]]; });
     }
   } catch (e) { pairs = []; }
   return pairs;
@@ -336,7 +341,7 @@ function endTree(pid) {
   (function down(p) { kids.filter(function (m) { return Number(m[2]) === p; }).forEach(function (m) { down(Number(m[1])); try { process.kill(Number(m[1]), 'SIGKILL'); } catch (e) {  } }); }(pid));
   try { process.kill(pid, 'SIGKILL'); } catch (e) {  }
 }
-function chromesOn(profiles) {
+function chromesOn(profiles, rows) {
   const want = path.resolve(profiles).toLowerCase();
   if (process.platform === 'linux') {
     try {
@@ -345,12 +350,7 @@ function chromesOn(profiles) {
       }).map(Number);
     } catch (e) { return []; }
   }
-  const list = process.platform === 'win32'
-    ? ['powershell', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)" }']]
-    : ['ps', ['-A', '-o', 'pid=,args=']];
-  let out = '';
-  try { out = execFileSync(list[0], list[1], { encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1 << 24 }); } catch (e) { return []; }
-  return out.split(/\r?\n/).map(function (l) { const m = /^\s*(\d+)\s+(.*)$/.exec(l); return m && m[2].toLowerCase().split('/').join(path.sep).indexOf(want) !== -1 ? Number(m[1]) : 0; }).filter(Boolean);
+  return (rows || processRows()).filter(function (r) { return r[2].toLowerCase().split('/').join(path.sep).indexOf(want) !== -1; }).map(function (r) { return r[0]; });
 }
 function waits(why) {
   if (why === waitedFor) return;
