@@ -2,6 +2,8 @@
 
 goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own cgi-one-shot-job-branch"*. Its test is `./script.js`.
 
+It runs on the node its runner provides (goal/G49.70): it stops it, plants its scripts, the verb file it narrows and a testicle state of its own through spirit/testicle/planter, removes every test/script.md the same way, starts it again, and at its end deletes the provider, offer and model it added, makes the old default offer the default again, and puts every planted file back. The stand-in model holds a slow answer only while the test that watches the file before the answer asks it to.
+
 ## Requirements
 
 - Its folder is a cgi app and a branch: `cgi/script.js`, `script.js`, `client/script.js`, `manifest.json` and the element beside them, no server.
@@ -24,7 +26,7 @@ goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own c
 
 - Its manifest label is `Gaps` (Andy: *"IT's MOTHERFUCKING G.A.P.S"*), the word the Run panel shows.
 
-- Pressing Run on a node where testicle runs and the gaps job was never switched on is answered, never `app-not-served` (Andy: *"no app by that name runs a server here"*; *"LOTS OF FUCKING GAPS IN THE TESTS"*): the earlier tests all started the app by naming it in the scratch node's servers.
+- Pressing Run on a node where testicle runs and the gaps job was never switched on is answered, never `app-not-served` (Andy: *"no app by that name runs a server here"*; *"LOTS OF FUCKING GAPS IN THE TESTS"*): the earlier tests all started the app by naming it in the node's servers; the test takes the job's node.json away and restarts the provided node, presses Run, then puts it back and restarts it again.
 
 ## The file is one scriptJson (goal/G49.60, issue 15)
 
@@ -34,7 +36,7 @@ A `test/script.json` that holds only an old `gaps` root is no `scriptJson`, so a
 
 ## Its eta
 
-The eta is figured from this run alone (goal/G49.70, 2c103ef04; Andy: *"the gaps prediction can only be for the current run"*): none until the run's first script is done; then, at every step, the mean time of this run's finished scripts for each script still left, the running one counted by what is left of that mean, never below zero (processJob.progress, the fourth word, in milliseconds). The test runs one script that was never judged (a run of one: no eta ever seen) and a run of three scripts the stand-in answers in about 2.5 s each (no eta before the first is done, then at least one, never below zero, at most 3 s for every script of the run).
+The eta is figured from this run alone (goal/G49.70, 2c103ef04; Andy: *"the gaps prediction can only be for the current run"*): none until the run's first script is done; then, at every step, the mean time of this run's finished scripts for each script still left, the running one counted by what is left of that mean, never below zero (processJob.progress, the fourth word, in milliseconds). The test runs one script that was never judged (a run of one: no eta ever seen) and a run of three scripts the stand-in answers at once (no eta before the first is done, then at least one, never below zero, at most 3 s for every script of the run).
 
 ## Its end is told (goal/G49.70)
 

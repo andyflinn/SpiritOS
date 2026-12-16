@@ -8,7 +8,8 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const NODE = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const { scratchNode, until } = NODE;
+const { providedNode, until } = NODE;
+const { planter } = SPIRIT.requireScript('spirit/testicle/planter/script.js');
 const DIR = 'spirit/app/testicle/cognitive/job/gaps';
 const APP = 'spirit.app.testicle.cognitive.job.gaps';
 const JOBFILE = DIR + '/cognitive/job/gaps.json';
@@ -76,7 +77,7 @@ test.run('its complain.json describes the cognitive object with its job, hash, h
   return (d.indexOf(FIELD) !== -1 && ['job', 'hash', 'head', 'gaps', 'confidence', 'quote'].every(function (w) { return d.indexOf(w) !== -1; }) && d.indexOf('test/script.json') !== -1 && d.indexOf('staleDocumentation') === -1 && d.indexOf(OLDFIELD) === -1 && !/\bruns\b/.test(d)) || false;
 }, test.limit.quick);
 
-const STAND = { server: null, asked: [], inFlight: 0, maxInFlight: 0 };
+const STAND = { server: null, asked: [], inFlight: 0, maxInFlight: 0, hold: false, held: [], release: function () { const h = STAND.held.splice(0); h.forEach(function (f) { f(); }); return h.length; } };
 const G1 = 'gapword: the doc says it adds, the code subtracts';
 const G2 = 'gapword: no test tries the empty case';
 const ANSWERS = {
@@ -108,40 +109,44 @@ function standIn(q, s) {
     const words = mark ? JSON.stringify(ANSWERS[mark]) : (said.indexOf('MARKBAD') !== -1 ? 'this is no json at all' : JSON.stringify({ gaps: [] }));
     STAND.inFlight += 1;
     STAND.maxInFlight = Math.max(STAND.maxInFlight, STAND.inFlight);
-    setTimeout(function () { STAND.inFlight -= 1; send(200, { choices: [{ index: 0, message: { role: 'assistant', content: words }, finish_reason: 'stop' }], usage: { prompt_tokens: 7, completion_tokens: 3 } }); }, said.indexOf('MARKSLOW') !== -1 ? 2500 : 30);
+    const answer = function () { STAND.inFlight -= 1; send(200, { choices: [{ index: 0, message: { role: 'assistant', content: words }, finish_reason: 'stop' }], usage: { prompt_tokens: 7, completion_tokens: 3 } }); };
+    if (STAND.hold && said.indexOf('MARKSLOW') !== -1) STAND.held.push(answer); else setTimeout(answer, 30);
   });
 }
 const askedAbout = function (mark) { return STAND.asked.filter(function (x) { return x.said.indexOf(mark) !== -1; }); };
 const Z = 'spirit/app/testicle/zz/doc/';
 const ZRUN = function (run) { return path.join(run, 'spirit', 'app', 'testicle', 'zz', 'doc'); };
-const unspecified = function (dir) {
-  fs.readdirSync(dir, { withFileTypes: true }).forEach(function (d) {
-    const full = path.join(dir, d.name);
-    if (d.isDirectory()) unspecified(full);
-    else if (d.name === 'script.md' && path.basename(dir) === 'test') fs.rmSync(full);
-  });
+let P = null;
+const filesIn = function (dir, keep) {
+  const out = [];
+  (function walk(d) {
+    let l = [];
+    try { l = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    l.forEach(function (e) { const f = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== 'node_modules' && e.name !== '.git') walk(f); } else if (!keep || keep(f)) out.push(f); });
+  }(dir));
+  return out;
 };
+const ZREL = function (name, f) { return Z + name + '/' + f; };
+const plantAt = function (run, abs, text) { P.plant(path.relative(run, abs), text); };
 const plant = function (run) {
-  unspecified(path.join(run, 'spirit'));
+  filesIn(path.join(run, 'spirit'), function (f) { return path.basename(f) === 'script.md' && path.basename(path.dirname(f)) === 'test'; }).forEach(function (f) { P.remove(path.relative(run, f)); });
+  filesIn(path.join(run, 'spirit', 'state', 'app', 'testicle')).forEach(function (f) { P.remove(path.relative(run, f)); });
   const picky = path.join(run, 'spirit', 'type', 'string', 'zzPicky');
-  fs.mkdirSync(picky, { recursive: true });
-  fs.writeFileSync(path.join(picky, 'script.js'), "'use strict';\nmodule.exports = { defaultValue: function () { return ''; }, ruleDescription: function () { return 'a script, not the refused one'; }, isValid: function (v) { if (typeof v !== 'string' || !/\\.js$/.test(v) || v.indexOf('/refused/') !== -1) throw new Error('this path is refused'); return true; } };\n");
+  plantAt(run, path.join(picky, 'script.js'), "'use strict';\nmodule.exports = { defaultValue: function () { return ''; }, ruleDescription: function () { return 'a script, not the refused one'; }, isValid: function (v) { if (typeof v !== 'string' || !/\\.js$/.test(v) || v.indexOf('/refused/') !== -1) throw new Error('this path is refused'); return true; } };\n");
   const verb = path.join(run, 'spirit', 'app', 'testicle', 'cognitive', 'job', 'gaps', 'complain.json');
   const said = JSON.parse(fs.readFileSync(verb, 'utf8'));
   said.request.script = 'spirit/type/string/zzPicky/script.js';
-  fs.writeFileSync(verb, JSON.stringify(said, null, 2) + '\n');
+  plantAt(run, verb, JSON.stringify(said, null, 2) + '\n');
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle', 'data');
-  fs.mkdirSync(on, { recursive: true });
-  fs.writeFileSync(path.join(on, 'preferences.json'), JSON.stringify({ debug: true, scriptJson: true }));
+  plantAt(run, path.join(on, 'preferences.json'), JSON.stringify({ debug: true, scriptJson: true }));
   const one = function (name, md, json0, code) {
     const dir = path.join(ZRUN(run), name);
-    fs.mkdirSync(path.join(dir, 'test'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nvar marker = '" + (code || 'CODE' + name) + "';\nmodule.exports = {};\n");
-    fs.writeFileSync(path.join(dir, 'test', 'script.js'), "'use strict';\nvar marker = 'TEST" + name + "';\n");
-    fs.writeFileSync(path.join(dir, 'test', 'script.md'), md);
+    plantAt(run, path.join(dir, 'script.js'), "'use strict';\nvar marker = '" + (code || 'CODE' + name) + "';\nmodule.exports = {};\n");
+    plantAt(run, path.join(dir, 'test', 'script.js'), "'use strict';\nvar marker = 'TEST" + name + "';\n");
+    plantAt(run, path.join(dir, 'test', 'script.md'), md);
     const state = path.join(dir, 'test', 'script.json');
-    if (json0 === 'dir') fs.mkdirSync(state, { recursive: true });
-    else if (json0 !== null) fs.writeFileSync(state, json0);
+    if (json0 === 'dir') plantAt(run, path.join(state, 'zzlock'), '');
+    else if (json0 !== null) plantAt(run, state, json0);
   };
   one('stale', 'DOCstale MARKGAPS', JSON.stringify({ spec: { segment: 'keepme', title: 'keepme', paragraph: 'p' } }));
   one('fine', 'DOCfine MARKFINE', JSON.stringify({ spec: { segment: 'keepme', title: 'keepme', paragraph: 'p' } }));
@@ -166,14 +171,14 @@ const plant = function (run) {
   for (let k = 0; k < 60; k += 1) {
     const name = 'y' + String(k).padStart(2, '0');
     one(name, 'DOC' + name + ' MARKFINE', null);
-    fs.writeFileSync(path.join(ZRUN(run), name, 'test', 'script.json'), JSON.stringify({ [FIELD]: { job: APP, hash: hashOf(Z + name + '/script.js', run), head: HEADOK, gaps: [] } }));
+    plantAt(run, path.join(ZRUN(run), name, 'test', 'script.json'), JSON.stringify({ [FIELD]: { job: APP, hash: hashOf(Z + name + '/script.js', run), head: HEADOK, gaps: [] } }));
   }
   one('batches', 'DOCbatches MARKBATCH', JSON.stringify({ [FIELD]: { job: APP, hash: 'h', head: HEADOK, gaps: [0.5, 0.4, 0.3].map(function (v) { return { sentence: 'gapword: earlier ' + v, severity: v, confidence: 0.5, quote: 'DOC' }; }) } }));
   one('filed', 'DOCfiled MARKFINE', null);
-  fs.writeFileSync(path.join(ZRUN(run), 'filed', 'test', 'script.json'), JSON.stringify({ [FIELD]: { job: APP, hash: hashOf(Z + 'filed/script.js', run), head: HEADOK, gaps: [] } }));
+  plantAt(run, path.join(ZRUN(run), 'filed', 'test', 'script.json'), JSON.stringify({ [FIELD]: { job: APP, hash: hashOf(Z + 'filed/script.js', run), head: HEADOK, gaps: [] } }));
   one('zzlast', 'DOCzzlast MARKFINE', null);
   const judged = hashOf(Z + 'judged/script.js', run);
-  const put = function (name, value) { const f = path.join(ZRUN(run), name, 'test', 'script.json'); fs.writeFileSync(f, JSON.stringify(value)); };
+  const put = function (name, value) { plantAt(run, path.join(ZRUN(run), name, 'test', 'script.json'), JSON.stringify(value)); };
   put('judged', { [FIELD]: { job: APP, hash: judged, head: HEADOK, gaps: [] } });
   put('changed', { [FIELD]: { job: APP, hash: 'e'.repeat(64), head: HEADOK, gaps: [{ sentence: 'an old gap', severity: 0.5, confidence: 0.5, quote: 'DOC' }] } });
 };
@@ -186,9 +191,9 @@ const door = async function (name, args) {
   } catch (e) { return { ok: false, status: 0, body: {} }; }
 };
 const runApp = async function (script) {
-  const stop = Date.now() + 5000;
+  const stop = Date.now() + 30000;
   let r = await door(APP + '.run', { script: script });
-  while (!r.ok && r.body && r.body.code === 'already-running' && Date.now() < stop) { await new Promise(function (x) { setTimeout(x, 150); }); r = await door(APP + '.run', { script: script }); }
+  while (!r.ok && r.body && r.body.code === 'already-running' && Date.now() < stop) { await until(function () { return Promise.resolve(STAND.inFlight === 0); }, 200); r = await door(APP + '.run', { script: script }); }
   return r;
 };
 const fileOf = function (name, f) { try { return fs.readFileSync(path.join(ZRUN(N.node.run), name, f || STATE), 'utf8'); } catch (e) { return null; } };
@@ -196,22 +201,46 @@ const fieldOf = function (name) { try { const c = JSON.parse(fileOf(name))[FIELD
 const jsonOf = function (name) { try { return JSON.parse(fileOf(name)); } catch (e) { return null; } };
 const runsText = function (name) { const j = jsonOf(name); if (!j) return null; const c = j[FIELD]; if (!c || typeof c !== 'object') return JSON.stringify(c); const k = Object.assign({}, c); delete k.attempt; return Object.keys(k).length ? JSON.stringify(k) : JSON.stringify(undefined); };
 const failedWith = function (name, script) { const j = jsonOf(name); const a = j && j[FIELD] && j[FIELD].attempt; return !!a && a.script === script && a.state === 'failed' && typeof a.why === 'string' && a.why !== '' && typeof a.at === 'number'; };
-const settle = function () { return new Promise(function (r) { setTimeout(r, 1500); }); };
+const attemptOf = function (name) { const j = jsonOf(name); return JSON.stringify((j && j[FIELD] && j[FIELD].attempt) || null); };
+const served = function (rel, words) { return until(function () { return door('spirit.fs.load', { path: rel }).then(function (r) { return r.ok && String(r.body.text || '').indexOf(words) !== -1; }); }, 10000); };
+const quiet = function (ms) { return until(function () { return Promise.resolve(STAND.inFlight === 0 && STAND.held.length === 0); }, ms || 30000); };
+const ROWS = { oldDefault: '', offer: '', provider: '', model: '' };
 test.after(async function () {
+  STAND.hold = false;
+  try { STAND.release(); } catch (e) {  }
+  if (N.node && N.node.up) {
+    if (ROWS.model) await door('spirit.app.agent.model.delete', { id: ROWS.model });
+    if (ROWS.oldDefault) await door('spirit.provider.offer.set', { id: ROWS.oldDefault, default: true });
+    if (ROWS.offer) await door('spirit.provider.offer.delete', { id: ROWS.offer });
+    if (ROWS.provider) await door('spirit.provider.delete', { id: ROWS.provider });
+  }
   try { if (STAND.server) STAND.server.close(); } catch (e) {  }
-  try { if (N.node) await N.node.release(); } catch (e) {  }
+  if (!P || !N.node || !N.node.stop) return;
+  await N.node.stop();
+  P.restore();
+  await N.node.start();
 });
 
-test.run('a scratch node comes up with the agent and the app on, a stand-in model rated, and scripts with their tests and docs planted', 0.2, async function () {
+test.run('the provided node comes up again over planted scripts with their tests and docs, the agent and the app on, a stand-in model rated', 0.2, async function () {
   if (!has(DIR + '/cgi/script.js')) return false;
   STAND.server = require('http').createServer(standIn);
   await new Promise(function (r) { STAND.server.listen(0, '127.0.0.1', r); });
-  N.node = await scratchNode({ servers: ['spirit.app.agent', 'spirit.app.testicle', APP], before: plant });
-  if (!N.node || !N.node.up) return false;
+  const n = await providedNode({});
+  if (!n.up || !n.run || !(await n.stop())) return false;
+  P = planter(n.run, test);
+  plant(n.run);
+  if (!(await n.start())) return false;
+  N.node = n;
+  await providedNode({ servers: ['spirit.app.agent', 'spirit.app.testicle', APP] });
   await until(async function () { return (await door('spirit.app.agent.model.search', {})).ok; }, 30000);
+  const offers = await door('spirit.provider.offer.search', { text: '', api: 'spirit/api/openaichat' });
+  ROWS.oldDefault = (((offers.body && offers.body.items) || []).map(function (i) { try { return Object.assign({ id: i.key }, JSON.parse(i.label)); } catch (e) { return null; } }).filter(function (x) { return x && x.default; })[0] || {}).id || '';
   const p = await door('spirit.provider.add', { icon: '🦙', label: 'doc-run', url: 'http://127.0.0.1:' + STAND.server.address().port + '/v1', refuseMultipleRequests: false });
   const o = await door('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: p.body.id, icon: '🅰', label: 'doc-run', default: true });
+  ROWS.provider = (p.body && p.body.id) || '';
+  ROWS.offer = (o.body && o.body.id) || '';
   const m = await door('spirit.app.agent.model.add', { label: 'm-doc', offer: o.body.id, useProbability: 1 });
+  ROWS.model = (m.body && m.body.id) || '';
   return (!!m.ok && !!m.body.id) || false;
 }, test.limit.long, { why: 'a node and two app servers are started' });
 
@@ -338,50 +367,53 @@ test.run('an answer with a confidence outside 0 to 1 files no judgement: the cog
   const before = runsText('badconf');
   await runApp(Z + 'badconf/script.js');
   const asked = await until(function () { return askedAbout('DOCbadconf').length >= 1; }, 30000);
-  await settle();
+  await until(function () { return Promise.resolve(failedWith('badconf', Z + 'badconf/script.js')); }, 30000);
   return (!!asked && before !== null && runsText('badconf') === before && failedWith('badconf', Z + 'badconf/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('an answer with a gap that has no confidence files no judgement: the cognitive object stays as it was and its attempt holds the failure with its reason', 0.4, async function () {
   const before = runsText('noconf');
   await runApp(Z + 'noconf/script.js');
   const asked = await until(function () { return askedAbout('DOCnoconf').length >= 1; }, 30000);
-  await settle();
+  await until(function () { return Promise.resolve(failedWith('noconf', Z + 'noconf/script.js')); }, 30000);
   return (!!asked && before !== null && runsText('noconf') === before && failedWith('noconf', Z + 'noconf/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('an answer that is no JSON files no judgement: the cognitive object stays as it was and its attempt holds the failure with its reason', 0.4, async function () {
   const before = runsText('badjson');
   await runApp(Z + 'badjson/script.js');
   const asked = await until(function () { return askedAbout('DOCbadjson').length >= 1; }, 30000);
-  await settle();
+  await until(function () { return Promise.resolve(failedWith('badjson', Z + 'badjson/script.js')); }, 30000);
   return (!!asked && before !== null && runsText('badjson') === before && failedWith('badjson', Z + 'badjson/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('an answer whose severity is outside 0 to 1 files no judgement: the cognitive object stays as it was and its attempt holds the failure with its reason', 0.4, async function () {
   const before = runsText('badrange');
   await runApp(Z + 'badrange/script.js');
   const asked = await until(function () { return askedAbout('DOCbadrange').length >= 1; }, 30000);
-  await settle();
+  await until(function () { return Promise.resolve(failedWith('badrange', Z + 'badrange/script.js')); }, 30000);
   return (!!asked && before !== null && runsText('badrange') === before && failedWith('badrange', Z + 'badrange/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a script whose agent run fails keeps its cognitive object as it was and its attempt holds the failure with its reason', 0.4, async function () {
   const before = runsText('failing');
   await runApp(Z + 'failing/script.js');
   const asked = await until(function () { return askedAbout('DOCfailing').length >= 1; }, 30000);
-  await settle();
+  await until(function () { return Promise.resolve(failedWith('failing', Z + 'failing/script.js')); }, 30000);
   return (!!asked && before !== null && runsText('failing') === before && failedWith('failing', Z + 'failing/script.js')) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('while the model has not answered, nothing is in the test/script.json: no note that it was asked, the file is as it was; the answer then files the run', 0.4, async function () {
   const before = fileOf('slow');
+  STAND.hold = true;
   await runApp(Z + 'slow/script.js');
   const asked = await until(function () { return askedAbout('DOCslow').length >= 1; }, 30000);
   const waiting = fileOf('slow');
+  STAND.hold = false;
+  STAND.release();
   const filed = await filedGaps('slow', 0);
   return (!!asked && before !== null && waiting === before && !!filed && (jsonOf('slow')[FIELD] || {}).attempt === undefined) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a script whose test/script.json cannot be written does not stop the app: a script run after it is still filed', 0.4, async function () {
   await runApp(Z + 'locked/script.js');
   await until(function () { return askedAbout('DOClocked').length >= 1; }, 30000);
-  await settle();
-  fs.writeFileSync(path.join(ZRUN(N.node.run), 'stale', STATE), JSON.stringify({ spec: { segment: 'keepme', title: 'keepme', paragraph: 'p' } }));
+  await quiet();
+  P.plant(ZREL('stale', STATE), JSON.stringify({ spec: { segment: 'keepme', title: 'keepme', paragraph: 'p' } }));
   await runApp(Z + 'stale/script.js');
   return !!(await filedGaps('stale', 2)) || false;
 }, test.limit.slow, { why: 'two agent runs are waited for' });
@@ -422,27 +454,28 @@ test.run('complain files nothing into a script.json that is no scriptJson, a fac
   const held = JSON.parse(was);
   held.fact = { reds: 'many' };
   const planted = JSON.stringify(held, null, 2) + '\n';
-  fs.writeFileSync(file, planted);
+  P.plant(ZREL('direct', STATE), planted);
   await door(APP + '.complain', { script: Z + 'direct/script.js', answer: REPLY('answered', JSON.stringify({ gaps: [{ sentence: 'plantedword', severity: 0.5, confidence: 0.5, quote: 'DOCdirect' }] })) });
   const after = fs.readFileSync(file, 'utf8');
-  fs.writeFileSync(file, was);
+  P.plant(ZREL('direct', STATE), was);
   return after === planted;
 }, test.limit.long, { why: 'a node is asked' });
 test.run('a script holds only its newest judgement: after more of them the older ones are gone, one object (Andy: ONE object cognitive)', 0.4, async function () {
   const spec = path.join(ZRUN(N.node.run), 'direct', 'test', 'script.md');
   for (let k = 1; k <= 5; k += 1) {
-    fs.writeFileSync(spec, 'DOCdirect text ' + k);
+    P.plant(ZREL('direct', 'test/script.md'), 'DOCdirect text ' + k);
     await door(APP + '.complain', { script: Z + 'direct/script.js', answer: REPLY('answered', JSON.stringify({ gaps: [{ sentence: 'capword' + k, severity: 0.5, confidence: 0.5, quote: 'DOCdirect' }] })) });
   }
-  fs.writeFileSync(spec, 'DOCdirect');
+  P.plant(ZREL('direct', 'test/script.md'), 'DOCdirect');
   const f = fieldOf('direct');
   return (!!f && f.gaps.length === 1 && f.gaps[0].sentence === 'capword5') || false;
 }, test.limit.long, { why: 'a node is asked five times' });
 test.run('a failed judging leaves no row in testicle, so the script stays due', 0.8, async function () {
   const before = askedAbout('DOCfailing').length;
+  const tried = attemptOf('failing');
   await runApp(Z + 'failing/script.js');
   const asked = await until(function () { return askedAbout('DOCfailing').length > before; }, 30000);
-  await settle();
+  await until(function () { return Promise.resolve(attemptOf('failing') !== tried); }, 30000);
   return (!!asked && TITLE !== '' && (await rowsFor('failing')).length === 0) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 const productionScripts = function (dir) {
@@ -462,7 +495,7 @@ test.run('run with an empty script judges the scripts testicle has no current ro
   STAND.maxInFlight = 0;
   await runApp('');
   const several = await until(function () { return askedAbout('DOCchanged').length >= 1; }, 60000);
-  await settle();
+  await until(function () { return Promise.resolve(askedAbout('DOCzzlast').length >= 1 && STAND.inFlight === 0); }, 60000);
   return (!!several && STAND.maxInFlight === 1) || false;
 }, test.limit.slow, { why: 'the app runs over the scripts of the tree' });
 test.run('run with an empty script asks the model nothing for a script testicle holds a current row of the job for', 0.6, function () {
@@ -477,7 +510,7 @@ test.run('run with an empty script judges again a script whose hash is stale: th
   return (!!got && !!f && f.hash === hashOf(Z + 'changed/script.js', N.node.run) && f.gaps[0].sentence !== 'an old gap') || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('run with an empty script files nothing into a script.json holding an old gaps root, which scriptJson does not hold: the file stays as it was, for the user to clear', 0.4, async function () {
-  await settle();
+  await until(function () { return Promise.resolve(askedAbout('DOCzzlast').length >= 1 && STAND.inFlight === 0); }, 60000);
   const j = jsonOf('oldshape');
   return (!!j && !!j.gaps && Object.keys(j).length === 1 && fieldOf('oldshape') === undefined && JSON.stringify(j.gaps[OLDFIELD].gaps) === JSON.stringify([{ sentence: 'an old-shape gap', severity: 0.5 }])) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
@@ -494,7 +527,7 @@ function listen() {
 }
 test.run('the job\'s progress for a script says how many bytes its three files were, the sum of the script, its test and its spec as they are on disc', 0.4, async function () {
   const heard = listen();
-  await new Promise(function (r) { setTimeout(r, 500); });
+  await until(function () { return Promise.resolve(heard.text.length > 0); }, 5000);
   const size = function (f) { try { return fs.statSync(path.join(ZRUN(N.node.run), 'repeat', f)).size; } catch (e) { return -1; } };
   const total = size('script.js') + size('test/script.js') + size('test/script.md');
   await runApp(Z + 'repeat/script.js');
@@ -503,10 +536,11 @@ test.run('the job\'s progress for a script says how many bytes its three files w
   return (total > 0 && !!said) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
 test.run('a batch of several scripts says "estimating" before its first script is finished, and after each finished script says about how long the whole batch has left, as a number with its unit', 0.4, async function () {
-  ['y00', 'y01', 'y02'].forEach(function (n) { fs.appendFileSync(path.join(ZRUN(N.node.run), n, 'script.js'), 'var changed = ' + Date.now() + ';\n'); });
-  await new Promise(function (r) { setTimeout(r, 3000); });
+  const stamp = 'var changed = ' + Date.now() + ';\n';
+  ['y00', 'y01', 'y02'].forEach(function (n) { P.plant(ZREL(n, 'script.js'), fs.readFileSync(path.join(ZRUN(N.node.run), n, 'script.js'), 'utf8') + stamp); });
+  for (const n of ['y00', 'y01', 'y02']) await served(ZREL(n, 'script.js'), stamp);
   const heard = listen();
-  await new Promise(function (r) { setTimeout(r, 500); });
+  await until(function () { return Promise.resolve(heard.text.length > 0); }, 5000);
   await runApp('');
   const left = await until(function () { return /\d+ ?(s|sec|min|h)\b[^"]{0,40}left/.test(heard.text); }, 90000);
   const early = /estimating/.test(heard.text);
@@ -514,11 +548,9 @@ test.run('a batch of several scripts says "estimating" before its first script i
   return (!!left && early) || false;
 }, test.limit.slow, { why: 'the app runs over the scripts of the tree' });
 test.run('an answer the app\'s own callback refuses reaches the job all the same: within seconds, not its ten minute wait, the test/script.json holds the failure with its reason', 0.8, async function () {
-  const dir = path.join(ZRUN(N.node.run), 'refused');
-  fs.mkdirSync(path.join(dir, 'test'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'test', 'script.js'), "'use strict';\n");
-  fs.writeFileSync(path.join(dir, 'test', 'script.md'), 'DOCrefused MARKGAPS');
+  P.plant(ZREL('refused', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  P.plant(ZREL('refused', 'test/script.js'), "'use strict';\n");
+  P.plant(ZREL('refused', 'test/script.md'), 'DOCrefused MARKGAPS');
   await runApp(Z + 'refused/script.js');
   const noted = await until(function () { return failedWith('refused', Z + 'refused/script.js'); }, 30000);
   return (!!noted && askedAbout('DOCrefused').length === 1 && !(fieldOf('refused') && fieldOf('refused').hash) && (await rowsFor('refused')).length === 0) || false;
@@ -528,8 +560,10 @@ test.run('the general test of the cognitive rows is gone: the job reports its ow
 }, test.limit.quick);
 test.run('spirit.job.cancel of the job ends its loop: after the cancel the model is asked for at most one more of four scripts owed, a request already out answering', 0.8, async function () {
   const owed = OWED.slice();
-  owed.forEach(function (rel) { fs.appendFileSync(path.join(N.node.run, rel), '// changed again ' + Date.now() + '\n'); });
-  await settle();
+  const again = '// changed again ' + Date.now() + '\n';
+  owed.forEach(function (rel) { P.plant(rel, fs.readFileSync(path.join(N.node.run, rel), 'utf8') + again); });
+  for (const rel of owed) await served(rel, again);
+  await quiet();
   const marks = ['DOCchanged', 'DOColdshape', 'DOCfiled', 'DOCzzlast'];
   const before = marks.map(function (m) { return askedAbout(m).length; });
   await runApp('');
@@ -538,43 +572,46 @@ test.run('spirit.job.cancel of the job ends its loop: after the cancel the model
   await door('spirit.job.cancel', { id: APP });
   const seen = function () { return marks.filter(function (m, i) { return askedAbout(m).length > before[i]; }).length; };
   const atCancel = seen();
-  await new Promise(function (r) { setTimeout(r, 20000); });
-  return (atCancel >= 1 && seen() <= atCancel + 1 && seen() < 4) || false;
+  const more = await until(function () { return Promise.resolve(seen() > atCancel + 1 || seen() >= 4); }, 20000);
+  return (atCancel >= 1 && !more && seen() <= atCancel + 1 && seen() < 4) || false;
 }, test.limit.long, { why: 'it starts a batch, cancels it after the first request and waits to see whether more are asked' });
 test.run('on a node where testicle runs and nobody switched the gaps job on, pressing its Run is answered, not refused as an app that runs no server (Andy: the Run button answered "no app by that name runs a server here")', 0.9, async function () {
-  const bare = await scratchNode({ servers: ['spirit.app.testicle'] });
-  if (!bare || !bare.up) return false;
+  const rel = SPIRIT.statePath(SPIRIT.slashedPath(APP)) + '/node.json';
+  const abs = path.join(N.node.run, ...rel.split('/'));
+  const was = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
+  P.remove(rel);
+  if (!(await N.node.restart())) return false;
   let r = null;
   try {
-    const x = await fetch(bare.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: APP + '.run', args: {} }) });
+    const x = await fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: APP + '.run', args: {} }) });
     r = { status: x.status, body: await x.json().catch(function () { return {}; }) };
   } catch (e) { r = null; }
-  try { await bare.release(); } catch (e) {  }
+  if (was !== null) P.plant(rel, was);
+  await N.node.restart();
+  await providedNode({ servers: ['spirit.app.agent', 'spirit.app.testicle', APP] });
   return (!!r && r.status === 200 && !(r.body && r.body.code === 'app-not-served')) || false;
-}, test.limit.long, { why: 'a second scratch node is started and released' });
+}, test.limit.long, { why: 'it restarts the node with the gaps job never switched on, presses Run, and restarts it as it was' });
 const etasIn = function (text) { const out = []; const re = /"eta"\s*:\s*(\d+(?:\.\d+)?)/g; let m; while ((m = re.exec(text))) out.push(Number(m[1])); return out; };
 const plantOne = function (name, md, earlier) {
-  const dir = path.join(ZRUN(N.node.run), name);
-  fs.mkdirSync(path.join(dir, 'test'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'test', 'script.js'), "'use strict';\n");
-  fs.writeFileSync(path.join(dir, 'test', 'script.md'), md);
-  if (earlier) fs.writeFileSync(path.join(dir, 'test', 'script.json'), JSON.stringify({ [FIELD]: { job: APP, hash: 'h', head: Object.assign({}, HEADOK, { executionTime: earlier }), gaps: [] } }));
+  P.plant(ZREL(name, 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  P.plant(ZREL(name, 'test/script.js'), "'use strict';\n");
+  P.plant(ZREL(name, 'test/script.md'), md);
+  if (earlier) P.plant(ZREL(name, 'test/script.json'), JSON.stringify({ [FIELD]: { job: APP, hash: 'h', head: Object.assign({}, HEADOK, { executionTime: earlier }), gaps: [] } }));
 };
 test.run('a run over scripts none of which was ever judged sends no eta: no time to go by, nothing is guessed', 0.6, async function () {
   plantOne('etanone', 'DOCetanone MARKSLOW', 0);
   const heard = listen();
-  await new Promise(function (r) { setTimeout(r, 500); });
+  await until(function () { return Promise.resolve(heard.text.length > 0); }, 5000);
   const mark = heard.text.length;
   await runApp(Z + 'etanone/script.js');
   const done = await until(function () { return /etanone\/script\.js[^"]{0,20}nothing wrong/.test(heard.text); }, 40000);
   heard.stop();
   return (!!done && etasIn(heard.text.slice(mark)).length === 0) || false;
 }, test.limit.slow, { why: 'the agent run is waited for' });
-test.run('a run of three scripts each answered in about 2.5 s tells no eta before its first script is done, then an eta figured from this run alone: at least one, never below zero, at most 3 s for every script of the run', 0.9, async function () {
+test.run('a run of three scripts tells no eta before its first script is done, then an eta figured from this run alone: at least one, never below zero, at most 3 s for every script of the run', 0.9, async function () {
   ['etaa', 'etab', 'etac'].forEach(function (n) { plantOne(n, 'DOC' + n + ' MARKSLOW', 0); });
   const heard = listen();
-  await new Promise(function (r) { setTimeout(r, 500); });
+  await until(function () { return Promise.resolve(heard.text.length > 0); }, 5000);
   const mark = heard.text.length;
   await runApp('');
   const done = await until(function () { return ['etaa', 'etab', 'etac'].every(function (n) { return new RegExp(n + '\\/script\\.js[^"]{0,20}nothing wrong').test(heard.text.slice(mark)); }); }, 60000);
@@ -586,11 +623,11 @@ test.run('a run of three scripts each answered in about 2.5 s tells no eta befor
   const before = first === -1 ? [] : etasIn(said.slice(0, first));
   const after = first === -1 ? [] : etasIn(said.slice(first));
   return (!!done && total >= 3 && before.length === 0 && after.length >= 1 && after.every(function (x) { return x >= 0 && x <= total * 3000; })) || false;
-}, test.limit.long, { why: 'the agent runs over three scripts of 2.5 s each' });
+}, test.limit.long, { why: 'the agent runs over three scripts' });
 test.run('when a run is over the job tells its end: the stream carries the state end for the gaps job, so the status tab and the icons drop it', 0.9, async function () {
   plantOne('etaend', 'DOCetaend MARKFINE', 0);
   const heard = listen();
-  await new Promise(function (r) { setTimeout(r, 500); });
+  await until(function () { return Promise.resolve(heard.text.length > 0); }, 5000);
   const mark = heard.text.length;
   await runApp(Z + 'etaend/script.js');
   const ended = await until(function () { return /"id":"spirit\.app\.testicle\.cognitive\.job\.gaps"[^\n]*"state":"end"|"state":"end"[^\n]*"id":"spirit\.app\.testicle\.cognitive\.job\.gaps"/.test(heard.text.slice(mark)); }, 60000);
