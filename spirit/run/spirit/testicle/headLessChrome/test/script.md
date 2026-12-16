@@ -74,3 +74,5 @@ Judged here: a stood-in server answers its fixed answer; `play` lands each step 
 sent; a node reader on `spirit.subscribe` hears what `send` published, on the app's job.
 
 - until polls every 50 ms, below the reporter's 100 ms bar for a sleep (goal/G49.70), so waiting for a condition is never a sleep.
+
+- providedPage opens a tab only in the browser a runner provides (SPIRIT_CHROME_PORT) and starts none; with none provided it answers an error at once (goal/G49.70, Andy: *"general tests are not allowed to start lab nodes or browsers"*). The general rules open their pages with it; chromePage, which starts the shared browser when none is there, is for runners and tests.

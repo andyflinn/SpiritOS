@@ -158,7 +158,7 @@ async function session(tools, rel) {
   try {
     W.node = tools.node && tools.node.node;
     if (!W.node || !W.node.base) return W;
-    W.page = await H.chromePage(H.findChrome());
+    W.page = await H.providedPage();
     if (!W.page || W.page.error) return W;
     await W.page.send('Page.navigate', { url: W.node.base + '/' });
     await H.until(function () { return W.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);

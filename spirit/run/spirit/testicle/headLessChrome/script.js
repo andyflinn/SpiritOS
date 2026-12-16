@@ -347,6 +347,12 @@ async function chromePage(chrome) {
   return page;
 }
 
+function providedPage() {
+  const port = process.env.SPIRIT_CHROME_PORT;
+  if (!port) return Promise.resolve({ error: 'no browser is provided: SPIRIT_CHROME_PORT names none' });
+  return pageOf(port);
+}
+
 function pageSpirit(s, loaded, o) {
   const sp = s || {};
   const opts = o || {};
@@ -463,7 +469,7 @@ function publisher(node, appId) {
   return { send: send, play: play };
 }
 
-module.exports = { standIn: standIn, publisher: publisher, runAsPage: runAsPage, sharedChrome: sharedChrome, renewChrome: renewChrome, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, chromePage: chromePage, WAIT: WAIT };
+module.exports = { providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, sharedChrome: sharedChrome, renewChrome: renewChrome, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, chromePage: chromePage, WAIT: WAIT };
 
 if (require.main === module && process.argv.indexOf('--world') !== -1) {
   (async function () {

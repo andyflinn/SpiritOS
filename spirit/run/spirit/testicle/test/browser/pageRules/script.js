@@ -333,7 +333,7 @@ const WATCH = String.raw`(function () {
   hook(real);
 }());
 //# sourceURL=spiritWatch.js`;
-const { sleep, until, findChrome, chromePage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { sleep, until, findChrome, providedPage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
 function listed(bad) { return !bad.length; }
 
@@ -444,7 +444,7 @@ async function open(rel, tools) {
     }, 30000);
     if (!served) { P.fail = true; return P; }
   }
-  const page = P.page = await chromePage(chrome);
+  const page = P.page = await providedPage();
   OPENED.push(page);
   drawing = P;
   if (page.error) { P.fail = true; return P; }

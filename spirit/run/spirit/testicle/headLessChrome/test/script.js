@@ -330,3 +330,12 @@ test.run('a node reader on spirit.subscribe hears what publisher sends, on the a
   } catch (e) {  } finally { ctrl.abort(); }
   return heard || false;
 }, test.limit.slow, { why: 'it reads the node\'s stream while it publishes' });
+test.run('providedPage opens no browser: with no browser provided (SPIRIT_CHROME_PORT unset) it answers an error at once', 0.4, async function () {
+  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  const was = process.env.SPIRIT_CHROME_PORT;
+  delete process.env.SPIRIT_CHROME_PORT;
+  const t0 = Date.now();
+  let p = null;
+  try { p = await H.providedPage(); } finally { if (was !== undefined) process.env.SPIRIT_CHROME_PORT = was; }
+  return (!!p && !!p.error && Date.now() - t0 < 500) || false;
+}, test.limit.quick);

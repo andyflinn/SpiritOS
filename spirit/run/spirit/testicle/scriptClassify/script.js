@@ -127,6 +127,7 @@ async function world() {
   if (!chrome) { W.error = true; return W; }
   W.page = await chromePage(chrome);
   if (!W.page || W.page.error) { W.error = true; W.page = null; return W; }
+  if (W.page.port && !process.env.SPIRIT_CHROME_PORT) process.env.SPIRIT_CHROME_PORT = String(W.page.port);
   W.nodeR = Object.create(null);
   const run = path.join(W.node.root, 'spirit', 'run');
   const todo = SCRIPTS.filter(function (rel) { return !neverLoaded(rel) && fs.existsSync(path.join(RUN, rel)); });

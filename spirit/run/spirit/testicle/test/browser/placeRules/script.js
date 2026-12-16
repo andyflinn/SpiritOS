@@ -22,7 +22,7 @@ const SERVABLE = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
 const LACKS_NODE = /answered 404|\b(require|process|module|exports|__dirname|__filename|Buffer|global) is not defined\b|Cannot find module|\bfs\b.*not defined/;
 const WAIT = 20000;
 const SERVERS = { servers: ['spirit.app.agent'] };
-const { until, findChrome, chromePage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until, findChrome, providedPage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const PAGES = 4;
 function productScripts(run) {
   return require('child_process').execFileSync('git', ['ls-files'], { cwd: run, encoding: 'utf8' }).split('\n')
@@ -55,12 +55,12 @@ function every(tools) {
     if (!nodeUp()) return false;
     const chrome = findChrome();
     if (!chrome) return false;
-    const page = E.page = await chromePage(chrome);
+    const page = E.page = await providedPage();
     if (!page || page.error) return false;
     E.pageLoaded = []; E.pageBad = []; E.noFactory = []; E.nodeOnly = [];
     E.elementScripts = [];
     const pages = [page];
-    for (let i = 1; i < PAGES; i += 1) { const more = await chromePage(chrome); if (more && !more.error) pages.push(more); }
+    for (let i = 1; i < PAGES; i += 1) { const more = await providedPage(); if (more && !more.error) pages.push(more); }
     E.pages = pages;
     const loadAll = async function (pg, mine) {
     for (const f of mine) {

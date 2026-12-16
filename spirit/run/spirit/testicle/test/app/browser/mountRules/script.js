@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const { until, findChrome, chromePage } = H;
+const { until, findChrome, providedPage } = H;
 let test = null;
 const appOf = function (rel) { return (/^spirit\/app\/([^/]+)\/.+\.js$/.exec(rel) || [])[1] || ''; };
 const FILES = S.requireScript('spirit/fs/fileSystem/script.js');
@@ -86,7 +86,7 @@ async function world(tools, shared) {
   if (one) judge(one);
   for (const rel of one ? [] : TARGETS) {
     closePage();
-    W.page = await chromePage(chrome);
+    W.page = await providedPage();
     if (W.page.error) { W.reports[rel] = { fail: true }; continue; }
     const app = appOf(rel);
     W.page.send('Page.navigate', { url: W.node.base + '/spirit/app/testicle/pages/mount.html?module=' + rel.replace(/\.js$/, '') });
@@ -129,7 +129,7 @@ async function appsPhase(chrome) {
   const apps = judgedApps();
   W.apps = {};
   if (!apps.length) return;
-  W.page = await chromePage(chrome);
+  W.page = await providedPage();
   if (W.page.error) { W.appsFail = true; return; }
   const P = W.page;
   P.send('Page.navigate', { url: W.node.base + '/' });

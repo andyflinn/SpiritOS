@@ -335,7 +335,7 @@ async function openOne(tools, name) {
   if (!node || !node.base) return { name: name, fail: true, world: true };
   const chrome = H.findChrome();
   if (!chrome) return { name: name, fail: true, world: true };
-  const page = await H.chromePage(chrome);
+  const page = await H.providedPage();
   if (page.error) return { name: name, fail: true, world: true };
   try {
     await page.send('Page.navigate', { url: node.base + '/' });
