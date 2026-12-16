@@ -130,10 +130,12 @@ async function world() {
   W.nodeR = Object.create(null);
   const run = path.join(W.node.root, 'spirit', 'run');
   const todo = SCRIPTS.filter(function (rel) { return !neverLoaded(rel) && fs.existsSync(path.join(RUN, rel)); });
+  const give = Object.create(null);
+  todo.forEach(function (rel) { W.nodeR[rel] = new Promise(function (resolve) { give[rel] = resolve; }); });
   let next = 0;
-  await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(async function () {
-    while (next < todo.length) { const rel = todo[next++]; W.nodeR[rel] = await loadOnNode(run, rel); }
-  }));
+  [0, 1, 2, 3, 4, 5, 6, 7].forEach(async function () {
+    while (next < todo.length) { const rel = todo[next++]; give[rel](await loadOnNode(run, rel)); }
+  });
   return W;
 }
 function freshPage(w) {
@@ -254,7 +256,7 @@ if (toLoad.length) {
     else return (async function () {
       const run = path.join(w.node.root, 'spirit', 'run');
       for (const rel of toLoad) {
-        const node = w.nodeR[rel] || await loadOnNode(run, rel);
+        const node = await (w.nodeR[rel] || loadOnNode(run, rel));
         const m = await mountLoad(rel);
         const k = classOf(node, m.page);
         classify(rel, false, { node: node, page: m.page, k: k });
