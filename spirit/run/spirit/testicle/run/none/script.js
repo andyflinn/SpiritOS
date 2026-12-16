@@ -97,8 +97,15 @@ function runModules(resource, list, given, tools, order) {
   const t = tools.test;
   const mine = list.filter(function (r) { return !r.module || r.module.resource === resource; });
   const toolsOf = {};
+  let sharedNow = Object.create(null);
+  const shared = function (key, make) { if (!(key in sharedNow)) sharedNow[key] = Promise.resolve().then(make); return sharedNow[key]; };
+  const dropShared = async function () {
+    const held = sharedNow;
+    sharedNow = Object.create(null);
+    for (const key of Object.keys(held)) { try { const v = await held[key]; if (v && typeof v.close === 'function') await v.close(); } catch (e) {  } }
+  };
   const toolsFor = function (r) {
-    if (!toolsOf[r.dir]) toolsOf[r.dir] = Object.assign({}, tools, { files: files, test: reporterFor(r.dir, t), node: r.module.own === true ? { node: null, own: true } : tools.node });
+    if (!toolsOf[r.dir]) toolsOf[r.dir] = Object.assign({}, tools, { files: files, shared: shared, test: reporterFor(r.dir, t), node: r.module.own === true ? { node: null, own: true } : tools.node });
     return toolsOf[r.dir];
   };
   const part = function (r, one) {
@@ -109,6 +116,16 @@ function runModules(resource, list, given, tools, order) {
       return Promise.resolve(r.module.checks(one || '', toolsFor(r))).then(null, said);
     } catch (e) { said(); return null; }
   };
+  if (order === 'script') {
+    const staged = mine.slice().sort(function (x, y) { return ((x.module && Number(x.module.stage)) || 0) - ((y.module && Number(y.module.stage)) || 0); });
+    return (async function () {
+      if (!given.length) { for (const r of staged) await part(r, ''); return; }
+      for (const one of given) {
+        for (const r of staged) { let answer = null; t.forScript(one, function () { answer = part(r, one); }); await answer; }
+        await dropShared();
+      }
+    }());
+  }
   if (order === 'module') {
     return (async function () {
       for (const r of mine) {
