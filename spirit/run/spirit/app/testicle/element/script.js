@@ -135,16 +135,41 @@
           if (shown[d.id].textContent !== text) shown[d.id].textContent = text;
         });
       }
+      var now = { row: null, tick: null };
+      function nowRunning() {
+        var m = D.monitor.get();
+        var r = null;
+        try { r = m && typeof m.running === 'string' && m.running ? JSON.parse(m.running) : null; } catch (e) { r = null; }
+        if (!r || typeof r !== 'object') return null;
+        var W = ANSWER['spirit/element/testicleWords/script.js'];
+        var named = function (f) { f = String(f || ''); return W && typeof W.name === 'function' ? W.name(f) : f.slice(f.lastIndexOf('/') + 1); };
+        if (r.classifier) return { text: 'Classifying: ' + named(r.script || r.classifier), started: null };
+        if (!r.suite) return null;
+        return { text: 'Running: ' + named(r.suite), started: Number(r.started) || null };
+      }
+      function paintNow() {
+        var r = nowRunning();
+        if (!r) {
+          if (now.tick) { clearInterval(now.tick); now.tick = null; }
+          if (now.row) { if (now.row.parentNode) now.row.parentNode.removeChild(now.row); now.row = null; }
+          return;
+        }
+        if (!now.row) { now.row = document.createElement('div'); now.row.className = 'shell-bubble'; rows.insertBefore(now.row, rows.firstChild); }
+        if (!now.tick) now.tick = setInterval(paintNow, 1000);
+        var text = r.text + (r.started ? ' ' + Math.max(0, Math.floor((Date.now() - r.started) / 1000)) + ' s' : '');
+        if (now.row.textContent !== text) now.row.textContent = text;
+      }
       paintTiles();
+      paintNow();
       paintRows();
       paintEta();
       paintRuns();
       try { (window.spirit.client.rowsOf('spirit.app.testicle/testicle') || []).forEach(function (r) { noteTest(String(r.key), r); }); } catch (e) {  }
       var offTests = D.testicle && typeof D.testicle.watch === 'function' ? D.testicle.watch(function (key, row) { noteTest(String(key), row); paintRuns(); }) : null;
-      var offTiles = D.monitor.watch(function () { paintTiles(); paintRuns(); });
+      var offTiles = D.monitor.watch(function () { paintTiles(); paintRuns(); paintNow(); });
       var offRows = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function () { paintRows(); paintEta(); }) : null;
       var offHear = jobsNow && typeof jobsNow.hear === 'function' ? jobsNow.hear(function () { paintRows(); paintEta(); }) : null;
-      return { destroy: function () { if (jobGrace) clearTimeout(jobGrace); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); if (typeof offHear === 'function') offHear(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
+      return { destroy: function () { if (jobGrace) clearTimeout(jobGrace); if (now.tick) clearInterval(now.tick); if (now.row && now.row.parentNode) now.row.parentNode.removeChild(now.row); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); if (typeof offHear === 'function') offHear(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
     }
     function open(file) {
       if (gone || !tabs) return;
