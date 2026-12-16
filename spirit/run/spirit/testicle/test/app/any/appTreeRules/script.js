@@ -1,5 +1,13 @@
 'use strict';
 function underTest(p) { return require('../../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
+function gitOnce(tools, args, opts) {
+  const key = String(opts && opts.cwd) + ' ' + args.join(' ');
+  const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;
+  if (keep && Object.prototype.hasOwnProperty.call(keep, key)) return keep[key];
+  const out = require('child_process').execFileSync('git', args, opts);
+  if (keep) keep[key] = out;
+  return out;
+}
 const SPIRIT = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
@@ -18,7 +26,7 @@ function checks(scriptPath, tools) {
   function readJson(rel) { try { return JSON.parse(readText(rel)); } catch (e) { return null; } }
   let TREE = [];
   try {
-    TREE = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 })
+    TREE = gitOnce(tools, ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 })
       .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile);
   } catch (e) { TREE = []; }
   const inTest = function (rel) { return underTest(rel); };

@@ -109,3 +109,28 @@ test.run('asked about one file holding the word, it answers red', 0.4, async fun
 test.run('asked about one file without it, it answers green', 0.4, async function () {
   return (await oneFile('spirit/zzClean/script.js')) === true || false;
 }, test.limit.quick);
+
+test.run('in a batch it asks git for the tree once, however many scripts it judges; outside a batch it asks again for every script', 0.2, async function () {
+  const cp = require('child_process');
+  const was = cp.execFileSync;
+  const S = require(require('path').join(__dirname, '../../../../..', 'script.js'));
+  const RULE = S.requireScript('spirit/testicle/test/any/branchWordRules/script.js');
+  const RUN_AT = require('path').resolve(require.resolve(require('path').join(__dirname, '../../../../..', 'script.js')), '..', '..');
+  const TWO = ['spirit/app/desk/element/deskDetails/script.js', 'spirit/app/file/element/script.js'];
+  let asked = 0;
+  cp.execFileSync = function (cmd) { if (cmd === 'git') asked += 1; return was.apply(this, arguments); };
+  const judge = async function (batch) {
+    const tools = { run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
+    for (const one of TWO) {
+      const bodies = [];
+      tools.test = { limit: test.limit, run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
+      try { RULE.checks(one, tools); } catch (e) {  }
+      for (const b of bodies) { try { await b(); } catch (e) {  } }
+    }
+  };
+  try {
+    asked = 0; await judge(true); const inBatch = asked;
+    asked = 0; await judge(false); const outside = asked;
+    return (inBatch > 0 && outside === inBatch * 2) || false;
+  } finally { cp.execFileSync = was; }
+}, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });

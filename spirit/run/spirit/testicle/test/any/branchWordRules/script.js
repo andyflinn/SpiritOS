@@ -1,5 +1,13 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
+function gitOnce(tools, args, opts) {
+  const key = String(opts && opts.cwd) + ' ' + args.join(' ');
+  const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;
+  if (keep && Object.prototype.hasOwnProperty.call(keep, key)) return keep[key];
+  const out = require('child_process').execFileSync('git', args, opts);
+  if (keep) keep[key] = out;
+  return out;
+}
 const fs = require('fs');
 const path = require('path');
 
@@ -22,7 +30,7 @@ function checks(scriptPath, tools) {
   const RUN = tools.run;
   const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
   function rootOf() {
-    try { return require('child_process').execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: RUN, encoding: 'utf8' }).trim(); }
+    try { return gitOnce(tools, ['rev-parse', '--show-toplevel'], { cwd: RUN, encoding: 'utf8' }).trim(); }
     catch (e) { return path.join(RUN, '..', '..'); }
   }
   const ROOT = rootOf();
@@ -33,7 +41,7 @@ function checks(scriptPath, tools) {
   function repoFiles() {
     let listed = [];
     try {
-      listed = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 })
+      listed = gitOnce(tools, ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 })
         .split('\n').filter(Boolean);
     } catch (e) { listed = []; }
     return listed.filter(function (f) {

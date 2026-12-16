@@ -1,5 +1,13 @@
 'use strict';
 function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
+function gitOnce(tools, args, opts) {
+  const key = String(opts && opts.cwd) + ' ' + args.join(' ');
+  const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;
+  if (keep && Object.prototype.hasOwnProperty.call(keep, key)) return keep[key];
+  const out = require('child_process').execFileSync('git', args, opts);
+  if (keep) keep[key] = out;
+  return out;
+}
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
@@ -57,7 +65,7 @@ function garbage(rel) {
 }
 
 const tracked = function () {
-  return execFileSync('git', ['ls-files', '--', '.'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean)
+  return gitOnce(tools, ['ls-files', '--', '.'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean)
     .filter(function (f) { return inTestFolder(f) && exists(f); });
 };
 const handed = arg ? path.relative(RUN, path.resolve(fs.existsSync(path.resolve(arg)) ? arg : path.join(RUN, arg))).split(path.sep).join('/') : '';
@@ -90,7 +98,7 @@ if (WHOLE) {
 const isProduction = function (rel) { return /\.js$/.test(rel) && !underTest(rel) && !VENDORED_FOLDERS.holds(rel) && exists(rel); };
 const ownTestOf = function (rel) { return rel.replace(/([^/]+)\.js$/, 'test/$1.js'); };
 const scriptsJudged = function () {
-  const scripts = WHOLE ? execFileSync('git', ['ls-files', '--', '.'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean).filter(isProduction) : [handed];
+  const scripts = WHOLE ? gitOnce(tools, ['ls-files', '--', '.'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean).filter(isProduction) : [handed];
   return scripts.length ? scripts : null;
 };
 if (WHOLE || MODULE) {

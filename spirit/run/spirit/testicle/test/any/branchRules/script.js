@@ -1,5 +1,13 @@
 'use strict';
 function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
+function gitOnce(tools, args, opts) {
+  const key = String(opts && opts.cwd) + ' ' + args.join(' ');
+  const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;
+  if (keep && Object.prototype.hasOwnProperty.call(keep, key)) return keep[key];
+  const out = require('child_process').execFileSync('git', args, opts);
+  if (keep) keep[key] = out;
+  return out;
+}
 const SPIRIT = require('../../../../script.js');
 
 function appliesTo(scriptPath) {
@@ -23,7 +31,7 @@ const ASK_MS = 8000;
 const BATCH = 10;
 function has(rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } }
 function code(file) { let t = ''; try { t = fs.readFileSync(file, 'utf8'); } catch (e) { return ''; } return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); }
-const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean);
+const tracked = gitOnce(tools, ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean);
 const BRANCH_FILTER = { branch: SPIRIT.isBranchPath };
 const ALL = (function () {
   const old = branchesOf(RUN);

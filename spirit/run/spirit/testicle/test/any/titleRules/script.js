@@ -1,5 +1,13 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
+function gitOnce(tools, args, opts) {
+  const key = String(opts && opts.cwd) + ' ' + args.join(' ');
+  const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;
+  if (keep && Object.prototype.hasOwnProperty.call(keep, key)) return keep[key];
+  const out = require('child_process').execFileSync('git', args, opts);
+  if (keep) keep[key] = out;
+  return out;
+}
 
 function appliesTo(scriptPath) {
   return true;
@@ -131,7 +139,7 @@ function judge(src) {
 }
 
 function tree() {
-  return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' })
+  return gitOnce(tools, ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' })
     .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); })
     .filter(function (f) { try { return fs.statSync(path.join(RUN, f)).isFile(); } catch (e) { return false; } });
 }
