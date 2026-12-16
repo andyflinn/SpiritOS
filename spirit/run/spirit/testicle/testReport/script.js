@@ -113,6 +113,10 @@ let testicle = null;
   } catch (e) {  }
 }());
 let reportsOut = 0;
+let lastSent = null;
+let sentOnce = false;
+const LANDING_MS = 5;
+const FIRST_LANDING_MS = 2000;
 const REPORTS_AHEAD = 200;
 let reportGate = Promise.resolve();
 const reportsLanded = [];
@@ -371,9 +375,9 @@ async function runAll() {
     since[script] = (since[script] || 0) + 1;
     const once = script + '|' + title;
     if (seen[once]) { dupTitles[script] = true; held[script] = false; }
+    if (lastSent) { const landed = lastSent; lastSent = null; await Promise.race([landed, new Promise(function (r) { ownTimeout(r, sentOnce ? LANDING_MS : FIRST_LANDING_MS); })]); sentOnce = true; }
     if (titleProblem(title) || typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function') t.verdict = { pass: false, crash: true };
     else await one(t);
-    await new Promise(function (r) { setImmediate(r); });
     seen[once] = true;
     const v = t.verdict || { pass: false };
     const severity = v.crash ? 0.7 : (sev >= 0 && sev <= 1 ? sev : 0.7);
@@ -389,7 +393,7 @@ async function runAll() {
       else if (!pass) held[rowScript] = false;
       const result = { script: rowScript, suite: rowSuite, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash };
       if (pass && t.tookMs > 0) result.ms = t.tookMs;
-      reportToTesticle(result, undefined, reportGate);
+      lastSent = reportToTesticle(result, undefined, reportGate);
     };
     const perFile = !!t.over && !v.pass && !v.crash && Array.isArray(t.failing) && t.failing.length > 0;
     const ownRows = perFile ? t.failing.filter(takesRow) : [];

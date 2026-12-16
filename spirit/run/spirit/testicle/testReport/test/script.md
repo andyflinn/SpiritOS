@@ -96,4 +96,4 @@ The classifier runs the browser rules on the page it already loaded and files th
 
 ## Results leave as they come (goal/G49.70, Andy: "the need running count decrements with a burst")
 
-- After each test the reporter gives the process one turn of its event loop before the next test, so the result just sent goes out on the wire then; a suite of synchronous checks (the general rules) no longer holds its sends until its script or its batch ends.
+- Before the next test starts, the reporter waits for the result just sent to land, at most 5 ms (2 s for the first send of a run, which loads the module and connects), so a result is on the wire before a test that blocks the process; a suite of synchronous checks no longer holds its sends until its script or batch ends, and a slow node still never holds a suite back more than those 5 ms a test.
