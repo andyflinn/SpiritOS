@@ -3,8 +3,8 @@
 The node's jobs. Its one test is `./script.js`, every test of `spirit/job/engine/script.js` in it, a section each below. It holds goal/G41.30, the review's RH1: *"jobs.create still spawns any program"*, as goal/G43.20
 rules it: *"jobs.create starts only an app's own script, spirit/app/<name>/<name>.js, of an app whose <name>.json says node
 run true; anything else is refused (another command, another script, an app without node run)."* Since goal/G49.32 (box v7:
-*"the old run kind goes"*, the job engine's start of it with it) it starts no app at all: a cgi app's verb run is its Run. Raw calls to a scratch
-node's door. Each thing asked to run would write a marker of its own, so whether it ran is read from the disk.
+*"the old run kind goes"*, the job engine's start of it with it) it starts no app at all: a cgi app's verb run is its Run. Raw calls to the
+provided node's door. Each thing asked to run would write a marker of its own, so whether it ran is read from the disk.
 
 ## Requirements
 
@@ -39,7 +39,7 @@ job, so the processes judged here are planted cgi apps, each switched on and run
 
 A cgi app (goal/G49.31, box v9; the one-shot kind's heir) is an app with `cgi/script.js` beside `script.js` and `client/script.js`, switched on. The box, 4: *"the node registers each one-shot app where it reads the manifests and starts the permanent ones ... Switched off, its row goes, and a call to it answers app-not-served"*.
 
-The apps judged are the test's own, planted in the scratch tree before the node starts (goal/G47.4; Andy: *"you make bloody well sure that such stupid hard-coded tests move"*): `zzshot`, a cgi app, and `zzserve`, a permanent server answering one verb, both in the one format left (goal/G49.38): `manifest.json` and folders. No app of the tree is named.
+The apps judged are the test's own, planted in the provided node's tree before it restarts (goal/G47.4; Andy: *"you make bloody well sure that such stupid hard-coded tests move"*): `zzshot`, a cgi app, and `zzserve`, a permanent server answering one verb, both in the one format left (goal/G49.38): `manifest.json` and folders. No app of the tree is named.
 
 - The cgi app, on in its `node.json` at boot, is in the node's branch list (`spirit.branch`, goal/G49.45) with no `app.active` asked, the planted server beside it.
 - Switched off, a call to it answers `app-not-served` and the tree holds it no more; on again, it is back with no restart.
@@ -52,7 +52,7 @@ goal/G43.20, its box. Andy: *"they're supposed to identify a "route" in the spir
 (spirit.app.<name>)"*, *"a job cannot start if it is already running"*, and *"cw, box that only jobs in the app folder
 with node:run:true can be started with jobs.create"*.
 
-A real node on a lab node reset to the files under test (goal/G47.3), its planted server `zzserve` switched on; throwaway apps planted in that copy (`zzRun`, a cgi
+The provided node (goal/G49.70: a suite starts no lab node; everything it writes into the node's tree goes through the planter for the whole suite and is put back at its end), its planted server `zzserve` switched on; throwaway apps planted in its tree (`zzRun`, a cgi
 app; `zzMount`, a face app) and a script in no app folder. Never a live node.
 
 ### Requirements
@@ -131,7 +131,7 @@ They left job for the fs branch (goal/G49.15, box v16): their checks are `spirit
 
 ## The mount part: the node starts a server from spirit/app/<name>/ (once in ./appServer.js, goal/G47.1)
 
-The node starts a server from `spirit/app/<name>/` (goal/G43.12). Its test, once `./appServer-mount.js`, is a section of `./appServer.js`. A real node runs on a lab node reset to the files under test (goal/G47.3), with throwaway apps planted in that copy (`probe` with `server/script.js`, `quiet` a face alone, so neither a server nor a cgi app, `always` intrinsic with a server; all in the new format, goal/G49.38). The tree's own server app (`agent`) is not what it judges. Nothing is kept in the repo.
+The node starts a server from `spirit/app/<name>/` (goal/G43.12). Its test, once `./appServer-mount.js`, is a section of `./appServer.js`. It runs on the provided node, restarted with throwaway apps planted in its tree (`probe` with `server/script.js`, `quiet` a face alone, so neither a server nor a cgi app, `always` intrinsic with a server; all in the new format, goal/G49.38). The tree's own server app (`agent`) is not what it judges. Nothing is kept in the repo.
 
 Andy: *"JUST loading functional server and associating the <name> as "branch" name, in the new namespace"*.
 

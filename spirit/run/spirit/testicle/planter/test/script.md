@@ -6,9 +6,10 @@ A suite's plants in a shared tree, put back by themselves (goal/G49.70, Andy: *"
 
 - `plant(rel, text)` writes the file, making the folders it needs; the first time a file is touched, what stood there (or that nothing did) is kept;
 - `link(target, rel, type)` makes a link at `rel` to `target` (`type` as `fs.symlinkSync` takes it, `junction` for a folder on Windows), and `hardLink(fromRel, rel)` a second name of a file in the tree; both are taken away at restore, what they point at left alone;
-- `remove(rel)` takes a file away, kept the same way;
+- `remove(rel)` takes a file away, kept the same way; a folder goes whole, every file under it kept, and comes back whole;
 - `restore()` puts every touched file back as it stood before the first touch, removes the files that were not there, and the folders it made if they are empty; it runs once.
 
 `restore` runs by itself at the suite's end (`test.after`, when the suite's reporter is handed) and when the process exits, also by an uncaught error, so a suite that forgets or crashes leaves the shared tree as it found it. A path outside the tree is refused.
 
 - planted(fn, test) runs a plant step written with plain file writes (writeFileSync, appendFileSync, copyFileSync, mkdirSync, unlinkSync, rmSync) with every write inside the tree going through the planter, so all of it goes back at the suite's end; writes outside the tree are left alone.
+- during(run, test) does the same for the rest of the suite: from the call on, every write inside the tree (the six above, and symlinkSync and linkSync) goes through one planter; at the suite's end, or when the process exits, the file functions are the plain ones again and everything is put back.

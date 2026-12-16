@@ -6,7 +6,6 @@ const fs = require('fs');
 const path = require('path');
 const { spawn, execSync, spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 test.run('spirit/job/engine/script.js exposes an object holding installJobs, never a bare function', 0.2, function () {
@@ -22,7 +21,9 @@ let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/job/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/job'), { recursive: true, force: true }); } catch (e) {  } });
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const { scratchNode, sleep, until } = H;
+const { sleep, until } = H;
+const PLANTER = SPIRIT.requireScript('spirit/testicle/planter/script.js');
+if (process.env.SPIRIT_MOUNT_RUN) PLANTER.during(path.resolve(process.env.SPIRIT_MOUNT_RUN), test);
 const appId = function (name) { return SPIRIT.dottedPath('spirit/app/' + name); };
 function untilApp(base, name) {
   const id = appId(name);
@@ -58,19 +59,6 @@ async function reapMarked() {
   await until(function () { return Promise.resolve(markedOthers().length === 0); }, 5000);
   markedOthers().forEach(function (p) { try { process.kill(p, 'SIGKILL'); } catch (e) {  } });
   await until(function () { return Promise.resolve(markedOthers().length === 0); }, 3000);
-}
-async function stop(node, keepTree) {
-  const root = node && node.root ? String(node.root) : '';
-  try {
-    if (node && node.child) {
-      const c = node.child;
-      const exited = new Promise(function (r) { if (c.exitCode !== null || c.signalCode !== null) return r(); c.once('exit', function () { r(); }); setTimeout(r, 6000); });
-      c.kill();
-      await exited;
-    }
-  } catch (e) {  }
-  if (root) { await until(function () { return Promise.resolve(namesRoot(root).length === 0); }, 8000); namesRoot(root).forEach(function (p) { try { process.kill(p, 'SIGKILL'); } catch (e) {  } }); }
-  try { if (!keepTree && node && node.root) LABH.freeTree(node); } catch (e) {  }
 }
 
 const J = {};
@@ -124,13 +112,13 @@ const PLANTED = {
 function plantApps(run) {
   Object.keys(PLANTED).forEach(function (rel) { const p = path.join(run, 'spirit', 'app', rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, PLANTED[rel]); });
 }
-test.run('a scratch node comes up with its planted server and cgi app switched on at boot', 0.2, async function () {
+test.run('the provided node comes up with its planted server and cgi apps switched on', 0.2, async function () {
   J.marks = ownTemp('spirit-jobs-marks-');
-  J.node = await scratchNode({ servers: ['spirit.app.zzserve', 'spirit.app.zzshot', 'spirit.app.zzlong', 'spirit.app.zznewsrv', 'spirit.app.zznewcgi'], before: plantApps });
+  J.node = await H.providedNode({ servers: ['spirit.app.zzserve', 'spirit.app.zzshot', 'spirit.app.zzlong', 'spirit.app.zznewsrv', 'spirit.app.zznewcgi'], before: plantApps });
   if (!J.node.up) return false;
-  J.run = path.join(J.node.root, 'spirit', 'run');
+  J.run = J.node.run;
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node with two app servers' });
+}, test.limit.slow, { why: 'it plants into the provided node, restarts it and turns its planted servers on' });
 const listenTicks = function () {
   const ctl = new AbortController();
   const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) { } } };
@@ -177,8 +165,7 @@ test.run('a one-shot app that runs again within two seconds of its process endin
   const ended = /"id":"spirit\.app\.zzlong"[^\n]*"state":"end"|"state":"end"[^\n]*"id":"spirit\.app\.zzlong"/.test(heard.text);
   return (ticksOf(heard.text, 'spirit.app.zzlong') >= 2 && !ended) || false;
 }, test.limit.slow, { why: 'it starts a six second app again one second after its process ended and reads its row while the end would be told' });
-test.after(async function () {
-  await stop(J.node);
+test.after(function () {
   try { if (J.marks) fs.rmSync(J.marks, { recursive: true, force: true }); } catch (e) {  }
 });
 
@@ -359,7 +346,7 @@ const PUBLISH = 'const u = process.env.SPIRIT_CALLBACK_URL, id = process.env.SPI
   + 'fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ call: "spirit.publish", args: { id: id, logMessage: "zzPublishedLine" } }) });';
 const WRITES = 'console.log("zzOutLine"); console.error("zzErrLine"); process.stdout.write("zzRawOut\\n"); process.stderr.write("zzRawErr\\n");' + PUBLISH;
 
-test.run('the scratch node\'s DEBUG is switched off', 0.2, async function () {
+test.run('the node\'s DEBUG is switched off', 0.2, async function () {
   cgiApp('zznoisy', WRITES);
   cgiApp('zzloud', WRITES);
   cgiApp('zzcrash', 'console.log("zzBeforeCrash"); throw new Error("zzCrashLine");');
@@ -405,7 +392,7 @@ test.run('a cgi app\'s run that floods its console with 3 MB as it starts still 
   return (J.r3.answer.status === 200 && !!J.r3.answer.body && J.r3.answer.body.started === true) || false;
 }, test.limit.slow, { why: 'it switches a cgi app on and runs it' });
 
-test.run('the scratch node\'s DEBUG is switched on', 0.2, async function () {
+test.run('the node\'s DEBUG is switched on', 0.2, async function () {
   return (await setDebug(true)) ? true : false;
 }, test.limit.quick);
 test.run('a console-writing cgi app\'s run starts with DEBUG on', 0.2, async function () {
@@ -519,14 +506,12 @@ const rask = function (call, args) {
     .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
 };
 
-test.run('the scratch node for the job routes comes up', 0.2, async function () {
-  await stop(J.node); J.node = null;
-  RT.node = await H.scratchNode({ before: plantApps });
+test.run('the provided node, restarted, comes up for the job routes', 0.2, async function () {
+  RT.node = await H.providedNode({ before: plantApps });
   if (!RT.node.up) return false;
-  RT.run = path.join(RT.node.root, 'spirit', 'run');
+  RT.run = RT.node.run;
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node' });
-test.after(async function () { if (RT.node && RT.node.child) await stop(RT.node, true); });
+}, test.limit.slow, { why: 'it restarts the provided node' });
 test.run('the planted app server is switched on', 0.2, async function () {
   const on = await rask('spirit.app.active', { key: appId('zzserve'), active: true });
   await H.until(function () { return rask('spirit.job.search', { q: '' }).then(function (l) { return ((l.body && l.body.items) || []).some(function (i) { return String(i.key).indexOf('zzserve') !== -1; }); }); }, 15000);
@@ -661,25 +646,17 @@ const answersApi = function (name) {
   return H.until(function () { return sask('spirit.verb', { branch: appId(name), which: '' }).then(function (r) { return r.status === 200 && !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 30000);
 };
 
-test.run('the node starts on a scratch tree with no relay-state folder', 0.2, async function () {
-  if (RT.node) { LABH.freeTree(RT.node); RT.node = null; }
+test.run('the provided node starts again with no relay-state folder in its tree', 0.2, async function () {
   SL.servers = appServers();
-  SL.root = LABH.scratchTree().root;
-  SL.run = path.join(SL.root, 'spirit', 'run');
+  SL.node = await H.providedNode();
+  if (!SL.node.run || !(await SL.node.stop())) return false;
+  SL.run = SL.node.run;
   SL.state = path.join(SL.run, 'spirit', 'state');
   SL.apps = path.join(SL.state, 'app');
   fs.rmSync(path.join(SL.run, 'relay-state'), { recursive: true, force: true });
-  SL.port = await H.freePort();
-  SL.child = LABH.startNodeOn(SL.run, SL.port);
-  SL.base = 'http://127.0.0.1:' + SL.port;
-  const up = await H.until(function () { return sask('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 60000);
-  return up ? true : false;
-}, test.limit.slow, { why: 'it starts a node on a scratch tree' });
-test.after(async function () {
-  try { if (SL.child) SL.child.kill(); } catch (e) {  }
-  await H.sleep(500);
-  try { if (SL.root) LABH.freeTree(SL); } catch (e) {  }
-});
+  SL.base = SL.node.base;
+  return (await SL.node.start()) ? true : false;
+}, test.limit.slow, { why: 'it stops the provided node and starts it again' });
 
 test.run('there are apps that say node.mount true', 0.2, async function () {
   for (const name of SL.servers) await sask('spirit.app.active', { key: appId(name), active: true });
@@ -744,12 +721,8 @@ test.run('after an app server is switched off and on, the state layout holds wit
 }, test.limit.slow, { why: 'it switches a server off and on and waits for it' });
 
 test.run('the node comes back after a kill', 0.2, async function () {
-  const killed = SL.child;
-  try { killed.kill('SIGKILL'); } catch (e) {  }
-  await H.until(function () { return Promise.resolve(killed.exitCode !== null || killed.signalCode !== null); }, 5000);
-  SL.child = LABH.startNodeOn(SL.run, SL.port);
-  const back = await H.until(function () { return sask('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 60000);
-  return back ? true : false;
+  if (!(await SL.node.stop())) return false;
+  return (await SL.node.start()) ? true : false;
 }, test.limit.slow, { why: 'it kills the node and waits for it to come back' });
 test.run('every switched-on app server starts again after the kill', 0.2, async function () {
   const again = [];
@@ -776,12 +749,13 @@ test.run('after the bad names, the state layout holds with nothing out of place'
 
 test.run('the node still answers with an app server\'s folder gone under it', 0.2, async function () {
   if (!SL.servers[0]) return false;
-  fs.rmSync(path.join(SL.run, 'spirit', 'app', SL.servers[0]), { recursive: true, force: true });
+  SL.gone = PLANTER.planter(SL.run);
+  SL.gone.remove('spirit/app/' + SL.servers[0]);
   await H.sleep(4000);
   const alive = await sask('spirit.branch', {});
   return alive.status === 200 ? true : false;
 }, test.limit.slow, { why: 'it removes an app folder and waits 4 s' });
-test.run('with an app server\'s folder gone, the state layout holds with nothing out of place', 0.2, function () { return layoutHolds(); }, test.limit.quick);
+test.run('with an app server\'s folder gone, the state layout holds with nothing out of place', 0.2, function () { const held = layoutHolds(); if (SL.gone) SL.gone.restore(); return held; }, test.limit.quick);
 
 
 
@@ -836,9 +810,7 @@ function mountPart() {
     fs.writeFileSync(path.join(dir, OLD_FOLDER, 'script.js'), '// the decoy\nmodule.exports = { verbs: { decoy: {} } };\n');
     fs.writeFileSync(path.join(dir, OLD_FOLDER, 'note.txt'), 'the decoy');
   }
-  function scratch() {
-    const root = LABH.scratchTree().root;
-    const run = path.join(root, 'spirit', 'run');
+  function plantAll(run) {
     plantApp(run, NAME, true);
     plantApp(run, 'quiet', false);
     plantApp(run, 'always', true, true);
@@ -853,7 +825,6 @@ function mountPart() {
       "require('../../server/app/script.js').serve({}, { stream: { translator: 'spirit/app/" + NAME + "/followerRows.js', cache: true, module: process.env.FOLLOW_MODULE || 'a.test' } });",
     ].join('\n') + '\n');
     plantFake(run);
-    return { root: root, run: run };
   }
   function plantFake(run) {
     const dir = path.join(run, 'spirit', 'zzelsewhere', 'zzfake');
@@ -875,12 +846,11 @@ function mountPart() {
       return { status: r.status, text: text, body: parsed(text) };
     } catch (e) { return { status: 0, text: '', body: null }; }
   }
-  async function boot(run) {
-    const port = await freePort();
-    const child = LABH.startNodeOn(run, port);
-    const base = 'http://127.0.0.1:' + port;
-    const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
-    return { child: child, base: base, up: !!up, at: Date.now() };
+  let PN = null;
+  async function reboot() {
+    if (!(await PN.stop())) return { child: null, base: PN.base, up: false, at: Date.now() };
+    const up = await PN.start();
+    return { child: null, base: PN.base, up: !!up, at: Date.now() };
   }
   const sinceBoot = function (ms) { const left = N.at + ms - Date.now(); return left > 0 ? sleep(left) : Promise.resolve(); };
   const asked = {};
@@ -926,24 +896,24 @@ function mountPart() {
   const startIt = function (script, arg) { return call(N.base, 'spirit.job.create', { command: 'node', args: [script].concat(arg ? [arg] : []), type: 'red' }); };
   const refused = function (r) { return r.status >= 400 && !!r.body && r.body.ok === false; };
   const noNode = function () { return !s || !N.up; };
-  test.after(async function () {
+  test.after(function () {
     live.forEach(function (c) { try { c.kill(); } catch (e) {  } });
     if (chrome && chrome.kid) { try { chrome.kid.kill(); } catch (e) {  } }
-    await new Promise(function (r) { setTimeout(r, 300); });
-    if (s) { try { LABH.freeTree(s); } catch (e) {  } }
   });
 
-  test.run('a scratch node comes up for the throwaway app', 0.2, async function () {
+  test.run('the provided node comes up with the throwaway app planted', 0.2, async function () {
     ({ answer } = SPIRIT.requireScript('spirit/peer/door/script.js'));
     ({ freePort, until, sleep, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js'));
-    s = scratch();
-    ranHelper = path.join(s.root, 'helper-ran.txt');
-    ranElsewhere = path.join(s.root, 'elsewhere-ran.txt');
-    elsewhere = path.join(s.root, 'other', 'spirit', 'app', NAME, NAME + '.js');
-    N = await boot(s.run); live.push(N.child);
+    PN = await H.providedNode({ before: plantAll });
+    if (!PN.run) return false;
+    s = { root: PN.root, run: PN.run, marks: ownTemp('mount-marks-') };
+    ranHelper = path.join(s.marks, 'helper-ran.txt');
+    ranElsewhere = path.join(s.marks, 'elsewhere-ran.txt');
+    elsewhere = path.join(s.marks, 'other', 'spirit', 'app', NAME, NAME + '.js');
+    N = { child: null, base: PN.base, up: PN.up, at: Date.now() };
     keptNothing = kept('noSuchBranch', 'followerNone');
     return N.up || false;
-  }, test.limit.slow, { why: 'it starts a scratch node' });
+  }, test.limit.slow, { why: 'it plants into the provided node and restarts it' });
   test.run('the throwaway app is a row of the app branch', 0.2, async function () {
     return (!noNode() && !!(await rowOf(N.base, MODULE))) || false;
   }, test.limit.quick);
@@ -1054,7 +1024,7 @@ function mountPart() {
     fs.mkdirSync(folder, { recursive: true });
     const id = spawnSync(process.execPath, ['-e', "process.stdout.write(require('./spirit/client/script.js').nodeId(" + JSON.stringify(SENDER) + "))"], { cwd: s.run, encoding: 'utf8' }).stdout;
     fs.writeFileSync(path.join(folder, id + '.json'), JSON.stringify({ key: SENDER, run: 'r', n: 1, rows: [{ kept: module }] }));
-    const seen = path.join(s.root, who + '-row-seen.json');
+    const seen = path.join(s.marks, who + '-row-seen.json');
     fs.rmSync(seen, { force: true });
     const pipe = require(path.join(s.run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(s.root, 'spirit/app/' + who, process.platform);
     if (POSIX) fs.mkdirSync(path.dirname(pipe), { recursive: true });
@@ -1259,8 +1229,7 @@ function mountPart() {
 
   test.run('a restarted node starts it', 0.2, async function () {
     if (!s) return false;
-    await stop(N.child);
-    N = await boot(s.run); live.push(N.child);
+    N = await reboot();
     return (N.up && await upAgain(N.base)) || false;
   }, test.limit.slow, { why: 'it restarts the node and waits for the server' });
   test.run('after the node restarts, active stays true', 0.2, function () {
@@ -1274,10 +1243,9 @@ function mountPart() {
   test.run('after a power cut, its door left behind, the node starts it', 0.2, async function () {
     if (!s) return false;
     const cutPid = Number(((await pingOf(N.base)).body || {}).pid);
-    N.child.kill('SIGKILL');
+    await PN.stop();
     try { process.kill(cutPid, 'SIGKILL'); } catch (e) {  }
-    await until(function () { return Promise.resolve(N.child.exitCode !== null || N.child.signalCode !== null); }, 5000);
-    N = await boot(s.run); live.push(N.child);
+    N = { child: null, base: PN.base, up: !!(await PN.start()), at: Date.now() };
     return (N.up && await until(function () { return pingOf(N.base).then(function (r) { return answers(r) && Number(r.body.pid) !== cutPid; }); }, 30000)) || false;
   }, test.limit.slow, { why: 'it kills and restarts the node and its server' });
   const FAKE = 'spirit.zzelsewhere.zzfake';
@@ -1294,7 +1262,7 @@ function mountPart() {
   test.run('its verb is answered as spirit.zzelsewhere.zzfake.ping', 0.2, async function () {
     if (noNode()) return false;
     return (await until(function () { return call(N.base, FAKE + '.ping', {}).then(answers); }, 30000)) || false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits for a server just switched on to answer' });
   test.run('what it publishes streams under the job id spirit.zzelsewhere.zzfake', 0.2, async function () {
     if (!fakeJob) return false;
     const heard = await until(function () { return jobsOf(N.base).then(function (all) { return all.some(function (j) { return j.id === FAKE && !!j.app && j.app.fake === 'streamed'; }); }); }, 15000);
@@ -1314,12 +1282,11 @@ function mountPart() {
     if (!s) return false;
     await call(N.base, 'spirit.app.active', { key: MODULE, active: false });
     await until(function () { return liveJob(N.base, MODULE).then(function (j) { return !j; }); }, 15000);
-    await stop(N.child);
+    await PN.stop();
     fs.rmSync(started(), { force: true });
-    N = await boot(s.run); live.push(N.child);
+    N = { child: null, base: PN.base, up: !!(await PN.start()), at: Date.now() };
     await sleep(3000);
     const notStarted = N.up && !fs.existsSync(started()) && !(await liveJob(N.base, MODULE));
-    await stop(N.child);
     return notStarted || false;
   }, test.limit.slow, { why: 'it restarts the node and waits 3 s' });
 }

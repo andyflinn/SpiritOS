@@ -82,3 +82,30 @@ test.run('a link to a folder, a link to a file and a second name of a file are t
   T.end();
   return (seen && fileLinked !== false && !fs.existsSync(path.join(TREE, 'links')) && !fs.existsSync(path.join(TREE, 'kept', 'secret.json')) && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old') || false;
 }, test.limit.quick);
+test.run('during routes every write inside the tree, files, folders, links and removals, through a planter for the rest of the suite, and at its end puts all of it back and the file functions with it', 0.6, function () {
+  seed();
+  const T = fake();
+  const writeBefore = fs.writeFileSync;
+  P.during(TREE, T);
+  fs.mkdirSync(path.join(TREE, 'app', 'zzlater', 'cgi'), { recursive: true });
+  fs.writeFileSync(path.join(TREE, 'app', 'zzlater', 'cgi', 'script.js'), 'later');
+  fs.writeFileSync(path.join(TREE, 'kept', 'old.js'), 'over');
+  fs.symlinkSync(path.join(TREE, 'kept'), path.join(TREE, 'zzlink'), 'junction');
+  const outside = path.join(require('os').tmpdir(), 'zz-planter-during-' + process.pid + '.txt');
+  fs.writeFileSync(outside, 'x');
+  const seen = fs.readFileSync(path.join(TREE, 'app', 'zzlater', 'cgi', 'script.js'), 'utf8') === 'later' && fs.readFileSync(path.join(TREE, 'zzlink', 'old.js'), 'utf8') === 'over' && fs.writeFileSync !== writeBefore;
+  T.end();
+  const left = fs.existsSync(outside);
+  try { fs.rmSync(outside, { force: true }); } catch (e) {  }
+  return (seen && left && !fs.existsSync(path.join(TREE, 'app')) && !fs.existsSync(path.join(TREE, 'zzlink')) && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && fs.writeFileSync === writeBefore) || false;
+}, test.limit.quick);
+test.run('a folder removed, with files in folders under it, comes back whole when the suite ends', 0.4, function () {
+  seed();
+  fs.mkdirSync(path.join(TREE, 'kept', 'deep'), { recursive: true });
+  fs.writeFileSync(path.join(TREE, 'kept', 'deep', 'inner.js'), 'inner');
+  const T = fake();
+  P.planter(TREE, T).remove('kept');
+  const gone = !fs.existsSync(path.join(TREE, 'kept'));
+  T.end();
+  return (gone && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && fs.readFileSync(path.join(TREE, 'kept', 'deep', 'inner.js'), 'utf8') === 'inner') || false;
+}, test.limit.quick);
