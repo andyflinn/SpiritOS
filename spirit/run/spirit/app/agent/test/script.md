@@ -17,7 +17,7 @@ Andy: *"spirit/app/<name>/ folders are now ALMOST the same shape as spirit/jobs/
 
 ## On the provider system (goal/G49.48)
 
-Judged on a scratch node with the agent on, against a stand-in provider.
+Judged on the node its runner provides with the agent on (goal/G49.70), its agent table new: the node is stopped, the planter takes agent.db aside, and at the end the node is stopped again, the table put back, and the pairings, the providers and the old default pairing put back through their verbs. Against a stand-in provider; a provider too slow holds its list until the fill has answered.
 
 - There is no `provider` verb.
 - `model.fill {provider}` asks that provider, and no other, for its models; with no `provider` every provider of

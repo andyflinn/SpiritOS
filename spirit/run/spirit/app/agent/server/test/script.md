@@ -1,6 +1,6 @@
 # spirit/app/agent/server/script.js
 
-The Agent in `spirit/app/agent/`, as Andy sees it (goal/G43.13). Its test is `./agent.js`: a real node on a lab node reset to the files under test (goal/G47.3), and real clicks in a real Chrome on the appSelector, made as the shell app (`spirit/element/script.js`) makes it.
+The Agent in `spirit/app/agent/`, as Andy sees it (goal/G43.13). Its test is `./agent.js`: the node its runner provides (goal/G49.70), the agent switched off on it first, its node.json kept by the planter and put back at the end, the node restarted then, and the rows it added deleted; and real clicks in a real Chrome on the appSelector, made as the shell app (`spirit/element/script.js`) makes it.
 
 `agent.js` is a few lines: on a page it loads `browserAgent.js`, in a node `agent/server/server.js`. Their own suites are `./browserAgent.md` and `./server/server.md`.
 

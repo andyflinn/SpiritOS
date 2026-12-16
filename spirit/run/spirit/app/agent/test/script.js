@@ -189,10 +189,11 @@ test.run('no tracked file names spirit/type/string/providerOp or spirit/type/str
     .some(function (f) { return old.test(fs.readFileSync(path.join(REPO, f), 'utf8')); })) || false;
 }, test.limit.slow, { why: 'it reads every tracked file of the run folder' });
 
-const { scratchNode, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { planter } = S.requireScript('spirit/testicle/planter/script.js');
 const N = { node: null, one: '', other: '', p: '', q: '', persona: '' };
 
-const STAND = { server: null, port: 0, asked: [], refuse: '', slow: '', lists: { '/v1/models': ['m-one', 'm-two'], '/other/v1/models': ['m-other'] } };
+const STAND = { server: null, port: 0, asked: [], refuse: '', slow: '', held: [], lists: { '/v1/models': ['m-one', 'm-two'], '/other/v1/models': ['m-other'] } };
 const parsedBody = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 function standIn(q, s) {
   let raw = '';
@@ -202,17 +203,34 @@ function standIn(q, s) {
     const b = parsedBody(raw) || {};
     STAND.asked.push({ url: q.url, body: b });
     if (STAND.refuse === q.url || (STAND.refuse === '*' && /models$/.test(q.url))) { s.writeHead(401, { 'content-type': 'application/json' }); s.end(JSON.stringify({ detail: 'Not authenticated' })); return; }
-    if (STAND.slow === q.url) { const late = setTimeout(function () { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-late' }] })); }, 15000); late.unref(); return; }
+    if (STAND.slow === q.url) { STAND.held.push(s); return; }
     s.writeHead(200, { 'content-type': 'application/json' });
     if (STAND.lists[q.url]) { s.end(JSON.stringify({ object: 'list', data: STAND.lists[q.url].map(function (id) { return typeof id === 'string' ? { id: id } : id; }) })); return; }
     const said = Array.isArray(b.messages) && b.messages.length ? String(b.messages[b.messages.length - 1].content) : '';
     const n = STAND.asked.filter(function (x) { return /completions$/.test(x.url); }).length;
     const answer = function () { s.end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: 'replyword' + n }, finish_reason: 'stop' }] })); };
-    if (said.indexOf('slowline') !== -1) setTimeout(answer, 2500); else answer();
+    answer();
   });
 }
 
-test.after(async function () { try { if (STAND.server) STAND.server.close(); } catch (e) {  } try { if (N.node) await N.node.release(); } catch (e) {  } });
+const letGo = function () { STAND.held.splice(0).forEach(function (s) { try { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-late' }] })); } catch (e) {  } }); };
+const AGENT_DB = ['spirit/state/app/agent/data/agent.db', 'spirit/state/app/agent/data/agent.db-wal', 'spirit/state/app/agent/data/agent.db-shm'];
+const offerDefault = async function () {
+  const r = await call('spirit.provider.offer.search', { text: '', api: 'spirit/api/openaichat' });
+  const d = ((ok(r) && r.body.items) || []).map(shownRow).filter(function (x) { return x && x.default; })[0];
+  return d ? d.id : '';
+};
+test.after(async function () {
+  letGo();
+  try { if (STAND.server) STAND.server.close(); } catch (e) {  }
+  if (!N.node || !N.node.run) return;
+  if (N.oldDefault) await call('spirit.provider.offer.set', { id: N.oldDefault, default: true });
+  for (const id of [N.one, N.other]) if (id) await call('spirit.provider.offer.delete', { id: id });
+  for (const id of [N.p, N.q]) if (id) await call('spirit.provider.delete', { id: id });
+  await N.node.stop();
+  if (N.planted) N.planted.restore();
+  await N.node.start();
+});
 async function call(name, args) {
   if (!N.node || !N.node.up) return { status: 0, body: null };
   try {
@@ -240,12 +258,17 @@ const names1 = function (r, label, why) { const f = ok(r) && r.body.failed; retu
 const failed = function (r) { return !!r.body && r.body.code === 'provider-failed'; };
 const whyOf = function (r) { const b = r.body || {}; return String((b.extra && b.extra.why) || b.error || ''); };
 
-test.run('a scratch node comes up with the agent on and two pairings of a stand-in provider', 0.2, async function () {
+test.run('the provided node is up with the agent on, its agent table new, and two pairings of a stand-in provider', 0.2, async function () {
   STAND.server = require('http').createServer(standIn);
   await new Promise(function (r) { STAND.server.listen(0, '127.0.0.1', r); });
   const at = 'http://127.0.0.1:' + STAND.server.address().port;
-  N.node = await scratchNode({ servers: ['spirit.app.agent'] });
-  if (!N.node || !N.node.up) return false;
+  N.node = await providedNode({ servers: ['spirit.app.agent'] });
+  if (!N.node || !N.node.up || !N.node.run) return false;
+  await N.node.stop();
+  N.planted = planter(N.node.run, test);
+  AGENT_DB.forEach(function (rel) { N.planted.remove(rel); });
+  if (!(await N.node.start())) return false;
+  N.oldDefault = await offerDefault();
   const up = await until(async function () { return ok(await agent('debug', {})); }, 30000);
   const p = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'zalpha', url: at + '/v1' }));
   const q = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'zbeta', url: at + '/other/v1' }));
@@ -253,7 +276,7 @@ test.run('a scratch node comes up with the agent on and two pairings of a stand-
   N.one = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: p, icon: '🅰', label: 'one', default: true }));
   N.other = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: q, icon: '🅱', label: 'two' }));
   return (!!up && N.one !== '' && N.other !== '') || false;
-}, test.limit.slow, { why: 'a node and the agent server are started' });
+}, test.limit.long, { why: 'it restarts the provided node with a new agent table and waits for the agent server' });
 test.run('the agent answers no provider verb any more', 0.2, async function () {
   const up = ok(await agent('debug', {}));
   return (up && refused(await agent('provider.search', { text: '' }))) || false;
@@ -323,6 +346,7 @@ test.run('a picked provider whose list is not in within a few seconds is refused
   STAND.slow = '/v1/models';
   const r = await askFill(N.p);
   STAND.slow = '';
+  letGo();
   return (failed(r) && whyOf(r).length > 0 && names(await models()) === 'm-one,m-other') || false;
 }, test.limit.long, { why: 'it waits out a provider that does not answer in time' });
 test.run('with nothing picked, a provider that refuses is named in failed with why, its models kept, and the others\' arrive', 0.2, async function () {
@@ -340,6 +364,7 @@ test.run('with nothing picked, a provider too slow is named in failed, its model
   STAND.lists['/other/v1/models'] = ['m-other', 'm-extra'];
   const r = await askFill();
   STAND.slow = '';
+  letGo();
   const have = names(await models());
   STAND.lists['/other/v1/models'] = ['m-other'];
   const back = await fill();

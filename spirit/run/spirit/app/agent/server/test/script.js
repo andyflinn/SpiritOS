@@ -3,14 +3,11 @@
 
 const S = require('../../../../script.js');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { freePort, until, sleep, providedPage, findChrome } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, sleep, providedPage, findChrome } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { planter } = S.requireScript('spirit/testicle/planter/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -18,10 +15,6 @@ function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } ca
 const MODULE = 'spirit.app.agent';
 const ROWS = { model: 'zzModel', persona: 'zzPersona' };
 
-function scratch() {
-  const root = LABH.scratchTree().root;
-  return { root: root, run: path.join(root, 'spirit', 'run') };
-}
 async function call(base, verb, args) {
   try {
     const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
@@ -29,14 +22,15 @@ async function call(base, verb, args) {
     return { status: r.status, text: text, body: parsed(text) };
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
-async function boot(run) {
-  const port = await freePort();
-  const child = LABH.startNodeOn(run, port);
-  const base = 'http://127.0.0.1:' + port;
-  const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
-  return { child: child, base: base, up: !!up };
+async function settled(read) {
+  let last = null, still = 0;
+  for (let t = 0; still < 6 && t < 100; t++) {
+    const now = String(await read());
+    still = now === last ? still + 1 : 0; last = now;
+    await sleep(50);
+  }
+  return last;
 }
-function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 async function liveJob(base) {
   const found = await call(base, 'spirit.job.search', { q: '' });
   const rows = await Promise.all(((found.body && found.body.items) || []).map(function (i) { return call(base, 'spirit.job.get', { key: i.key }); }));
@@ -52,21 +46,32 @@ function filesUnder(dir) {
 
 {
   let STOP = false;
-  let s, live, c, N, where, open, selector, shown, shows, press, pressInstaller, tool, pressed, db, M, Pe, openTile, MODEL_ROW, PERSONA_ROW, added, liveId, onPage, serverIcon, debugRow, panelRows, kept, page, closed, deact, sidecars, code, old, thrown;
+  let c, N, P, ids, where, open, selector, shown, shows, press, pressInstaller, tool, pressed, db, M, Pe, openTile, MODEL_ROW, PERSONA_ROW, added, liveId, onPage, serverIcon, debugRow, panelRows, kept, page, closed, deact, sidecars, code, old, thrown;
   test.after(async function () {
-    (live || []).forEach(function (x) { try { x.kill(); } catch (e) {  } });
-    if (c && c.kid) { try { c.kid.kill(); } catch (e) {  } }
-    await sleep(300);
-    try { LABH.freeTree(s); } catch (e) {  }
+    if (c && c.sock) { try { c.sock.close(); } catch (e) {  } }
+    if (!N || !N.run) return;
+    const left = ((ids && ids.persona) || []).length + ((ids && ids.model) || []).length;
+    if (left) {
+      await call(N.base, 'spirit.app.active', { key: MODULE, active: true });
+      await serverUp(N.base);
+      for (const k of ['persona', 'model']) for (const id of ids[k]) await call(N.base, MODULE + '.' + k + '.delete', { id: id });
+    }
+    if (P) P.restore();
+    await N.restart();
   });
-  test.run('a scratch node comes up', 0.2, async function () {
+  test.run('the provided node is up, the agent switched off on it', 0.2, async function () {
     if (STOP) return false;
-      s = scratch();
-      live = [];
-      c = null;
-    N = await boot(s.run); live.push(N.child);
-    return (N.up) ? true : false;
-  }, test.limit.slow, { why: 'it starts a scratch node' });
+    c = null;
+    ids = { model: [], persona: [] };
+    N = await providedNode();
+    if (!N.up || !N.run) return false;
+    const STATE = 'spirit/state/app/agent/node.json';
+    const at = path.join(N.run, ...STATE.split('/'));
+    P = planter(N.run, test);
+    if (fs.existsSync(at)) P.plant(STATE, fs.readFileSync(at)); else P.remove(STATE);
+    await call(N.base, 'spirit.app.active', { key: MODULE, active: false });
+    return (await until(function () { return call(N.base, MODULE + '.debug', {}).then(function (r) { return !answers(r); }); }, 15000)) ? true : false;
+  }, test.limit.slow, { why: 'it switches the agent off on the provided node and waits for its server to stop' });
   test.run('a Chrome page opens on the node and has its spirit', 0.2, async function () {
     if (STOP) return false;
     if (!N.up) { STOP = true; return false; }
@@ -78,12 +83,7 @@ function filesUnder(dir) {
       await c.evaluate('window.__gone = true');
       await c.send('Page.navigate', { url: N.base + '/' });
       const up = await until(function () { return c.evaluate('!window.__gone && !!(window.spirit && window.spirit.readyPromise)'); }, 20000);
-      let last = '', still = 0;
-      for (let t = 0; up && still < 5 && t < 80; t++) {
-        const now = String(await c.evaluate('document.readyState + document.documentElement.outerHTML.length + document.scripts.length'));
-        still = now === last ? still + 1 : 0; last = now;
-        await sleep(100);
-      }
+      if (up) await settled(function () { return c.evaluate('document.readyState + document.documentElement.outerHTML.length + document.scripts.length'); });
       return up;
     };
     return (await open()) ? true : false;
@@ -117,9 +117,8 @@ function filesUnder(dir) {
   test.run('the agent has no tile yet', 0.2, async function () {
     if (STOP) return false;
     await selector('tiles');
-    await sleep(1500);
-    return ((await shown()).indexOf('Agent') === -1) ? true : false;
-  }, test.limit.slow, { why: 'it waits 1.5 s for the tiles to draw' });
+    return ((await settled(shown)).indexOf('Agent') === -1) ? true : false;
+  }, test.limit.slow, { why: 'it waits for the tiles to stop changing' });
   test.run('the agent\'s row has an Activate button, and it is pressed', 0.2, async function () {
     if (STOP) return false;
 
@@ -139,7 +138,7 @@ function filesUnder(dir) {
   }, test.limit.quick);
   test.run('its rows are kept in spirit/state/app/agent/data/', 0.2, async function () {
     if (STOP) return false;
-    db = path.join(s.run, 'spirit', 'state', 'app', 'agent', 'data', 'agent.db');
+    db = path.join(N.run, 'spirit', 'state', 'app', 'agent', 'data', 'agent.db');
     return (fs.existsSync(db)) ? true : false;
   }, test.limit.quick);
   test.run('the server takes a model and a persona', 0.2, async function () {
@@ -147,6 +146,8 @@ function filesUnder(dir) {
 
     M = await call(N.base, MODULE + '.model.add', { icon: '🧬', label: ROWS.model });
     Pe = await call(N.base, MODULE + '.persona.add', { icon: '🧙', label: ROWS.persona, persona: 'zz', model: M.body && M.body.id });
+    if (M.body && M.body.id) ids.model.push(M.body.id);
+    if (Pe.body && Pe.body.id) ids.persona.push(Pe.body.id);
     return ([M, Pe].every(function (r) { return r.status === 200 && r.body && r.body.id; })) ? true : false;
   }, test.limit.quick);
   test.run('its tile opens the app', 0.2, async function () {
@@ -176,6 +177,7 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
 
     added = await call(N.base, MODULE + '.persona.add', { icon: '🧪', label: 'zzLive', persona: 'zz' });
     liveId = added.body && added.body.id;
+    if (liveId) ids.persona.push(liveId);
     return (!!liveId) ? true : false;
   }, test.limit.quick);
   test.run('it reaches the page\'s agent branch, its reads at spirit.app.agent.client, with no reload', 0.2, async function () {
@@ -207,12 +209,12 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
   }, test.limit.quick);
   test.run('the node keeps the agent\'s DEBUG in spirit/state/app/agent/node.json', 0.2, async function () {
     if (STOP) return false;
-    kept = path.join(s.run, 'spirit', 'state', 'app', 'agent', 'node.json');
+    kept = path.join(N.run, 'spirit', 'state', 'app', 'agent', 'node.json');
     return (await until(function () { return Promise.resolve((readJson(kept) || {}).debug === true); }, 8000)) ? true : false;
   }, test.limit.quick);
   test.run('no config.json of the agent\'s own is written', 0.2, async function () {
     if (STOP) return false;
-    return (!fs.existsSync(path.join(s.run, 'spirit', 'state', 'app', 'agent', 'data', 'config.json'))) ? true : false;
+    return (!fs.existsSync(path.join(N.run, 'spirit', 'state', 'app', 'agent', 'data', 'config.json'))) ? true : false;
   }, test.limit.quick);
   test.run('the panel then says turn off DEBUG', 0.2, async function () {
     if (STOP) return false;
@@ -257,18 +259,15 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
   test.run('the deactivated agent\'s tile goes', 0.2, async function () {
     if (STOP) return false;
     await selector('tiles');
-    await sleep(1500);
-    return ((await shown()).indexOf('Agent') === -1) ? true : false;
-  }, test.limit.slow, { why: 'it waits 1.5 s for the tiles to draw' });
+    return ((await settled(shown)).indexOf('Agent') === -1) ? true : false;
+  }, test.limit.slow, { why: 'it waits for the tiles to stop changing' });
   test.run('a restarted node starts the active agent\'s server', 0.2, async function () {
     if (STOP) return false;
 
     await call(N.base, 'spirit.app.active', { key: MODULE, active: true });
     await serverUp(N.base);
-    if (N) await stop(N.child);
-    N = await boot(s.run); live.push(N.child);
-    return (N.up && await serverUp(N.base)) ? true : false;
-  }, test.limit.slow, { why: 'it restarts the scratch node' });
+    return (await N.restart() && await serverUp(N.base)) ? true : false;
+  }, test.limit.slow, { why: 'it restarts the provided node' });
   test.run('after the restart, the agent\'s tile opens the app', 0.2, async function () {
     if (STOP) return false;
     await open();
@@ -282,7 +281,7 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
   test.run('after all that, no sidecar of the agent stands anywhere', 0.2, async function () {
     if (STOP) return false;
 
-    sidecars = filesUnder(path.join(s.run, 'spirit', 'state')).concat(filesUnder(path.join(s.run, 'spirit', 'app', 'agent')))
+    sidecars = filesUnder(path.join(N.run, 'spirit', 'state')).concat(filesUnder(path.join(N.run, 'spirit', 'app', 'agent')))
       .filter(function (f) { return /agent[^/\\]*\.sidecar\.json$/.test(f) });
     return (!sidecars.length) ? true : false;
   }, test.limit.quick);
@@ -307,7 +306,4 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
     thrown = c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
     return (!thrown.length) ? true : false;
   }, test.limit.quick);
-  test.after(async function () {
-    if (N) await stop(N.child);
-  });
 }
