@@ -6,7 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const { execSync, spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const PLANTER = SPIRIT.requireScript('spirit/testicle/planter/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 function readRun(p) { try { return fs.readFileSync(path.join(RUN, p), 'utf8'); } catch (e) { return ''; } }
@@ -216,16 +217,15 @@ test.run('a file of an app whose manifest says intrinsic false comes without the
   return (!!treeSent.noCore && treeSent.noCore.core !== true) || false;
 }, test.limit.quick);
 let flagged = null;
-test.run("a scratch tree holds an app zzKept whose manifest turns intrinsic true and back, and its face's core flag is read after each", 0.2, function () {
-  const tree = LABH.scratchTree();
-  const root = tree.root;
-  try {
-    const run = path.join(root, 'spirit', 'run');
-    const app = path.join(run, 'spirit', 'app', 'zzKept');
-    fs.mkdirSync(path.join(app, 'element'), { recursive: true });
-    const manifest = function (intrinsic) { return JSON.stringify({ icon: 'z', label: 'zzKept', intrinsic: intrinsic }); };
-    fs.writeFileSync(path.join(app, 'manifest.json'), manifest(false));
-    fs.writeFileSync(path.join(app, 'element', 'script.js'), '\'use strict\';\n// zzKept\n');
+test.run("the provided node's tree holds an app zzKept whose manifest turns intrinsic true and back, and its face's core flag is read after each", 0.2, async function () {
+  const run = (await providedNode()).run;
+  if (!run) return false;
+  const p = PLANTER.planter(run, test);
+  const manifest = function (intrinsic) { return JSON.stringify({ icon: 'z', label: 'zzKept', intrinsic: intrinsic }); };
+  p.plant('spirit/app/zzKept/manifest.json', manifest(false));
+  p.plant('spirit/app/zzKept/element/script.js', '\'use strict\';\n');
+  p.remove('spirit/app/zzKept/zzprobe.txt');
+  {
     const src = [
       "const fs = require('fs'), path = require('path');",
       "const run = process.argv[1];",
@@ -237,7 +237,10 @@ test.run("a scratch tree holds an app zzKept whose manifest turns intrinsic true
       "const core = function () { const c = F.file('spirit/app/zzKept/element/script.js'); return c ? c.core === true : null; };",
       "const wait = function (want, ms) { const end = Date.now() + ms; return new Promise(function (r) { (function tick() { const now = core(); if (now === want || Date.now() > end) return r(now); setTimeout(tick, 100); })(); }); };",
       "const out = { before: null, turned: null, back: null };",
-      "setTimeout(async function () {",
+      "const end = Date.now() + 40000;",
+      "const probe = path.join(run, 'spirit', 'app', 'zzKept', 'zzprobe.txt');",
+      "let probed = false;",
+      "(function tick() { if ((!F.ready() || core() === null) && Date.now() < end) return setTimeout(tick, 50); if (!probed) { probed = true; fs.writeFileSync(probe, 'x'); } if (!F.file('spirit/app/zzKept/zzprobe.txt') && Date.now() < end) return setTimeout(tick, 50); (async function () {",
       "  out.before = core();",
       "  fs.writeFileSync(json, " + JSON.stringify(manifest(true)) + ");",
       "  out.turned = await wait(true, 10000);",
@@ -246,13 +249,13 @@ test.run("a scratch tree holds an app zzKept whose manifest turns intrinsic true
       "  console.log(JSON.stringify(out));",
       "  try { job._stop(); } catch (e) {}",
       "  process.exit(0);",
-      "}, 3000);",
+      "})(); })();",
     ].join('\n');
     const r = spawnSync(process.execPath, ['-e', src, run], { cwd: run, encoding: 'utf8', timeout: 60000 });
     try { flagged = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { flagged = null; }
     return !!flagged || false;
-  } finally { LABH.freeTree(tree); }
-}, test.limit.long, { why: 'it takes a lab tree and runs a watcher child' });
+  }
+}, test.limit.long, { why: 'it runs a watcher child on the node\'s tree' });
 test.run("zzKept's face, of an app whose manifest says intrinsic false, comes without the core flag", 0.2, function () {
   if (!flagged) return false;
   return flagged.before === false || false;
@@ -393,32 +396,28 @@ function treeAs(run, relay) {
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('TREE ') === 0; })[0];
   try { return line ? JSON.parse(line.slice(5)) : null; } catch (e) { return null; }
 }
-const AS = { node: null, relay: null, homes: [], plain: '' };
+const AS = { node: null, relay: null, homes: [], plain: '', servers: null };
 function outside(p) { return p !== 'spirit' && p.indexOf('spirit/') !== 0; }
-function underServer(p) { return appDirs().some(function (d) { return appServer(d) && (p === d || p.indexOf(d + '/') === 0); }); }
+function underServer(p) { if (!AS.servers) AS.servers = appDirs().filter(appServer); return AS.servers.some(function (d) { return p === d || p.indexOf(d + '/') === 0; }); }
 function relayHolds(p) {
   if (outside(p)) return true;
   if (underServer(p)) return false;
   if (p === 'spirit' || /^spirit\/[^/]+$/.test(p) && AS.node[p] && AS.node[p].kind === 'file') return true;
   return AS.homes.some(function (h) { return p === h || p.indexOf(h + '/') === 0; });
 }
-test.run('the watcher on the run folder hands its tree as a node and as a relay', 0.2, function () {
-  const tree = LABH.scratchTree();
+test.run('the watcher on the provided node\'s run folder hands its tree as a node and as a relay', 0.2, async function () {
+  const run = (await providedNode()).run;
+  if (!run) return false;
+  const p = PLANTER.planter(run, test);
   try {
-    const run = path.join(tree.root, 'spirit', 'run');
-    fs.mkdirSync(path.join(run, 'zzOutside'), { recursive: true });
-    fs.writeFileSync(path.join(run, 'zzOutside', 'kept.txt'), 'x');
-    const old = path.join(run, 'spirit', 'app', 'zzold');
-    fs.mkdirSync(old, { recursive: true });
-    fs.writeFileSync(path.join(old, 'zzold.json'), JSON.stringify({ identity: { icon: 'o', label: 'Zz Old', intrinsic: false }, shell: { mount: true }, node: { mount: true } }));
-    ['zzold.js', 'api.js', 'data.js', 'element.js'].forEach(function (n) { fs.writeFileSync(path.join(old, n), "'use strict';\n"); });
-    const ob = path.join(run, 'spirit', 'zzoldbranch');
-    fs.mkdirSync(ob, { recursive: true });
-    ['api.js', 'data.js'].forEach(function (n) { fs.writeFileSync(path.join(ob, n), "'use strict';\nmodule.exports = { verbs: {} };\n"); });
-    ['script.js', 'client/script.js'].forEach(function (n) { const p = path.join(run, 'spirit', 'relay', n); if (!fs.existsSync(p)) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, "'use strict';\n"); } });
+    p.plant('zzOutside/kept.txt', 'x');
+    p.plant('spirit/app/zzold/zzold.json', JSON.stringify({ identity: { icon: 'o', label: 'Zz Old', intrinsic: false }, shell: { mount: true }, node: { mount: true } }));
+    ['zzold.js', 'api.js', 'data.js', 'element.js'].forEach(function (n) { p.plant('spirit/app/zzold/' + n, "'use strict';\n"); });
+    ['api.js', 'data.js'].forEach(function (n) { p.plant('spirit/zzoldbranch/' + n, "'use strict';\nmodule.exports = { verbs: {} };\n"); });
+    ['script.js', 'client/script.js'].forEach(function (n) { if (!fs.existsSync(path.join(run, 'spirit', 'relay', n))) p.plant('spirit/relay/' + n, "'use strict';\n"); });
     AS.node = treeAs(run, false);
     AS.relay = treeAs(run, true);
-  } finally { LABH.freeTree(tree); }
+  } finally { p.restore(); }
   if (!AS.node || !AS.relay) return false;
   AS.homes = Object.keys(AS.node).filter(function (p) {
     const h = AS.node[p];
@@ -489,9 +488,9 @@ test.run('no folder of the tree is marked api', 0.2, function () {
   if (!AS.node) return false;
   return Object.keys(AS.node).every(function (p) { return AS.node[p].api !== true; }) || false;
 }, test.limit.quick);
-test.run('as a relay, a cgi-style app keeps the marks the node gives it', 0.2, function () {
+test.run('as a relay, a cgi-style app outside an app server\'s folder keeps the marks the node gives it', 0.2, function () {
   if (!AS.node || !AS.relay) return false;
-  const shots = appDirs().filter(oneShot);
+  const shots = appDirs().filter(oneShot).filter(function (p) { return !underServer(p); });
   if (!shots.length) return false;
   return shots.every(function (p) { const r = AS.relay[p], n = AS.node[p]; return !!r && r.app === n.app && r.api === n.api && r.branch === n.branch; }) || false;
 }, test.limit.quick);
