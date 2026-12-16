@@ -93,3 +93,7 @@ The classifier runs the browser rules on the page it already loaded and files th
 
 - a row run with `opts.suite` is reported under that suite, and a row run without it under the suite file that ran it, as before;
 - the suite's verdict for a script, its `suite.set`, is sent per suite: a red row filed under a suite of its own makes that suite's verdict red and leaves the verdict of the suite file that ran it green.
+
+## Results leave as they come (goal/G49.70, Andy: "the need running count decrements with a burst")
+
+- After each test the reporter gives the process one turn of its event loop before the next test, so the result just sent goes out on the wire then; a suite of synchronous checks (the general rules) no longer holds its sends until its script or its batch ends.

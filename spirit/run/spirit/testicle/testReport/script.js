@@ -373,6 +373,7 @@ async function runAll() {
     if (seen[once]) { dupTitles[script] = true; held[script] = false; }
     if (titleProblem(title) || typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function') t.verdict = { pass: false, crash: true };
     else await one(t);
+    await new Promise(function (r) { setImmediate(r); });
     seen[once] = true;
     const v = t.verdict || { pass: false };
     const severity = v.crash ? 0.7 : (sev >= 0 && sev <= 1 ? sev : 0.7);
