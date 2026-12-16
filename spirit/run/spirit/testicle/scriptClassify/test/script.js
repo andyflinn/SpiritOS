@@ -40,7 +40,7 @@ const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL, FOLDER, BUILT, SERVED];
 const MARKS = path.join(require('os').tmpdir(), 'zzclassify-marks-' + process.pid);
 const QUICK = 'spirit/zzclassify/quick.js';
 PLANTED[QUICK] = "'use strict';\nmodule.exports = { quick: 1 };\n";
-const SLOW = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return 'spirit/zzclassify/slow' + n + '.js'; });
+const SLOW = ['spirit/zzclassify/slow.js'];
 SLOW.forEach(function (rel) { PLANTED[rel] = "'use strict';\nif (typeof window === 'undefined') { require('fs').mkdirSync(" + JSON.stringify(MARKS) + ", { recursive: true }); require('fs').writeFileSync(require('path').join(" + JSON.stringify(MARKS) + ", " + JSON.stringify(path.posix.basename(rel)) + "), String(Date.now())); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10000); }\nmodule.exports = { slow: 1 };\n"; });
 const recordOf = function (run, rel) { return path.join(run, path.posix.dirname(rel), 'test', path.posix.basename(rel, '.js') + '.json'); };
 const jsonOf = function (file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } };
@@ -215,7 +215,7 @@ test.run('testicle\'s scriptJson switch on makes no difference to the classifier
   return (/Test completed\./.test(r.out) && fs.readFileSync(file, 'utf8') === was && !!j && j.fact === undefined && exposedOf(NODE).length === before + 1) || false;
 }, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads the script twice' });
 
-test.run('the classifier classifies a script as soon as its own load on the node is done, not after every handed script has loaded: handed one quick script and nine that each hold the node load past its limit while sleeping, so the machine stays free, the quick one is told its class less than 4.5 s after the first slow load began', 0.6, async function () {
+test.run('the classifier classifies a script as soon as its own load on the node is done, not after every handed script has loaded: handed one quick script and one that holds the node load past its 3 s limit, asleep, the quick one is told its class less than 2.5 s after the slow load began', 0.6, async function () {
   if (!W.tree || !W.node) return false;
   try { fs.rmSync(MARKS, { recursive: true, force: true }); } catch (e) {  }
   const r = await classify(W.tree.run, [QUICK].concat(SLOW));
@@ -223,5 +223,5 @@ test.run('the classifier classifies a script as soon as its own load on the node
   try { fs.readdirSync(MARKS).forEach(function (f) { began = Math.min(began, Number(fs.readFileSync(path.join(MARKS, f), 'utf8'))); }); } catch (e) { began = Infinity; }
   try { fs.rmSync(MARKS, { recursive: true, force: true }); } catch (e) {  }
   const told = classOf(QUICK)[0];
-  return (/Test completed\./.test(r.out) && isFinite(began) && !!told && told.at - began < 4500) || false;
-}, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads ten scripts, nine of them until the node load limit' });
+  return (/Test completed\./.test(r.out) && isFinite(began) && !!told && told.at - began < 2500) || false;
+}, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads two scripts, one of them until the node load limit' });
