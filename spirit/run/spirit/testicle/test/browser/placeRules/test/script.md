@@ -9,4 +9,4 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `browser`, own `false`.
 - It applies to the tree, given no file, and to no one script handed (the page rules judge that one).
 - On a scratch node that serves them and a git run that lists them, a planted product script that stands at its place once required loads on a page and keeps *"every product script that loads on a page stands on the spirit object under its own path"*; one that takes itself off its place as soon as it is placed loads on a page and is red on it.
-- The run of every page module again, its last check, is not run here: it runs the runner on every page script of the tree.
+- It does not run the page rules again on every page script: each script's own page rules already judge it (Andy, 2026-12-16, goal/G49.70: "i want redundancies removed wherever possible").

@@ -57,3 +57,16 @@ test.run('a planted script that takes itself off its place loads on a page and i
   V.breaks = await verdict(BREAKS);
   return (V.breaks[LOADS] === true && V.breaks[RULE_TITLE] === false) || false;
 }, test.limit.long, { why: 'it starts a node and loads the script in Chrome' });
+test.run('given no file, it starts no runner on the page scripts again: their own page rules already judge each one', 0.4, async function () {
+  const mark = path.join(tempFolder(ROUTE + '/runner'), 'started.txt');
+  const runner = path.join(tempFolder(ROUTE + '/runner'), 'script.js');
+  fs.writeFileSync(runner, "require('fs').appendFileSync(" + JSON.stringify(mark) + ", 'x');\n");
+  const kept = [];
+  const afters = [];
+  const T = { limit: test.limit, run: function (t, severity, body) { kept.push(body); }, over: function () {}, after: function (fn) { afters.push(fn); }, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  RULE.checks('', { test: T, run: runOf(KEEPS), spirit: SPIRIT, runner: runner, before: function (run) { plantIn(run, KEEPS, FILES[KEEPS]); } });
+  try { for (const body of kept) { try { await body(); } catch (e) {  } } } finally { for (const fn of afters) { try { await fn(); } catch (e) {  } } }
+  let started = '';
+  try { started = fs.readFileSync(mark, 'utf8'); } catch (e) { started = ''; }
+  return (kept.length > 0 && started.length === 0) || false;
+}, test.limit.long, { why: 'it starts a node and loads the script in Chrome' });

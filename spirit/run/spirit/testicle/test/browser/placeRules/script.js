@@ -3,7 +3,6 @@ function underTest(p) { return require('../../../../script.js').requireScript('s
 const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const FACE_SCRIPTS = (function () {
   const m = /var FACE = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(RUN, 'spirit/script.js'), 'utf8'));
@@ -38,11 +37,6 @@ function every(tools) {
   const test = tools.test;
   const E = {};
 
-  test.run('testModule.js gives it files to judge', 0.2, function () {
-    const reach = SPIRIT.requireScript('spirit/testicle/testModule/script.js').testsFor('').filter(function (t) { return t.test === 'spirit/testicle/run/browser/script.js' && t.file; }).map(function (t) { return t.file; });
-    E.files2 = reach.filter(pageScript);
-    return E.files2.length > 0 || false;
-  }, test.limit.quick);
   test.run('a scratch node comes up with its DEBUG on', 0.2, async function () {
     E.node = await scratchNode(Object.assign({ shared: true, before: tools.before }, SERVERS));
     return (E.node.up && E.node.debug) || false;
@@ -96,30 +90,6 @@ function every(tools) {
     if (!E.pageLoaded) return false;
     return (E.elementScripts.length > 0 && !E.noFactory.length) || false;
   }, test.limit.quick);
-
-  test.run('its page is green', 0.4, async function () {
-    if (!nodeUp()) return false;
-    if (!E.files2 || !E.files2.length) return false;
-    const red = [];
-    const onPage = (E.files2 || []).filter(function (f) { return (E.nodeOnly || []).indexOf(f) === -1; });
-    if (!onPage.length) return false;
-    const judgeOne = async function (f) {
-      const out = await new Promise(function (resolve) {
-        const kid = spawn(process.execPath, [tools.runner, f], { cwd: RUN, env: Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: E.node.base, SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser/pageRules' }), stdio: ['ignore', 'pipe', 'pipe'] });
-        let text = '';
-        kid.stdout.on('data', function (d) { text += d; });
-        kid.stderr.on('data', function (d) { text += d; });
-        kid.on('close', function () { resolve(text); });
-      });
-      const greens = Number((/✅:(\d+)/.exec(out) || [])[1] || 0);
-      const reds = Number((/❌:(\d+)/.exec(out) || [])[1] || 0);
-      if (!(reds === 0 && greens > 0)) red.push(true);
-    };
-    let next = 0;
-    const lane = async function () { while (next < onPage.length) { const f = onPage[next]; next += 1; await judgeOne(f); } };
-    await Promise.all(Array.from({ length: PAGES }, lane));
-    return listed(red);
-  }, test.limit.long, { why: 'it runs the browser runner on each page module' });
 
   test.after(async function () {
     (E.pages || [E.page]).forEach(function (pg) { try { if (pg && pg.kid) pg.kid.kill(); } catch (e) {  } });
