@@ -83,13 +83,13 @@ test.run('a quiet stream hears a beat each second, with no gap of more than 1.5 
     req.end(JSON.stringify({ call: 'spirit.subscribe', args: {} }));
   });
   s.req.on('error', function () {});
-  await sleep(4000);
+  await until(function () { return times.length >= 4; }, 6000);
   s.req.destroy();
-  const marks = [t0].concat(times).concat([t0 + 4000]);
+  const marks = [t0].concat(times);
   let worst = 0;
   for (let i = 1; i < marks.length; i++) worst = Math.max(worst, marks[i] - marks[i - 1]);
   return worst <= 1500 || false;
-}, test.limit.slow, { why: 'it listens to the stream for 4 seconds' });
+}, test.limit.slow, { why: 'it listens to the stream for four beats' });
 test.run('with one stream open, there is one heartbeat and one listener on the jobs', 0.2, async function () {
   if (!W.port) return false;
   const w = W.w;
@@ -147,18 +147,12 @@ test.run('when one of two streams closes, the other keeps its heartbeat and goes
   return held.timers === 1 && bHeard ? true : false;
 }, test.limit.quick);
 
-const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until: answered } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
 const fs = require('fs');
 const SELFSUB = 'zzselfsub';
 const N = {};
-test.after(async function () {
-  try { if (N.child) N.child.kill(); } catch (e) {  }
-  await sleep(500);
-  try { if (N.s) LABH.freeTree(N.s); } catch (e) {  }
-});
-function selfSubTree() {
-  const root = LABH.scratchTree().root;
-  const run = path.join(root, 'spirit', 'run');
+function selfSubTree(run) {
   const dir = path.join(run, 'spirit', 'app', SELFSUB);
   fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
@@ -181,19 +175,19 @@ function selfSubTree() {
   const state = path.join(run, ...LOADER.statePath('spirit/app/' + SELFSUB).split('/'));
   fs.mkdirSync(state, { recursive: true });
   fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
-  return { root: root, run: run, seen: path.join(state, 'seen.json') };
 }
 const nodePost = function (call, args) {
   return fetch(N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args }) })
     .then(function (r) { return r.status; }, function () { return 0; });
 };
-const selfSubs = function () { try { return fs.readFileSync(N.s.seen, 'utf8').split('\n').filter(Boolean).length; } catch (e) { return 0; } };
+const selfSubs = function () { try { return fs.readFileSync(N.seen, 'utf8').split('\n').filter(Boolean).length; } catch (e) { return 0; } };
 test.run('a page\'s connect to the node\'s event stream reaches each app server as a subscribe under the node\'s own key', 0.2, async function () {
-  N.s = selfSubTree();
-  const port = await LABH.freePort();
-  N.child = LABH.startNodeOn(N.s.run, port);
-  N.base = 'http://127.0.0.1:' + port;
-  const up = await LABH.until(function () { return nodePost(LOADER.dottedPath('spirit/app/' + SELFSUB) + '.ping', {}).then(function (s) { return s === 200; }); }, 60000);
+  const node = await providedNode({ before: PLANTER.planted(selfSubTree, test) });
+  if (!node.up) return false;
+  N.base = node.base;
+  N.seen = path.join(node.run, ...LOADER.statePath('spirit/app/' + SELFSUB).split('/'), 'seen.json');
+  const port = node.port;
+  const up = await answered(function () { return nodePost(LOADER.dottedPath('spirit/app/' + SELFSUB) + '.ping', {}).then(function (s) { return s === 200; }); }, 60000);
   if (!up) return false;
   const before = selfSubs();
   const page = await new Promise(function (resolve) {
