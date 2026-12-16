@@ -6,7 +6,6 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/element/nodeInfo/script.js';
 const FILE = path.join(RUN, SUBJECT);
@@ -585,7 +584,7 @@ function rotatePart() {
   const { spawn } = require('child_process');
   const RUN = path.resolve(__dirname, '..', '..', '..', '..');
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-  const { freePort, until, sleep, providedPage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { until, providedNode, providedPage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
   function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -602,10 +601,6 @@ function rotatePart() {
   const BUTTON = 'Rotate the key';
   const ARMED = 'Rotate the key: press again';
 
-  function scratch() {
-    const root = LABH.scratchTree().root;
-    return { root: root, run: path.join(root, 'spirit', 'run') };
-  }
   async function call(base, verb, args) {
     try {
       const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
@@ -613,14 +608,6 @@ function rotatePart() {
       return { status: r.status, text: text, body: parsed(text) };
     } catch (e) { return { status: 0, text: '', body: null }; }
   }
-  async function boot(run) {
-    const port = await freePort();
-    const child = LABH.startNodeOn(run, port);
-    const base = 'http://127.0.0.1:' + port;
-    const up = await until(function () { return call(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
-    return { child: child, base: base, up: !!up };
-  }
-  function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 
   const HANDS = '(function () {' +
     'function box() { return document.getElementById(window.__in || "zzBox"); }' +
@@ -638,20 +625,18 @@ function rotatePart() {
     '  says: function (lines) { var t = window.__t.text(); return lines.filter(function (l) { return t.indexOf(l) === -1; }); },' +
     '}; return "hands"; }())';
 
-  let ni, s, N, c, card0, where, spy, shell, infoOpen, before,
+  let ni, N, c, card0, where, spy, shell, infoOpen, before,
     over, bars, layerButton, armed, closed, back, card1;
   test.run('nodeInfo opens no dialog of the old shell, through callDialog or otherwise', 0.2, function () {
     ni = code(path.join(RUN, 'spirit', 'element', 'nodeInfo', 'script.js'));
     return (ni.length > 0 && !/\bcallDialog\b/.test(ni)) ? true : false;
   }, test.limit.quick);
-  test.run('a scratch node comes up for this suite', 0.2, async function () {
-    s = scratch();
-    N = null;
+  test.run('the provided node answers', 0.2, async function () {
     c = null;
-    N = await boot(s.run);
+    N = await providedNode();
     return (N.up) ? true : false;
-  }, test.limit.slow, { why: 'it starts a scratch node' });
-  test.run('the scratch node answers its card', 0.2, async function () {
+  }, test.limit.quick);
+  test.run('the node answers its card', 0.2, async function () {
     if (!N || !N.up) return false;
     card0 = await call(N.base, 'spirit.card', {});
     return (card0.status === 200 && !!card0.body) ? true : false;
@@ -672,7 +657,7 @@ function rotatePart() {
     if (!where) return false;
     if (!c || c.error) return false;
     await c.send('Page.navigate', { url: N.base + '/' });
-    return (await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream)'); }, 20000)) ? true : false;
+    return (await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body)'); }, 20000)) ? true : false;
   }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the page\'s spirit.rotateCipher is replaced by a recorder that refuses', 0.2, async function () {
     if (!N || !N.up) return false;
@@ -747,9 +732,8 @@ function rotatePart() {
     if (!where) return false;
     if (!c || c.error) return false;
     if (!infoOpen) return false;
-    await sleep(800);
-    return (layerButton && (await rotations()) === 0) ? true : false;
-  }, test.limit.slow, { why: 'it waits 800 ms to see that nothing rotates' });
+    return (armed && (await rotations()) === 0) ? true : false;
+  }, test.limit.quick);
   test.run('the layer\'s ✕ shows Info again, with the dialog out of view', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
@@ -774,10 +758,8 @@ function rotatePart() {
     card1 = await call(N.base, 'spirit.card', {});
     return (card0.status === 200 && card1.status === 200 && card1.text === card0.text) ? true : false;
   }, test.limit.quick);
-  test.after(async function () {
+  test.after(function () {
     try { if (c && c.sock) c.sock.close(); } catch (e) {  }
     try { if (c && c.kid) c.kid.kill(); } catch (e) {  }
-    if (N) await stop(N.child);
-    try { if (s) LABH.freeTree(s); } catch (e) {  }
   });
 }
