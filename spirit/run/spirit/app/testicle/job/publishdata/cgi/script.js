@@ -81,10 +81,11 @@ function rateOf(step, into, unitsDone) {
 }
 function saveSoFar(finished) {
   const before = times.stored();
+  if (!before || !Array.isArray(before.steps) || before.steps.length !== STEPS) return;
   const steps = [];
   for (let k = 1; k <= STEPS; k++) {
     const measured = k <= finished && stamps[k] !== undefined && stamps[k + 1] !== undefined ? Math.max(0, stamps[k + 1] - stamps[k]) : undefined;
-    steps.push(measured !== undefined ? measured : (before && Array.isArray(before.steps) && before.steps.length === STEPS && typeof before.steps[k - 1] === 'number' ? before.steps[k - 1] : 0));
+    steps.push(measured !== undefined ? measured : (typeof before.steps[k - 1] === 'number' ? before.steps[k - 1] : 0));
   }
   try { times.write({ ms: (before && before.ms) || Math.max(1, Date.now() - startedAt), steps: steps, perFile: (before && before.perFile) || 0 }); } catch (e) {  }
 }
