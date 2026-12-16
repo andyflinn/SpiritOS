@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until, sleep } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, sleep } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const APPS = path.join(RUN, 'spirit', 'app');
 const idOf = function (n) { return 'spirit.app.' + n; };
@@ -16,9 +16,7 @@ test.after(async function () {
   const chrome = W.chrome || {}, node = W.node || {};
   try { if (chrome.sock) chrome.sock.close(); } catch (e) {  }
   try { if (chrome.kid) chrome.kid.kill(); } catch (e) {  }
-  try { if (node.child) node.child.kill(); } catch (e) {  }
   await sleep(300);
-  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
   try { if (chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
 });
 const ask = async function (verb, args) { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) }); try { return { status: r.status, body: JSON.parse(await r.text()) }; } catch (e) { return { status: r.status, body: null }; } };
@@ -41,7 +39,7 @@ test.run('the tree has an app with a face that may be activated, and a cgi app',
 }, test.limit.quick);
 test.run('a scratch node comes up with a Chrome page on its face', 0.2, async function () {
   if (!W.apps) return false;
-  W.node = await scratchNode();
+  W.node = await providedNode();
   W.chrome = await providedPage(findChrome());
   if (!W.node.up || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });

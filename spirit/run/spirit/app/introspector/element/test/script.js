@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const APP = path.join(RUN, 'spirit', 'app', 'introSpector');
 
 function json(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -20,8 +20,6 @@ test.after(function () {
   const chrome = W.chrome || {}; const node = W.node || {};
   try { if (chrome.sock) chrome.sock.close(); } catch (e) {  }
   try { if (chrome.kid) chrome.kid.kill(); } catch (e) {  }
-  try { if (node.child) node.child.kill(); } catch (e) {  }
-  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
 test.run('spirit/app/introspector/manifest.json is there', 0.2, function () {
@@ -58,7 +56,7 @@ test.run('introSpector\'s element.js draws nothing itself, using neither innerHT
 }, test.limit.quick);
 
 test.run('a scratch node comes up with a Chrome page open on its face', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   W.chrome = await providedPage(findChrome());
   if (!W.node.up || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });

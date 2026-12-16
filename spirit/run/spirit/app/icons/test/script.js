@@ -7,7 +7,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const FRESH = fs.existsSync(path.join(__dirname, '..', 'script.js'));
 const FILE = path.join(__dirname, '..', FRESH ? 'script.js' : 'api.js');
 const IFACE = FRESH ? 'spirit/app/icons/script.js' : 'spirit/app/icons/api.js';
@@ -21,8 +21,6 @@ test.after(function () {
   const chrome = W.chrome || {}, node = W.node || {};
   try { if (chrome.sock) chrome.sock.close(); } catch (e) {  }
   try { if (chrome.kid) chrome.kid.kill(); } catch (e) {  }
-  try { if (node.child) node.child.kill(); } catch (e) {  }
-  try { if (node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 const call = async function (name, args) {
   const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args }) });
@@ -55,7 +53,7 @@ test.run('the icons interface handles nothing: it requires only its companion cl
 
 test.run('a scratch node comes up with Icons switched on, and a Chrome page opens', 0.2, async function () {
   if (!W.verbs || !W.verbs.length) return false;
-  W.node = await scratchNode({ servers: ['spirit.app.icons'] });
+  W.node = await providedNode({ servers: ['spirit.app.icons'] });
   W.chrome = await providedPage(findChrome());
   W.up = !!(W.node.up && W.node.root && !W.chrome.error);
   return W.up || false;

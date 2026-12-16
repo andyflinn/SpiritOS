@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until, sleep } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, sleep } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'app', 'monitor', 'element', 'script.js');
 const JSON_FILE = path.join(RUN, 'spirit', 'app', 'monitor', 'manifest.json');
@@ -16,9 +16,7 @@ const W = {};
 test.after(function () {
   const chrome = W.chrome, node = W.node || {};
   if (chrome && chrome.kid) chrome.kid.kill();
-  if (node.child) node.child.kill();
   try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
-  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 const PARTS = SPIRIT.appParts('spirit/app/monitor');
 const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
@@ -65,7 +63,7 @@ test.run('it loads and shows the spirit job monitor element, and no valued', 0.2
 }, test.limit.quick);
 
 test.run('a scratch node comes up with a Chrome page on its face', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   W.chrome = await providedPage(findChrome());
   if (!W.chrome || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });

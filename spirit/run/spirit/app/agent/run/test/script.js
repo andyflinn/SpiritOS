@@ -61,7 +61,7 @@ test.run('a callback that names no verb is given up, and published as news namin
 
 {
 const NODE = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const { scratchNode, until, sleep, freePort } = NODE;
+const { providedNode, until, sleep, freePort } = NODE;
 const N = { node: null, goal: '', models: {}, quick: null, tag: 0 };
 const KEPT = function () { return path.join(N.node.run, 'spirit', 'sink', 'kept.jsonl'); };
 const SINK = "'use strict';\nconst fs = require('fs');\nconst path = require('path');\n" +
@@ -181,7 +181,7 @@ test.run('a scratch node with the agent and the desk on, and a model of each of 
   await new Promise(function (r) { STAND.server.listen(0, '127.0.0.1', r); });
   const at = 'http://127.0.0.1:' + STAND.server.address().port;
   const dead = 'http://127.0.0.1:' + await freePort() + '/v1';
-  N.node = await scratchNode({ servers: ['spirit.app.agent', 'spirit.app.desk'], before: function (run) {
+  N.node = await providedNode({ servers: ['spirit.app.agent', 'spirit.app.desk'], before: function (run) {
     fs.mkdirSync(path.join(run, 'spirit', 'sink'), { recursive: true });
     fs.writeFileSync(path.join(run, 'spirit', 'sink', 'script.js'), SINK);
   } });
