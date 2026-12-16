@@ -10,7 +10,7 @@ const PER_PANEL = 8;
 const SEND_WORDS = '^(add|send|ask|save|create|post|log ?in|join|invite|claim|redeem|accept|connect|rename|change|set|apply|ok|go)\\b';
 
 const PAGE = "(function () { if (window.zzF) return true; var Z = window.zzF = { calls: [], n: 0 };" +
-  " var f = window.fetch; window.fetch = function (u, o) { var c = { body: String((o && o.body) || ''), refused: false, done: false }; var p = f.apply(this, arguments); if (c.body) { Z.calls.push(c); p.then(function (r) { return r.clone().json().then(function (b) { c.refused = !r.ok || (!!b && b.ok === false); c.done = true; }, function () { c.refused = !r.ok; c.done = true; }); }, function () { c.refused = true; c.done = true; }); } return p; };" +
+  " var f = window.fetch; window.fetch = function (u, o) { var c = { body: String((o && o.body) || ''), refused: false, done: false }; var p = f.apply(this, arguments); Z.inflight = (Z.inflight || 0) + 1; var out = function () { Z.inflight -= 1; }; p.then(out, out); if (c.body) { Z.calls.push(c); p.then(function (r) { return r.clone().json().then(function (b) { c.refused = !r.ok || (!!b && b.ok === false); c.done = true; }, function () { c.refused = !r.ok; c.done = true; }); }, function () { c.refused = true; c.done = true; }); } return p; };" +
   " Z.seen = function (e) { return !!e && e.isConnected && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };" +
   " Z.root = function () { return document.getElementById('zzapp'); };" +
   " Z.id = function (e) { if (!e.zzId) e.zzId = ++Z.n; Z.held = Z.held || {}; Z.held[e.zzId] = e; return e.zzId; };" +
@@ -24,6 +24,7 @@ const PAGE = "(function () { if (window.zzF) return true; var Z = window.zzF = {
   " Z.enter = function (id, over) { var e = Z.held[id]; if (!Z.seen(e)) return false; e.scrollIntoView({ block: 'center' }); if (e.CodeMirror) { e.CodeMirror.focus(); e.CodeMirror.setCursor(e.CodeMirror.lineCount(), 0); } else { e.focus(); if (over) e.select(); else if (e.type !== 'number' && e.type !== 'email') e.setSelectionRange(e.value.length, e.value.length); } return Z.focused(id); };" +
   " Z.leave = function () { if (document.activeElement) document.activeElement.blur(); return true; };" +
   " Z.mark = function () { return Z.calls.length; };" +
+  " Z.quiet = function () { var still = 0; var end = Date.now() + 2000; return new Promise(function (r) { (function look() { requestAnimationFrame(function () { still = (Z.inflight || 0) === 0 ? still + 1 : 0; if (still >= 2 || Date.now() > end) r(true); else look(); }); }()); }); };" +
   " Z.sent = function (from, words) { return Z.calls.slice(from).filter(function (c) { return c.body.indexOf(words) !== -1; }).map(function (c) { return { refused: c.refused, done: c.done }; }); };" +
   " Z.sender = function (id) { var e = Z.held[id]; var row = e && e.closest('form, .shell-row-form'); for (var n = e && e.parentElement, i = 0; n && n !== Z.root() && i < 5; n = n.parentElement, i++) { var own = n === row; var b = Array.prototype.filter.call(n.querySelectorAll('button'), function (x) { return Z.seen(x) && !x.disabled && !x.closest('.CodeMirror') && !x.hasAttribute('data-tool') && !/-(field|clear)$/.test(x.id) && ((own && !/^(delete|remove|cancel|close|clear)/i.test(x.textContent.trim())) || new RegExp('" + SEND_WORDS.replace(/\\/g, '\\\\') + "', 'i').test(x.textContent.trim())); })[0]; if (b) return { button: Z.id(b), picks: Array.prototype.filter.call(n.querySelectorAll('button[id$=field]'), Z.seen).map(Z.id), group: Z.fields().filter(function (f) { return !f.search && n.contains(Z.held[f.id]); }) }; } return null; };" +
   " Z.first = function () { var r = Array.prototype.filter.call(document.querySelectorAll(':popover-open tr[data-key]'), Z.seen)[0]; if (!r) return false; (r.querySelector('td[data-field=label]') || r.querySelector('td') || r).click(); return true; };" +
@@ -44,7 +45,7 @@ function wordsFor(field, n) {
 
 async function walk(page) {
   const ev = function (x) { return page.evaluate(x); };
-  const frame = function () { return ev("new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })"); };
+  const frame = function () { return ev("zzF.quiet()"); };
   const Z = function (fn, ...args) { return ev('zzF.' + fn + '(' + args.map(function (a) { return JSON.stringify(a); }).join(',') + ')'); };
   const answered = function (from, words) { return H.until(function () { return Z('sent', from, words).then(function (c) { return c.every(function (x) { return x.done; }); }); }, 2000); };
   const found = { fields: 0, saved: 0, refusals: 0, judged: [], tools: [], lost: [], replaced: [], cursor: [], dropped: [] };
@@ -55,7 +56,7 @@ async function walk(page) {
     if (!(await Z('enter', field.id, over))) return '';
     const words = wordsFor(field, ++n);
     await page.send('Input.insertText', { text: field.code ? ' ' + words : words });
-    await frame();
+    await H.until(function () { return Z('value', field.id).then(function (v) { return String(v).indexOf(words) !== -1; }); }, 2000);
     return words;
   };
   const sig = function (f) { return f.words + '|' + f.input + '|' + f.code + '|' + f.nth; };
