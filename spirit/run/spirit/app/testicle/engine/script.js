@@ -557,13 +557,15 @@ function classifyEnded(j) {
   const now = Date.now();
   const toolDown = j.exitCode === TOOL_DOWN;
   if (toolDown) { classifyAfter = now + CLASSIFY_RETRY_MS; setTimeout(function () { try { nextJob(); } catch (e) { logError('nextJob', e); } }, CLASSIFY_RETRY_MS + 100); }
+  let blamed = false;
   j.scripts.forEach(function (name) {
     const sr = scripts.get(name);
     if (!sr || sr.deleted || sr.hash !== j.hashes[name]) return;
     const row = testTable.current(name, CLASSIFY, CLASSIFYABLE);
     const unjudged = !row || Number(row.tested) < j.started || row.judged !== j.hashes[name];
-    if (unjudged && toolDown) return;
+    if (unjudged && (toolDown || blamed)) return;
     if (unjudged) {
+      blamed = true;
       classifierRow(name, j.suiteHash);
       setResult(name, CLASSIFY, CLASSIFYABLE, false, CLASSIFY_SEVERITY, j.hashes[name], j.suiteHash);
       suiteTable.judge(name, CLASSIFY, 'red', now);
@@ -1101,7 +1103,9 @@ function pairMs(r, fits) {
   const k = pairKept.get(key);
   if (k && at - k.at < PAIR_KEEP_MS) return k.ms;
   if (pairKept.size > 5000) pairKept.clear();
-  const ms = testsMs(r.script, r.suite, 0);
+  const row = suiteTable.get(r.script, r.suite);
+  const whole = row && Number(row.ms) > 0 ? Number(row.ms) : 0;
+  const ms = whole || testsMs(r.script, r.suite, 0);
   pairKept.set(key, { at: at, ms: ms });
   return ms;
 }
