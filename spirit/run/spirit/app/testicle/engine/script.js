@@ -469,7 +469,7 @@ function handWorld() {
 const REPAIR = spirit.requireScript('spirit/app/testicle/engine/repair/script.js');
 const RESET_MS = 60000;
 function resetWorld(w) {
-  if (!w.used || !w.kid || !w.kid.stdin || !w.kid.handle) return Promise.resolve(true);
+  if (!w.kid || !w.kid.stdin || !w.kid.handle) return Promise.resolve(true);
   return new Promise(function (resolve) {
     let done = false;
     const finish = function (up) { if (done) return; done = true; resolve(up); };

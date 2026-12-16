@@ -3,7 +3,7 @@
 
 const LOADER = require('../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const API = 'spirit/api/openaichat';
 const BRANCH = 'spirit.api.openaichat';
@@ -27,7 +27,17 @@ async function listed() {
 }
 
 test.run('a scratch node comes up', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
+  const clear = async function () {
+    const had = await call('spirit.provider.offer.search', { text: '' });
+    for (const it of (ok(had) && Array.isArray(had.body.items) ? had.body.items : [])) {
+      let o = null;
+      try { o = JSON.parse(it.label); } catch (e) { o = null; }
+      if (o && o.api === API) await call('spirit.provider.offer.delete', { id: String(it.key) });
+    }
+    return (await listed()) === false;
+  };
+  await LOADER.requireScript('spirit/testicle/headLessChrome/script.js').until(clear, 10000);
   W.before = await listed();
   return (!!W.node && W.node.up === true && W.before !== null) || false;
 }, test.limit.slow, { why: 'a node is started' });
@@ -35,18 +45,18 @@ test.run('a scratch node comes up', 0.2, async function () {
 test.run('with a default pairing, the api is in the branch list, and without one it was not', 0.2, async function () {
   W.provider = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'local', url: 'http://127.0.0.1:8888/v1' }));
   W.offer = idOf(await call('spirit.provider.offer.add', { api: API, provider: W.provider, icon: '💬', label: 'chat', default: true }));
-  const after = await listed();
+  const after = await LOADER.requireScript('spirit/testicle/headLessChrome/script.js').until(function () { return listed().then(function (v) { return v === true; }); }, 10000);
   return (W.offer !== '' && W.before === false && after === true) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits for the node to list the api once the pairing is added' });
 test.run('the branch holds the verbs complete and models', 0.2, async function () {
   const r = await call('spirit.verb', { branch: BRANCH, which: '' });
   return (ok(r) && Array.isArray(r.body.verbs) && r.body.verbs.slice().sort().join(',') === 'complete,models') || false;
 }, test.limit.quick);
 test.run('once its last pairing is deleted, the api leaves the branch list', 0.2, async function () {
   const d = await call('spirit.provider.offer.delete', { id: W.offer });
-  const after = await listed();
+  const after = !(await LOADER.requireScript('spirit/testicle/headLessChrome/script.js').until(function () { return listed().then(function (v) { return v === false; }); }, 10000));
   return (W.offer !== '' && ok(d) && after === false) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits for the node to drop the api once its last pairing is deleted' });
 test.run('a call to an api with no pairing is refused', 0.2, async function () {
   const r = await call(BRANCH + '.complete', { body: { messages: [{ role: 'user', content: 'hello' }] } });
   return (W.offer !== '' && !!r.body && r.status >= 400 && r.status < 500) || false;
