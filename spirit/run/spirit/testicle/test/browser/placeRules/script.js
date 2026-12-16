@@ -22,7 +22,7 @@ const SERVABLE = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
 const LACKS_NODE = /answered 404|\b(require|process|module|exports|__dirname|__filename|Buffer|global) is not defined\b|Cannot find module|\bfs\b.*not defined/;
 const WAIT = 20000;
 const SERVERS = { servers: ['spirit.app.agent'] };
-const { until, findChrome, scratchNode, chromePage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until, findChrome, chromePage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const PAGES = 4;
 function productScripts(run) {
   return require('child_process').execFileSync('git', ['ls-files'], { cwd: run, encoding: 'utf8' }).split('\n')
@@ -37,10 +37,14 @@ function every(tools) {
   const test = tools.test;
   const E = {};
 
-  test.run('a scratch node comes up with its DEBUG on', 0.2, async function () {
-    E.node = await scratchNode(Object.assign({ shared: true, before: tools.before }, SERVERS));
-    return (E.node.up && E.node.debug) || false;
-  }, test.limit.slow, { why: 'it starts a scratch node' });
+  test.run('the node its runner hands it is there, with the servers it needs on', 0.2, async function () {
+    const n = tools.node && tools.node.node;
+    if (!n || !n.base) return false;
+    E.node = { base: n.base, run: n.run || (n.root ? path.join(n.root, 'spirit', 'run') : ''), root: n.root, up: true, debug: true };
+    if (typeof tools.before === 'function' && E.node.run) await tools.before(E.node.run);
+    for (const id of SERVERS.servers) await fetch(E.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: id, active: true } }) }).then(null, function () {  });
+    return true;
+  }, test.limit.slow, { why: 'it turns on, on the node it is handed, the servers it needs' });
   const nodeUp = function () { return !!E.node && E.node.up && E.node.debug; };
 
   test.run('there are product scripts to require, each alone, on the node and on a page', 0.2, function () {
@@ -93,9 +97,6 @@ function every(tools) {
 
   test.after(async function () {
     (E.pages || [E.page]).forEach(function (pg) { try { if (pg && pg.kid) pg.kid.kill(); } catch (e) {  } });
-    if (E.node) {
-      try { await E.node.release(); } catch (e) {  }
-    }
   });
 }
 

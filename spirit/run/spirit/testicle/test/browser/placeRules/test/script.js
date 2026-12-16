@@ -28,12 +28,15 @@ function runOf(rel) {
 
 const RULE_TITLE = 'every product script that loads on a page stands on the spirit object under its own path';
 const LOADS = 'some of the product scripts load on a page';
-const NEEDS = ['a scratch node comes up with its DEBUG on', 'there are product scripts to require, each alone, on the node and on a page', LOADS, RULE_TITLE];
+const NEEDS = ['the node its runner hands it is there, with the servers it needs on', 'there are product scripts to require, each alone, on the node and on a page', LOADS, RULE_TITLE];
+let HANDED = null;
+test.after(async function () { if (HANDED) { try { await HANDED.release(); } catch (e) {  } } });
 async function verdict(rel) {
+  if (!HANDED) HANDED = await SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').scratchNode({});
   const kept = [];
   const afters = [];
   const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function (fn) { afters.push(fn); }, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
-  RULE.checks('', { test: T, run: runOf(rel), spirit: SPIRIT, runner: '', before: function (run) { plantIn(run, rel, FILES[rel]); } });
+  RULE.checks('', { test: T, run: runOf(rel), spirit: SPIRIT, runner: '', node: { node: HANDED }, before: function (run) { plantIn(run, rel, FILES[rel]); } });
   const out = {};
   try {
     for (const k of kept.filter(function (x) { return NEEDS.indexOf(x.title) !== -1; })) {
