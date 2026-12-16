@@ -217,7 +217,7 @@ test.run('the real tree\'s git status is as it was before this test began', 0.4,
 }, test.limit.slow, { why: 'it asks git for the whole tree\'s status' });
 test.run('its loadMount loads a script alone on the mount page, counts only that load\'s errors, and takes its watch script off the page after', 0.4, async function () {
   const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-  const node = await H.scratchNode({});
+  const node = await H.providedNode({});
   const page = node.up ? await H.providedPage(H.findChrome()) : null;
   try {
     if (!node.up || !page || page.error || typeof RULE.loadMount !== 'function') return false;
@@ -229,6 +229,5 @@ test.run('its loadMount loads a script alone on the mount page, counts only that
     return (P.debugStatus === 200 && !!P.report && P.report.state === 'mounted' && Array.isArray(P.errors) && P.errors.length === 0 && watchGone) || false;
   } finally {
     try { if (page && page.sock) page.sock.close(); } catch (e) {  }
-    try { await node.release(); } catch (e) {  }
   }
-}, test.limit.long, { why: 'it starts a node and loads a script in Chrome' });
+}, test.limit.long, { why: 'it loads a script in Chrome on the provided node' });
