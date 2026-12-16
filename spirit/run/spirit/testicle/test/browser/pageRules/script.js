@@ -169,9 +169,12 @@ const WATCH = String.raw`(function () {
         }
         try { D.setPath(at, probe); } catch (e) {  }
         var table = !whole && parts.length >= 2 && parts[1] !== '' ? parts.slice(0, 2).join('/') : '';
-        function waited() { return new Promise(function (r) { redrawn = r; requestAnimationFrame(function () { requestAnimationFrame(r); }); }); }
+        function waited() { return new Promise(function (r) { var n = 0; redrawn = r; (function look() { if (++n > 30) r(); else requestAnimationFrame(look); })(); }); }
+        function gone(key) { return new Promise(function (r) { var n = 0; (function look() { if (!key || !document.querySelector('[data-key="' + key + '"]') || ++n > 120) r(); else requestAnimationFrame(look); })(); }); }
         return waited().then(function () {
           try { if (whole && before !== undefined) D.setPath(at, before); else D.delPath(at); } catch (e) {  }
+          return gone(whole ? '' : 'zz-probe-' + i);
+        }).then(function () {
           if (changed > 0 || !table || typeof D.rowsOf !== 'function') return { redrew: changed > 0 };
           var held = (D.rowsOf(table) || []).filter(function (r) { return r && typeof r === 'object' && !/^zz-probe-/.test(String(r.key)); })[0];
           if (!held) return { hidden: true };
@@ -182,7 +185,7 @@ const WATCH = String.raw`(function () {
           var copyAt = table + '/' + copy.key;
           changed = 0;
           try { D.setPath(copyAt, copy); } catch (e) {  }
-          return waited().then(function () { try { D.delPath(copyAt); } catch (e) {  } return { redrew: changed > 0 }; });
+          return waited().then(function () { try { D.delPath(copyAt); } catch (e) {  } var redrew = changed > 0; return gone(copy.key).then(function () { return { redrew: redrew }; }); });
         }).then(function (r) {
           mo.disconnect();
           out.push(r.hidden ? { path: p, hidden: true } : { path: p, redrew: r.redrew });
