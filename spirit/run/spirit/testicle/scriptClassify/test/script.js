@@ -41,7 +41,7 @@ const MARKS = path.join(require('os').tmpdir(), 'zzclassify-marks-' + process.pi
 const QUICK = 'spirit/zzclassify/quick.js';
 PLANTED[QUICK] = "'use strict';\nmodule.exports = { quick: 1 };\n";
 const SLOW = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return 'spirit/zzclassify/slow' + n + '.js'; });
-SLOW.forEach(function (rel) { PLANTED[rel] = "'use strict';\nif (typeof window === 'undefined') { require('fs').mkdirSync(" + JSON.stringify(MARKS) + ", { recursive: true }); require('fs').writeFileSync(require('path').join(" + JSON.stringify(MARKS) + ", " + JSON.stringify(path.posix.basename(rel)) + "), String(Date.now())); const t = Date.now(); while (Date.now() - t < 10000) {} }\nmodule.exports = { slow: 1 };\n"; });
+SLOW.forEach(function (rel) { PLANTED[rel] = "'use strict';\nif (typeof window === 'undefined') { require('fs').mkdirSync(" + JSON.stringify(MARKS) + ", { recursive: true }); require('fs').writeFileSync(require('path').join(" + JSON.stringify(MARKS) + ", " + JSON.stringify(path.posix.basename(rel)) + "), String(Date.now())); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10000); }\nmodule.exports = { slow: 1 };\n"; });
 const recordOf = function (run, rel) { return path.join(run, path.posix.dirname(rel), 'test', path.posix.basename(rel, '.js') + '.json'); };
 const jsonOf = function (file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } };
 
@@ -215,7 +215,7 @@ test.run('testicle\'s scriptJson switch on makes no difference to the classifier
   return (/Test completed\./.test(r.out) && fs.readFileSync(file, 'utf8') === was && !!j && j.fact === undefined && exposedOf(NODE).length === before + 1) || false;
 }, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads the script twice' });
 
-test.run('the classifier classifies a script as soon as its own load on the node is done, not after every handed script has loaded: handed one quick script and nine that each hold the node load past its limit, the quick one is told its class less than 4.5 s after the first slow load began', 0.6, async function () {
+test.run('the classifier classifies a script as soon as its own load on the node is done, not after every handed script has loaded: handed one quick script and nine that each hold the node load past its limit while sleeping, so the machine stays free, the quick one is told its class less than 4.5 s after the first slow load began', 0.6, async function () {
   if (!W.tree || !W.node) return false;
   try { fs.rmSync(MARKS, { recursive: true, force: true }); } catch (e) {  }
   const r = await classify(W.tree.run, [QUICK].concat(SLOW));
