@@ -70,12 +70,35 @@ function reporterFor(dir, t) {
   return own;
 }
 
+const SKIPPED = ['.git', 'state', 'app-state', 'node_modules'];
+let filesKept = null;
+function files() {
+  if (filesKept) return filesKept;
+  const vendored = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+  const all = [];
+  (function walk(rel) {
+    let names = [];
+    try { names = fs.readdirSync(path.join(RUN, rel), { withFileTypes: true }); } catch (e) { return; }
+    names.forEach(function (d) {
+      const next = rel ? rel + '/' + d.name : d.name;
+      if (d.isDirectory()) { if (SKIPPED.indexOf(d.name) === -1 && !vendored.holds(path.join(RUN, next))) walk(next); return; }
+      if (d.isFile()) all.push(next);
+    });
+  }('spirit'));
+  all.sort();
+  let scripts = null;
+  try { if (process.env.SPIRIT_SCRIPT_LIST) scripts = JSON.parse(fs.readFileSync(process.env.SPIRIT_SCRIPT_LIST, 'utf8')); } catch (e) { scripts = null; }
+  if (!Array.isArray(scripts)) scripts = all.filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f); });
+  filesKept = { scripts: scripts.slice().sort(), all: all };
+  return filesKept;
+}
+
 function runModules(resource, list, given, tools, order) {
   const t = tools.test;
   const mine = list.filter(function (r) { return !r.module || r.module.resource === resource; });
   const toolsOf = {};
   const toolsFor = function (r) {
-    if (!toolsOf[r.dir]) toolsOf[r.dir] = Object.assign({}, tools, { test: reporterFor(r.dir, t), node: r.module.own === true ? { node: null, own: true } : tools.node });
+    if (!toolsOf[r.dir]) toolsOf[r.dir] = Object.assign({}, tools, { files: files, test: reporterFor(r.dir, t), node: r.module.own === true ? { node: null, own: true } : tools.node });
     return toolsOf[r.dir];
   };
   const part = function (r, one) {
@@ -121,7 +144,7 @@ function timed(boot, limitMs) {
     .then(function (up) { clearTimeout(timer); return up; });
 }
 
-module.exports = { RUN: RUN, GENERAL: GENERAL, runRel: runRel, givenOf: givenOf, found: found, forbidsOf: forbidsOf, threw: threw, reporterFor: reporterFor, runModules: runModules, needed: needed, timed: timed };
+module.exports = { RUN: RUN, GENERAL: GENERAL, runRel: runRel, givenOf: givenOf, found: found, forbidsOf: forbidsOf, threw: threw, reporterFor: reporterFor, runModules: runModules, needed: needed, timed: timed, files: files };
 
 if (require.main === module) {
   const list = found();

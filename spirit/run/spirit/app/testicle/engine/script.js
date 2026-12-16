@@ -408,7 +408,7 @@ function nextJob() {
     if (!j.classify) j.runNames = runNames();
     j.mark = String(process.pid) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     j.launchedAt = Date.now();
-    const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, timesEnv(j)));
+    const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, timesEnv(j), listEnv()));
     j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: RUN, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: RUN, env: env }));
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
   };
@@ -602,6 +602,13 @@ function judgeStray(j) {
 const RUN_MARK = 'SPIRIT_TESTICLE_RUN';
 function suiteEnv(env) { delete env.SPIRIT_JOB_ID; return env; }
 let timesRuns = 0;
+function listEnv() {
+  try {
+    const file = path.join(spirit.requireScript('spirit/tempFolder/script.js')('spirit/app/testicle/scripts'), 'list.json');
+    fs.writeFileSync(file, JSON.stringify(scripts.all().filter(function (r) { return !r.deleted && thereKeep(r.name); }).map(function (r) { return r.name; })));
+    return { SPIRIT_SCRIPT_LIST: file };
+  } catch (e) { logError('listEnv', e); return {}; }
+}
 function timesEnv(j) {
   if (j.classify || j.whole) return {};
   const scripts = j.batch ? j.scripts : [j.script];
