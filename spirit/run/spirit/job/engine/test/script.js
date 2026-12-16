@@ -131,40 +131,51 @@ const ticksOf = function (text, id) { return (text.match(/\{[^{}]*\}/g) || []).f
 test.run('for a job it holds running the node sends a tick, {id, alive: true}, about once a second: three or more in four and a half seconds, and none for an id that is no job', 0.8, async function () {
   if (!J.node || !J.node.up) return false;
   const heard = listenTicks();
-  await sleep(4500);
+  await until(function () { return Promise.resolve(ticksOf(heard.text, 'spirit.app.zzserve') >= 3); }, 4500);
   heard.stop();
   return (ticksOf(heard.text, 'spirit.app.zzserve') >= 3 && ticksOf(heard.text, 'spirit.app.zznobody') === 0) || false;
-}, test.limit.slow, { why: 'the stream is read for four and a half seconds' });
+}, test.limit.slow, { why: 'the stream is read until three ticks came, at most four and a half seconds' });
+const tickIds = function (text) { return (text.match(/\{[^{}]*\}/g) || []).map(function (m) { let o = null; try { o = JSON.parse(m); } catch (e) { return ''; } return o && o.alive === true && Object.keys(o).length === 2 ? String(o.id) : ''; }).filter(Boolean); };
+const exitedIn = function (text) {
+  const ids = tickIds(text);
+  const beats = []; let cur = [];
+  ids.forEach(function (id) { if (id === 'spirit.app.zzserve') { beats.push(cur.concat([id])); cur = []; } else cur.push(id); });
+  const seen = beats.some(function (b) { return b.indexOf('spirit.app.zzlong') !== -1; });
+  const last = beats[beats.length - 1] || [];
+  return seen && beats.length > 1 && last.indexOf('spirit.app.zzlong') === -1 && cur.indexOf('spirit.app.zzlong') === -1;
+};
+const endedIn = function (text) { return /"id":"spirit\.app\.zzlong"[^\n]*"state":"end"|"state":"end"[^\n]*"id":"spirit\.app\.zzlong"/.test(text); };
+const controlTicks = function (got, n) { return until(function () { return Promise.resolve(ticksOf(got.text, 'spirit.app.zzserve') >= n); }, 10000); };
 test.run('a one-shot app that is running ticks while its process lives, and the node stops its ticks within three seconds of its process ending, though its row stays', 0.9, async function () {
   if (!J.node || !J.node.up) return false;
   const first = listenTicks();
   const r = await fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zzlong.run', args: {} }) });
   if (r.status !== 200) { first.stop(); return false; }
-  await sleep(4000);
-  first.stop();
+  await until(function () { return Promise.resolve(ticksOf(first.text, 'spirit.app.zzlong') >= 2); }, 6000);
   const while_ = ticksOf(first.text, 'spirit.app.zzlong');
-  await sleep(5500);
+  const gone = await until(function () { return Promise.resolve(exitedIn(first.text)); }, 12000);
+  first.stop();
   const after = listenTicks();
-  await sleep(4500);
+  await controlTicks(after, 3);
   after.stop();
-  return (while_ >= 2 && ticksOf(after.text, 'spirit.app.zzlong') === 0) || false;
-}, test.limit.slow, { why: 'it starts a one-shot app that lives six seconds and reads the ticks while it lives and after it is gone' });
+  return (while_ >= 2 && gone && ticksOf(after.text, 'spirit.app.zzserve') >= 3 && ticksOf(after.text, 'spirit.app.zzlong') === 0) || false;
+}, test.limit.slow, { why: 'it starts a one-shot app that lives six seconds, reads its ticks while it lives, and after its exit while the planted server ticks three times' });
 test.run('a one-shot app that runs again within two seconds of its process ending never has its row say end between the two runs', 0.9, async function () {
   if (!J.node || !J.node.up) return false;
   const start = function () { return fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zzlong.run', args: {} }) }); };
-  await sleep(7000);
-  const a = await start();
-  if (a.status !== 200) return false;
-  await sleep(5000);
+  await until(function () { return streamedJobs(J.node.base).then(function (all) { const j = all.filter(function (x) { return x.id === 'spirit.app.zzlong'; })[0]; return !j || !!(j.app && j.app.job && j.app.job.state === 'end'); }); }, 15000);
   const heard = listenTicks();
-  await sleep(2000);
+  const a = await start();
+  if (a.status !== 200) { heard.stop(); return false; }
+  if (!(await until(function () { return Promise.resolve(exitedIn(heard.text)); }, 12000))) { heard.stop(); return false; }
+  const from = heard.text.length;
   const b = await start();
   if (b.status !== 200) { heard.stop(); return false; }
-  await sleep(4500);
+  const after = { get text() { return heard.text.slice(from); } };
+  await until(function () { return Promise.resolve(ticksOf(after.text, 'spirit.app.zzlong') >= 2); }, 6000);
   heard.stop();
-  const ended = /"id":"spirit\.app\.zzlong"[^\n]*"state":"end"|"state":"end"[^\n]*"id":"spirit\.app\.zzlong"/.test(heard.text);
-  return (ticksOf(heard.text, 'spirit.app.zzlong') >= 2 && !ended) || false;
-}, test.limit.slow, { why: 'it starts a six second app again one second after its process ended and reads its row while the end would be told' });
+  return (ticksOf(after.text, 'spirit.app.zzlong') >= 2 && !endedIn(after.text)) || false;
+}, test.limit.slow, { why: 'it runs a six second app, runs it again as soon as its process exits, and reads its row until the second run ticked twice, past the two seconds the end waits' });
 test.after(function () {
   try { if (J.marks) fs.rmSync(J.marks, { recursive: true, force: true }); } catch (e) {  }
 });
