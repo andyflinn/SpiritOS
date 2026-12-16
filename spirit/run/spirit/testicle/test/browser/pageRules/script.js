@@ -333,6 +333,64 @@ function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.l
 function listed(bad) { return !bad.length; }
 
 const PAGE_MS = 300000;
+function quietOf(page) {
+  return async function () {
+    const t0 = Date.now();
+    while (Date.now() - t0 < QUIET_LIMIT_MS && await page.evaluate('(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.out) || 0')) await sleep(QUIET_POLL_MS);
+    await page.evaluate('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })');
+  };
+}
+async function loadMount(P, page, node, rel) {
+  const quiet = quietOf(page);
+  P.stage = 'debug page';
+  const address = '/spirit/app/testicle/pages/mount.html?module=' + rel.replace(/\.js$/, '');
+  const mountPage = await fetch(node.base + address);
+  P.debugStatus = mountPage.status;
+  if (mountPage.status !== 200) return P;
+  const heardFrom = page.heard.length;
+  const added = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH });
+  P.watchId = (added && added.result && added.result.identifier) || '';
+  await page.send('Page.navigate', { url: node.base + address });
+  let report = null;
+  await until(function () {
+    return page.evaluate('JSON.stringify(document.getElementById("mount-box").report ? { state: document.getElementById("mount-box").report.state, error: String(document.getElementById("mount-box").report.error || "") } : null)').then(function (s) {
+      report = s ? JSON.parse(s) : null; return !!report && report.state !== 'loading';
+    });
+  }, WAIT);
+  await quiet();
+  P.report = report;
+  const heard = page.heard.slice(heardFrom);
+  P.pageNames = JSON.parse(await page.evaluate('JSON.stringify(Object.getOwnPropertyNames(window))'));
+  P.pageLexical = await page.send('Runtime.globalLexicalScopeNames', {}).then(function (r) { return (r.result && r.result.names) || null; }, function () { return null; });
+  P.thrown = heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; }).map(function () { return true; });
+  const notFile = function (url) { return /\/spirit(\?|$)|\/spirit\/relay\/|\/favicon\.ico$/.test(String(url || '').replace(/^[a-z]+:\/\/[^/]+/, '')); };
+  P.errors = heard.filter(function (m) { return (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') || (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && !notFile(m.params.entry.url)); })
+    .map(function () { return true; });
+  P.missing = heard.filter(function (m) { return m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !notFile(m.params.response.url); }).map(function () { return true; })
+    .concat(heard.filter(function (m) { return m.method === 'Network.loadingFailed' && !m.params.canceled; }).map(function () { return true; }));
+  P.leaked = await (async function () {
+    const FRAME = 'zz-window-probe';
+    await page.evaluate('new Promise(function (r) { var f = document.createElement("iframe"); f.id = ' + JSON.stringify(FRAME) + '; f.style.display = "none"; f.src = "about:blank"; f.onload = function () { r(true); }; document.body.appendChild(f); })');
+    const loaded = await page.evaluate('new Promise(function (r) { var w = document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow; var s = w.document.createElement("script"); s.src = "/spirit/script.js"; s.onload = function () { r(true); }; s.onerror = function () { r(false); }; w.document.head.appendChild(s); })');
+    if (loaded !== true) return null;
+    const tree = await page.send('Page.getFrameTree');
+    const kids = ((tree.result && tree.result.frameTree && tree.result.frameTree.childFrames) || []).map(function (c) { return c.frame; });
+    const frameId = (kids.filter(function (f) { return f.name === FRAME || /about:blank/.test(f.url); }).pop() || {}).id;
+    const ctx = (page.heard.slice(heardFrom).filter(function (m) { return m.method === 'Runtime.executionContextCreated' && m.params.context.auxData && m.params.context.auxData.frameId === frameId && m.params.context.auxData.isDefault; }).pop() || { params: { context: {} } }).params.context.id;
+    const lexical = async function () { if (!ctx) return null; const r = await page.send('Runtime.globalLexicalScopeNames', { executionContextId: ctx }); return (r.result && r.result.names) || null; };
+    const lexBefore = await lexical();
+    const bare = JSON.parse(await page.evaluate('JSON.stringify(Object.getOwnPropertyNames(document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow))'));
+    P.pageLeaked = (Array.isArray(P.pageNames) && Array.isArray(P.pageLexical) && lexBefore) ?
+      P.pageNames.filter(function (k) { return bare.indexOf(k) === -1; }).concat(P.pageLexical.filter(function (k) { return lexBefore.indexOf(k) === -1; })) : null;
+    const own = await page.evaluate('new Promise(function (r) { var w = document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow; if (w.spirit) w.spirit.requireScript = function () { return new Promise(function () {}); }; var before = Object.getOwnPropertyNames(w); var s = w.document.createElement("script"); s.src = ' + JSON.stringify('/' + rel) + '; var done = function () { r(JSON.stringify(Object.getOwnPropertyNames(w).filter(function (k) { return before.indexOf(k) === -1; }))); }; s.onload = done; s.onerror = function () { r(null); }; w.document.head.appendChild(s); })');
+    const lexAfter = await lexical();
+    await page.evaluate('(function () { var f = document.getElementById(' + JSON.stringify(FRAME) + '); if (f) f.remove(); return true; }())');
+    if (own === null || lexBefore === null || lexAfter === null) return null;
+    return JSON.parse(own).concat(lexAfter.filter(function (k) { return lexBefore.indexOf(k) === -1; }));
+  }());
+  if (P.watchId) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: P.watchId });
+  return P;
+}
 async function session() {
   const P = { stage: 'chrome', fail: false };
   const chrome = findChrome();
@@ -365,55 +423,10 @@ async function session() {
   OPENED.push(page);
   drawing = P;
   if (page.error) { P.fail = true; return P; }
-  const quiet = async function () {
-    const t0 = Date.now();
-    while (Date.now() - t0 < QUIET_LIMIT_MS && await page.evaluate('(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.out) || 0')) await sleep(QUIET_POLL_MS);
-    await page.evaluate('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })');
-  };
-
-  P.stage = 'debug page';
-  const address = ADDRESS;
-  const mountPage = await fetch(node.base + address);
-  P.debugStatus = mountPage.status;
-  if (mountPage.status !== 200) return P;
-  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH });
-  await page.send('Page.navigate', { url: node.base + address });
-  let report = null;
-  await until(function () {
-    return page.evaluate('JSON.stringify(document.getElementById("mount-box").report ? { state: document.getElementById("mount-box").report.state, error: String(document.getElementById("mount-box").report.error || "") } : null)').then(function (s) {
-      report = s ? JSON.parse(s) : null; return !!report && report.state !== 'loading';
-    });
-  }, WAIT);
-  await quiet();
-  P.report = report;
-  P.pageNames = JSON.parse(await page.evaluate('JSON.stringify(Object.getOwnPropertyNames(window))'));
-  P.pageLexical = await page.send('Runtime.globalLexicalScopeNames', {}).then(function (r) { return (r.result && r.result.names) || null; }, function () { return null; });
-  P.thrown = page.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; }).map(function () { return true; });
-  const notFile = function (url) { return /\/spirit(\?|$)|\/spirit\/relay\/|\/favicon\.ico$/.test(String(url || '').replace(/^[a-z]+:\/\/[^/]+/, '')); };
-  P.errors = page.heard.filter(function (m) { return (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') || (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && !notFile(m.params.entry.url)); })
-    .map(function () { return true; });
-  P.missing = page.heard.filter(function (m) { return m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !notFile(m.params.response.url); }).map(function () { return true; })
-    .concat(page.heard.filter(function (m) { return m.method === 'Network.loadingFailed' && !m.params.canceled; }).map(function () { return true; }));
-  P.leaked = await (async function () {
-    const FRAME = 'zz-window-probe';
-    await page.evaluate('new Promise(function (r) { var f = document.createElement("iframe"); f.id = ' + JSON.stringify(FRAME) + '; f.style.display = "none"; f.src = "about:blank"; f.onload = function () { r(true); }; document.body.appendChild(f); })');
-    const loaded = await page.evaluate('new Promise(function (r) { var w = document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow; var s = w.document.createElement("script"); s.src = "/spirit/script.js"; s.onload = function () { r(true); }; s.onerror = function () { r(false); }; w.document.head.appendChild(s); })');
-    if (loaded !== true) return null;
-    const tree = await page.send('Page.getFrameTree');
-    const kids = ((tree.result && tree.result.frameTree && tree.result.frameTree.childFrames) || []).map(function (c) { return c.frame; });
-    const frameId = (kids.filter(function (f) { return f.name === FRAME || /about:blank/.test(f.url); }).pop() || {}).id;
-    const ctx = (page.heard.filter(function (m) { return m.method === 'Runtime.executionContextCreated' && m.params.context.auxData && m.params.context.auxData.frameId === frameId && m.params.context.auxData.isDefault; }).pop() || { params: { context: {} } }).params.context.id;
-    const lexical = async function () { if (!ctx) return null; const r = await page.send('Runtime.globalLexicalScopeNames', { executionContextId: ctx }); return (r.result && r.result.names) || null; };
-    const lexBefore = await lexical();
-    const bare = JSON.parse(await page.evaluate('JSON.stringify(Object.getOwnPropertyNames(document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow))'));
-    P.pageLeaked = (Array.isArray(P.pageNames) && Array.isArray(P.pageLexical) && lexBefore) ?
-      P.pageNames.filter(function (k) { return bare.indexOf(k) === -1; }).concat(P.pageLexical.filter(function (k) { return lexBefore.indexOf(k) === -1; })) : null;
-    const own = await page.evaluate('new Promise(function (r) { var w = document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow; if (w.spirit) w.spirit.requireScript = function () { return new Promise(function () {}); }; var before = Object.getOwnPropertyNames(w); var s = w.document.createElement("script"); s.src = ' + JSON.stringify('/' + rel) + '; var done = function () { r(JSON.stringify(Object.getOwnPropertyNames(w).filter(function (k) { return before.indexOf(k) === -1; }))); }; s.onload = done; s.onerror = function () { r(null); }; w.document.head.appendChild(s); })');
-    const lexAfter = await lexical();
-    await page.evaluate('(function () { var f = document.getElementById(' + JSON.stringify(FRAME) + '); if (f) f.remove(); return true; }())');
-    if (own === null || lexBefore === null || lexAfter === null) return null;
-    return JSON.parse(own).concat(lexAfter.filter(function (k) { return lexBefore.indexOf(k) === -1; }));
-  }());
+  const quiet = quietOf(page);
+  await loadMount(P, page, node, rel);
+  if (P.debugStatus !== 200) return P;
+  const report = P.report;
   if (report && report.state === 'failed' && /(?:places|hands back) no element with a create/.test(report.error)) { P.noElement = true; P.stage = 'no element'; return P; }
   if (!report || report.state !== 'mounted') return P;
   P.stage = 'mounted';
@@ -824,4 +837,4 @@ function checks(scriptPath, tools) {
 }
 
 const FORBIDS_NAMES = [];
-module.exports = { appliesTo: appliesTo, resource: 'browser', own: false, forbids: FORBIDS_NAMES, checks: checks };
+module.exports = { loadMount: loadMount, appliesTo: appliesTo, resource: 'browser', own: false, forbids: FORBIDS_NAMES, checks: checks };
