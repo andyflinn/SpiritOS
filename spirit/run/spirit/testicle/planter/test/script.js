@@ -109,3 +109,14 @@ test.run('a folder removed, with files in folders under it, comes back whole whe
   T.end();
   return (gone && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && fs.readFileSync(path.join(TREE, 'kept', 'deep', 'inner.js'), 'utf8') === 'inner') || false;
 }, test.limit.quick);
+test.run('during leaves alone the folders it is told to, and routes the rest', 0.4, function () {
+  seed();
+  const T = fake();
+  P.during(TREE, T, { leave: ['state'] });
+  fs.mkdirSync(path.join(TREE, 'state'), { recursive: true });
+  fs.writeFileSync(path.join(TREE, 'state', 'own.json'), '{}');
+  fs.writeFileSync(path.join(TREE, 'kept', 'zz.js'), 'z');
+  T.end();
+  const stays = fs.existsSync(path.join(TREE, 'state', 'own.json'));
+  return (stays && !fs.existsSync(path.join(TREE, 'kept', 'zz.js'))) || false;
+}, test.limit.quick);

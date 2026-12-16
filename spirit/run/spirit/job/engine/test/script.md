@@ -4,7 +4,7 @@ The node's jobs. Its one test is `./script.js`, every test of `spirit/job/engine
 rules it: *"jobs.create starts only an app's own script, spirit/app/<name>/<name>.js, of an app whose <name>.json says node
 run true; anything else is refused (another command, another script, an app without node run)."* Since goal/G49.32 (box v7:
 *"the old run kind goes"*, the job engine's start of it with it) it starts no app at all: a cgi app's verb run is its Run. Raw calls to the
-provided node's door. Each thing asked to run would write a marker of its own, so whether it ran is read from the disk.
+provided node's door. Each thing asked to run would write a marker of its own, so whether it ran is read from the disk, once a planted one-shot app (zzshot) has answered a call made after the ask: its answer comes from a process started after the ask, and a plain script started wrongly would have written its marker before it. What must not start at a boot or come back after a stop is judged while the planted server zzserve ticks two or three times, past the engine's one-second restart wait.
 
 ## Requirements
 

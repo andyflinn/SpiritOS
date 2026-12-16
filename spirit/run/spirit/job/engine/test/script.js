@@ -23,7 +23,7 @@ test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/job'), { r
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { sleep, until } = H;
 const PLANTER = SPIRIT.requireScript('spirit/testicle/planter/script.js');
-if (process.env.SPIRIT_MOUNT_RUN) PLANTER.during(path.resolve(process.env.SPIRIT_MOUNT_RUN), test);
+if (process.env.SPIRIT_MOUNT_RUN) PLANTER.during(path.resolve(process.env.SPIRIT_MOUNT_RUN), test, { leave: ['spirit/state'] });
 const appId = function (name) { return SPIRIT.dottedPath('spirit/app/' + name); };
 function untilApp(base, name) {
   const id = appId(name);
@@ -33,7 +33,6 @@ function untilApp(base, name) {
   }, 15000);
 }
 
-const WAIT_MS = 1500;
 function namesRoot(root) {
   const mine = [];
   try {
@@ -80,11 +79,25 @@ const refusedCase = async function (name, m, args) {
 };
 const RC = {};
 const refused = function (k) { return RC[k] ? (RC[k].refused ? true : false) : false; };
+const CONTROL = { at: 0, done: null };
+const controlRun = function (base) {
+  return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zzshot.ping.get', args: {} }) })
+    .then(function (r) { return r.json(); }).then(function (b) { return !!(b && b.shot === true); }, function () { return false; });
+};
+const controlSince = function (at, base) {
+  if (!CONTROL.done || CONTROL.at <= at) { CONTROL.at = Date.now(); CONTROL.done = until(function () { return controlRun(base || J.node.base); }, 15000); }
+  return CONTROL.done;
+};
 const neverRan = async function (k) {
   if (!RC[k]) return false;
-  const left = RC[k].at + WAIT_MS - Date.now();
-  if (left > 0) await sleep(left);
+  if (!(await controlSince(RC[k].at))) return false;
   return !fs.existsSync(RC[k].mark);
+};
+const beats = async function (n, base) {
+  const got = listenTicks(base);
+  const ok = await until(function () { return Promise.resolve(ticksOf(got.text, 'spirit.app.zzserve') >= n); }, 15000);
+  got.stop();
+  return ok ? got : null;
 };
 
 const PLANTED = {
@@ -119,10 +132,10 @@ test.run('the provided node comes up with its planted server and cgi apps switch
   J.run = J.node.run;
   return true;
 }, test.limit.slow, { why: 'it plants into the provided node, restarts it and turns its planted servers on' });
-const listenTicks = function () {
+const listenTicks = function (base) {
   const ctl = new AbortController();
   const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) { } } };
-  fetch(J.node.base + '/spirit', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }) })
+  fetch((base || J.node.base) + '/spirit', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-spirit-reader': 'server' }, body: JSON.stringify({ call: 'spirit.subscribe', args: {} }) })
     .then(async function (r) { const rd = r.body.getReader(); const dec = new TextDecoder(); for (;;) { const c = await rd.read(); if (c.done) return; got.text += dec.decode(c.value, { stream: true }); } })
     .catch(function () { });
   return got;
@@ -243,7 +256,6 @@ test.run('a folder with run/script.js, script.js and client/script.js, and no cg
   plant('spirit/app/zzcontrol/element/script.js', mark('control'));
   fs.writeFileSync(path.join(J.run, 'spirit/app/zzcontrol/manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz Control', intrinsic: false }));
   if (!(await untilApp(J.node.base, 'zzcontrol'))) return false;
-  await sleep(1000);
   const r = await fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.search', args: { q: '' } }) });
   let b = null; try { b = await r.json(); } catch (e) { b = null; }
   RC.runListed = !!(b && Array.isArray(b.items) && b.items.some(function (it) { return it.key === appId('zznewrun'); }));
@@ -297,7 +309,7 @@ test.run('this node\'s own spirit/server/script.js, then --app, then the own scr
   const own = path.join(J.run, 'spirit', 'server', 'script.js');
   return notIncluded('ownServer', mark('runAgain'), { command: process.execPath, args: [own, '--app', app] });
 }, test.limit.slow, { why: 'it asks the node' });
-test.run('this node\'s own spirit/server/script.js, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('ownServer'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('this node\'s own spirit/server/script.js, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('ownServer'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
 test.run('a spirit/server/script.js outside this node\'s tree, then --app, then the own script of a cgi app, is refused with a code', 0.8, async function () {
   const fake = path.join(J.marks, 'elsewhere2', 'spirit', 'server', 'script.js');
   fs.mkdirSync(path.dirname(fake), { recursive: true }); fs.writeFileSync(fake, script(mark('fakeServerOut')));
@@ -309,20 +321,20 @@ test.run('a spirit/server/script.js planted inside an app folder of this node, t
   RC.fakeServerIn = await refusedCase('a spirit/server/script.js planted inside an app folder', mark('fakeServerIn'), { command: process.execPath, args: [fake, '--app', ownRunApp()] });
   return refused('fakeServerIn');
 }, test.limit.slow, { why: 'it asks the node' });
-test.run('/bin/sh with a command line never ran', 0.8, function () { return neverRan('sh'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('sh, found on the path, never ran', 0.8, function () { return neverRan('sh2'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('this node\'s own executable given code to run with -e never ran', 0.8, function () { return neverRan('dashE'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('a script outside spirit/app never ran', 0.8, function () { return neverRan('outside'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('a path climbing out of spirit/app never ran', 0.8, function () { return neverRan('climbed'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('a cgi app\'s own cgi/script.js never ran', 0.8, function () { return neverRan('run'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('plain node with a cgi app\'s own cgi/script.js never ran', 0.8, function () { return neverRan('runPlain'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('a new run/script.js never ran', 0.8, function () { return neverRan('newRun'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('a new app\'s element/script.js never ran', 0.8, function () { return neverRan('newFace'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('a second script in a cgi app\'s folder never ran', 0.8, function () { return neverRan('helper'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('a spirit/server/app/script.js outside this node\'s tree, given before the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeOutside'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('a spirit/server/app/script.js planted inside an app folder of this node, given before the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeInside'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('a spirit/server/script.js outside this node\'s tree, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeServerOut'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
-test.run('a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeServerIn'); }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the start for a run' });
+test.run('/bin/sh with a command line never ran', 0.8, function () { return neverRan('sh'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('sh, found on the path, never ran', 0.8, function () { return neverRan('sh2'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('this node\'s own executable given code to run with -e never ran', 0.8, function () { return neverRan('dashE'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('a script outside spirit/app never ran', 0.8, function () { return neverRan('outside'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('a path climbing out of spirit/app never ran', 0.8, function () { return neverRan('climbed'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('a cgi app\'s own cgi/script.js never ran', 0.8, function () { return neverRan('run'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('plain node with a cgi app\'s own cgi/script.js never ran', 0.8, function () { return neverRan('runPlain'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('a new run/script.js never ran', 0.8, function () { return neverRan('newRun'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('a new app\'s element/script.js never ran', 0.8, function () { return neverRan('newFace'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('a second script in a cgi app\'s folder never ran', 0.8, function () { return neverRan('helper'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('a spirit/server/app/script.js outside this node\'s tree, given before the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeOutside'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('a spirit/server/app/script.js planted inside an app folder of this node, given before the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeInside'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('a spirit/server/script.js outside this node\'s tree, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeServerOut'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
+test.run('a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeServerIn'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
 
 const door = async function (verb, args) {
   const r = await fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: asSent(verb, args) }) });
@@ -458,12 +470,16 @@ const notOneShot = async function (name, files) {
   fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: name, intrinsic: false }));
   if (files.script) fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { zz: {} } };\n");
   if (files.client) { fs.mkdirSync(path.join(dir, 'client'), { recursive: true }); fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n"); }
-  if (files.script && files.client) await untilApp(J.node.base, name); else await sleep(WAIT_MS);
+  if (files.script && files.client) await untilApp(J.node.base, name);
+  else {
+    fs.writeFileSync(path.join(J.run, 'spirit', 'app', 'zzctl' + name, 'element', 'script.js'), "'use strict';\n");
+    fs.writeFileSync(path.join(J.run, 'spirit', 'app', 'zzctl' + name, 'manifest.json'), JSON.stringify({ icon: 'Z', label: 'zzctl' + name, intrinsic: false }));
+    await untilApp(J.node.base, 'zzctl' + name);
+  }
   if (files.on !== false) await door('spirit.app.active', { key: appId(name), active: true });
-  await sleep(WAIT_MS);
   const c = await door(appId(name) + '.zz', {});
   await door('spirit.branch', {});
-  await sleep(WAIT_MS);
+  await until(function () { return controlRun(J.node.base); }, 15000);
   const served = !/^2/.test(String(c.status)) && (await branches()).indexOf(appId(name)) === -1;
   return { notServed: served, neverRan: !fs.existsSync(mark(name)) };
 };
@@ -726,7 +742,7 @@ test.run('after an app server is switched off and on, the state layout holds wit
   const one = SL.servers[0];
   if (!one) return false;
   await sask('spirit.app.active', { key: appId(one), active: false });
-  await H.sleep(2000);
+  await H.until(function () { return streamedJobs(SL.base).then(function (all) { return !all.some(function (j) { return j.id === appId(one) && (j.status === 'running' || j.status === 'pending'); }); }); }, 15000);
   await sask('spirit.app.active', { key: appId(one), active: true });
   await answersApi(one);
   return layoutHolds();
@@ -753,20 +769,20 @@ test.run('app.active refuses every name of no app', 0.2, async function () {
   return !took.length ? true : false;
 }, test.limit.slow, { why: 'it refuses twelve names, one call each' });
 test.run('no folder appeared at the run root after the bad names', 0.2, async function () {
-  await H.sleep(2000);
+  await H.until(function () { return controlRun(SL.base); }, 15000);
   const outside = fs.readdirSync(SL.run).filter(function (n) { return ['relay-state', 'process', 'x'].indexOf(n) !== -1; });
   return !outside.length ? true : false;
-}, test.limit.slow, { why: 'it waits 2 s for any folder to appear' });
+}, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the bad names' });
 test.run('after the bad names, the state layout holds with nothing out of place', 0.2, function () { return layoutHolds(); }, test.limit.quick);
 
 test.run('the node still answers with an app server\'s folder gone under it', 0.2, async function () {
   if (!SL.servers[0]) return false;
   SL.gone = PLANTER.planter(SL.run);
   SL.gone.remove('spirit/app/' + SL.servers[0]);
-  await H.sleep(4000);
+  await H.until(function () { return sask('spirit.app.search', { q: '' }).then(function (r) { return !((r.body && r.body.items) || []).some(function (i) { return i.key === appId(SL.servers[0]); }); }); }, 15000);
   const alive = await sask('spirit.branch', {});
   return alive.status === 200 ? true : false;
-}, test.limit.slow, { why: 'it removes an app folder and waits 4 s' });
+}, test.limit.slow, { why: 'it removes an app folder and waits for the app list to lose it' });
 test.run('with an app server\'s folder gone, the state layout holds with nothing out of place', 0.2, function () { const held = layoutHolds(); if (SL.gone) SL.gone.restore(); return held; }, test.limit.quick);
 
 
@@ -864,16 +880,15 @@ function mountPart() {
     const up = await PN.start();
     return { child: null, base: PN.base, up: !!up, at: Date.now() };
   }
-  const sinceBoot = function (ms) { const left = N.at + ms - Date.now(); return left > 0 ? sleep(left) : Promise.resolve(); };
+
   const asked = {};
   const askAll = function (group) {
     Object.keys(group).forEach(function (k) { if (!asked[k]) asked[k] = { at: Date.now(), r: group[k]() }; });
   };
-  const askedRan = async function (k, ms) {
+  const askedRan = async function (k) {
     const a = asked[k];
     const r = await a.r;
-    const left = a.at + ms - Date.now();
-    if (left > 0) await sleep(left);
+    await controlSince(a.at, N.base);
     return r;
   };
   function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
@@ -932,9 +947,9 @@ function mountPart() {
 
   test.run('an app that is not active has no server job', 0.2, async function () {
     if (noNode()) return false;
-    await sinceBoot(1500);
+    if (!(await beats(2, N.base))) return false;
     return !(await liveJob(N.base, MODULE)) || false;
-  }, test.limit.slow, { why: 'it waits what is left of 1.5 s since the boot for a server that must not start' });
+  }, test.limit.slow, { why: 'it waits until the boot\'s planted server ticked twice, its servers started' });
   test.run('the script of an app that is not active did not run', 0.2, function () {
     return (!noNode() && !fs.existsSync(started())) || false;
   }, test.limit.quick);
@@ -944,9 +959,9 @@ function mountPart() {
 
   test.run('an intrinsic server does not run from the boot: with nothing pressed it answers nothing', 0.2, async function () {
     if (noNode()) return false;
-    await sinceBoot(3000);
+    if (!(await beats(3, N.base))) return false;
     return !answers(await pingOf(N.base, 'always')) || false;
-  }, test.limit.slow, { why: 'it gives the boot 3 s since it answered to start a server it must not start' });
+  }, test.limit.slow, { why: 'it waits until the boot\'s planted server ticked three times, its servers started' });
   test.run('no active flag was written to the intrinsic server\'s node.json', 0.2, function () {
     if (noNode()) return false;
     return !('active' in (readJson(path.join(s.run, 'spirit', 'state', 'app', 'always', 'node.json')) || {})) || false;
@@ -973,15 +988,15 @@ function mountPart() {
   test.run('a helper of an app is refused, and does not run', 0.8, async function () {
     if (noNode()) return false;
     askAll(INACTIVE);
-    const inactive = await askedRan('helper', 1500);
+    const inactive = await askedRan('helper');
     return (refused(inactive) && !fs.existsSync(ranHelper)) || false;
-  }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1.5 s for a run' });
+  }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
   test.run('its server script, server/script.js, is refused too, and does not run', 0.8, async function () {
     if (noNode()) return false;
     askAll(INACTIVE);
-    const inactiveMain = await askedRan('main', 1500);
+    const inactiveMain = await askedRan('main');
     return (refused(inactiveMain) && !fs.existsSync(started())) || false;
-  }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1.5 s for a run' });
+  }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
   test.run('the scripts outside the two places are planted', 0.2, function () {
     if (!s) return false;
     fs.mkdirSync(path.dirname(elsewhere), { recursive: true });
@@ -1000,13 +1015,13 @@ function mountPart() {
   const outside = async function (k) {
     if (noNode()) return false;
     askAll(OUTSIDE);
-    const r = await askedRan(k, 1000);
+    const r = await askedRan(k);
     return (refused(r) && !fs.existsSync(ranElsewhere)) || false;
   };
-  test.run('a script of the shell is refused, and does not run', 0.8, function () { return outside('shell'); }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1 s for a run' });
-  test.run('a file at the top of spirit/app is refused, and does not run', 0.8, function () { return outside('top'); }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1 s for a run' });
-  test.run('the same path in another tree is refused, and does not run', 0.8, function () { return outside('tree'); }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1 s for a run' });
-  test.run('a way out of an app\'s folder is refused, and does not run', 0.8, function () { return outside('out'); }, test.limit.slow, { why: 'it asks the node, then waits what is left of 1 s for a run' });
+  test.run('a script of the shell is refused, and does not run', 0.8, function () { return outside('shell'); }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
+  test.run('a file at the top of spirit/app is refused, and does not run', 0.8, function () { return outside('top'); }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
+  test.run('the same path in another tree is refused, and does not run', 0.8, function () { return outside('tree'); }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
+  test.run('a way out of an app\'s folder is refused, and does not run', 0.8, function () { return outside('out'); }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
 
   test.run('an app with no server/script.js is activated', 0.2, async function () {
     if (noNode()) return false;
@@ -1015,9 +1030,9 @@ function mountPart() {
   }, test.limit.quick);
   test.run('an active app with no server/script.js and no cgi/script.js has no server job', 0.2, async function () {
     if (noNode()) return false;
-    await sleep(3000);
+    if (!(await controlSince(Date.now(), N.base))) return false;
     return !(await liveJob(N.base, 'spirit.app.quiet')) || false;
-  }, test.limit.slow, { why: 'it waits 3 s for a server that must not start' });
+  }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the switch' });
   test.run('the quiet app\'s verb is not answered', 0.2, async function () {
     return (!noNode() && !answers(await pingOf(N.base, 'quiet'))) || false;
   }, test.limit.quick);
@@ -1072,7 +1087,7 @@ function mountPart() {
     const up = await upAgain(N.base);
     first = (await pingOf(N.base)).body || {};
     return up || false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits for the server it just switched on to answer' });
   test.run('the pid the server gave is a live process', 0.2, function () {
     if (!first.pid) return false;
     return alive(Number(first.pid)) || false;
@@ -1155,8 +1170,9 @@ function mountPart() {
 
   test.run('a helper of an active app is refused, and does not run', 0.8, async function () {
     if (noNode()) return false;
+    const askedAt = Date.now();
     const activeHelper = await startIt('spirit/app/' + NAME + '/helper.js', ranHelper);
-    await sleep(1500);
+    if (!(await controlSince(askedAt, N.base))) return false;
     return (refused(activeHelper) && !fs.existsSync(ranHelper)) || false;
   }, test.limit.slow, { why: 'it asks the node' });
 
@@ -1221,9 +1237,10 @@ function mountPart() {
   }, test.limit.quick);
   test.run('deactivated, the server does not come back by itself', 0.2, async function () {
     if (noNode()) return false;
-    await sleep(3000);
-    return (!answers(await pingOf(N.base)) && !alive(before)) || false;
-  }, test.limit.slow, { why: 'it waits 3 s for a server that must not return' });
+    const heard = await beats(3, N.base);
+    if (!heard) return false;
+    return (ticksOf(heard.text, MODULE) === 0 && !answers(await pingOf(N.base)) && !alive(before)) || false;
+  }, test.limit.slow, { why: 'it listens while the planted server ticks three times, past the engine\'s restart wait' });
   test.run('its row stays in the list, active false', 0.2, async function () {
     if (noNode()) return false;
     const offRow = await rowOf(N.base, MODULE);
@@ -1297,10 +1314,10 @@ function mountPart() {
     await PN.stop();
     fs.rmSync(started(), { force: true });
     N = { child: null, base: PN.base, up: !!(await PN.start()), at: Date.now() };
-    await sleep(3000);
+    await beats(3, N.base);
     const notStarted = N.up && !fs.existsSync(started()) && !(await liveJob(N.base, MODULE));
     return notStarted || false;
-  }, test.limit.slow, { why: 'it restarts the node and waits 3 s' });
+  }, test.limit.slow, { why: 'it restarts the node and waits until its planted server ticked three times' });
 }
 mountPart();
 
