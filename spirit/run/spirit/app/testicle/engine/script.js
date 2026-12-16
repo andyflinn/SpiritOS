@@ -413,16 +413,27 @@ function nextJob() {
     j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: RUN, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: RUN, env: env }));
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
   };
-  held.then(function () {
-    if (DEBUG) launch(null);
-    else if (WHOLE_LAB.indexOf(j.suite) !== -1) { dropWorld(); launch(null); }
-    else handWorld().then(function (w) { launch(w.env); }, function () { launch(null); });
+  held.then(labEnv).then(function (lab) {
+    if (DEBUG) launch(lab);
+    else if (WHOLE_LAB.indexOf(j.suite) !== -1) { dropWorld(); launch(lab); }
+    else handWorld().then(function (w) { launch(Object.assign({}, lab, w.env)); }, function () { launch(lab); });
   });
   armLimit(j, jobLimitMs());
 }
 let world = null;
 let worldBoot = null;
 let treeChangedAt = 0;
+const LAB = spirit.requireScript('spirit/testicle/labNodes/script.js');
+let labShot = null;
+function labEnv() {
+  const head = LAB.headNow();
+  if (labShot && labShot.at > treeChangedAt && labShot.head === head) return Promise.resolve(labShot.env);
+  const at = Date.now();
+  return Promise.resolve().then(function () { return LAB.snapshotNow(); }).then(function (s) {
+    labShot = { at: at, head: s.head, env: s.head ? { SPIRIT_LAB_SHA: s.sha, SPIRIT_LAB_HEAD: s.head } : {} };
+    return labShot.env;
+  }, function () { return {}; });
+}
 const WORLD_TOOL = 'spirit/testicle/headLessChrome/script.js';
 const WHOLE_LAB = ['spirit/app/testicle/job/publishdata/measure/test/script.js'];
 function handWorld() {
@@ -1226,6 +1237,7 @@ function startRunAll() {
     tell('suite', serve.suite(suiteTable.get(r.script, r.suite)), 'updated');
   });
   runAllNow = { started: now, rows: rows };
+  labShot = null;
   tellTtl();
   if (job) stopJob(job, 'run.all', true);
   if (!job && !quiet) nextJob();

@@ -531,11 +531,17 @@ Andy: *"NO SECOND TRIES"*. A general row judged red with the reason hung or cras
 
 - An owed suite counts its last whole run; with none, the average whole run of its kind: of the same general runner for a general suite, of every own suite for an own suite. Never nothing. The averages are worked out each time the ETA is, nothing kept between.
 
-## One pairing per state of the tree (goal/G49.70)
+## Pairing by the two rules, nothing kept (goal/G49.70)
 
-- No list of the tree is made to pair scripts with suites (Andy: "the script table keeps the scripts, and the suite table allready keeps every suite that runs for every script"): a file's suites come from the two rules alone, its own test beside it and every general runner found in spirit/testicle/run; a changed runner re-flags every production script of the script table; a Run All finds the scripts with no rows from testicle's view of the tree. Nothing of it is kept in RAM: it is worked out when asked; testicle's tools (testReport, testModule, headLessChrome) and the classifier are no production scripts to the general runners: calls while it runs share it, and its answer is kept until the file watch sees the tree change. Before, every result for a script testicle had no row for started its own pairing process, so results posted into a fresh scratch node took about 0.8 s each (ten took 7.9 s, the first refused 503); now ten take about 2 s, all taken.
+- No list of the tree is made to pair scripts with suites (Andy: "the script table keeps the scripts, and the suite table allready keeps every suite that runs for every script"): a file's suites come from the two rules alone, its own test beside it and every general runner found in spirit/testicle/run; a changed runner re-flags every production script of the script table; a Run All finds the scripts with no rows from testicle's view of the tree. Nothing of it is kept in RAM: it is worked out when asked; testicle's tools (testReport, testModule, headLessChrome) and the classifier are no production scripts to the general runners.
 
 ## One list: the flagged suite rows (goal/G49.70, Andy: "the testicle server on auto simply chews on the outstanding jobs indicated by the database")
 
 - A Run All flags every runnable row of the suite table and keeps no queue of its own in RAM; while it runs, testicle takes the next flagged row as in auto, interactive or not, and it ends when none is left. Cancelled, it stops; in auto the flagged rows still run.
 - The ETA is the running job's rest, the scripts owed a classification, and the sum of the flagged rows' last whole times (a row with none counts its kind's average); nothing of it is kept in RAM between two counts. Before, a Run All's queue held one entry per general runner with the summed time of all its scripts, fixed at the start and never debited as they finished, which kept the ETA far above the work left (318 minutes against about 91 on Andy's node).
+
+## The lab snapshot, taken by testicle for its runs (goal/G49.70)
+
+Andy, 2026-12-16: the lab nodes are updated once per run. Testicle takes the lab snapshot (labNodes `snapshotNow`) and hands it to every run it starts as `SPIRIT_LAB_SHA`, with the commit it was taken at as `SPIRIT_LAB_HEAD`, so no run scans the checkout itself. It takes it again when its file watch saw a change since, when the checkout's commit moved, and at the start of a Run All; a lab it cannot snapshot hands nothing, and the runs take their own.
+
+- Its test: every run started after a point carries a sha, and the commit that is the checkout's now.

@@ -74,3 +74,28 @@ test.run('a lab node holds the checkout\'s files as they stand: its commit, an e
   try { r = JSON.parse(execFileSync(process.execPath, ['-e', code], { cwd: run, encoding: 'utf8', timeout: 60000 })); } catch (e) { return false; }
   return (!!r && r.run.indexOf(path.join(repo, 'lab', 'node') + path.sep) === 0 && r.committed === 'committed\n' && r.edited === 'edited\n' && r.fresh === 'new\n') || false;
 }, test.limit.slow, { why: 'a process of its own takes a snapshot of a planted checkout and hands out its node' });
+test.run('headNow answers the checkout\'s commit, read from its git files', 0.4, function () {
+  let head = '';
+  try { head = execFileSync('git', ['-C', CHECKOUT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch (e) { return false; }
+  return (/^[0-9a-f]{40,64}$/.test(head) && LAB.headNow() === head) || false;
+}, test.limit.quick);
+const HANDED = 'f'.repeat(40);
+function withHanded(head, fn) {
+  const was = { sha: process.env.SPIRIT_LAB_SHA, head: process.env.SPIRIT_LAB_HEAD };
+  process.env.SPIRIT_LAB_SHA = HANDED;
+  process.env.SPIRIT_LAB_HEAD = head;
+  const back = function () { ['sha', 'head'].forEach(function (k) { const name = k === 'sha' ? 'SPIRIT_LAB_SHA' : 'SPIRIT_LAB_HEAD'; if (was[k] === undefined) delete process.env[name]; else process.env[name] = was[k]; }); };
+  return Promise.resolve().then(fn).then(function (v) { back(); return v; }, function (e) { back(); throw e; });
+}
+test.run('snapshot takes the sha testicle handed it, with no scan of its own, while the checkout\'s commit is the one it was taken at', 0.4, async function () {
+  const got = await withHanded(LAB.headNow(), function () { return LAB.snapshot(); });
+  return got === HANDED || false;
+}, test.limit.quick);
+test.run('a handed sha is not taken once the checkout\'s commit has moved on: snapshot takes its own', 0.4, async function () {
+  const got = await withHanded('0'.repeat(40), function () { return LAB.snapshot(); });
+  return (got !== HANDED && /^[0-9a-f]{40,64}$/.test(String(got))) || false;
+}, test.limit.slow, { why: 'it may take a snapshot of the whole checkout' });
+test.run('snapshotNow takes a snapshot now and answers its sha with the commit it was taken at', 0.4, async function () {
+  const s = await LAB.snapshotNow();
+  return (!!s && /^[0-9a-f]{40,64}$/.test(String(s.sha)) && s.head === LAB.headNow()) || false;
+}, test.limit.slow, { why: 'it takes a snapshot of the whole checkout' });

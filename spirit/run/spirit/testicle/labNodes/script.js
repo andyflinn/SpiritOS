@@ -91,9 +91,33 @@ function snapshotUnlocked() {
 }
 const SNAPSHOT_KEEP_MS = 60000;
 let snapshotKept = null;
+function headNow() {
+  try {
+    let gitDir = path.join(REPO, '.git');
+    if (fs.statSync(gitDir).isFile()) gitDir = path.resolve(REPO, fs.readFileSync(gitDir, 'utf8').replace(/^gitdir:\s*/, '').trim());
+    const head = fs.readFileSync(path.join(gitDir, 'HEAD'), 'utf8').trim();
+    const ref = /^ref:\s*(.+)$/.exec(head);
+    if (!ref) return /^[0-9a-f]{40,64}$/.test(head) ? head : '';
+    const common = fs.existsSync(path.join(gitDir, 'commondir')) ? path.resolve(gitDir, fs.readFileSync(path.join(gitDir, 'commondir'), 'utf8').trim()) : gitDir;
+    for (const dir of [gitDir, common]) { try { const sha = fs.readFileSync(path.join(dir, ...ref[1].split('/')), 'utf8').trim(); if (sha) return sha; } catch (e) {  } }
+    const line = fs.readFileSync(path.join(common, 'packed-refs'), 'utf8').split('\n').filter(function (l) { return l.slice(l.indexOf(' ') + 1) === ref[1]; })[0];
+    return line ? line.slice(0, line.indexOf(' ')) : '';
+  } catch (e) { return ''; }
+}
+function handedSha() {
+  const sha = process.env.SPIRIT_LAB_SHA || '';
+  const head = process.env.SPIRIT_LAB_HEAD || '';
+  return sha && head && head === headNow() ? sha : '';
+}
 function snapshot() {
+  const handed = handedSha();
+  if (handed) return Promise.resolve(handed);
   if (snapshotKept && Date.now() - snapshotKept.at < SNAPSHOT_KEEP_MS) return Promise.resolve(snapshotKept.sha);
   return withLabLock(snapshotUnlocked).then(function (sha) { snapshotKept = { at: Date.now(), sha: sha }; return sha; });
+}
+function snapshotNow() {
+  const head = headNow();
+  return withLabLock(snapshotUnlocked).then(function (sha) { snapshotKept = { at: Date.now(), sha: sha }; return { sha: sha, head: head }; });
 }
 
 function lockPath(name) { return path.join(NODES, name + '.lock'); }
@@ -229,7 +253,7 @@ function withLabLockSync(fn) {
 }
 function handOutSync(kind) {
   needLab();
-  const sha = withLabLockSync(snapshotUnlocked);
+  const sha = handedSha() || withLabLockSync(snapshotUnlocked);
   if (!POOLS[kind]) throw new Error('no lab pool ' + kind);
   fs.mkdirSync(NODES, { recursive: true });
   const skip = [];
@@ -257,4 +281,4 @@ function seatMembers(run, rows) {
   (rows || []).forEach(function (r) { store.members.put({ publicKey: r.publicKey, publicLabel: r.publicLabel || '', claimedAt: at }); });
   return (rows || []).length;
 }
-module.exports = { handOut: handOut, handOutSync: handOutSync, snapshot: snapshot, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };
+module.exports = { handOut: handOut, handOutSync: handOutSync, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };

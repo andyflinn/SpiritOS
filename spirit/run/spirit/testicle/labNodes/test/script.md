@@ -13,3 +13,11 @@ to product rules) or are they tests?!"*), loaded by `spirit.requireScript`, its 
   lab there.
 - **A hand-out:** `handOutSync('node')` answers a node of `POOLS.node` under `NODES`, its tree `<root>/spirit/run`, its lock
   holding this process's pid; `release()` removes the lock.
+
+## The snapshot handed by testicle (goal/G49.70)
+
+Andy, 2026-12-16: the lab nodes are updated once per run, not once per suite. Every suite process used to scan the whole checkout for its first hand-out (about 0.37 s each on Windows).
+
+- **headNow()** answers the checkout's commit, read from its git files (HEAD, the ref, packed-refs), no process started.
+- **A handed sha:** with `SPIRIT_LAB_SHA` and `SPIRIT_LAB_HEAD` in its environment, `snapshot()` and `handOutSync` take that sha and scan nothing, as long as `SPIRIT_LAB_HEAD` is the checkout's commit now; once the commit moved on, they take their own.
+- **snapshotNow()** takes a snapshot whatever is kept, and answers `{ sha, head }`, head read before the scan.

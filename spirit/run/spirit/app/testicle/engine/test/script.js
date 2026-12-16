@@ -30,7 +30,7 @@ const head = function (paths) {
     'const ME = ' + JSON.stringify(paths.me) + ';\n' +
     "const C = (function () { try { return JSON.parse(fs.readFileSync(CTRL, 'utf8'))[ME] || {}; } catch (e) { return {}; } }());\n" +
     "const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
-    "function log(ev, more) { fs.appendFileSync(LOG, JSON.stringify(Object.assign({ suite: ME, ev: ev, at: Date.now(), pid: process.pid, given: given, job: !!process.env.SPIRIT_JOB_ID }, more || {})) + '\\n'); }\n" +
+    "function log(ev, more) { fs.appendFileSync(LOG, JSON.stringify(Object.assign({ suite: ME, ev: ev, at: Date.now(), pid: process.pid, given: given, job: !!process.env.SPIRIT_JOB_ID, lab: process.env.SPIRIT_LAB_SHA || '', labHead: process.env.SPIRIT_LAB_HEAD || '' }, more || {})) + '\\n'); }\n" +
     "function alive() { let ls = []; try { ls = fs.readFileSync(LOG, 'utf8').split('\\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean); } catch (e) { return []; }\n" +
     "  const ended = {}; ls.forEach(function (l) { if (l.ev === 'end') ended[l.pid] = true; });\n" +
     "  return ls.filter(function (l) { if (l.ev !== 'start' || l.pid === process.pid || ended[l.pid]) return false; try { process.kill(l.pid, 0); return true; } catch (e) { return false; } }).map(function (l) { return l.suite; }); }\n" +
@@ -52,7 +52,7 @@ const OWN_FAKE = function (paths, name) {
 const GENERAL_FAKE = function (paths, kind) {
   return head(paths) +
     "const whole = " + JSON.stringify({ general: THREE, node: [ND, NONE], browser: [BR, NONE] }[kind]) + ";\n" +
-    "(given.length ? given : whole).forEach(function (rel) { (C.tests || [{ title: " + JSON.stringify(kind + ' judges it') + ", outcome: 'green' }]).forEach(function (t) { const slow = (C.slowFor || {})[rel]; test.run(t.title, (C.severityFor || {})[rel] || t.severity || 0.5, body(slow ? { outcome: 'slow', ms: slow } : t), slow ? test.limit.slow : test.limit.quick, slow ? { script: rel, why: 'it waits on purpose' } : { script: rel }); }); });\n";
+    "if (C.stall) for (;;) {} (given.length ? given : whole).forEach(function (rel) { (C.tests || [{ title: " + JSON.stringify(kind + ' judges it') + ", outcome: 'green' }]).forEach(function (t) { const slow = (C.slowFor || {})[rel]; test.run(t.title, (C.severityFor || {})[rel] || t.severity || 0.5, body(slow ? { outcome: 'slow', ms: slow } : t), slow ? test.limit.slow : test.limit.quick, slow ? { script: rel, why: 'it waits on purpose' } : { script: rel }); }); });\n";
 };
 const CLASSIFIER_FAKE = function (paths) {
   return head(paths) +
@@ -555,6 +555,54 @@ test.run('a suite whose test never answered within its limit is red with the rea
   if (!hung) return false;
   const r = suiteRow(tables(), ND, NDS);
   return (!!r && r.outcome === 'red' && r.reason === 'hung') || false;
+}, test.limit.quick);
+const SHAPE = {};
+test.run('a general batch that hangs is killed past its limit, its script red with the reason hung', 0.8, async function () {
+  if (!hung) return false;
+  say(GEN, { stall: true });
+  touch(NONE);
+  SHAPE.killed = await until(function () { const r = suiteRow(tables(), NONE, GEN); return Promise.resolve(!!r && r.outcome === 'red' && r.reason === 'hung' && !yes(r.test)); }, 25000);
+  if (!SHAPE.killed) say(GEN, {});
+  return SHAPE.killed || false;
+}, test.limit.long, { why: 'it waits for a stalled batch to be killed past its limit' });
+test.run('after that hung batch testicle rests again, the row still red with the reason hung', 0.8, async function () {
+  if (!SHAPE.killed) return false;
+  const rest = await idle(28000);
+  const r = suiteRow(tables(), NONE, GEN);
+  SHAPE.red = !!rest && !!r && r.outcome === 'red' && r.reason === 'hung' && !yes(r.test);
+  if (!SHAPE.red) say(GEN, {});
+  return SHAPE.red || false;
+}, test.limit.long, { why: 'it waits for the stalled whole-tree run after the batch to be killed past its limit' });
+test.run('a json written beside that hung script flags its general row for no second run', 0.8, async function () {
+  if (!SHAPE.red) return false;
+  const from = runlog().length;
+  put(path.posix.join(path.posix.dirname(NONE), 'zzShape.json'), JSON.stringify({ at: Date.now() }));
+  let flagged = false;
+  const watchUntil = Date.now() + 6000;
+  while (Date.now() < watchUntil && !flagged) {
+    const row = suiteRow(tables(), NONE, GEN);
+    if (row && yes(row.test)) flagged = true;
+    await sleep(25);
+  }
+  await idle(20000);
+  say(GEN, {});
+  SHAPE.held = !flagged && !starts(from).some(function (l) { return l.suite === GEN && l.given.indexOf(NONE) !== -1; });
+  return SHAPE.held || false;
+}, test.limit.long, { why: 'it watches the row while the json is seen and the stalled whole-tree run is killed' });
+test.run('that hung general red runs again when its own script changes', 0.8, async function () {
+  if (!SHAPE.held) return false;
+  const from = runlog().length;
+  SHAPE.from = from;
+  touch(NONE);
+  const again = await until(function () { return Promise.resolve(starts(from).some(function (l) { return l.suite === GEN && l.given.indexOf(NONE) !== -1; })); }, 15000);
+  const green = await until(function () { const r = suiteRow(tables(), NONE, GEN); return Promise.resolve(!!r && r.outcome === 'green' && !yes(r.test)); }, 15000);
+  await idle(15000);
+  return (!!again && !!green) || false;
+}, test.limit.long, { why: 'it waits for the general batch to run again on the changed script, and testicle to rest' });
+test.run('every run testicle starts is handed the lab snapshot it took and the commit it took it at, so no run takes one of its own', 0.6, function () {
+  const runs = starts(SHAPE.from || 0);
+  const LABN = SPIRIT.requireScript('spirit/testicle/labNodes/script.js');
+  return (runs.length > 0 && runs.every(function (l) { return /^[0-9a-f]{40,64}$/.test(String(l.lab)) && l.labHead === LABN.headNow(); })) || false;
 }, test.limit.quick);
 
 test.run('a run that crashes before reporting erases nothing: the hang stays current, the same row', 0.8, async function () {
