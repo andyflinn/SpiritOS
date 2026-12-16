@@ -775,7 +775,15 @@ function press(script, suite, title) {
   if (!job && !quiet) nextJob();
 }
 
+let pairsKept = null;
 function pairs() {
+  if (pairsKept && pairsKept.at === treeChangedAt) return pairsKept.made;
+  const made = pairsFresh();
+  pairsKept = { at: treeChangedAt, made: made };
+  made.then(null, function () { if (pairsKept && pairsKept.made === made) pairsKept = null; });
+  return made;
+}
+function pairsFresh() {
   return new Promise(function (resolve, reject) {
     execFile(process.execPath, [TEST_MODULE], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }, function (err, out) {
       if (err) return reject(err);

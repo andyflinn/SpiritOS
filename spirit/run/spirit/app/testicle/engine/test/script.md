@@ -530,3 +530,7 @@ Andy: *"NO SECOND TRIES"*. A general row judged red with the reason hung or cras
 ## The ETA guesses a suite with no time (goal/G49.70, Andy: "the ETA should guess at unknown time, averaging known times")
 
 - An owed suite counts its last whole run; with none, the sum of its tests' times; with none of those either, the average whole run of its kind: of the same general runner for a general suite, of every own suite for an own suite. Never nothing.
+
+## One pairing per state of the tree (goal/G49.70)
+
+- pairs(), the process that pairs every script of the tree with its suites, runs once per state of the tree: calls while it runs share it, and its answer is kept until the file watch sees the tree change. Before, every result for a script testicle had no row for started its own pairing process, so results posted into a fresh scratch node took about 0.8 s each (ten took 7.9 s, the first refused 503); now ten take about 2 s, all taken.
