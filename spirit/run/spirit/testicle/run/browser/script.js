@@ -68,7 +68,7 @@ async function main(argv, opts) {
     if (wantNode) test.run('the shared scratch node comes up', 0.2, function () { return up[0] || false; }, test.limit.quick);
     test.run('the shared Chrome comes up', 0.2, function () { return up[1] || false; }, test.limit.quick);
   }
-  await NONE.runModules('browser', list, given, tools, 'module');
+  await NONE.runModules('browser', list, given, tools, 'script');
   test.after(async function () {
     try { if (W.chrome && W.chrome.close) W.chrome.close(); } catch (e) {  }
     const n = W.node;
