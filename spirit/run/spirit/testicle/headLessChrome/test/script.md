@@ -77,3 +77,5 @@ sent; a node reader on `spirit.subscribe` hears what `send` published, on the ap
 
 - providedPage opens a tab only in the browser a runner provides (SPIRIT_CHROME_PORT) and starts none; with none provided it answers an error at once (goal/G49.70, Andy: *"general tests are not allowed to start lab nodes or browsers"*). The general rules open their pages with it; chromePage, which starts the shared browser when none is there, is for runners and tests.
 - It holds no way to start a browser (goal/G49.70, Andy: *"so whater your lab interface is, take out functions that could provide more browsers"*): sharedChrome, renewChrome and chromePage are gone; providedPage is the one opener. The owner of a run starts the one browser through the browser job; the test hands a node and that browser on, and the tests that watched a Chrome of the test's own die with it are gone with it.
+
+- providedNode({ servers }) hands the node a runner provides (SPIRIT_MOUNT_BASE), those apps turned on, and starts none; with none provided it answers a node that is not up, with an error, at once (goal/G49.70, Andy: *"all suites except the relay suites are scanned for forbidden labFunctions"*).

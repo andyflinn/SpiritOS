@@ -313,3 +313,12 @@ test.run('providedPage opens no browser: with no browser provided (SPIRIT_CHROME
   try { p = await H.providedPage(); } finally { if (was !== undefined) process.env.SPIRIT_CHROME_PORT = was; }
   return (!!p && !!p.error && Date.now() - t0 < 500) || false;
 }, test.limit.quick);
+test.run('providedNode starts no node: with no node provided (SPIRIT_MOUNT_BASE unset) it answers a node that is not up, at once', 0.4, async function () {
+  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  const was = process.env.SPIRIT_MOUNT_BASE;
+  delete process.env.SPIRIT_MOUNT_BASE;
+  const t0 = Date.now();
+  let n = null;
+  try { n = await H.providedNode({}); } finally { if (was !== undefined) process.env.SPIRIT_MOUNT_BASE = was; }
+  return (!!n && n.up === false && !!n.error && Date.now() - t0 < 500) || false;
+}, test.limit.quick);

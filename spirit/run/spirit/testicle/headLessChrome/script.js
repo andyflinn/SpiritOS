@@ -321,6 +321,10 @@ async function attach(url) {
   await page.send('Runtime.enable'); await page.send('Network.enable'); await page.send('Log.enable'); await page.send('Page.enable');
   return page;
 }
+function providedNode(o) {
+  if (!process.env.SPIRIT_MOUNT_BASE) return Promise.resolve({ base: '', root: '', run: '', child: null, up: false, debug: false, shared: true, error: 'no node is provided: SPIRIT_MOUNT_BASE names none', release: function () { return Promise.resolve(); } });
+  return handed(o || {});
+}
 function providedPage() {
   const port = process.env.SPIRIT_CHROME_PORT;
   if (!port) return Promise.resolve({ error: 'no browser is provided: SPIRIT_CHROME_PORT names none' });
@@ -443,7 +447,7 @@ function publisher(node, appId) {
   return { send: send, play: play };
 }
 
-module.exports = { providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
+module.exports = { providedNode: providedNode, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
 
 if (require.main === module && process.argv.indexOf('--world') !== -1) {
   (async function () {
