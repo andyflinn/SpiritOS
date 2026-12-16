@@ -335,7 +335,17 @@ async function runAll() {
   const dupTitles = Object.create(null);
   const since = Object.create(null);
   const byOver = Object.create(null);
+  const foreign = Object.create(null);
+  const foreignVerdicts = function (script) {
+    Object.keys(foreign).forEach(function (key) {
+      const at = key.indexOf('\n');
+      if (key.slice(0, at) !== script || foreign[key] === null) return;
+      reportChain = reportToTesticle({ script: script, suite: key.slice(at + 1), success: foreign[key] }, 'suite.set', Promise.all(pendingOf[script] || [])) || reportChain;
+      foreign[key] = null;
+    });
+  };
   const succeeded = function (script) {
+    if (ONLY === null) foreignVerdicts(script);
     if (ONLY !== null || (reported[script] && !since[script])) return;
     reported[script] = true;
     since[script] = 0;
@@ -373,8 +383,10 @@ async function runAll() {
         test.failureCount++; line(title + ' ' + ICON.ERROR);
         if (t.module) process.stderr.write(ICON.ERROR + ' ' + rowScript + ' | ' + t.module + ' | ' + title + '\n');
       }
-      if (!pass) held[rowScript] = false;
-      const result = { script: rowScript, suite: t.suite || SUITE_FILE, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash };
+      const rowSuite = t.suite || SUITE_FILE;
+      if (rowSuite !== SUITE_FILE) { const key = rowScript + '\n' + rowSuite; foreign[key] = !pass ? false : (foreign[key] === false ? false : true); }
+      else if (!pass) held[rowScript] = false;
+      const result = { script: rowScript, suite: rowSuite, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash };
       if (pass && t.tookMs > 0) result.ms = t.tookMs;
       reportToTesticle(result, undefined, reportGate);
     };

@@ -97,6 +97,10 @@ const OWN_SUITE = [
   "  test.run('a row with a suite of its own', 0.4, function () { return false; }, 1000, { suite: 'spirit/zz/ownSuite/script.js' });",
   "  test.run('a row with none', 0.4, function () { return false; }, 1000);",
   "});",
+  "test.forScript('probe/twice.js', function () {",
+  "  test.run('a red row under a suite of its own', 0.4, function () { return false; }, 1000, { suite: 'spirit/zz/ownSuite/script.js' });",
+  "  test.run('a green row of its own', 0.4, function () { return true; }, 1000);",
+  "});",
 ].join('\n');
 
 const OVER = [
@@ -369,7 +373,7 @@ test.run('a general test reports the first script\'s success at the time it know
 
 const ownSets = function (title) { return ((W.node && W.node.sets) || []).filter(function (x) { return x && x.test === title; }); };
 test.run('a general test with a row that has a suite of its own runs', 0.2, async function () {
-  W.own = await runSuite(W.tree.run, 'spirit/test/zzProbeOwn.js', ['probe/probe.js']);
+  W.own = await runSuite(W.tree.run, 'spirit/test/zzProbeOwn.js', ['probe/probe.js', 'probe/twice.js']);
   return /Test completed\./.test(W.own.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a row run with opts.suite is reported under that suite', 0.4, function () {
@@ -379,6 +383,12 @@ test.run('a row run with opts.suite is reported under that suite', 0.4, function
 test.run('a row run with no opts.suite is reported under the suite file that ran it, as before', 0.4, function () {
   const got = ownSets('a row with none');
   return (got.length === 1 && got[0].suite === 'spirit/test/zzProbeOwn.js') || false;
+}, test.limit.quick);
+test.run('a red row filed under a suite of its own makes that suite\'s verdict red, and leaves the verdict of the suite file that ran it green', 0.4, function () {
+  const of = function (suite) { return ((W.node && W.node.successes) || []).filter(function (x) { return x && x.script === 'probe/twice.js' && x.suite === suite; }); };
+  const foreign = of('spirit/zz/ownSuite/script.js');
+  const own = of('spirit/test/zzProbeOwn.js');
+  return (foreign.length === 1 && foreign[0].success === false && own.length === 1 && own[0].success === true) || false;
 }, test.limit.quick);
 
 const overOf = function (title) { return ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'probe/test/over.js' && s.test === title; }); };
