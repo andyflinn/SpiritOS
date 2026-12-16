@@ -1,6 +1,6 @@
 # appSelector.js
 
-`spirit/run/spirit/element/script.js` is the app selector (goal/G43.2), following `spirit/element/search/bundle/script.js`: a thin selector over the app list, `spirit/element/search/app/script.js`, which it loads itself. Its test is `./appSelector.js`, in a real browser on a scratch node.
+`spirit/run/spirit/element/script.js` is the app selector (goal/G43.2), following `spirit/element/search/bundle/script.js`: a thin selector over the app list, `spirit/element/search/app/script.js`, which it loads itself. Its test is `./appSelector.js`, in a real browser on the provided node (goal/G49.70): the world's node and Chrome, every file it plants put there through the planter, the node stopped before and started after, and stopped, put back and started again at the suite's end, so the next suite finds it as it was. The node.json of every app it switches is held the same way.
 
     spirit.required.spirit.element.script.create(container, options) -> root
       root.value   the chosen app's key, '' while none is
@@ -35,7 +35,7 @@
 
 ## The app it switches (goal/G43.15)
 
-Monitor is intrinsic since Andy's 7f6ebbbe, so always on. The suite plants an app of its own on the scratch node, Hearing, a copy of Monitor as it was before, and switches that. It counts only the forms that show, since a self-hiding row is drawn hidden.
+Monitor is intrinsic since Andy's 7f6ebbbe, so always on. The suite plants an app of its own on the provided node before it starts, Hearing, a copy of Monitor as it was before, and switches that. It counts only the forms that show, since a self-hiding row is drawn hidden.
 
 ## No tile without shell.mount, and a face for every app that says it (goal/G43.20)
 
@@ -64,8 +64,8 @@ goal/G43.18, box v29, *The shell* and *Join*. Its test is `./shell.js`: a real n
 
 Box v12: *"all appServer faces now carry a Remote element in the center of their titlebar"*, *"that title bar is a simple
 dropdown, that is filled by a \"remote\" request without argument to its appServer"*, *"the Remote element shows only on
-apps that have a server"*; Andy: *"i understand that it touches the shared titlebar."* On a scratch node of its own, with
-Testicle (a server) and Starter (none) switched on, each opened from its tile on the face:
+apps that have a server"*; Andy: *"i understand that it touches the shared titlebar."* On the provided node, with
+Chat and Testicle (servers), Icons (cgi) and Starter (none) switched on, each opened from its tile on the face:
 
 - Testicle's title bar, the row form naming it, holds the shared search dropdown (a button whose id ends in field).
 - Opening the app asks its server no remote; pressing the dropdown asks remote once, with no argument (Andy, goal/G49.68:

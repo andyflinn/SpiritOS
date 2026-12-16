@@ -241,18 +241,18 @@ test.run('no product file but face.html and fileSystem.js names the library\'s f
   });
   return (L.tracked.length > 100 && !asking.length) || false;
 }, test.limit.slow, { why: 'it reads every tracked product file' });
-test.run('a scratch node comes up with a Chrome page on it', 0.2, async function () {
+test.run('the provided node answers, with a Chrome page on it', 0.2, async function () {
   const chrome = H.findChrome();
   if (!chrome) return false;
-  L.node = await H.scratchNode();
+  L.node = await H.providedNode({});
   if (!L.node.up) return false;
   L.page = await H.providedPage(chrome);
   if (!L.page || L.page.error) return false;
   await L.page.send('Page.navigate', { url: L.node.base + '/' });
   const ready = await H.until(function () { return L.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
-  await H.sleep(2500);
+  await H.until(function () { return L.page.evaluate('document.readyState === "complete" && typeof window.CodeMirror === "function" && typeof window.spirit.matchRanges === "function"').then(Boolean); }, H.WAIT);
   return !!ready || false;
-}, test.limit.long, { why: 'it starts a scratch node and opens Chrome' });
+}, test.limit.long, { why: 'it opens the provided node\'s face page in Chrome' });
 test.run('the page starts with CodeMirror on it, from face.html\'s script tags', 0.2, async function () {
   if (!L.page || L.page.error) return false;
   try { L.at = JSON.parse(await L.page.evaluate('JSON.stringify({ library: typeof window.CodeMirror })')); } catch (e) { L.at = {}; }
@@ -270,10 +270,7 @@ test.run('the page asked the library\'s new place only', 0.2, function () {
 }, test.limit.quick);
 
 test.after(function () {
-  try { if (L.page && L.page.kid) L.page.kid.kill(); } catch (e) {  }
-  try { if (L.node && L.node.child) L.node.child.kill(); } catch (e) {  }
-  try { if (L.page && L.page.profile) fs.rmSync(L.page.profile, { recursive: true, force: true }); } catch (e) {  }
-  try { if (L.node && L.node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(L.node); } catch (e) {  }
+  try { if (L.page && L.page.sock) L.page.sock.close(); } catch (e) {  }
 });
 
 test.run('a view made in a hidden box is refreshed again when its box becomes visible', 0.4, async function () {
