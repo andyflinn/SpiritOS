@@ -51,3 +51,21 @@ test.run('a process that ends without its clean-up step, even by an error, still
   spawnSync(process.execPath, ['-e', code], { stdio: 'ignore' });
   return (fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && !fs.existsSync(path.join(TREE, 'x'))) || false;
 }, test.limit.slow, { why: 'it runs a child process that plants and throws' });
+test.run('planted runs a plant step of plain file writes, a new app folder with its files and an old file overwritten, and puts all of it back when the suite ends', 0.6, function () {
+  seed();
+  const T = fake();
+  const step = P.planted(function (run) {
+    fs.mkdirSync(path.join(run, 'app', 'zznew', 'cgi'), { recursive: true });
+    fs.writeFileSync(path.join(run, 'app', 'zznew', 'cgi', 'script.js'), 'served');
+    fs.writeFileSync(path.join(run, 'kept', 'old.js'), 'over');
+    fs.appendFileSync(path.join(run, 'kept', 'old.js'), ' more');
+  }, T);
+  step(TREE);
+  const planted = fs.readFileSync(path.join(TREE, 'app', 'zznew', 'cgi', 'script.js'), 'utf8') === 'served' && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'over more';
+  const outside = path.join(require('os').tmpdir(), 'zz-planter-outside-' + process.pid + '.txt');
+  P.planted(function () { fs.writeFileSync(outside, 'x'); }, T)(TREE);
+  const left = fs.existsSync(outside);
+  try { fs.rmSync(outside, { force: true }); } catch (e) {  }
+  T.end();
+  return (planted && left && !fs.existsSync(path.join(TREE, 'app')) && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && fs.writeFileSync.name !== '') || false;
+}, test.limit.quick);

@@ -2,6 +2,12 @@
 const fs = require('fs');
 const path = require('path');
 
+const real = {
+  writeFileSync: fs.writeFileSync, appendFileSync: fs.appendFileSync, copyFileSync: fs.copyFileSync, mkdirSync: fs.mkdirSync,
+  rmSync: fs.rmSync, unlinkSync: fs.unlinkSync, rmdirSync: fs.rmdirSync, readFileSync: fs.readFileSync, existsSync: fs.existsSync,
+  readdirSync: fs.readdirSync, statSync: fs.statSync,
+};
+
 function planter(run, test) {
   const root = path.resolve(String(run || ''));
   const kept = [];
@@ -14,36 +20,56 @@ function planter(run, test) {
   };
   const keep = function (abs) {
     if (kept.some(function (k) { return k.abs === abs; })) return;
-    kept.push({ abs: abs, had: fs.existsSync(abs) ? fs.readFileSync(abs) : null });
+    kept.push({ abs: abs, had: real.existsSync(abs) && !real.statSync(abs).isDirectory() ? real.readFileSync(abs) : null });
   };
-  const dirFor = function (abs) {
+  const dirs = function (dir) {
     const missing = [];
-    for (let d = path.dirname(abs); d !== root && d.indexOf(root) === 0 && !fs.existsSync(d); d = path.dirname(d)) missing.push(d);
-    missing.reverse().forEach(function (d) { fs.mkdirSync(d); made.push(d); });
+    for (let d = dir; d !== root && d.indexOf(root) === 0 && !real.existsSync(d); d = path.dirname(d)) missing.push(d);
+    missing.reverse().forEach(function (d) { real.mkdirSync.call(fs, d); made.push(d); });
   };
   const plant = function (rel, text) {
     const abs = at(rel);
     keep(abs);
-    dirFor(abs);
-    fs.writeFileSync(abs, text);
+    dirs(path.dirname(abs));
+    real.writeFileSync.call(fs, abs, text);
     return abs;
   };
+  const add = function (rel, text) {
+    const abs = at(rel);
+    const old = real.existsSync(abs) ? real.readFileSync(abs) : Buffer.alloc(0);
+    return plant(rel, Buffer.concat([old, Buffer.isBuffer(text) ? text : Buffer.from(String(text))]));
+  };
+  const folder = function (rel) { dirs(at(rel)); };
   const remove = function (rel) {
     const abs = at(rel);
     keep(abs);
-    try { fs.rmSync(abs, { force: true }); } catch (e) {  }
+    try { real.rmSync.call(fs, abs, { force: true }); } catch (e) {  }
   };
   const restore = function () {
     if (restored) return;
     restored = true;
     kept.slice().reverse().forEach(function (k) {
-      try { if (k.had === null) fs.rmSync(k.abs, { force: true }); else { fs.mkdirSync(path.dirname(k.abs), { recursive: true }); fs.writeFileSync(k.abs, k.had); } } catch (e) {  }
+      try { if (k.had === null) real.rmSync.call(fs, k.abs, { force: true }); else { real.mkdirSync.call(fs, path.dirname(k.abs), { recursive: true }); real.writeFileSync.call(fs, k.abs, k.had); } } catch (e) {  }
     });
-    made.slice().reverse().forEach(function (d) { try { if (!fs.readdirSync(d).length) fs.rmdirSync(d); } catch (e) {  } });
+    made.slice().reverse().forEach(function (d) { try { if (!real.readdirSync(d).length) real.rmdirSync.call(fs, d); } catch (e) {  } });
   };
   if (test && typeof test.after === 'function') test.after(restore);
   process.on('exit', restore);
-  return { plant: plant, remove: remove, restore: restore, root: root };
+  return { plant: plant, add: add, folder: folder, remove: remove, restore: restore, root: root, inside: function (f) { const abs = path.resolve(String(f)); return abs === root || abs.indexOf(root + path.sep) === 0 ? path.relative(root, abs) : null; } };
 }
 
-module.exports = { planter: planter };
+function planted(fn, test) {
+  return function (run) {
+    const p = planter(run, test);
+    const rel = function (f) { return typeof f === 'string' ? p.inside(f) : null; };
+    fs.writeFileSync = function (f, data) { const r = rel(f); if (r === null) return real.writeFileSync.apply(fs, arguments); p.plant(r, data); };
+    fs.appendFileSync = function (f, data) { const r = rel(f); if (r === null) return real.appendFileSync.apply(fs, arguments); p.add(r, data); };
+    fs.copyFileSync = function (from, to) { const r = rel(to); if (r === null) return real.copyFileSync.apply(fs, arguments); p.plant(r, real.readFileSync(from)); };
+    fs.mkdirSync = function (d) { const r = rel(d); if (r === null) return real.mkdirSync.apply(fs, arguments); p.folder(r); };
+    fs.unlinkSync = function (f) { const r = rel(f); if (r === null) return real.unlinkSync.apply(fs, arguments); p.remove(r); };
+    fs.rmSync = function (f) { const r = rel(f); if (r === null || !real.existsSync(f) || real.statSync(f).isDirectory()) return real.rmSync.apply(fs, arguments); p.remove(r); };
+    try { return fn(run); } finally { ['writeFileSync', 'appendFileSync', 'copyFileSync', 'mkdirSync', 'unlinkSync', 'rmSync'].forEach(function (k) { fs[k] = real[k]; }); }
+  };
+}
+
+module.exports = { planter: planter, planted: planted };

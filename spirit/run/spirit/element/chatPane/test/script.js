@@ -33,7 +33,7 @@ test.run('chatPane.js uses no component of the desk: its code names none', 0.2, 
 test.run('a scratch node comes up with its DEBUG on, and chatPane-laid.html is measured in Chrome', 0.2, async function () {
   const chrome = H.findChrome();
   if (!chrome) return false;
-  const node = X.node = await H.scratchNode();
+  const node = X.node = await H.providedNode();
   if (!node.up || !node.debug) return false;
   const page = X.page = await H.providedPage(chrome);
   if (page.error) return false;
@@ -131,7 +131,7 @@ test.run('Shift+Enter is left to the line, which adds the newline', 0.2, functio
 
 {
 const NODE = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
-const { scratchNode, providedPage, findChrome, until, sleep } = NODE;
+const { providedNode, providedPage, findChrome, until, sleep } = NODE;
 const N = { node: null, chrome: null, one: '', other: '', persona: '' };
 
 const STAND = { server: null, port: 0, asked: [], slow: '', lists: { '/v1/models': ['m-one', 'm-two'], '/other/v1/models': ['m-other'] } };
@@ -180,7 +180,7 @@ test.run('a scratch node with the agent, a persona with a model, and the chat pa
   STAND.server = require('http').createServer(standIn);
   await new Promise(function (r) { STAND.server.listen(0, '127.0.0.1', r); });
   const at = 'http://127.0.0.1:' + STAND.server.address().port;
-  N.node = await scratchNode({ servers: ['spirit.app.agent'] });
+  N.node = await providedNode({ servers: ['spirit.app.agent'] });
   if (!N.node || !N.node.up) return false;
   await until(async function () { return !!(await call('spirit.app.agent.debug', {})); }, 30000);
   const p = await call('spirit.provider.add', { icon: '🦙', label: 'local', url: at + '/v1' });

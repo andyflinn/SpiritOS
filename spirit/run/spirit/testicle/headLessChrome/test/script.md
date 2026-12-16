@@ -84,3 +84,5 @@ sent; a node reader on `spirit.subscribe` hears what `send` published, on the ap
 - The world started with --world takes a line reset on its input: it stops its node (by the lab pid file, so a node a suite restarted is stopped too), clears spirit/state but identity.json (the key pair) and environment.json (the port), starts the node again on the same address, and answers @@RESET with up and the address (goal/G49.70, Andy: *"after a suite most of spirit.state (except the key pairs) must be cleared"*).
 
 - standInOn(node, appId, answers, test) stands an app's server in on the provided node: it writes the stand-in through the planter, switches the app off and on, and waits until a stood verb gives its fixed answer; undo (run by itself at the suite's end) puts the real server back and waits until the app answers again (goal/G49.70, Andy: *"a suite also may fucking cleanup after itself"*).
+
+- providedNode({ before, servers }): a node handed a plant step runs it in the provided tree and restarts, so the node sees what was planted, then turns the servers on.

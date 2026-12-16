@@ -6,7 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
+const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'app', 'detail', 'script.js');
 const ROW = { key: 'zzapp', label: 'Zz App Label', icon: '🧩' };
@@ -76,7 +77,7 @@ test.after(function () {
 
 test.run('a scratch node comes up, and Chrome opens its face page', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
-  node = await scratchNode({ before: function (run) { plantRunApp(run); plantArgsApp(run); plantPlainApp(run); }, servers: ['spirit.app.zzrun', 'spirit.app.zzargs', 'spirit.app.zzplain'] });
+  node = await providedNode({ before: PLANTER.planted(function (run) { plantRunApp(run); plantArgsApp(run); plantPlainApp(run); }, test), servers: ['spirit.app.zzrun', 'spirit.app.zzargs', 'spirit.app.zzplain'] });
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });

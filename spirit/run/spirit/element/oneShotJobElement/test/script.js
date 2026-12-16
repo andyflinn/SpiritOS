@@ -7,7 +7,8 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
+const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'oneShotJobElement', 'script.js');
 function plant(run) {
@@ -78,7 +79,7 @@ const pressRun = function (name) {
 
 test.run('a scratch node comes up with a one-shot job app and a type with a face planted, and Chrome opens its face page', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
-  node = await scratchNode({ before: function (run) { plant(run); plantTwo(run); } });
+  node = await providedNode({ before: PLANTER.planted(function (run) { plant(run); plantTwo(run); }, test) });
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });

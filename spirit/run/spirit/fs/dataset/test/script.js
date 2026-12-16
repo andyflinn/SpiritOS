@@ -8,6 +8,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function code(rel) { let t = ''; try { t = fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return ''; } return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); }
@@ -56,7 +57,7 @@ test.run('spirit/fs/dataset/script.js exists', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'fs', 'dataset', 'script.js')) || false;
 }, test.limit.quick);
 test.run('a scratch node comes up', 0.2, async function () {
-  W.node = await H.scratchNode({ before: plantOldShape });
+  W.node = await H.providedNode({ before: PLANTER.planted(plantOldShape, test) });
   return (!!W.node && W.node.up) || false;
 }, test.limit.slow, { why: 'it starts a scratch node' });
 const up = function () { return !!W.node && W.node.up; };

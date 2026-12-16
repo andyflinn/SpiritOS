@@ -3,7 +3,7 @@
 
 const LOADER = require('../../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const API = 'spirit/api/openaichat';
 const KEY = 'sk-ant-red-0123456789abcdef';
@@ -87,7 +87,7 @@ test.run('the plugin\'s script is a file of the tree, and it loads with somethin
 }, test.limit.quick);
 
 test.run('a scratch node comes up, and a stand-in Anthropic with a row of plugin anthropic and a pairing', 0.2, async function () {
-  W.node = await scratchNode();
+  W.node = await providedNode();
   W.server = require('http').createServer(standIn);
   await new Promise(function (r) { W.server.listen(0, '127.0.0.1', r); });
   W.port = W.server.address().port;

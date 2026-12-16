@@ -466,7 +466,7 @@ const holds = function (table, field, id, words) {
 const saysSaved = function () { return PAGE_LOAD.until(async function () { return String(await inPage(saysIn)) === 'Saved.'; }, 4000); };
 
 test.run('a scratch node comes up with a persona, and Chrome on its page', 0.2, async function () {
-  B.node = await PAGE_LOAD.scratchNode({ servers: ['spirit.app.agent'] });
+  B.node = await PAGE_LOAD.providedNode({ servers: ['spirit.app.agent'] });
   if (!B.node || !B.node.up) return false;
   const up = await PAGE_LOAD.until(async function () { return !!(await nodeAsk('debug', {})); }, 15000);
   const p = await nodeAsk('persona.add', { icon: '🧙', label: 'zzPersona', persona: 'first' });

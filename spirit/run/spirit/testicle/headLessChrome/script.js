@@ -152,11 +152,6 @@ async function handed(opts) {
     return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
       .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
   };
-  if (run && typeof opts.before === 'function') await opts.before(run);
-  for (const name of opts.servers || []) {
-    await post('spirit.app.active', { key: name, active: true });
-    await until(function () { return post('spirit.verb', { branch: name, which: '' }).then(function (r) { return !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 30000);
-  }
   const root = run ? path.dirname(path.dirname(run)) : '';
   const name = path.basename(root);
   const port = Number(new URL(base).port);
@@ -184,6 +179,11 @@ async function handed(opts) {
     return n.up;
   };
   n.restart = async function () { await n.stop(); return n.start(); };
+  if (run && typeof opts.before === 'function') { await opts.before(run); await n.restart(); }
+  for (const app of opts.servers || []) {
+    await post('spirit.app.active', { key: app, active: true });
+    await until(function () { return post('spirit.verb', { branch: app, which: '' }).then(function (r) { return !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 30000);
+  }
   return n;
 }
 async function scratchNode(o) {

@@ -6,7 +6,8 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
+const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'monitor', 'task', 'script.js');
 const NEW_TASK = { label: 'Zz New Task', icon: '🛰️' };
@@ -63,7 +64,7 @@ const waitFor = function (app, fn, ms) { return until(function () { return look(
 
 test.run('a scratch node comes up with three apps planted, and Chrome opens its face page', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
-  node = await scratchNode({ before: plant });
+  node = await providedNode({ before: PLANTER.planted(plant, test) });
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
