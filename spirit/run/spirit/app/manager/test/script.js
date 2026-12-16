@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { faceRefuses } = SPIRIT.requireScript('spirit/contact/faceHome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -62,14 +62,30 @@ test.run('the same question refuses spirit.contact.faceable, so it can refuse', 
   return faceRefuses({ call: 'spirit.contact.faceable', args: {} }) !== '' || false;
 }, test.limit.quick);
 
-test.run('the scratch node comes up', 0.2, async function () {
-  W.node = await scratchNode();
-  return W.node.up || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+const PLANTED = ['search', 'zzplugin', 'zzoldapp', 'zzbare', 'zznewapp', 'zznewrun', 'zzjobel', 'zzcgiface', 'zzapiflag', 'zzintrinsicserver', 'zzgroup'];
+const appStateDir = function () { return path.join(W.node.root, 'spirit', 'run', 'spirit', 'state', 'app'); };
+const stateFiles = function () {
+  const out = [];
+  (function walk(dir) {
+    let list = [];
+    try { list = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    list.forEach(function (d) { const f = path.join(dir, d.name); if (d.isDirectory()) walk(f); else if (d.name === 'node.json') out.push(f); });
+  }(appStateDir()));
+  return out;
+};
+test.run('the provided node is up, its apps put back to no press: their node.json kept aside', 0.2, async function () {
+  W.node = await providedNode();
+  if (!W.node.up || !W.node.root) return false;
+  W.kept = {};
+  stateFiles().forEach(function (f) { W.kept[f] = fs.readFileSync(f, 'utf8'); fs.unlinkSync(f); });
+  return await until(function () { return ask(W.node.base, 'spirit.app.search', {}).then(function (r) { return !!rows(r) && !rows(r).some(function (i) { return (parsed(i.label) || {}).active === true && !intrinsicApp(i.key); }); }); }, 5000) ? true : false;
+}, test.limit.slow, { why: 'it waits for the app list to show no app switched on' });
 test.after(function () {
-  const node = W.node || {};
-  try { if (node.child) node.child.kill(); } catch (e) {  }
-  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
+  if (!W.node || !W.node.root) return;
+  PLANTED.forEach(function (n) { try { fs.rmSync(scratchApp(n), { recursive: true, force: true }); } catch (e) {  } });
+  if (!W.kept) return;
+  stateFiles().forEach(function (f) { try { fs.unlinkSync(f); } catch (e) {  } });
+  Object.keys(W.kept).forEach(function (f) { try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, W.kept[f]); } catch (e) {  } });
 });
 
 const inTree = function (name) { const b = W.tree && W.tree.body; return !!b && Array.isArray(b.branches) && b.branches.indexOf(name) !== -1; };
@@ -374,7 +390,7 @@ test.run('testicle holds no old-format testicle.json: no identity, shell or node
   let j = null; try { j = JSON.parse(fs.readFileSync(path.join(FOLDER, 'testicle', 'testicle.json'), 'utf8')); } catch (e) { return true; }
   return (!!j && !('identity' in j) && !('shell' in j) && !('node' in j)) || false;
 }, test.limit.quick);
-test.run("on the scratch node testicle's row says intrinsic true and not active before any press", 0.4, async function () {
+test.run("on the node testicle's row says intrinsic true and not active before any press", 0.4, async function () {
   if (noNode()) return false;
   const r = await rowFor(idOf('testicle'));
   return (!!r && r.intrinsic === true && r.active === false && activeIn('testicle') === undefined) || false;
