@@ -343,7 +343,7 @@
         "severity": 0.2
       },
       {
-        "title": "a title said twice in a suite runs both times, and the suite reports success false as duplicateTitles",
+        "title": "a title said twice in a suite runs both times, and the suite reports success false with the reason duplicate",
         "green": true,
         "severity": 0.2
       },
@@ -548,12 +548,12 @@
         "severity": 0.4
       },
       {
-        "title": "a test with no time that takes 1500 ms against its fixed 1000 passes, saying what it needed",
+        "title": "a test with no time that takes 1500 ms against its fixed 1000 is red at once: one try, no doubled limit",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "a test with no time that takes 2500 ms is red, a hang, past its two steps (2 s in all)",
+        "title": "a test with no time that takes 2500 ms is red, a hang",
         "green": true,
         "severity": 0.4
       },

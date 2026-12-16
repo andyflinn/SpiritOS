@@ -156,7 +156,7 @@ function scratchTree(port) {
 }
 
 const TESTICLE = 'spirit.app.testicle';
-const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'zzhash', severity: a.severity, ms: Number.isInteger(a.ms) && a.verified === true ? a.ms : 0, limitMs: 0 }; };
+const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'abc123', severity: a.severity, ms: Number.isInteger(a.ms) && a.verified === true ? a.ms : 0, limitMs: 0 }; };
 const successReply = function (a) { return { script: a.script, suite: a.suite, success: a.success === true }; };
 function fakeNode() {
   const sets = [];
@@ -443,10 +443,10 @@ test.run('a suite that says a title twice runs', 0.2, async function () {
   W.twice = await runSuite(W.tree.run, 'probe/test/twice.js');
   return /Test completed\./.test(W.twice.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
-test.run('a title said twice in a suite runs both times, and the suite reports success false as duplicateTitles', 0.2, function () {
+test.run('a title said twice in a suite runs both times, and the suite reports success false with the reason duplicate', 0.2, function () {
   const lines = W.twice.out.split('\n').map(function (l) { return l.replace(/^\*+\s*/, '').trim(); }).filter(function (t) { return t === 'one title ✅' || t === 'one title ❌'; });
   const said = ((W.node && W.node.successes) || []).filter(function (s) { return s && s.suite === 'probe/test/twice.js'; });
-  return (lines.length === 2 && lines[0] === 'one title ✅' && lines[1] === 'one title ✅' && said.some(function (s) { return s.success === false && s.reason === 'duplicateTitles'; })) || false;
+  return (lines.length === 2 && lines[0] === 'one title ✅' && lines[1] === 'one title ✅' && said.some(function (s) { return s.success === false && s.reason === 'duplicate' && SPIRIT.checkArgs('spirit.app.testicle.suite.set', JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'suite.set.json'), 'utf8')).request, { script: 'probe/twice.js', suite: s.suite, success: false, reason: s.reason }) === null; })) || false;
 }, test.limit.quick);
 test.run('a severity outside 0.0 to 1.0 fails its test', 0.2, function () {
   return markIn(W.twice.out, 'a severity out of range') === '❌';
@@ -550,11 +550,11 @@ test.run('a suite whose tests have no time, or a long one, runs to its end', 0.4
   W.stepped = await runSuite(W.tree.run, 'probe/test/stepped.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'probe', 'steppedTimes.json') });
   return /Test completed\./.test(W.stepped.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite whose tests wait seconds, as a process' });
-test.run('a test with no time that takes 1500 ms against its fixed 1000 passes, saying what it needed', 0.4, function () {
+test.run('a test with no time that takes 1500 ms against its fixed 1000 is red at once: one try, no doubled limit', 0.4, function () {
   const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes 1500 ms');
-  return (/✅/.test(l) && /needed \d+ ms, past its fixed 1000 ms/.test(l)) || false;
+  return /❌/.test(l) || false;
 }, test.limit.quick);
-test.run('a test with no time that takes 2500 ms is red, a hang, past its two steps (2 s in all)', 0.4, function () {
+test.run('a test with no time that takes 2500 ms is red, a hang', 0.4, function () {
   return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes 2500 ms'));
 }, test.limit.quick);
 test.run('a test with no time that takes 3600 ms is red, a hang, as at 2500 ms', 0.4, function () {

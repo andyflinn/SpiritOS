@@ -350,7 +350,7 @@ async function runAll() {
     reported[script] = true;
     since[script] = 0;
     const rec = { script: script, suite: SUITE_FILE, success: held[script] !== false };
-    if (!rec.success && dupTitles[script]) rec.reason = 'duplicateTitles';
+    if (!rec.success && dupTitles[script]) rec.reason = 'duplicate';
     else if (!rec.success && reasonOf[script]) rec.reason = reasonOf[script];
     if (SUITE_FILE === ownSuiteOf(script)) rec.requires = JSON.stringify(requiresOfSuite(script));
     reportChain = reportToTesticle(rec, 'suite.set', Promise.all(pendingOf[script] || [])) || reportChain;
