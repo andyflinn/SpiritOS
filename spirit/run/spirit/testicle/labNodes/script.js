@@ -89,7 +89,12 @@ function snapshotUnlocked() {
   labGit(['update-ref', 'refs/heads/' + BRANCH, sha]);
   return sha;
 }
-function snapshot() { return withLabLock(snapshotUnlocked); }
+const SNAPSHOT_KEEP_MS = 60000;
+let snapshotKept = null;
+function snapshot() {
+  if (snapshotKept && Date.now() - snapshotKept.at < SNAPSHOT_KEEP_MS) return Promise.resolve(snapshotKept.sha);
+  return withLabLock(snapshotUnlocked).then(function (sha) { snapshotKept = { at: Date.now(), sha: sha }; return sha; });
+}
 
 function lockPath(name) { return path.join(NODES, name + '.lock'); }
 function pidPath(name) { return path.join(NODES, name + '.pid'); }
