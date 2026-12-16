@@ -57,7 +57,7 @@ async function main(argv, opts) {
   const W = { node: null, chrome: null };
   const tools = { test: test, run: RUN, spirit: SPIRIT, node: W, forbids: NONE.forbidsOf(list), runner: __filename, batch: given.length > 1 };
   test.hold();
-  const wantNode = NONE.needed('browser', list, given, false);
+  const wantNode = NONE.needed('browser', list, given);
   if (NONE.needed('browser', list, given)) {
     const up = await Promise.all([
       wantNode ? NONE.timed(function () { return bootNode(W, serversFor(given), o.scratch); }, test.limit.slow) : Promise.resolve(null),
