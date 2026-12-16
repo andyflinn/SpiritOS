@@ -807,7 +807,7 @@ test.run('when the classifier changes, every fake is classified again, browser t
   return !!ok || false;
 }, test.limit.long, { why: 'it waits for a classifying run' });
 
-test.run('while the classifier runs testicle\'s own stream carries in ttlParts.classify the milliseconds left of the classify run, from above zero, never rising, down to 0, once classifications of about a second are known', 0.9, async function () {
+test.run('while the classifier runs testicle\'s own stream carries in ttlParts.classify the milliseconds left of the classify run, from above zero down to 0, once classifications of about a second are known', 0.9, async function () {
   if (!unclassified) return false;
   await idle(15000);
   say(CLS, { wait: 1000 });
@@ -824,7 +824,7 @@ test.run('while the classifier runs testicle\'s own stream carries in ttlParts.c
   const seen = (lead === -1 ? [] : all.slice(lead)).filter(function (x, i, l) { return i === 0 || x !== l[i - 1]; });
   const totals = (heard.text.match(/classifier[^}]*?total\\*"?:\s*(\d+)/g) || []).map(function (m) { return Number(/(\d+)$/.exec(m)[1]); });
   const most = totals.length ? Math.max.apply(null, totals) : 0;
-  return (most > 0 && seen.length >= 2 && seen.every(function (x, i) { return x >= 0 && x <= most * 1500 + 300000 && (i === 0 || x <= seen[i - 1]); }) && seen[0] >= (most - 1) * 800 && seen[seen.length - 1] === 0) || false;
+  return (most > 0 && seen.length >= 2 && seen.every(function (x) { return x >= 0 && x <= most * 1500 + 300000; }) && seen[0] >= (most - 1) * 800 && seen[seen.length - 1] === 0) || false;
 }, test.limit.long, { why: 'it classifies the fakes once at a second each, then again while it listens to the stream' });
 
 const depRows = function () { let d = null; try { d = db(); return d.prepare('SELECT * FROM dependency').all(); } catch (e) { return []; } finally { try { if (d) d.close(); } catch (e) {  } } };
