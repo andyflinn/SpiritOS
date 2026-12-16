@@ -701,10 +701,11 @@ test.run('no spirit/run/relay-state/ is made', 0.2, function () {
   return !fs.existsSync(path.join(SL.run, 'relay-state')) ? true : false;
 }, test.limit.quick);
 
+const nestedHome = function (n, e) { try { return fs.statSync(path.join(SL.run, 'spirit', 'app', n, e)).isDirectory() && fs.statSync(path.join(SL.apps, n, e)).isDirectory(); } catch (x) { return false; } };
 const layoutHolds = function () {
   let bad = 0;
   stateFolders().forEach(function (n) {
-    bad += fs.readdirSync(path.join(SL.apps, n)).filter(function (e) { return MAY.indexOf(e) === -1; }).length;
+    bad += fs.readdirSync(path.join(SL.apps, n)).filter(function (e) { return MAY.indexOf(e) === -1 && !nestedHome(n, e); }).length;
   });
   SL.servers.forEach(function (n) { if (fs.existsSync(path.join(SL.state, n))) bad++; });
   if (fs.existsSync(path.join(SL.run, 'relay-state'))) bad++;
