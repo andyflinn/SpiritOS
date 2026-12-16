@@ -127,7 +127,6 @@ let periodMs = 0;
 let periodAt = 0;
 let workPending = false;
 let ceilAt = -1;
-let ceilBase = 0;
 let ttlMemoAt = 0;
 let ttlMemo;
 let ttlDirty = true;
@@ -1167,9 +1166,7 @@ function ttlFigured() {
   const ratio = periodMs >= 2000 && took >= 2000 ? Math.max(0.5, Math.min(30, took / periodMs)) : 1;
   spentNow = Math.min(base, Math.max(0, Date.now() - Math.max(periodAt, recordedAt)) * (periodMs >= 2000 ? 0 : 1));
   const v = Math.max(0, Math.floor(base * ratio) - spentNow);
-  if (ceilAt >= 0 && v > ceilAt && base <= ceilBase + Math.max(250, ceilBase * 0.05)) { ceilBase = Math.min(ceilBase, base); return ceilAt; }
   ceilAt = v;
-  ceilBase = base;
   return v;
 }
 function stateMessage(v) {

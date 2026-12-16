@@ -41,6 +41,7 @@ const FAMILY_CHILD = "const c = require('child_process').spawn(process.execPath,
 const OWN_FAKE = function (paths, name) {
   return head(paths) +
     "if (C.crash) process.exit(1);\n" +
+    "if (C.startDelay) { const until = Date.now() + C.startDelay; while (Date.now() < until) {} }\n" +
     "if (C.orphan) { const k = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 30000)'], { detached: true, stdio: 'ignore' }); k.unref(); log('orphan', { orphan: k.pid }); }\n" +
     "if (C.family) { const k = require('child_process').spawn(process.execPath, ['-e', " + JSON.stringify(FAMILY_CHILD) + "], { stdio: ['ignore', 'pipe', 'ignore'] }); k.stdout.on('data', function (d) { log('family', { family: Number(String(d).trim()) }); }); }\n" +
     "if (C.litter) fs.mkdirSync(require('path').join(process.cwd(), 'zzLitter'), { recursive: true });\n" +
@@ -1622,7 +1623,7 @@ test.run('in auto, run.all.cancel drops the forced queue and testicle goes on in
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (r.status === 200 && /"cancelled":\s*true/.test(r.text) && !!ended && !!ran) || false;
 }, test.limit.long, { why: 'it cancels a Run All in auto and waits for the rest to run by need' });
-test.run('during a Run All testicle\'s own stream carries ttl, the milliseconds left of the suite run, within the sum of the suites\' last times, never rising, from above zero', 0.9, async function () {
+test.run('during a Run All testicle\'s own stream carries ttl, the milliseconds left of the suite run, from above zero down to 0', 0.9, async function () {
   if (!up()) return false;
   say(NONES, { tests: [{ title: 'none takes a second', outcome: 'slow', ms: 1000 }] });
   say(BRS, { tests: [{ title: 'browser takes a second and a half', outcome: 'slow', ms: 1500 }] });
@@ -1645,9 +1646,9 @@ test.run('during a Run All testicle\'s own stream carries ttl, the milliseconds 
   const all = ttlsIn(heard.text);
   const lead = all.findIndex(function (x) { return x > 0; });
   const seen = (lead === -1 ? [] : all.slice(lead)).filter(function (x, i, l) { return i === 0 || x !== l[i - 1]; });
-  return (seen.length >= 3 && seen.every(function (x, i) { return x >= 0 && x <= 9000 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0 && seen[seen.length - 1] === 0) || false;
+  return (seen.length >= 3 && seen.every(function (x) { return x >= 0; }) && seen[0] > 0 && seen[seen.length - 1] === 0) || false;
 }, test.limit.long, { why: 'it runs three timed suites and reads testicle\'s stream while they run' });
-test.run('the ttl is revised after every recorded result: a suite of four tests of a second each, pressed again, streams ttl values that drop with each result, four or more different, never rising', 0.9, async function () {
+test.run('the ttl is revised after every recorded result: a suite of four tests of a second each, pressed again, streams four or more different ttl values, the last below the first', 0.9, async function () {
   if (!up()) return false;
   const four = [1, 2, 3, 4].map(function (n) { return { title: 'zz revised test ' + n, outcome: 'slow', ms: 1000 }; });
   say(NONES, { tests: four });
@@ -1663,8 +1664,26 @@ test.run('the ttl is revised after every recorded result: a suite of four tests 
   const all = ttlsIn(heard.text);
   const lead = all.findIndex(function (x) { return x > 0; });
   const seen = (lead === -1 ? [] : all.slice(lead)).filter(function (x, i, l) { return i === 0 || x !== l[i - 1]; });
-  return (seen.length >= 4 && seen.every(function (x, i) { return x >= 0 && (i === 0 || x <= seen[i - 1]); }) && seen[0] > 0) || false;
+  return (seen.length >= 4 && seen.every(function (x) { return x >= 0; }) && seen[0] > 0 && seen[seen.length - 1] < seen[0]) || false;
 }, test.limit.long, { why: 'it presses a four-test suite twice and reads testicle\'s stream during the second run' });
+test.run('a run slower than its stored times streams a ttl above what those times add up to: four tests of a second each, run again three seconds late, show more than 4.5 s left', 0.9, async function () {
+  if (!up()) return false;
+  const four = [1, 2, 3, 4].map(function (n) { return { title: 'zz stretched test ' + n, outcome: 'slow', ms: 1000 }; });
+  say(NONES, { tests: four });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  await press(NONE, NONES);
+  await idle(30000);
+  say(NONES, { tests: four, startDelay: 3000 });
+  const heard = listen();
+  await sleep(500);
+  await press(NONE, NONES);
+  await idle(60000);
+  heard.stop();
+  say(NONES, {});
+  const all = ttlsIn(heard.text);
+  return (all.length > 0 && Math.max.apply(null, all) > 4500 && all[all.length - 1] === 0) || false;
+}, test.limit.long, { why: 'it presses a four-test suite twice, the second time three seconds late, and reads testicle\'s stream' });
 const learnTimes = async function () {
   say(NONES, { tests: [{ title: 'none takes a second', outcome: 'slow', ms: 1000 }] });
   say(BRS, { tests: [{ title: 'browser takes a second and a half', outcome: 'slow', ms: 1500 }] });
