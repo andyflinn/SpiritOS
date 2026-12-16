@@ -333,7 +333,7 @@ const WATCH = String.raw`(function () {
   hook(real);
 }());
 //# sourceURL=spiritWatch.js`;
-const { sleep, until, findChrome, scratchNode, chromePage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { sleep, until, findChrome, chromePage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
 function listed(bad) { return !bad.length; }
 
@@ -398,17 +398,14 @@ async function loadMount(P, page, node, rel) {
 }
 function closeOf(P) {
   return async function () {
-    const page = P.page; const node = P.node;
+    const page = P.page;
     if (page && page.sock) try { page.sock.close(); } catch (e) {  }
     if (page && page.kid) try { page.kid.kill(); } catch (e) {  }
-    if (node && !node.shared) {
-      try { if (typeof node.release === 'function') await node.release(); else SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
-    }
     if (page && page.profile) { if (page.kid && page.kid.exitCode === null && page.kid.signalCode === null && page.kid.once) await new Promise(function (r) { page.kid.once('exit', r); }); try { fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  } }
   };
 }
 function opened(one, tools) {
-  const make = function () { return bounded(open(one)).then(function (P) { if (!P.close) P.close = closeOf(P); return P; }); };
+  const make = function () { return bounded(open(one, tools)).then(function (P) { if (!P.close) P.close = closeOf(P); return P; }); };
   return tools && typeof tools.shared === 'function' ? tools.shared('page:' + one, make) : make();
 }
 async function session(tools) {
@@ -416,7 +413,7 @@ async function session(tools) {
   if (P.stage !== 'mounted') return P;
   return bounded(probes(P));
 }
-async function open(rel) {
+async function open(rel, tools) {
   const P = { stage: 'chrome', fail: false };
   const chrome = findChrome();
   if (!chrome) { P.fail = true; return P; }
@@ -434,9 +431,12 @@ async function open(rel) {
       if (id !== ownId && needed.indexOf(id) === -1 && fs.existsSync(path.join(RUN, ...m[0].split('/'), 'manifest.json')) && fs.existsSync(path.join(RUN, ...parts.server.split('/')))) needed.push(id);
     }
   } catch (e) {  }
-  const node = P.node = await scratchNode({ shared: true, servers: SERVERS.servers.concat(ownServer && SERVERS.servers.indexOf(ownId) === -1 ? [ownId] : []).concat(needed.filter(function (id) { return SERVERS.servers.indexOf(id) === -1; })) });
-  if (!node.up) { P.fail = true; return P; }
-  if (!node.debug) { P.fail = true; return P; }
+  const given = tools && tools.node && tools.node.node;
+  if (!given || !given.base) { P.fail = true; return P; }
+  const node = P.node = { base: given.base, run: given.run || (given.root ? path.join(given.root, 'spirit', 'run') : ''), root: given.root, shared: true, up: true, debug: true };
+  for (const id of SERVERS.servers.concat(ownServer && SERVERS.servers.indexOf(ownId) === -1 ? [ownId] : []).concat(needed.filter(function (x) { return SERVERS.servers.indexOf(x) === -1; }))) {
+    await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: id, active: true } }) }).then(null, function () {  });
+  }
   if (ownServer) {
     const served = await until(function () {
       return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.verb', args: { branch: ownId, which: '' } }) })
