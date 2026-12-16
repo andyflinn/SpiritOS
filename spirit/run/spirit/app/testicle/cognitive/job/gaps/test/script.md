@@ -14,6 +14,7 @@ goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own c
 - What the job finds it reports with `testicle.result`: its test title, the job file as the suite, red or green (green: no gaps), the time the examination took, and as severity the average of the top 3 severities of the `cognitive` object's gaps.
 - A judging that fails is not reported: the script stays due.
 - An answer its own callback refuses (the agent's `agentGaveUp` for it) is noted as a failed `attempt` with the reason, within seconds, and the job goes on (goal/G49.65, Andy: *"WHY DO YOU NOT FIX FUCKING \"DEEPER FAULT\""*).
+- A callback taken ends the run's wait for that script at once, whether it filed a judgement or nothing (the scriptJson switch off, a file of the old shape): complain runs in a process of its own, as every call of a cgi app but `run` does, and tells the run on the job's stream which script it heard (goal/G49.70; before, the run waited its whole ten minutes for a script whose callback filed nothing).
 - The general test `cognitiveRules` is gone.
 - `complain` refuses what is no script.
 - The `cognitive` object holds no `prompt` field, whether the job or `complain` filed it (Andy, goal/G49.60: *"remove the prompt field from the runs it repeats"*): the prompt is the job file's, not repeated in the file.

@@ -26,8 +26,9 @@ function etaNow() {
   lastEta = Math.round(Math.max(0, mean - (Date.now() - plan.startedAt)) + mean * after);
   return lastEta;
 }
-function tell(state, text) {
+function tell(state, text, heardScript) {
   const job = { state: state, text: text };
+  if (heardScript) job.heard = heardScript;
   if (state === 'progress' || state === 'running') { const eta = etaNow(); if (eta !== undefined) job.eta = eta; } else lastEta = undefined;
   spirit.requireScript('spirit/server/app/script.js').publish({ job: job });
 }
@@ -122,6 +123,8 @@ function hearAgent() {
   spirit.eventStream.subscribe({ onUpdate: function (job) {
     const said = job && job.app && job.app.agentGaveUp;
     if (said && said.call === APP + '.complain') gaveUp = String(said.why || 'the callback was refused');
+    const own = job && job.id === APP && job.app && job.app.job;
+    if (own && typeof own.heard === 'string' && own.heard) heard[own.heard] = Date.now();
   } });
 }
 
@@ -296,7 +299,7 @@ function gapsOf(text) {
 
 async function complain(args) {
   await refreshSwitch();
-  try { return complained(args); } finally { heard[String(args && args.script)] = Date.now(); }
+  try { return complained(args); } finally { heard[String(args && args.script)] = Date.now(); tell('progress', String(args && args.script) + ': its answer came back', String(args && args.script)); }
 }
 
 function complained(args) {
