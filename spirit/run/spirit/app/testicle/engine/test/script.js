@@ -1666,7 +1666,7 @@ test.run('the ttl is revised after every recorded result: a suite of four tests 
   const seen = (lead === -1 ? [] : all.slice(lead)).filter(function (x, i, l) { return i === 0 || x !== l[i - 1]; });
   return (seen.length >= 4 && seen.every(function (x) { return x >= 0; }) && seen[0] > 0 && seen[seen.length - 1] < seen[0]) || false;
 }, test.limit.long, { why: 'it presses a four-test suite twice and reads testicle\'s stream during the second run' });
-test.run('a run slower than its stored times streams a ttl above what those times add up to: four tests of a second each, run again three seconds late, show more than 4.5 s left', 0.9, async function () {
+test.run('a run slower than its stored times streams a ttl above what those times add up to: four tests of a second each, run again six seconds late, show more than 4.5 s left', 0.9, async function () {
   if (!up()) return false;
   const four = [1, 2, 3, 4].map(function (n) { return { title: 'zz stretched test ' + n, outcome: 'slow', ms: 1000 }; });
   say(NONES, { tests: four });
@@ -1674,7 +1674,7 @@ test.run('a run slower than its stored times streams a ttl above what those time
   await idle(30000);
   await press(NONE, NONES);
   await idle(30000);
-  say(NONES, { tests: four, startDelay: 3000 });
+  say(NONES, { tests: four, startDelay: 6000 });
   const heard = listen();
   await sleep(500);
   await press(NONE, NONES);
@@ -1683,7 +1683,28 @@ test.run('a run slower than its stored times streams a ttl above what those time
   say(NONES, {});
   const all = ttlsIn(heard.text);
   return (all.length > 0 && Math.max.apply(null, all) > 4500 && all[all.length - 1] === 0) || false;
-}, test.limit.long, { why: 'it presses a four-test suite twice, the second time three seconds late, and reads testicle\'s stream' });
+}, test.limit.long, { why: 'it presses a four-test suite twice, the second time six seconds late, and reads testicle\'s stream' });
+test.run('a run on its stored times, most of each suite its start, streams no ttl far above what is left: a suite of a three-second start and twelve tests of 200 ms, timed, then run again the same, never shows a ttl above one and a half times its parts', 0.9, async function () {
+  if (!up()) return false;
+  const twelve = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return { title: 'zz quick test ' + n, outcome: 'slow', ms: 200 }; });
+  say(NONES, { tests: twelve, startDelay: 3000 });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  await press(NONE, NONES);
+  await idle(30000);
+  const heard = listen();
+  await sleep(500);
+  await press(NONE, NONES);
+  await idle(30000);
+  heard.stop();
+  say(NONES, {});
+  const re = /"ttl":\s*(\d+),\s*"ttlParts":\{"job":(\d+),"classify":(\d+),"queued":(\d+)/g;
+  const pairs = [];
+  let m;
+  while ((m = re.exec(heard.text))) pairs.push([Number(m[1]), Number(m[2]) + Number(m[3]) + Number(m[4])]);
+  const late = pairs.filter(function (p) { return p[1] > 0 && p[1] <= 600; });
+  return (late.length > 0 && late.every(function (p) { return p[0] <= p[1] * 1.5; })) || false;
+}, test.limit.long, { why: 'it presses a suite with a slow start twice and reads testicle\'s stream' });
 const learnTimes = async function () {
   say(NONES, { tests: [{ title: 'none takes a second', outcome: 'slow', ms: 1000 }] });
   say(BRS, { tests: [{ title: 'browser takes a second and a half', outcome: 'slow', ms: 1500 }] });

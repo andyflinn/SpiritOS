@@ -123,7 +123,7 @@ let classifyNext = 0;
 let spentNow = 0;
 let heldState = {};
 let recordedAt = 0;
-let periodMs = 0;
+let periodExpect = 0;
 let periodAt = 0;
 let workPending = false;
 let ceilAt = -1;
@@ -375,6 +375,7 @@ function nextJob() {
     suiteHash: (ur && ur.hash) || hashOf(n.suite), started: Date.now(), kid: null, timer: null, killed: false,
     classify: !!n.classify, batch: !!n.batch, scripts: n.scripts || [], hashes: n.hashes || null, done: 0, seen: Object.create(null),
     reported: Object.create(null), whole: !!n.whole };
+  j.expect = expectedOf(j);
   if (j.whole) { wholeAt[j.suite] = treeChangedAt; logError('runner: ' + j.suite + ' over the whole tree', null); }
   const args = [n.suite].concat(many ? j.scripts : []);
   if (!many && !j.whole && n.suite !== ownTestOf(n.script)) args.push(n.script);
@@ -389,6 +390,7 @@ function nextJob() {
     if (done) return;
     done = true;
     j.endedAt = Date.now();
+    if (periodAt && j.started >= periodAt) periodExpect += j.expect > 0 ? j.expect : (j.expectDone || 0);
     if (j.release) j.release();
     clearTimeout(j.timer);
     if (job === j) job = null;
@@ -1090,9 +1092,11 @@ function jobLeftMs(j) {
   if (!j.plan) {
     j.plan = new Map();
     j.left = 0;
+    j.expectDone = 0;
     (j.batch ? j.scripts : [j.script]).forEach(function (s) {
       try { testTable.ofSuite(s, j.suite).forEach(function (r) { if (Number(r.tested) >= (j.started || 0)) return; const ms = Number(r.ms) || 0; if (!ms) return; j.plan.set(s + '\n' + r.test, ms); j.left += ms; }); } catch (e) {  }
     });
+    j.overhead = j.expect > j.left ? j.expect - j.left : 0;
   }
   return j.left;
 }
@@ -1104,11 +1108,20 @@ function jobDebit(script, suite, name) {
   if (!ms) return;
   j.plan.delete(key);
   j.left = Math.max(0, j.left - ms);
+  j.expectDone = (j.expectDone || 0) + ms;
 }
 function pairMs(r, fits, average) {
   if (!fits(r)) return -1;
   const ms = Number(r.ms) > 0 ? Number(r.ms) : Number((suiteTable.get(r.script, r.suite) || {}).ms) || 0;
   return ms > 0 ? ms : average(r.suite);
+}
+function expectedOf(j) {
+  if (j.classify) return j.scripts.length * classifyMs;
+  if (j.title) return 0;
+  const average = kindAverages();
+  let ms = 0;
+  (j.batch ? j.scripts : [j.script]).forEach(function (s) { const r = suiteTable.get(s, j.suite); ms += r && Number(r.ms) > 0 ? Number(r.ms) : average(j.suite); });
+  return ms;
 }
 function kindOf(suite) { return KIND.underTest(String(suite || '')) ? '' : suite; }
 function kindAverages() {
@@ -1161,10 +1174,12 @@ function ttlFigured() {
     ceilAt = -1;
     return base;
   }
-  if (ceilAt < 0) { periodAt = Date.now(); periodMs = 0; }
+  if (ceilAt < 0) { periodAt = job ? job.started : Date.now(); periodExpect = 0; }
   const took = Date.now() - periodAt;
-  const ratio = periodMs >= 2000 && took >= 2000 ? Math.max(0.5, Math.min(30, took / periodMs)) : 1;
-  spentNow = Math.min(base, Math.max(0, Date.now() - Math.max(periodAt, recordedAt)) * (periodMs >= 2000 ? 0 : 1));
+  const running = job && !job.classify && job.started >= periodAt && job.plan ? (job.tested > 0 ? job.overhead || 0 : 0) + (job.expectDone || 0) : 0;
+  const expected = periodExpect + running;
+  const ratio = expected >= 2000 && took >= 2000 ? Math.max(0.5, Math.min(30, took / expected)) : 1;
+  spentNow = Math.min(base, Math.max(0, Date.now() - Math.max(periodAt, recordedAt)) * (expected >= 2000 ? 0 : 1));
   const v = Math.max(0, Math.floor(base * ratio) - spentNow);
   ceilAt = v;
   return v;
@@ -1409,7 +1424,7 @@ function testSet(a) {
   if (!suite || !name) throw refused('bad-request');
   if (!fits(script, suite)) throw refused('not-applicable');
   const severity = Math.max(0, Math.min(1, Number(a.severity) || 0));
-  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; periodMs += Number(a.ms) || 0; job.last = { script: script, test: name, ok: a.verified === true }; told(); }
+  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; told(); }
   const row = scripts.get(script);
   if (!there(script)) throw refused('no-such-file');
   const stale = !row || (there(script) && row.hash !== hashOf(script));

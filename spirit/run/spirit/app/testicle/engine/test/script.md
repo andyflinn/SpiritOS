@@ -543,7 +543,9 @@ Andy: *"NO SECOND TRIES"*. A general row judged red with the reason hung or cras
 ## The ETA may rise (goal/G49.70, Andy: "testicle must make the best effort at all times to estimate the ETA as accurately as possible, a revision of that estimate is not an error")
 
 - No figure is held: when the run goes slower than its stored times, or work is added, the ETA streamed rises to the new estimate (Andy: "saying 90 minutes when it's REALLY 120 is WAY WORSE"). Before, a figure once streamed was kept while the work left grew by less than 5%, so a run slower than its times showed the old figure until near its end.
-- Its test: four tests of a second each are timed, then run again with each three seconds late; a `ttl` above 4.5 s is heard and the last is 0.
+- Its test: four tests of a second each are timed, then run again six seconds late; a `ttl` above 4.5 s is heard and the last is 0.
+- The pace is judged like with like: the wall time of the run so far against the stored whole times of the suites it finished, each with its start, plus for the running suite its start and the stored times of its tests done. Before, the wall time was set against the tests' own times alone, so a suite's start, already inside its stored whole time, was counted twice, and a run of quick tests showed many times the real wait (7h 39m on Andy's node, with 545 suites left).
+- Its test: a suite of a three-second start and twelve tests of 200 ms is timed, then run again the same; while less than 600 ms of it is left by its parts, no `ttl` above one and a half times those parts is heard. Red before the change.
 
 ## The lab snapshot, taken by testicle for its runs (goal/G49.70)
 
