@@ -45,15 +45,16 @@ node starts every app server, one-shot and long-running alike, as appServer.js w
 - `appClient.js` loads no app's `api.js`, nor any other of an app's code (no `require` or `spirit.requireScript` of it).
 - A permanent app server runs as `spirit/server/app/script.js` with the app's script path after it (read from the process's
   command line, on Linux).
-- A call that breaks a one-shot app's `api.js` (`icons.icon.search {text: 42}`, `text` not words) is refused 400, and by the app's
-  own run: a run of the app starts for it (the icons job names a pid it did not name before the call), and that run is
-  `spirit/server/app/script.js` with the app's path. A node that refuses it itself, running the app's `api.js`, starts no run.
+- A call that breaks a one-shot app's verb file (`icons.icon.search {text: 42}`, `text` not words) is refused 400 by the node,
+  checked against the verbs of the app's `script.js`, and no run of the app starts for it (goal/G49.70, Q3, Andy: *"yes. that
+  makes sense."* to the node refusing a bad call to a one-shot app by its verb file instead of starting the app's process only
+  to refuse it). A good call after it starts a run, and that run is `spirit/server/app/script.js` with the app's path.
 
 ### What its test must try to break
 
 - `require(row.api)`, or any load of an app's code, left in `appClient.js`.
 - A node that still starts `spirit/app/<name>/<name>.js` itself, without `appServer.js` in front.
-- A bad call refused before any run of the app: the node checking with the app's code.
+- A bad call to a one-shot app that still starts a run of the app before it is refused.
 
 ## A cgi leaves by itself (goal/G49.68)
 

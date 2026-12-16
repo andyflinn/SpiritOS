@@ -76,7 +76,22 @@ function createAppClient(opts) {
 
   const START_POLL_MS = 25;
   function isRun(request_) { return isPlain(request_) && Object.keys(request_).length === 1 && Object.keys(request_)[0] === 'run'; }
+  function refusedAhead(row, request_) {
+    if (!isPlain(request_) || Object.keys(request_).length !== 1) return null;
+    const verb = Object.keys(request_)[0];
+    let declared = null;
+    try { declared = spirit.requireScript(spirit.appParts(spirit.slashedPath(row.app)).script); } catch (e) { return null; }
+    return Promise.resolve(declared).then(function (b) {
+      const rule = b && isPlain(b.verbs) && Object.prototype.hasOwnProperty.call(b.verbs, verb) ? b.verbs[verb] : null;
+      if (!isPlain(rule)) return null;
+      const bad = spirit.checkArgs(row.app + '.' + verb, rule, request_[verb]);
+      return bad ? spirit.checkRefusal(bad) : null;
+    }, function () { return null; });
+  }
   function oneShot(row, request_, caller) {
+    return Promise.resolve(refusedAhead(row, request_)).then(function (no) { return no || queued(row, request_, caller); });
+  }
+  function queued(row, request_, caller) {
     const detach = isRun(request_);
     if (detach && row.running) return Promise.resolve(error('already-running', { app: row.app }));
     const turn = row.queue.then(function () {

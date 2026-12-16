@@ -194,16 +194,19 @@ if (process.platform === 'linux') {
     }());
     const bad = await post('spirit.app.icons.icon.search', { text: 42 });
     await H.sleep(300);
+    const afterBad = fresh.length;
+    const good = await post('spirit.app.icons.icon.search', { text: 'zz' });
+    await H.sleep(300);
     looking = false;
     await sampler;
-    W.oneShot = { before: before, fresh: fresh, seenCmd: seenCmd };
+    W.oneShot = { before: before, fresh: fresh, seenCmd: seenCmd, afterBad: afterBad, good: good };
     return bad.status === 400 || false;
   }, test.limit.quick);
-  test.run('that call was refused by icons\'s own run, not by the node, since a run of icons started for it', 0.2, function () {
+  test.run('that call was refused by the node by icons\'s verb file, with no run of icons started for it', 0.2, function () {
     if (!W.oneShot) return false;
-    return W.oneShot.fresh.length >= 1 || false;
+    return (W.oneShot.afterBad === 0 && W.oneShot.good.status === 200 && W.oneShot.fresh.length >= 1) || false;
   }, test.limit.quick);
-  test.run('the run started for that call is spirit/server/app/script.js with icons\'s path', 0.2, function () {
+  test.run('the run started for the good call after it is spirit/server/app/script.js with icons\'s path', 0.2, function () {
     if (!W.oneShot) return false;
     const seenCmd = W.oneShot.seenCmd;
     return (seenCmd.length >= 1 && seenCmd.every(function (c) { return /spirit[\\/]server[\\/]script\.js\s+--app\s/.test(c); })) || false;
