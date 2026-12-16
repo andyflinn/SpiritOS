@@ -121,6 +121,12 @@ test.run('the node writes no preferences.json', 0.2, function () {
   if (!P.N || !P.N.up || !P.N.root) return false;
   return !fs.existsSync(path.join(P.N.root, 'spirit', 'run', 'preferences.json')) ? true : false;
 }, test.limit.quick);
+test.run('asked to delete a folder, spirit/element, the node refuses it 400, and the folder stays', 0.4, async function () {
+  if (!P.N || !P.N.up) return false;
+  const r = await fetch(P.N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.fs.delete', args: { path: 'spirit/element' } }) })
+    .then(function (x) { return { status: x.status }; }, function () { return { status: 0 }; });
+  return (r.status === 400 && fs.existsSync(path.join(P.N.run, 'spirit', 'element'))) || false;
+}, test.limit.quick);
 
 const VENDORED = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror', 'spirit/element/markdownIt'];
 function trim(p) { return String(p).replace(/\\/g, '/').replace(/^\.?\//, '').replace(/^spirit\/run\//, '').replace(/\/+$/, ''); }

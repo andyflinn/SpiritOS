@@ -151,10 +151,12 @@ function deleteFile(filePath, owner) {
   const resolved = fsPath(ROOT_DIR, filePath);
   if (!fileWritable(filePath, owner)) return { ok: false, reason: 'forbidden' };
   try {
+    if (fs.statSync(resolved).isDirectory()) return { ok: false, reason: 'bad-path' };
     fs.unlinkSync(resolved);
     return { ok: true };
   } catch (err) {
     if (err.code === 'ENOENT') return { ok: true };
+    if (['EINVAL', 'ENAMETOOLONG', 'EISDIR', 'ENOTDIR'].indexOf(err.code) !== -1) return { ok: false, reason: 'bad-path' };
     error(err);
     return { ok: false, reason: 'error' };
   }
