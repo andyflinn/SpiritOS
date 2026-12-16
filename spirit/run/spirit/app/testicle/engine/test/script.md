@@ -556,3 +556,5 @@ Andy, 2026-12-16: the lab nodes are updated once per run. Testicle takes the lab
 - What the state stream says runs (running) carries started, the time the job began, for the classifier as for a suite, so the status tab counts the classifier's seconds too (goal/G49.70, Andy: *"i didn't say: drop the seconds."*).
 
 - Before each suite on the world node (goal/G49.70, Andy: *"the risk of using the common, provided node is: all following tests might fail if the node is not repaired for every suite"*, *"and extra tabs are cleared before every suite"*): testicle asks the node a plain question, and starts it again if it does not answer within 3 s; turns on every app with a server; and disposes every browser context a suite left in the one Chrome, so each suite finds the default tab alone.
+
+- Every process testicle starts gets NODE_OPTIONS=--require=spirit/testicle/hidden/script.js, so every child of a suite, and their children, start with their window hidden (goal/G49.70, Andy: *"i have consol windows popping up all over my screen!"*).

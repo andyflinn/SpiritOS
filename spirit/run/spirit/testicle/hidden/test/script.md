@@ -1,0 +1,7 @@
+# spirit/testicle/hidden/script.js
+
+No test opens a window on the desktop (goal/G49.70, Andy: *"STOP, i have consol windows popping up all over my screen!"*, *"cw, fix it! my typing gets hijacked..."*).
+
+Loaded, it wraps `child_process`'s spawn, spawnSync, execFile, execFileSync, fork, exec and execSync so every child they start gets `windowsHide: true`, unless its caller set `windowsHide` itself. The options keep everything else the caller gave; with no options, an options object is put in their place (before a callback, for exec).
+
+testicle preloads it into every process it starts (`NODE_OPTIONS=--require=<this file>`, in the engine's suite environment), so it is there before a suite takes `spawn` out of `child_process`, and every child inherits it in turn. `hidden(fn, withArgs)` is exported for its test.

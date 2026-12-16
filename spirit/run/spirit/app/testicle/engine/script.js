@@ -625,7 +625,13 @@ function judgeStray(j) {
   catch (e) { logError('judgeStray ' + j.script + ' ' + j.suite, e); }
 }
 const RUN_MARK = 'SPIRIT_TESTICLE_RUN';
-function suiteEnv(env) { delete env.SPIRIT_JOB_ID; return env; }
+const HIDDEN = path.join(RUN, 'spirit', 'testicle', 'hidden', 'script.js');
+function suiteEnv(env) {
+  delete env.SPIRIT_JOB_ID;
+  const want = '--require=' + HIDDEN;
+  if (String(env.NODE_OPTIONS || '').indexOf(want) === -1) env.NODE_OPTIONS = (String(env.NODE_OPTIONS || '') + ' ' + want).trim();
+  return env;
+}
 let timesRuns = 0;
 function listEnv() {
   try {
