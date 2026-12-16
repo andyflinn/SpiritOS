@@ -24,7 +24,7 @@ test.run('a stand-in node that streams a snapshot of two jobs and then an update
       W.calls.push({ call: body && body.call, reader: q.headers['x-spirit-reader'] });
       s.writeHead(200, { 'content-type': 'text/event-stream' });
       s.write('event: snapshot\ndata: ' + JSON.stringify({ jobs: [{ id: 'job.a', status: 'running', log: [] }, { id: 'job.b', status: 'done', data: { pid: 7 } }] }) + '\n\n');
-      setTimeout(function () { s.write('event: job-updated\ndata: ' + JSON.stringify({ id: 'job.a', data: { pid: 42 }, app: { said: 'hello' } }) + '\n\n'); }, 100);
+      setImmediate(function () { s.write('event: job-updated\ndata: ' + JSON.stringify({ id: 'job.a', data: { pid: 42 }, app: { said: 'hello' } }) + '\n\n'); });
     });
   });
   await new Promise(function (r) { W.server.listen(0, '127.0.0.1', r); });

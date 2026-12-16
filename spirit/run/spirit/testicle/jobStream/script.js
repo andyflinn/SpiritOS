@@ -2,7 +2,7 @@
 require('../../script.js');
 
 const MOST_MS = 1500;
-const POLL_MS = 400;
+const POLL_MS = 50;
 
 async function jobsOf(base, options) {
   const wait = options && Number(options.ms) > 0 ? Number(options.ms) : MOST_MS;

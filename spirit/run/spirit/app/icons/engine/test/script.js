@@ -6,19 +6,18 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = S.requireScript('spirit/limits/script.js');
 
-function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function read(f) { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return null; } }
 function json(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 const bare = function (g) { return String(g || '').replace(/[︎️]/g, ''); };
 
 const W = {};
 test.after(function () {
-  const node = W.node || {};
-  try { if (node.child) node.child.kill(); } catch (e) {  }
-  try { if (node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
+  if (!W.SET || W.kept === undefined) return;
+  if (W.kept === null) { try { fs.unlinkSync(W.SET); } catch (e) {  } return; }
+  fs.writeFileSync(W.SET, W.kept);
 });
 const icon = async function (act, args) {
   const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.icons.icon.' + act, args: args }) });
@@ -27,15 +26,17 @@ const icon = async function (act, args) {
 };
 const items = function (r) { return ((r.body && r.body.items) || []).map(function (i) { try { return JSON.parse(i.label); } catch (e) { return null; } }); };
 
-test.run('a scratch node of its own comes up with Icons switched on', 0.2, async function () {
-  W.node = await scratchNode({ servers: ['spirit.app.icons'] });
+test.run('the provided node is up with Icons switched on', 0.2, async function () {
+  W.node = await providedNode({ servers: ['spirit.app.icons'] });
   W.up = !!(W.node.up && W.node.root);
   return W.up || false;
-}, test.limit.slow, { why: 'it starts a scratch node with Icons on' });
+}, test.limit.slow, { why: 'it waits for the Icons verbs on the provided node' });
 test.run('the system set is read, and twelve glyphs it does not hold are found', 0.2, function () {
   if (!W.up) return false;
   const run = path.join(W.node.root, 'spirit', 'run');
   W.SET = path.join(run, 'spirit', 'state', 'app', 'icons', 'data', 'iconSet.json');
+  W.kept = fs.existsSync(W.SET) ? read(W.SET) : null;
+  try { fs.unlinkSync(W.SET); } catch (e) {  }
   W.SYSTEM = path.join(run, 'spirit', 'iconSet.json');
   W.system = json(W.SYSTEM) || {};
   W.systemText = read(W.SYSTEM);
@@ -215,7 +216,6 @@ test.run('a delete with no glyph is refused', 0.2, function () { return refusedC
 test.run('a set with no glyph is refused', 0.2, function () { return refusedCall('set', { keywords: JSON.stringify(['x']) }); }, test.limit.quick);
 test.run('after the refused calls the set is as it was', 0.2, async function () {
   if (!W.ready) return false;
-  await sleep(300);
   return read(W.SET) === W.t4 || false;
 }, test.limit.quick);
 
