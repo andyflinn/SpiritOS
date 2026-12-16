@@ -33,11 +33,13 @@ test.run('Chrome is on this machine', 0.2, function () {
   W.chrome = H.findChrome();
   return !!W.chrome || false;
 }, test.limit.quick);
-test.run('a scratch node comes up with its DEBUG on and testicle\'s server stood in, answering the mode interactive', 0.2, async function () {
-  W.node = await H.scratchNode({ servers: [APP], before: function (run) { H.standIn(run, APP, { preferences: { preferences: { interactive: true } }, busy: false }); } });
+test.run('the node testicle provides is there with its DEBUG on and testicle\'s server stood in, answering the mode interactive', 0.2, async function () {
+  W.node = await H.providedNode({});
+  if (!W.node.up) return false;
+  W.stood = await H.standInOn(W.node, APP, { preferences: { preferences: { interactive: true } }, busy: false }, test);
   W.pub = H.publisher(W.node, APP);
-  return (W.node.up && W.node.debug) || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+  return (W.node.up && W.node.debug && W.stood.up) || false;
+}, test.limit.slow, { why: 'it stands testicle\'s server in on the provided node' });
 test.run('the test publishes on testicle\'s job through spirit.publish', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
   return (await H.until(function () { return say({ busy: false, running: '', owed: { suites: 0, classifications: 0 }, reds: 0, leaders: NO_LEADERS }); }, H.WAIT)) || false;
