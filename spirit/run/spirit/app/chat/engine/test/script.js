@@ -21,8 +21,6 @@ function labels(body) { return ((body && body.items) || []).map(function (it) { 
 const X = { src: '', node: null, state: '', call: null, up: false, K: '' };
 test.after(function () {
   const node = X.node;
-  try { if (node && node.child) node.child.kill(); } catch (e) {  }
-  try { if (node && node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
 test.run('spirit/app/chat/engine/script.js is there, and its code holds line.write', 0.2, function () {
@@ -39,7 +37,7 @@ test.run('its code calls no contact.accept', 0.2, function () {
 }, test.limit.quick);
 
 test.run('a scratch node of its own comes up for this suite', 0.2, async function () {
-  const node = X.node = await H.scratchNode();
+  const node = X.node = await H.providedNode({ servers: ['spirit.app.chat'] });
   if (!node.up || !node.root) return false;
   const run = path.join(node.root, 'spirit', 'run');
   const state = X.state = path.join(run, 'spirit', 'state', 'app', 'chat', 'data');

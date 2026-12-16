@@ -47,7 +47,7 @@ function theJob() { return SPIRIT.requireScript('spirit/testicle/jobStream/scrip
 
 test.run('a scratch node with pullorigin on, its folder in the tree a clone of its own with a bare origin in the temp folder', 0.2, async function () {
   fs.mkdirSync(W.tmp, { recursive: true });
-  W.node = await H.scratchNode({ servers: [APP], before: function (run) { W.nodeRoot = path.resolve(run, '..', '..'); W.root = path.join(run, 'spirit', 'app', 'pullorigin'); cloneOf(W.root); } });
+  W.node = await H.providedNode({ servers: [APP], before: function (run) { W.nodeRoot = path.resolve(run, '..', '..'); W.root = path.join(run, 'spirit', 'app', 'pullorigin'); cloneOf(W.root); } });
   return (!!W.node && W.node.up && real(W.node.root) === real(W.nodeRoot) && !!head(W.root)) || false;
 }, test.limit.long, { why: 'it starts a scratch node with pullorigin on' });
 test.run('the clone its cgi script stands in is that scratch clone, not the repo', 0.8, function () {

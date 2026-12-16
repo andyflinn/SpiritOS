@@ -13,8 +13,6 @@ const FILE = path.join(__dirname, '..', 'script.js');
 const X = { verbs: null, node: null, call: null };
 test.after(function () {
   const node = X.node;
-  try { if (node && node.child) node.child.kill(); } catch (e) {  }
-  try { if (node && node.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
 test.run('it lists its verbs', 0.2, function () {
@@ -46,7 +44,7 @@ test.run('it lists chats.search, which the server serves', 0.2, function () {
 }, test.limit.quick);
 
 test.run('on a scratch node with the chat app switched on, the chat server answers', 0.2, async function () {
-  const node = X.node = await H.scratchNode();
+  const node = X.node = await H.providedNode({ servers: ['spirit.app.chat'] });
   if (!node.up) return false;
   X.call = async function (name, args) {
     const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });

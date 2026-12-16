@@ -17,9 +17,7 @@ const X = { src: '', node: null, page: null, made: '' };
 test.after(function () {
   const page = X.page, node = X.node;
   if (page && page.kid) page.kid.kill();
-  if (node && node.child) node.child.kill();
   try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
-  try { if (node && node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
 test.run('its element file is there', 0.2, function () {
@@ -36,7 +34,7 @@ test.run('it names no chatClerver, since its server is the branch chat', 0.2, fu
 test.run('a scratch node comes up with chat switched on and its face page open in Chrome', 0.2, async function () {
   const chrome = H.findChrome();
   if (!chrome) return false;
-  const node = X.node = await H.scratchNode();
+  const node = X.node = await H.providedNode({ servers: ['spirit.app.chat'] });
   if (!node.up) return false;
   const page = await H.providedPage(chrome);
   if (!page || page.error) { if (page && page.kid) X.page = page; return false; }

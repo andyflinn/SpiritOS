@@ -16,7 +16,7 @@ test.run('Chrome is on this machine', 0.2, function () {
   return !!W.chrome || false;
 }, test.limit.quick);
 test.run('a scratch node comes up with its DEBUG on', 0.2, async function () {
-  W.node = await H.scratchNode();
+  W.node = await H.providedNode({ servers: ['spirit.app.desk'] });
   return (W.node.up && W.node.debug) || false;
 }, test.limit.slow, { why: 'it starts a scratch node' });
 test.run('the page measures its header', 0.2, async function () {
@@ -46,7 +46,5 @@ test.run('when the pane is scrolled, the header stays at its top', 0.2, function
 }, test.limit.quick);
 test.after(function () {
   if (W.page && W.page.kid) W.page.kid.kill();
-  if (W.node && W.node.child) W.node.child.kill();
   try { if (W.page && W.page.profile) fs.rmSync(W.page.profile, { recursive: true, force: true }); } catch (e) {  }
-  try { if (W.node && W.node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(W.node); } catch (e) {  }
 });

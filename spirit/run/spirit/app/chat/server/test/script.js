@@ -17,9 +17,7 @@ const X = { own: null, id: {}, src: '', node: null, call: null, page: null, TILE
 test.after(function () {
   const page = X.page, node = X.node;
   if (page && page.kid) page.kid.kill();
-  if (node && node.child) node.child.kill();
   try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
-  try { if (node && node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 
 test.run('spirit/app/chat/manifest.json is there', 0.2, function () {
@@ -53,7 +51,7 @@ test.run('server/script.js draws nothing itself', 0.2, function () {
 }, test.limit.quick);
 
 test.run('its server answers spirit.app.chat.chats.search', 0.2, async function () {
-  const node = X.node = await H.scratchNode();
+  const node = X.node = await H.providedNode({ servers: ['spirit.app.chat'] });
   if (!node.up || !node.root) return false;
   X.call = async function (name, args) {
     const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });

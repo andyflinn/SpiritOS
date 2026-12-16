@@ -19,14 +19,12 @@ function stop(x) {
   x.stopped = true;
   const page = x.page, node = x.node || {};
   if (page && page.kid) page.kid.kill();
-  if (node.child) node.child.kill();
   try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
-  try { if (node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 }
 async function bootPage(x, debug) {
   const chrome = H.findChrome();
   if (!chrome) return false;
-  x.node = await H.scratchNode();
+  x.node = await H.providedNode({ servers: ['spirit.app.desk'] });
   x.page = x.node.up && (!debug || x.node.debug) ? await H.providedPage(chrome) : null;
   if (!x.page || x.page.error) { x.page = x.page && x.page.error ? x.page : null; return false; }
   return true;

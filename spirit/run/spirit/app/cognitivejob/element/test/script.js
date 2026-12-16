@@ -16,9 +16,7 @@ const X = { node: null, page: null, ready: false };
 test.after(function () {
   const page = X.page, node = X.node;
   if (page && page.kid) page.kid.kill();
-  if (node && node.child) node.child.kill();
   try { if (page && page.profile) fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  }
-  try { if (node && node.root) H.freeTree(node); } catch (e) {  }
 });
 const ev = function (expr) { return X.page.evaluate(expr).catch(function () { return null; }); };
 
@@ -36,7 +34,7 @@ test.run('its face is a shell: it loads the editor element, spirit/element/cogni
 test.run('a scratch node comes up and its face page opens in Chrome', 0.2, async function () {
   const chrome = H.findChrome();
   if (!chrome) return false;
-  const node = X.node = await H.scratchNode();
+  const node = X.node = await H.providedNode();
   if (!node.up) return false;
   const page = await H.providedPage(chrome);
   if (!page || page.error) { if (page && page.kid) X.page = page; return false; }
