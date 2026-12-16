@@ -767,5 +767,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ec5ff7e16e33c612322b698f7ccf4a3c9653351d6e1ed418afe596e4e770b1e7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446902931,
+      "executionTime": 31909,
+      "tokensIn": 15936,
+      "tokensOut": 1406
+    },
+    "gaps": [
+      {
+        "sentence": "Doc claims armWhen makes a press run at once when it answers false; no test exercises armWhen",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "armWhen, a function: while it answers false a press runs at once, unarmed"
+      },
+      {
+        "sentence": "The disarmAfter option (timer auto-disarm) is in the script but is neither documented nor tested",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "if (Number(o.disarmAfter) > 0) timer = setTimeout(disarm, Number(o.disarmAfter));"
+      },
+      {
+        "sentence": "Doc claims label/armedLabel may be functions, read at each draw; no test passes function labels, so it is unverified",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "label and armedLabel may be functions, read each time the button is drawn"
+      },
+      {
+        "sentence": "Doc says the API lives at window.spirit.required.armingButton, but the script and test expose it as spirit.element.armingButton",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "`window.spirit.required.armingButton.attach(button, { label, armedLabel, run })`"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null container, no options, null button, non-function run, non-promise thenables)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function create(container, options) {"
+      },
+      {
+        "sentence": "The doc says the click that armed it and clicks on the button are ignored, but no test verifies that the arming click or a click inside the button does not disarm it (armedBy / contains logic)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!on || e === armedBy) return;"
+      },
+      {
+        "sentence": "A rejected promise from run() is handled by the same cleanup, but no test covers rejection; the doc only says 'settles'. Synchronous throws from run() are also untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "answer.then(plain, plain);"
+      },
+      {
+        "sentence": "Doc does not list the title and className options as tested for attach. Also, the doc does not mention that create applies overflow:hidden to the button, and no test checks it",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (button.style) button.style.overflow = 'hidden';"
+      },
+      {
+        "sentence": "The timer-clearing branch in disarm is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (timer) { clearTimeout(timer); timer = null; }"
+      },
+      {
+        "sentence": "Test 'its code names no api' and the facts list tests (e.g. 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file and the doc, so facts and test file mismatch",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the second press disarms first and then runs; the test never checks the order, and doesn't check run is called exactly once under promise runs. The doc's 'preventDefault' behavior is not documented and is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (e && typeof e.preventDefault === 'function') e.preventDefault();"
+      },
+      {
+        "sentence": "The script exposes a button.disarm and button.armed property on attached buttons; the cross-disarm relies on loaded.disarm being a function (defensive check never tested)",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "typeof loaded.disarm === 'function'"
+      },
+      {
+        "sentence": "Doc says the 'busy' state leaves the button disabled with a turning mark to the left of the label, but the test only checks that the mark is a child, not its position. Also the case where a rerun of the label function after the mark is not tested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "button.insertBefore(mark, button.firstChild);"
+      },
+      {
+        "sentence": "Doc does not document tests such as the 'exists' test and the source-scan test as claims, and the 'What its test must try to break' list omits the busy/promise, attach-label and one-loaded-at-a-time cases",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "## What its test must try to break"
+      }
+    ]
   }
 }

@@ -665,5 +665,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "33698abda8d0da5f5ae302ab04c6e75608f6f953eb5d1536807bd046891b34ef",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450372391,
+      "executionTime": 29338,
+      "tokensIn": 9956,
+      "tokensOut": 1215
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the selector places spirit.required.spirit.element.search.grant.create, but the test and facts check spirit.element.search.grant.create. The doc path is wrong.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It places `spirit.required.spirit.element.search.grant.create`, by its path."
+      },
+      {
+        "sentence": "Three tests in facts are not documented: leaves nothing new in the run folder, no temp folder behind, no process behind. They are absent from the test file, so facts and test disagree.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "Facts list exposed spirit.element.search.grant.list and .row, but the script exposes only create. The doc does not mention them and no test covers them.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "keepAnswer swallows a rejected require silently. The test never provokes a failure of the list require, and the doc does not mention it. create then throws a TypeError when ANSWER is not yet filled.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  })"
+      },
+      {
+        "sentence": "There is no test calling create with garbage arguments (null container, undefined options), and no test for create called before the list promise resolves. Neither is documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return ANSWER['spirit/element/search/grant/list/script.js'].create(container, options);"
+      },
+      {
+        "sentence": "The doc says its test is ./script.js and that the list is judged by ../list/test/script.js. The facts list a different set of general tests. The doc does not mention the general tests (browser run, none run) that verify the script.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its test is `./script.js`: the browser file in node on a window of its own"
+      },
+      {
+        "sentence": "The keepAnswer branch for a synchronous require (non-thenable) is never tested, because the stand-in always returns a Promise. The doc does not mention it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "else ANSWER[p] = a;"
+      },
+      {
+        "sentence": "The doc says that no test tries a selector placed anywhere but at its path. The test only checks that create is a function, so placement is tested loosely. The test for 'a list drawn in another box' is weak.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return !!S && typeof S.create === 'function' ? true : false;"
+      },
+      {
+        "sentence": "The deprecated/serves test is a regex over comment-stripped source. The stripping is crude (it could strip URLs), the check is sloppy, and the doc does not say so. The doc also gives no rationale for why the thin selector needs it.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "!/deprecated/i.test(src) && !/\\bserves\\b/.test(src)"
+      },
+      {
+        "sentence": "The doc's claim that the selector requires its own list first is tested only as W.required[0]. The doc says 'as it runs', and the test does not verify the require happens only once.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return W.required[0] === LIST ? true : false;"
+      },
+      {
+        "sentence": "The facts list many requires (testicle, fs, job, types) that the script never makes. The doc does not explain this, which suggests the facts are inaccurate or the script is mis-described.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "\"spirit/app/testicle/client/script.js\""
+      }
+    ]
   }
 }

@@ -516,5 +516,153 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "70d22ac8616c433372c64a18f44d732f74c10387bb2839c22c73f74a16a9dc4b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456506021,
+      "executionTime": 51203,
+      "tokensIn": 10316,
+      "tokensOut": 2129
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says open resolves to the text, but the script resolves to an object { at, text }.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "return doc && typeof doc.text === 'string' ? { at: Number(doc.at) || 0, text: doc.text } : null;"
+      },
+      {
+        "sentence": "LABEL is exposed in the API object but is not documented in the API section.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "var api = { LABEL: LABEL, supported: supported,"
+      },
+      {
+        "sentence": "toB64 is exposed, but it has no doc line and no direct test.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "toB64: toB64, fromB64: fromB64 };"
+      },
+      {
+        "sentence": "fromB64 is exposed, but it has no doc line and no direct test. Its silent coercion of falsy input to an empty string is also undocumented.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "Buffer.from(String(text || ''), 'base64')"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments, such as non-JSON strings, null, an object missing e/n/c, or sealed !== 1. The guard paths in open are never exercised.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (!v || v.sealed !== 1 || !v.e || !v.n || !v.c) return Promise.resolve(null);"
+      },
+      {
+        "sentence": "open's string-JSON parse branch is reachable and untested. The doc does not say that open accepts a JSON string.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { return Promise.resolve(null); } }"
+      },
+      {
+        "sentence": "The false branches of supported() are never provoked by a test: no subtle, and generateKey rejecting.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (!subtle) return Promise.resolve(false);"
+      },
+      {
+        "sentence": "Tests accept either a plain string or an object with .text from open. This lenient check is undocumented and hides the doc/script mismatch.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "return read === 'from the node' || (read && read.text === 'from the node') ? true : false;"
+      },
+      {
+        "sentence": "Facts list three tests that are not in the test file: run folder, temp folder, and process.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc claims a different fromKey OR toKey gives null, but the test only swaps both at once. Changing one of them alone is never tested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "a different pair, with from and to swapped, opens nothing"
+      },
+      {
+        "sentence": "The doc says the sealed value is {sealed,e,n,c} but omits that the plaintext embeds a timestamp 'at' that open returns. That field is untested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "var doc = JSON.stringify({ at: Date.now(), text: String(text) });"
+      },
+      {
+        "sentence": "The doc claims it is served at /shell/seal.js. No test verifies this.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "served at `/shell/seal.js`"
+      },
+      {
+        "sentence": "Errors from newKey and seal are not caught (a bad toSealKey rejects), and no test provokes them. The rejection behaviour is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return subtle.importKey('spki', fromB64(otherPublicB64), X, false, [])"
+      },
+      {
+        "sentence": "The doc claims the script loads onto spirit.required.shell.seal. The script never assigns to spirit, the test uses a vm runAsPage, and nothing verifies that attachment.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It loads on `spirit.required.shell.seal`, and is also a module"
+      },
+      {
+        "sentence": "The internal helpers aesKey and associated are reachable through seal and open but are undocumented, including the HKDF salt and info binding that uses fromKey and toKey.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "salt: joined(fromB64(ephemeralB64), fromB64(recipientB64)), info: associated(fromKey, toKey)"
+      },
+      {
+        "sentence": "The browser fallback paths in toB64 and fromB64 (btoa/atob) are never tested, because Buffer is always passed in the vm context.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));"
+      },
+      {
+        "sentence": "The tests are chained through the shared W state, so a failure cascades. This sloppiness is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (!W.back) return false;"
+      },
+      {
+        "sentence": "The doc's 'what its test must try to break' list omits the garbage-input, tampered nonce/e, and unsupported cases.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "- A wrong pair, and a changed byte."
+      },
+      {
+        "sentence": "The test 'in a page ... puts out supported, newKey, seal and open' is not described in the doc requirements.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "the browser seal puts out supported, newKey, seal and open"
+      },
+      {
+        "sentence": "The 'byte for byte the node's own seal' claim is only verified by round-trip interop, not by comparing bytes.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "byte for byte the node's own seal (spirit/seal/script.js)"
+      },
+      {
+        "sentence": "Facts list requires (grant, server/app, etc.) that the script does not use.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "\"spirit/server/app/script.js\""
+      },
+      {
+        "sentence": "The doc says 'moved unchanged', but nothing tests that, and the file now carries a require prelude.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (typeof require === 'function') require('../../script.js');"
+      }
+    ]
   }
 }

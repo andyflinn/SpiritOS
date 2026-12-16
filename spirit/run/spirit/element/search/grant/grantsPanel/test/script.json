@@ -1063,5 +1063,153 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cdaea3d82d1daa619ab83ab12c204e083838978c34de877305d706054e6a5b08",
+    "head": {
+      "job": "gaps",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "mode": "answered",
+      "startTime": 1797449842723,
+      "executionTime": 448865,
+      "tokensIn": 32673,
+      "tokensOut": 17680
+    },
+    "gaps": [
+      {
+        "sentence": "the doc lists `revoke` among the grants table's members and says a table it lacks is reported as `not configured`, but the panel's configuration check never validates `revoke`, so a table without it is accepted and the Delete row then calls a missing function",
+        "severity": 0.7,
+        "confidence": 0.95,
+        "quote": "typeof g.grant !== 'function' || typeof g.search !== 'function' || typeof g.watch !== 'function'"
+      },
+      {
+        "sentence": "the doc says `ids` takes `table`, `key` and `label`, but the check validates only `ids.table` (and its own note still claims `{ table, key, label }`); the nodeGrants test configures ids with a table alone",
+        "severity": 0.6,
+        "confidence": 0.92,
+        "quote": "var missing = !ids || !ids.table ? 'an ID table is required ({ table, key, label })'"
+      },
+      {
+        "sentence": "the panel seats every re-searched row through `grants.branch.seat(items)`; the doc's description of `grants.branch` names no such member, and the test's `branch` is a string, so this reachable interface use is never exercised",
+        "severity": 0.65,
+        "confidence": 0.9,
+        "quote": "if (!gone && B && typeof B.seat === 'function' && got && Array.isArray(got.items)) B.seat(got.items);"
+      },
+      {
+        "sentence": "the facts' title for this test is cut off at 'and not', unlike the title in the test file",
+        "severity": 0.28,
+        "confidence": 0.88,
+        "quote": "\"title\": \"it requires the grant branch's interface, spirit/grant/script.js, and the entry branch's, spirit/bundle/entry/script.js, and not\""
+      },
+      {
+        "sentence": "the doc says a filter's change redraws the list and that its test must catch one that does not redraw, but no test ever reads the stand-in's `redrawn` counter",
+        "severity": 0.55,
+        "confidence": 0.86,
+        "quote": "list: { redraw: function () { l.redrawn += 1; } }"
+      },
+      {
+        "sentence": "pressing Delete with no ID chosen says 'choose a contact to delete grants of'; this branch is neither documented nor tested",
+        "severity": 0.4,
+        "confidence": 0.84,
+        "quote": "if (!c.id) { say('choose a contact to delete grants of', true); return Promise.resolve(); }"
+      },
+      {
+        "sentence": "a bundle whose entries cannot be read (status not 200) is an error path the doc never mentions and no test provokes: the entry stand-in always answers 200",
+        "severity": 0.45,
+        "confidence": 0.82,
+        "quote": "if (a.status !== 200) throw new Error(refusal(a.body));"
+      },
+      {
+        "sentence": "a grants search refusal inside `askAgain` is swallowed with no message; undocumented and never provoked by a test",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "}, function () {  });"
+      },
+      {
+        "sentence": "the configured panel's `destroy` (ending the watch, removing change listeners, destroying the selectors) is untested; only the unconfigured one's `destroy` is tried",
+        "severity": 0.48,
+        "confidence": 0.78,
+        "quote": "if (typeof unwatch === 'function') unwatch();"
+      },
+      {
+        "sentence": "the 'more entries than fit one answer' note is undocumented, and the entry stand-in answers `more: false`, so it is never read",
+        "severity": 0.42,
+        "confidence": 0.76,
+        "quote": "if (a.body && a.body.more) say('more entries than fit one answer: only the first are granted');"
+      },
+      {
+        "sentence": "the message for a refused search of the grants to delete is undocumented and unprovoked: the grants search stand-in never refuses",
+        "severity": 0.38,
+        "confidence": 0.74,
+        "quote": "}, function () { say('the search for the grants to delete was refused', true); });"
+      },
+      {
+        "sentence": "the doc never documents the panel's message line, its `data-grants=\"said\"` slot and its `job-refusal`/`job-manifest-note` classes; the error class is not tested",
+        "severity": 0.33,
+        "confidence": 0.72,
+        "quote": "'<div data-grants=\"said\" class=\"' + (saidError ? 'job-refusal' : 'job-manifest-note') + '\">'"
+      },
+      {
+        "sentence": "the doc's 'the path itself or below it, never cut at its first dot' is untested: no test uses a branch that is a prefix of another branch's first word",
+        "severity": 0.34,
+        "confidence": 0.7,
+        "quote": "if (p !== branch && p.indexOf(branch + '.') !== 0) return 0;"
+      },
+      {
+        "sentence": "the refused-revoke tally and its 'revoked N grants; M refused' summary are untested: the revoke stand-in always answers ok",
+        "severity": 0.36,
+        "confidence": 0.68,
+        "quote": "say(failed ? 'revoked ' + done + ' grants; ' + failed + ' refused' : 'revoked ' + done + ' grants', failed > 0);"
+      },
+      {
+        "sentence": "the doc says the panel's markup is escaped with `spirit.escapeHtml`, but no test ever puts markup into a said text to check the escaping",
+        "severity": 0.3,
+        "confidence": 0.65,
+        "quote": "function esc(text) { return window.spirit.escapeHtml(String(text == null ? '' : text)); }"
+      },
+      {
+        "sentence": "the ID filter's 'every ID' placeholder and first row are set by the script and mentioned nowhere in the doc",
+        "severity": 0.2,
+        "confidence": 0.62,
+        "quote": "Object.assign({ placeholder: 'every ID', all: 'every ID' }, idTable)"
+      },
+      {
+        "sentence": "no test calls the exposed items with garbage arguments: no `nodeGrants.search(null)`, no non-string id, no `create(host)` without a config object",
+        "severity": 0.26,
+        "confidence": 0.58,
+        "quote": "{ text: String(text || '') }"
+      },
+      {
+        "sentence": "the success line naming the bundle, the count and the ID is never asserted; the test only checks that no refusal word appears",
+        "severity": 0.22,
+        "confidence": 0.55,
+        "quote": "else say('granted ' + (bundle.label || 'the bundle') + ' (' + done + ' of ' + paths.length + ' paths) to '"
+      },
+      {
+        "sentence": "`answered` decides a grant's outcome on HTTP status alone, so a 200 carrying `{ ok: false, code, error }` would be reported `ok: true` by nodeGrants, contrary to the doc's refusal shape; untested",
+        "severity": 0.44,
+        "confidence": 0.5,
+        "quote": "if (a && a.status === 200) return { ok: true };"
+      },
+      {
+        "sentence": "the facts list three tests -- 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' -- that the test file never states",
+        "severity": 0.24,
+        "confidence": 0.42,
+        "quote": "\"title\": \"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "the doc's entry read `{ text, owner, label }` is only half checked: the test looks at owner and label and no numbers, never at the empty `text`",
+        "severity": 0.18,
+        "confidence": 0.35,
+        "quote": "ask('spirit/bundle/entry/script.js', 'search', { text: '', owner: String(bundle.owner || 'node'), label: String(bundle.label || '') })"
+      },
+      {
+        "sentence": "the doc quotes the delete row as 'sticky', but the script sets no sticky positioning and no test tries it",
+        "severity": 0.15,
+        "confidence": 0.2,
+        "quote": "sticky, at the bottom, a rowForm for delete"
+      }
+    ]
   }
 }

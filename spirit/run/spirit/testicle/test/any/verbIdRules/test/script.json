@@ -472,5 +472,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "038b7b99ab9b21a518105d77f0e2563e9fe38c5770d6589c04c52e486d6836ea",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458956378,
+      "executionTime": 30360,
+      "tokensIn": 9633,
+      "tokensOut": 1380
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the walk over the whole tree skips state, test and vendored folders, but the script also skips dot-folders and a 'lab' folder. The doc does not mention this and no test covers it.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && d.name !== 'lab'"
+      },
+      {
+        "sentence": "The doc says state and vendored folders are excluded, but no test plants a file in a state folder or a vendored folder.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "/(^|\\/)(test|state)\\//.test(rel) || VENDORED.holds(rel)"
+      },
+      {
+        "sentence": "No test feeds garbage arguments such as null, undefined, a number, malformed JSON, or a request that is an array or a non-object. The script catches parse errors and the array and non-object branches are untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "v && typeof v === 'object' && v.request && typeof v.request === 'object' && !Array.isArray(v.request) ? v.request : null"
+      },
+      {
+        "sentence": "The doc does not say that an unreadable or invalid JSON file is silently treated as not judged. No test provokes this error path.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { v = JSON.parse(fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8')); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The doc says the tree walk judges every verb file. It does not say the walk starts only at 'spirit', and no test covers that start point.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "}('spirit'));"
+      },
+      {
+        "sentence": "When the tree walk finds no verb files, the script returns null. The doc does not say what happens then, and no test covers it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return out.length ? out.sort() : null;"
+      },
+      {
+        "sentence": "The doc claims the tree as it stands is red where grant, bundle-entry and subscribe verbs declare words. No test checks the real tree, only planted files. The general-test result shows green, which contradicts the doc's claim of red.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "On the tree as it stands it is red where a verb file does"
+      },
+      {
+        "sentence": "The doc does not mention that 'appliesTo' always returns true, and the test does not check this. The 'scriptPath' argument is ignored.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The test for the no-argument case only checks that the verdict is false. It does not check that the planted good files do not cause the red verdict, so it is sloppy and the doc says nothing about it. It also relies on planted files being in the PLANT tree.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (await verdict('')) === false;"
+      },
+      {
+        "sentence": "The doc does not mention that a given file path is normalised: backslashes become slashes, a leading './' is dropped, and a 'spirit/run/' prefix is dropped. No test covers this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "replace(/^\\.\\//, '').replace(/^\\spirit\\/run\\//, '')"
+      },
+      {
+        "sentence": "The test's verdict helper returns null on error, so a thrown exception or a missing module shows up as a failure only through the === comparison. The mock 'over' is a hand-made stand-in rather than the real one. The doc does not mention this, and the real test.over, including its severity 0.5 and limit, is never checked.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "over: function (t, severity, files, judge) { kept.push("
+      },
+      {
+        "sentence": "A non-string request value, such as an array or an object, is never judged as a word. The test never plants a non-string id value, so that branch is untested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "typeof request[name] === 'string'"
+      }
+    ]
   }
 }

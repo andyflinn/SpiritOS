@@ -538,5 +538,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d2aeca4fa50e4fc59da5828c02b2a874d8980f765674d1c8ce5961cbf535a0fb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446228530,
+      "executionTime": 29041,
+      "tokensIn": 10159,
+      "tokensOut": 1239
+    },
+    "gaps": [
+      {
+        "sentence": "Tests never call the functions with garbage arguments (non-object rows, null job data, non-string fields, numbers as owner/label/path, non-function watch callback); only missing fields are tried",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var d = job && job.id === JOB ? job.data : null;"
+      },
+      {
+        "sentence": "The spec's 'must try to break' item 'a number kept or used as a key' has no test; numeric owner/label/path are stringified by String() and row(7) is never tried",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "{ owner: String(r.owner), label: String(r.label), path: String(r.path) }"
+      },
+      {
+        "sentence": "The doc lists no test or claim for the facts' 'leaves nothing new in the run folder', 'no temp folder', 'no process behind' tests; undocumented in the spec",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The watch wrapper calls the callback only when it is a function; a non-function callback is silently ignored, which is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v);"
+      },
+      {
+        "sentence": "The branch test is weak: it only checks the prefix and length, and that the sender is absent, not the exact table path",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "w.X.branch.length > pre.length && w.X.branch.indexOf(SENDER) === -1"
+      },
+      {
+        "sentence": "The 'rows' function result is only tested through key lists; its returned values and shape are not documented or verified. The 'rows' count tests depend on state from earlier tests (shared w), so they are order-dependent and sloppy",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "Object.keys(w.X.rows()).length === 2"
+      },
+      {
+        "sentence": "The spec doesn't document that a job needs truthy owner/label/path, so an empty-string field or a missing row/data also keeps nothing; the test only covers missing fields",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!d.row.owner || !d.row.label || !d.row.path"
+      },
+      {
+        "sentence": "The gone:true delete path is only tested for an existing row; deleting a row never stored, and gone given as a truthy non-true value (e.g. 'true' or 1, which sets instead of deleting), is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (d.gone === true) V.del(p);"
+      },
+      {
+        "sentence": "The spec claims a browser path (window.spirit.requireScript fallback when no given client), but the tests only run a vm world and node require; the async fallback is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); })"
+      },
+      {
+        "sentence": "The key-separator injection is not documented or tested: a newline inside owner, label or path could make two different rows collide on the same key",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "String(r.owner) + '\\n' + String(r.label) + '\\n' + String(r.path)"
+      },
+      {
+        "sentence": "The spec's 'row' of a number key or a missing key, and the exact key-format claim, are not tested beyond null/''; the watch test doesn't verify the 'nothing else' about updates of an existing row",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "row: function (key) { return key != null && key !== '' ? HOME.get(ROWS + '/' + key) || null : null; }"
+      }
+    ]
   }
 }

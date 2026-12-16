@@ -555,5 +555,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1bce6a9ba5a45f9f6b0bfac11f60cef7cdfaa4383e5a2958a3c5971b25c12612",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797454489788,
+      "executionTime": 28967,
+      "tokensIn": 13735,
+      "tokensOut": 1473
+    },
+    "gaps": [
+      {
+        "sentence": "The script has a fallback path to statfs on rootDir when spirit/state fails, and neither doc nor test covers it (the test only has statfs throwing on every call)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var st2 = statfs(rootDir || '.');"
+      },
+      {
+        "sentence": "The v1 cgroup branch in measure (memory.limit_in_bytes / usage_in_bytes) is never exercised by a measure test, and the doc does not mention v1 reading in measure",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var v1 = tryRead(readFile, dir + '/memory.limit_in_bytes');"
+      },
+      {
+        "sentence": "The default dirs fallback when /proc/self/cgroup is unreadable is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "if (!dirs.length) dirs = ['/sys/fs/cgroup', '/sys/fs/cgroup/memory'];"
+      },
+      {
+        "sentence": "No test passes garbage arguments (non-numeric, negative, NaN, strings, undefined) to ceilings, defaults, parseCgroupAvailable, cgroupDirs or measure; doc does not mention this",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "var availableMB = Number(m.availableMB);"
+      },
+      {
+        "sentence": "Tests listed in facts (leaves nothing in run folder, no temp folder, no process) are not in the test file nor documented; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The statfs fallback uses bfree when bavail is undefined, which is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "st.bavail === undefined ? st.bfree : st.bavail"
+      },
+      {
+        "sentence": "The unreadable MemAvailable on Linux (readFile throws) and cgroup usage unparseable (treated as 0) paths are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!isFinite(used) || used < 0) used = 0;"
+      },
+      {
+        "sentence": "The doc says the defaults are clamped to the ceiling for disc; the test checks disc clamping only in one coarse case, and the RAM default being half of total is tested only where the ceiling is unclamped; the min-of-both interplay is lightly tested",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "if (isFinite(caps.discMaxMB)) out.discLimitMB = Math.min(out.discLimitMB, caps.discMaxMB);"
+      },
+      {
+        "sentence": "The doc claims the disc margin is 1024 MB or a twentieth, but the script takes the larger of the two; the doc wording 'or' is ambiguous and tests do not state it in doc",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Math.max(DISC_MARGIN_MB, discFreeMB * DISC_MARGIN_SHARE)"
+      },
+      {
+        "sentence": "The doc's 'what its test must try to break' says hostAvailableMB must not be cut by the relay's cap, and a disc margin eating a small volume; the tests check the former, but the 'cgroup cap read only at the root' case is only partially proven (root is 'max' so a root-only read gives no cap)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "'/sys/fs/cgroup/memory.max': 'max',"
+      },
+      {
+        "sentence": "The doc does not list the exported constants individually, nor that measure also returns totalMB and hostAvailableMB; the constants are tested only by equality, a sloppy check",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "module.exports = {"
+      },
+      {
+        "sentence": "The v1 sentinel is tested only at the exact value; values above the limit, zero or negative limits are untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "limit >= CGROUP_V1_UNLIMITED"
+      },
+      {
+        "sentence": "The script requires '../../script.js' with a relative path although the loading rules say that scripts load only through requireScript; the required modules in facts are unused by the script, so this is a dead or undocumented dependency",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "require('../../script.js');"
+      }
+    ]
   }
 }

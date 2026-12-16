@@ -678,5 +678,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "725ba74be1ff4672be9e146525bbbacb358edea7faa4eee2362437a60053fc2f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450437372,
+      "executionTime": 27928,
+      "tokensIn": 11257,
+      "tokensOut": 1200
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the module stands at spirit.required.spirit.element.search.icon.row, but the script exports via module.exports and the test checks spirit.element.search.icon.row",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "It stands at `spirit.required.spirit.element.search.icon.row` with a `create`"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null, undefined, numbers, non-array keywords, objects as glyph); the fallback branches are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var r = row || {}; var glyph = String(r.glyph || r.key || '');"
+      },
+      {
+        "sentence": "Script calls requireScript three times for the same paths (redundant duplicate loading); this dead or duplicate code is not marked for removal in the doc",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "['spirit/element/row/script.js', 'spirit/element/icon/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
+      },
+      {
+        "sentence": "Facts list tests (leaves nothing new in the run folder, no temp folder, no process left) that are not in the test file and are not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc is silent about the guard that falls back to escaped plain text when the icon element has no create, or when document is undefined; the document-undefined branch is untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!I || typeof I.create !== 'function' || typeof document === 'undefined') return esc(glyph);"
+      },
+      {
+        "sentence": "Doc claims keywords are copied and the row is not shared; the test only checks equality, not that keywords are copied (slice) and the input is not mutated or aliased. Also non-array keywords are not tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "keywords: Array.isArray(r.keywords) ? r.keywords.slice() : []"
+      },
+      {
+        "sentence": "Test for the glyph with icon element loaded is weak: the stand-in icon element is a fake, and it is only checked via a substring; escaping of the glyph passed to the icon element and the icon element's rejection are not tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "h.indexOf('<span class=\"the-icon\">🙂</span>') !== -1 && asked.length === 1"
+      },
+      {
+        "sentence": "Rejected icon/row loading is silently swallowed with an empty handler; undocumented and untested error path. The row element failing to load would make index() throw",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+      },
+      {
+        "sentence": "Doc says 'what its test must try to break' (icon bypassed, keyed by other than glyph, glyph as markup), but the 'keyed by something other than glyph' case is only weakly checked, and the key-with-glyph-different case is not tested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a row keyed by something other than its glyph; a glyph drawn as markup."
+      },
+      {
+        "sentence": "The keyword paint escaping is tested only with the row passed; the 'rows share one index' test is weak, as index is memoized in a module variable and the doc does not mention the lazy memoization",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function index() { icons = icons || ANSWER['spirit/element/row/script.js'].index(function () {}); return icons; }"
+      }
+    ]
   }
 }

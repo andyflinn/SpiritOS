@@ -645,5 +645,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "af37e6df62e9db91250f1bf5356438dc1f983d5f30038aba63bbdceb71b97066",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447351761,
+      "executionTime": 31040,
+      "tokensIn": 11835,
+      "tokensOut": 1457
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the API is window.spirit.required.icon.create, but the test and its title say window.spirit.element; the script exports only module.exports and has no window registration.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "`window.spirit.required.icon.create(container, { glyph, size })`"
+      },
+      {
+        "sentence": "The script has no handling of invalid arguments: a null container throws, and a negative, NaN or non-numeric size silently becomes 1. No test passes garbage arguments and the doc is silent on this.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "var size = Number(o.size) > 0 ? Number(o.size) : 1;"
+      },
+      {
+        "sentence": "Facts list tests the test file does not contain (scratch node with DEBUG, run folder, temp folder, process leftovers), and the test titled 'the node testicle provides is there with its DEBUG on' is missing from facts. The facts and the test file disagree.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "the node testicle provides is there with its DEBUG on"
+      },
+      {
+        "sentence": "Fallback paths in fitOf return 1 with no canvas, and the emoji normalisation to \\u{1F600}. Neither is documented, and the emoji branch is not tested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (oneEmoji(glyph)) glyph = '\\u{1F600}';"
+      },
+      {
+        "sentence": "Emoji normalisation (every single emoji is measured as one grinning-face glyph, including ZWJ and skin-tone sequences) is undocumented and its behaviour is untested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function oneEmoji(glyph) {"
+      },
+      {
+        "sentence": "The doc says the glyph is 'shown as it is given', but a null or undefined glyph becomes an empty string and non-strings are stringified. This is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var glyph = o.glyph == null ? '' : String(o.glyph);"
+      },
+      {
+        "sentence": "Doc claims the square keeps what it holds inside (overflow hidden), but the script never sets overflow and no CSS is visible in it. The claim rests on an external stylesheet and is unverifiable from the script.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "The square keeps what it holds inside (overflow hidden)."
+      },
+      {
+        "sentence": "The doc says nothing about the caching of measurements, the scale rounding (floor to 3 decimals), or the 'em' inner span. The tests only check the outcome, not the cache.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "inner.style.fontSize = (Math.floor(fit * 1000) / 1000) + 'em';"
+      },
+      {
+        "sentence": "The general browser tests (no window pollution, no destroy, no growth, overflow constraint) are not mentioned in the doc. The doc says nothing about the 'no destroy' contract.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## What its test must try to break"
+      },
+      {
+        "sentence": "The doc claims scaling is 'evenly' and 'from the first frame', but the test checks only one wide glyph, 'WWWW', and loosely (ink > side/2). Fit accuracy and the first-frame claim are sloppily tested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "m.fit.ink > m.fit.side / 2"
+      },
+      {
+        "sentence": "The centring test is lenient (a tolerance of a tenth of the side), and the doc admits this only vaguely. The performance test is machine-dependent at 300 ms and timing-flaky.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return m.manyMs < 300 ? true : false;"
+      },
+      {
+        "sentence": "The doc cites the 'workBench's test' for the class but does not name the class (shell-icon). The test only checks the class is non-empty.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (m.base.className.trim() !== '') ? true : false;"
+      },
+      {
+        "sentence": "The doc says the icon list draws some 800 glyphs and that other shell elements will migrate later, which is not verifiable from the script or its tests.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "the icon list draws some 800"
+      }
+    ]
   }
 }

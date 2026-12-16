@@ -552,5 +552,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7366a72985015e8963127093688fc73e6f5dde32da46f67ae518f60af2d69e45",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453202424,
+      "executionTime": 29544,
+      "tokensIn": 11340,
+      "tokensOut": 1396
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file and not in the doc: a mismatch between facts and test",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "No test calls verbs with garbage arguments (null, numbers, arrays, non-object args, unknown extra args); only a few empty-string/missing cases are tried",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "refusedAs('get', { key: '' }) === 'bad-request'"
+      },
+      {
+        "sentence": "Facts list 14 exposed items (cancel, client, create, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs...) but the script only exports `verbs`; the doc says nothing about these exposed names (client, debug, listener, remote, replies, subscribe, unsubscribe, verb)",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "module.exports = {\n  verbs: ['search', 'get', 'create', 'cancel', 'delete'],\n};"
+      },
+      {
+        "sentence": "The doc does not document the tests for leaving nothing in the run folder, no temp folder, and no process (severity 0.7 tests)",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Doc claims the test must catch 'an argument the handler reads left out, or one it never reads added', but the test never reads handlers and never compares the arguments to what the handler reads",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "an argument the handler reads left out, or one it never reads added."
+      },
+      {
+        "sentence": "The script has `typeof require === 'function'` branch calling ../script.js, but the doc says it runs with nothing but module and exports; the node-side require path is never tested (test runs with only window)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (typeof require === 'function') require('../script.js').requireScript('spirit/job/client/script.js'); else window.spirit.requireScript"
+      },
+      {
+        "sentence": "The mounted tests silently pass-fail: `mounted()` returns null when BOOT regexp fails to match server text, so the test is brittle on server source text (sloppy, not documented)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!BOOT.test(fs.readFileSync(SERVER, 'utf8'))) return null;"
+      },
+      {
+        "sentence": "takenFromScript checks the server by matching literal source strings, a sloppy text-based check not documented as a limitation",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "CHECKED_VERBS.some(function (s) { return src.indexOf(s) === -1; })"
+      },
+      {
+        "sentence": "Tests for create only check args as a JSON string; they do not verify the JSON is a list (e.g. a JSON object string accepted), nor type being text (non-string type)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "refusedAs('create', { command: 'node', args: 'a.js' }) === 'bad-request'"
+      },
+      {
+        "sentence": "search q optional test doesn't check q's type refused; cancel/delete/get with wrong types or missing key not all covered (get missing key, cancel missing id)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "passes('search', { q: 'spirit' })"
+      },
+      {
+        "sentence": "Doc claims the test must try to break 'A require or a global the node's loadInterface does not hand it', but the test only runs with module/exports/window and does not verify absence of a global beyond that",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "A `require` or a global the node's `loadInterface` does not hand it."
+      },
+      {
+        "sentence": "Doc says the verbs' replies/requests are validated, but no test checks replies, only requests",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "ONE SINGLE PLACE FOR EVERY BRANCH VERBS REQUEST AND REPLY VALIDATION"
+      }
+    ]
   }
 }

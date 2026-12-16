@@ -1,0 +1,96 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b042b817ea731c84c2bf76d17637dc970b73ef277da62fd0445a1a7fd0518133",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456817665,
+      "executionTime": 39862,
+      "tokensIn": 2782,
+      "tokensOut": 2872
+    },
+    "gaps": [
+      {
+        "sentence": "Only spawn is checked for installation in the preload test. spawnSync, execFile, execFileSync, fork, exec and execSync are never verified as patched on child_process, so the patch loops are largely untested.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "['spawn', 'spawnSync', 'execFile', 'execFileSync', 'fork'].forEach(function (k) { cp[k] = hidden(cp[k], true); });"
+      },
+      {
+        "sentence": "The spec claims every child inherits the preload and that testicle sets NODE_OPTIONS=--require=<file> in the engine's suite environment. No test checks the NODE_OPTIONS wiring or inheritance by grandchildren. The preload test uses an explicit --require flag on a single child.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "testicle preloads it into every process it starts (`NODE_OPTIONS=--require=<this file>`, in the engine's suite environment)"
+      },
+      {
+        "sentence": "The pass-through behaviours of hidden are undocumented and untested: a non-function fn is returned unchanged, an already wrapped fn is not wrapped again (idempotence), and the __hidden marker is set. The test relies on the __hidden marker, but the spec never mentions it.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (typeof fn !== 'function' || fn.__hidden) return fn;"
+      },
+      {
+        "sentence": "The exec/execSync branch (withArgs=false) is tested only with a callback and no options. Exec with an options object and execSync are untested. The withArgs=true case with a callback after an args array, such as execFile('f', ['a'], cb), is also untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "s.f('dir', cb);"
+      },
+      {
+        "sentence": "No test passes garbage arguments to hidden or to the wrapped functions, such as non-function fn, string or number options, a non-array args value, or no arguments at all. Error provocation is not tested or documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const seen = function (withArgs) { const got = []; const f = H.hidden(function () {"
+      },
+      {
+        "sentence": "The facts file is empty ({}). The exposed functions and the tests unique to the script are not listed, so the tests cannot be matched against facts, and the spec has no per-test listing.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "When the args slot is null or undefined but options follow, e.g. spawn('node', undefined, {cwd:'x'}), the null/undefined args is replaced by {windowsHide:true} and the caller's real options are pushed to the third slot, so they are lost. This contradicts the spec's claim that the options keep everything else the caller gave. No test covers it.",
+        "severity": 0.6,
+        "confidence": 0.4,
+        "quote": "a.splice(at, a[at] === undefined || a[at] === null ? 1 : 0, { windowsHide: true })"
+      },
+      {
+        "sentence": "Caller options are copied with Object.assign rather than mutated, but no test checks that the original options object is left untouched. The spec does not document this either.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a[at] = Object.assign({}, a[at], { windowsHide: true })"
+      },
+      {
+        "sentence": "The null-options case and the explicit-undefined-options case are untested, and the spec does not mention that null is replaced. Only absent options are tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a[at] === undefined || a[at] === null ? 1 : 0"
+      },
+      {
+        "sentence": "The spec never lists the individual tests, and tests such as 'a windowsHide set to false by its caller is left as it is' have no corresponding spec line. The spec also does not mention that loading the module mutates child_process globally as a side effect.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "cp[k] = hidden(cp[k], true)"
+      },
+      {
+        "sentence": "The spec says caller-set windowsHide is respected, but only false is tested. An explicit true, or a key present with value undefined (which gets overwritten), is not tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (a[at].windowsHide === undefined)"
+      },
+      {
+        "sentence": "The spec says `hidden` is exported only for its test, but it is a public export whose withArgs parameter semantics (args-array detection, options at index 2) are not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "module.exports = { hidden: hidden };"
+      },
+      {
+        "sentence": "Test 2 uses the spawn pattern with the args array omitted, spawn('node'). The wrapper then puts the options object in the args slot, which relies on Node accepting that form. The test only checks the slot index and does not verify the actual spawn behaviour.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "s.f('node');"
+      }
+    ]
+  }
+}

@@ -507,5 +507,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "edc64eeb82ba6d8c51fd6af1729c9fae49580fb7eede8ef96af4207fe24b1793",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456641788,
+      "executionTime": 27930,
+      "tokensIn": 9629,
+      "tokensOut": 1259
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls createStreamSink or sayGoingAway with garbage arguments (null res, non-function onStall, non-numeric backInMs, non-array sinkList); the garbage-argument tolerance is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var ms = Math.max(0, Math.min(3600000, Math.round(backInMs || 0)));"
+      },
+      {
+        "sentence": "Script has an unreachable no-op: the try/catch around res.destroy() and res.end() swallows errors silently, and no test provokes a throw from destroy or end",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { res.destroy(); } catch (e) {  }"
+      },
+      {
+        "sentence": "A custom onStall callback that is not a function is silently replaced by a no-op; untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const onStall = typeof opts.onStall === 'function' ? opts.onStall : function () {};"
+      },
+      {
+        "sentence": "Facts list generic tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') not present in the test file nor in the doc; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "Doc does not document that sayGoingAway treats sinks without write/close functions (null, {}) as skipped, nor that a sink whose write throws is still closed; the test covers it only in one combined check",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!sink || typeof sink.write !== 'function') return;"
+      },
+      {
+        "sentence": "Doc does not mention the `|| 0` fallback of res.writableLength nor that a falsy backlogMax (0) falls back to the limit; untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const backlog = res.writableLength || 0;"
+      },
+      {
+        "sentence": "Several tests are sloppy: `A.heads.length === 0 || false` is checked after construction at a time when it is only trivially true; the 'write is made' test always returns true and the stall-triggering test does not itself assert anything; sloppiness undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "toldAtOnce = told.length;\n  return true;"
+      },
+      {
+        "sentence": "Doc describes the sink's close but does not document that close swallows errors from res.end, and that close after a stall still calls res.end; untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "close: function () { try { res.end(); } catch (e) {  } },"
+      },
+      {
+        "sentence": "The test for the default cap only checks that a write at the cap does not throw and one past throws, but the doc claim that the cap is exactly the limits value is tested with a single sink; cut-on-cap behavior for explicit backlogMax is not tested at the boundary",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (backlog > backlogMax) {"
+      },
+      {
+        "sentence": "Doc says the test 'must try to break' a goodbye hint written after close, but the test's order check only covers the write-then-close order for one sink; the interleaved order across several sinks (all writes before all closes) is not proven nor documented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "short(order) === short(['write retry: 3000\\n\\n', 'close'])"
+      },
+      {
+        "sentence": "The doc does not document the 'stream cut: the reader stopped reading' error message or that the `stalled` accessor is part of the API; the `stalled()` is only partly mentioned",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "throw new Error('stream cut: the reader stopped reading');"
+      }
+    ]
   }
 }

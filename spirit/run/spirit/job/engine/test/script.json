@@ -1278,5 +1278,165 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "2bbbfe3af1f4522e262c5ae0197c69ec0bbde40a53498f13effd380f37713985",
+    "head": {
+      "job": "gaps",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "mode": "answered",
+      "startTime": 1797452563019,
+      "executionTime": 476968,
+      "tokensIn": 53321,
+      "tokensOut": 22327
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says each server's door.sock is inside spirit/state/<name>/, but the script uses appAdapter.pipePathFor (outside state) and the test explicitly checks the door outside the state folder.",
+        "severity": 0.95,
+        "confidence": 0.95,
+        "quote": "spirit/state/<name>/ holds node.json, cache/, data/, and on Linux door.sock"
+      },
+      {
+        "sentence": "The doc lists exactly seven permanent node jobs, omitting spirit.provider, spirit.provider.offer and spirit.provider.proxy; the test's OWN list has ten.",
+        "severity": 0.9,
+        "confidence": 0.95,
+        "quote": "the node's own jobs (kind `permanent`) are exactly `spirit`, `spirit.app`, `spirit.bundle`, `spirit.bundle.entry`, `spirit.contact`, `spirit.fs` and `spirit.grant`"
+      },
+      {
+        "sentence": "startStatsJob is returned in the exposed object but is neither mentioned in the doc nor exercised by any test.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "startStatsJob: startStatsJob,"
+      },
+      {
+        "sentence": "The tests asserting the engine uses no readdirSync, no existsSync and no old tree reads are not described in the doc.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "test.run('spirit/job/engine/script.js lists no folder on disc: no readdirSync', 0.2, function () {"
+      },
+      {
+        "sentence": "Facts marks four layout-holds tests green:false, while the doc asserts the layout holds after each attacker action.",
+        "severity": 0.85,
+        "confidence": 0.85,
+        "quote": "\"title\": \"after an app server is switched off and on, the state layout holds with nothing out of place\", \"green\": false"
+      },
+      {
+        "sentence": "The doc never names installJobs or the object it returns, including its many returned operations.",
+        "severity": 0.78,
+        "confidence": 0.85,
+        "quote": "module.exports = { installJobs: installJobs };"
+      },
+      {
+        "sentence": "The doc claims grant enforcement is covered, but no test in this file sends an ungranted member or a granted <name>.ping member.",
+        "severity": 0.75,
+        "confidence": 0.85,
+        "quote": "A member without a grant is refused and no server is asked. A member granted `<name>.ping` reaches it."
+      },
+      {
+        "sentence": "The doc says there is one test on the engine's own file, but the test file has several engine-file code checks.",
+        "severity": 0.65,
+        "confidence": 0.85,
+        "quote": "The test is `./script.js`, one test on the engine's own file: it calls `formatTime` and holds no `formatDuration`."
+      },
+      {
+        "sentence": "The tests that eventEngine, contact/faceHome and nodeSearches read the tree through spirit/fs/dataset are in the test file but undocumented.",
+        "severity": 0.55,
+        "confidence": 0.85,
+        "quote": "test.run('spirit/eventEngine/script.js reads the tree through spirit/fs/dataset/script.js, not through job.js', 0.2, function () {"
+      },
+      {
+        "sentence": "The doc refers to <name>.json for app metadata, but the script/tests use manifest.json.",
+        "severity": 0.55,
+        "confidence": 0.85,
+        "quote": "`<name>.json` has no `kind` or `operated`. The node operates the server."
+      },
+      {
+        "sentence": "The test for another script in no app folder only checks HTTP status, not the refusal code nor that the marker was not written.",
+        "severity": 0.45,
+        "confidence": 0.85,
+        "quote": "return other.status >= 400 ? true : false;"
+      },
+      {
+        "sentence": "The doc says the test tries handing a server spirit/state/<name> itself as state, but no such test exists in this file.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "A server handed `spirit/state/<name>` itself as its state (its db then lands beside `node.json`): red, tried."
+      },
+      {
+        "sentence": "The doc describes api.js beside <name>.js, but the script/tests use the app's script.js format.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "its branch is at its top, `api.js` beside `<name>.js`"
+      },
+      {
+        "sentence": "The doc cites old test files ./appServer-mount.js and ./appServer.js that are not the current test file.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "Its test, once `./appServer-mount.js`, is a section of `./appServer.js`."
+      },
+      {
+        "sentence": "The behavior of an app planted outside spirit/app (as spirit.zzelsewhere.zzfake) is tested but not documented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "test.run('the app planted at spirit/zzelsewhere/zzfake/ is a row of the app branch under spirit.zzelsewhere.zzfake', 0.2, async function () {"
+      },
+      {
+        "sentence": "The doc says the row of a one-shot app not run again is ended two seconds after exit, but the test only checks no intervening end when rerun, not this ending.",
+        "severity": 0.45,
+        "confidence": 0.8,
+        "quote": "the row of an app that is not run again is ended two seconds after its process exits."
+      },
+      {
+        "sentence": "The doc spells out exact formatTime duration output, but the only formatTime test checks code usage, not those formatted strings.",
+        "severity": 0.45,
+        "confidence": 0.8,
+        "quote": "milliseconds below a second (`'12 ms'`), the two largest units from a second up (`'1h 2m'`, `'0m 5s'`)"
+      },
+      {
+        "sentence": "The face app element/script.js refusal test checks only status, not a code or non-execution.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "return mount.status >= 400 ? true : false;"
+      },
+      {
+        "sentence": "The another-command refusal test checks only status, not a code or that the command never ran.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "return command.status >= 400 ? true : false;"
+      },
+      {
+        "sentence": "The doc says an app whose json says \"run\": \"true\" is tried as an attacker case, but no such test exists in the file.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "an app whose json says `\"run\": \"true\"`, a string; an app script with no json"
+      },
+      {
+        "sentence": "Facts lists a test named 'with backup's app folder gone...' that does not match the actual test title 'with an app server's folder gone...'.",
+        "severity": 0.4,
+        "confidence": 0.75,
+        "quote": "\"title\": \"with backup's app folder gone, the state layout holds with nothing out of place\""
+      },
+      {
+        "sentence": "The doc says stray files and sockets elsewhere are tried as breakage, but the tests only check final layout and do not plant a stray file or socket elsewhere.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "A stray file in an app's state folder; a socket elsewhere; a `relay-state/` or `process/` made again."
+      },
+      {
+        "sentence": "The doc claims a crashed process leaves its job running with an exit code, but the test checks only the non-zero exit code, not the running status.",
+        "severity": 0.4,
+        "confidence": 0.65,
+        "quote": "a crashed process leaves its job running with an exit code."
+      },
+      {
+        "sentence": "The doc says the tree's own server app agent is not judged, but the mount test enumerates the repo's app servers and judges them.",
+        "severity": 0.45,
+        "confidence": 0.55,
+        "quote": "The tree's own server app (`agent`) is not what it judges."
+      }
+    ]
   }
 }

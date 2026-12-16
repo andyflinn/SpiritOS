@@ -728,5 +728,129 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "4e4484106c8a150dc57de35fd532d73837b0bf6eb4198e689ab00671214f31e4",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450293015,
+      "executionTime": 33677,
+      "tokensIn": 14661,
+      "tokensOut": 1962
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says each row is handed the same table and `serves`; script and test say no serves is passed, contradicting the doc's own 'No deprecated' section",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "handed\n  the same table and `serves`."
+      },
+      {
+        "sentence": "Doc says create takes `serves` in its options; the script ignores it and the test asserts the script never takes serves",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "`spirit.required.search.grant.create(host, { grants, filters, selectors, serves })`"
+      },
+      {
+        "sentence": "Doc says made with no grants table it throws nothing and draws a note; the test accepts a thrown refusal and the script never throws, it draws a note (test 'refused' is mismatched and sloppy)",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "try { E.search.grant.list.create({}, {}); } catch (e) { refused = (e && e.message) !== null; }"
+      },
+      {
+        "sentence": "Doc names the registration as spirit.required.search.grant.create, but the script exposes spirit.element.search.grant.list.create",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "spirit.required.search.grant.create"
+      },
+      {
+        "sentence": "Not-configured path is untested for the note: test does not check the note content, nor the returned shape (list null, refresh, destroy), nor that destroy clears the host; the test mock document returns an empty object",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return { list: null, refresh: function () {}, destroy: function () { host.innerHTML = ''; } };"
+      },
+      {
+        "sentence": "The validation requires branch, key, label and search function, but the test only calls with an empty options object; partial or garbage grants (missing key/label, search not function, null host, non-object opts) are never tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!g || !g.branch || !g.key || !g.label || typeof g.search !== 'function') {"
+      },
+      {
+        "sentence": "Dead/redundant code: the requireScript is called three times for the same paths (keepAnswer twice, then a forEach), the last is redundant and not marked for removal; the empty rejection handler swallows load errors",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (window.spirit.requireScript) ['spirit/element/search/script.js', 'spirit/element/search/grant/row/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
+      },
+      {
+        "sentence": "The empty-text fallback and the `empty` message 'No grant matches.' and default placeholder 'choose a grant…' are undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "empty: o.empty || 'No grant matches.',"
+      },
+      {
+        "sentence": "The `empty` option is an exposed option not documented in the doc",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "o.empty || 'No grant matches.'"
+      },
+      {
+        "sentence": "Facts list tests ('leaves nothing new in the run folder', 'leaves no temp folder behind', 'leaves no process behind') that are absent from the test file, and doc doesn't mention them",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Search error handling is untested and undocumented: a rejecting g.search, null result, and the `more` flag conversion are not tested (test only checks items length)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };"
+      },
+      {
+        "sentence": "Column details (labels 'Whose', 'Path', sort: 'text') and the face fallback for unknown values are undocumented and untested; the doc only lists field names",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "{ field: 'name', label: 'Whose', sort: 'text' }"
+      },
+      {
+        "sentence": "The doc's claim of handing the `verb: 'search'` and `args` is not documented, and the args function is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "args: function (text) { return { text: text }; },"
+      },
+      {
+        "sentence": "Doc claims 'fills it as soon as it is drawn' and 'its test is ./grant.js'; the test file path differs and the doc references stale paths (grant.js selector), so the doc is untrue about files",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its test is `./grant.js`."
+      },
+      {
+        "sentence": "The test for 'a grant landing before any row is drawn' relies on a different client script and is sloppy; it asserts only data path and doesn't check the list shows the row",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "fresh.o.data.path === C.branch && kept && kept.label === 'First'"
+      },
+      {
+        "sentence": "Tests are weak: 'it names no table' uses a regex on source and the 'no deprecated' test is textual, so sloppiness is undocumented; the filters/selectors tests check only identity",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const names = /auth\\.|agent\\.grant|job_id|'grants'|\"grants\"/.test(SRC);"
+      },
+      {
+        "sentence": "The final forEach line is unguarded on window.spirit, unlike the earlier guards, and is undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (window.spirit.requireScript) ["
+      },
+      {
+        "sentence": "The test claims about a pick that the doc says is the search's 'pick'; the pick wrapper ignoring non-function pick is untested; the doc mentions box v123 but the test uses only a pick call",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); },"
+      }
+    ]
   }
 }

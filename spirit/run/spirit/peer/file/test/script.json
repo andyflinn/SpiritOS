@@ -552,5 +552,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f8d8d8c59f64569012308ab4d2e33d9901f649e16143ef13fcc6b57bd39e8351",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453700838,
+      "executionTime": 42301,
+      "tokensIn": 10549,
+      "tokensOut": 3009
+    },
+    "gaps": [
+      {
+        "sentence": "The spec quotes 'the module's own words' about callers passing something else, but the script contains no such text; it has no comments at all.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "The module's own words: *\"a caller passing something else must still round-trip rather than silently truncate\"*"
+      },
+      {
+        "sentence": "No test passes garbage arguments (numbers, objects, arrays, booleans, a non-string extension). Only null, undefined and '' are tried. nameFromKey coerces anything with String() and nothing documents or tests that.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "var key = String(publicKey == null ? '' : publicKey);"
+      },
+      {
+        "sentence": "keyFromName accepts non-canonical long forms. 'ff0061' decodes to 'a', and any ff+4-hex sequence is accepted even for chars below 0xff. The spec says a name the module did not write is no key. No test covers this half-decoding.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (byte === 0xff) {\n      if (i + 6 > n.length) return '';\n      out += String.fromCharCode(parseInt(n.substr(i + 2, 4), 16));"
+      },
+      {
+        "sentence": "keyFromName trims whitespace and lowercases before decoding, so ' 61 ' decodes to 'a'. The spec does not mention it and no test covers it. This conflicts with 'a name it did not write is no key'.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var n = String(name == null ? '' : name).trim().toLowerCase();"
+      },
+      {
+        "sentence": "The spec says PREFIX is the one .gitignore line `**/peerfile-*.json`, but no test reads .gitignore. The test only compares PREFIX to a literal, so the claim is unverified.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "the one `.gitignore` line `**/peerfile-*.json`"
+      },
+      {
+        "sentence": "The facts list three tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, which holds only 14. The spec documents none of them.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "keyFromFileName strips the 'peerfile-' prefix case-insensitively, and fileName and keyFromFileName take an optional extension with defaults and an empty-extension rule (null becomes ''). The spec does not describe these and the tests only partly exercise them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (f.slice(0, PEER_FILE_PREFIX.length).toLowerCase() === PEER_FILE_PREFIX) {"
+      },
+      {
+        "sentence": "The script has a browser/window export branch that is redundant, and when no `module` exists in a browser nothing is exposed. The spec says only 'Pure, in process' and does not mention the browser path, and the tests exercise only node.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "} else if (typeof window !== 'undefined') {\n  if (typeof module !== 'undefined' && module) module.exports = {"
+      },
+      {
+        "sentence": "The decoder test is shallow. It checks only non-hex input, an odd length, a cut 'ff20' and a path, and misses ff followed by non-hex, a long form of a small char, and whitespace. The sloppiness is not documented.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "P.keyFromName('xyz1'), P.keyFromName('abc'), P.keyFromName('ff20'), P.keyFromName(''), P.keyFromName('../61')"
+      },
+      {
+        "sentence": "The script requires '../../script.js' at load time, side effects included, yet the spec calls it 'Pure'. The facts list many unrelated requires that the spec does not explain.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (typeof require === 'function') require('../../script.js');"
+      },
+      {
+        "sentence": "The wide-char test uses only '€' and 'ÿ', with no code above 0xff00 or surrogate pairs. The upper bound of the 4-hex long form is untested and undocumented.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "const k = 'a€b';"
+      },
+      {
+        "sentence": "The extension-case test checks only '.JSON'. Case-insensitive handling for a custom extension, and keyFromFileName with an empty extension, are not tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "P.fileName(K1).replace('.json', '.JSON')"
+      }
+    ]
   }
 }

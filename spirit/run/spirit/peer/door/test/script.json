@@ -590,5 +590,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9d62a8e904a296234dc95e8abf7bf80df40bf65ff5308182de7a1453d1199331",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453669244,
+      "executionTime": 30071,
+      "tokensIn": 17025,
+      "tokensOut": 1611
+    },
+    "gaps": [
+      {
+        "sentence": "createCallDoor is exposed and reachable (reply, answer-too-large fallback, isKnown, info.re filter, post failure logging) but has no test and no doc line",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "function createCallDoor(opts) {"
+      },
+      {
+        "sentence": "branchTable is exposed but has no direct test and no doc line: the apps path, AUTO_VERBS and handles filter are untested",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function branchTable(servers) {"
+      },
+      {
+        "sentence": "The envelope validation (bad-request 400 for non-object, extra keys, missing args, array args) is not tested and not documented",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "if (keys.length !== 2 || typeof ask.call !== 'string' || !ask.call) return null;"
+      },
+      {
+        "sentence": "The store-unavailable refusal when auth.pathsOf throws is not tested or documented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "return Promise.resolve(refusal('store-unavailable', 'the grants cannot be read: ' + e.message));"
+      },
+      {
+        "sentence": "The doc speaks of `apiDoor.js` while the file is spirit/peer/door/script.js; the doc names an obsolete file and `./appServer.js`",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "`apiDoor.js` names no `FS.` verb."
+      },
+      {
+        "sentence": "The tests feed garbage ('api', old nested objects) but only assert not-200 lists; no test checks the 400 bad-request code, null, numbers or arrays, so garbage args are loosely tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const r = await answer(servers(), 'api', member([C]));"
+      },
+      {
+        "sentence": "The grant check blocks spirit.api.* branches for members; untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "branch.indexOf('spirit.api.') === 0"
+      },
+      {
+        "sentence": "The owner path passes key, label and loopback through to the server; untested and undocumented (label lookup via auth.labelOf also untested)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (c.loopback === true) own.loopback = true;"
+      },
+      {
+        "sentence": "The spirit.peer refusal message/loopback logic is documented only partly: the tests check peer refusal but not the not-granted code; the doc has no peer requirement",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (split.branch === 'spirit.peer') return Promise.resolve(refusal('not-granted'"
+      },
+      {
+        "sentence": "splitCall longest-prefix and fallback to last dot is untested and undocumented; a member call with no dot or unknown branch is not tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function splitCall(call, table) {"
+      },
+      {
+        "sentence": "bounded() cuts lists through a probability bucket at PLAINTEXT_MAX, which may truncate results; undocumented and untested, though the doc claims 'sorted'",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const bucket = listLimiter.createProbabilityBucket(cap);"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process behind') that do not appear in the test file; mismatch, not documented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The test 'for every grant set tried' judges only spirit.contact, and the 'owner asking spirit.branch named spirit.contact' and similar are low-severity; spirit.verb with which for unknown branch and unknown verb is not tested though doc claims it is []",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "an ungranted or unknown one `[]`."
+      },
+      {
+        "sentence": "The docs claim 'the owner named every branch' but the test only checks owner is named spirit.contact/spirit.app, not every branch",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "the owner named\n  every branch."
+      },
+      {
+        "sentence": "Dead/unused code: the SKIP/treeBranches relay and spirit/app special cases, and requires like fs/path RUN_ROOT, are not documented; refusal helper's 403 only",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (q === 'spirit.relay' && !S.IS_RELAY) return;"
+      },
+      {
+        "sentence": "Facts list requires (error, grant, peer/client, streamBundle...) that the script does not use; the script's real dependencies differ from the facts",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "require('../../script.js');"
+      }
+    ]
   }
 }

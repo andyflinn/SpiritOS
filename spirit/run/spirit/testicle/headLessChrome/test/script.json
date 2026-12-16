@@ -349,5 +349,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5d7cd01e7a4210dc1677a258f93728c6786cdb25a4b32343060e70d3d744f26e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456785099,
+      "executionTime": 31249,
+      "tokensIn": 34609,
+      "tokensOut": 1769
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list exposed chromePage, sharedChrome and renewChrome, but the script exports none of them; the spec says they are gone. Facts and script disagree.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = { providedNode: providedNode, providedPage: providedPage, standIn: standIn"
+      },
+      {
+        "sentence": "The spec presents standIn as working, but its test is red in facts; the failure is not noted in the spec.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "\"title\": \"standIn stands an app's server in on a scratch node: its verb answers the fixed answer given\", \"green\": false"
+      },
+      {
+        "sentence": "Facts name tests that are absent from the test file, such as the Chrome-death tests and the 'leaves nothing behind' tests, and the facts titles differ from the test titles (chromePage vs providedPage, repo://lab/node/ vs the node folder of labNodes).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a test that ends leaves no Chrome of its own running"
+      },
+      {
+        "sentence": "The spec does not document the exported watchRuns, appRuns, findChrome, freePort, sleep, WAIT or runAsPage. None of them has a test in this file apart from indirect use.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome"
+      },
+      {
+        "sentence": "runAsPage is exported and used by other tests but has no test in this file and no spec line.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function runAsPage(file, context, src) {"
+      },
+      {
+        "sentence": "scratchFaceRelay is exported but neither tested nor documented. Its becomeOwned, setFace and mailed behaviour is untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "async function scratchFaceRelay(o) {"
+      },
+      {
+        "sentence": "The spec documents pageSpirit only through a goal heading, with no description of its options (window, real, loaded). The test covers only the real-path option; the loaded argument and a function-valued real are untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function pageSpirit(s, loaded, o) {"
+      },
+      {
+        "sentence": "The spec claims 'the files under test': an uncommitted file is in the node handed out. Only the lab-reset 'zzFromLabTree' test touches this, and it does so for the nested case; the plain claim has no test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a file the checkout has not committed is in the node it hands out."
+      },
+      {
+        "sentence": "No test passes garbage arguments (null, wrong types) to publisher, standIn, startNodeOn, freeTree or pageSpirit.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const verbs = answers && typeof answers === 'object' ? answers : {};"
+      },
+      {
+        "sentence": "Error paths are not provoked: openPage failures (no version, no connection, no page) and a pageOf timeout. The Windows branches are untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "the shared Chrome opened no page in"
+      },
+      {
+        "sentence": "The 'until polls every 50 ms' claim has no test, and until swallows exceptions silently.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "await sleep(50); } return false; }"
+      },
+      {
+        "sentence": "The spec's reset claim (stop by lab pid file, clear state, keep identity and environment.json) is tested only for identity.json. environment.json being kept is not verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const KEEP = ['identity.json', 'environment.json'];"
+      },
+      {
+        "sentence": "The providedNode option servers is documented, but no test for providedNode checks servers or the shared option beyond a smoke check. The spec says 'those apps turned on'.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "for (const name of opts.servers || []) {"
+      },
+      {
+        "sentence": "The pageOf/openPage helpers and connect/attach are internal, and the spec claims no Chrome-starting function remains, but browserJob is still required at module load, so the script still depends on the browser job. Also, findChrome and the --world mode start Chrome via browserJob.ensure, contradicting 'holds no way to start a browser'.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "browserJob.ensure().then(null, function () { return null; })"
+      },
+      {
+        "sentence": "The syncTree and homeInTree helpers are reachable through scratchNode and are undocumented. The nested sync is covered by one test only, with no documentation of its SYNC_SKIP rules.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const SYNC_SKIP = ['state', 'app-state', '.git'];"
+      },
+      {
+        "sentence": "The spec says an ask for a node with every node held is no longer tested, but scratchTree is documented as 'blocking while every node is taken' with no test for it. The 'no promise' return type is also untested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "handed out without a promise (it waits by blocking while every node is taken)"
+      }
+    ]
   }
 }

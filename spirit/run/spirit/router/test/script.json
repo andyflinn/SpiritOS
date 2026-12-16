@@ -538,5 +538,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9287d8e89a05128c99b9699b19b36fdb41d65101ee3c890c12fd1f0441358825",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797455323183,
+      "executionTime": 30218,
+      "tokensIn": 13753,
+      "tokensOut": 1492
+    },
+    "gaps": [
+      {
+        "sentence": "reset() is exposed and has no test and no doc line",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function reset() { pending = Object.create(null); }"
+      },
+      {
+        "sentence": "Exported constants MIN_USEFUL_MS and DEFAULT_PER_REQUESTER, KINDS, DEFAULT_MAX, DEFAULT_PER_TARGET are neither tested nor documented. MIN_USEFUL_MS is never used, so it is dead code not marked for removal",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var MIN_USEFUL_MS = 250;"
+      },
+      {
+        "sentence": "Test of 'unknown requester class' only exercises one string ('relay'); no garbage arguments (null kind, numbers, objects, non-string hash) are tested anywhere; the doc does not note this",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "r.open('h1', 'alice', 'bob', sent, null, 'relay')"
+      },
+      {
+        "sentence": "countFor, countForTarget and msUntilFreeFor are exposed on the router and never called directly by a test; the doc does not mention them",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "countFor: countFor,\n    countForTarget: countForTarget,\n    msUntilFreeFor: msUntilFreeFor,"
+      },
+      {
+        "sentence": "The router's max, maxPerTarget, ttlMs and custom max option, and the exposed properties (max, caps, ttlMs, maxPerTarget), are not documented; maxPerTarget above 1 and ttlMs option are never tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var perTarget = opts.maxPerTarget || DEFAULT_PER_TARGET;"
+      },
+      {
+        "sentence": "The 'when both caps are over' test is sloppy: it uses default caps and only asserts 429, which would also pass if the target check were absent; the doc claims 'said first' without verifying the target cap was actually over",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return a.status === 429 || false;"
+      },
+      {
+        "sentence": "The 'busy' test's retryAfterMs is tested but the 'no time left' wouldHave field is not; negative ttlMs and NaN/non-number ttlMs (silently becomes default) are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "tooLittleTime: true, wouldHave: live,"
+      },
+      {
+        "sentence": "Doc says an object for maxPerRequester sets each class, but the only class is member and KINDS has one entry; the per-class logic is effectively dead generality, undocumented. The test checks only member",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var KINDS = [MEMBER];"
+      },
+      {
+        "sentence": "The has() function is used by tests only as a helper; its expiry deletion branch and the cancel/release of expired routes are not tested; doc is silent",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function has(hash) {"
+      },
+      {
+        "sentence": "The doc claims 'an expired route still counted or answered' is tried, but the test for expiry checks only has/size/open, and 404 for answer on expiry; countFor and cancel/release on expired routes are not tested. Also, the 'must try to break' section claims 'delivering before filing' and 'zero budget renewed' are covered, though the zero test only covers one path",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "an expired route still counted or answered."
+      },
+      {
+        "sentence": "Doc mentions the 'carry' only for answer; release's carry and kind fields and the 502 status for non-function deliver vs 500 (deliver check precedes) are not described in the doc",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "carry: e.carry, kind: e.kind,"
+      },
+      {
+        "sentence": "The doc refers to external 'router.js' quotes, decisions and goals that cannot be verified by any test in the test file; the claim 'it replaced 20000' is unverified",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "FIVE SECONDS, and it replaced\n  20000"
+      },
+      {
+        "sentence": "The 'answer' test of 403 does not check the route is not deleted for the error code only... also cancel on a missing hash and release of an unknown id (empty list) are untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function cancel(hash, requester) {"
+      }
+    ]
   }
 }

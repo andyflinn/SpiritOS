@@ -668,5 +668,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d1fe9a03f8183693210f2dda59a3e89334d709619a9982e9c1f70dc650bfc57b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450759481,
+      "executionTime": 28380,
+      "tokensIn": 11643,
+      "tokensOut": 1225
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims create paints the icon, but no test checks the icon cell; the test only checks label, api and default.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "{ name: 'icon', paint: function (v) { return iconHtml(v.icon); } }"
+      },
+      {
+        "sentence": "The test never calls create with garbage arguments (null or undefined row, non-function say, a row with missing fields); the view() normalisation goes untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var r = view(row || {});"
+      },
+      {
+        "sentence": "The test file lists 5 tests, but facts also list 'leaves nothing in run folder', 'no temp folder' and 'no process behind'. These are not in the test file or the doc, and the doc does not mention the general tests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says nothing about the watch subscription that repaints rows when the offer branch changes, or about its teardown (dispatch returns a stop function). Nothing tests the repaint from outside change.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "off = ANSWER[BRANCH].client.watch(function (key, v) { if (key && v) idx.forKey(key).forEach(function (el) { el.apply(view(v)); }); });"
+      },
+      {
+        "sentence": "The refused-Delete test only checks that say was called once. It never checks the message content, and it does not check the refusal of Make default. The doc says 'a refusal is told to say' in general.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return told(ANSWER[BRANCH].set({ id: it.row.id, default: true }))"
+      },
+      {
+        "sentence": "The mount override that attaches the arming button is undocumented in terms of the guard for a missing delete host. The 'Delete' label, the data-action attribute and the fallback when no delete host exists are untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (del) ANSWER['spirit/element/armingButton/script.js'].attach(del, { label: 'Delete', run: function () { return el.act('delete', {}); } });"
+      },
+      {
+        "sentence": "The test names the row as a 'refused Delete' but provokes the refusal by deleting the default pairing, an implicit setup. The doc does not say that the refusal happens when the default row is deleted.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run(\"a refused Delete is told to say\""
+      },
+      {
+        "sentence": "The tests rely on fixed sleeps of 500 ms and on polling, which is sloppy and unmentioned in the doc. The 'one press removes nothing' check is just a sleep followed by a get.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "await sleep(500);"
+      },
+      {
+        "sentence": "The doc does not mention that the default cell holds a 'Make default' button that is also in-cell and clickable. The test only triggers it through zel.act, not by clicking the button. Delete is not tested when say is missing, because the told() branch for no say is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof o.say === 'function') o.say(e);"
+      },
+      {
+        "sentence": "The module-level shared state (kind index) is reused across creates. It is undocumented and untested, and the doc does not mention the dependencies on the row, icon and armingButton elements, or the fallback to escaped glyph text when the icon element is not loaded.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!ANSWER['spirit/element/icon/script.js']) return esc(glyph);"
+      }
+    ]
   }
 }

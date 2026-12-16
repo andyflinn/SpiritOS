@@ -1,0 +1,186 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1b25a9b4bd5256af081f5931208c057ac0ba9cf55db7d18f09731ec3c9fee520",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446607489,
+      "executionTime": 74983,
+      "tokensIn": 35948,
+      "tokensOut": 2763
+    },
+    "gaps": [
+      {
+        "sentence": "Facts file is empty: it lists no exposed functions and none of the unique or general tests, so it does not match the many tests in the test file.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The chunked upload path (uploadPart) is reachable through request but undocumented. None of its errors (bad-part, too-big, not-saved, 403 forbidden) is tested.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "if (r.upload && typeof r.upload === 'object') { uploadPart(r.upload, res); return; }"
+      },
+      {
+        "sentence": "Piece reassembly errors (bad-piece, 413 too-large, 202 more) are undocumented and never provoked. The only pieced request is refused before piece() runs.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "json(res, 413, { ok: false, code: 'too-large'"
+      },
+      {
+        "sentence": "createFaceQueue is exported but the doc never names it, and no test calls it directly. It is only reached through open.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "createFaceHome: createFaceHome, createFaceQueue: createFaceQueue"
+      },
+      {
+        "sentence": "FACE_PIECE is exported but neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "FACE_PIECE: FACE_PIECE,"
+      },
+      {
+        "sentence": "sweepUploads is returned by createFaceHome but is neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "return { request: request, open: open, close: close, sweepUploads: sweepUploads };"
+      },
+      {
+        "sentence": "The sealed request that fails to open (not-opened) is never tested and not documented.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "code: 'not-opened', error: 'the sealed request did not open'"
+      },
+      {
+        "sentence": "The malformed-call refusal (bad-request, for a non-call shape) is untested and undocumented. No test sends garbage arguments.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "code: 'bad-request', error: 'a call is { call:"
+      },
+      {
+        "sentence": "A rejected handler promise (handler-failed, 500) and the text/plain answer path are untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "code: 'handler-failed'"
+      },
+      {
+        "sentence": "The doc claims fs.stat and contact.search are refused with no star, but no test sends them.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "`node.card`, `fs.stat`, `contact.search`, `spirit.job.create`, `fs.save` and `owner.command`"
+      },
+      {
+        "sentence": "Presence diffing (presenceChanged) and presence events on open are reachable but undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "function presenceChanged(table) {"
+      },
+      {
+        "sentence": "Filtering out fs commands that fail fileServable is reachable but undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (c && c.path && !fileSystem.fileServable(String(c.path))) return;"
+      },
+      {
+        "sentence": "The spirit.peer event forwarding is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "else if (kind === 'spirit.peer') toFaces(FACE_PRIORITY.app"
+      },
+      {
+        "sentence": "A sealed face stream (open with a key k) is never tested. Every test opens with an empty key.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const encode = key ? function (line) { return JSON.stringify(seal.seal(key, me.publicKey, key, line)); } : null;"
+      },
+      {
+        "sentence": "The doc claims relay.face and peer.post are still refused with no star, but no test sends those verbs with no star.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "both still refused with no star"
+      },
+      {
+        "sentence": "The 'first contact appears' test only checks that a block call returned under 300. Nothing verifies arrival on the face, and the doc does not note this sloppiness.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return blocked.status < 300 || false;"
+      },
+      {
+        "sentence": "The fs snapshot and treeComplete on open, and the newsOf expansion of permanent jobs, are undocumented. The test's jobs stub has no newsOf.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "data: { treeComplete: true }"
+      },
+      {
+        "sentence": "Dropping stats events while the queue is busy, and the stats priority for spirit job data.stats, are untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (priority === FACE_PRIORITY.stats && (busy || anyWaiting())) return false;"
+      },
+      {
+        "sentence": "toFaces closes a face that is no longer held when an event arrives. This is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (!faceIsHere(url)) { close(url); say('face: ' + url + ' is no longer held"
+      },
+      {
+        "sentence": "The doc says node.card reaches the door, but the test and code use spirit.card. The doc names verbs with the wrong prefix (node.card, contact.faceable, fs.save).",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "`node.card` reaches the door, sealed too"
+      },
+      {
+        "sentence": "The doc claims spirit.job.create of an included process runs it, but the test calls a cgi app verb spirit.app.zzStar.run instead.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const JOB = { call: 'spirit.app.zzStar.run', args: {} };"
+      },
+      {
+        "sentence": "The upload sweeper runs on a 60 s setInterval, and o.now as an option is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "const nowMs = function () { return typeof o.now === 'function' ? o.now() : Date.now(); };"
+      },
+      {
+        "sentence": "The faceRefuses unit test, the 'quiet stream beat' test and the 'the home side subscribes to the node's events' test are not described as requirements in the doc.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "test.run('the face refuses spirit.contact.faceable', 0.2"
+      },
+      {
+        "sentence": "The sealed answer split into FACE_PIECE base64 pieces is untested beyond small bodies.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "while (held.length >= FACE_PIECE || (final && held.length))"
+      },
+      {
+        "sentence": "The doc says relay events are judged on stand-ins, but the doc's 'job deleted arrives' claim on the real stream is only waited for, never asserted.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "await until(function () { return heardEvent('job-deleted', S.j1b.id); }, 5000);"
+      },
+      {
+        "sentence": "The doc says the owner mark goes in after the relay is restarted on its folder, but the test calls becomeOwned with no restart.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (ok2 && !(await O.becomeOwned(S.me))) ok2 = false;"
+      },
+      {
+        "sentence": "In onJob, the fallback `|| FACE_PRIORITY.app` makes priorityOf's return-0 cases (null job, unmatched id) collapse into app priority. These branches are partly dead.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "toFaces(priorityOf(job) || FACE_PRIORITY.app"
+      },
+      {
+        "sentence": "The test file imports never-used helpers (sleep is used but scratch helpers aside, `n` shadowing), and the 'owner.command reaches the door' check only excludes two codes. That check is sloppy and not documented as such.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "return (o1.status !== 0 && !/not-from-the-face|no-face-here/.test(o1.text)) || false;"
+      }
+    ]
+  }
+}

@@ -462,5 +462,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "876be406497c33b0d64ee3175383213653b48ba3d2ed29c21c150c2f362c1a94",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457492139,
+      "executionTime": 43744,
+      "tokensIn": 10949,
+      "tokensOut": 3222
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says nothing of the scriptPath argument. Handed one script, the rule judges only that script and its own test folder. Four tests cover this and none is documented.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "const OWN_TESTS = scriptPath ? path.posix.dirname(scriptPath) + '/test' : '';"
+      },
+      {
+        "sentence": "The four 'handed ...' tests are in the test file but not in the doc. They are also missing from the facts test list.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "test.run('handed one script, it judges that script alone: a broken script elsewhere in the tree leaves it green'"
+      },
+      {
+        "sentence": "appliesTo and inScope are exposed and reachable but undocumented. Tests only check typeof. Scope by spirit/*.js path, the skipped dirs state, temp and .git, and VENDORED are never exercised.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "return /^spirit\\/.*\\.js$/.test(p) && !p.split('/').slice(0, -1).some("
+      },
+      {
+        "sentence": "The facts list three tests the test file does not contain: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. The test file has four handed tests the facts omit.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc claims the rule is red on the real tree until the migration is gone from every script. This test file only plants trees and never runs the rule on the real tree, so the claim is unverified here.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "On the tree it is red until the migration, its helper, its tests and the copy's name are gone from every script."
+      },
+      {
+        "sentence": "No test calls appliesTo or checks with garbage arguments such as null, numbers or objects, or with missing tools.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {\n  return !scriptPath || inScope(scriptPath);"
+      },
+      {
+        "sentence": "The code() comment stripper is crude and sloppily tested. It can leave a // comment in place when a quote character precedes it. It can also strip '//' or '/*' inside strings. Only one line-comment case is tested, no block-comment case, and the weakness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": ".replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
+      },
+      {
+        "sentence": "The doc says 'not a comment' but only a // comment is tested. Block comments, which the code also handles, are neither tested nor documented.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "\"\\n// the \" + MIG + \" is gone\\n"
+      },
+      {
+        "sentence": "The shape test checks only that forbids is an array and that own and resource have the right values. Nothing checks appliesTo's behavior or the forbids contents. forbids is an always-empty constant with no doc, which is dead or unused code.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "The second check, 'there are scripts to judge', is neither documented nor directly tested. Its failure is only seen indirectly through the EMPTY case, which judges only the other check.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "test.run('there are scripts to judge', 0.2, function () { return FILES.length > 0 || false; }, test.limit.quick);"
+      },
+      {
+        "sentence": "walk's error swallowing, its skipping of SKIP_DIRS and vendored folders, and its non-.js filtering are reachable and undocumented. No test covers them. The swallowed read error in read() returns '' and could hide an unreadable script.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }"
+      },
+      {
+        "sentence": "The tests replace fs.readFileSync and fs.readdirSync globally and mute stderr. They use mock test harnesses with their own semantics that differ between verdict and handed. A failing body turns into null, which is hidden. This sloppiness is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "fs.readFileSync = function (p) { inTree(rel(p)); return readFile.apply(fs, arguments); };"
+      },
+      {
+        "sentence": "The doc's 'What its test must try to break' omits the cases the test covers: nodeStore, spirit/time and desk engine exceptions, and the single-script isolation. It also does not mention that each of the three names (migration, helper, copy) is tested separately in a script.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A name in a comment taken for code; a test left out of the judging; a run with nothing to judge passing."
+      },
+      {
+        "sentence": "The module's exposed list in the facts is empty, yet the doc says it hands out five items. The doc's account of the exports does not match the facts.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "It hands out `{ appliesTo, resource, own, forbids, checks }`"
+      }
+    ]
   }
 }

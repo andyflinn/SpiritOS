@@ -1003,5 +1003,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "09d19df25c6a37bc1d96377ca0a30e8f8444ca5fccf09695a1b02f343095ef75",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451446588,
+      "executionTime": 33644,
+      "tokensIn": 31017,
+      "tokensOut": 1642
+    },
+    "gaps": [
+      {
+        "sentence": "The script requires the same module 'spirit/app/testicle/script.js' twice in a row, a duplicated line (dead/redundant code), not marked for removal in the doc",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
+      },
+      {
+        "sentence": "The options (pick, face 'dropdown') exposed through create are not documented nor tested; the face option and the pick callback have no test",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "root.className = o.face === 'dropdown' ? 'testicle-search' : 'testicle-search fill';"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, no options, non-object options); container.appendChild would throw on a bad container, undocumented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "create: function (container, options) { var root = createTesticleSearch(options); container.appendChild(root); return root; }"
+      },
+      {
+        "sentence": "The script eagerly loads spirit/app/testicle/script.js but never uses it (ANSWER entry unused); the doc does not mention it and no test verifies it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "keepAnswer('spirit/app/testicle/script.js')"
+      },
+      {
+        "sentence": "The doc says the search is built on the standard search over testicle.testicle.search with row and detail, but the script only creates a wrapper that delegates to search/testicle/list/script.js; the list script is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "keepAnswer('spirit/element/search/testicle/list/script.js')"
+      },
+      {
+        "sentence": "destroy race (destroy before the list script loads, 'gone' flag) and the swallowed load errors are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (gone) return;"
+      },
+      {
+        "sentence": "Errors in requireScript are swallowed silently; no test provokes a failed load and the doc does not mention it",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function () {  }); else ANSWER[p] = a;"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file and not documented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says one answer holds about 13 tests and 'more than 20 reds', but the tests only check n>0 and n<171; the 'about 13' claim isn't verified, and the test's 'far fewer than 171' is loose",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (n > 0 && n < 171) || false;"
+      },
+      {
+        "sentence": "The test for 'the page asks for no more' only checks the count of rows, not the requests made; the claim is not verified",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "and the page asks for no more"
+      },
+      {
+        "sentence": "The doc says the test checks the face loads at /face.html, but the test navigates to N.base + '/'",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "await c.send('Page.navigate', { url: N.base + '/' });"
+      },
+      {
+        "sentence": "Several tests use loose pass conditions (reds count <= REDS rather than exact; hover tooltips only for one row; sort for tie values), sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "got.length > 0 && got.length <= REDS"
+      },
+      {
+        "sentence": "The doc claims the face mounts it in a non-closable tab; no test in this file verifies it",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "the first, non-closable tab of its centre pane"
+      },
+      {
+        "sentence": "Doc claims overflow constraint and the box style, but the script's root.style.overflow='hidden' is undocumented in the spec and tested only by a general test",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "root.style.overflow = 'hidden';"
+      },
+      {
+        "sentence": "The doc says the 'script's and suite's full name as tooltip' and 'closed row's old flips' must be tried, but no test asserts the closed old flips row is absent apart from the key-set comparison; 'reds cut away by greens of a higher severity' is only indirectly tested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "A closed row's old flips listed beside its current row"
+      },
+      {
+        "sentence": "The doc says scratch classifier passes at 0.8, a claim not verified by the test, and the test stubs files in the scratch tree, undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a stub in this scratch tree: it judges nothing"
+      }
+    ]
   }
 }

@@ -69,5 +69,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a23286ce76bd26231827f3c7f074aacc8f6c605e8f35e5f999b3a828838e1413",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453092812,
+      "executionTime": 27289,
+      "tokensIn": 2773,
+      "tokensOut": 1126
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list no tests for the script (empty tests, empty testFile) although the test file contains two tests; the facts and the test file disagree.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"testFile\": {\"hash\": \"\", \"size\": 0}, \"tests\": []"
+      },
+      {
+        "sentence": "The doc does not mention that the script creates a store via D.makeStore under the name 'spirit.job.peerbranchsearch', so the store registration is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "D.makeStore(OUT, 'spirit.job.peerbranchsearch', function () { return {}; });"
+      },
+      {
+        "sentence": "The doc claims the test must try to break a read added to the branch, but the test only checks four fixed key names. A read under any other name would pass.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "A read added to a branch that has none."
+      },
+      {
+        "sentence": "The browser path (window.spirit.requireScript loading, with the async callback) is not documented or tested. The doc says it loads in node only.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); })"
+      },
+      {
+        "sentence": "The doc says the client knows nothing of its own, but the script calls makeStore, which may add members to the exported object. The test only checks four absent names, so other added members go unchecked.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "['keep', 'status', 'watch', 'branch'].every(function (k) { return !(k in C); })"
+      },
+      {
+        "sentence": "The first test is sloppy: it returns true for any object, so it does not check that the store was made or that the object is non-empty. It also swallows load errors in a catch without reporting them. This is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { C = SPIRIT.requireScript('spirit/job/peerbranchsearch/client/script.js'); } catch (e) { C = null; }"
+      },
+      {
+        "sentence": "The second test depends on C being set by the first test. If the first test fails or is skipped, it fails misleadingly. The order dependency is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (!!C && ['keep', 'status', 'watch', 'branch']"
+      },
+      {
+        "sentence": "The facts list many required modules (error, grant, peer, search and others), but the script requires only spirit/client/script.js. The doc says nothing about these dependencies.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "\"requires\": [\"spirit/error/script.js\", \"spirit/fs/coreFiles/script.js\""
+      },
+      {
+        "sentence": "No test passes garbage arguments, such as a bad `given` or `out`. The `out` parameter and the module.exports fallback are not tested or documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "var OUT = out || {}; if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+      },
+      {
+        "sentence": "The script's fallback is untested: when D is falsy, the function returns without making a store. The doc says nothing about this.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!D) { window.spirit.requireScript"
+      }
+    ]
   }
 }

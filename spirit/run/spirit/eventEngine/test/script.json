@@ -473,5 +473,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "569a2faafda32cefb2e23b7340edc90740ca1d11a71b9090ef34e79e89cd20ee",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451976797,
+      "executionTime": 32489,
+      "tokensIn": 13333,
+      "tokensOut": 1913
+    },
+    "gaps": [
+      {
+        "sentence": "handlePublish is exposed through the returned object but is neither tested nor documented (413 too-large, 404 not found, 200 and bodyRefused paths)",
+        "severity": 0.8,
+        "confidence": 0.85,
+        "quote": "function handlePublish(req, res) {"
+      },
+      {
+        "sentence": "The hidden/pageJob filtering of spirit.fs jobs for non-server readers (fileServable) is undocumented and untested; this is a security-relevant behavior",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "return !asServer && !!c && !!c.path && !fileServable(String(c.path));"
+      },
+      {
+        "sentence": "The initial snapshot and replay of permanent job news and spirit.fs commands on connect are undocumented and untested; the test world returns empty listJobs and has no getJob",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "write('snapshot', { jobs: o.jobs.listJobs() });"
+      },
+      {
+        "sentence": "Doc claims the stream 'hears every event', but the tests check only job-updated; job-deleted, job-alive, relay-event, spirit.peer, packet and contact.rename delivery are never verified",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "o.jobs.events.on('job-deleted', onJobDeleted);"
+      },
+      {
+        "sentence": "pageConnected callback is invoked for non-server readers, but it is neither documented nor tested (errors swallowed)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (!asServer && typeof o.pageConnected === 'function') { try { o.pageConnected(); } catch (e) {  } }"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments (malformed body, missing o fields, non-object job data); error paths are never provoked",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const id = String((whole && whole.id) || '');"
+      },
+      {
+        "sentence": "The 413 limit on app payload (limits.PAYLOAD_MAX) is undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (appBytes > limits.PAYLOAD_MAX) {"
+      },
+      {
+        "sentence": "The returned `subscribe` function is exposed and undocumented; the doc mentions only an 'event.subscribe' stream, and subscribe's packets option (take/witness/none) is not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return { subscribe: subscribe, handleSubscribe: handleSubscribe, handlePublish: handlePublish };"
+      },
+      {
+        "sentence": "Doc says the server stream is 'the one every peerPost opens', and a server reader is claimed to hear everything, but tests only check the witness subscription count, not that packets are delivered, nor that a page reader 'takes' packets (arrivals.subscribe) and strips the envelope",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "delete plain.envelope;"
+      },
+      {
+        "sentence": "Listener errors are silently swallowed in tell(), undocumented and untested; a throwing subscriber is never provoked",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { fn(kind, data); } catch (e) {  }"
+      },
+      {
+        "sentence": "The doc mentions the Andy receipt requirement, but the script contains no receipt logic; the doc names the file 'event.js' and 'event.subscribe', while the script is eventEngine and the call is spirit.subscribe",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "# event.js"
+      },
+      {
+        "sentence": "Teardown triggered by req 'error' and res 'error' paths is not tested; only client destroy is exercised. Idempotent unsubscribe (off flag) is untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "req.on('error', teardown);\n    res.on('error', teardown);"
+      },
+      {
+        "sentence": "The 'job-alive' event is mapped to 'job-updated' and is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const onJobAlive = tell('job-updated');"
+      },
+      {
+        "sentence": "Doc says nothing is left in the relay events, packets and renames sources after close, but the test's held() checks these only for streams that never see any event; the spirit.peer subscription is never provided by the test world and is untested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const offPeerStatus = o.peerStatus ? o.peerStatus.subscribe(tell('spirit.peer')) : function () {};"
+      },
+      {
+        "sentence": "The test world's jobs stub provides fsTreeCommands, but the script uses getJob and dataset commands(); the stub is out of step with the script (dead stub), and the script's dead fallback for missing newsOf/getJob is never exercised",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(typeof o.jobs.newsOf === 'function' ? o.jobs.newsOf(j) : [j])"
+      },
+      {
+        "sentence": "Doc says the heartbeat check is in 'What this suite does not judge' though it is judged by a test; the doc's final G47.5 test says the hand-made subscribe passes, which is not tested; the heartbeat test is itself timing-flaky (4s real wait)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "- A quiet stream hears a beat each second (box v148)"
+      },
+      {
+        "sentence": "The self-subscribe test is sloppy: it passes only if seen.json grows and swallows errors; the pass is not tied to the script directly, and the doc admits no such limits",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const reached = await until(function () { return selfSubs() > before; }, 8000);"
+      }
+    ]
   }
 }

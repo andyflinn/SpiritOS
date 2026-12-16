@@ -1459,5 +1459,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f25c65e181df23b81036ecd6ba42846cbe056cd27140391d42222693cf331abb",
+    "head": {
+      "job": "gaps",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
+      "mode": "answered",
+      "startTime": 1797456128778,
+      "executionTime": 344884,
+      "tokensIn": 78362,
+      "tokensOut": 9574
+    },
+    "gaps": [
+      {
+        "sentence": "the doc claims the script asks the disc for no file and lists no folder but the test is red",
+        "severity": 1,
+        "confidence": 1,
+        "quote": "asks the disc for no file and lists no folder: no existsSync, no readdirSync"
+      },
+      {
+        "sentence": "the function checkedHandler is exported but not documented",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "checkedHandler: checkedHandler,"
+      },
+      {
+        "sentence": "the function loadFs is exported but not documented",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "loadFs: loadFs,"
+      },
+      {
+        "sentence": "the function loadBranches is exported but not documented",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "loadBranches: loadBranches,"
+      },
+      {
+        "sentence": "the function serveStatic is exported but not documented",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "serveStatic: serveStatic,"
+      },
+      {
+        "sentence": "the function checkedHandler is exported but not tested",
+        "severity": 0.7,
+        "confidence": 1,
+        "quote": "checkedHandler: checkedHandler,"
+      },
+      {
+        "sentence": "the function loadFs is exported but not tested",
+        "severity": 0.7,
+        "confidence": 1,
+        "quote": "loadFs: loadFs,"
+      },
+      {
+        "sentence": "the function loadBranches is exported but not tested",
+        "severity": 0.7,
+        "confidence": 1,
+        "quote": "loadBranches: loadBranches,"
+      },
+      {
+        "sentence": "the function serveStatic is exported but not tested",
+        "severity": 0.7,
+        "confidence": 1,
+        "quote": "serveStatic: serveStatic"
+      },
+      {
+        "sentence": "the doc claims the attacker's garbage is tested but the test is red",
+        "severity": 0.9,
+        "confidence": 0.95,
+        "quote": "The attacker's garbage, at every door"
+      }
+    ]
   }
 }

@@ -536,5 +536,135 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7b02df0a3a9cf657ad1360cf36233023bc52725fd726bdd62e442b91269254f8",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457286193,
+      "executionTime": 34473,
+      "tokensIn": 13337,
+      "tokensOut": 2050
+    },
+    "gaps": [
+      {
+        "sentence": "The batch-caching behaviour of gitOnce (git asked once per batch, again outside a batch) is not documented in the spec, though the test checks it",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;"
+      },
+      {
+        "sentence": "The test about git being asked once in a batch has no spec claim",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "in a batch it asks git for the tree once, however many scripts it judges; outside a batch it asks again for every script"
+      },
+      {
+        "sentence": "The spec does not mention the fallback when git fails: the root becomes RUN/../.. and the file list becomes empty, so the rule silently passes. No test provokes this error path.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "catch (e) { return path.join(RUN, '..', '..'); }"
+      },
+      {
+        "sentence": "repoFiles swallows git errors and returns an empty list (a green rule when git fails); this is undocumented and untested",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "} catch (e) { listed = []; }"
+      },
+      {
+        "sentence": "When the asked path is not found as a file, or is spared, the rule registers no check and returns silently; the spec does not say so and no test covers it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!abs) return;"
+      },
+      {
+        "sentence": "No test calls the rule with garbage arguments (null or non-string scriptPath, missing tools); appliesTo ignores its argument",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The spec does not mention the exports (appliesTo, resource 'none', own false, forbids names, checks) nor the forbids list, which is exercised by a test",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
+      },
+      {
+        "sentence": "Asked-file resolution tries three bases (RUN, ROOT, cwd); this is undocumented and untested beyond one relative path",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "[path.join(RUN, asked), path.join(ROOT, asked), path.resolve(asked)]"
+      },
+      {
+        "sentence": "The SocketAddress regex has edge cases (multi-line, nested braces, double quotes, other option placement) that are untested; only one form is tried",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[^}]*?)\\b' + HALF + 'ily(\\s*:\\s*[\\'\"]ipv6[\\'\"])"
+      },
+      {
+        "sentence": "The binary file check treats any NUL byte as binary and spares it; a text file with a NUL would escape. This is undocumented, and the test uses only one case",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (t.indexOf('\\u0000') !== -1) return false;"
+      },
+      {
+        "sentence": "Unreadable files are treated as clean (silently green); undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function fileHolds(abs) { try { return holdsOldWord(fs.readFileSync(abs, 'utf8')); } catch (e) { return false; }"
+      },
+      {
+        "sentence": "The test 'the planted repository is a git tree' is weak: if git is missing the dependent tests fail or pass vacuously, and this is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return GIT.made || false;"
+      },
+      {
+        "sentence": "The facts list no exposed functions, yet the module exports items that are undocumented; the forbids content is never tested, only its length",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Array.isArray(RULE.forbids) && RULE.forbids.length > 0"
+      },
+      {
+        "sentence": "The spec says spared is 'in a stylesheet, an inline style', but the code blanks the CSS property in every file type, and the SocketAddress exemption likewise; the scope is wider than documented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "OLD.test(t.replace(CSS_PROPERTY, '').replace(SOCKET_OPTION, '$1$2'))"
+      },
+      {
+        "sentence": "The test 'the rule walks every file of the run' checks only two files; the claim that every file git keeps is read is sloppily verified. The test also uses the planted RUN prefix but not the case of RUN_PREFIX empty.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'spirit/zzComment/script.js' in V.v) && 'spirit/zzClean/script.js' in V.v"
+      },
+      {
+        "sentence": "The 'outside' check returns false (|| false) when RUN_PREFIX is empty, so nothing is checked outside; this branch is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return all().filter(function (f) { return RUN_PREFIX && f.indexOf(RUN_PREFIX) !== 0; })"
+      },
+      {
+        "sentence": "The test for the 'one file' check is not triggered for spared files (vendored, node_modules) when asked directly; this path is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (spared(repoRel)) return;"
+      },
+      {
+        "sentence": "The test titles and the severity values (0.2 or 0.4) are not documented, and the spec says nothing about the generic tests listed in facts (cleanup, no process left)",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Mismatch: the test file has the batch test with a timing and real-checkout dependency (it uses real paths such as deskDetails); it is fragile and undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const TWO = ['spirit/app/desk/element/deskDetails/script.js', 'spirit/app/file/element/script.js'];"
+      }
+    ]
   }
 }

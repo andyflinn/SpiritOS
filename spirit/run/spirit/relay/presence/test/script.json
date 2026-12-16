@@ -517,5 +517,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3348234fba70e712888aae97194c1b2cf60dd4b76425eaa70c4b979044ef331f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797454550491,
+      "executionTime": 31618,
+      "tokensIn": 11825,
+      "tokensOut": 1514
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls registry functions with garbage arguments (non-string ids, non-function keep/spare, non-object opts, NaN n for evictIdlest)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function evictIdlest(n, spare, lastActive) {"
+      },
+      {
+        "sentence": "The rate-limit counts refused/full attempts: rateOk is consumed before the full check, so a 503 refusal burns a rate slot; undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!rateOk(id)) return { ok: false, status: 429 };"
+      },
+      {
+        "sentence": "evictIdlest tests do not verify the 'later of last activity and open' rule precisely, the n clamp (n|0, negatives), nor default no-spare/no-lastActive behavior; spec claim only partly verified",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": ".slice(0, Math.max(0, n | 0))"
+      },
+      {
+        "sentence": "Spec says the test must break 'a dead sink kept present forever' but send() with a throwing sink returns false and leaves the dead sink present; send never drops it, untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return write(sinks[id], event, data);"
+      },
+      {
+        "sentence": "A test is titled 'a reconnect needs no room' but the sloppy check only asserts ok flags and present length; the same-sink reconnect (replaced false, no close of the same sink) path is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (old && old !== sink) close(old);"
+      },
+      {
+        "sentence": "goingAway: the test checks only the retry line; the backInMs argument defaults and the sink-closing behavior depend on sayGoingAway, which is not documented here; test does not check a sink that throws",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var told = sayGoingAway(Object.keys(sinks).map(function (id) { return sinks[id]; }), backInMs);"
+      },
+      {
+        "sentence": "The exposed members allowed(), full(), perMin and the opts (now, perMin, allowed, others) are not all documented as API; allowed() and full() are only touched incidentally, the 'others' returning falsy fallback is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "allowed: function () { return allowed; },"
+      },
+      {
+        "sentence": "The write/close helpers silently swallow errors and accept sinks lacking write/close; the swallowing of close errors and a sink without write function are not tested or documented (only throwing close covered)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!sink || typeof sink.write !== 'function') return false;"
+      },
+      {
+        "sentence": "Spec does not document that disconnect of a sink with a mismatched id returns false, nor that disconnect does not close the sink",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (sink && sinks[id] !== sink) return false;"
+      },
+      {
+        "sentence": "Spec claims the 503 answer carries `full`; also says 'refusal never a drop', but evictIdlest/setAllowed lowering below the current count are untested; setAllowed lowering does not drop anyone, unverified",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "function setAllowed(n) {"
+      },
+      {
+        "sentence": "Test for broadcast only checks counts; dead sink also removed from openedAt, and the broadcast data/format and closing of dropped sink are not verified (dropped sink is not closed)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "else { delete sinks[id]; delete openedAt[id]; }"
+      },
+      {
+        "sentence": "Facts list generic tests (run folder, temp folder, process) not covered in the spec; the spec does not mention them",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "Hits pruning/memory: hits entries for ids are never cleaned except reset; the hits array grows unbounded per id across ids, undocumented",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "hits[id] = seen;"
+      },
+      {
+        "sentence": "Spec claim about 'Andy' quote and goal references cannot be verified by tests; the claim of 'its own test' rule isn't verified",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "Andy: *\"shedding longest-idle connections\"*"
+      }
+    ]
   }
 }

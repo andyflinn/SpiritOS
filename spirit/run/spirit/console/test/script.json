@@ -451,5 +451,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1496650e9dbcec59fa9af809a64f8ad16c3975465b750fd7e2b2605dda125996",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446513650,
+      "executionTime": 30786,
+      "tokensIn": 7718,
+      "tokensOut": 1492
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list three tests (no new run folder files, no temp folder, no leftover process) that are absent from the test file; the doc does not mention them either",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The exit code behaviour is undocumented and untested: process.exit uses r.exit if it is an integer, else 0 or 1 by r.ok",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "process.exit(Number.isInteger(r.exit) ? r.exit : (r.ok ? 0 : 1));"
+      },
+      {
+        "sentence": "The printing of r.out and the r.printed() callback are undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (r.out) console.log(r.out);\n    if (typeof r.printed === 'function') r.printed();"
+      },
+      {
+        "sentence": "No test calls the script with garbage arguments (empty string, whitespace, unknown command, quotes), and the doc is silent on them",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const p = await once(['path', 'agent']);"
+      },
+      {
+        "sentence": "The card test is weak: it only checks that 'publicKey' is absent from the output, so a crash or an unknown-command error also passes. It does not check the exit code or that the process ended well. This sloppiness is not documented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return (p.ended && p.out.indexOf('publicKey') === -1) || false;"
+      },
+      {
+        "sentence": "The doc names paths that do not match the script: ./console/command.js and ./console/loop.js, but the script uses spirit/console/command/script.js and spirit/console/loop/script.js. The test is named ./console.js, but it is test/script.js",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "its parts are `./console/command.js`, the command processor, and\n`./console/loop.js`"
+      },
+      {
+        "sentence": "The failure path of a rejected run(words) promise has no catch, so an error leads to an unhandled rejection. It is neither tested nor documented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": ".then(function (r) {"
+      },
+      {
+        "sentence": "The words are joined with a space, so quoting is lost. This is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "process.argv.slice(2).join(' ')"
+      },
+      {
+        "sentence": "The loop test is sloppy: it ignores quitting the loop and its exit code, and kills the child. Only the path is checked",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { W.live.kid.kill(); } catch (e) {  }"
+      },
+      {
+        "sentence": "The doc says the test judges 'path agent' with the stored path at 'app.agent', but the test state is 'spirit.app.agent' and relies on the earlier test leaving the path at app. This ordering dependence is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "s.path === 'spirit.app.agent'"
+      },
+      {
+        "sentence": "The doc says nothing about the require.main guard: when the script is required as a module it does nothing but load. This is untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (require.main === module) {"
+      },
+      {
+        "sentence": "The doc says the entry point is 'node spirit/console/script.js' and that the test runs console.js; the script itself is just a loader plus a main block. The test names 'console.js' and not script.js, which does not match",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its test: `./console.js`."
+      },
+      {
+        "sentence": "Facts list 11 requires (error, grant, peer, server, etc.) and none are used in the script; the doc does not mention them, and they look like dead requires or stale facts",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "require('../script.js');"
+      },
+      {
+        "sentence": "The doc says the card is 'gone', but the test does not verify that the card command is rejected, only that no publicKey is printed",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "`card` prints no card."
+      },
+      {
+        "sentence": "The doc claims the console enters the loop at the root and shows the prompt 'spirit: ', but the test checks only that the prompt appears, not that the loop starts at the root",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "which shows the prompt `spirit: ` at the root"
+      }
+    ]
   }
 }

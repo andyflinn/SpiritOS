@@ -1373,5 +1373,51 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7a779f844e43c1dd0dfaeec82243bffcb6a0f6f6c0f67f818537e3b604c7a2fb",
+    "head": {
+      "job": "gaps",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
+      "mode": "answered",
+      "startTime": 1797449254233,
+      "executionTime": 302578,
+      "tokensIn": 61368,
+      "tokensOut": 9507
+    },
+    "gaps": [
+      {
+        "sentence": "the spec describes the exposed function using the wrong path and a typo in the object name",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "window.spirit.required.search.contact.detail.create"
+      },
+      {
+        "sentence": "there is no test calling the create function with garbage arguments",
+        "severity": 0.5,
+        "confidence": 0.95,
+        "quote": "create: function (container, options) {"
+      },
+      {
+        "sentence": "the test for ndGovernorFacts is sloppily implemented using string slicing and vm.runInNewContext",
+        "severity": 0.3,
+        "confidence": 0.9,
+        "quote": "vm.runInNewContext('(' + SRC.slice(at, end) + ')', {})(JSON.parse(JSON.stringify(CAP_REPORT)))"
+      },
+      {
+        "sentence": "the claim that the element is only armed one at a time is not verified by a test",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "One armed at a time is the element's"
+      },
+      {
+        "sentence": "the error path in cdLoad is not properly provoked by the tests",
+        "severity": 0.2,
+        "confidence": 0.7,
+        "quote": ".catch(function (e) { cdStatus('could not read the book: ' + e.message); });"
+      }
+    ]
   }
 }

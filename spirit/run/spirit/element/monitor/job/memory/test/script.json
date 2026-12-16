@@ -613,5 +613,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5e6cf7de4c389fa18e589a1f15fa74dca73d7a3eea592296b0ce5f89dcc0930e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447678489,
+      "executionTime": 29885,
+      "tokensIn": 11092,
+      "tokensOut": 1310
+    },
+    "gaps": [
+      {
+        "sentence": "The spec says create answers { destroy() } and mode is handed on, but no test passes a mode. The test calls create(d) with no options and only checks the default 'tile' mode.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "window.__made = window.__subject.create(d);"
+      },
+      {
+        "sentence": "The spec says the value is the resident memory as bytes made readable, but the test compares the output to a copy of the script's own expression. The check is circular and the only independent check is /\\d/, which is weak. The doc doesn't mention this weakness.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const EXPECTED = \"S.formatBytes(d.memory.rss)\"; const SHAPE = /\\d/;"
+      },
+      {
+        "sentence": "The fallback '–' shown when there is no job row, no stats, or no memory is neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "tile.set(d ? valueOf(d) : '–');"
+      },
+      {
+        "sentence": "No test passes garbage arguments, such as a null or missing container, or a non-object options argument. The doc doesn't say how errors are handled.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function create(container, options) { var o = options || {};"
+      },
+      {
+        "sentence": "valueOf(d) reads d.memory.rss. If stats lack memory the placeholder '–' is shown. That branch is reachable, undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return d.memory ? S.formatBytes(d.memory.rss) : '–';"
+      },
+      {
+        "sentence": "The doc says nothing about the destroy-before-ready race (gone flag) or about destroy being called twice. Neither is tested. The test destroys only after mounting.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "parts.then(function () { if (gone) return;"
+      },
+      {
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file. The facts and the test file do not match.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The spec says a change of the row redraws 'its stats unchanged'. The test checks only that DOM mutations happen, not that the value stays the same. This is sloppy and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return n > 0 ? \"redrew\" : \"still\";"
+      },
+      {
+        "sentence": "The test for 'a later change of the row draws nothing' checks only that innerHTML is empty. It doesn't check that the watch was unsubscribed. The test also silently skips the change if the row is missing.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (before) { D.setPath(at, Object.assign({}, before, { label: \"zzafter\" }));"
+      },
+      {
+        "sentence": "The spec places the module at spirit.required..., but the test checks spirit.element.monitor.job.memory. The path names are inconsistent between spec and test.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var m = window.spirit.element.monitor.job; return !!(m && m.memory"
+      },
+      {
+        "sentence": "The paint function calls jobs().job('spirit') without a null guard. jobs() may return null if the jobs branch has no client, which would throw. This is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var job = jobs().job('spirit');"
+      },
+      {
+        "sentence": "The module's use of 'spirit.readyPromise' and the eager preloading via requireScript at the top are undocumented side effects.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "['spirit/job/script.js', 'spirit/element/monitor/value/script.js'].forEach"
+      }
+    ]
   }
 }

@@ -450,5 +450,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ff5cc43b663e3ff32abd8439690f824ccb0912071da9880a7f1effa6314e40a0",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453606299,
+      "executionTime": 27101,
+      "tokensIn": 8289,
+      "tokensOut": 1206
+    },
+    "gaps": [
+      {
+        "sentence": "None of the four exposed functions (createArrivals, createFanOut, envelopeOf, relayWordOf) is exercised by any test; the test only greps the source text for 'admit'.",
+        "severity": 0.9,
+        "confidence": 0.9,
+        "quote": "module.exports = { createArrivals: createArrivals, createFanOut: createFanOut, envelopeOf: envelopeOf, relayWordOf: relayWordOf, };"
+      },
+      {
+        "sentence": "The doc documents none of the exposed functions (createArrivals, createFanOut, envelopeOf, relayWordOf); it only states that no admitted mark exists.",
+        "severity": 0.9,
+        "confidence": 0.9,
+        "quote": "The code of `spirit/peer/arrivals/script.js` names no admitted mark."
+      },
+      {
+        "sentence": "relayWordOf parses JSON and rejects non-objects, but it has no test and no doc line, and no garbage input is tried.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "function relayWordOf(text) { if (typeof text !== 'string' || text.charAt(0) !== '{') return null;"
+      },
+      {
+        "sentence": "createArrivals subscribe delivers the backlog and marks it taken, and note, witness, pending and count are also untested and undocumented. The backlog path calls traffic.taken without checking it is a function.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "traffic.taken(backlog.map(function (row) { return row.hash; }));"
+      },
+      {
+        "sentence": "The test file has only 2 tests, but facts lists 3 more (no new files in the run folder, no temp folder, no process left behind) that do not appear in the test file. The facts and test file do not match, and the doc does not mention them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The test is sloppy: the regex /admit/i on code lines only checks the word, so a renamed admitted mark, or the word inside a string, would be missed. The code stripper regex also mishandles URLs and strings, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": ".replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1');"
+      },
+      {
+        "sentence": "The doc claims a stripper that ate the code is red, but the only check is that 'module.exports' appears. A stripper that ate other code would still pass, so the claim is only weakly verified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "its code still holding a line that is surely code"
+      },
+      {
+        "sentence": "The empty catch blocks swallow subscriber and traffic errors silently. These error paths are never provoked by any test, and the doc does not mention them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { fn(row); delivered += 1; }\n      catch (e) {  }"
+      },
+      {
+        "sentence": "In createArrivals, the `asMessage` function is a hoisted helper, and the `traffic.untaken` fallback to `traffic.read` is a second reachable path. Neither is documented nor tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (traffic && typeof traffic.untaken === 'function')"
+      },
+      {
+        "sentence": "The doc says the test is `./script.js` and was moved from the nodeStore test, but the test file is in a test folder and the doc does not name its two tests. The test is not described.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its test is `./script.js`, moved here from the old nodeStore-noAdmitHold test"
+      }
+    ]
   }
 }

@@ -464,5 +464,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9d718054c75d058ebf6dc9c9df5c6449e419bfffdb3f7b00753ec3648f2d55e5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797459072348,
+      "executionTime": 29122,
+      "tokensIn": 10055,
+      "tokensOut": 1451
+    },
+    "gaps": [
+      {
+        "sentence": "The test 'it starts no git for the tree' is not documented in the spec",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "it starts no git for the tree: it reads the files it is handed in tools.files"
+      },
+      {
+        "sentence": "Spec says a tree with no verb file is red; the script returns null (nothing judged) when no branches exist, and no test covers this",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "return all().size ? Array.from(all().keys()) : null;"
+      },
+      {
+        "sentence": "Facts list tests that are absent from the test file (the planted run is a git tree, leaves nothing new in run folder, no temp folder, no process left behind), a mismatch between facts and test; the test file has an extra git-free test not in facts",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "test.run('it starts no git for the tree: it reads the files it is handed in tools.files', 0.2"
+      },
+      {
+        "sentence": "Spec does not document the script's behaviour of skipping vendored folders and files under test (underTest, VENDORED_FOLDERS) and files whose request is not an object; no test covers them",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!/^spirit\\/.*\\.json$/.test(f) || underTest(f) || VENDORED_FOLDERS.holds(f)) return;"
+      },
+      {
+        "sentence": "No test calls the module with garbage arguments (null/undefined scriptPath, malformed JSON verb file, array request, non-object request)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "let held = null; try { held = JSON.parse(fs.readFileSync(path.join(RUN, rel), 'utf8')); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "Spec does not document the test of the get-and-set non-judgment, which references titles the script no longer emits; it only mentions it in a requirement bullet and the test is vacuous (null checks)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (await verdict(SETS, oneTitle)) === null && (await verdict('', treeTitle)) === null"
+      },
+      {
+        "sentence": "Unused exports/dead code: appliesTo always true, FORBIDS_NAMES empty, and the script requires unused tools; spec does not mark as removable; facts list many requires unused by script",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "Spec says offenders are red under their branch's script, but the test only verifies a boolean verdict, not that the failure is attributed to the branch script; the test stub ignores the title/location of each over item",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "over: function (t, severity, files, judge) { kept.push({ title: t,"
+      },
+      {
+        "sentence": "Tests use a stub reporter with swallowed errors, so provocation of errors is weak; verdict returns null on exceptions, masking failures; sloppiness undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "Script handles a script path under 'spirit/run/' prefix stripping and a non-script, non-json path (mine empty) which is never tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const rel = String(scriptPath || '').replace(/^spirit\\/run\\//, '');"
+      },
+      {
+        "sentence": "Spec says 'an argument merely beginning with op taken for it' must be tried; no test plants an argument like 'options' as the sole case. KEEPS has 'options' but only in a scripted-branch case, and the tree/verb-file cases do not assert it separately",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "plant('spirit/zz/keeps/add.json', '{ \"request\": { \"id\": \"x\", \"options\": \"x\" } }\\n');"
+      },
+      {
+        "sentence": "Script's 'op' detection via hasOwnProperty on the request only; an 'op' in the reply or optional-named 'op?' keys are not covered, and the test's 'x?' on op does not test key 'op?'",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "Object.prototype.hasOwnProperty.call(r, 'op')"
+      }
+    ]
   }
 }

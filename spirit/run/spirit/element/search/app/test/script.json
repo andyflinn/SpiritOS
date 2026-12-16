@@ -776,5 +776,147 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "fe3430a421d0654e12f649e05157147e0d7297cda5910bc7a5cabea30a1800b0",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448665605,
+      "executionTime": 53570,
+      "tokensIn": 14359,
+      "tokensOut": 2758
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list three tests that are absent from the test file, so facts and the test file disagree.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "\"it leaves nothing new in the run folder\" / \"it leaves no temp folder behind\" / \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Facts list five exposed functions besides create (list, row, rowFormAppActive, rowFormToggle, tile). None is documented and none is tested in this suite.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "\"spirit.element.search.app.list\", \"spirit.element.search.app.row\", \"spirit.element.search.app.rowFormAppActive\", \"spirit.element.search.app.rowFormToggle\", \"spirit.element.search.app.tile\""
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (no host, a non-element host, bad options), and this gap is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "function create(container, options) {"
+      },
+      {
+        "sentence": "The doc names the entry point spirit.required.search.app.create, but the test reaches it through spirit.element.search.app.create.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "spirit.required.search.app.create(host, opts)"
+      },
+      {
+        "sentence": "create depends on the list module having already resolved. If requireScript returned a pending promise, ANSWER is empty and create throws a TypeError. This race is undocumented and untested.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "return ANSWER['spirit/element/search/app/list/script.js'].create(container, options);"
+      },
+      {
+        "sentence": "A rejected load of the list module is silently swallowed, so create would fail later with an obscure error. This is undocumented and no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  })"
+      },
+      {
+        "sentence": "The doc promises opts.shells, but no test passes it and the script has no handling of it.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "opts.servers, opts.shells"
+      },
+      {
+        "sentence": "The doc says pick receives (row, key), but the test only checks the row's label and never checks key.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "opts.pick(row, key)"
+      },
+      {
+        "sentence": "The G43.21 claim (node:run apps are drawn in the pane face only, toggle followed, a filter with no button) is not verified by this test file. It is only delegated to another file.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "an app whose row says `run` ... is drawn in the pane face only, never in the dropdown or the tiles"
+      },
+      {
+        "sentence": "The fire-and-forget preload of spirit/app/script.js, which swallows its errors, is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "['spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+      },
+      {
+        "sentence": "The doc says the servers filter selects apps whose <name>.json says node.mount true. The test instead decides mount by whether server/script.js exists, and reads manifest.json.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "mount: has('spirit/app/' + n + '/server/script.js')"
+      },
+      {
+        "sentence": "The claim that a hidden row stays in the page is not tested. The test only filters out invisible rows and never asserts that they remain present.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "a row the list hides stays in the page (goal/G47.1, the search keeps its rows)"
+      },
+      {
+        "sentence": "The returned list property promised by the doc is never tested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "-> { list, refresh(), destroy() }"
+      },
+      {
+        "sentence": "The test titled 'the tree has an app that runs on the node...' checks repository fixtures rather than the script, and the doc does not document it.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "test.run('the tree has an app that runs on the node, and apps that do not'"
+      },
+      {
+        "sentence": "The script is only a thin proxy to list/script.js, so everything reachable comes from that module. The doc never says create delegates to spirit/element/search/app/list/script.js.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "keepAnswer('spirit/element/search/app/list/script.js');"
+      },
+      {
+        "sentence": "The destroy test is sloppy: it only checks that the host has zero children, not that listeners or subscriptions were released. This is not documented here.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "window.list.destroy(); return document.getElementById(\"under-test\").children.length === 0;"
+      },
+      {
+        "sentence": "The refresh test relies on a fixed 500 ms wait, so it is timing-sloppy, and this is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "setTimeout(function () { r(window.asked.length > n); }, 500);"
+      },
+      {
+        "sentence": "The test 'the app that runs on the node is switched on' and the setup tests are undocumented.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "test.run('the app that runs on the node is switched on'"
+      },
+      {
+        "sentence": "The press test clicks the last leaf containing the label, without checking it is a row element. This sloppiness is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "if (!all[i].children.length && String(all[i].innerText || \"\").indexOf(want) !== -1) hit = all[i];"
+      },
+      {
+        "sentence": "The 'grants ... among them' claim is only checked through the grants manifest label. The claim of 'an app every node has' is unverified.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "grants, an app every node has, among them."
+      },
+      {
+        "sentence": "The doc says 'Its test is ./script.js', but the test lives in a test folder five levels below the run root, so this path claim looks wrong.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its test is `./script.js`."
+      }
+    ]
   }
 }

@@ -678,5 +678,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "dc2d2304581dce073e2f30549ee13dab954167c00a7a7be85684860fefe7d786",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448570552,
+      "executionTime": 29982,
+      "tokensIn": 11208,
+      "tokensOut": 1594
+    },
+    "gaps": [
+      {
+        "sentence": "Doc names the exposed function as spirit.required.search.app.row.create, but the script/facts expose spirit.element.search.app.row.create; the doc path is wrong.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "spirit.required.search.app.row.create(row) -> a row element"
+      },
+      {
+        "sentence": "The doc says nothing about the active-cell installer: mount loads rowFormAppActive and creates it on hosts.active, and destroy drops it. It is reachable code and no test covers it.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "installer = ANSWER['spirit/element/search/app/rowFormAppActive/script.js'].create(cell, { key: key });"
+      },
+      {
+        "sentence": "The click handler on the active cell stops propagation for clicks on buttons. It is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "e.target.closest('button')) e.stopPropagation();"
+      },
+      {
+        "sentence": "The doc claim 'Who paints, listens' (apply paints what the stream changed) is only partly tested. The test calls row.apply directly and never feeds the app watch stream (A.watch / dispatch / idx.forKey).",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "off = A.watch(function (key, v) {"
+      },
+      {
+        "sentence": "The test never calls create with garbage arguments (undefined, null, non-string key, a row missing fields). The script's String() coercion and defaults for these are untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var r = row || {};"
+      },
+      {
+        "sentence": "The doc does not mention the watch subscription on the app client, the shared index, or the unsubscribe on destroy. The destroy-releases-subscription behaviour is only covered by the general tests, with no test of its own.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return function () { gone = true; if (off) off(); off = null; };"
+      },
+      {
+        "sentence": "The icon test accepts any svg or img, so it does not verify that the given glyph is painted. The loose check is not documented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "/<svg|<img/.test(await html())"
+      },
+      {
+        "sentence": "The apply test changes only the label. An icon change is never tested, although the doc and the script handle the icon too.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "window.row.apply({ label: \"Zz New Label\""
+      },
+      {
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file. The test file and the facts do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not document any of the tests listed in the test file (scratch node, load, create, label, icon, nothing else, new label paint).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its test is `./script.js`."
+      },
+      {
+        "sentence": "The 'icon and label and nothing else' test is weak: it only checks the text after mount, it depends on the earlier test's variable t, and an svg icon with no text would pass. Its sloppiness is not documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "t.split(ROW.label).join('').split(ROW.icon).join('').trim() === ''"
+      },
+      {
+        "sentence": "Error paths are swallowed by empty catch handlers (requireScript rejection, the then callback in keepAnswer). They are never provoked by a test and are undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": ".catch(function () {})"
+      },
+      {
+        "sentence": "The script has redundant code: row and icon scripts are required three times each, and the first line also requires 'spirit/app/script.js'. This looks like dead or duplicate code that the doc does not mark for removal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/element/search/app/rowFormAppActive/script.js'].forEach"
+      },
+      {
+        "sentence": "Doc says the test is './script.js', but the test file sits in a test folder and the facts list tests in it; the pointer is vague and wrong.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "Its test is `./script.js`."
+      },
+      {
+        "sentence": "The iconHtml fallback, used when the icon element is missing and which returns the escaped glyph, is unreachable in practice and untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!ANSWER['spirit/element/icon/script.js']) return esc(glyph);"
+      }
+    ]
   }
 }

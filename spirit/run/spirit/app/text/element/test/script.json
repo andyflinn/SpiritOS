@@ -783,5 +783,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "eeea676c094b6956b102e116614e9cc804e2752c1b566aa5d68de51bb535dc22",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446169496,
+      "executionTime": 29454,
+      "tokensIn": 15832,
+      "tokensOut": 1528
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests (run folder, scratch node, temp folder, process) that are not in the test file; the test file instead has 'the provided node is up for this suite'. The suite lists do not match.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "it leaves nothing new in the run folder / a scratch node comes up for this suite / it leaves no temp folder behind / it leaves no process behind"
+      },
+      {
+        "sentence": "The save failure paths ('save failed: ...' on r.ok === false or rejection) are not tested; the test only checks the happy path where the answer is ok:true. The doc does not mention them.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "status.textContent = 'save failed: ' + (r.reason || 'refused');"
+      },
+      {
+        "sentence": "The load-failure paths ('not loaded: status', 'Text could not be loaded.') are unprovoked by any test and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (r.status !== 200) { status.textContent = 'not loaded: ' + r.status; return null; }"
+      },
+      {
+        "sentence": "The picker's pick handler (selecting a file, a line hit with words) is untested and undocumented; only the path option is tested. The opts path/words/line/title are undocumented.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "pick: function (r, key) { if (!r || r.kind !== 'file') return; var hit = r.line > 0;"
+      },
+      {
+        "sentence": "The options (path, words, line, title) accepted by create are not documented; the doc says only create(container).",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (o.path) edit(String(o.path), o.words, o.line);"
+      },
+      {
+        "sentence": "The doc does not mention that 'changed on disk' / 'saved' status via the fs watch is shown, and no test covers it; this reachable behaviour is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "status.textContent = saving ? 'saved' : 'changed on disk';"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, non-string path, non-object opts).",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function create(container, opts) {"
+      },
+      {
+        "sentence": "Duplicated requireScript for 'spirit/fs/script.js' and a KEPT_BRANCHES block are redundant code. The second block uses window without a typeof guard, making the first guard pointless. Dead or duplicate code is not marked for removal.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+      },
+      {
+        "sentence": "Doc claims the tile is judged in the 'title bar' test, but the test only checks the one bar text with a prefix match. The title callback (o.title) is never tested.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "title({ file: path.split('/').pop() });"
+      },
+      {
+        "sentence": "Several tests are weak: 'its element file is there' and the source regex checks only verify text patterns; the narrow-pane test returns false if no row is found, and the save test only checks disabled state. Sloppiness is not documented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return !!code(path.join(APP, 'element', 'script.js')) || false;"
+      },
+      {
+        "sentence": "The doc does not mention the accept filter of the picker (text/, json, javascript, .md) and no test verifies it.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "accept: ['text/', 'application/json', 'application/javascript', '.md'],"
+      },
+      {
+        "sentence": "The doc says the test puts the app's switch back as found; this is done in test.after, which is not itself a test and is silent on failure (catch swallowing).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "await fetch(W.N.base + '/spirit', { method: 'POST'"
+      },
+      {
+        "sentence": "The doc says the loaded file is judged elsewhere (file app test), but this test only checks the status 'loaded', not content. Save and the CodeMirror content are unverified here. The doc claim 'they are separate from fstat' is unverified here.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(document.querySelector(\"#zzBox [data-text=status]\") || {}).textContent === \"loaded\""
+      }
+    ]
   }
 }

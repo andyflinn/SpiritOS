@@ -436,5 +436,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "27c793c65d82ce08d4f3e9ac75b12f27c5c550c3961e76d2ac6e8c2b409b769e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458447365,
+      "executionTime": 30861,
+      "tokensIn": 10097,
+      "tokensOut": 1378
+    },
+    "gaps": [
+      {
+        "sentence": "Most of the script's checks (every() branch: git tracked-file reads, run://test/ holds nothing, old run://test/ naming, testModule listing, .gitignore rules, ignored-by-git checks) are not exercised by the module test and not documented; the spec only covers the single-file check",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "test.run('.gitignore holds /spirit/run/* and !/spirit/run/spirit/', 0.4"
+      },
+      {
+        "sentence": "The spec does not document the forbids list content (six names including run://test/) nor is it tested beyond being an array",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const FORBIDS_NAMES = ['spirit/run/process', 'run://process', 'run:/process', 'spirit/run/test/', 'run://test/', 'run:/test/'];"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder behind', 'no process behind') that are absent from the test file, a mismatch; undocumented too",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "Doc does not mention that the module also forbids the old run://test/ path; the spec speaks only of the process folder",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const OLD_NAMED = new RegExp(OLD_TEST.replace"
+      },
+      {
+        "sentence": "The unforbidden() function, which blanks the module's own forbidden names, is untested and undocumented; the forbids passed in the test harness are empty so it is never exercised",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function unforbidden(rel, text) {"
+      },
+      {
+        "sentence": "No test for garbage arguments (undefined, nonexistent path, non-string scriptPath) to checks/appliesTo",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {\n  return true;"
+      },
+      {
+        "sentence": "appliesTo always returns true and is only checked to be a function; its behavior is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return true;"
+      },
+      {
+        "sentence": "The test only checks the type of the exports, resource, own and forbids contents are not verified; sloppy test not documented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "Array.isArray(RULE.forbids) && typeof RULE.checks === 'function'"
+      },
+      {
+        "sentence": "The path resolution of the scriptPath (absolute, RUN-relative, REPO-relative) and the case where the file is not found (neither every nor oneFile runs) is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "else if (full) oneFile();"
+      },
+      {
+        "sentence": "The namesProcess check swallows read errors and returns false (reads as green), an unprovoked error path that is undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "catch (e) { return false; }"
+      },
+      {
+        "sentence": "The regex also matches 'run:/process' variants and word boundaries; the test only plants the 'spirit/run/process' form, not the run://process form, in code",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const PROCESS_NAMED = /spirit\\/run\\/process\\b|run:\\/\\/?process\\b/;"
+      },
+      {
+        "sentence": "The verdict helper returns null for a missing title or an exception, so a red result could mask a failure; the red test passes only if exactly false, but the harness fakes test.run, so the real behaviour is not tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!one) return null;"
+      },
+      {
+        "sentence": "Dead/unused code: processFiles filter and the 'run:/process' forbid; the 'the modules are read' tracked list duplicates processFiles; not marked for removal",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "E.tracked = require('child_process').execFileSync('git', ['ls-files']"
+      }
+    ]
   }
 }

@@ -503,5 +503,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c9cf6e5b0d7836deaa115e47e83ab5f10751dffce1c156d4d20c14957b47021c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797452463013,
+      "executionTime": 29154,
+      "tokensIn": 10410,
+      "tokensOut": 1334
+    },
+    "gaps": [
+      {
+        "sentence": "The HAND proxy hands back no-op functions for every key. The handler-is-function test therefore cannot show that each handler is bound to the right auth function; verbs could be swapped (get→revoke) and the shape tests would pass. This sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const HAND = new Proxy({}, { get: function (t, k) { return k === 'LIST' || k === 'JOB' ? { shape: true } : function () { return function () {}; }; } });"
+      },
+      {
+        "sentence": "No test calls verbs or the verb endpoints with garbage arguments (missing key, non-string path, malformed key, empty path), and the doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "await ask(NAME + '.add', { key: MEMBER, path: W.path })"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file and not documented; the test file and facts do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Script's four verbs are wired to node.apiAuth functions (search, query, grant, revoke), but the doc never says that mapping; the doc only says handlers are 'over the owner's allow-table'. get→auth.query and delete→auth.revoke are undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'get': { handler: node.authVerb(auth.query) },"
+      },
+      {
+        "sentence": "The doc claims the answers sit over spirit/grant/auth/script.js, but the script uses node.apiAuth, not that file. The claim is not verified by the test, which uses a HAND proxy that ignores apiAuth.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "over the owner's allow-table (`spirit/grant/auth/script.js`)"
+      },
+      {
+        "sentence": "The 403 not-granted case is tested only for the node's own key. Delete of an unknown key or an unknown path, and get with bad input, are not provoked or documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "refusedAs(await ask(NAME + '.delete', { key: W.own, path: W.path }), 403, 'not-granted')"
+      },
+      {
+        "sentence": "The spec's requirement that get is false before the grant, true while it stands and false after delete is covered by several separate tests. The 'search with no words' test is not in the order of the spec and is only loosely checked: it expects exactly one grant, which depends on the ordering of earlier tests.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "same(keys, [MEMBER + '\\n' + W.path])"
+      },
+      {
+        "sentence": "The tests for spirit.fs and contact.faceable have severity 0.8, but the doc does not state it. Both tests return false if the verbs are missing, so they depend on other scripts' contents; the doc says nothing of this.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (contact.indexOf('faceable') === -1) return false;"
+      },
+      {
+        "sentence": "The tests depend on ordering and shared state (W, MEMBER), so if the scratch node fails the later tests fail too. The doc does not say so. Also, the doc does not mention the relay check is done only on the key names, not on behaviour.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return (!!got && node.length > 0 && same(Object.keys(got).sort(), node)) || false;"
+      },
+      {
+        "sentence": "The doc says search by words is matched against the grant, but the test searches only on the verb name (W.declared[0]); matching on key or label text, and the `more` pagination, are not tested or documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "ask(NAME + '.search', { text: W.declared[0] || 'zz' })"
+      }
+    ]
   }
 }

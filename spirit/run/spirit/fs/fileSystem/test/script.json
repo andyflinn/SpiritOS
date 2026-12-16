@@ -1003,5 +1003,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b5e42eff6fe2a9f1bb8f8ff1c30ef6e37d4a021ef42320eca5b340e41f933ba0",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797452139314,
+      "executionTime": 31205,
+      "tokensIn": 30519,
+      "tokensOut": 1836
+    },
+    "gaps": [
+      {
+        "sentence": "The spec says the vendored list is exactly three folders, but the script and test list four, including markdownIt.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "const VENDORED_FOLDERS = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror', 'spirit/element/markdownIt'];"
+      },
+      {
+        "sentence": "annotateFace and getAnnotations (sidecar logic) are exposed, untested and undocumented.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "function annotateFace(filePath, payload) {"
+      },
+      {
+        "sentence": "loadJsonValue and saveJsonValue are exposed, untested and undocumented. saveJsonValue ignores the owner, returns a Promise.reject on error but a plain object otherwise, and logs content to the console.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "function saveJsonValue(filePath, value) {"
+      },
+      {
+        "sentence": "The spec claims fileServable only refuses state, relay-state and sidecars, and the test for 'spirit/server/script.js' being served bypasses the spec's older refusal claims. The facts list tests (server folder refusals, DEBUG/garbageArguments, 'leaves nothing new') that are absent from the test file, and the test file has tests absent from facts.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "fileServable refuses every file under an app's server/ folder"
+      },
+      {
+        "sentence": "Facts list DEBUG/garbageArguments tests that do not exist in the test file (mismatch).",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "fileServable refuses spirit/DEBUG/garbageArguments/script.js, in the DEBUG folder, as written"
+      },
+      {
+        "sentence": "deleteFile has no direct test beyond the HTTP folder refusal, and the spec does not document it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function deleteFile(filePath, owner) {"
+      },
+      {
+        "sentence": "scanFolder's `all` parameter and its error branch are untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function scanFolder(dirPath, result = [], all = false) {"
+      },
+      {
+        "sentence": "fsPath's traversal guard (returning null) is untested, and loadFileInternal crashes in a TypeError caught by try, so it returns null silently. No tests call functions with garbage arguments, such as non-string paths or null.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (relative.startsWith('..') || path.isAbsolute(relative)) {\n    return null;"
+      },
+      {
+        "sentence": "The owner=true privileged mode is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (owner === true) return !NODE_STATE.test(canonical);"
+      },
+      {
+        "sentence": "The saveFile error branches (bad-path, error) and the deleteFile ENOENT ok are not tested or documented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return { ok: false, reason: 'bad-path' };"
+      },
+      {
+        "sentence": "The statFile function and VENDORED_LOADERS are not described in the spec at all (only the tests cover them).",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const VENDORED_LOADERS = ['spirit/element/codeMirror.js'];"
+      },
+      {
+        "sentence": "The test file uses fs before its const declaration (temporal dead zone) in the first test, so that test would throw or fail.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "fs.existsSync(path.join(RUN, 'spirit', 'fs', 'fileSystem', 'script.js'))"
+      },
+      {
+        "sentence": "The relay-state refusal is documented but never tested directly. A relay-state path is tested only with trailing-dot or space tricks.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "canonical.split('/').indexOf('relay-state') !== -1"
+      },
+      {
+        "sentence": "The spec says vendored folders are 'servable but not writable', but the test only checks files that exist, so it can pass vacuously; the isVendored helper and the VENDORED_FOLDERS.holds property attached to the frozen array are undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "VENDORED_FOLDERS.holds = isVendored;"
+      },
+      {
+        "sentence": "The hard-link and symlink tests may pass vacuously if the link cannot be made, and the junction is created on any platform; the spec says only EPERM is accepted.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "LINKED.hardMade === true && LINKED.r.hardServable === false"
+      },
+      {
+        "sentence": "There is dead code: SCAN_EXCLUDED_DIR_NAMES is only used in scanFolder, loadFileInternal is used only internally, and the unused `readSidecar` bucket checks plus the unexported statFile docs are missing. The cleanup of preferences/WRITABLE_ROOT_FILES is documented, but the dead isCoreFile coupling to coreFiles is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return spirit.requireScript('spirit/fs/coreFiles/script.js').isCore('spirit/run/' + canonical, path.resolve(ROOT_DIR, '..', '..'));"
+      }
+    ]
   }
 }

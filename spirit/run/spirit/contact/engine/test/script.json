@@ -523,5 +523,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "078aface6ebab43755ce269f23e42291d38d979422dac915ca31b73c08c3682f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446575294,
+      "executionTime": 30679,
+      "tokensIn": 13070,
+      "tokensOut": 1510
+    },
+    "gaps": [
+      {
+        "sentence": "Most exposed functions (accept, acquire, addressBook, byMyLabel, byPublicKey, forget, labelForKey, listens, load, noteLabel, setBlocked, setMyLabel, isBlocked, contacts, cardOf, sealKeyOf) have no test and no doc line; only setCard is tested/documented",
+        "severity": 0.9,
+        "confidence": 0.9,
+        "quote": "module.exports = { pushOwnNames: pushOwnNames, forget: forget, load: load, contacts: contacts,"
+      },
+      {
+        "sentence": "pushOwnNames, with its retry/timeout push logic, is exposed, untested and undocumented",
+        "severity": 0.8,
+        "confidence": 0.85,
+        "quote": "function pushOwnNames(rootDir, key, toRelayKey) {"
+      },
+      {
+        "sentence": "setCard 'not a card', 'wrong key' and 'not newer' rejection paths are untested and undocumented",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "return { ok: false, why: 'not newer', held: held.at, offered: fields.at };"
+      },
+      {
+        "sentence": "No test calls script functions with garbage arguments (null/undefined keys, non-string card text); acquire throws on missing publicKey untested",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (!peer || !peer.publicKey) throw new Error('acquire needs publicKey');"
+      },
+      {
+        "sentence": "The doc describes the engine as 'owner's acts' and the faceable verb, but the script has no faceable function; the faceable verb tests exercise another script (contact/script.js, hub.js), not this one",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "`contact.faceable {key, faceable}`, declared in `spirit/contact/script.js`"
+      },
+      {
+        "sentence": "Doc claims a stale card is not accepted/an older card cannot override is not stated; the doc does not state the newer-only rule tested implicitly by increasing 'at' values",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (held && !(fields.at > held.at))"
+      },
+      {
+        "sentence": "The faceable tests for 'taking 😏 off changes no star' and relay-with-seat behaviour are not verified: no test for faceable true on a seated relay, and the doc says its relay half is in ./hub.js which is not tested here",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "Its relay half is in `./hub.js`."
+      },
+      {
+        "sentence": "The doc claims a 'no verb sets the star' but the test checks only contact.own; other verbs (block, unblock, acquire, label) are not shown to leave the star unchanged",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "A star set or taken by any verb."
+      },
+      {
+        "sentence": "Tests are listed in facts that are not in the test file (cleanup checks: no new run folder, no temp folder, no process) and the doc does not mention them",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "Duplicated/dead alias: addressBook is merely load, and isBlocked/listens/load exports are redundant, unmarked for removal",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function addressBook(rootDir) { return load(rootDir); }"
+      },
+      {
+        "sentence": "Test setup is sloppy: tests depend on shared state W and return false when absent, so failures cascade; undocumented. Also setCard with wrong-key owner check is not tested in the node-less path",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!W.row) return false;"
+      },
+      {
+        "sentence": "Doc says this test holds only one part of it; the script's block/label/forget/acceptance logic is outside any test and the doc doesn't state the scope limit as a gap",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "This test holds one part of it (goal/G47.4)."
+      },
+      {
+        "sentence": "setCard swallows an identity load error silently, treating it as no owner; undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { me = auth.loadIdentity(rootDir).publicKey || ''; } catch (e) { me = ''; }"
+      },
+      {
+        "sentence": "Facts list many requires (peer, grant, server, etc.) that the script doesn't use, which the doc does not note",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"spirit/server/app/verbs/script.js\""
+      }
+    ]
   }
 }

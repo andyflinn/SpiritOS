@@ -70,5 +70,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d847f822d60721741405d2e1b726bd9740dc04706b818e634d218f59689f29cb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446008628,
+      "executionTime": 29465,
+      "tokensIn": 11435,
+      "tokensOut": 1467
+    },
+    "gaps": [
+      {
+        "sentence": "`timed` is exposed by open but is neither tested (VERBS omits it) nor documented in the spec's list of verbs",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "timed: function () { return timedRows.all(); },"
+      },
+      {
+        "sentence": "`owedRows` is exposed by open but is neither tested nor documented",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "owedRows: function () { return Number(owedRowCount.get().n) || 0; },"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null, undefined, wrong types) to any verb; for example purge with a non-array, or put with a null hash, which violates NOT NULL",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "purge: function (scripts) {"
+      },
+      {
+        "sentence": "The error paths are never provoked: put with a null or undefined script or hash throws a NOT NULL constraint error, and the spec does not mention it",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "put: function (script, suite, hash, changed) { putOne.run(script, suite, hash, changed); }"
+      },
+      {
+        "sentence": "The test for `timed` is missing, along with the filter on deleted = 0 and ms > 0, which is undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "SELECT suite, ms FROM suite WHERE deleted = 0 AND ms > 0"
+      },
+      {
+        "sentence": "The `ms` and `reason` setters on a pair that was never filed silently do nothing; this is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ms: function (script, suite, ms) { setMs.run(ms, script, suite); }"
+      },
+      {
+        "sentence": "The `judge` call on an unfiled or already dropped row is untested and undocumented; it also updates dropped rows",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "judged = db.prepare('UPDATE suite SET test = 0, outcome = ?, changed = ?, reason = \\'\\' WHERE script = ? AND suite = ?')"
+      },
+      {
+        "sentence": "Facts list requires (fs, grant, peer, server...) and browser/node exposure that the script does not have; the spec says it reads no file and lists no dependencies. Facts also show an empty tests list although the test file has tests, so facts and test file mismatch",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "\"tests\": [],"
+      },
+      {
+        "sentence": "The test for the fs/path/child_process absence is a regex check on the source text, so it is sloppy and bypassable with other requires; the doc doesn't say so",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!/require\\(\\s*['\"](node:)?(fs|path|child_process)['\"]\\s*\\)/.test(c)"
+      },
+      {
+        "sentence": "Facts name the exposed function as spirit.app.testicle.suite.open, but the spec does not describe the exposure and requires, which do not match the script's plain module.exports",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "module.exports = { open };"
+      },
+      {
+        "sentence": "The spec says everySuite's `deleted` is the lowest and the outcome is green only if all rows are, but the test doesn't check a mixed deleted/dropped suite or a case with a dropped row; the outcome, when mixed with rows with the empty outcome, is only weakly checked",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "MIN(deleted) AS deleted"
+      },
+      {
+        "sentence": "The ofScript sorting and the `flagged` ordering are claimed or implemented, but flagged's sort order and the ms/outcome values are not verified; the spec does not give flagged's order",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "ORDER BY script, suite');\n  const owedCount"
+      },
+      {
+        "sentence": "The `live` row order and `ms` values are not tested; `named` also filters out empty names, which is undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": ".filter(Boolean)"
+      },
+      {
+        "sentence": "The spec lists the engine's statements to be taken over, but the code has statements (timedRows, owedRowCount) with no counterpart in that list",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "the engine's statements it takes over are putSuite, goneSuitesOfScript"
+      }
+    ]
   }
 }

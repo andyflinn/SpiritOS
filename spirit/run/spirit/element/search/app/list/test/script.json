@@ -751,5 +751,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "168a470f88b681e88705e81ed780c2da913d09fd2d65310505a7e914c43a81c9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448538327,
+      "executionTime": 30857,
+      "tokensIn": 15694,
+      "tokensOut": 1594
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says a pane lists every app of the tree, but the script and the test show owned (job) apps are filtered out by default. The doc contradicts itself.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "as a pane it lists every app of the tree; it asks `app.search`"
+      },
+      {
+        "sentence": "The servers filter's predicate (active && nodeMount) is never tested for filtering behaviour. The test only counts filter buttons, and the doc does not describe the predicate.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "row.active === true && row.nodeMount === true"
+      },
+      {
+        "sentence": "No test passes garbage arguments to create, such as a missing host, null options or a non-function pick.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(host, opts) {\n    var o = opts || {};"
+      },
+      {
+        "sentence": "The script's jobs filter for the tiles face and its hidden 'tiles' filter (shellMount check) are undocumented. Doc says only 'Tiles and the desktop are as they were'.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "held && held.shellMount === true"
+      },
+      {
+        "sentence": "The tiles test checks only that apps with element/script.js appear. It never checks the shellMount condition the script applies, so the tiles filter is untested. The doc claims a tile is never shown for an app without shell:mount.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "return face !== 'tiles' || !!(held && held.shellMount === true) ? 1 : 0;"
+      },
+      {
+        "sentence": "The doc lists the 'it leaves nothing new in the run folder', 'no temp folder' and 'no process behind' tests nowhere. The facts list these tests but they are not in the test file shown, so facts and test disagree.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The search function's text handling (trim, String coercion) is never exercised. The test never types a query, so search behaviour with text is untested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "var q = String((args && args.text) || '').trim();"
+      },
+      {
+        "sentence": "The doc does not describe the options visible, onFace, face and pick, nor the placeholder 'choose an app…' and the empty text 'No app matches.'. The onFace and visible options are untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "onFace: function (f) { face = f; if (typeof o.onFace === 'function') o.onFace(f); },"
+      },
+      {
+        "sentence": "The behaviour of the watch subscription, which refreshes the list when the app cache changes, is undocumented and untested. The doc explicitly says the forgotten-branch refresh is not tried.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var off = APPS().watch(function (key) { if (!key) list.refresh(); });"
+      },
+      {
+        "sentence": "The doc's 'what the test must try to break' items (a tile for an app without a face; the active cell in a dropdown) are only loosely tested. The dropdown test checks only a subset of the tree, and nothing is checked in the tiles test for a non-app.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "A tile for an app without a face; something not an app of the tree in a dropdown"
+      },
+      {
+        "sentence": "The script has redundant code. It requires the same scripts several times (the top-level requireScript list, keepAnswer calls, then the forEach), and the 'tiles' filter has a `when` that always returns false. Neither is marked in the doc.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['spirit/element/search/script.js', 'spirit/element/search/app/row/script.js', 'spirit/element/search/app/tile/script.js'].forEach"
+      },
+      {
+        "sentence": "The destroy test checks only that the host is empty. It does not check that the watch is released or that list.destroy was called, and the doc does not mention this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "destroy: function () { off(); list.destroy(); host.innerHTML = ''; }"
+      },
+      {
+        "sentence": "The doc says the pane test reads each spirit/app/<name>/<name>.json, but the test builds its tree via LOADER.isAppPath and manifest.json, so the doc claim is untrue about the test.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "read from each `spirit/app/<name>/<name>.json`"
+      },
+      {
+        "sentence": "The doc claims the jobs toggle stands in every pane and not in tiles. The script hides it for tiles, and no test checks that.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "when: function () { return face !== 'tiles'; }"
+      }
+    ]
   }
 }

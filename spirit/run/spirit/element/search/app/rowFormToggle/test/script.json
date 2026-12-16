@@ -708,5 +708,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7db4d4b8b72c85a66c4e6a78d7dc27fa739caa4cd19754713038003f4bf469ff",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448633555,
+      "executionTime": 30615,
+      "tokensIn": 11953,
+      "tokensOut": 1534
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says a set with the state and words it already shows draws nothing, but no test calls set with an unchanged state and words to check the no-op",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (nextOn === on && nextWords === words) return;"
+      },
+      {
+        "sentence": "No test calls create or set with garbage arguments (null options, non-boolean on, non-string words, a press that is not a function, a missing host). The doc does not say how these are handled",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var on = o.on === true;\n    var words = String(o.words == null ? '' : o.words);"
+      },
+      {
+        "sentence": "The doc does not mention that set(now) with the words omitted keeps the old words, or that a null said becomes an empty string. Neither is tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var nextWords = said !== undefined ? String(said == null ? '' : said) : words;"
+      },
+      {
+        "sentence": "The doc does not mention that a non-true now (for example 'true' or 1) is coerced to off. Neither is tested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "var nextOn = now === true;"
+      },
+      {
+        "sentence": "The doc does not mention that the script loads the icon and rowForm scripts itself at load time, nor the ANSWER cache. A failed load is swallowed silently and not tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+      },
+      {
+        "sentence": "The doc says press is called, but not that its return value is passed back to the rowForm for the busy logic, nor that a missing press is tolerated. The no-press case is untested, and the busy test only checks a promise",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "press: function () { return typeof o.press === 'function' ? o.press() : undefined; }"
+      },
+      {
+        "sentence": "The doc says the test runs in a real Chrome, but the facts list three extra tests (no leftover run folder, temp folder or process) that the doc does not mention. The test file does not contain them either, which is a mismatch between facts and test",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc is silent on the root's overflow hidden style. Only a general test covers it, and no unique test does",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (root.style) root.style.overflow = 'hidden';"
+      },
+      {
+        "sentence": "The icon script is required only if window.spirit.requireScript exists, while rowForm is required unconditionally. Calling create before the async load finishes would throw, and the doc and tests never cover this",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "keepAnswer('spirit/element/rowForm/script.js');"
+      },
+      {
+        "sentence": "The doc says destroy empties its host, but the script clears host.innerHTML, which also removes siblings that are not the toggle's own. The test only checks that the host is empty and does not check that the host is shared. A destroyed toggle also still allows set, which redraws into a detached root",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "destroy: function () { host.innerHTML = ''; }"
+      },
+      {
+        "sentence": "The spec claims 'spirit.required.spirit.element...', but the test uses spirit.element.search.app.rowFormToggle. The doc's access path is not what the test verifies",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "`spirit.required.spirit.element.search.app.rowFormToggle.create(host, { on, words, press })`"
+      },
+      {
+        "sentence": "The doc claims the toggle acts exactly like the appSelector:detail switches, and that it is configurable with a description. No test compares it with the detail's switches",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it acts exactly like the two toggle switches in appSelector:detail."
+      },
+      {
+        "sentence": "The doc claims the on state shows 🟢 with button 🔴. The test only checks this after set, and not through create with on: true",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "on: o.on === true"
+      },
+      {
+        "sentence": "The test for the redrawn toggle's press is sloppy: it only checks the counter after a click. The 'still one form' test reads the state from an earlier snapshot rather than a fresh read",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "test.run('the redrawn toggle is still one rowForm', 0.2, function () {\n  if (!on) return false;"
+      }
+    ]
   }
 }

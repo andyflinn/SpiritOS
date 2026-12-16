@@ -834,5 +834,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "fb65a149ef2f971230e3728d33d42e6e7f2522412290a96590a3b3f1f2e34406",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451895442,
+      "executionTime": 45830,
+      "tokensIn": 23280,
+      "tokensOut": 3731
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says it loads on window.spirit.required.workBench. The script only sets module.exports and the test reads window.spirit.element.workBench, so the stated location is wrong.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "root.spirit = root.spirit || {};\n  module.exports = { create: create };"
+      },
+      {
+        "sentence": "The doc requires that a click after destroy does nothing. The test only calls press after destroy and never fires a click event on the destroyed container.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "a press after destroy does nothing and throws nothing"
+      },
+      {
+        "sentence": "The script marks the current tool button with data-current, a background and a border. The doc does not mention this and no test checks it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (on) b.setAttribute('data-current', 'true'); else b.removeAttribute('data-current');"
+      },
+      {
+        "sentence": "The script swallows exceptions thrown by a tool's mount and by the changed callback. This is undocumented and no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { t.mount(box); } catch (e) {  }"
+      },
+      {
+        "sentence": "No test calls create or press with garbage arguments: a null container, left/right that are not arrays, tools without a name or mount, or a malformed event.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var sides = { left: Array.isArray(o.left) ? o.left : [], right: Array.isArray(o.right) ? o.right : [] };"
+      },
+      {
+        "sentence": "The script falls back to plain text when the icon element is missing and swallows icon load failures. The doc says glyphs are painted through the icon element and does not describe the fallback, which is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "else if (!b.textContent) b.textContent = String(t.icon == null ? '' : t.icon);"
+      },
+      {
+        "sentence": "The doc says the 120-pixel minimum applies to a side pane, but only the left border is tested against it. The right border's clamp is untested. The default widths (240 for panes, 64 for strips) are neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "widths[drag.side] = Math.max(MIN_WIDTH, drag.width + (drag.side === 'left' ? moved : -moved));"
+      },
+      {
+        "sentence": "The facts list tests that are not in the test file: 'a scratch node comes up with its DEBUG on' and the 'leaves nothing / no temp folder / no process' tests. The test file's 'the node testicle provides is there with its DEBUG on' is not in the facts, so the two lists do not match.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "the node testicle provides is there with its DEBUG on"
+      },
+      {
+        "sentence": "The doc says the box a tool is mounted in scrolls inside its own height (overflow auto). The script gives that box only the fill class with no overflow, and the test only checks the class.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "box.className = 'fill';"
+      },
+      {
+        "sentence": "The tests drive the DOM through hand-written stubs. A click always resolves to a button, so a click on a non-button area and a pointerdown on a non-border are never tried. Only the hidden attribute and style regexes are checked, not real layout.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "closest: function (sel) { return /data-tool|data-side|button/.test(sel) ? button : null; }"
+      },
+      {
+        "sentence": "The doc says the border carries data-border with its side. No test checks the markup, and the stub fakes the border element.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "data-border=\"' + side + '\" style=\"flex:none;width:5px;cursor:col-resize"
+      },
+      {
+        "sentence": "Defensive and no-op code looks dead or unreachable: the `|| []` in toolOf, the `!t || !p` guard in show, the `root.spirit` assignment that is never used, and the shell-icon querySelector guard. None is marked for removal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var root = typeof window !== 'undefined' ? window : globalThis;"
+      },
+      {
+        "sentence": "The script calls changed during create for each side's initial tool, and its error handling is undocumented. The test resets the list with told.length = 0, so initial calls are untested. Changed on the right side is never tested.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "told.length = 0;"
+      },
+      {
+        "sentence": "The script escapes the tool name, title and icon, but no test supplies special characters, and the escaping is not documented.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "function esc(s) { return String(s == null ? '' : s)"
+      },
+      {
+        "sentence": "Two workbenches' prefixes are compared only through the first id of each container, which is a weak check. Duplicate tool names and a pane's width kept after collapse are untested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (c1b.order()[0] !== ids[0]) ? true : false;"
+      },
+      {
+        "sentence": "The doc's claim that Desk's item panel draws its left panels from changed is not verified by any test here.",
+        "severity": 0.15,
+        "confidence": 0.3,
+        "quote": "Desk's item panel draws its left panels from it."
+      }
+    ]
   }
 }

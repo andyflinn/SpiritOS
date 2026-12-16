@@ -697,5 +697,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "324ec3212524260130a6e7c22738000999dfa3d70f7c3ea527460acec358631e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456671234,
+      "executionTime": 32803,
+      "tokensIn": 17654,
+      "tokensOut": 1707
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file; mismatch between facts and test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "The spec does not document the owners registry (.owners files), the pid liveness check (EPERM counts as alive), or the once-per-process sweepAll flag; this reachable behaviour is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { process.kill(pid, 0); return true; } catch (e) { return !!e && e.code === 'EPERM'; }"
+      },
+      {
+        "sentence": "doorPath is tested only for equality, length and format; the hash input (rootDir) is not varied and the no-slash and empty-dir branches are not tested; garbage arguments (null, undefined) are not tested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const a = T.doorPath('/zzRoot', 'spirit/app/desk');"
+      },
+      {
+        "sentence": "No test calls tempFolder or path with garbage arguments (null, numbers, objects, undefined opts); null route becomes '' and is refused, but this is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const r = String(route == null ? '' : route);"
+      },
+      {
+        "sentence": "The sweep of the same node's own owners (sweep(opts)) for a dead process's spot within the same node is tested only through a child, and the guard that refuses deleting dirs outside the root (row.dir.indexOf(...)) is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "row.dir.indexOf(path.dirname(owners) + path.sep) === 0"
+      },
+      {
+        "sentence": "Errors when writing owner files are silently swallowed, so a failure to register is neither tested nor documented; the same for rmSync failures",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "} catch (e) {  }\n  return dir;"
+      },
+      {
+        "sentence": "The spec claims the sweep removes a root only when an hour untouched with no live owner; the test only covers the dead-owner case with a 2 hour age, and the fresh (under one hour) root staying is not tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!st.isDirectory() || Date.now() - st.mtimeMs < HOUR) return;"
+      },
+      {
+        "sentence": "The spec says doorPath is 'short for 107 characters', but nothing in the script enforces the limit; a long app name can exceed it, and the test checks only one short example",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "d.slice(d.lastIndexOf('/') + 1) + '.sock'"
+      },
+      {
+        "sentence": "Spec says the exports are tempFolder and path, but the script also exports doorPath, and doorPath is mentioned only briefly; the exposure test checks only two keys, not doorPath",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "o.k.length === 2 && o.k.every"
+      },
+      {
+        "sentence": "The spec says the sweeps cover a fresh process, but sweepAll runs only once per process (allSwept); this is not documented and not tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "let allSwept = false;"
+      },
+      {
+        "sentence": "The spec says doorPath is placed at spirit.required.spirit.tempFolder, but the test checks spirit.tempFolder; spec claims the test is the one that reads the system temp folder, though other tests also do so",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "stands at `spirit.required.spirit.tempFolder`"
+      },
+      {
+        "sentence": "The spec says 'once no live owner is left and it is an hour untouched', but the test checks the same for a dead-owner root; the sweepAll dead-owner removal of a root less than an hour old is untested, and the spec of the docs is ambiguous about spot removal vs root removal",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a dead process's spot in another node's root goes, and that root"
+      },
+      {
+        "sentence": "The 'live' sweep tests and the rest depend on a planted root in the shared system temp and a child's pid; the tests are slow and flaky (the DEAD pid may be reused), so the test is sloppy and this is undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const DEAD = (function () { const r = CP.spawnSync("
+      },
+      {
+        "sentence": "The spec says the identity key is read from identity.json, but a malformed or unreadable identity file falling back to the run path is untested (only a missing key)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "catch (e) { key = ''; }"
+      },
+      {
+        "sentence": "The sweep code uses a duplicated block in sweep and sweepAll (near dead duplicate logic), and the sweeps run on every hand-out with no spec mention",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "function sweep(opts) {"
+      }
+    ]
   }
 }

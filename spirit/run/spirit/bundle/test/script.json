@@ -526,5 +526,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cd5db2439e8fbfa22975d3a0680e65c1e33c597682ee86e26e4b585c01b389a7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446320323,
+      "executionTime": 28215,
+      "tokensIn": 8117,
+      "tokensOut": 1099
+    },
+    "gaps": [
+      {
+        "sentence": "No test exercises the verbs search, get, add or delete; the tests only check that the verbs are listed. The doc gives no note of this shallow testing",
+        "severity": 0.8,
+        "confidence": 0.7,
+        "quote": "the node serves spirit.bundle with its four verbs"
+      },
+      {
+        "sentence": "Facts list many exposed items (client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs) that the doc never mentions; only the four verbs are documented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "verbs: ['search', 'get', 'add', 'delete']"
+      },
+      {
+        "sentence": "No test calls the verbs with garbage or invalid arguments, and the doc does not say so",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "return ['add', 'delete', 'get', 'search'].every(function (x) { return v.indexOf(x) !== -1; })"
+      },
+      {
+        "sentence": "The doc does not document the facts tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind', which come from the general harness and are listed for this script",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "## What it judges"
+      },
+      {
+        "sentence": "Facts exposed list includes spirit.bundle.subscribe, unsubscribe, listener, remote, replies, debug, which have no test, and none is documented",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "spirit.bundle.subscribe"
+      },
+      {
+        "sentence": "The doc claims spirit.bundle is a table interface with search/get/add/delete semantics; no test verifies this behaviour",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "the spirit.bundle branch, a table interface"
+      },
+      {
+        "sentence": "The test 'its verbs are exactly...' accepts either an array or an object's keys, which is sloppy; the doc says nothing about this leniency",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Array.isArray(verbs) ? verbs : Object.keys(verbs || {})"
+      },
+      {
+        "sentence": "The 'node serves no auth branch' test relies on W.list from an earlier test and passes vacuously only if the list is set; the doc claims the auth folder is deleted but nothing tests that the folder is gone",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "the auth tables as orthogonal branches of their own, the auth folder \"finally deleted\""
+      },
+      {
+        "sentence": "The doc says nothing of the test's dependencies on the scratch node (providedNode), the failing 'up' check, or the client script which is only checked for existence, not loaded",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return fs.existsSync(path.join(RUN, 'spirit', 'bundle', 'client', 'script.js')) || false;"
+      },
+      {
+        "sentence": "The script file is tiny and exports only verbs, yet facts say it requires many modules (grant, peer, search, streamBundle, server/app). The doc does not explain that this is the case or the mismatch between facts and the script shown.",
+        "severity": 0.4,
+        "confidence": 0.3,
+        "quote": "module.exports = {\n  verbs: ['search', 'get', 'add', 'delete'],\n};"
+      }
+    ]
   }
 }

@@ -601,5 +601,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "78a53b814cf4f086f2188d34c557aabcb14fd198078bfc946d7a6fee34e5b698",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797445907555,
+      "executionTime": 32371,
+      "tokensIn": 13564,
+      "tokensOut": 1597
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls any function with garbage arguments (undefined name, non-string hash, missing classification object); classify with a missing object would throw and is untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "classify: function (name, c) { setClass.run(c.browserOnly, c.nodeOnly, c.reClassify, c.changed, name); }"
+      },
+      {
+        "sentence": "classify on a script never filed silently updates nothing, and classify can set values other than 0/1; neither is tested or documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "classify: function (name, c) { setClass.run("
+      },
+      {
+        "sentence": "The doc says nothing about drop or classify on unknown names, nor that errors are not provoked; no error path is tested (e.g. constraint NOT NULL on changed with undefined)",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "put: function (name, hash, changed) { putOne.run(name, hash, changed); }"
+      },
+      {
+        "sentence": "The restricted test doesn't cover gone scripts being excluded, though the doc says 'live'",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "restricted names the live, classified scripts that run in one place only"
+      },
+      {
+        "sentence": "Facts show no unique tests listed ('tests': []) although the test file has 16 tests; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"tests\": [],"
+      },
+      {
+        "sentence": "Facts list the script's requires (spirit/error, grant, peer, server...) but the script requires nothing and the doc says it reads no file; facts/doc mismatch with the actual script",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"requires\": [ \"spirit/error/script.js\", \"spirit/fs/coreFiles/script.js\""
+      },
+      {
+        "sentence": "Doc says 'the rows are read as stored (0 or 1)' but test only checks that for put-created rows and one raw row; no test enforces 0/1 constraint on classify",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "the rows are read as stored (0 or 1)"
+      },
+      {
+        "sentence": "The purge test doesn't check that purge leaves live scripts' state and doesn't test the doc claim 'so the engine can drop what hangs on them'; unverified claim",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "so the engine can drop what hangs on them"
+      },
+      {
+        "sentence": "Doc claim that the engine's statements (putScript, goneScript...) are taken over is not verified by any test; names are only 'suggestion'",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "The names are this test's suggestion; the engine's own statements"
+      },
+      {
+        "sentence": "The fs/path/child_process test is a regex check on source text only, so other ways of reading files (require of 'fs/promises', import) pass; sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!/require\\(\\s*['\"](node:)?(fs|path|child_process)['\"]\\s*\\)/.test(c)"
+      },
+      {
+        "sentence": "The doc does not mention that the facts/test describe the file-reads test and the 'exists and loads' test; those two tests are undocumented in the doc",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "The branch reads no file;"
+      },
+      {
+        "sentence": "The test for put with the same hash never checks that a gone script put back with a different hash owes classification, and 'moved only changed' for same hash is only partly checked (hash and deleted not asserted)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "same.reClassify === 0 && same.changed === 3 && same.browserOnly === 1"
+      },
+      {
+        "sentence": "Doc claims gone script excluded from unclassified/owed, but test only checks a gone script owing classification in one case; the reClassify of a gone script restored via put is not checked. Also gone() on an existing script does not reset reClassify, undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "ON CONFLICT(name) DO UPDATE SET deleted = 1, changed = excluded.changed"
+      },
+      {
+        "sentence": "The owed() 'Number(...) || 0' fallback is unreachable dead code, not marked for removal",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return Number(owingCount.get().n) || 0;"
+      },
+      {
+        "sentence": "The 'the rows are the engine's own' test and the doc's 'when it is not there' (IF NOT EXISTS reopening) are only loosely checked; reopening doesn't verify data is not wiped beyond a single row",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "open on a database that holds the table keeps it"
+      }
+    ]
   }
 }

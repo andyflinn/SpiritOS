@@ -732,5 +732,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "28a9221cad93cb19077be2d3ff52aec072d2865d29e2de22f5951d13ff082b61",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448829405,
+      "executionTime": 34649,
+      "tokensIn": 15256,
+      "tokensOut": 1635
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says that without a tree it uses this node's own tree (spirit.readyPromise then tree()). The script never does this and reads the fs cache; the test asserts the api tree is never asked.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "data: fsReads().handle('files'),"
+      },
+      {
+        "sentence": "The pane face (details, branch detail, fill class) is reachable through options.face and appears in the doc, but no test exercises it. The detail opening, clearDetail and the row element are untested.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "details: isPane ? function (row, key) {"
+      },
+      {
+        "sentence": "root.destroy is reachable and undocumented, and no test calls it.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "root.destroy = function () { clearDetail();"
+      },
+      {
+        "sentence": "Doc says the exposed call takes { face, placeholder, all, tree }, but the script also reads options.party and options.className. These are undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "options.party"
+      },
+      {
+        "sentence": "Doc says rows are the branches the party's answer names, a refusal naming none. The script's default path lists fs-cache branch folders and filters by isBranch/callable, with no documented rule that apps must be live.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return isBranch(row) && callable(row) ? 1 : 0;"
+      },
+      {
+        "sentence": "The test titled for sorted rows only sorts inside its own helper (names().sort()), so the script's sorting is never verified. The doc claims sorted rows.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": ".map(function (r) { return typeof l.opts.name === 'function' ? l.opts.name(r) : (r.name != null ? r.name : r.key); }).sort();"
+      },
+      {
+        "sentence": "Doc says a refusal ({ok:false}) names no branch. No test supplies a refusal. TREE.broken is defined but unused, and the script uses answeredIn(Object.keys-like array) on the tree.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "broken: { ok: false }"
+      },
+      {
+        "sentence": "The 'tree' event dispatched after load is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "root.dispatchEvent(new Event('tree', { bubbles: false }));"
+      },
+      {
+        "sentence": "There is no test with garbage arguments (null container or options, non-function tree, non-object or non-array answers, a rejecting fn). The rejection handler swallows errors silently.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "}, function () {  });"
+      },
+      {
+        "sentence": "Doc says root.load(fn) on a node selector is deferred and red. The script handles load without a function (resets to the node's own list), and no test covers it or any red.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!party) return made.then(function () { list.redraw(); root.dispatchEvent(new Event('tree', { bubbles: false })); });"
+      },
+      {
+        "sentence": "The doc claims root.tree is the tree drawn from. The test never checks root.tree, and the array answer is stored as a tree.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "root.tree = tree && typeof tree === 'object' ? tree : null;"
+      },
+      {
+        "sentence": "The placeholder option is documented but untested. The default 'choose a server…' is not mentioned.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "placeholder: isPane ? '' : (options.placeholder || 'choose a server…'),"
+      },
+      {
+        "sentence": "The test suite contains tests the doc's break list omits: party tree listing, load with other party, no api tree, and none is listed under 'What its test must try to break'.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "pointed at a party whose answer names spirit.relay"
+      },
+      {
+        "sentence": "The test with the severity 0.4 for 'on this node never asks api tree' passes trivially, since the script never asks. The doc claims the opposite (readyPromise then tree()).",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return !w.treeAsked || false;"
+      },
+      {
+        "sentence": "Doc says the test files are ../../row/test/script.js and ../../detail/test/script.js, and that the old factory createAppServerSelector is gone. The facts list tests such as 'leaves no temp folder behind' and the general tests, none of them documented in the doc.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Dead or unused code: the dotted() fallback branch, the 'when' filter returning false and the partyOf default 'party' are undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "when: function () { return false; }"
+      }
+    ]
   }
 }

@@ -61,5 +61,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "44e27f342f5c1300595f7e79c0dd7c56c4bcc8a5442ea4d84305d4e1ec9372ca",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456705576,
+      "executionTime": 48296,
+      "tokensIn": 9095,
+      "tokensOut": 3743
+    },
+    "gaps": [
+      {
+        "sentence": "Facts lists no tests unique to the script (tests: []), yet the test file contains about 22 test.run cases. Facts and the test file do not match.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "\"tests\": [],"
+      },
+      {
+        "sentence": "On a relay serving a single group, the script uses that group whatever the module's name. The doc says the branch is the module's name and a non-matching name gives null. The test only uses a relay whose branch matches the module name.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const branch = o.server.kind === 'relay' && groups.length === 1 ? groups[0] : (id || named);"
+      },
+      {
+        "sentence": "The script resolves the branch by trying successively shorter prefixes of the module's dotted path. The doc and tests mention only the plain module name, so this lookup is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "for (let n = dotted.length; n > 0 && !id; n--) { const d = dotted.slice(0, n).join('.'); if (tree && tree[d]) id = d; }"
+      },
+      {
+        "sentence": "No test calls make with garbage arguments of its own (undefined options, no module, a non-string module, a verbs() that throws or rejects). With ext 'json' and a server that has verbs(), a missing module makes o.module.lastIndexOf throw synchronously. The doc does not mention this.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const named = o.module.slice(o.module.lastIndexOf('/') + 1);"
+      },
+      {
+        "sentence": "Facts lists 11 required modules (error, fs/coreFiles, grant, peer, server/app and others), but the script only requires ../../script.js and spirit/limits. The facts describe a different script, or the doc and facts are stale (size 4921).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const limits = spirit.requireScript('spirit/limits/script.js');"
+      },
+      {
+        "sentence": "Error paths are never provoked: verbs() rejecting or throwing, verbs() returning a non-object or null, or a verb with no request. The doc is silent on them.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return Promise.resolve(o.server.verbs()).then(function (tree) {"
+      },
+      {
+        "sentence": "Single-argument entries (one argument of another kind or missing, the rest as declared) also get the undeclared EXTRA argument whenever every position is declared or missing. The doc says only the 'extraneous entry' and the short plain strings carry it. The test does not check that nothing is added to these entries.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "if (row.every(function (x, i) { return x === own[i] || x === 'missing'; })) a[EXTRA] = 1;"
+      },
+      {
+        "sentence": "The 1000-character LONG threshold decides whether a string entry gets the extra argument. The doc speaks of 'the long one', but the script has no separate long string; it is the 3/4-payload size. The threshold is undocumented, and the test hard-codes 1000.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (s.length <= LONG && BAD.indexOf(s) === -1) a[EXTRA] = 1;"
+      },
+      {
+        "sentence": "Verbs whose request is missing, not an object or an array are only given the four top-level garbage values. Tests cover only a keyed request (put) and an empty one (ping), and the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const keys = request && typeof request === 'object' && !Array.isArray(request) ? Object.keys(request) : [];"
+      },
+      {
+        "sentence": "The top-level garbage values (string, number, array, extra-argument object) are sent to every verb, but the test checks them only for ping, which takes nothing. Top-level null or boolean is not sent, and the doc does not say why.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const out = [\n    'garbage',\n    12345,\n    [1, 2, 3],\n    { noSuchArgumentFromGarbage: 1 },\n  ];"
+      },
+      {
+        "sentence": "The tests are sloppy. They share state through globals (N, L, Rl, put, ping) set in the first test, and the others just return false when it fails. They use one planted verb with only three arguments, a single string argument, and a single module. Several checks are weak (for example 'some' matches). The doc does not mention this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "let N = null, L = null, Rl = null, put = [], ping = [];"
+      },
+      {
+        "sentence": "A declared string value that equals one of the generated sizes or bad strings is silently skipped. This is undocumented and untested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (s === request[k]) return;"
+      },
+      {
+        "sentence": "The pairs generator greedily fills the remaining positions. It is only tested with 3 arguments of fixed kinds (and 0 for ping). Other key counts, or several string arguments with sizes and bad characters, are untested, and the doc is silent on this.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "function pairs(keys, own) {"
+      },
+      {
+        "sentence": "The doc does not document that only the `make` export exists, nor that the script depends on the global `spirit` (spirit.dottedPath) loaded by ../../script.js. The doc and tests never exercise spirit.dottedPath through a dotted module path.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "module.exports = { make: make };"
+      },
+      {
+        "sentence": "The doc says the bad strings go alone 'so they reach the handler' and that the gate refuses extra arguments. This claim about the gate is not verified by the test, which only checks the shape of the generated entries.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a bad string sent\nwith an extra argument (the gate refuses it and the handler is never reached)"
+      }
+    ]
   }
 }

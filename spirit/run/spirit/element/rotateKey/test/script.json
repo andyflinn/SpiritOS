@@ -732,5 +732,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d81a41591bd8f4010a4159629ddb64d11dd763c881a73adf96343ebf5736e61c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448104087,
+      "executionTime": 30668,
+      "tokensIn": 17896,
+      "tokensOut": 1505
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says it sets spirit.elements.rotateKey, but the script exports via module.exports and the test reads spirit.element.rotateKey. The doc names the wrong namespace.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "it sets `spirit.elements.rotateKey = { create(container) -> { destroy() } }`"
+      },
+      {
+        "sentence": "Doc says the rotation is called as spirit.required.spirit.node.api.rotate.cipher({}). The script calls S.requireScript('spirit/script.js')['rotate.cipher']({}) through keepAnswer, and the test mocks the spirit branch, not required.spirit.node.api.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "`spirit.required.spirit.node.api.rotate.cipher({})`"
+      },
+      {
+        "sentence": "The script never calls with garbage arguments. The test never calls create with a null, undefined or non-DOM container, and the script would throw on container.innerHTML. Undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function create(container) {\n    var busy = false;"
+      },
+      {
+        "sentence": "The script has a late-answer path where `gone` stops the draw after destroy during an in-flight rotate. It is not tested, and it is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function draw() {\n      if (gone) return;"
+      },
+      {
+        "sentence": "The script's refusal fallback (error, else code, else 'refused') is not tested for the code-only or 'refused' branches. The test only covers an error text and a null body.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "(r && r.body && (r.body.error || r.body.code)) || 'no answer'"
+      },
+      {
+        "sentence": "The `result.error || 'refused'` fallback in draw is unreachable, since the error is always set to a non-empty value. This is dead code and is not marked in the doc.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "esc(result.error || 'refused')"
+      },
+      {
+        "sentence": "Doc claims the test is ./script.js and that nodeInfo opening is judged elsewhere (nodeInfoRotate.js). Nothing here verifies those claims, and the test dir listed does not include them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "that opening is judged in `../../nodeInfo/test/script.js` and on a real page in `./nodeInfoRotate.js`"
+      },
+      {
+        "sentence": "The doc says a press on the disabled button while waiting must be tested. The test only checks the disabled flag and fires clicks on a mock that ignores clicks when disabled, so there is no real proof against double rotation. The sloppiness is not documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "a press on the disabled button while waiting"
+      },
+      {
+        "sentence": "Several explanation claims are tested only through code-regex checks: no api, no data-armed, no armed class. These are text-level grep tests and are weak proof of behaviour. The doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!/\\bapi\\b/.test(CODE.replace("
+      },
+      {
+        "sentence": "The test does not verify that the new card is handed to relays or that the escapeHtml fallback exists. The script's esc fallback, used when S.escapeHtml is absent, is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "S.escapeHtml ? S.escapeHtml(String(s == null ? '' : s))"
+      },
+      {
+        "sentence": "The ANSWER cache and keepAnswer helper, including the swallowed rejection, are undocumented and untested. A failed load of the arming button or the spirit branch is silently ignored.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+      },
+      {
+        "sentence": "The doc says the button hears a click on the document while armed. The test counts only 'listening === 1' on a mock and does not verify a click elsewhere disarms it.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "listening on the document while armed"
+      },
+      {
+        "sentence": "Doc says each create starts without an old result. The test checks only this one case. The doc also says the button is disabled while waiting, but the script's rotate redraws and re-attaches. A double-create case is untested.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "Every create starts disarmed and without an old result"
+      }
+    ]
   }
 }

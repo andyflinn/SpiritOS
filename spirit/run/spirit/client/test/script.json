@@ -1053,5 +1053,147 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d1b32d8345ea41b997f3d9ca0383c99f117e7ac35dbc91985f7077eb45b8c1bd",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446393643,
+      "executionTime": 46612,
+      "tokensIn": 39524,
+      "tokensOut": 3762
+    },
+    "gaps": [
+      {
+        "sentence": "The facts list tests titled with a 1 MB cap (e.g. 'on a page the cache has the 1 MB cap, the same as a process'). The test file has 512 KB titles and a different claim, so facts and test disagree.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "on a page the cache has the browser cap, 512 KB, smaller than the node cap a process has"
+      },
+      {
+        "sentence": "The exposed `card` (keep/get/watch) is neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "card: {\n        keep: function (fields) {"
+      },
+      {
+        "sentence": "The exposed `clearStore` is neither documented nor tested, though it deletes rows, tells watchers and resets the bucket.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "function clearStore(client) {"
+      },
+      {
+        "sentence": "The doc contradicts itself on the cap. The header says each client cache is a bucket of 1 MB and the cap is reduced to 1 MEGABYTE, but the requirements and the script use 512 KB on a page and 16 MB in node.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "each client cache is a listLimiter bucket of 1 MB"
+      },
+      {
+        "sentence": "The exposed `followStream` (node stream subscription, onConnection followers) is neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "api.followStream = follow;"
+      },
+      {
+        "sentence": "The exposed `whenReconnected`, `onReconnect` and the `handle().whenReconnected` hook are neither documented nor tested. The 'reconnect' tests only replay onSnapshot.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function whenReconnected(fn) {"
+      },
+      {
+        "sentence": "The exposed `recordPaths` and the `recorded` hooks in setIn and delIn are neither documented nor tested.",
+        "severity": 0.45,
+        "confidence": 0.7,
+        "quote": "function recording(fn) {"
+      },
+      {
+        "sentence": "The exposed `nodeId` (base64 to id conversion) and `storeView` have no test and no doc line.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "function nodeId(key) { return String(key || '').replace(/\\+/g, '-')"
+      },
+      {
+        "sentence": "`makeStore` extras are undocumented and untested: `handle(t)`, `watchRemote`, `watchList`, the list/ watchers fed by `listsOf`, and the remote watchers.",
+        "severity": 0.45,
+        "confidence": 0.65,
+        "quote": "Object.defineProperty(o, 'watchList', { enumerable: false, configurable: true"
+      },
+      {
+        "sentence": "`onDelete`/`onGone` handling, heartbeat jobs, the `onRelay` translator hook and the bare-job dedupe (`bareSaid`) are reachable but undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (job.alive === true && Object.keys(job).length === 2) { each('onJob', job, ''); return; }"
+      },
+      {
+        "sentence": "The global path API (getPath, setPath, mergePath, delPath, watchPath, rowsOf, seatRows, readyBranch, setQuietly) is tested only through the view. Only setPath(null) is called directly, and the doc does not say these exist.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "addTranslator: translate, setQuietly: quietly, readyBranch: ready, byteCap: cap, recordPaths: recording"
+      },
+      {
+        "sentence": "No test calls the API with garbage arguments: makeStore with a non-object or non-string name, byteCap with 0, negative or NaN, viewAt with a bad name, takeJob with arrays or primitives. The doc says nothing about this gap.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "function cap(n) {\n    if (n === undefined || onPage || !(Number(n) > 0)) return cacheMax();"
+      },
+      {
+        "sentence": "The test named 'on a reconnect what a search seated stays in the cache' never simulates a reconnect event. It only feeds snapshots and checks `!== undefined`, a weak check the doc does not flag.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "return P.get('contacts/K') !== undefined || false;"
+      },
+      {
+        "sentence": "The doc says the tree-keeping rules (deleteDirectory pruning, permanent-job key variants, `seenRenames` replay) are covered. Only createFile, changeFile and deleteFile are tested. deleteDirectory and kind:'permanent' data-key keying are not.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "if (cmd.op === 'deleteDirectory') Array.from(seenJobs.keys())"
+      },
+      {
+        "sentence": "The doc's remote-row claim lacks tests for the rejections: a non-object or array remote, an invalid module id, and a module with no store. It also lacks a test for remote watchers being told.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!/^[A-Za-z]\\w*(\\.[A-Za-z]\\w*)+$/.test(id)) return;"
+      },
+      {
+        "sentence": "Several tests depend on shared state and order, for example the exact count of 4 or 5 calls on a watcher accumulated across earlier tests. This is fragile and the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "return other.calls.length === 4 ? true : false;"
+      },
+      {
+        "sentence": "The cap-shedding logic has weak tests: the `seatEntry` rebuild branch (`again`) and the byteCap argument handling on a page are not exercised, and the cap test measures only key and JSON bytes. The doc does not note this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (gone.length && !again && S.seated > S.last.size) {"
+      },
+      {
+        "sentence": "Facts list general tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') under this script's own tests. They are absent from the test file, so facts and test disagree.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc asserts that 'appServer takes a branch's cache from its own client/script.js' and that 'appServer alone writes a cache file'. The tests check only these by regexes over source text (`cacheFile(`, `.tmp`), not behavior.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return !!/cacheFile\\(/.test(C.appServer) && /writeFileSync\\([^)]*\\.tmp/.test(C.appServer) ? true : false;"
+      },
+      {
+        "sentence": "The doc says 'a throwing one costing the others nothing' for translators, but the test only checks that nothing throws, not that the other translator still received every job. The weak coverage is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "D.addTranslator({ onJob: function () { throw new Error(); } });"
+      },
+      {
+        "sentence": "Possible dead or redundant code: the module-level `merge`/`get` branch for `!s.table` paths and the `delIn` recorded-before-check. The doc does not mark them for removal.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "function get(path) { var s = split(path); return s.key ? (s.table ? branch(path)[s.key] : undefined) : branch(path); }"
+      }
+    ]
   }
 }

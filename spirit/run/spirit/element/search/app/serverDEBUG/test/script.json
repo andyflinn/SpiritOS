@@ -794,5 +794,177 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d7281ff792fe44c6c66a652a7ae44eb2a9b9cb651c8aac38a9cac4fd66bf6c4d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448720771,
+      "executionTime": 58388,
+      "tokensIn": 18717,
+      "tokensOut": 3152
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list three tests that do not exist in the test file",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Facts list a run-folder test that is absent from the test file",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "\"title\": \"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "Facts list a temp-folder test that is absent from the test file",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The returned destroy is undocumented, and the own suite never calls it",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "return { destroy: function () { gone = true; offJobs(); offRow(); t.destroy(); } };"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments, such as a missing key, a null host or a non-string key",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "var key = String((options && options.key) || '');"
+      },
+      {
+        "sentence": "The doc names the verb DEBUG, but the script and the test call the lowercase debug",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "`<name>.DEBUG {}` then answers true"
+      },
+      {
+        "sentence": "The claim that the button stays busy until the server answers is not verified by any test",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "so the toggle's button is busy until the server answers"
+      },
+      {
+        "sentence": "Errors from press and debug are silently swallowed; this is undocumented and no failure is provoked by a test",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": ".then(null, function () {  });"
+      },
+      {
+        "sentence": "The fallback of the label to the key is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "return (r && r.label) || key;"
+      },
+      {
+        "sentence": "The new-app label test is undocumented",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "for a new app server, activated and running, the row says turn on DEBUG with its manifest's label"
+      },
+      {
+        "sentence": "The doc names the entry point under spirit.required, but the test reaches spirit.element.search.app.serverDEBUG.create",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "`spirit.required.spirit.element.search.app.serverDEBUG.create(host, { key })`"
+      },
+      {
+        "sentence": "A pending job counts as running; this is undocumented",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "var LIVE = { running: true, pending: true };"
+      },
+      {
+        "sentence": "The setup tests for scratch node, activation and page reopen are undocumented",
+        "severity": 0.2,
+        "confidence": 0.7,
+        "quote": "once its app is activated again, the server answers"
+      },
+      {
+        "sentence": "The job-data tests call the server directly and never exercise this script; this sloppiness is undocumented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "await call(N.base, ID + '.debug', { on: true });\n  const j1 = await jobOf(N.base, ID);"
+      },
+      {
+        "sentence": "create throws if the rowFormToggle answer is still a pending promise; this is undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ANSWER['spirit/element/search/app/rowFormToggle/script.js'].create(host"
+      },
+      {
+        "sentence": "create throws if the app branch is not yet resolved when watch is called synchronously; this is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var offRow = readsOf('spirit/app/script.js').watch(key"
+      },
+      {
+        "sentence": "The preload of spirit/fs/script.js is never used and is not marked for removal",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "['spirit/fs/script.js','spirit/app/script.js','spirit/job/script.js'].forEach"
+      },
+      {
+        "sentence": "Mounting calls the server's debug verb on every nodeMount app; this side effect is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "Promise.resolve(bound()).then(function (fam) { return fam.debug({}); })"
+      },
+      {
+        "sentence": "The doc says node.mount, but the script reads nodeMount",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "For an app with `node.mount` false it shows nothing"
+      },
+      {
+        "sentence": "The test that the detail is made is undocumented",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "the detail of Zz Debug is made"
+      },
+      {
+        "sentence": "The hidden checks rely on a fixed 2 s sleep, so a row drawn later would be missed",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "await sleep(2000);\n  return hidden(await view(ID))"
+      },
+      {
+        "sentence": "The row shows when no job exists but asked is set, which contradicts the doc's 'not running shows nothing'",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!serves || (!job() && asked === null)) { shown(false); return; }"
+      },
+      {
+        "sentence": "The job-data tests read the job without waiting, so they race; this is undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const j1 = await jobOf(N.base, ID);"
+      },
+      {
+        "sentence": "The doc claims about the detail's changeAppIcon and changeAppLabel loads and row spacing concern the detail script, not this one",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "The detail loads `changeAppIcon.js` and `changeAppLabel.js`, as it uses them."
+      },
+      {
+        "sentence": "The kill and node.json tests call verbs directly, so the script's own role in keeping DEBUG across a restart is untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "A killed server comes back with the DEBUG it had"
+      },
+      {
+        "sentence": "The duplicate keepAnswer of the job and app branches is undocumented internal re-requiring",
+        "severity": 0.1,
+        "confidence": 0.4,
+        "quote": "Promise.resolve(keepAnswer('spirit/job/script.js'))"
+      }
+    ]
   }
 }

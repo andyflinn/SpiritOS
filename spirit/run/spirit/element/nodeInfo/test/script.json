@@ -1038,5 +1038,201 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5f5a96a76689f930eaef852639ccf2681b9b07f27036c8e66a2695c70a7d89be",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447867579,
+      "executionTime": 76263,
+      "tokensIn": 37626,
+      "tokensOut": 3166
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the element is placed at spirit.elements.nodeInfo. The script only does module.exports, and the test reads it at spirit.element.nodeInfo.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "it sets `spirit.elements.nodeInfo = { create(container, { open }) -> { ready,"
+      },
+      {
+        "sentence": "The doc says a missing answer is said as 'node.card did not answer'. The script and its test both use 'spirit.card did not answer'.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "no answer is said as *node.card did not answer*"
+      },
+      {
+        "sentence": "The doc says the email form is handed pick: 'seated'. The script hands only relays, and the test asserts that 'pick' is absent.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "The email form picks among them (`pick: 'seated'`)"
+      },
+      {
+        "sentence": "The doc says the forms get only claimed or owned rows whose roll names a key. relaysOf passes every row, and the test asserts all four ROWS are handed over, including unclaimed B and N, which has no roll.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "only a row claimed or owned whose roll names the\n  relay's key"
+      },
+      {
+        "sentence": "The doc says the card is kept in spirit.required.spirit.data.node.data.card and asked via spirit.required.spirit.node.api.card. The script calls s.card({}) and keeps it with client.card.keep.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "keeps the answer in `spirit.required.spirit.data.node.data.card`"
+      },
+      {
+        "sentence": "The doc says the star is a row's `mine` field. The forms-part test drives the star through `faceable`.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "A star is a row's `mine`, the field faceForm reads (faceForm.js:33)"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments, such as a null container or non-object opts. create(null) would throw on container.innerHTML, and this is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "container.innerHTML = '';"
+      },
+      {
+        "sentence": "The internal relaysOf drops a get that fails or has no relay row, answers a non-array search raw, and turns a rejection into a status-0 answer. None of these paths is documented or tested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (!s || !Array.isArray(s.items)) return { status: 200, text: JSON.stringify(s || {}), body: s };"
+      },
+      {
+        "sentence": "relaysOf computes ownedUrls, claimedUrls, mustPick, relayStatus and more, but loadRelays keeps only rows. This is effectively dead code, not marked for removal.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "mustPick: ownedUrls.length > 1, relayStatus: relayStatus, more: !!s.more"
+      },
+      {
+        "sentence": "The case where the rotateKey script fails to load inside fill is never provoked. fill would reject, and ANSWER[...] being undefined would throw; this is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return ANSWER['spirit/element/rotateKey/script.js'].create(pane, {});"
+      },
+      {
+        "sentence": "The title says 'once, with an empty string', but the test checks args.relay and args.keep and that w.statuses===1, never an empty string. The doc does not note this mismatch.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "it asks spirit.relay.status once, with an empty string"
+      },
+      {
+        "sentence": "Facts list tests that the test file does not contain: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The test 'with no relay that sends mail, Info shows no email field' is not documented among requirements 9/10.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "with no relay that sends mail, Info shows no email field"
+      },
+      {
+        "sentence": "The doc says contact.search answers { status, text, body }. In the test, contact.search answers { ok, items, more }, and the status-shaped answer comes from the internal relaysOf.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "contact.search and contact.get answer as the contact branch's own `status` does"
+      },
+      {
+        "sentence": "The doc says the own stack is made with spirit.elements.panel.create and the dialog with spirit.elements.rotateKey.create. The script uses the ANSWER cache filled by requireScript, not spirit.elements.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "`spirit.elements.panel.create(its box, its page)`"
+      },
+      {
+        "sentence": "Errors thrown from a field's destroy are swallowed, but this is never tested or documented.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "made.forEach(function (m) { try { if (m && m.destroy) m.destroy(); } catch (e) {  } });"
+      },
+      {
+        "sentence": "The doc says node.rotateCipher is replaced by a recorder. The test replaces N['rotate.cipher'] from spirit/script.js.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "the page's `node.rotateCipher` is replaced by a recorder that refuses"
+      },
+      {
+        "sentence": "The doc says the parts test checks that nodeInfo asks contact.get and node.card. The parts tests only check the contact path, search relay:true, client.card.keep and the rotate text.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "it asks contact.search, contact.get and node.card, and it draws the rotate button"
+      },
+      {
+        "sentence": "The doc says spirit/script.js 'brings its data.js'. The test asserts that no data.js is required at all.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "which brings its data.js; no data.js\n  itself"
+      },
+      {
+        "sentence": "The doc says ready settles once the card is kept or said refused. ready also resolves when a part is refused, after saying 'Info could not be loaded', and that case is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "`ready` settles once the card is read and kept (or said refused)"
+      },
+      {
+        "sentence": "Facts list a long requires set (testicle, fs, types) that the script never requires. The facts do not match the script.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "\"spirit/type/string/testResult/script.js\","
+      },
+      {
+        "sentence": "The doc says the rotate test runs on `/face.html`. The test navigates to N.base + '/'.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "real clicks in a real Chrome on `/face.html`"
+      },
+      {
+        "sentence": "The doc claims each form holds a contact watch (rule/8). No test verifies this.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "each holds a contact watch, rule/8"
+      },
+      {
+        "sentence": "The case where spirit/script.js is refused inside fields (keepAnswer rejects) is never provoked. The result would be an unhandled ready rejection, and this is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return keepAnswer('spirit/script.js').then(function () {"
+      },
+      {
+        "sentence": "loadRelays only reads relays from the result's body, so the returned status and text fields are unused dead code.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "return { status: 200, text: JSON.stringify(body), body: body };"
+      },
+      {
+        "sentence": "The script hard-codes 'spirit/element/joinForm/script.js' and similar paths several times, including a top-level preload of spirit/contact and spirit/script.js. This duplicated loading is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "['spirit/contact/script.js', 'spirit/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+      },
+      {
+        "sentence": "The test 'a part refused...' only waits for settle and never checks that ready resolves or that no fields are made. This sloppiness is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "broken.els.nodeInfo.create(h8, {});\n  await settle();"
+      },
+      {
+        "sentence": "The doc says the forms test runs with the face form offering A alone, but it never documents the face-form option test, which checks a faceable mark rather than a star.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "the face form offers one relays with with a faceable mark"
+      },
+      {
+        "sentence": "The case where the card answers 200 with an empty body is untested. That path says 'spirit.card did not answer' even though the status is 200.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "if (!card || r.status !== 200) { say((card && card.error) || 'spirit.card did not answer'); return; }"
+      },
+      {
+        "sentence": "The doc says the forms run a lab node reset to the files under test (goal/G47.3). The test uses a scratchTree, not a lab node reset.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "a real node on a lab node reset to the files under test (goal/G47.3)"
+      }
+    ]
   }
 }

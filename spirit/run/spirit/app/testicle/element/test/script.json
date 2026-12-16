@@ -1546,5 +1546,51 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d7fa3a2d3a122646ffd1abedf2da0174b873e8948cae82b8630a7c2e58ea4451",
+    "head": {
+      "job": "gaps",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
+      "mode": "answered",
+      "startTime": 1797444858251,
+      "executionTime": 257693,
+      "tokensIn": 79853,
+      "tokensOut": 33453
+    },
+    "gaps": [
+      {
+        "sentence": "A workBench whose left strip holds two icons, 📁 then ⚙... and whose right strip holds none.",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "left: [{ name: 'files', icon: '📁', ... }, { name: 'run', icon: '🏃‍♂️', ... }, { name: 'documentation', icon: '📖', ... }, { name: 'configuration', icon: '⚙', ... }]"
+      },
+      {
+        "sentence": "The monitor row... The row has a constant height, and the message is ellipsed, never wrapped.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "// no test in script.js for monitor row height or ellipsis"
+      },
+      {
+        "sentence": "The run panel (the 🏃‍♂️ icon) holds the rows Run All Suites, Publish Data, Identify Gaps and Erase All Data, in that order... Erase All Data only in manual mode, none in auto.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "// no test specifically checking the run panel order in auto mode"
+      },
+      {
+        "sentence": "A click on a production file... opens one tab, active, closable... The detail shows as title row the full file name, and below it a standard testicle.suite.search.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "// no test for the presence of the classifier's row in the file detail"
+      },
+      {
+        "sentence": "The testicle search (goal/G47.1)... at the start the centre holds one tab, the testicle search... not closable; it stays first, before the script tabs, which stay closable.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return (tabs0.length === 3 && tabs0[0].closable === false && tabs0[1].closable === false && tabs0[2].closable === false ...)"
+      }
+    ]
   }
 }

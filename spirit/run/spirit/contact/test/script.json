@@ -607,5 +607,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "71a99238024f78885103d3d314931f7a88ab2ae28c258a355716280f67029cba",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446786089,
+      "executionTime": 42036,
+      "tokensIn": 13988,
+      "tokensOut": 3295
+    },
+    "gaps": [
+      {
+        "sentence": "The script lists the verbs add, claim, face, join and leave. The doc never mentions them, yet the tests exercise them.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "verbs: ['search', 'get', 'block', 'unblock', 'accept', 'label', 'forget', 'faceable', 'add', 'claim', 'face', 'join', 'leave']"
+      },
+      {
+        "sentence": "The tests for add, claim, face, join and leave are not documented in the doc.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "test.run('join names the relay by its key and takes an email; a code, and the link the relay mails, may be given'"
+      },
+      {
+        "sentence": "The test that the relay branch is gone (no spirit/relay/api.js or data.js, and no product script naming them) is undocumented. It also depends on git and the repo layout.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "the node's relay branch is gone: no spirit/relay/api.js or data.js, and no product script names them"
+      },
+      {
+        "sentence": "The script's Node branch (require('../script.js').requireScript) is never run by the test, which only runs the window path. The doc does not mention this branch.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (typeof require === 'function') require('../script.js').requireScript('spirit/contact/client/script.js'); else window.spirit..."
+      },
+      {
+        "sentence": "For claim, face and join, the test only asserts that some refusal occurs when a url is given instead of a key (!!refusedAs). It does not check the error code, so the error is not properly provoked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "!!refusedAs('claim', { url: 'https://relay.example', name: 'andy' })"
+      },
+      {
+        "sentence": "No test calls the verbs with garbage arguments (null, numbers, arrays, objects, undefined). Only 'yes' and 'not-a-key' strings are tried, and the doc does not mention this limitation.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a[f] = 'yes'; return refusedAs('search', a) === 'bad-request'"
+      },
+      {
+        "sentence": "The facts list many exposed items (client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs) that neither the doc nor the script's own tests cover. The script itself only exports verbs.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "\"spirit.contact.listener\", \"spirit.contact.remote\", \"spirit.contact.replies\", \"spirit.contact.subscribe\""
+      },
+      {
+        "sentence": "The doc says the script runs with nothing but module and exports. The test also hands it a window with spirit.requireScript, and the script needs that window to run.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "It runs with nothing but `module` and `exports`"
+      },
+      {
+        "sentence": "The doc says the test must try to break a global or require the node does not hand the script. The test only checks which paths were requested and never checks for leaked globals.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "A `require` or a global the node's `loadInterface` does not hand it."
+      },
+      {
+        "sentence": "The check that the node verifies each call before its handler is done by matching literal source strings in server/script.js. This is brittle and sloppy, and neither the doc nor the test flags it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "CHECKED_VERBS.some(function (s) { return src.indexOf(s) === -1; })"
+      },
+      {
+        "sentence": "The doc says label's myLabel passes the name rule. The test only tries a 300-character string and checks no other invalid values or the accepted boundary.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "myLabel: 'x'.repeat(300)"
+      },
+      {
+        "sentence": "The mount tests use a Proxy stub node, and they silently return false or null if the BOOT regex does not match the server text. This is sloppy and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!BOOT.test(fs.readFileSync(SERVER, 'utf8'))) return null;"
+      },
+      {
+        "sentence": "Search's q argument and the optional-argument rules of the other verbs are tested only minimally (q is only '*'). The doc does not describe q at all.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "passes('search', Object.assign({ q: '*' }, yes))"
+      },
+      {
+        "sentence": "The doc claims the test tries to break 'own taking a flag instead of true or false'. The test only checks that own is absent from the verbs and does not test faceable against the own-style misuse.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return !('own' in W.verbs) || false;"
+      },
+      {
+        "sentence": "The facts list tests that are absent from the test file and from the doc: nothing new in the run folder, no temp folder left behind, no process left behind. The facts and the test file therefore disagree on the test set.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc cites goal and box references (G47.1, G49.25, v72, v10 and others) and quotes that no test verifies. It also says the doc covers 'the node's book of peers, people and relays' while describing only the contact verbs.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Owed since the rule *\"every production script has its own test\"* (goal/G47.1, box v72)"
+      },
+      {
+        "sentence": "The verbs list is hard-coded in the script and duplicated against the per-verb json files and the node mount. The doc calls it 'the one place' while the test has to check three copies for agreement.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "exports its verbs, a list of names (goal/G49.42: the one place)"
+      }
+    ]
   }
 }

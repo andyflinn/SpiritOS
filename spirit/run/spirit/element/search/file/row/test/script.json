@@ -840,5 +840,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8ca764153bb304cbe2fa771a3b1c45a6c69e2eccf9e7f51daeef8fad21184f0b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797449726619,
+      "executionTime": 45389,
+      "tokensIn": 23258,
+      "tokensOut": 3375
+    },
+    "gaps": [
+      {
+        "sentence": "The spec says a row whose path is gone is only marked gone. The script also calls el.leave(), which removes the table row from the DOM. The test checks the removal, but the spec never mentions it.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (!v) { el.apply({ gone: true }); el.leave(); }"
+      },
+      {
+        "sentence": "The ❌ icon for a gone row and the 📂 icon for an open folder are specified and implemented, but no test exercises them. The open flag is never set and the gone icon is never drawn.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "var glyph = v.gone ? '❌' : v.kind === 'folder' ? (v.open ? '📂' : '📁') : iconOf(v.path);"
+      },
+      {
+        "sentence": "The spec says the row registers spirit.required.search.file.row.create, but the script only does module.exports = { create }. The test looks it up at spirit.element.search.file.row, so the spec names a different registration path from both.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It registers `spirit.required.search.file.row.create(row)`."
+      },
+      {
+        "sentence": "The spec's stream semantics for the file tree (createDirectory, treeComplete, deleteDirectory and the rest) belong to the fs client script, not to this script. About half of this test file exercises another script (D.takeJob, F.file), so those tests and spec lines are misattributed.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "What the stream means for the file tree"
+      },
+      {
+        "sentence": "The spec says the element loads icon, word and fstat itself, but the test only checks that the row and fs scripts were required. The time script is also required and used (when()) but is not in the spec's list.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return loaded.indexOf('spirit/element/row/script.js') !== -1 && !loaded.some("
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null, a numeric path, a missing path), and nothing in the spec covers them. The script coerces them with String(r.path || '').",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var r = row || {};\n    var p = String(r.path || '');"
+      },
+      {
+        "sentence": "The spec says the time is shown 'to the minute'. The script just passes the value to time.local, and the test compares the cell to local() output, so the minute precision is never verified.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "the time to the\n  minute."
+      },
+      {
+        "sentence": "The spec uses api.js as the example of a light-purple file, and spirit/client and spirit/contact/hub/script.js as unreserved names. The test uses script.js, spirit/hub and spirit/iconSet.json instead, so those spec claims are unverified. The spec also puts row-words.html at ./row-words.html, while the test loads it from test/.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "the file `api.js` in `spirit/app` (no `spirit.app.api`)"
+      },
+      {
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file. They come from the shared reporter and are undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Error paths are swallowed and untested: requireScript rejections are caught silently, and fs.stat or fs.delete failures, a missing fstat or icon, and a null stat in expand are never provoked. None of this is documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": ".then(listen, function () {  });"
+      },
+      {
+        "sentence": "The icon test title promises 'none 📄', but the test only asserts that 📄 is absent, so it is sloppy. The spec does not mention this.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "|| /📄/.test(k.name)"
+      },
+      {
+        "sentence": "The same Chrome or scratch-node setup precondition guards every colour test, and each returns false when it fails. These tests depend on a single scratch node and on shared state, and the spec does not say so.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const chrome = H.findChrome();\n  if (!chrome) return false;"
+      },
+      {
+        "sentence": "The script has redundant requires: the same scripts are required three times, and the first line requires fs again. The duplicate loop is dead code, and the spec does not mark it for removal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (window.spirit.requireScript) ['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/word/script.js', 'spirit/element/fstat/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
+      },
+      {
+        "sentence": "The size, modified and core repaints from the watcher are only checked for size. Changes to kind, modified and core through dispatch are not tested, nor is the unsubscribe on destroy in this suite.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "else el.apply({ kind: v.kind, size: v.size, modified: v.modified, core: v.core === true, gone: false });"
+      },
+      {
+        "sentence": "The script adds undocumented behaviour: a depth style (--depth) on the name cell, el.destroy and el.mount overrides, subscribing to word changes, and a fallback of the raw ms string when the time script is absent. The spec says nothing of these.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'<span class=\"file-depth\" style=\"--depth:'"
+      },
+      {
+        "sentence": "The spec's actions section says expandInfo asks fs.stat, but the script defines the hook as `expand`. The spec's 'what its test must try to break' list (unescaped names, a core flag dropped) is only partly attacked: a core flag is tested only at the data level.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "expand: function (el) {"
+      }
+    ]
   }
 }

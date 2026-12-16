@@ -914,5 +914,75 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a8f2cb8f03a2c5dc61c73233ca40ecd6a02ef0451416e7b1623f6f53c14d6848",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446139079,
+      "executionTime": 28950,
+      "tokensIn": 13030,
+      "tokensOut": 1067
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls take with garbage arguments (undefined, null, numbers, objects, case variants like 'Run'); only the string 'lab' is tried, and the spec doesn't say what happens for non-string kinds",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { await t.take('lab'); } catch (e) { refused = e instanceof Error; }"
+      },
+      {
+        "sentence": "The module-reads-no-file test is a regex over the source text. It only checks fs/path/child_process requires and misses other ways of reading files or spawning processes (e.g. import, other require forms, process APIs), so the spec claim is sloppily verified and this is not documented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "!/require\\(\\s*['\"](node:)?(fs|path|child_process)['\"]\\s*\\)/.test(c)"
+      },
+      {
+        "sentence": "The doc says `take` answers a release function 'when it is that kind's turn', but a rejected promise for a bad kind is not stated in the doc; it says only 'refused' (the mechanism, a rejected Promise with an Error, is undocumented)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return Promise.reject(new Error('a turn is taken by run or classify, not ' + String(kind)));"
+      },
+      {
+        "sentence": "Facts list tests (leaves nothing new in run folder, no temp folder, no process) that are not in the test file; they come from general tests and are not documented in the spec",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "\"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "The doc says a classify asked during a run waits, but the test for a run waiting on a held run is only weakly covered: the second run is never released or verified to be answered later. Ordering across a release is only partly tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const second = watch(t.take('run'));"
+      },
+      {
+        "sentence": "The spec does not document the starvation consequence of classify priority: a steady stream of classify takes can starve waiting runs, and no test covers it",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const kind = waiting.classify.length ? 'classify' : (waiting.run.length ? 'run' : '');"
+      },
+      {
+        "sentence": "The doc leaves 'The names are this test's suggestion' unverified and vague; the exported name `open` and the KINDS constant are not described. The facts list requires that the script does not use, and the doc does not explain the mismatch",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "The names are this test's suggestion."
+      },
+      {
+        "sentence": "The test of the release being called twice does not cover the double release while nobody is waiting, nor the busy/holder state after release; the holder() value after a release with waiting entries is partly checked",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a();\n  const c = watch(t.take('run'));"
+      },
+      {
+        "sentence": "The test file never checks holder() returns 'classify' while classify is held and never checks a release after which the queue is empty returns the turn to idle for classify",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const c = await t.take('classify');"
+      }
+    ]
   }
 }

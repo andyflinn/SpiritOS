@@ -458,5 +458,153 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1592a17d677517f1d03330d11780785ae0e9d72c55f58f3ca17bc24c0e214dad",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458188386,
+      "executionTime": 61076,
+      "tokensIn": 14380,
+      "tokensOut": 3284
+    },
+    "gaps": [
+      {
+        "sentence": "facts lists no exposed functions, yet the script exports appliesTo, checks, codeOf and moduleRulesAt",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "\"exposed\": []"
+      },
+      {
+        "sentence": "The whole-tree mode (checks called with no script path) and its five checks are neither tested nor documented",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "if (!arg) every();"
+      },
+      {
+        "sentence": "The red branch for a missing handed file is neither tested nor documented",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "test.run('the file handed is there', 0.2, function () { return false; }"
+      },
+      {
+        "sentence": "The page-code branch of oneFile is never provoked by a test, and the doc does not mention it",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "if (mr.page) test.run('it is page code: node never loads it'"
+      },
+      {
+        "sentence": "The require-path rule ('bad') is never provoked by a test, and its rules for ../ depth and ./own/ are undocumented",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "test.run('none of its require paths breaks the rule'"
+      },
+      {
+        "sentence": "missingRequires is never tested with a planted missing path, and its zz/noSuch exemption is undocumented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "const onPurpose = function (p) { return /(^|\\/)(zz|noSuch)[A-Za-z0-9]/.test(p); };"
+      },
+      {
+        "sentence": "The doc claims codeOf blanks strings and comments with offsets kept, but the test only covers a line comment and a single-quoted string; block comments, templates and regexes are untested, and this sloppiness is undocumented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "const blanked = RULE.codeOf(\"var a = 'require(1)'; // b\\n\", true);"
+      },
+      {
+        "sentence": "codeOf's third parameter noRegex and its regex handling (regexStarts) are reachable through the export but undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "function codeOf(src, bare, noRegex)"
+      },
+      {
+        "sentence": "The doc only says moduleRulesAt 'reads a module'; its returned shape {early, page, spirit, bad} is undocumented, and only early is tested",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "return { early: early, page: page, spirit: isSpirit, bad: bad };"
+      },
+      {
+        "sentence": "The doc does not say that appliesTo always answers true, and the test checks only its type",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "function appliesTo(scriptPath) {\n  return true;"
+      },
+      {
+        "sentence": "No test calls codeOf, moduleRulesAt or checks with garbage arguments; moduleRulesAt throws on a missing file, undocumented",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const raw = fs.readFileSync(full, 'utf8');"
+      },
+      {
+        "sentence": "The red case for spirit.js setting the global spirit after its first require is never provoked",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (sets === -1 || (first && sets > first.at)) early = true;"
+      },
+      {
+        "sentence": "The case of a non-builtin second require after spirit.js making a script early is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (other) early = true;"
+      },
+      {
+        "sentence": "Some shape rules are untested and undocumented: dotted stems, the path.join('spirit','script.js') form, and builtins allowed only after spirit",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (stem.indexOf('.') !== -1) return true;"
+      },
+      {
+        "sentence": "Excluding test files from page detection is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "const isTestFile = /(^|[\\\\/])test[\\\\/]/.test(path.relative(RUN, full));"
+      },
+      {
+        "sentence": "The floor of more than 100 files, under which the whole-tree checks are red, is undocumented",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "const floor = function (list) { return list && list.length > 100 ? list : null; };"
+      },
+      {
+        "sentence": "facts lists three tests that are not in the test file and are not listed among the general tests",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The doc does not say forbids is an empty list",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "Files under test or under vendored folders skip the shape check; this is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (/^spirit\\/.+\\.js$/.test(rel) && !underTest(rel) && !VENDORED_FOLDERS.holds(rel))"
+      },
+      {
+        "sentence": "The file lookup tries three roots (cwd, run, repo); this is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)])"
+      },
+      {
+        "sentence": "The planted-run tests never exercise the oneFile 'it requires spirit.js first' check in-process, only through the slow runner",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "else test.run('it requires spirit.js first', 0.4"
+      },
+      {
+        "sentence": "The doc's account of the deleted generalRules module and its quotes is not verified by any test",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "generalRules, deleted once split by topic"
+      }
+    ]
   }
 }

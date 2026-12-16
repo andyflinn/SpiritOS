@@ -488,5 +488,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "309b114e5718712cb7f6a1e7f1ab840d7674174a9e85771f715580e02b6183bd",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458155827,
+      "executionTime": 31156,
+      "tokensIn": 9564,
+      "tokensOut": 1540
+    },
+    "gaps": [
+      {
+        "sentence": "Spec does not document the directories skipped when searching for test/script.json (state, app-state, .git, lab), nor that the walk silently ignores unreadable directories",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const SKIP = ['state', 'app-state', '.git', 'lab'];"
+      },
+      {
+        "sentence": "No test covers the skipped directories: a test/script.json under state, app-state, .git or lab should not count as committed, and none is planted",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (SKIP.indexOf(d.name) === -1) walk(path.join(dir, d.name))"
+      },
+      {
+        "sentence": "The script's checks function returns early when a scriptPath is given, a branch neither tested nor documented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (scriptPath) return;"
+      },
+      {
+        "sentence": "The whitespace and CRLF tolerance of the line match (trim, collapse spaces, split on \\r?\\n) is not tested or documented; no test plants a line with extra spaces or CRLF",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "l.trim().replace(/\\s+/g, ' ') === LINE"
+      },
+      {
+        "sentence": "The script's appliesTo always returns false and the spec does not document this; the rule is never applied to a specific script, so only the scriptPath-empty path runs",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return false;\n}"
+      },
+      {
+        "sentence": "Test passes '' as scriptPath, so the scriptPath-given branch is never exercised; no garbage arguments are passed to appliesTo or checks",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "RULE.checks('', { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });"
+      },
+      {
+        "sentence": "The spec says the test's merge check is the red that fails when the merge breaks, but the merge result is computed at load time and silently becomes null (test fails) if .gitattributes is missing or git errors, so the failure cause is not distinguished",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!fs.existsSync(path.join(REPO, '.gitattributes'))) return null;"
+      },
+      {
+        "sentence": "The test file stubs test.over and the T harness and ignores severity; this is not documented. Spec also does not describe the test's cleanup via test.after or the 'it leaves...' general tests",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { return true; } }); }"
+      },
+      {
+        "sentence": "Facts list a test title truncated/differing from the test file, and general tests (leaves nothing new, no temp folder, no process) are not in the test file nor documented in the spec",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Spec says the sync git starts are timed and the process rule is unconfirmed; the test's git call uses timeout 20000 and the doc claim is unverified by any test",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "the sync `git` starts here are timed (the process rule's line for sync starts is not yet confirmed)"
+      },
+      {
+        "sentence": "The test 'the planted repositories are git trees' is weak: it only checks that git init/add succeeded, and the 'missing' tree has no commit, so 'committed' is not truly tested (only added)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function gitTree(side) { return gitOk(side, ['init', '-q']) && gitOk(side, ['add', '-A']); }"
+      },
+      {
+        "sentence": "The held() walk finds any test/script.json by file presence, not by being committed in git; the doc says 'committed' but the script just scans the filesystem",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "d.name === 'script.json' && path.basename(dir) === 'test'"
+      },
+      {
+        "sentence": "The unreadable .gitattributes case in the script (readFileSync catch returns false) is conflated with 'missing'; an unreadable-file error is not provoked",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "catch (e) { return false; }"
+      },
+      {
+        "sentence": "The verdict helper returns null for a missing title or a thrown error, and the tests tolerate it only through strict comparisons; the failure modes are not documented",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "if (!one) return null;"
+      }
+    ]
   }
 }

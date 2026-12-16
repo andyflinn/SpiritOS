@@ -516,5 +516,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "90eec027b6cf66e946ecfd3b45dfbd30dd4da98e6b5b85e6c725ad79d2f8c3fc",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797454040697,
+      "executionTime": 26094,
+      "tokensIn": 8795,
+      "tokensOut": 1109
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not mention that a job with no row id, a wrong job id or malformed data is silently ignored. No test sends such garbage to the translator.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!d || !d.row || !d.row.id) return;"
+      },
+      {
+        "sentence": "Doc does not state that row(key) returns null for null or empty keys. No test calls row with null, '' or garbage arguments.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "row: function (key) { return key != null && key !== '' ? HOME.get(ROWS + '/' + key) || null : null; }"
+      },
+      {
+        "sentence": "The doc claims the test tries to break 'a change that never arrives', but the test only waits for happy-path changes. It never checks that no change arrives for an ignored job or after a delete.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "A change that never arrives; a secret in a row; a deleted row kept."
+      },
+      {
+        "sentence": "Doc never says watch ignores a non-function fn. No test passes a non-function to watch or checks its return value (unwatch handle).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v);"
+      },
+      {
+        "sentence": "The doc does not describe what branch holds (a path string ending in rows). The test only checks a regex.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "get branch() { return HOME.path(ROWS); }"
+      },
+      {
+        "sentence": "The doc does not describe the translator, the 'spirit.provider.offer' job, or the `gone` flag. The delete path is reachable via gone===true but is only tested indirectly.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (d.gone === true) HOME.del(p);"
+      },
+      {
+        "sentence": "Secret test is weak: it only checks for one secret string in the row JSON. It is not documented as sloppy.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "r.indexOf('zsecretvalue') === -1"
+      },
+      {
+        "sentence": "The doc does not list or cover the three leftover/cleanup tests (no run folder, temp folder or process left). These are in facts, but the doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The watch test only checks that the changed row is reported. It does not check the row or key semantics for add or delete events, or that the callback receives the row via HOME.row.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "window.zseen.some(function (s) { return s[0] ==="
+      },
+      {
+        "sentence": "The doc does not say that rows() returns the branch of all rows. The test only checks that the id appears in the JSON, loosely.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "rows: function () { return HOME.branch(ROWS); }"
+      },
+      {
+        "sentence": "The doc does not mention the fallback that loads the client through window.spirit.requireScript or the module.exports/out handling. These paths are untested in the browser (node path).",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); });"
+      }
+    ]
   }
 }

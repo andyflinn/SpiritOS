@@ -481,5 +481,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "392a214f8f004b9927b6c848db5fe2a64587f37db7592b5ec3883702dd1dac7d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453869285,
+      "executionTime": 29342,
+      "tokensIn": 10256,
+      "tokensOut": 1455
+    },
+    "gaps": [
+      {
+        "sentence": "Most exposed functions have no test and no doc line: normalizeUrl, byUrl, byKey, pinned, check, accept (only as setup), acceptedKeys, seat, unseat, setSeated, seatedUrls, seatLabel, listed, list, unlist, assertSeeds, keepFace, faceOf. Only ownerSeat is documented and tested.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "module.exports = {\n  normalizeUrl: normalizeUrl,"
+      },
+      {
+        "sentence": "The doc says the test holds only one part of the module; it does not document the other exposed functions, e.g. the pinning functions check/accept/pinned, which are security-relevant.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "This test holds one part of it (goal/G41.30)."
+      },
+      {
+        "sentence": "No test calls any function with garbage arguments (null, undefined, non-string, empty URL or key), and the doc does not say so.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "String(publicKey == null ? '' : publicKey).trim()"
+      },
+      {
+        "sentence": "ownerSeat's guard branches are untested: empty label returns false, unknown URL returns false, already-seated returns false. The doc does not mention them.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (!String(label == null ? '' : label)) return false;\n  const row = byUrl(rootDir, url);\n  if (!row || row.seated) return false;"
+      },
+      {
+        "sentence": "Dead code: `fs` and `path` are required but unused in the script. The doc does not mark them for removal.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "const fs = require('fs');\nconst path = require('path');"
+      },
+      {
+        "sentence": "The reporter tests ('leaves nothing new in the run folder', 'no temp folder', 'no process behind') appear in facts but not in the test file or doc. The facts and the test file are mismatched.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc says a report neither sets nor clears `mine`. The test for 'does not set' only checks a row that was never starred, and the 'does not clear' test is weak. The test 'a report takes no star away either' uses an already-seated or fresh row and has no check of the label guard. The sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return !!W.b.mine || false;"
+      },
+      {
+        "sentence": "Tests end with `|| false` and `=== true || false`, which are redundant and sloppy. Chained tests depend on shared state W, so an early failure hides later ones. The test titled 'a relay row is there to report on' only checks accept returned true, not that a row exists.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return relayKeys.accept(W.home, URL_A, KEY_A) === true || false;"
+      },
+      {
+        "sentence": "The doc is silent on the accept side-effect that re-pins a URL to a new key by blanking the old key's url. Rebinding by an attacker is reachable and untested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (here && here.publicKey !== given) S.set(here.publicKey, { url: '' });"
+      },
+      {
+        "sentence": "The doc says 'What its test must try to break': a relay made mine by saying so. The test never tries a hostile report, e.g. one carrying a label or a different key, nor does ownerSeat in the script touch mine, so this is only a weak negative check. 'A star taken away by a report' is tested only by a single case.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "A relay made \"mine\" by saying so."
+      },
+      {
+        "sentence": "The ownerSeat label argument is only checked for being non-empty and is never stored, and the doc does not explain this. The label parameter is effectively a flag.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function ownerSeat(rootDir, url, label) {"
+      },
+      {
+        "sentence": "The test file's `test.after` calls nodeStore before it is defined (a declaration order problem) and cleans up twice, undocumented.",
+        "severity": 0.15,
+        "confidence": 0.3,
+        "quote": "test.after(function () { try { if (W.home) nodeStore.open(W.home).close(); }"
+      }
+    ]
   }
 }

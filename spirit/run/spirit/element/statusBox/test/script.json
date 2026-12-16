@@ -803,5 +803,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e70f1ee6487a5b8d618f58b1bc43f42d7e9ba1c034acbc26753f068962327e32",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451512265,
+      "executionTime": 30861,
+      "tokensIn": 25272,
+      "tokensOut": 1566
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests (rows 1 and 2, classifying, leaders, suites owed, run folder, temp folder, process) that are absent from the test file; the facts and the test file do not match",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "while classifying, row 2 read \"<n> of <total>\" and a script file name, n counting up"
+      },
+      {
+        "sentence": "Doc says the classify job icon is 🧮 in the manifest list, but the test section says classify 🔎 (same as gaps); the script and tests use 🧮 for classify",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "Run ▶️, classify 🔎, gaps 🔎, publishdata 📝"
+      },
+      {
+        "sentence": "Facts list test titles not in the test file (leaves no temp folder/process behind, nothing new in run folder). The test file has no such checks",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc says the box requires api.js, data.js and testicle's cache manager and loads them itself; the script requires the icon element, testicle script, job script and fs script, and the doc does not mention the job and fs parts. Doc's list is stale",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "the icon element, `spirit/client/script.js`, testicle's `api.js` and testicle's cache manager (`data.js`,"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, missing element); the script would throw on container.innerHTML",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function create(container) {"
+      },
+      {
+        "sentence": "Error paths are never provoked: failed manifest load, invalid JSON manifest, rejected parts, preferences rejection, missing job client; the doc is silent",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { m = JSON.parse(String(text)); } catch (e) { m = null; }"
+      },
+      {
+        "sentence": "Doc claims the stream sends owed, classifying messages and no doing text. This is not the script's behaviour, and the box's test does not verify it",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "The stream:** suites owed and classifications owed, sent when either changes and once to a page as it connects"
+      },
+      {
+        "sentence": "Doc claims no test titles and no results in the bar; no test in the file verifies it (the facts' tests for this are missing)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "**No test titles and no results** of suites or tests in the bar."
+      },
+      {
+        "sentence": "Two tests are red in facts (centring and mode 🖖); the doc does not mention the failing or flaky tests",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "its mode and busy icons stand vertically centred in the bubble"
+      },
+      {
+        "sentence": "Doc says counts are hidden at zero with room kept; the test only verifies the red/blue none case and not the room being kept, nor the title words for blues/reds",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "hidden at zero with its room kept"
+      },
+      {
+        "sentence": "Test job icons feed only 'running'; the aliveTimer expiry behaviour (an icon disappearing when alive runs out) is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "aliveTimer = setTimeout(function () { aliveTimer = null; drawJobs(); }, left + 50);"
+      },
+      {
+        "sentence": "Dead or unreachable code: the unused variable j in drawJobs, the J.job lookup",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "var j = J && typeof J.job === 'function' ? J.job(id) : null;"
+      },
+      {
+        "sentence": "Test only checks alarm in the title and outline; the doc doesn't describe the alarm title format, and the 'working'/'idle' title text is not tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "icon.title = (busy ? 'working' : 'idle') + (m && m.alarm ? ': ' + m.alarm : '');"
+      },
+      {
+        "sentence": "Doc says the 'mode first' is asked once and then followed; the behaviour on invalid preference (non-boolean ignored) is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (gone || !p || typeof p.interactive !== 'boolean') return;"
+      },
+      {
+        "sentence": "The test titled 'right edge of bar' blue/red uses weak tolerances; the width test for 520px allows 1px slack, loosely tested and undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "w.bar.w <= 521"
+      }
+    ]
   }
 }

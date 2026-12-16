@@ -525,5 +525,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "62569f18e8ae9439a3fed7b7f42f07d22ab220e816b0aaab75b5893f829070ce",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458049513,
+      "executionTime": 27242,
+      "tokensIn": 9355,
+      "tokensOut": 1150
+    },
+    "gaps": [
+      {
+        "sentence": "Doc claims starting a node into a lab folder follows from the rule, but no test verifies it",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "Starting a node into a lab folder follows from the same: no script outside the lab module has the folder to start it in."
+      },
+      {
+        "sentence": "Five of the seven unique tests are red (green:false) in facts, yet the doc presents the behaviour as working and documents no failure",
+        "severity": 0.8,
+        "confidence": 0.6,
+        "quote": "\"green\": false,\n        \"severity\": 0.8"
+      },
+      {
+        "sentence": "The doc does not mention the test 'the planted repositories are git trees', a test in the test file",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "test.run('the planted repositories are git trees'"
+      },
+      {
+        "sentence": "The doc does not list the SKIP folders (state, app-state, .git, lab) the script ignores, so planted files under those are unverified and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const SKIP = ['state', 'app-state', '.git', 'lab'];"
+      },
+      {
+        "sentence": "Script checks(scriptPath) returns early when a scriptPath is given and appliesTo always returns false; neither behaviour is documented or tested (tests only call checks with '')",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (scriptPath) return;"
+      },
+      {
+        "sentence": "No test passes garbage arguments to appliesTo or checks (null tools, missing tools.run, a non-string scriptPath); the doc says nothing of it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function checks(scriptPath, tools) {"
+      },
+      {
+        "sentence": "The OWN exemption 'spirit/testicle/test/any/labNodeRules/' (the rule's own folder) is neither documented nor tested; the doc lists only two lab module folders",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "'spirit/testicle/test/any/labNodeRules/'"
+      },
+      {
+        "sentence": "The mock test.over in the verdict helper is a stub that always returns true and is never exercised; the verdict helper swallows errors and returns null, which sloppily masks failures",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The rule body is `named().length === 0 || false`; sloppy, and the offending files are never reported; no test checks which files are named",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return named().length === 0 || false;"
+      },
+      {
+        "sentence": "Facts' general tests (leaves no temp folder, no process, nothing new in run) are not documented in the doc",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The regexp's variant forms (backslash separator, double quotes, the negative lookahead excluding labNodes-like names, such as lab/nodes) and the unreadable-file/directory paths are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "(?![A-Za-z])"
+      },
+      {
+        "sentence": "The script has dead or unused requires, hence 'exposed' is empty and the script's imports (e.g. fs, path) are not documented; the first require of script.js is only for side effects",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "require('../../../../script.js');"
+      }
+    ]
   }
 }

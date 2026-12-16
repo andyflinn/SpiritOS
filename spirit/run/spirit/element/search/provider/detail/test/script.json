@@ -753,5 +753,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "441ec700381d817afb50d5bbe862759736040345261ef1ac270495746d23ad34",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450634076,
+      "executionTime": 31078,
+      "tokensIn": 17818,
+      "tokensOut": 1538
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests (run-folder, temp folder, process) that are not in the test file; the mismatch between facts and test is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The state line (ok / unusable: it last failed) is neither documented nor tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "state.textContent = r.unusable ? '⚠️ unusable: it last failed' : 'ok';"
+      },
+      {
+        "sentence": "The icon picker (Icon field saving icon) is undocumented and untested for saving; the test only checks that title gets the icon",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });"
+      },
+      {
+        "sentence": "The doc says 'A field left with another text is saved', but only the label is tested; the url field save is never tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "test.run('a label left with another text is saved'"
+      },
+      {
+        "sentence": "The doc says a pairing is made and provider.offer pairings are shown, but no test checks that the pairings pane is mounted or shows the pairing; the pairing box is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "ANSWER['spirit/element/search/provider/offer/script.js'].create(pairingBox, { face: 'pane', provider: id, open: o.open })"
+      },
+      {
+        "sentence": "The doc says create takes `open`, but no test passes open; the open option is never exercised",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "create(host, { id, open, title, close })"
+      },
+      {
+        "sentence": "The doc says each folder of spirit/provider/plugin is listed by name, but the test only checks the options none and anthropic. The regexp filtering for names and the search by 'provider/plugin effort.json' is untested/undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "/^spirit\\/provider\\/plugin\\/([A-Za-z0-9._-]+)\\/effort\\.json$/"
+      },
+      {
+        "sentence": "Error paths (failed save, failed read, error text via reason) are not provoked in tests except delete; the 'said' note for save failures is untested, and the reason() fallback 'not done' is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function reason(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && (e.message || e.refusal)) || 'not done'); }"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (missing id, null options, nonexistent id, non-DOM host); the doc does not mention it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "mount(host, options || {})"
+      },
+      {
+        "sentence": "The doc claims the key is write only, but the test only checks the typed secret is absent from innerHTML, not the value property or that the empty-key case is ignored; the `if (!key.value) return` branch is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!key.value) return;"
+      },
+      {
+        "sentence": "The watch callback redrawing on an external change is not tested in the own test; the key-mismatch ignore branch is untested; the doc is silent",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (String(k) !== id) return;"
+      },
+      {
+        "sentence": "The destroy test only checks innerHTML emptiness, not that the watch subscription, icon and pairings are released; the sloppiness is undocumented. The destroy before the parts load is also untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('destroy empties its host'"
+      },
+      {
+        "sentence": "The script has a redundant wrapper `why` around `reason` and a duplicate eager requireScript of the provider branch at the top; these are redundant code, not marked for removal",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function why(e) { return reason(e); }"
+      },
+      {
+        "sentence": "The doc says the 'Delete' is armed (two presses) only implicitly; the delete's two-press behaviour is untested as such, and 'Delete this provider' row is undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "del.span.textContent = 'Delete this provider';"
+      },
+      {
+        "sentence": "The doc says the key's removal button is disabled when not set, which is neither documented nor tested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "remove.disabled = !set;"
+      }
+    ]
   }
 }

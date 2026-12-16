@@ -749,5 +749,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "13486c7a02e129cc5063d978cef35cb7a739313346f883c74fc629d4b93f5bb6",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448895700,
+      "executionTime": 31598,
+      "tokensIn": 14652,
+      "tokensOut": 1436
+    },
+    "gaps": [
+      {
+        "sentence": "The script has a whole 'pane' face (createBranchPane) reachable through options.face. The doc never mentions it and no test exercises it, so it is untested, undocumented and reachable code.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "if (o.face === 'pane') return createBranchPane(o);"
+      },
+      {
+        "sentence": "The doc says the api tree is kept once for the verb half. The test only checks that the picker never asks for the tree, and the script never keeps one. The claim does not match the code or the test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "the api tree kept once for it."
+      },
+      {
+        "sentence": "No test passes garbage arguments, such as no options, a null container or a non-object row. The script's behaviour on these is neither tested nor documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var o = options || {};"
+      },
+      {
+        "sentence": "The destroy-before-ready path (gone flag) is untested and undocumented. The destroy test runs only after the halves are made, and the early return in the parts.then callback is never exercised.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (gone) return;"
+      },
+      {
+        "sentence": "Facts list spirit.element.search.branch.verb as exposed, but the script only exports create. The doc and the tests never mention the verb exposure.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "module.exports = { create: function (container, options)"
+      },
+      {
+        "sentence": "The doc does not mention the verb change handler stopping propagation of the inner verb change. The test does not check that the inner change is stopped, so only the picker's own change surfaces.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function quiet(event) { if (event && typeof event.stopPropagation === 'function') event.stopPropagation(); }"
+      },
+      {
+        "sentence": "Failure of the half-requires is silently swallowed (empty rejection handler). This is neither tested nor documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function () {  }); else ANSWER[p] = a;"
+      },
+      {
+        "sentence": "The tests marked it leaves nothing new in the run folder, no temp folder and no process (and the general tests) appear in facts but not in the test file. This is a facts/test mismatch, and the doc does not mention them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc is silent about the 'No branch matches.' empty text and the default placeholder 'choose a branch…'. Neither is tested, since the test always passes a placeholder.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "empty: 'No branch matches.',"
+      },
+      {
+        "sentence": "The doc says the picker registers spirit.element.search.branch. The script only sets module.exports and never registers anything itself. The test claims registration but relies on PAGE_LOAD.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "It registers `spirit.element.search.branch.create(container, options)`"
+      },
+      {
+        "sentence": "The test for 'the same branch picked again' and for pick(null) is sloppy. A cleared pick is only checked once, with no change event count. The doc does not say whether a change fires on clearing.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "files.o.pick(null);"
+      },
+      {
+        "sentence": "The pick handler maps a row without a path to '', and the row.key fallback in name is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(row && (row.path || row.key))"
+      },
+      {
+        "sentence": "The test stubs both halves entirely, so the real integration of the file selector and verb dropdown is never verified. The doc does not note this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "STANDS[FILES] = function () { return { create: function (c, o) {"
+      },
+      {
+        "sentence": "The doc says nothing about the root's inline styling, the verbs-create call with empty options, or the root.destroy removing itself from its parent. The root.value in the settle function when the branch is empty is only partly tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "verbs = ANSWER['spirit/element/search/branch/verb/script.js'].create(root, {});"
+      }
+    ]
   }
 }

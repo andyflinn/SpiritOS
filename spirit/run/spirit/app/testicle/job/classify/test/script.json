@@ -718,5 +718,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b8224c8745899ff5feb6e954e899829da92b18290fb519612976252071c77246",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797445455882,
+      "executionTime": 28832,
+      "tokensIn": 11207,
+      "tokensOut": 1151
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that do not appear in the test file: mismatch between facts and test",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The spec mentions only options classifier, scripts, cwd, limitMs; the script also passes through env, which is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "env: o.env"
+      },
+      {
+        "sentence": "No test calls start with garbage arguments (no options, null, non-string scripts, undefined classifier). The script silently turns a missing classifier into an empty string and coerces scripts with String, none of it documented or tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "args: [String(o.classifier || '')].concat((o.scripts || []).map(String))"
+      },
+      {
+        "sentence": "The spec says the default for options is not documented: start() with no options is accepted and falls back to {}, untested and undocumented",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "const o = options || {};"
+      },
+      {
+        "sentence": "The spec does not document the watch: {} option passed to JOB.run, nor the job name; behavior of the watch is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "watch: {}"
+      },
+      {
+        "sentence": "The cwd option is documented but the test always passes cwd; the default (cwd undefined) is untested and the cwd effect is not verified",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "cwd: o.cwd"
+      },
+      {
+        "sentence": "The test for a nonexistent classifier is sloppy: only checks non-zero exit and ended exit; the spec says 'at once' and 'never hangs', but there is no timing check and the exit code or output is not examined",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "return (d.exitCode !== 0 && d.ended === 'exit') || false;"
+      },
+      {
+        "sentence": "The spec claims the handle answers pid, kill, onLine, done, but the script returns the JOB.run handle whole; extra members are undocumented. The ms field in done is only checked for type number",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return JOB.run({"
+      },
+      {
+        "sentence": "The spec says 'answers a handle at once' but the test only checks pid is a number, not promptness; the limit/kill tests rely on sleeps, which is sloppy and timing-dependent",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "typeof h.pid === 'number' && d.exitCode === 0"
+      },
+      {
+        "sentence": "The manifest/intrinsic test claim ('intrinsic and internal') is checked only by reading manifest.json and the absence of verbs, and the spec's 'built on spirit.job.run' is not verified by any test",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "built on `spirit.job.run`"
+      },
+      {
+        "sentence": "The spec says the names are this test's suggestion, and the engine and server (requiredBy) use the job; the spec does not mention the engine/server consumers, and the engine's test of one-at-a-time is claimed but not verified here",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "One thing at a time across run and classify (a classify asked during a run waits) is the engine's, with its own test"
+      }
+    ]
   }
 }

@@ -574,5 +574,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "2612b5f089c97e22a55e0e45e7367b365cfc4ad3c55a744144c71d02f5b2da26",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797452009761,
+      "executionTime": 31474,
+      "tokensIn": 12024,
+      "tokensOut": 1583
+    },
+    "gaps": [
+      {
+        "sentence": "Spec says the script stands at spirit.required.spirit.data.fs.data and the test reads only through it, but the test and facts use spirit.fs.client. The spec is stale about the script's location",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "it stands at\n  `spirit.required.spirit.data.fs.data`"
+      },
+      {
+        "sentence": "Spec claims another node's tree is filed under that node and that branch sits under the node that served it. The script has a single HOME with no node, and the test says 'no node in it'.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "`branch` under the node that served it. Another node's tree is filed\n  under that node."
+      },
+      {
+        "sentence": "No test calls functions with garbage arguments. Examples: file(), watch with a non-function, icons.keep(null), a non-string path, a job with null data.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "file: function (p) { return p ? HOME.get(FILES + '/' + p) || null : null; }"
+      },
+      {
+        "sentence": "The size/modified/app/branch/live flags are stored but only core is tested for 'true only'. The app, branch and live flags are untested and not documented in the spec.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "core: cmd.core === true, branch: cmd.branch === true, app: cmd.app === true, live: cmd.live === true"
+      },
+      {
+        "sentence": "The test is sloppy: the first test ('a tree is handed over') returns true unconditionally and asserts nothing. The sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "w.job({ id: 'spirit.fs', data: { treeComplete: true } });\n  return true;"
+      },
+      {
+        "sentence": "The icons.keep branch that coerces a non-object set to {} (null, string, array) is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var s = set && typeof set === 'object' ? set : {};"
+      },
+      {
+        "sentence": "Dead or unreachable code: the deleteFile and deleteDirectory ops reach the 'else' branch only for other ops. Any unknown op, such as 'foo', is treated as a create or change, which is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "} else {\n          var was = V.branch(FILES)[p] || {};"
+      },
+      {
+        "sentence": "The watch(path, fn) form that ignores a non-function fn is untested. Also untested: watch(fn) delivering the second argument v, and the call with a deeper path.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof fn === 'function') fn(v);"
+      },
+      {
+        "sentence": "The icons.watch(glyph, fn) function is only exercised for a removal. No test checks a notification on an update, and the doc gives it no behaviour detail. The icons.row of a missing glyph is checked only with ''.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "watch: function (g, fn) { return HOME.watch(ICONS + '/' + g,"
+      },
+      {
+        "sentence": "The spec's 'must try to break' list is not fully matched by the tests. The test does not check that watchers aren't told of each file while the tree arrives for a path-watch, or that an icon set that only adds is detected with an added glyph. Neither the tests-with-facts mismatch nor the hygiene tests (run folder, temp folder, process) are documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The test for deleteDirectory does not verify that the children of the folder are removed, since media/a.txt and media/b.txt are checked only by key listing. The delete path in a nested folder is not tested against an empty prefix or a path with a trailing slash.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "Object.keys(V.branch(FILES)).forEach(function (k) { if (k.indexOf(p + '/') === 0) V.del(FILES + '/' + k); });"
+      },
+      {
+        "sentence": "The treeComplete handler and the quiet state: a command arriving after ready is true is told by path, but a command before the tree (quietly) that never gets treeComplete is untested. A job with treeComplete and no data is untested too.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "if (!V.ready(FILES)) V.quietly(FILES, true);"
+      },
+      {
+        "sentence": "The spec references goals (G41.28 etc.) and a box number that the tests do not verify. The 'owed since' claim is unverified.",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "Owed since the rule *\"every production script has its own test\"*"
+      }
+    ]
   }
 }

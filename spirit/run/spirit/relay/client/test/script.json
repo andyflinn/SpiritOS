@@ -501,5 +501,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a1fd94856b88d4fbd63348ca6061597d231314491f034ce4bd6960276d7d881f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797454291883,
+      "executionTime": 37586,
+      "tokensIn": 8410,
+      "tokensOut": 2595
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says handle(branch) is a branch under the page's node. The test and script put the table in spirit.relay's own store with no node in the path, so the doc is wrong about the path.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "`handle(branch)` is that branch of the branch under the page's node"
+      },
+      {
+        "sentence": "The doc says spirit/relay/script.js is the one script that requires it. Facts list spirit/server/script.js as a second requirer, so the claim is untrue.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "the one script that requires it"
+      },
+      {
+        "sentence": "Three tests in facts are not in the test file and are not in the doc: run folder, temp folder and process checks. Facts and the test file do not match, and the doc does not cover them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc says what the test must try to break includes a handle on another branch or node. The test only calls handle('zzSeen') once. It never tries another node or branch and never checks that rows stay out of other tables.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a handle on another branch or node"
+      },
+      {
+        "sentence": "No test calls handle or watchRemote with garbage arguments, such as undefined, a non-string table or a non-function watcher. The doc says nothing about the error behaviour.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const off = w.X.watchRemote(function (r) { heard.push(r); });"
+      },
+      {
+        "sentence": "The node-require test only checks that handle is a function. It does not check that the client is the same object as the module or that nothing else requires it, so the 'the one script that requires it' claim is not verified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "typeof X.handle === 'function'"
+      },
+      {
+        "sentence": "The browser fallback path in the script, where D is missing and the client waits on window.spirit.requireScript before re-running, is not tested and not documented. The module.exports branch for out is only exercised indirectly.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+      },
+      {
+        "sentence": "The remote test is sloppy. It does not check the initial value of remote before any job, jobs of other modules being ignored, multiple watchers, or a double release. The doc does not mention these limits.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "same(first, { at: 1 }) && same(w.X.remote, { at: 2 }) && same(heard, [{ at: 1 }])"
+      },
+      {
+        "sentence": "Tests share the mutable variable w, set in the second test. If that test fails, the rest return false, so they depend on order and are not independent. The doc does not mention this.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!w) return false;"
+      },
+      {
+        "sentence": "Facts list many requires (error, fs, grant, peer, server/app and others) that the script does not have. It only requires ../../script.js and spirit/client. Facts and script disagree, and the doc says nothing about it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "require('../../script.js').requireScript('spirit/client/script.js')"
+      },
+      {
+        "sentence": "The test for 'keeps no rows' sends only one job of module spirit.relay with data.row. It does not cover jobs from other senders, and it contradicts the remote test, where jobs of that module do publish. The doc says such a job writes nothing, but remote is written by it. The doc does not explain the distinction.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "w.job({ id: 'zzOther', module: BRANCH, data: { row: { id: 2 } } });"
+      },
+      {
+        "sentence": "The doc has no per-function line for handle, remote and watchRemote beyond the bullet list: no signatures, no return values and no release semantics. Facts list no exposed functions at all, so the exposed surface is not documented anywhere.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"exposed\": []"
+      },
+      {
+        "sentence": "All behaviour is delegated to D.makeStore. The script has no logic of its own, so the tests mostly exercise spirit/client. The doc does not say the test is really testing makeStore wiring.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "D.makeStore(OUT, 'spirit.relay', function () { return {}; });"
+      },
+      {
+        "sentence": "The doc names the line 'a watch that is not let go' as a break to try. The test checks release only once, with a single event after release.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a watch that is not let go"
+      }
+    ]
   }
 }

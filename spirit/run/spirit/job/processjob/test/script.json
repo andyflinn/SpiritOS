@@ -77,5 +77,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "aaffc3f473620b46ae993bd4954f7ef8e568dba8c110502ab67d0d031d5e0c0b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453140222,
+      "executionTime": 30380,
+      "tokensIn": 7222,
+      "tokensOut": 1593
+    },
+    "gaps": [
+      {
+        "sentence": "log, complete, fail are exposed and reachable but have no test and no doc line",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "function log(message) { return report({ logMessage: message }); }\nfunction complete(data) { return report({ status: 'completed', data: data }); }\nfunction fail(e)"
+      },
+      {
+        "sentence": "publish (payload cap, PAYLOAD_MAX, dropped notice, stderr write, returns false) is exposed but untested and undocumented",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "publish-too-large: ' + size + ' bytes, the limit is ' + PAYLOAD_MAX"
+      },
+      {
+        "sentence": "publish rejects non-object/array/null input silently and returns false; garbage arguments are never tested or documented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) return false;"
+      },
+      {
+        "sentence": "The oversize-job branch in cycle (size > PAYLOAD_MAX falls back to publish) is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (size > PAYLOAD_MAX) return Promise.resolve(publish(one));"
+      },
+      {
+        "sentence": "Spec does not mention PAYLOAD_MAX limits or oversize handling at all",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const PAYLOAD_MAX = spirit.requireScript('spirit/limits/script.js').PAYLOAD_MAX;"
+      },
+      {
+        "sentence": "end() with an Error (logError) and with a result value is untested; the result/logError mapping is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (result instanceof Error) one.logError = String(result.message || result);\n  else if (result !== undefined) one.result = result;"
+      },
+      {
+        "sentence": "progress coercion of garbage args (Number(done)||0, String(text||''), invalid eta ignored) is untested and undocumented; the eta test only checks a valid number and absence",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "done: Number(done) || 0, total: Number(total) || 0, text: String(text || '')"
+      },
+      {
+        "sentence": "Facts lists no tests for the script itself (tests: []) although the test file contains many; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"tests\": [],"
+      },
+      {
+        "sentence": "Floor of eta and rejection of negative/non-finite eta untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "one.eta = Math.floor(eta);"
+      },
+      {
+        "sentence": "Spec says start refused when job open, but end resets openJob unconditionally, so start after end reopen is untested; progress/end without start (name '') is untested/undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "name: openJob === null ? '' : openJob"
+      },
+      {
+        "sentence": "Facts' requires list does not match the script's actual requires (limits, script.js); spec/doc doesn't cover dependencies",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "spirit.requireScript('spirit/limits/script.js')"
+      },
+      {
+        "sentence": "Error handling is sloppy: the unhandled-rejection swallow of spiritAsked and silent catches are undocumented and untested; failed report rejection and cycle returning false untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (spiritAsked) spiritAsked.then(null, function () {  });"
+      },
+      {
+        "sentence": "The job-open refusal is only checked by code; the message and the name argument handling (String(name||'')) are not tested, and the no-job refusal is tested only for report, not other verbs",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "refusal('job-open', 'a job is open: ' + openJob"
+      },
+      {
+        "sentence": "Test 'in order' check is sloppy: it checks states order but the fake node answers always success, so failure paths (publish rejects) are never provoked",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "res.end(JSON.stringify(b.call === 'spirit.publish' ?"
+      },
+      {
+        "sentence": "watch with non-function (reset to null) and watch not called when oversize are untested and undocumented",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "function watch(fn) { told = typeof fn === 'function' ? fn : null; }"
+      },
+      {
+        "sentence": "Spec claim 'one post' per report is not verified by a test (no count of posts)",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "with its own id (SPIRIT_JOB_ID), one post."
+      }
+    ]
   }
 }

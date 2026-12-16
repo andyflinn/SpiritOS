@@ -739,5 +739,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "30b67f6b7ecc1c67ed6bddc8d5d365cd4de8225dfd2b3eec9d848027e6d4a1cd",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451704740,
+      "executionTime": 31228,
+      "tokensIn": 19207,
+      "tokensOut": 1599
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the fields are label, persona and model only; the script also has a temperature slider field (min 0, max 2, step 0.05, none -1, colors). The field list is incomplete in the doc's bullets.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "{ field: 'temperature', label: 'Temperature', kind: 'slider', min: 0, max: 2, step: 0.05, none: -1, noneText: 'model default', colors: ['#3b82f6', '#ef4444'] }"
+      },
+      {
+        "sentence": "The reset test is red in facts, so the documented reset behaviour (back to 'model default' and -1) is not verified. The doc does not mention the failure.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "reset makes it unset again: the slider says \"model default\" and the persona holds -1"
+      },
+      {
+        "sentence": "The doc does not mention the provider dropdown in the Model picker, the all-models listing, or the 🟢 rated marker. The tests verify them, but the doc has no lines for them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "the opened Model picker has a provider dropdown, and lists every model"
+      },
+      {
+        "sentence": "The tests for filtering by provider and for the rated 🟢 marker are not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "in the opened Model picker a rated model carries 🟢 and an unrated one none"
+      },
+      {
+        "sentence": "The doc says the script places `spirit.required.spirit.element.table.persona.row`; the test checks `spirit.element.table.persona.row`, so the doc names the wrong place.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "there is no `spirit.required.spirit.element.table.persona.row`"
+      },
+      {
+        "sentence": "No test passes garbage arguments to create, such as a null container, a non-string id or a missing detail.look function. A throwing detail.look is not handled in the script and is not tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "detail && detail.look ? detail.look('persona') : null"
+      },
+      {
+        "sentence": "Errors are swallowed: a rejected row-element load or a failing create is never handled (no catch on the promise), and no test provokes or documents it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Promise.resolve(keepAnswer('spirit/element/table/row/script.js')).then(function () {"
+      },
+      {
+        "sentence": "The doc says the reset control is an assumption (a button whose text, title or aria-label says reset). The test matches it loosely by regex, so the check is sloppy and the doc does not cover that.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "/reset/i.test((x.textContent || '') + ' ' + (x.title || '')"
+      },
+      {
+        "sentence": "The model field's `only` filter (excluding models with a task) is a script behaviour. It is tested only through a real browser with one task model, and the doc does not describe the filter predicate `!r.task`.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "only: function (r) { return !r.task; }"
+      },
+      {
+        "sentence": "The doc does not mention the general and cleanup tests listed in facts (no leftover run folder, temp folder or process).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc claims the agent branch's interface 'brings its data.js'. The test only checks that the agent script is required and that data.js is not, so the claim is unverified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "which brings its\ndata.js (goal/G41.28: its table's rows are the agent branch's cache)"
+      },
+      {
+        "sentence": "The doc's test-owner claim is not verified: the field list test filters out temperature and so is partial. The slider properties (step 0.05, colors) are only partly tested. Step is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "filter(function (f) { return f.field !== 'temperature'; })"
+      },
+      {
+        "sentence": "The module-level `keepAnswer` swallows load errors for the agent script. The script requires the agent interface at load time in two places (the top-level requireScript and keepAnswer), which is redundant. Neither the doc nor a test covers this.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  })"
+      },
+      {
+        "sentence": "The browser tests share state: later tests depend on earlier ones, and a failing earlier test cascades into the later ones. The doc does not mention this sloppiness.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (!B.persona || !(await held(1.2)) || (await draw()) !== true) return false;"
+      }
+    ]
   }
 }

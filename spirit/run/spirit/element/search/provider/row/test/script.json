@@ -663,5 +663,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3e85d9b54de10366d192adbd2efe4c37b99d15efc38adb0b59848e94e69b2865",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450828823,
+      "executionTime": 29046,
+      "tokensIn": 10616,
+      "tokensOut": 1301
+    },
+    "gaps": [
+      {
+        "sentence": "The unusable mark is only tested absent on a usable provider; the '⚠️ unusable' branch is never provoked by any test and is undocumented as untested.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "{ name: 'unusable', paint: function (v) { return v.unusable ? '⚠️ unusable' : ''; } }"
+      },
+      {
+        "sentence": "The optional second argument `mark` (a function painting an extra 'mark' field) is exposed through create but is not documented, and the tests only pass a `say` object, so the mark field is never exercised.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "(typeof mark === 'function' ? [{ name: 'mark', paint: function (v) { return esc(mark(v)); } }] : [])"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null, undefined, non-object row, missing id, non-function mark); the view() coercion is untested and the doc is silent.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var r = view(row || {});"
+      },
+      {
+        "sentence": "The doc states the spec is about 'create(row)' but omits the second parameter `mark` that create accepts; the test passes an object with `say`, which the script ignores, so the doc and test mismatch the script's signature.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var el = M.create(' + JSON.stringify(row) + ', { say: function (e)"
+      },
+      {
+        "sentence": "The repaint test only checks the label; icon, url and unusable repaints are not checked, and a row that keeps old words in the other fields would pass. The doc says 'repaints as the node changes the row' generally.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "await call('spirit.provider.set', { id: W.id, label: 'zbeta' });"
+      },
+      {
+        "sentence": "The doc does not list the tests that exist (setup test, create paints, no mark, repaints) nor the general/leak tests (run folder, temp folder, process) found in facts but not in the test file shown; facts lists three leak tests not found in the test file.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc does not document the dispatch/watch subscription, the unsubscribe on destroy, or the dependence on the provider branch client, icon element and row element; the watch/dispatch behaviour is reachable but undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "off = ANSWER[BRANCH].client.watch(function (key, v)"
+      },
+      {
+        "sentence": "The icon fallback (esc(glyph) when the icon element is not loaded) is reachable but undocumented and untested.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "if (!ANSWER['spirit/element/icon/script.js']) return esc(glyph);"
+      },
+      {
+        "sentence": "The watch callback ignores deletion (falsy v) and an unmatched key; a removed provider is never tested or documented. Also the 'gone' race before ready resolves is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (key && v) idx.forKey(key).forEach"
+      },
+      {
+        "sentence": "The spec's 'what the test must try to break' claims a row that keeps old words, but only label is repainted; the 'unusable mark on a usable provider' is checked only once, before any change.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A row that keeps its old words; an unusable mark on a usable provider."
+      },
+      {
+        "sentence": "The test suite's own setup test returns `W.id !== '' || false` and the mount helper swallows failures (call returns null on error), making failure modes sloppy and undocumented.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "return r.status === 200 ? await r.json() : null; } catch (e) { return null; }"
+      }
+    ]
   }
 }

@@ -441,5 +441,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "558ced849f37705ef535c8cf1518e01527cfec9441ebded552221c775048627d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458321091,
+      "executionTime": 32556,
+      "tokensIn": 14676,
+      "tokensOut": 1796
+    },
+    "gaps": [
+      {
+        "sentence": "Doc never mentions the rules about fieldRules and buildStamp being gone; the script has these checks (test.over) and no test plants a repo breaking them",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.over('spirit/fieldRules/ is gone, and no product script names it'"
+      },
+      {
+        "sentence": "The script's checks for spirit/client/packet.js, contact.faceable, relabel/auth peer verb, .processJob are neither documented nor tested by the planted-repo test",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.over('no product script reaches processJob as a member: none names .processJob'"
+      },
+      {
+        "sentence": "The check 'no tracked file names a route under /api/' is not documented and has no test in the test file",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.over('no tracked file names a route under /api/: not the node\\'s door, not one of the relay\\'s routes'"
+      },
+      {
+        "sentence": "The check 'no tracked file names the deleted verifier' is neither documented nor tested",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.over('no tracked file names the deleted verifier, by path or by content'"
+      },
+      {
+        "sentence": "The forbids export (FORBIDS_NAMES) and the unforbidden helper are undocumented and untested in behavior; the test only checks that forbids is an array",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const FORBIDS_NAMES = ['buildStamp', 'fieldRules', 'spirit/client/packet.js', 'contact.faceable', '.processJob', 'relabel'];"
+      },
+      {
+        "sentence": "The facts list tests (leaves nothing new in run folder, no temp folder, no process) and omit the many tests in the test file (six, backup, commit); the facts and test file mismatch, and the doc does not mention the generic tests",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "test.run('six lower-case folders and no mixed-case name keep the names rule green'"
+      },
+      {
+        "sentence": "Doc claims the six-folder rule skips vendored folders and the names rule is case-sensitive; the case-sensitivity and vendored exclusion are not tested. The test does not check that lower-case in content is not counted separately, nor vendored exclusion",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const vendoredFolders = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;"
+      },
+      {
+        "sentence": "Doc says the backup rule skips the rule's own three files; test plants only one of the three own files in a keeps scenario with 'script.md' and 'script.js' but not test/script.js. Sloppy coverage of the aside exemption",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "plant('bkAside', 'spirit/testicle/test/any/oldNameRules/script.js'"
+      },
+      {
+        "sentence": "The product-script checks run only when no script path is given; with a script path nothing is checked, and this behaviour (and appliesTo always true) is undocumented; no test provides a script path or garbage arguments",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!String(ARGS[0] || '')) {"
+      },
+      {
+        "sentence": "Doc says the test plants four repositories for the six folders, but the test also plants other repos and the sixKeeps ones; the doc's description of the test is incomplete: warning.txt repos, backup repos (5) and commit repos (4) counts; the 'git trees' tests are undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('the backup and commit planted repositories are git trees', 0.2"
+      },
+      {
+        "sentence": "Test checks only first-level path-based commit and commitSelect; commitSelect folder path detection by path (not content) is untested, only 'commit' folder; also no test for commit rule skipping aside files",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "plant('cmPath', 'spirit/type/string/commit/script.js', STUB);"
+      },
+      {
+        "sentence": "Test harness verdict stubs return null/false on errors, so a crash in a rule could pass as red; red tests don't distinguish a rule failure from a harness error (not every error properly provoked)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The 'at least 100 files' guard in products() makes the product rules silently pass-through (null) on small repos; undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return files.length < 100 ? null : files;"
+      },
+      {
+        "sentence": "Dead/unused code: rawText, SH, 'fs','path' consts and unused 'REPO' pieces; sixPaths variable and 'sixPaths = null' are unneeded; not marked for removal",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "let sixPaths = null;"
+      },
+      {
+        "sentence": "The module includes a 'warning.txt' rule whose documentation only partially covers it; doc says 'add.warning.txt' but the rule matches any *.warning.txt",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return !/\\.warning\\.txt$/.test(f)"
+      }
+    ]
   }
 }

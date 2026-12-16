@@ -531,5 +531,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "07c4a197e17a862ca3304c4fd2b0de6e3ed385d477da82e1b756210c92151621",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797452171924,
+      "executionTime": 18488,
+      "tokensIn": 8090,
+      "tokensOut": 3958
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls live with garbage arguments (undefined, null, numbers, objects, or a read callback that throws); the spec requires it to be a function of the writer's shape, and the helper's 'threw' path is never asserted.",
+        "severity": 0.8,
+        "confidence": 0.85,
+        "quote": "function ask(dir, files) { try { return F.live(dir, function (p) { ... }); } catch (e) { return 'threw'; } }"
+      },
+      {
+        "sentence": "Facts list three tests (it leaves nothing new in the run folder, no temp folder, no process behind) that do not exist in the test file.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "test.run('it holds its function, live(dir, read)', ...) is the last test in the file; no 'it leaves nothing new in the run folder' test is present"
+      },
+      {
+        "sentence": "Facts list 11 'requires' (spirit/error, spirit/grant, spirit/server/app, etc.) but the script has no require call at all.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "module.exports = { live: live };"
+      },
+      {
+        "sentence": "The app-folder regex boundaries are untested: nested paths, empty app name, and traversal such as spirit/app/../x are not checked.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "if (!/^spirit\\/app\\/[^/]+$/.test(String(dir || ''))) return false;"
+      },
+      {
+        "sentence": "The script uses the global spirit without taking it first or requiring it, contrary to the convention the general test checks for production scripts.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "read(spirit.statePath(String(dir)) + '/node.json')"
+      },
+      {
+        "sentence": "The spec says 'no file, no json or false is not live' and only app folders can be live, but it does not document the read(path) callback contract or the shape the fs cache passes.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "The checks: it is a function of the shape the fs cache's writer asks it with"
+      },
+      {
+        "sentence": "Only the strict boolean true makes an app live is tested; truthy non-boolean values such as \"true\", 1, or a non-object JSON like null are untested.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "return JSON.parse(String(text)).active === true;"
+      },
+      {
+        "sentence": "The spec describes the exposed item as a function, but the script exposes an object with a live member; the doc does not mention the exposed object shape.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "module.exports = { live: live };"
+      },
+      {
+        "sentence": "The first test spawns a child Node process with a 20 second timeout yet is run on the quick time limit, a sloppy mismatch not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "], { cwd: run, encoding: 'utf8', timeout: 20000 });"
+      },
+      {
+        "sentence": "The tests assume spirit.statePath maps spirit/app/zz to spirit/state/app/zz, but no test verifies statePath, so a wrong mapping would still pass or fail the wrong way.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "ask('spirit/app/zz', { 'spirit/state/app/zz/node.json': '{\"active\":true}' }) === true"
+      },
+      {
+        "sentence": "The module-loading test uses an unused directory-walk loop and a fallback to null on any error, so a broken load is not distinguished from a wrong shape; this sloppiness is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "while (run !== P.dirname(run) && !require('fs').existsSync(P.join(run, 'spirit', 'script.js'))) run = P.dirname(run);"
+      },
+      {
+        "sentence": "The '|| false' idiom on every test return masks non-boolean results; the tests cannot tell a real false from undefined.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return ask('spirit/app/zz', {}) === false || false; }"
+      },
+      {
+        "sentence": "The spec says the flag is 'the fs cache's writer' condition, but no test covers the call from the writer (spirit/fs/server or filter caller); reachability through the exposed interface is not mentioned in the doc.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "requiredBy: spirit/fs/server/script.js, spirit/server/script.js"
+      },
+      {
+        "sentence": "The spec's claim that it answers true and false 'as above' is not verified for a folder that is an app with a node.json whose read returns an empty string.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (text == null) return false;"
+      },
+      {
+        "sentence": "All nine tests carry severity 0.2, including the module-shape test, though the live answer is the core behaviour; severities are not ranked by importance.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "test.run('an app folder whose node.json says active true is live', 0.2, ..."
+      }
+    ]
   }
 }

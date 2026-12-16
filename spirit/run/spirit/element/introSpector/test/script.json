@@ -700,5 +700,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "193ddd5ac1aafed5c6488cd3b410b48a50de4f0539e2f213953378c577ccc988",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447384448,
+      "executionTime": 31514,
+      "tokensIn": 16962,
+      "tokensOut": 1747
+    },
+    "gaps": [
+      {
+        "sentence": "The exposed functions fieldsOf and argsOf are not documented. They are exported and reachable, and the doc covers only create. Neither is tested directly: their type mapping (checkbox, number, json, text) and the argument coercion are only exercised through the UI.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "module.exports = { create: create, fieldsOf: fieldsOf, argsOf: argsOf };"
+      },
+      {
+        "sentence": "The doc does not cover the peer and relay parties (contact picker, peerPost, relay body). These paths are reachable via the picker but are neither tested nor documented. The doc says only 'the party self'.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (party.kind === 'relay' && fam === 'spirit.relay') {"
+      },
+      {
+        "sentence": "Doc names the entry point `spirit.required.introSpector.create`, but the test and the facts use `spirit.element.introSpector`",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "`spirit.required.introSpector.create(container)`"
+      },
+      {
+        "sentence": "Three tests are red (self's branches, JSON field verb, not-JSON reply), yet the doc does not mention it. The not-JSON error path, which the doc says the test must try, is not proven.",
+        "severity": 0.7,
+        "confidence": 0.6,
+        "quote": "the reply says `<field> is not JSON`, and nothing is called."
+      },
+      {
+        "sentence": "No test passes garbage arguments to create, fieldsOf or argsOf (non-object request, null container, invalid number). The doc doesn't say so.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var r = request && typeof request === 'object' && !Array.isArray(request) ? request : {};"
+      },
+      {
+        "sentence": "The load-failure branch ('introSpector could not be loaded.') is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "container.textContent = 'introSpector could not be loaded.';"
+      },
+      {
+        "sentence": "Error and refusal paths are not provoked or tested: 'no verbs available', refusalOf, a call that rejects, and 'no answer'. The doc doesn't mention them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "say('no verbs available' + (tree && tree.ok === false ? ': ' + (tree.error || tree.code || 'refused') : ''));"
+      },
+      {
+        "sentence": "The test 'introSpector keeps no tree of its own in the page's store' (apiTree) is undocumented. The doc has no such requirement.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "the introSpector keeps no tree of its own in the page's store: no apiTree branch there"
+      },
+      {
+        "sentence": "The test for the not-JSON reply never verifies that nothing is called. It only checks the error text appears. Its sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return (await until(function () { return reply().then(function (r) { return String(r).indexOf(jsonCase.key + ' is not JSON') !== -1; }); }, 5000)) ? true : false;"
+      },
+      {
+        "sentence": "Number and checkbox fields, and the number field's maxLength of 32, are untested and undocumented. A number is converted with Number(s) with no NaN check.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (f.type === 'number') { out[f.key] = Number(s); return; }"
+      },
+      {
+        "sentence": "The doc says nothing about the tests for the run folder, temp folder and process leaks (severity 0.7), which appear in facts but not in this test file. The facts and the test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says a field is shown for each key of the request, but the test only checks for the substring 'q' in the text. This is sloppy, and the doc doesn't say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (labels.indexOf('q') !== -1) ? true : false;"
+      },
+      {
+        "sentence": "The leftover dead and unused code is not marked for removal: the 'asked' guard, the `hold` span, and the `ANSWER` map. keepAnswer and the first paragraph require are duplicated, and `f.value` is always false for checkboxes.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "value: type === 'checkbox' ? false : ''"
+      },
+      {
+        "sentence": "The destroy test checks only that the container's children are gone. It doesn't test that the pickers are destroyed, or that destroy works when called before parts have loaded. The 'gone' guard is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return document.getElementById(\"box\").children.length === 0;"
+      },
+      {
+        "sentence": "The doc says the verb request field is found by type path, but the script's json regex also matches an optional trailing '?'. The doc doesn't mention it. Types are matched by regex: boolean becomes a checkbox, number becomes a number input, and neither is documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "/\\/json\\/script\\.js\\??$/.test(p)"
+      }
+    ]
   }
 }

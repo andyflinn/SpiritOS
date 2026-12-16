@@ -456,5 +456,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d2f9fc44f4da299ce617b60f5045d3b990e4e25abbb944e31100d6cead5cbe5b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458720074,
+      "executionTime": 30016,
+      "tokensIn": 16602,
+      "tokensOut": 1525
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests ('the planted run is a git tree', 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that do not exist in the test file; the test file has a different 'it starts no git' test not in facts",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "it starts no git for the tree: it reads the files it is handed in tools.files"
+      },
+      {
+        "sentence": "Doc says the time limit is a number of milliseconds, but the script rejects numbers and requires named limits test.limit.quick/slow/long",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "its time limit, a number of milliseconds."
+      },
+      {
+        "sentence": "Doc requires 'The planted run is a git tree', but the test plants in a temp folder and no test checks it is a git tree; the module reads files, not git",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "The planted run is a git tree, since the module reads its suites from git."
+      },
+      {
+        "sentence": "The test 'it starts no git for the tree' is not documented in the doc",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "test.run('it starts no git for the tree: it reads the files it is handed in tools.files'"
+      },
+      {
+        "sentence": "The Chrome page-load rule (PAGE_LOADS/DRIVES_CHROME, quickPage) is only tested through the planted suite in the script's own checks, not in this test file; the test of the module never verifies the other rules (twice, severity, limit, old calls, quickPage, noTest) through verdict, only the built-title rule",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const RULE_TITLE = 'every title is one plain string, nothing built into it';"
+      },
+      {
+        "sentence": "Doc says the module is read from git and run in the runner with CLI examples; the script reads tools.files and no git; the doc is stale about 'today's tree' counts (573 titles, 26 twice) which no test verifies",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "On today's tree it is red: 573 titles built from values in 101 suites, and 26 titles said twice in 8."
+      },
+      {
+        "sentence": "Doc claim that the module's own titles name no file and no count is not verified by any test",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "Its own titles name no file and no count: which suites and how many are its failure details, never its titles."
+      },
+      {
+        "sentence": "Doc claims 'An opener asked only to fail, as providedPage with no browser provided, drives nothing and is not one' but the script's loadsPage and planted tests do not test providedPage cases",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "An opener asked only to fail, as `providedPage` with no browser provided, drives nothing and is not one."
+      },
+      {
+        "sentence": "The suite-selection behaviour (running on a folder, a production file's own suite, a suite) and vendored/TOOLS exclusion are documented but no test in the test file exercises them",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "A suite is a `.js` file in a folder named `test`, not one of `spirit/test/`'s tools"
+      },
+      {
+        "sentence": "No test passes garbage arguments (undefined/non-string scriptPath, empty or odd sources) to checks, judge or appliesTo",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "Dead/unused code: appliesTo ignores its argument, FORBIDS_NAMES is empty, blankStrings/handsOutFields edge branches, the 'built' check on 'cognitive:' FROM_LIST is narrow; not marked in doc. The `suitesFor` directory/asked-file branches (single file, folder) are untested in the test file",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function suitesFor(asked, files) {"
+      },
+      {
+        "sentence": "The git-free test is sloppy: it swallows all errors and awaits bodies with try/catch, slices to 3 files, and asserts only that no git was called and the tree was listed; this is undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { RULE.checks(one, tools); } catch (e) {  }"
+      },
+      {
+        "sentence": "verdict returns null on errors and the tests compare with === true/false, so a failure to find the title is indistinguishable; also fields tests only check the single cognitive form",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (!one) return null;"
+      }
+    ]
   }
 }

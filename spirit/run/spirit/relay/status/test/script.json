@@ -487,5 +487,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "62ae633e91bb0d8fd73cf88e82992987d947bbd0d479bb00c37c5805fb7faee5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797455199427,
+      "executionTime": 29746,
+      "tokensIn": 9818,
+      "tokensOut": 1375
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says `at` is the capture time passed in, but the script has no `at` field; it emits `created`. The test even asserts `!('at' in R)`.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "`at` the capture time\n  passed in"
+      },
+      {
+        "sentence": "The script sets `created` twice in the returned object literal. The first, nowMs, is dead and is overwritten by `o.created || undefined`. When no created is passed, the capture time is undefined rather than the clock.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "created: nowMs,"
+      },
+      {
+        "sentence": "The `decision` field is passed through but is neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "decision: o.decision || undefined,"
+      },
+      {
+        "sentence": "The script requires spirit/time but never uses `spiritTime`, so it is dead code that the doc does not mark for removal.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "const spiritTime = spirit.requireScript('spirit/time/script.js');"
+      },
+      {
+        "sentence": "The doc says nothing is zeroed, but `messages` is zeroed when absent. It is also undocumented and untested. The 'messages: 3' input is never asserted.",
+        "severity": 0.45,
+        "confidence": 0.7,
+        "quote": "messages: typeof snap.messages === 'number' ? snap.messages : 0,"
+      },
+      {
+        "sentence": "The test for 'what was not reported absent' omits `decision`, `created` and `messages`. The `created` default is never tested, so the created-absent behaviour is unchecked.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "['meter', 'caps', 'ramLimitMB', 'discLimitMB', 'discUsedMB', 'binding', 'seats', 'capacity']"
+      },
+      {
+        "sentence": "No test passes garbage arguments, such as wrong types for the numeric fields, a non-object snapshot, or a string for peers or present. Non-numeric routes and malformed proc values are unchecked.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var o = opts || {};"
+      },
+      {
+        "sentence": "The expiry boundary is untested: expires equal to now counts as live, and an expiresAt of 0 or missing is treated as expired. The doc does not mention this behaviour. A row with no expiry is dropped as expired.",
+        "severity": 0.35,
+        "confidence": 0.55,
+        "quote": "return !(expires < nowMs);"
+      },
+      {
+        "sentence": "The doc does not mention that the invites list drops null or unlabelled rows, or that `invitedBy` defaults to ''. The missing-inviter default and the String coercion are untested.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "invitedBy: String(row.invitedBy || ''),"
+      },
+      {
+        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder' and 'it leaves no temp folder behind' that are not in the test file and not in the doc. This is a mismatch between facts and the test.",
+        "severity": 0.25,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc's claim that the 'bounds … passed through whole' is only loosely true: numeric bounds that are non-numbers are silently dropped, and falsy meter, caps, seats or binding values become undefined. The test does not check this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ramLimitMB: typeof o.ramLimitMB === 'number' ? o.ramLimitMB : undefined,"
+      },
+      {
+        "sentence": "The report weakly tests the uptime flooring, using only 61.9. The earlier-clock test checks only the count of 2 invites, not which ones, and the `peers` array is tested only by its length.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "earlier.invites.length === 2"
+      },
+      {
+        "sentence": "The facts list many requires such as fs, grant and server/app that the script does not use. The doc does not mention them.",
+        "severity": 0.15,
+        "confidence": 0.25,
+        "quote": "\"requires\": ["
+      }
+    ]
   }
 }

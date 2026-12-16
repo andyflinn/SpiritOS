@@ -886,5 +886,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c4d3a0d0402044715306c1c70efd50ba8a1bd39539597914149b992695131cec",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453634933,
+      "executionTime": 32806,
+      "tokensIn": 19938,
+      "tokensOut": 1861
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says nothing of post, status, close, watch, whenFree or LIFE_MAX_MS. Exposed functions are undocumented (only peer.post and peer.acquire are mentioned).",
+        "severity": 0.9,
+        "confidence": 0.9,
+        "quote": "peer.post carries a packet and peer.acquire files a key, whose row the contact branch's manager keeps."
+      },
+      {
+        "sentence": "The doc mentions peer.acquire, but the script exposes no acquire. The claim is untrue about the script.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "peer.acquire files a key"
+      },
+      {
+        "sentence": "The 409 post-open refusal, one open post per peer, and the 10-minute LIFE_MAX_MS expiry are undocumented, though several tests cover them.",
+        "severity": 0.8,
+        "confidence": 0.85,
+        "quote": "return Promise.resolve({ status: 409, body: { ok: false, code: 'post-open'"
+      },
+      {
+        "sentence": "The watch and whenFree tests are not documented.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "watch hears open as a post to its peer opens and closed as it ends, and nothing once released"
+      },
+      {
+        "sentence": "The status handling is undocumented: the end statuses delivered, failed and expired close a post, while 'try' does not. The tests for this are not in the doc.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "function isEnd(ev) { return !!ev && (ev.status === 'delivered' || ev.status === 'failed' || ev.status === 'expired'); }"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments: a null or missing `to`, a non-function poster, a non-function watch callback, or a malformed status event. Nothing documents this.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "var to = String((args && args.to) || '');"
+      },
+      {
+        "sentence": "The early-end buffer (endedEarly, capped at 64) is undocumented and untested. An end heard before the post's 202 returns is never exercised, and neither is the 64-entry eviction.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "while (endedOrder.length > 64) delete endedEarly[endedOrder.shift()];"
+      },
+      {
+        "sentence": "The subscription to window.spirit.eventStream via hear() is undocumented and untested. Every test calls status directly, so the real onPeerStatus wiring is never checked.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "sp.eventStream.subscribe({ onPeerStatus: status })"
+      },
+      {
+        "sentence": "The poster-rejection path, where a poster that throws or rejects clears the open slot and rethrows, is not tested or documented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "}, function (e) {\n      if (openTo[to] && !openTo[to].hash) { delete openTo[to]; tellTo(to, 'closed'); }\n      throw e;"
+      },
+      {
+        "sentence": "The doc says the script 'has no reads yet' and keeps nothing. In fact it holds open-post state: openTo, endedEarly and watchers.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "it has no reads yet."
+      },
+      {
+        "sentence": "Tests in facts are not in the doc or in the test file: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. They come from general tests and are not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the script 'writes into' spirit/client/script.js and that D.makeStore creates a store. makeStore(OUT, 'spirit.peer') is undocumented. The doc also says the script is 'run beside spirit.required.spirit.data', which is a stale name; the test uses spirit.client.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Run beside spirit.required.spirit.data it makes its branch there"
+      },
+      {
+        "sentence": "The async fallback, where window.spirit.requireScript re-invokes client(got, OUT) when D is missing, is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+      },
+      {
+        "sentence": "The doc's 'what its test must try to break' list ignores the post-lock behaviour. The tests are thin on concurrent posts: a second post made while the first is still being asked, with an empty hash, is never exercised.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "openTo[to] = { hash: '', at: Date.now() };"
+      },
+      {
+        "sentence": "The expiry path in whenFree, where the timer fires on a post that has been replaced and so takes the else branch, is not tested. The expiry of a stale entry in post (`if (o) close(o.hash)`) is also untested beyond the one boundary case.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "else { off(); resolve(); }"
+      },
+      {
+        "sentence": "The doc cites the test 'a job of every kind...' as verifying that the cache is empty. That check is weak: it only counts rows via _store, and returns -1 if there is no store.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return T ? Object.keys(T).reduce(function (n, t) { return n + Object.keys(T[t]).length; }, 0) : -1;"
+      }
+    ]
   }
 }

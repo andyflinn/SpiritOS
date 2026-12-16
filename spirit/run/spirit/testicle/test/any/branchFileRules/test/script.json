@@ -443,5 +443,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b1e1cd126fb2a207e8c50ba5e8a78816126a2e0fa299d2a67897af6ed434c68d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457168842,
+      "executionTime": 30056,
+      "tokensIn": 9648,
+      "tokensOut": 1513
+    },
+    "gaps": [
+      {
+        "sentence": "The spec claims that with no file, the 'no branch keeps an api.js or a data.js' rule judges every product file. No test exercises the every() path (no-argument mode).",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (!arg) every();"
+      },
+      {
+        "sentence": "The every() check 'no product file loads a branch file by the branch name: each is required by its full path' is never tested, and the spec does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "test.over('no product file loads a branch file by the branch name: each is required by its full path'"
+      },
+      {
+        "sentence": "The test fake T.over runs only the judge and ignores the floor; the every-mode of the rule (floor of 100 files, git ls-files) is never provoked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return floor(products(), 100);"
+      },
+      {
+        "sentence": "The tests do not use garbage arguments (null, undefined, nonexistent file, directory, non-js file) with checks(); the `else if (full)` branch where the file does not exist silently runs nothing, and this goes untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "else if (full) oneFile();"
+      },
+      {
+        "sentence": "The spec does not document the behaviour that the 'loads no branch file by the branch name' check is skipped for files that are themselves under test (underTest), and no test covers that skip.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!underTest(rel)) test.run('it loads no branch file by the branch name"
+      },
+      {
+        "sentence": "The FORBIDS/unforbidden masking logic (blanking forbidden names in an owner module's script and test) is reachable through tools.forbids but never tested (the tests pass forbids: {}) nor documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "FORBIDS[own].forEach(function (n) { t = t.split(n).join(String(n).replace(/[^\\n]/g, ' ')); });"
+      },
+      {
+        "sentence": "The spec says only 'script.js' is kept green and 'cacheManager' is red. Html files, the bare-match mode (`bare` param of codeLinesMatching) is dead code: never passed true, not marked for removal.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function codeLinesMatching(rel, re, bare) {"
+      },
+      {
+        "sentence": "The test file has tests (leaves nothing new in run folder, no temp folder, no process) listed in facts but absent from the test file text, and the spec does not document them; mismatch between facts and test.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The appliesTo function always returns true and takes an unused parameter; its behavior is not tested beyond typeof and not documented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The path resolution of the argument (absolute, RUN-relative, REPO-relative) and the readSource failure returning [] silently are untested and undocumented; the unreadable file passes the rule.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { src = unforbidden(rel, readSource(rel)); } catch (e) { return []; }"
+      },
+      {
+        "sentence": "The 'its file is no api.js and no data.js' check has `|| false` that is redundant; the check is trivial and tests only a regex on a name. The spec does not document the sloppy test, which plants but never runs the OLD_BRANCH_FILE on a nested path such as a client/api.js.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return !OLD_BRANCH_FILE.test(rel) || false;"
+      },
+      {
+        "sentence": "The spec says it hands out `forbids`, but the script exports an empty FORBIDS_NAMES array and the test checks only that it is an array; it is unverified that it is empty and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "The module hands out the `checks` that also loads with unused `unforbidden` forbids; test creates a temp tree and removes it, but only the cacheManager( pattern is tested and not other forms like a require by name in html files.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const BY_NAME_LOADER = /\\bcacheManager\\s*\\(/;"
+      }
+    ]
   }
 }

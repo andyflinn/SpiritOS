@@ -624,5 +624,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e5aed23aed61da470b9388a2b22c9f73289a5cd02235b32ca9a953e61ef44791",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447741317,
+      "executionTime": 28174,
+      "tokensIn": 10958,
+      "tokensOut": 1185
+    },
+    "gaps": [
+      {
+        "sentence": "Script holds dead code: keepAnswer and the ANSWER map are never called or read, and the doc does not mark them for removal",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "function keepAnswer(p) {"
+      },
+      {
+        "sentence": "The doc says the namespace is spirit.required.spirit.element.monitor.job, but the script, test and facts use spirit.element.monitor.job",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`spirit.required.spirit.element.monitor.job.create(container)`"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file (run-folder, temp folder and process leftovers); they are not in the doc either",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc does not mention the cleanup tests (no temp folder, no process left behind, nothing new in the run folder)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The destroy-before-parts-resolve path (the 'gone' flag) is untested. The destroy test runs only after the tiles have been made.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (gone) return;"
+      },
+      {
+        "sentence": "The destroy test only checks that innerHTML is empty. It does not verify that each tile's destroy was called or that subscriptions were released. The later-change check is a weak sloppy test with a conditional guard (if (before)).",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (before) { D.setPath(at, Object.assign({}, before, { label: \"zzafter\" })); D.setPath(at, before); }"
+      },
+      {
+        "sentence": "No test passes garbage arguments to create (undefined or a non-element container), and the doc says nothing about that behaviour",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function create(container) {"
+      },
+      {
+        "sentence": "The tile-fill test only checks a non-empty value that is not '–'. It does not verify the values are correct. The doc is silent about this weakness.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "t.icon && t.value && t.value !== '–'"
+      },
+      {
+        "sentence": "The root style (flex, overflow, align-content) and the rejection path of the parts promise are undocumented and untested. A failed tile load leaves an empty grid without an error.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "root.style.cssText = 'flex:1 1 auto;min-height:0;overflow:auto;align-content:start'"
+      },
+      {
+        "sentence": "The doc claim that the monitor app's wrapper mounts it is not verified by any test. The test also does not check that the old spirit.js is gone from the wrapper's requires.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "The monitor app's wrapper mounts it, and the old file goes."
+      },
+      {
+        "sentence": "The doc says the tiles are exposed beside create, but the script itself exposes only create. The tiles come from the child scripts and the doc claims they are exposed by this one.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "The doc names the tile labels but the test checks only names, not the icon type per tile. Test order dependence: later tests silently return false when earlier ones fail, which is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "if (!W.made) return false;"
+      }
+    ]
   }
 }

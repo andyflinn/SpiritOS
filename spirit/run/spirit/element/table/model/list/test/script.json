@@ -759,5 +759,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cab4da6d72f2c49845c7c2a8aa1d31579ba8269379987ec35e65fada362cd29a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451609714,
+      "executionTime": 32338,
+      "tokensIn": 17912,
+      "tokensOut": 1625
+    },
+    "gaps": [
+      {
+        "sentence": "The spec never mentions the browser (Chrome) tests: the provider filter narrowing the list, ordering by rating, and the 🟢 marker for rated models. Those claims are untested in the spec, and the spec's own test description does not cover them.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.run('with ratings set, the list with no words and no sorted column puts the higher rating first and the unrated last'"
+      },
+      {
+        "sentence": "The spec says the test runs only in node with stand-ins, but the test file also runs a real Chrome and a scratch node with the agent. The spec is untrue about the test file.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It runs in node on a window of its own; the shared element and the row editor are stand-ins"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, missing detail, missing parts). The script uses container.querySelector and container.innerHTML unguarded, and nothing in the spec mentions input validation.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "create: function (container, detail) {"
+      },
+      {
+        "sentence": "The spec does not document the provider-filtered list behaviour: picking a provider narrows the list. The script passes only the provider to model.fill, and the narrowing is tested in Chrome without being specified.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "with Aprov picked the list shows only its models"
+      },
+      {
+        "sentence": "The spec does not document the 🟢 rating marker or the rating ordering. They are tested but belong to the shared element and are not in the spec.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a model with a rating shows 🟢 in its row"
+      },
+      {
+        "sentence": "The ask error path is not provoked: if T.call rejects, ask has no catch, the status stays 'Asking…', and the rejection propagates. The test never rejects, and the spec does not say what happens.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return T.call('model', 'fill', provider ? { provider: provider } : {}).then(function (r) {"
+      },
+      {
+        "sentence": "The test for the refusal and failure messages checks only substrings. The exact text ('Added 1 model', 'Not answered:') and the singular/plural handling in counted() are not tested or documented (only 3 and 1 are tried). The singular case is never exercised in the stand-in tests.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function counted(n) { return n === 1 ? '1 model' : n + ' models'; }"
+      },
+      {
+        "sentence": "The failure when loading a part (keepAnswer rejected) is swallowed silently. The Promise.all has no catch, so a failed load leaves the screen empty, and neither test nor spec covers this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+      },
+      {
+        "sentence": "The note element placement is sloppily tested: the note is inserted after the title, but the test checks only that the host is in put, not the order or that the note is inserted. If the title is missing, nothing is drawn, and this is neither tested nor documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (title) { title.parentNode.insertBefore(said, title.nextSibling); title.parentNode.insertBefore(host, title.nextSibling); }"
+      },
+      {
+        "sentence": "The ask with the provider picked is tested with a sloppy check, and the sloppiness is not documented. There is no test that the 'Asking the provider…' wording differs from 'Asking all providers…'; the test only matches /asking/i.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "say(provider ? 'Asking the provider…' : 'Asking all providers…');"
+      },
+      {
+        "sentence": "The spec does not document that the script also requires the agent script (spirit/app/agent/script.js) and the shared list at load time. These top-level side-effect loads are not tested and are undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['spirit/app/agent/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+      },
+      {
+        "sentence": "The spec does not document the placeholder and 'all providers' label of the dropdown. The test checks only ofApi, so these options are untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "{ ofApi: 'spirit/api/openaichat', placeholder: 'all providers', all: 'all providers' }"
+      },
+      {
+        "sentence": "The spec does not document the hidden-overflow style or the 'job-manifest-note' class of the note, and the test does not check them.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "said.className = 'job-manifest-note'; said.style.overflow = 'hidden';"
+      }
+    ]
   }
 }

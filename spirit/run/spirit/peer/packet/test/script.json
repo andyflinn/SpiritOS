@@ -625,5 +625,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8e2c8fbe2a3e4f7873645afa980f927193fd0c103864ce51e92b9c32dc71e814",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453744450,
+      "executionTime": 32705,
+      "tokensIn": 16031,
+      "tokensOut": 1681
+    },
+    "gaps": [
+      {
+        "sentence": "The error for missing secure randomness ('no secure randomness available for a packet id') is never provoked by a test and is undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "error: 'no secure randomness available for a packet id'"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments: decorate(null/undefined), encode with non-object opts, isEnvelope with objects, a non-string app",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "var decoded = packetDecode(message && message.text);"
+      },
+      {
+        "sentence": "The doc does not mention the options.id override of encode, which tests use but never document",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var newId = options.id || packetRandomId(options.random);"
+      },
+      {
+        "sentence": "Page-mode missing-limits error (the 'packet.js needs js/limits.js loaded first' throw) is untested, though doc says the test must try the page load dying on undefined.PAYLOAD_MAX",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throw new Error(\n    'packet.js needs js/limits.js loaded first"
+      },
+      {
+        "sentence": "Doc says the page API lives at window.spirit.required.spirit.client.packet, but the script is spirit/peer/packet and the test only checks the returned object from runAsPage",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "In a page: `window.spirit.required.spirit.client.packet` with limits loaded first"
+      },
+      {
+        "sentence": "Doc says encode's refusal is explained by 'its comment names it', but the script has no comments, and a 'no comment in the script' rule exists",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "as its comment names it: \"A body with a cycle in it, or something JSON cannot express\""
+      },
+      {
+        "sentence": "encode's options.random seam is reachable via encode but undocumented and untested through encode",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "packetRandomId(options.random)"
+      },
+      {
+        "sentence": "Pure-JS fallback of byteLength (no TextEncoder or Buffer) is unreachable in normal runs and untested; potentially dead code and not marked for removal; the surrogate branch is also wrong for lone surrogates",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "else if (c >= 0xd800 && c <= 0xdbff) { n += 4; i += 1; }"
+      },
+      {
+        "sentence": "The browser branch of packetSecureHex is exercised only in the page test, and the failure paths (randomBytes throwing, no webcrypto returning '') are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "catch (e) { return ''; }"
+      },
+      {
+        "sentence": "Doc states the refusal of a body whose JSON is not a string; the duplicate guard 'typeof text !== string' is redundant and untested (dead code, not flagged)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof text !== 'string') return { ok: false, error: 'body is not serialisable' };"
+      },
+      {
+        "sentence": "Doc says isEnvelope rejects 'no body' and 'null', but test 'half a packet' omits body only incidentally; the explicit hand-typed JSON and a bare array are mixed together in one assertion, so sloppy. Failures are not distinguished",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const got = no.map(P.isEnvelope);"
+      },
+      {
+        "sentence": "The 'what the test must try to break' list (64-bit or Math.random id, re written into every packet) is not verified. The seeded id test only checks length, not hex nor 128 bits, and the page test does not exercise Math.random",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "a 64-bit or Math.random id"
+      },
+      {
+        "sentence": "decode/decorate fields id and v for legacy are not documented. decorate's id null/re '' and decode returning no v/id for legacy are not stated",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "id: decoded.id || null,"
+      },
+      {
+        "sentence": "Doc does not mention the general facts tests (leaves nothing in run folder, no temp folder, no process) that appear in the facts but not in the test file",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Doc claims isEnvelope rejects null, no body and hand-typed JSON, an empty or non-string app. The test for a non-string app covers only 7 and empty string, and null app is untested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "an empty or non-string app"
+      },
+      {
+        "sentence": "The test for the exact-limit case has a doc line but its base calculation excludes multibyte escaping; no tests for re's effect on the limit or for String coercion of re and a non-string re",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "var re = options.re === undefined || options.re === null ? '' : String(options.re);"
+      }
+    ]
   }
 }

@@ -518,5 +518,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "793fb2321eeab7f9761b26616c57da5ecb13e4f9d8a9139c4cb5809262f536da",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453233384,
+      "executionTime": 30676,
+      "tokensIn": 11901,
+      "tokensOut": 1311
+    },
+    "gaps": [
+      {
+        "sentence": "Doc claims get answers `{ ok, key, job }`, but the test asserts 'ok' is NOT in the body",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "`{ ok, key, job }`"
+      },
+      {
+        "sentence": "The 'already-running' refusal branch in create is neither tested nor documented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "e.refusal === 'already-running'"
+      },
+      {
+        "sentence": "Doc says get returns the job with 'log and data'; the test asserts no data in the job, and the script's jobPlain deletes data (jobPlain is only used by create/cancel, while get is proxied)",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "the job with its id, kind, status, createdAt, updatedAt, log and data, no type"
+      },
+      {
+        "sentence": "A successful create (201 with jobPlain) is never tested, and the doc says no job is started; the 201 success path and the already-running refusal are untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "json(res, 201, jobPlain(job));"
+      },
+      {
+        "sentence": "Garbage arguments (invalid JSON body, missing id/command, non-string args, non-object body) are not tested; bodyRefused path is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "}).catch(function (e) { bodyRefused(req, res, e); });"
+      },
+      {
+        "sentence": "Cancel of a job in other states (non-permanent, already ended) is not tested and not documented; the cancel test depends on a running permanent job being found and returns false otherwise",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const job = jobs.cancelJob(String((body && body.id) || ''));"
+      },
+      {
+        "sentence": "The test file has tests (the 'leaves nothing behind' tests, and the 'scratch node comes up') not documented; facts list tests the test file does not contain (run folder, temp folder, process)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "Non-refusal exceptions from startJob are rethrown and then handled by bodyRefused; this is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throw e;"
+      },
+      {
+        "sentence": "The test for the delete-ended and cancel flow depends on the shared W.running state and returns false when absent; this fragility is undocumented (sloppy tests)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!W.running) return false;"
+      },
+      {
+        "sentence": "The tests use a Proxy HAND mock, so the verbs' wiring (proxyVerb to jobsSearch/jobsGet) is only checked by key names on a relay; relay behavior is only checked by key names, which is undocumented as shallow",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const HAND = new Proxy({}, {"
+      },
+      {
+        "sentence": "Doc does not mention the 404 text bodies (plain text 'Not found') or the cancel/delete response codes of the script, nor the helper behavior (jobPlain stripping data, app, and _ fields)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Object.keys(out).filter(function (k) { return k.charAt(0) === '_'; })"
+      },
+      {
+        "sentence": "The cancel doc says a running permanent job; the test for 'search with q' only checks the first item and not that unknown q is empty; the search is weakly tested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "search with q answers the job it names first"
+      },
+      {
+        "sentence": "The script's required modules listed in facts (grant, peer, fs etc.) are not used by the script; only spirit/error is used, so the dependency list is stale",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "const spiritErrors = spirit.requireScript('spirit/error/script.js');"
+      }
+    ]
   }
 }

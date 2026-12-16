@@ -688,5 +688,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1b3ccad8c5dbfffce5908075960dd4762ecfa1fc55f8684b664c19ba5b8a6b22",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448797013,
+      "executionTime": 30955,
+      "tokensIn": 11612,
+      "tokensOut": 1598
+    },
+    "gaps": [
+      {
+        "sentence": "Spec says create takes { branch, tree } and shows the tree it is handed; the script ignores any tree option and reads the branch's own script.js",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "`create(host, { branch, tree })`"
+      },
+      {
+        "sentence": "Spec says it loads the api tree reader itself; the script loads no tree reader and only requires the branch script",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "and loads the api tree\n  reader itself."
+      },
+      {
+        "sentence": "Spec says a branch that did not answer, or a tree not handed, shows no verbs; the script shows the text 'The branch X could not be read.' on rejection, and no test provokes this path",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "A branch that did not answer, or a tree it was not handed, shows no verbs."
+      },
+      {
+        "sentence": "Rejected requireScript branch (error message path) is untested; the test stand-in rejects only for unknown paths but none is asked for in a test that checks the message",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function () { if (!gone) box.textContent = 'The branch ' + branch + ' could not be read.'; }"
+      },
+      {
+        "sentence": "Spec's DEBUG requirement (DEBUG listed as a verb) is not tested; no test has a DEBUG verb, though the spec says the test must try to break it",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "DEBUG is shown as any verb the branch serves, `fs.DEBUG`"
+      },
+      {
+        "sentence": "No test passes garbage arguments to create (missing options, null host, a branch that is not a string, non-object verb specs); the branch-less path (verbsOf returns {}) is untested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var branch = String(o.branch || '');"
+      },
+      {
+        "sentence": "Spec requirement that it fills its host and scrolls its own body (overflow auto, class fill) is not verified by this test; it relies on an external browser judge",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "box.className = 'branch-detail fill';"
+      },
+      {
+        "sentence": "The doc never mentions the three resource-leak tests (run folder, temp folder, process) listed in facts, nor the general tests; the test file lacks these three tests (facts/test mismatch)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Spec claims it 'asks nothing' but the script calls S.requireScript, which loads the branch script; the doc wording conflicts with the script and the test (asked only checks the tree)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "It asks nothing and changes nothing: what it shows is the tree it is handed."
+      },
+      {
+        "sentence": "The verb request field rendering for a non-object spec ([] fields → '{}') and the escaping of verb names (x<y, ODD_SCRIPT) are only partly tested; the ODD_SCRIPT verb is never asserted",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "var req = spec && typeof spec === 'object' ? Object.keys(spec) : [];"
+      },
+      {
+        "sentence": "The sort test is weak: it only compares two verbs and the order is satisfied by the stand-in's declaration order reversed; the escaping test checks only that '<b>' is absent, not the full escaping of verbs/paths",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "html.indexOf('spirit.fs.loadFile') < html.indexOf('spirit.fs.search')"
+      },
+      {
+        "sentence": "Test 'destroy takes it out of its host' depends on state (made, host) left by an earlier test; order-coupled and sloppy, undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "made.destroy();"
+      },
+      {
+        "sentence": "The doc places itself at spirit.required.spirit.element..., but the script and test use window.spirit.element.search.branch.detail; and the script never places itself at all (it uses module.exports)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "The doc does not mention that the script's test loads the branch script via the path spirit/<branch>/script.js, with dots converted to slashes (S.slashedPath/appParts)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "S.appParts(S.slashedPath(branch)).script"
+      },
+      {
+        "sentence": "The script uses window.spirit = window.spirit || {} (the global is touched), yet the doc claims no pollution; also the spirit 'S' object is not written to",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "var S = window.spirit = window.spirit || {};"
+      }
+    ]
   }
 }

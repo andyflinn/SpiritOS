@@ -444,5 +444,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cbd8ba0de446c13b9bc8013acac9e0518f1b5cc42bf49470f81dc706f951e041",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456755329,
+      "executionTime": 29316,
+      "tokensIn": 9052,
+      "tokensOut": 1433
+    },
+    "gaps": [
+      {
+        "sentence": "The message handler `setFace` (parent can reset a member's face, answers faceSet) is reachable but undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "process.on('message', function (m) { if (m && m.setFace) { store.members.setFace(m.setFace[0], m.setFace[1], m.setFace[2]); send({ faceSet: m.setFace[1] }); } });"
+      },
+      {
+        "sentence": "No test passes garbage to asked/preload (invalid JSON, non-object, array, string, null); the error-swallowing parse path is unverified and undocumented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "try { o = JSON.parse(String(text || 'null')); } catch (e) { o = null; }"
+      },
+      {
+        "sentence": "Doc does not mention the per-member stream sink: each member's stream lines are relayed to the parent as {stream, line}; this behaviour is undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "box.streamOpen(id.publicKey, auth.sign(id.privateKey, auth.streamMessage(id.publicKey, box.relayPublicKey())), sink);"
+      },
+      {
+        "sentence": "preload(ask) accepts an argument directly bypassing the environment; this is undocumented and untested (only the no-argument case is tested)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const o = ask === undefined ? asked() : ask;"
+      },
+      {
+        "sentence": "Failure paths in withFaces (missing mail, regex on join mail failing, no token found, missing faces array/empty domain) are not provoked by tests nor documented; faces non-array silently becomes no members",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const names = Array.isArray(o.faces) ? o.faces : [];"
+      },
+      {
+        "sentence": "The returned member data includes publicKey and privateKey, which the doc omits (says only session and host)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "out.members[name] = { publicKey: id.publicKey, privateKey: id.privateKey, sid: box.faceLogin(name, token).session, host: name + '.' + domain };"
+      },
+      {
+        "sentence": "Doc says mail is kept and told, but the mail forwarding ({mail: m}) to the parent is only loosely tested (just that some mail arrives); content is not verified",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "got.messages.some(function (m) { return m && m.mail; })"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'leaves no temp folder', 'no process behind') not in the test file shown, and the test file has a test.after cleanup; mismatch and undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Doc claims 'the classifier loads every script' as reason for false, untested; also the documented -r launching with `spirit/server/script.js --relay` is not tested (test uses -e code)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "node -r <the lab tree's copy of this file> spirit/server/script.js --relay"
+      },
+      {
+        "sentence": "Doc says debug is 'as asked' but `o.debug === true` means truthy non-boolean values silently turn debug off; undocumented and untested. Also an object with faces and debug ignores debug.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "else SPIRIT.debugLog(o.debug === true);"
+      },
+      {
+        "sentence": "The faces test only verifies sid truthiness and host, not that the face was set or the stream opened; the logged-in session validity is not checked; sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!!members[n].sid && members[n].host === n + '.relay.example'"
+      },
+      {
+        "sentence": "Doc claims the requires of the script (facts list many modules) but the script requires only spirit script, relay processor, relayAuth and nodeStore; facts/doc requires mismatch and doc silent on dependencies",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "SPIRIT.requireScript('spirit/relayAuth/script.js')"
+      }
+    ]
   }
 }

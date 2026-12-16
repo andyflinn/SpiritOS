@@ -848,5 +848,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "27278dcbb6732e8dbf835f6178cf82601298bc3320ae4957819142770e90c634",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447977731,
+      "executionTime": 32910,
+      "tokensIn": 26865,
+      "tokensOut": 1595
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions the `remote` option of a layer (a remote switcher dropdown in the title bar, reload on switch, 'not switched' message), reachable via open(key, spec) but undocumented and untested",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "if (spec.remote) {\n        var server = String(spec.remote);"
+      },
+      {
+        "sentence": "The doc does not describe the exposed API (create, open, layer, close, destroy, and the layer's show/hide/set/destroy); only behaviour. layer.set (label/icon changing) is reachable and undocumented/untested",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "set: function (look) {"
+      },
+      {
+        "sentence": "Panel's close() and destroy() of the controller are never tested nor documented (destroy only used on the selector, not the panel directly)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "close: function () {\n        Object.keys(layers).forEach(function (k) { layers[k].box.style.display = 'none'; });"
+      },
+      {
+        "sentence": "No test calls create/open with garbage arguments (null spec, non-string key, missing host, missing fill); garbage handling is neither tested nor documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return parts.then(function () { if (gone) return null; return layers[k] ? (layers[k].show(), layers[k]) : make(k, spec || {}); });"
+      },
+      {
+        "sentence": "Many tests listed in facts as red (Files group, 14 reds) – doc claims Files behaviour that tests do not currently verify, and doc does not mention failures",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "\"title\": \"the tiles show Files\",\n        \"green\": false"
+      },
+      {
+        "sentence": "Facts list tests not found in the test file (e.g. 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') - mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Several tests are only source-regex checks (code(USERS.appSelector) matched by regex) – sloppy proof of the 'draws no ✕' claim, which would pass even if the text is absent elsewhere; undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "!/✕|app-container/.test(code(USERS.appSelector))"
+      },
+      {
+        "sentence": "Doc says the panel is destroyed on drop/destroy and leaves no listeners; fill-after-destroy handling (dropped flag destroys late result) and unwatchRemote cleanup are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (dropped) { if (m && typeof m.destroy === 'function') m.destroy(); return; }"
+      },
+      {
+        "sentence": "Errors (fill rejecting, requireScript failing, remote pick refused) are not provoked by any test; fill promise has no rejection handler so a failing fill is an unhandled rejection",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "Promise.resolve(typeof spec.fill === 'function' ? spec.fill(pane, function () { return dropped; }) : null).then(function (m) {"
+      },
+      {
+        "sentence": "Doc claims 'the shell still opens an app as a navigation page (navigationWrapper.js)' – not verified by any test",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "The shell (`shell/`) still opens an app as a navigation page, its top container (`navigationWrapper.js`, Andy 2026-10-25)."
+      },
+      {
+        "sentence": "Doc claims nothing throws outside the Agent, but the test only checks events heard before the Agent switch-off, and the 'heard' slice uses heardBefore = Infinity if that test fails; sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "c.heard.slice(0, heardBefore)"
+      },
+      {
+        "sentence": "Dead/redundant code: the branchFile Promise wrapper and the duplicate mid.appendChild(said), the 'cover' reliance, and the empty rejection handlers; not marked for removal",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var branchFile = Promise.resolve(serverFile);"
+      },
+      {
+        "sentence": "Hide of a layer restores the previous layer (back) – stack semantic with 'back' chain only tested via Files/Contacts; reopen of an already-open layer in open() returns a Promise but when gone returns null (inconsistent return type) undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (gone) return null;"
+      }
+    ]
   }
 }

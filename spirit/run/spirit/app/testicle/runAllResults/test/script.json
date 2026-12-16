@@ -596,5 +596,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "af7867d322556519ebfcc1e100321a2b4f21e962ece80f9ad08735c68ceb6c9c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797445809708,
+      "executionTime": 30981,
+      "tokensIn": 10679,
+      "tokensOut": 1269
+    },
+    "gaps": [
+      {
+        "sentence": "Facts lists no unique tests for the script (tests: []) although the test file has nine tests: facts and test file do not match",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"tests\": [],"
+      },
+      {
+        "sentence": "No test passes garbage arguments: entryOf with null or non-array rows, open with a non-string file, keep with undefined entry. Doc is silent on this",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "function entryOf(rows, tests, started, ended) {"
+      },
+      {
+        "sentence": "The temp-file-then-rename write is only checked for leftovers on the success path. A failing write or rename is never provoked, and the doc does not say what happens; keep throws if the directory is missing",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "fs.writeFileSync(tmp, JSON.stringify(list));\n      fs.renameSync(tmp, file);"
+      },
+      {
+        "sentence": "The 'another process' test uses two handles in one process, not a real concurrent process; the atomic rename and temp name with pid are not truly verified. The sloppiness is not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "keep reads the file again each time: an entry another process kept in between is not lost"
+      },
+      {
+        "sentence": "The script requires '../../../script.js' (the spirit loader), yet the doc claims it knows no app server, database or engine; facts list many requires (server/app, grant, peer) that the doc does not mention and the test does not check",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "require('../../../script.js');"
+      },
+      {
+        "sentence": "The 'knows nothing of the engine' test is a regex over the source. It does not check the loader require, and the facts' requires include server/app, so the claim is weakly verified and the doc does not mention this",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "!/appServer|node:sqlite|testicle\\/engine/.test(c)"
+      },
+      {
+        "sentence": "The test for the ms minimum only covers ended == started; a negative duration (ended < started) or NaN or missing times are untested, and the doc says only 'never less than 1'",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ms: Math.max(1, ended - started)"
+      },
+      {
+        "sentence": "Doc says keep(entry) 'reads the file again', but its tmp file name uses process.pid, and the concurrency or last-write-wins race between processes is not documented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const tmp = file + '.' + process.pid + '.tmp';"
+      },
+      {
+        "sentence": "Doc claims 'suites by the outcome of their rows' but the red/green counts for suites ignore rows with other outcomes, and the test only checks one blank row. Rows with a reason but no outcome, or undefined rows, are untested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "r.outcome === 'red'"
+      },
+      {
+        "sentence": "The doc lists the names as 'this test's suggestion' and claims the engine's RUNALL_FILE etc. are taken over, which no test verifies; the facts show the engine still requires this module",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "The names are this test's suggestion"
+      },
+      {
+        "sentence": "Test 'exists and loads' is not described in the doc, and the doc says nothing of the module's export surface (open, entryOf)",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "exists and loads, handing out open and entryOf"
+      },
+      {
+        "sentence": "The KEPT constant (10) is not exported and is only tested through the boundary of 12 entries; the doc does not mark that exactly ten are kept at the boundary of 10 or 11 entries",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "const KEPT = 10;"
+      }
+    ]
   }
 }

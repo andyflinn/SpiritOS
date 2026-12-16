@@ -622,5 +622,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ed0a705d286854d191d74f3c74f2de2e609d03e5138621744ae06f0973275ccb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446754268,
+      "executionTime": 31454,
+      "tokensIn": 16521,
+      "tokensOut": 1588
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says removal refuses owned and seated relays (409), but the script and test show a seated relay is NOT refused; the seat-held relay is taken off the list. The doc contradicts the script and test.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "an owned or seated\n  relay never, in Andy's sentences (goal/G30.7)"
+      },
+      {
+        "sentence": "The doc claims removeRelay refuses seated relays with 409, but the test shows a seated relay is removed with ok true.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "removal refuses noderoutes.net (409), owned and seated relays (409)"
+      },
+      {
+        "sentence": "The relay.refused branch in probe is dead or unreachable in tests. The doc says 'Not reached' but does not mark it for removal, and the badge.refused code is still there.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (relay.refused) {\n          badge.refused = relay.refused;"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null, numbers, objects) to addRelay, removeRelay, probe, chooseUrl or summarize. Only removalRefusal gets a count.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return { ok: false, status: 400, error: 'key required' };"
+      },
+      {
+        "sentence": "The same refused branch in probe's catch handler is also unreached and not marked as dead code.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (relay.refused) down.refused = relay.refused;"
+      },
+      {
+        "sentence": "The doc does not mention that the ensureRelays returns [] when assertSeeds throws, or that loadRelays swallows errors. The ensureRelays failure path is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { relayKeys.assertSeeds(rootDir, SEED_RELAYS); }\n  catch (e) { return []; }"
+      },
+      {
+        "sentence": "The doc does not mention the probe fields roll, claimedLabel, myLabel, status parsing from a bad JSON card. The test never exercises a malformed card or a missing status.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { said = JSON.parse(answer && answer.text); }\n        catch (e) { said = null; }"
+      },
+      {
+        "sentence": "The claimedLabel and roll.myLabel (seatLabel) outputs are untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "badge.claimedLabel = relayKeys ? relayKeys.seatLabel(rootDir, relay.url) : '';"
+      },
+      {
+        "sentence": "The browser-side export (only normalizeUrl, removalRefusal and isPublicRelay) is not documented or tested. In the browser, removalRefusal depends on a KEPT_RELAY that is not exported.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "} else if (typeof window !== 'undefined') {"
+      },
+      {
+        "sentence": "The ownedBy test passes under a loose truthy check; the removeRelay owned test only checks the regex /you own/ rather than the exact message. The sloppy checks are undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "/you own/.test(owned.error)"
+      },
+      {
+        "sentence": "Facts lists generic tests ('leaves nothing new in the run folder', 'no temp folder', 'no process') that the test file does not contain explicitly. The doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "addRelay with an empty url returns the list unchanged. This is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!u) return loadRelays(rootDir);"
+      },
+      {
+        "sentence": "The doc says the mustPick flag applies to two or more owned; the code uses > 1, which matches, but the test checks only two. The 'or more' case is untested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "`mustPick` only for two owned or more"
+      },
+      {
+        "sentence": "The removalRefusal check on the lab-relay row of KEPT_RELAY is not reached for http relays. Also, the removeRelay owned test relies on a state left over from earlier tests (shared W.home), so it is order dependent.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!W.home) return false;"
+      },
+      {
+        "sentence": "The 'mustPick' test never checks that a non-owned claimed pair does not set mustPick. The summarize claim is only partly verified.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "mustPick: ownedUrls.length > 1,"
+      }
+    ]
   }
 }

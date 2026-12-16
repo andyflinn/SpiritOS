@@ -1,0 +1,108 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "29dec6200ef66806f0400f984a84204e4ed5d024451c4fb63fa56a6208fe18e6",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797455230849,
+      "executionTime": 30422,
+      "tokensIn": 6830,
+      "tokensOut": 1562
+    },
+    "gaps": [
+      {
+        "sentence": "Most exposed functions (signing, verifying, messages, owner file, descriptions) have no test in this file and the doc delegates them to other suites without listing them",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "`./script.js` holds what is relayAuth's own; its keys, signatures and grants are judged where they are used"
+      },
+      {
+        "sentence": "setDescription and DESCRIPTION_MAX are exported but neither tested nor documented (size limit, trimming, null when no identity, silent return of unchanged id when too long)",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function setDescription(rootDir, text) {"
+      },
+      {
+        "sentence": "nameIdentity and its name-rules (nameFor: hostname replaced by a given name) are exported, undocumented and untested here",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function nameIdentity(rootDir, name) {"
+      },
+      {
+        "sentence": "loadOwner/writeOwner (owner key regex validation, onBroken callback) are exported but untested here and undocumented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const OWNER_KEY = /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/;"
+      },
+      {
+        "sentence": "The module runs ensureIdentity at load time, creating or renaming an identity file as a side effect; undocumented, untested, errors swallowed silently",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "try { ensureIdentity(path.resolve(__dirname, '..', '..')); }\ncatch (e) {  }"
+      },
+      {
+        "sentence": "Signature message and verification functions (stream, face, post, receipt) with ±1 minute tolerance windows are not tested or documented in this spec",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "for (var step = -1; step <= 1; step += 1) {"
+      },
+      {
+        "sentence": "No test calls functions with garbage arguments (null rootDir, malformed keys, non-string messages, corrupt identity.json)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function sign(privateKeyB64, message) {"
+      },
+      {
+        "sentence": "The hint-removal test only checks that two names are not functions; it is shallow, and the spec says the relay rejects posts with hints, which is not verified here",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the relay takes a post with hints no more."
+      },
+      {
+        "sentence": "claimMessage, requestHash and generateIdentity are exported but not mentioned or tested in this file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function claimMessage(name) {"
+      },
+      {
+        "sentence": "sign throws on an invalid key or non-string message, unlike verify which swallows errors; this is unprovoked and undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return crypto.sign(null, Buffer.from(message, 'utf8'), privateKeyFromB64(privateKeyB64))"
+      },
+      {
+        "sentence": "The cache test does not cover external file changes, invalid identities, or the cache being cleared when saveIdentity is called; also the 'new name' test relies on fallback name||label. The weakness is undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "renamedName: renamed && (renamed.name || renamed.label)"
+      },
+      {
+        "sentence": "Facts is empty ({}), so no exposed functions or test list can be matched against the test file; the mismatch is unflagged",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "Test timing 'scratch' claims: the first test depends on the child process and returns true on any parsed output; the failure mode is not documented. Also file permissions (0600/0700) and atomic tmp rename in saveIdentity are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "fs.writeFileSync(tmp, JSON.stringify(id, null, 2), { mode: 0o600 });"
+      },
+      {
+        "sentence": "The spec claims identity is read once; the script's loadIdentity returns null on failure without caching, so a missing or corrupt identity is re-read on every ask, which is not tested or documented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "} catch (e) {  }\n  return null;"
+      },
+      {
+        "sentence": "The spec says the doc covers the test of hint removal under 'box v69', but the test also asserts loadIdentity exists, which is not documented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "typeof auth.loadIdentity === 'function' && !left.length"
+      }
+    ]
+  }
+}

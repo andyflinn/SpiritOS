@@ -613,5 +613,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cae33252e9e1bc0429b5030025fdb4169be957801b39e78807d6f409fd2114ff",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447771337,
+      "executionTime": 31202,
+      "tokensIn": 11403,
+      "tokensOut": 1564
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says mode is handed on to the value tile; no test passes a mode and checks it is handed on",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "`mode` is handed on to the value tile."
+      },
+      {
+        "sentence": "The placeholder '–' shown when the job row or stats are missing is not documented and not tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "tile.set(d ? valueOf(d) : '–');"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null or non-object options, missing container, invalid mode); the doc is silent",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var o = options || {};"
+      },
+      {
+        "sentence": "Doc says the module places itself at spirit.required.spirit.element...uptime; the test checks window.spirit.element.monitor.job.uptime, and the script only sets module.exports",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "`spirit.required.spirit.element.monitor.job.uptime.create(container, { mode })`"
+      },
+      {
+        "sentence": "Doc says the tile is in tile mode, but the script passes o.mode through; the test only checks the default and never tests another mode being handed on",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "mode: o.mode"
+      },
+      {
+        "sentence": "paint calls jobs().job('spirit') with no guard; if jobs() returns null (job script has no client) it throws. This is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "var job = jobs().job('spirit');"
+      },
+      {
+        "sentence": "The reading examples ('3m 20s', '2h 5m', '4d 3h') are claimed in doc, but the test only checks the SHAPE regex and equality with formatTime, not the specific readings or the unit boundaries",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "its reading stays what it was, `'3m 20s'`, `'2h 5m'`, `'4d 3h'`"
+      },
+      {
+        "sentence": "The code test is sloppy: it greps for formatTime( and 1000 and absence of 86400, which a comment or other code could satisfy; undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "/\\bformatTime\\(/.test(code) && /1000/.test(code) && !/86400/.test(code)"
+      },
+      {
+        "sentence": "The destroy-before-ready path (destroy called before parts resolve) and double destroy are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (gone) return;"
+      },
+      {
+        "sentence": "The failure path of the requireScript promises (rejected loads swallowed silently) is untested and undocumented; the tile would never appear",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function () {  }"
+      },
+      {
+        "sentence": "The test 'a change written into the row' only checks that the DOM mutated, not that the value is rewritten with unchanged stats; the doc claim 'its stats unchanged' is not verified. Mutation count of any kind passes.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return n > 0 ? \"redrew\" : \"still\";"
+      },
+      {
+        "sentence": "Top-level preload of both scripts at file head, with errors swallowed, is an undocumented side effect on load",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['spirit/job/script.js', 'spirit/element/monitor/value/script.js'].forEach"
+      },
+      {
+        "sentence": "The destroy test does not verify that the watch subscription is released, only that the DOM is empty; the doc claim 'a later change draws nothing' is checked weakly (paint is guarded by gone anyway)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return html === '' ? true : false;"
+      },
+      {
+        "sentence": "The tests the facts list (leaves nothing in the run folder / no temp folder / no process) are not in the test file nor in the doc; a mismatch between facts and test file",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says nothing of the general tests (browser/none suites) that cover this script, nor of the test 'it requires the jobs branch's interface and the value tile itself' being checked via a requireScript spy",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its test is `./script.js`"
+      },
+      {
+        "sentence": "The doc says the test is a real Chrome and the real stream, but the row-change test returns false when there is no row ('no row') and is silently skipped",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!before) return Promise.resolve(\"no row\");"
+      }
+    ]
   }
 }

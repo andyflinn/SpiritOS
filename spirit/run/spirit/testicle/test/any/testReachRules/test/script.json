@@ -453,5 +453,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1dc7c5f067b05ee40a12c219302f4b66e38d9ab2be82d01c67d83cc4907b4289",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458645779,
+      "executionTime": 29792,
+      "tokensIn": 10312,
+      "tokensOut": 1391
+    },
+    "gaps": [
+      {
+        "sentence": "The spec requires tests for a test path only in a comment (no load) and for path.join(__dirname,'test',...) loading; the test file plants neither.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "What its test must try to break - A test path only in a comment, which is no load."
+      },
+      {
+        "sentence": "The 'never vacuous' claim (more than 100 production files, otherwise red) is only a conditional test.run in the script when no arg is given; the module's test never exercises it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.run('the scan read every production module, more than a hundred files', 0.2, function () {"
+      },
+      {
+        "sentence": "The spec says 'Running a suite is not loading it' (spawn/execFile/fork not asked), but no test verifies that.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "Running a suite is not loading it: a suite started as its own process (spawn, execFile, fork)"
+      },
+      {
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file, so facts and test mismatch (they come from general runners).",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The spec does not document that the test cases 'only reads files of its test folder' and 'spirit.requireScript is red' exist; the Requirements list only sibling and test folder require.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "On a planted run, a script that requires only a sibling keeps ... one that requires a file of its test folder is red on it."
+      },
+      {
+        "sentence": "The spec claims production-file definition (tracked, excludes vendor, test folders, DEBUG.js exception), but the script's `excepted` is dead code that always returns false and is never called; it is not marked for removal. The DEBUG.js exception is not implemented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function excepted(rel) { return false; }"
+      },
+      {
+        "sentence": "The spec says each breaking call is its own check, named by file and line and quoting the box; the script only has one test.over per module set, so per-call naming is not implemented or tested.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "Each call that breaks the rule is its own check, named by its file and line, quoting the box."
+      },
+      {
+        "sentence": "The spec says import() is caught, but there are no tests for import(); the regex also matches import( while the spec/test never exercises it.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const LOADS = /\\b(require|import|requireScript)\\s*\\(/g;"
+      },
+      {
+        "sentence": "No tests with garbage arguments (non-string, empty, non-existent path, backslash path) are passed to appliesTo or checks.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const arg = String(ARGS[0] || '');"
+      },
+      {
+        "sentence": "Test harness swallows errors in the judge (v=false on exceptions) and returns null on failures, so red could come from errors rather than rule violations; the sloppy red check is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { v = await judge(f); } catch (e) { v = false; }"
+      },
+      {
+        "sentence": "The script hard-codes a 400-character window in argsAt, so long calls are truncated; this is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "i < open + 400"
+      },
+      {
+        "sentence": "The code() comment stripper does not handle regex literals or template ${} nesting, and the behavior is untested/undocumented; the spec states only that comments are left out.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (c === '\\'' || c === '\"' || c === '`') {"
+      },
+      {
+        "sentence": "The spec says the production files are 'under spirit/run/' and tracked via git ls-files; the script's single-file mode and the exported forbids (empty array) are undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const FORBIDS_NAMES = [];"
+      }
+    ]
   }
 }

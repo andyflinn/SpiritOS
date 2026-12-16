@@ -450,5 +450,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "2b2760471c4af7d7499bc17c946ae3846f0db2f705c0abf4672c08e041a8ac13",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458546521,
+      "executionTime": 32277,
+      "tokensIn": 11471,
+      "tokensOut": 1468
+    },
+    "gaps": [
+      {
+        "sentence": "The spec says the module plants one row per search and waits for the search apps, but no test exercises the first test.run (node up, apps on, rows planted). The stub supplies planted:true, so activation, waiting and planting code is never run.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "if (N.node.planted) return true;"
+      },
+      {
+        "sentence": "The planting logic (PLANTS.before, plant, args, noWords) is never tested. It covers preferences.json writing, provider/persona/grant/desk plant calls and the failed-plant reporting, and the spec doesn't describe it in detail.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "async function plant(call) {"
+      },
+      {
+        "sentence": "Search verb discovery (searchVerbs) walks the run folder for .json files whose reply has items and more and whose request has text or q. The spec doesn't document this, and the test only covers the 'text' key; the 'q' key and skipped folders (node_modules, state, test) are untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const key = 'text' in request ? 'text' : ('q' in request ? 'q' : '');"
+      },
+      {
+        "sentence": "The spec says it turns on 'its search apps' but does not document the fixed list of five servers, nor that it writes a debug preferences.json into the run folder.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const servers = ['spirit.app.agent', 'spirit.app.chat', 'spirit.app.desk', 'spirit.app.icons', 'spirit.app.testicle'];"
+      },
+      {
+        "sentence": "The test is sloppy because the stub fetch ignores the node base and the abort timeout. A fetch failure, status 0 or timeout, and a non-JSON body are not provoked, so 'refused' is only simulated through 404.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return Promise.resolve({ status: 404, text: function () { return Promise.resolve('{}'); } });"
+      },
+      {
+        "sentence": "No test passes garbage arguments, such as a malformed scriptPath, tools without a node, or a node that is not up, to checks. The node-not-up path (returns false) is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!N.node || !N.node.up) return false;"
+      },
+      {
+        "sentence": "The test claims 'it hands out ... its forbids', but only checks that forbids is an array. FORBIDS_NAMES is empty, so the forbids content is neither tested nor documented. appliesTo behaviour, which returns true only for an empty scriptPath, is also untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return !scriptPath;\n}"
+      },
+      {
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, so the facts and the test file mismatch. They come from general tests and are not mentioned in the spec.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The first rule only fails when both answers are non-null and none is non-empty. A refused search is ignored there and is caught only by the second rule. The spec's 'only rank' claim is checked only by row count, not by row identity. This looseness is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a.none && a.words && a.none.length && a.words.length < a.none.length"
+      },
+      {
+        "sentence": "The spec says a search with no row is red, but the code also treats an empty none-answer as 'no row' without checking the words answer. In the test, 'empty' returns empty for both, so the case where only the words answer is empty is covered by the first rule only. The error-message branches (': no row' vs ': refused') are not verified.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a.call + (a.none && a.words ? ': no row' : ': refused')"
+      },
+      {
+        "sentence": "The asked cache and the N state are module-level and shared across checks calls. The test never resets them, and the stub verdict calls reuse state, which is undocumented. The planted-once-per-node claim is also untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "let asked = null;"
+      }
+    ]
   }
 }

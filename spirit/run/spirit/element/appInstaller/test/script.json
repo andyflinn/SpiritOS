@@ -632,5 +632,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "67370cbd8c7f4397bb7b3a82517fa39906139c16e91fad7ae417538a3cbfa4b2",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446871806,
+      "executionTime": 29566,
+      "tokensIn": 12073,
+      "tokensOut": 1356
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the path is `spirit/app/<name>/<name>.js`, but the script's APP regex only accepts `spirit/app/<name>` (no .js); the test uses 'spirit/app/zz', so the doc is untrue about the script and test",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "var APP = /^spirit\\/app\\/([^/]+)$/;"
+      },
+      {
+        "sentence": "Doc says the API is `spirit.required.appInstaller.create`, but the script and test expose `spirit.element.appInstaller.create`",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "`spirit.required.appInstaller.create(host, { path })`"
+      },
+      {
+        "sentence": "The intrinsic branch also requires nodeMount !== true, so an intrinsic app with nodeMount gets a button. The doc says an intrinsic app gets no button, the nodeMount exception is undocumented and untested",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "row.intrinsic === true && row.nodeMount !== true"
+      },
+      {
+        "sentence": "Doc says the activation call is `spirit.required.spirit.app.api.activeApp`, but the script calls `a.activeApp` on the require result of spirit/app/script.js. The doc also names spirit.required.spirit.data.app and data.js, which do not match the script (APP_BRANCH.client.rows/watch)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return a.activeApp({ key: key, active: want });"
+      },
+      {
+        "sentence": "Press failures are swallowed silently (empty catch). Rejected activeApp or requireScript errors are neither tested nor documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": ".then(null, function () {  });"
+      },
+      {
+        "sentence": "Nothing tests garbage arguments: a null host, an opts of undefined, a non-string path or an empty path. The guard `!APP.test(at) || !host` is untested for the host side",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!APP.test(at) || !host) return { destroy: function () {} };"
+      },
+      {
+        "sentence": "Tests in facts (leaves no temp folder, no process, nothing new in the run folder) are not in the test file shown and not in the doc, a mismatch between facts and test",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Destroy before the async init completes (the gone flag), double destroy, and an exception in off() are not tested or documented. The destroy test does not exercise destroy while the require is pending",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (gone) return;\n      render();"
+      },
+      {
+        "sentence": "No test covers a missing row (an app with no row, or an absent APP_BRANCH), or the render caching (`on === shown`) that avoids redrawing. Both are undocumented behaviour",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (on === shown) return;"
+      },
+      {
+        "sentence": "Every test is undocumented one by one; the doc lists only 'what its test must try to break' and does not name the tests. The 'press also opens the row's details' point is only checked through stopPropagation on a mock event, not with a real parent row",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A press that also opens the row's details."
+      },
+      {
+        "sentence": "The doc says the button carries `data-on`, but the tests only check data-on=true and never an explicit false. The mock host is sloppy and its listener tracking is not documented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "data-on=\"' + (on ? 'true' : 'false') + '\""
+      },
+      {
+        "sentence": "Dead code: the empty fallback `store` branch when requireScript is absent, `|| off`, and the `if (e && ...)` guard in press are reachable only in unusual cases and are not marked",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (e && typeof e.stopPropagation === 'function') e.stopPropagation();"
+      }
+    ]
   }
 }

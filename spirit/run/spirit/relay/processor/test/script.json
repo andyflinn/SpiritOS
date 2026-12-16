@@ -665,5 +665,189 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "fcd06a2c40cd78b4b6cd8acd251371f74d7592f173d938c627f8b4ab1099e030",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797454584529,
+      "executionTime": 90231,
+      "tokensIn": 54549,
+      "tokensOut": 4014
+    },
+    "gaps": [
+      {
+        "sentence": "Exposed streamSignatureFrom has no test and no doc line; its 'must be a header' refusal is never provoked",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "function streamSignatureFrom(querySig, headers) {"
+      },
+      {
+        "sentence": "reconfigure is exported and reachable through the owner 'config' verb, but it is undocumented and untested, including its 501/400/409/500 refusals and the restart path",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "if (body && body.config && owner) {\n      out = reconfigure(body.config);"
+      },
+      {
+        "sentence": "forgetPeer is exported and reachable through removePeer, but it is untested and undocumented, including the owner-cannot-be-removed refusal",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "return { ok: false, status: 403, error: 'the owner cannot be removed' };"
+      },
+      {
+        "sentence": "faceAt, faceSession, faceLogout, faceCall and faceAnswer are exported but have no direct test and no doc line",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "faceAt: faceAt,\n    faceLogin: faceLogin,\n    faceSession: faceSession,\n    faceLogout: faceLogout,\n    faceCall: faceCall,\n    faceAnswer: faceAnswer,"
+      },
+      {
+        "sentence": "Dead code that the doc does not mark for removal: senderIdentityOr, peerId and findByLabel are never called",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "function senderIdentityOr(token) {\n    return senderIdentity(token);\n  }"
+      },
+      {
+        "sentence": "The doc claims a longer search (60,000) is refused 413 by the wire; no test provokes 413",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "a longer one, as the report's 60,000, is refused 413 by the wire"
+      },
+      {
+        "sentence": "No test calls the exported functions with garbage arguments (null, objects, huge strings)",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "function join(publicKey, email, url, card) {"
+      },
+      {
+        "sentence": "join's errors are never provoked or documented: bad email, missing key, 429 rate cap, no-sendMail 503, seats full",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "return { ok: false, status: 429, error: 'a join was asked a moment ago; wait a minute' };"
+      },
+      {
+        "sentence": "joinConfirm with a wrong or expired code (403) is not tested",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "error: 'no join waits for that code under this key'"
+      },
+      {
+        "sentence": "claim's refusals (bad signature, invite required, invite used, key already claimed, no owner) are never provoked",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "return { ok: false, status: 403, error: 'bad claim signature' };"
+      },
+      {
+        "sentence": "routePost's refusals (bad post signature, one verb per request, unsealed posts refused, not-granted) are untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "return { ok: false, status: 400, error: 'one verb per request' };"
+      },
+      {
+        "sentence": "Owner verbs monitor, debug, revoke, rename, face and relayLabel in answerSelfInner are reachable but undocumented and untested",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (body && body.monitor && owner) {"
+      },
+      {
+        "sentence": "Facts list three tests that are not in the test file (run folder, temp folder, process); the test lists and facts do not match",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "spiritTime is required but never used",
+        "severity": 0.2,
+        "confidence": 0.7,
+        "quote": "const spiritTime = spirit.requireScript('spirit/time/script.js');"
+      },
+      {
+        "sentence": "meterFloor is exported but nothing uses it internally; it is untested and undocumented, and meter.sampleS and meter.at are never read",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "meterFloor: meterFloor,"
+      },
+      {
+        "sentence": "The doc says the card is found 'in any of its values (no field name chosen)', but the test reads the .card field only",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "verify(cardText((answer || {}).card))"
+      },
+      {
+        "sentence": "The routePost toNode path, used when deps.toNode is given, is reachable and undocumented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "var toNode = selfAddressed && !named && to !== '' && typeof deps.toNode === 'function';"
+      },
+      {
+        "sentence": "Several exported accessors (routeReply refusals, memberCard, relaySealKey, ownerPublic, snapshot, monitoring, monitorFilter, matchBudget, rootDir) have no doc line",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "memberCard: memberCard,"
+      },
+      {
+        "sentence": "The 650-post test never opens a stream for the peer, so every post probably gets a 503 'peer not reachable'; it only checks for the absence of 429, and this sloppiness is not documented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (!presentNow.isPresent(target.id)) {\n      monitorEvent('refused', who.id, target.id, { why: 'peer not reachable' });"
+      },
+      {
+        "sentence": "'The long search is answered' counts any chunk written to the asker's stream, such as a presence or route event, as the answer; match content is never checked",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "LS.answered = LS.heard.length > before;"
+      },
+      {
+        "sentence": "The doc's 'path starts with /' rule is not tested by any link case",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "the path starts with `/`"
+      },
+      {
+        "sentence": "The doc asks the test to break 'a token that no longer logs in', but token reuse ('counts once') and the neutral answer for an unknown face are untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var neutral = { ok: true, status: 200, loggedIn: false };"
+      },
+      {
+        "sentence": "Stranger admission and IPv6 /64 address-key normalisation are reachable but untested; the doc only defers them",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return groups.slice(0, 4).map(function (g) {"
+      },
+      {
+        "sentence": "mint's refusals (bad label, bad token, 507 full with outstanding invites) are only partially exercised and not documented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (tok && !spokenOk(tok)) return { ok: false, status: 400, error: 'bad token' };"
+      },
+      {
+        "sentence": "The face stream tests go through scratchFaceRelay over HTTP, never calling faceOpen or faceFeed directly; their 409 face-elsewhere and 'no face is open' refusals are untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return { ok: false, status: 409, code: 'face-elsewhere',"
+      },
+      {
+        "sentence": "renameSelf rewrites the member row without its card, so a rename may drop the card; this is undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "store.members.put({\n      publicKey: row.publicKey, publicLabel: next, claimedAt: row.claimedAt,\n    });"
+      },
+      {
+        "sentence": "meterNote and the owner row use Date.now instead of the injected clock; this inconsistency is undocumented",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "var second = Math.floor(Date.now() / 1000);"
+      },
+      {
+        "sentence": "The facts title of the RAM admission test is truncated and does not match the test's title",
+        "severity": 0.1,
+        "confidence": 0.4,
+        "quote": "by its own platform's idle cost, and\""
+      }
+    ]
   }
 }

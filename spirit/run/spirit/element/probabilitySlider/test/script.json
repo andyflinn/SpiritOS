@@ -620,5 +620,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5431e3d2c11240965544619fe4d51dd8be7b18c1729097b81365e7a5d4d5975a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448012216,
+      "executionTime": 30746,
+      "tokensIn": 12036,
+      "tokensOut": 1537
+    },
+    "gaps": [
+      {
+        "sentence": "The returned handle methods value, set, dragging and destroy are exposed and reachable, but are neither documented nor tested directly (set and destroy are never called by this suite)",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "value: function () { return value; },\n      set: function (v) { value = clamp(v); range.value = String(value); paint(); },\n      dragging: function () { return down; },\n      destroy: function () { container.innerHTML = ''; },"
+      },
+      {
+        "sentence": "The change callback option (o.change) is reachable and undocumented, and no test supplies it or checks that it fires with the value",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (typeof o.change === 'function') o.change(value);"
+      },
+      {
+        "sentence": "clamp silently turns garbage, NaN or out-of-range values (including 0.5 > 1 and negative) into 0. This behavior is undocumented, and no test passes garbage arguments (null container, non-numeric value, non-string never/always, out-of-range)",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function clamp(v) { var n = Number(v); return n >= 0 && n <= 1 ? n : 0; }"
+      },
+      {
+        "sentence": "Doc names the element as spirit.element.probability.slider / spirit/element/probability/slider, but the script and test are at spirit/element/probabilitySlider (facts: spirit.element.probabilitySlider.create); the doc path is stale",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "spirit.element.probability.slider"
+      },
+      {
+        "sentence": "Integration with spirit.requireScript and fieldInput.attach (type file probability) is undocumented and untested; the rejection handler swallows errors silently",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "F.attach(range, 'spirit/type/number/probability/script.js'); }, function () {  });"
+      },
+      {
+        "sentence": "The doc is silent on the drag state tracking (pointerdown), and no test covers dragging()",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "range.addEventListener('pointerdown', function () { down = true; });"
+      },
+      {
+        "sentence": "The doc does not state that the 'input' event repaints without calling change, so only 'change' triggers the callback; this is untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "range.addEventListener('input', function () { read(); paint(); });"
+      },
+      {
+        "sentence": "The tests 'exists', 'Chrome is on this machine' and the scratch node setup are not documented in the doc",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "test.run('Chrome is on this machine'"
+      },
+      {
+        "sentence": "The doc says the box must try to break a value near 0 being rounded, and a string used for the wrong end, but no test uses a value near 0 (e.g. 0.001, or 0.01 step); the test only moves to 0.3, 0 and 1. Sloppy and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "A slider that rounds a value near 0 to something else"
+      },
+      {
+        "sentence": "Facts list tests (run-folder, temp folder, process leaks) that are not in the test file; these come from the general runner, but the doc does not mention them, and the doc lists no general tests",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc claims the number is shown at an end with a string only via the string; no test checks that the number is not shown at an end with a string beyond the 'rest' equality. Only-always-string case (always without never) is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a string given for one end\n  only leaves the other end its number."
+      },
+      {
+        "sentence": "The doc says 'a slider that does not follow its own movement' is attacked, but the test only dispatches synthetic events and never tests pointer drag, or the set() programmatic path.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "i.dispatchEvent(new Event('change', { bubbles: true }))"
+      },
+      {
+        "sentence": "Empty-string never/always are silently ignored (falls back to number), which is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "typeof o.never === 'string' && o.never"
+      },
+      {
+        "sentence": "The module-level counter 'made' produces unique ids for multiple sliders; undocumented, and the multiple-instance behavior is only tested implicitly",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "var pre = 'probabilitySlider' + made;"
+      }
+    ]
   }
 }

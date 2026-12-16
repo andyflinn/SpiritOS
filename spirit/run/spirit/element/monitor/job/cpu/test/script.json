@@ -613,5 +613,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d8c21571c2667743efdf05653f45d289f4e49264355eccef006ddb1000d0f328",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447615285,
+      "executionTime": 30124,
+      "tokensIn": 11176,
+      "tokensOut": 1498
+    },
+    "gaps": [
+      {
+        "sentence": "The test expects the value to equal d.cpu.percent.toFixed(1)+'%', but the script returns '–%' when percent is missing, because valueOf appends '%' to the dash. This case is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function valueOf(d) { return fixed(d.cpu && d.cpu.percent, 1) + '%'; }"
+      },
+      {
+        "sentence": "The doc says mode is handed on to the value tile, but the test never passes a mode to create. It only checks that data-mode equals 'tile' by default, so the pass-through is unverified.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "`mode` is handed on to the value tile."
+      },
+      {
+        "sentence": "The script's placeholder '–' for missing stats and its fallback paths (no job, no stats) are not documented or tested. Only the happy path is checked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "tile.set(d ? valueOf(d) : '–');"
+      },
+      {
+        "sentence": "The 'redraw at once' test only counts DOM mutations after a label change. It does not check that the value is rewritten, nor that the stats are unchanged, as the doc claims. The test is sloppy and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return n > 0 ? \"redrew\" : \"still\";"
+      },
+      {
+        "sentence": "Nothing tests garbage arguments to create (null container, non-object options), and the doc does not mention it. Create(d) is the only call made.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "window.__made = window.__subject.create(d)"
+      },
+      {
+        "sentence": "The doc says the box is placed at spirit.required.spirit.element..., but the test checks window.spirit.element.monitor.job.cpu. The doc and the test disagree about the namespace.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "places itself at `spirit.required.spirit.element.monitor.job.cpu`"
+      },
+      {
+        "sentence": "The script has a race: destroy called before parts resolve is handled by the gone flag, but this is untested and undocumented. A destroy after the tile is created but before the watch is set is also not covered.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "parts.then(function () {\n      if (gone) return;"
+      },
+      {
+        "sentence": "Tests in facts, such as the run-folder, temp-folder and process-leak tests, exist in facts but not in the test file. Doc does not mention them either. The facts and the test file are mismatched.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The test 'no row' branch and the destroy check give a weak result. The destroy test passes trivially if the row is missing, since no change is made. A post-destroy no-draw claim is therefore not reliably verified.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "if (before) { D.setPath(at, Object.assign({}, before, { label: \"zzafter\" })); D.setPath(at, before); } return window.__box.innerHTML;"
+      },
+      {
+        "sentence": "The test's EXPECTED string uses d.cpu.percent.toFixed(1) directly, so it would throw if percent were absent. The check is a weak comparison against a re-implementation and passes through a SHAPE regex. The doc does not mention this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const EXPECTED = \"d.cpu.percent.toFixed(1) + '%'\";"
+      },
+      {
+        "sentence": "The script's top-level prefetch via requireScript, with swallowed errors, is not documented. The catch handlers that swallow errors are also not documented or tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+      },
+      {
+        "sentence": "The doc says the box is one of six variants and fills itself from the job's stats, but the test only covers the cpu variant. The 'six variants' claim has no test.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "holds six variants of the value tile"
+      },
+      {
+        "sentence": "The destroy function can be called twice and relies on the off/tile guards. Double destroy is untested and undocumented. The script also ignores the options other than mode.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "destroy: function () {\n        gone = true;"
+      }
+    ]
   }
 }

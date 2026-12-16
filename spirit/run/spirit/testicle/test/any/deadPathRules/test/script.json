@@ -541,5 +541,165 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b2c2acc4566ebb252be42853789dbe329c669fdd62c3dcc2c5c7865f08c67cda",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457666058,
+      "executionTime": 78669,
+      "tokensIn": 15357,
+      "tokensOut": 3521
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list a test title spelled 'publishData', but the test file spells it 'publishdata', so the titles do not match.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "the reports publishData writes into platform/ are not judged"
+      },
+      {
+        "sentence": "checks returns early when given a non-empty path. No test calls it with a path to confirm it does nothing, and the doc only states this implicitly.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (String(scriptPath || '')) return;"
+      },
+      {
+        "sentence": "appliesTo always returns true. The doc does not say this, and the test only checks that appliesTo is a function.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "function appliesTo(scriptPath) {\n  return true;"
+      },
+      {
+        "sentence": "The doc claims relay-state/ is not judged, but no planted document names relay-state.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "`relay-state/`, `lab/node/` and `lab/relay/`"
+      },
+      {
+        "sentence": "The doc claims the {a,b} pattern is skipped as a shape. SHAPES.md plants only <name>, * and $RUN, so {a,b} is never tested.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "`{a,b}`, `$VAR`"
+      },
+      {
+        "sentence": "The doc claims vendored libraries are left aside, but no vendored folder is planted to test this.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "!(vendored && vendored.holds(f))"
+      },
+      {
+        "sentence": "The platform/README.md exemption is documented but not tested.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "^platform\\/README\\.md$"
+      },
+      {
+        "sentence": "Forbids also apply to files under a rule module's test/ folder. No test covers this; only the rule's script.js is planted.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "rel.indexOf(dir + '/test/') === 0"
+      },
+      {
+        "sentence": "When git fails or finds no documents, documents() and scripts() return null. This is neither tested nor documented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "catch (e) { return null; }"
+      },
+      {
+        "sentence": "The judge returns false when a file cannot be read. This error path is never provoked and is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "try { text = fs.readFileSync(inRepo(doc), 'utf8'); } catch (e) { return false; }"
+      },
+      {
+        "sentence": "No test calls checks with garbage arguments, such as missing tools. With an empty path, a missing tools.test would throw.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const test = tools.test;"
+      },
+      {
+        "sentence": "The regex-after-keyword detection (REGEX_WORD for return, typeof and similar) is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "const REGEX_WORD = /(?:^|[^\\w$])(?:return|typeof|case|in|of|void|delete|throw|new|else|do|yield|await)\\s*$/;"
+      },
+      {
+        "sentence": "Facts give an empty exposed list, yet the script exports five members.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "\"exposed\": []"
+      },
+      {
+        "sentence": "The doc says any platform folder's own .md files are not judged. The code exempts only windows, wsl and ubuntu.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "^platform\\/(windows|wsl|ubuntu)\\/[^/]+\\.md$"
+      },
+      {
+        "sentence": "Unterminated block comments, strings and regex literals are handled to end of file or line. This is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "const end = e === -1 ? n : e + 2;"
+      },
+      {
+        "sentence": "Trailing punctuation is stripped from paths and duplicate paths are dropped. The doc does not mention either behaviour.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "m[1].replace(/[.,;:]+$/, '')"
+      },
+      {
+        "sentence": "Facts list three cleanup tests that do not appear in the test file. They come from general runners, and the doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc claims lab/relay/ is not judged. Only the lab nodes tree is planted, so this claim is untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "^lab\\/(node|relay)(\\/|$)"
+      },
+      {
+        "sentence": "Each test.over carries severity 0.6 and the slow limit, with a why note. The doc does not mention these.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "test.limit.slow, { why: 'it reads every tracked document of the repository' }"
+      },
+      {
+        "sentence": "The doc says forbids is handed out but not that it is always empty. The test only checks that forbids is an array.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "forbids: [], checks: checks"
+      },
+      {
+        "sentence": "The doc says a path is named under lab/ or platform/, but no test plants a gone lab/ or platform/ path to show it is red.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "A path named is one under `spirit/`, `bash/`, `lab/` or `platform/`"
+      },
+      {
+        "sentence": "The test's temp route omits 'any', so it does not match the module's real path.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "const ROUTE = 'spirit/testicle/test/deadPathRules/test/script';"
+      },
+      {
+        "sentence": "The doc claims one row per document. The test captures test.over but never checks the row count.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "one row per document"
+      },
+      {
+        "sentence": "The test passes spirit and node in tools, but checks never uses them. The unused interface is undocumented.",
+        "severity": 0.1,
+        "confidence": 0.4,
+        "quote": "spirit: SPIRIT, node: { node: null }"
+      }
+    ]
   }
 }

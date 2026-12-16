@@ -653,5 +653,159 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8d64e6805bccb69bce793d066ec50b8cfd58cfd3387420743657fa0d41284b5a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797449792168,
+      "executionTime": 17549,
+      "tokensIn": 10147,
+      "tokensOut": 3851
+    },
+    "gaps": [
+      {
+        "sentence": "facts lists three tests for this script ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that do not exist in the test file",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "test.after(function () {"
+      },
+      {
+        "sentence": "the script loads spirit/element/icon/script.js but facts' requires list omits it",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "keepAnswer('spirit/element/icon/script.js');"
+      },
+      {
+        "sentence": "no test calls create with garbage arguments (no row, empty row, missing key, non-function press, non-string icon)",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "var r = row || {};"
+      },
+      {
+        "sentence": "the test title promises the press hands over the file's row and path, but the assertion only compares the key list",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "return pressed === JSON.stringify([ROW.key]) ? true : false;"
+      },
+      {
+        "sentence": "the fallback key from r.path is never exercised; the test only passes key",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "var key = String(r.key || r.path || '');"
+      },
+      {
+        "sentence": "the fallback when the icon element is not loaded (textContent of the icon) is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "else icon.textContent = String(o.icon || '');"
+      },
+      {
+        "sentence": "keepAnswer silently swallows a rejected requireScript promise, leaving the icon fallback active with no error or doc note",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+      },
+      {
+        "sentence": "the row's kind field is never read by the script, yet the spec states row { key or path, kind }; undocumented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "var r = row || {};"
+      },
+      {
+        "sentence": "the bar test title says a bar for the relevance, but the test only checks the bar element exists; no relevance fill is tested or documented as the shared search's job",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return (made.iconFirst && made.bar && made.label === 'notes.txt'"
+      },
+      {
+        "sentence": "the icon assertion accepts any <svg or <img in the html, so it can pass without the emoji the test was given, a sloppy check undocumented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "(made.html.indexOf('📄') !== -1 || /<svg|<img/.test(made.html))"
+      },
+      {
+        "sentence": "the spec says the tile shows the file search's kind icon (folder 📁 shut, 📂 open), but the script only forwards o.icon and never handles folder open or shut",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (I && typeof I.create === 'function') I.create(icon, { glyph: String(o.icon || '') });"
+      },
+      {
+        "sentence": "the spec's claim about the icon element and tile-bar fill by the shared search is not verified by any test in this suite",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var bar = document.createElement('div');"
+      },
+      {
+        "sentence": "the spec says a press does what a file search's row press does (folder open or shut), but the script only calls o.press and no test or doc line checks that behaviour",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "n.addEventListener('click', function () { if (typeof o.press === 'function') o.press(r, key); });"
+      },
+      {
+        "sentence": "the spec does not document that the tile's create depends on the icon element, nor that it is browser-only",
+        "severity": 0.3,
+        "confidence": 0.55,
+        "quote": "keepAnswer('spirit/element/icon/script.js');"
+      },
+      {
+        "sentence": "the tests return false when the file is missing or Chrome is unavailable instead of skipping, which is undocumented and makes environment failures look like failures of the tile",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!fs.existsSync(FILE)) return false;"
+      },
+      {
+        "sentence": "no error path of create (exception from the icon element, bad options) is provoked or documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (I && typeof I.create === 'function') I.create(icon, { glyph: String(o.icon || '') });"
+      },
+      {
+        "sentence": "the label is the text after the last forward slash only; Windows backslash paths are not handled and this is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "label.textContent = key.slice(key.lastIndexOf('/') + 1);"
+      },
+      {
+        "sentence": "the spec writes the entry point as spirit.required.spirit.element..., while facts and the script expose spirit.element.search.file.tile.create",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "spirit.required.spirit.element.search.file.tile.create(row, { icon, press(row, key) })"
+      },
+      {
+        "sentence": "the creation test checks only isNode and key; label, bar and icon order are not checked there, and the title claims 'one node for the file'",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "return (made.isNode === true && made.key === ROW.key) ? true : false;"
+      },
+      {
+        "sentence": "the exposed create's press handler is reachable and undocumented regarding what happens when press is absent (click does nothing)",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "if (typeof o.press === 'function') o.press(r, key);"
+      },
+      {
+        "sentence": "the spec's goal references (G47.4, G43.17, G43.6, Q14) are not verifiable from the files and are not tested",
+        "severity": 0.2,
+        "confidence": 0.35,
+        "quote": "One file as a tile (goal/G47.4), the file search's tile part."
+      },
+      {
+        "sentence": "the spec says the tile is in tile mode with a tile.js beside row.js, but nothing in this script or its test checks the tile mode wiring",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "the test file requires several modules that facts lists but the test never uses (e.g. fs-based temp and process checks are absent), so the requires list is out of step with the test",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');"
+      }
+    ]
   }
 }

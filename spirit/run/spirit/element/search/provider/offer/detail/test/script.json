@@ -718,5 +718,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7152b9b2a94d8a1111c1fe1c4781ea3ceaadde7c2c4b76d800ebd9aa04c81799",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450696601,
+      "executionTime": 29453,
+      "tokensIn": 12255,
+      "tokensOut": 1422
+    },
+    "gaps": [
+      {
+        "sentence": "The icon picker is created and its change handler saves the icon, but no test changes the icon and the doc never mentions icon editing",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });"
+      },
+      {
+        "sentence": "Save failure path (reason shown in the note element) is never provoked by a test and the doc does not mention it",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function (e) { said.textContent = why(e); }"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (missing options, no id, null host, nonexistent id); the script tolerates options || {} and String(o.id||'') but this is undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "made = mount(host, options || {});"
+      },
+      {
+        "sentence": "The read failure path writing the reason to the note is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return S.get({ id: id }).then(show, function (e) { said.textContent = why(e); });"
+      },
+      {
+        "sentence": "The test 'no input holds the api: it is shown only' is not documented in the doc",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "no input holds the api: it is shown only"
+      },
+      {
+        "sentence": "iconPick exposes clear() which is never called, so it is dead code not marked for removal",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "clear: function () { make(''); }"
+      },
+      {
+        "sentence": "Doc says create shows label and api and tells title icon and label, but does not say an icon picker is also drawn and editable; the doc is incomplete about reachable behaviour",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "shows the label to edit and the api, and tells `title` its icon and label."
+      },
+      {
+        "sentence": "Doc claim 'a label lost' is not tested beyond a single change; a label refused by the node (e.g. too long or invalid) is not provoked, and refusal text display is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a label lost"
+      },
+      {
+        "sentence": "The test for destroy only checks that the host is empty; it does not verify the watch subscription or icon picker is released, nor destroy before parts resolve (gone flag), and nothing documents this",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "zmade.destroy(); return zbox.innerHTML === \"\";"
+      },
+      {
+        "sentence": "The doc does not list the tests: the test file has six tests plus the three leak tests in facts (run folder, temp folder, process) that are not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Live updates from the watch (another writer changing the label or icon redraws the detail, without overwriting a focused input) are undocumented and untested in this file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (document.activeElement !== inputs[k]) inputs[k].value"
+      },
+      {
+        "sentence": "Doc's 'what the test must try to break' lists an api that can be edited, but the test only checks that no input holds the api value; the api could also be edited via other means and this is weakly tested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "An api that can be edited; a label lost"
+      },
+      {
+        "sentence": "The doc does not mention that a delete of the watched row with a falsy value only closes if o.close is a function, and that the title callback is optional",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (v) show(v); else if (typeof o.close === 'function') o.close();"
+      },
+      {
+        "sentence": "The reason helper has fallbacks (body.extra.why, message, refusal, 'not done') that are never exercised; and why() is a redundant wrapper around reason (dead-ish code)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function why(e) { return reason(e); }"
+      },
+      {
+        "sentence": "The setup test is a weak test passing on a falsy shortcut ('|| false'), and 'a label changed' test does not check the label of the title or icon after saving",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "return W.pair !== '' || false;"
+      }
+    ]
   }
 }

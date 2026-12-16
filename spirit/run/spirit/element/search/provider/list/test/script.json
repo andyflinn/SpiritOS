@@ -733,5 +733,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "31277ef410a8f2c19bf2bc215a0f2f8d3c2d13a4661d167fdb2fb7f98c0aab50",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450666751,
+      "executionTime": 29118,
+      "tokensIn": 14879,
+      "tokensOut": 1364
+    },
+    "gaps": [
+      {
+        "sentence": "The detail opening on row click (openOne, panel stack, provider detail) is reachable but untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function openOne(row) {"
+      },
+      {
+        "sentence": "Successful add (clearing fields, refreshing list) is untested and undocumented; only the refusal is tested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "icon.clear(); label.value = ''; url.value = '';"
+      },
+      {
+        "sentence": "Doc does not mention the options `mark`, `open`, `placeholder`, `all`, which the script supports and tests never exercise (mark column, external open override)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "columns: (typeof o.mark === 'function' ? [{ field: 'mark', label: '', show: o.mark }] : [])"
+      },
+      {
+        "sentence": "The refusal test is sloppy: it accepts any note matching a loose regex (required|icon|label|url) and does not verify the actual reason from the node; the sloppiness is not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "/required|icon|label|url/i.test("
+      },
+      {
+        "sentence": "No test passes garbage arguments to create (null container, non-object options, bad ofApi); doc silent",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(container, options) {"
+      },
+      {
+        "sentence": "Load failure branch ('Providers could not be loaded.') is not tested nor documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "container.textContent = 'Providers could not be loaded.'"
+      },
+      {
+        "sentence": "Doc does not list the exposed function create nor refresh/destroy of the returned handle; refresh is untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "destroy test covers only the pane; destroy of the dropdown face is untested, and destroy before the parts load (gone flag) is untested; doc silent",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "destroy: function () { gone = true; if (made) made.destroy(); made = null; container.innerHTML = ''; }"
+      },
+      {
+        "sentence": "Tests listed in facts include run-folder, temp folder and process-leak tests that are not in the test file or doc (mismatch)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "Doc claims 'picked ones told to pick' but pick is tested only for the first provider with one pick; the key and row are checked loosely, and a pick not told in the pane is not covered",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); }"
+      },
+      {
+        "sentence": "The ofApi filter with the 'api' filter object (when returns false, test) is untested beyond basic cases, and the swallowed JSON.parse error on offer labels is silent and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { ids[JSON.parse(i.label).provider] = true; } catch (e) {  }"
+      },
+      {
+        "sentence": "The first test (setup) and the added-provider/offer setup are not documented as tests; doc only mentions the scratch node in a sentence",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "a scratch node comes up with two providers and a pairing, and Chrome on its page"
+      },
+      {
+        "sentence": "Doc says 'a pick not told' must be tried, but the pane face pick (row click) and the default face are not tested; the pane test also does not check the Add form's icon picker and fields",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "var icon = iconPick(form.span);"
+      },
+      {
+        "sentence": "Test 'destroy empties its container' checks only that innerHTML is empty, not that listeners or subscriptions are released by the module itself",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return m.box.innerHTML === \"\""
+      }
+    ]
   }
 }

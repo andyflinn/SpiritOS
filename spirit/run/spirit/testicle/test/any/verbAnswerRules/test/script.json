@@ -1,0 +1,96 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c32c8bc288a225e092f411da8664db01a1ddba9392e125b77d9ed42794515d86",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458913192,
+      "executionTime": 41717,
+      "tokensIn": 4533,
+      "tokensOut": 2980
+    },
+    "gaps": [
+      {
+        "sentence": "Two tests are not in the spec: the one on the exported shape (appliesTo, resource none, own false, forbids, checks) and the appliesTo test. The spec only describes planting the tree and the folder runs.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.run('it hands out appliesTo, its resource none, own false, its forbids and checks'"
+      },
+      {
+        "sentence": "The appliesTo test is not described in the spec. It also depends on the real repository tree (spirit/fs and busyButton), not on the planted one. It never tests appliesTo against the planted folders, and the HOME-versus-RUN split is untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "RULE.appliesTo('spirit/fs/script.js') === true && RULE.appliesTo('spirit/element/busyButton/script.js') === false"
+      },
+      {
+        "sentence": "No test calls the module with garbage arguments: appliesTo(null/undefined/number/object), checks with a missing or non-string scriptPath, or missing tools.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {\n  const p = String(scriptPath || '');"
+      },
+      {
+        "sentence": "verbIn's rejection paths are not provoked. Malformed JSON, a JSON array, a missing request, an array request and a non-object request are untested. The only non-verb planted is {rows: []}. The spec does not say so.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { v = JSON.parse(fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8')); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The state/ folder exclusion and the VENDORED_FOLDERS exclusion are untested. Only the test/ folder is planted, and the spec does not mention the gap.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "/(^|\\/)(test|state)\\//.test(rel) || VENDORED.holds(rel)"
+      },
+      {
+        "sentence": "The path normalisation of the asked script is untested: backslash separators, a leading ./, and the spirit/run/ prefix.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "split(path.sep).join('/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
+      },
+      {
+        "sentence": "The case where no verb files exist (files() returns null) is untested. The test's own non-array branch is never exercised either.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return out.length ? out : null;"
+      },
+      {
+        "sentence": "The test replaces test.over with a stub that discards the severity (0.6) and the limit. The registered title is matched, but the severity and the limit test.limit.quick passed to the rule are never verified. This sloppiness is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); }"
+      },
+      {
+        "sentence": "The TYPE regex edge cases are untested: spirit/type/script.js with zero folders, folder names with underscores or hyphens, and traversal. A reply that exists but is not a file is also untested. A reply of a non-string type other than a field object, such as an array or number, is not tested either.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const TYPE = /^spirit\\/type\\/(?:[A-Za-z0-9]+\\/)*script\\.js$/;"
+      },
+      {
+        "sentence": "besideOf lists only the script's own folder, not subfolders. The spec does not state this and no test covers verbs in nested folders.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "fs.readdirSync(path.join(RUN, ...dir.split('/')))"
+      },
+      {
+        "sentence": "The spec places the non-verb file and the test-folder verb ambiguously. The script plants them in zzgood, while the spec lists them after zzbad. The spec also omits that the 'good' run checks they are excluded.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "plant('spirit/zzgood/rows.json', { rows: [] });\nplant('spirit/zzgood/test/card.json'"
+      },
+      {
+        "sentence": "The exported fields own:false and forbids:[] are trivial, and their meaning is not documented in the spec. The test only checks their types, not their effect.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
+      },
+      {
+        "sentence": "Facts is empty, so the exposed functions and tests cannot be cross-checked. The facts-to-test mismatch is not recorded.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "{}"
+      }
+    ]
+  }
+}

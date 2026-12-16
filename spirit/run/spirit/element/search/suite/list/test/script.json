@@ -778,5 +778,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f7e08dc79a9d2daf8a6fd24e2f8e596a1fc2cf74c57aaa0c02feada0bff70429",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451251755,
+      "executionTime": 32140,
+      "tokensIn": 17641,
+      "tokensOut": 1614
+    },
+    "gaps": [
+      {
+        "sentence": "The script has no garbage-argument test: create is never called with a missing or non-element container, null options, or a non-string script. A missing container would throw on container.innerHTML.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "container.innerHTML = '<div data-suites=\"list\" class=\"fill\" style=\"overflow:hidden\"></div>';"
+      },
+      {
+        "sentence": "The load-failure path is neither tested nor documented. The script sets 'The suites could not be loaded.' when parts rejects.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function () { container.textContent = 'The suites could not be loaded.'; }"
+      },
+      {
+        "sentence": "The empty message for a list with no script, 'No suite yet.', is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "empty: script ? 'No suite concerns this file.' : 'No suite yet.',"
+      },
+      {
+        "sentence": "The 'all' option is passed to the search element but is neither tested nor documented in behavior. Its only use is in the no-script mount, which does not pass it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "all: o.all,"
+      },
+      {
+        "sentence": "The script-filter logic is only indirectly tested. It keeps rows by script and not deleted, so the deleted-row exclusion is never exercised and is not in the spec.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return row && row.script === script && !row.deleted ? 1 : 0;"
+      },
+      {
+        "sentence": "The tests 'it leaves nothing new in the run folder', 'no temp folder' and 'no process' appear in facts but not in the test file. They come from the harness and the spec does not document them. This is a mismatch between facts and test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The spec says the world uses 'testicle.testicle.set', but the test uses 'testicle.testicle.result' and 'suite.set'. The spec is wrong about the test.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "tests set through `testicle.testicle.set` (which makes the suite rows)"
+      },
+      {
+        "sentence": "destroy is only tested for emptying the container. Calling destroy twice, destroy before load (the gone flag), and list teardown are untested and undocumented.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "gone = true;\n        if (list && typeof list.destroy === 'function') list.destroy();"
+      },
+      {
+        "sentence": "The spec says rows show the suite's file and its status. The test only checks that the name matches testicleWords and that the status is one of three words. Other statuses and rows are not checked.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['needs running', 'still red', 'green'].indexOf(row.cells[2]) !== -1"
+      },
+      {
+        "sentence": "The failure paths are swallowed silently and are untested. The initial ask('') rejection and the search failures are ignored, and the spec does not say so.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "ask('').then(null, function () {  });"
+      },
+      {
+        "sentence": "The module-level setup is undocumented. It loads several branches and keeps answers, and the KEPT_BRANCHES block looks redundant with ANSWER. There is a duplicated requireScript for testicle, which is possible dead code not marked for removal.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "['spirit/app/testicle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }"
+      },
+      {
+        "sentence": "The sort test relies on at least 2 rows and does not test the user changing the sort or clicking a header. The spec says each header is a sort trigger, but only the data-sort attribute is checked.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "h[1].sort === 'suite' && h[2].sort === 'status'"
+      },
+      {
+        "sentence": "The spec does not mention the search's 'more' flag, the paging, or the text query forwarded to suite.search. The text search is only used in the no-script test and is not documented as a feature.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return { status: 200, body: { items: (b && b.items) || [], more: !!(b && b.more) } };"
+      },
+      {
+        "sentence": "The spec lists no test of the 'a list that does not follow the stream' break beyond the two status tests. The options-not-handed-on claim is tested only for script, pick and placeholder, not for face beyond dropdown or for all.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "face: o.face,\n        placeholder: o.placeholder,"
+      }
+    ]
   }
 }

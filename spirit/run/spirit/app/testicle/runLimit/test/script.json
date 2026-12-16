@@ -595,5 +595,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "0c64be7edea4e09bdb2cf6f8a35c5fcab8752bcefcf5f0d60cca3861d0c317c5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797445842242,
+      "executionTime": 30250,
+      "tokensIn": 11087,
+      "tokensOut": 1311
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says set writes the file as {\"runLimit\": n}, but the script writes compact JSON {\"runLimit\":n}. The doc's spaced form is untrue about the script; only the test shows the exact text.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "fs.writeFileSync(file, JSON.stringify({ runLimit: limit }) + '\\n')"
+      },
+      {
+        "sentence": "set has no error handling, so a failed write throws; the doc and tests never mention or provoke this, for example with an unwritable path.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "fs.writeFileSync(file, JSON.stringify({ runLimit: limit }) + '\\n');"
+      },
+      {
+        "sentence": "No test calls open or set with garbage arguments, such as a missing say function, a non-string file, null, NaN or Infinity. A missing say would throw inside the timer callback.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function open(file, say) {"
+      },
+      {
+        "sentence": "set with Infinity, a huge number or a negative value is not covered. A negative is stored and written, but read later gives 0; the doc says nothing about this. Only 1234.9, 'x' and 0 are tested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "limit = Math.floor(Number(given)) || 0;"
+      },
+      {
+        "sentence": "A large limit above the setTimeout maximum of 2^31-1 would fire immediately; this is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (armed > 0) timer = setTimeout("
+      },
+      {
+        "sentence": "The doc says nothing about set accepting a negative number. It is written to the file and kept by get, but the next open reads it as 0, so the in-memory and file states differ. Start would also not arm a timer.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return limit;"
+      },
+      {
+        "sentence": "Calling end without a prior start gives took computed from began=0, a huge value, but armed is 0 so nothing is said. If a limit were armed this edge is untested and undocumented. end before start is also untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const took = Date.now() - began;"
+      },
+      {
+        "sentence": "A second start while a run is going resets the timer and began. This is reachable but undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "began = Date.now();\n      clearTimeout(timer);"
+      },
+      {
+        "sentence": "The doc claims the module knows no engine, but the script does require '../../../script.js', and the facts list many requires such as server/app and grant. The test checks only for specific strings. The doc does not mention that load dependency.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "require('../../../script.js');"
+      },
+      {
+        "sentence": "The tests rely on real sleeps and timing with a 60 ms limit, which makes them potentially flaky. This is not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "await sleep(200);"
+      },
+      {
+        "sentence": "The doc's list of engine names (RUNLIMIT_FILE etc.) is not verified by any test, and the facts show the script's own tests list is empty. The test checks only a regex over the script's source.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "The names are this test's suggestion"
+      },
+      {
+        "sentence": "The doc says the file is read once, but the test for bad values checks only the get result, not that the file is not re-read. Reading only at open is thinly verified.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "let limit = read(file);"
+      },
+      {
+        "sentence": "The check that a limit is not re-armed after the alarm is sloppy; the one-time nature of the ongoing alarm is verified only once.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "during.length === 1 && ONGOING.test(during[0])"
+      }
+    ]
   }
 }

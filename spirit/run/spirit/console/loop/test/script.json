@@ -504,5 +504,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "44dca225683d22d905738bd60602b6c8de5ee5146f0e470528526233cfc51f06",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446483195,
+      "executionTime": 29086,
+      "tokensIn": 10992,
+      "tokensOut": 1472
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says `path node` gives `spirit.nodeFacts: `, but the test types `path bundle` and expects `spirit.bundle: `",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "`path node` gives `spirit.nodeFacts: `"
+      },
+      {
+        "sentence": "The doc says the loop hands lines to ../../command/test/script.js; the script actually requires spirit/console/command/script.js (a test path is wrong and production code must not load tests)",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "`../../command/test/script.js`"
+      },
+      {
+        "sentence": "The exposed inScope is not documented and has no direct unit test; it is only exercised indirectly through a spawned terminal process, so its branches are untested",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "module.exports = { start: start, inScope: inScope };"
+      },
+      {
+        "sentence": "The 'exit' command, which calls process.exit(0), is reachable and undocumented; no test types it",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (String(text).trim() === 'exit') process.exit(0);"
+      },
+      {
+        "sentence": "The close handler (EOF/Ctrl-D waits for the queue then exits) is neither documented nor tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "rl.on('close', function () { closed = true; queue.then(function () { process.exit(0); }); });"
+      },
+      {
+        "sentence": "The doc says the up and down keys are handled, but the test only presses the up key; the down key is never tested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "On the up and down keys offers only the history items"
+      },
+      {
+        "sentence": "The doc does not mention history deduplication, newest-first ordering, or HISTORY_MAX as the history size, and none of it is tested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (!l || seen[l]) return false; seen[l] = true; return true;"
+      },
+      {
+        "sentence": "No test passes garbage input (empty line, whitespace, odd arguments, non-string) to the loop or to inScope",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "String(line).split(' ')[0]"
+      },
+      {
+        "sentence": "The inScope branch for `path <<` (kept when here is set, null at root) and the root branch for verbs from spirit.verbs are not documented or directly tested; only the 'card' verb is checked",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (m[1] === '<<') return here ? line : null;"
+      },
+      {
+        "sentence": "The tests listed in facts include 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind', which are absent from the test file shown and not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The tests 'exists' and 'a scratch node comes up' are not documented; the offers helper is sloppy: it uses fixed 700ms sleeps and pops the last matching line, and this is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "await H.sleep(700);"
+      },
+      {
+        "sentence": "The 'path nope' refusal test only checks that the prompt is unchanged; the error message output is never verified, and the test passes even if nothing happened",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const ok = await type(W.t, 'path nope', 'spirit.app.agent: ');"
+      },
+      {
+        "sentence": "The doc says nothing about the output being printed via console.log (r.out) or about commands being queued serially",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "if (r.out) console.log(r.out);"
+      },
+      {
+        "sentence": "The doc says the prompt shows 'spirit.' plus stored path; the script's promptOf appends ': ' to the stored path, and the doc never describes how the prompt is built",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function promptOf(p) { return p + ': '; }"
+      },
+      {
+        "sentence": "The doc claims 'path <' works, but the test for `path <` is not mentioned in the doc beyond the prompt; the up-key check at the app level does not verify `path agent` when `path app.agent` was logged by another path",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "`path <` gives `spirit.app: `"
+      }
+    ]
   }
 }

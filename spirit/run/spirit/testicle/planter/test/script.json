@@ -1,0 +1,102 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "873fbe72667a8f15d2d3b9ab23a1f93effb6af32a3c142e236e84cf270ca34c8",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456957118,
+      "executionTime": 30518,
+      "tokensIn": 3778,
+      "tokensOut": 1431
+    },
+    "gaps": [
+      {
+        "sentence": "The spec says restore runs once; no test calls restore twice, so the idempotence guard (restored flag) is unverified",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (restored) return;\n    restored = true;"
+      },
+      {
+        "sentence": "No test passes garbage arguments (undefined/null/non-string run, rel or text) to planter, plant or remove. The script coerces via String(), which the spec never mentions",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const root = path.resolve(String(run || ''));"
+      },
+      {
+        "sentence": "The spec says a path outside the tree is refused but names no error. The test only checks plant, not remove, and not a sibling-prefix path such as root+'x'. It also accepts any thrown error",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { p.plant('../escaped.js', 'x'); } catch (e) { refused = true; }"
+      },
+      {
+        "sentence": "The empty-folder rule is only partly tested: restore removes made folders only if empty, and no test covers a made folder holding a foreign file, which should survive",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!fs.readdirSync(d).length) fs.rmdirSync(d);"
+      },
+      {
+        "sentence": "An empty or undefined run silently resolves to the current working directory, which is dangerous and undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "path.resolve(String(run || ''))"
+      },
+      {
+        "sentence": "remove swallows errors silently. The spec does not mention this, and no test provokes a failure in remove",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "try { fs.rmSync(abs, { force: true }); } catch (e) {  }"
+      },
+      {
+        "sentence": "restore swallows all errors silently, which is undocumented. No test provokes a restore failure",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "} catch (e) {  }\n    });"
+      },
+      {
+        "sentence": "The exposed root property is documented but never tested. The returned object's plant return value (the absolute path) is neither documented nor tested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return { plant: plant, remove: remove, restore: restore, root: root };"
+      },
+      {
+        "sentence": "The test.after hook is only exercised with a fake reporter. The real reporter's after, and the case where test is absent or lacks after, are not tested with the real thing; the first test also leans on the exit handler",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (test && typeof test.after === 'function') test.after(restore);"
+      },
+      {
+        "sentence": "The process.on('exit') listener is added per planter and never removed. This leaks listeners and is undocumented and untested. The spec's wording on exit-time restore is only checked through a child process crash",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "process.on('exit', restore);"
+      },
+      {
+        "sentence": "Removing a file that did not exist, and restoring a file removed from a missing folder, are untested. The remove-then-restore of a previously absent file is not covered",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const remove = function (rel) {"
+      },
+      {
+        "sentence": "The test is sloppy: the first test bundles many behaviours into one boolean check and returns `|| false`, which hides which part failed. The spec does not mention this",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (planted && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old'"
+      },
+      {
+        "sentence": "The child-process test ignores stdio, spawn failures and the exit status, so it cannot tell whether the crash happened as intended",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "spawnSync(process.execPath, ['-e', code], { stdio: 'ignore' });"
+      },
+      {
+        "sentence": "Binary content is kept as a Buffer, and plant text types other than strings and buffers are written as is. The spec only speaks of 'text' and does not mention that restoring is byte-exact. It is untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "had: fs.existsSync(abs) ? fs.readFileSync(abs) : null"
+      }
+    ]
+  }
+}

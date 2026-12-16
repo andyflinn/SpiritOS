@@ -864,5 +864,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d1fa482727cb7399b0e474d4c27b8364d90f32530369c7e1474b6ecfe99f0930",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797452434423,
+      "executionTime": 27022,
+      "tokensIn": 15718,
+      "tokensOut": 1140
+    },
+    "gaps": [
+      {
+        "sentence": "The exposed function spirit.grant.get has no test; no test calls get, only add, search and delete, yet the doc lists get as a verb",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "verbs: ['search', 'get', 'add', 'delete']"
+      },
+      {
+        "sentence": "The facts list three tests (leaves nothing in run folder, no temp folder, no process behind) that are not in the test file and not documented; facts and test file mismatch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "No test calls grant verbs with garbage arguments (missing key, bad path, non-string); the doc does not note this",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "spirit.grant.add gives a key a served path"
+      },
+      {
+        "sentence": "The doc does not mention the general tests (run folder, temp folder, leftover process cleanliness) that apply to the script",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "## What it judges"
+      },
+      {
+        "sentence": "Exposed items like client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs are listed as exposed but are undocumented and untested; the script itself only exports verbs",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "module.exports = {\n  verbs: ['search', 'get', 'add', 'delete'],\n};"
+      },
+      {
+        "sentence": "Error provocation is not tested: owner-only refusal, duplicates, deleting a non-existent grant, and non-owner callers; the test only checks the status of success paths, so the doc leaves this undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "r.body.code !== 'owner-only'"
+      },
+      {
+        "sentence": "Sloppy test: the add test only checks status 200, not that the grant was stored; the sloppiness is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(await ask(W.node.base, 'spirit.grant.add', { key: KEY, path: PATH })).status === 200"
+      },
+      {
+        "sentence": "Test asserting the old auth.grant is gone accepts any 4xx, which is loose; the doc does not note this",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "r.status >= 400 && r.status < 500"
+      },
+      {
+        "sentence": "The doc claims the old auth folder is finally deleted, but no test checks that the folder is gone; only the node's branch list is checked",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "the old auth folder \"finally deleted\""
+      },
+      {
+        "sentence": "The script file is a thin stub that does not implement the verbs, yet the doc speaks of a table interface; the real implementation lies in server/ and auth/ files that are untested here",
+        "severity": 0.4,
+        "confidence": 0.3,
+        "quote": "\"spirit/grant/script.js (the spirit.grant branch, a table interface)\""
+      },
+      {
+        "sentence": "The verbs test accepts an object or an array, so the format is loosely tested; not documented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Array.isArray(verbs) ? verbs.slice() : Object.keys(verbs)"
+      },
+      {
+        "sentence": "The doc does not mention the test-file 'after' cleanup of the scratch node",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "test.after(function () {"
+      }
+    ]
   }
 }

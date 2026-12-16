@@ -1000,5 +1000,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5d6b311a961787e51c9df9a1dea95708d287c0f7733593c9a6d1ec10f94e2b19",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456089034,
+      "executionTime": 35797,
+      "tokensIn": 17951,
+      "tokensOut": 2057
+    },
+    "gaps": [
+      {
+        "sentence": "The doc and test titles say the script lists `DEBUG` in capitals, but the script lists lowercase 'debug'. The test hides this by using lowercase 'debug' in FIVE while its title says DEBUG.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "verbs: ['debug', 'listener', 'remote', 'subscribe', 'unsubscribe']"
+      },
+      {
+        "sentence": "The facts list three tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file. Facts and test disagree, and the doc does not mention them.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "No test calls the verbs or the script with garbage arguments such as null, arrays, undefined, nested objects or huge values. Only a few wrong types and one unknown key are tried, and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "refuses('debug', { on: 'yes' }) && refuses('debug', { zz: 1 })"
+      },
+      {
+        "sentence": "The facts list the exposed items `spirit.server.app.verbs.replies` and `...verbs`, plus about ten requires. The script has only `verbs` and no `replies`, and requires nothing. No doc line or test covers `replies`, so facts and script disagree.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "\"spirit.server.app.verbs.replies\""
+      },
+      {
+        "sentence": "The doc claims the arguments are 'the ones each verb takes today', but no test checks them against the real server verbs. Tests only check the JSON descriptions against themselves.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "The arguments are the ones each verb takes today:"
+      },
+      {
+        "sentence": "The doc says nothing about the reply side of the verbs. The test only checks that a reply key exists and is typed, never what it contains. The reply claim is thin and sloppily tested, and this is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Object.prototype.hasOwnProperty.call(j, 'reply') && typed(j.reply)"
+      },
+      {
+        "sentence": "The doc documents none of the tests: it has no test list, no severities, and no mention of the helper functions such as typed(). Every test in the file is undocumented as a test.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "Its test is `./script.js`; the module is `../script.js`."
+      },
+      {
+        "sentence": "The test for listener never passes an invalid JSON string. It does not show that `json` must be valid JSON, so the 'JSON string' claim is only weakly tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "takes('listener', { json: '[]' }) && refuses('listener', {}) && refuses('listener', { json: 5 })"
+      },
+      {
+        "sentence": "The test accepts the verbs as either an array or an object (Object.keys fallback), and a failed require becomes null. The doc says the script 'lists' them, so the test is looser than the doc and this looseness is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const names = Array.isArray(v) ? v.slice() : Object.keys(v || {});"
+      },
+      {
+        "sentence": "The remote test uses a made-up 'node key' and checks only the format via refuses('abc'). The doc claim 'a node's key' is not verified against a real key. The subscribe `since` test only refuses a string, and the DEBUG `on` test only refuses 'yes'.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "takes('remote', { id: 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=' })"
+      },
+      {
+        "sentence": "The claim that it is not a branch is checked only through isBranchPath and file existence. The doc does not say how the test judges it. The doc quotes 'will NOT be detected as such' without a test of the detection in the server app.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "It has no client script, so it is no branch."
+      },
+      {
+        "sentence": "The doc does not mention the `verbs` export, which is the only exposed item. It also does not say that the module is a plain data export with no functions to test.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "module.exports = {"
+      }
+    ]
   }
 }

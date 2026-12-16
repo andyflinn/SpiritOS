@@ -613,5 +613,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f29d85368de519f567c3910d7183e287ce536cd2dd3fe2c9c12bc2de8050fe80",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447709708,
+      "executionTime": 30263,
+      "tokensIn": 11081,
+      "tokensOut": 1484
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says it loads at spirit.required.spirit.element.monitor.job.running, but the test checks window.spirit.element.monitor.job.running; the doc path mismatches the test and facts' exposed name.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "places itself at `spirit.required.spirit.element.monitor.job.running`"
+      },
+      {
+        "sentence": "Doc claims 'mode is handed on' and 'tile mode', but the test only checks the default mode (no mode passed); passing another mode is never tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "window.__subject.create(d)"
+      },
+      {
+        "sentence": "The doc does not mention the placeholder '–' shown while stats are missing; the test never checks it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "tile.set(d ? valueOf(d) : '–')"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, bad options, non-string mode).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(container, options) {"
+      },
+      {
+        "sentence": "The script's fallback of 0 when byStatus or running is missing is untested and undocumented; the test only compares against the same expression, so the check is sloppy and circular.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "String(((d.jobs || {}).byStatus || {}).running || 0)"
+      },
+      {
+        "sentence": "The value test recomputes EXPECTED with the script's own expression and only checks /^\\d+$/, so it never verifies a known count; this sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const SHAPE = /^\\d+$/;"
+      },
+      {
+        "sentence": "The redraw test only counts DOM mutations and does not show the value stays unchanged, though the doc claims 'its stats unchanged'; it does not verify the value.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return n > 0 ? \"redrew\" : \"still\";"
+      },
+      {
+        "sentence": "The doc lists none of the generic tests (leaves nothing in run folder, no temp folder, no process behind) or the general browser tests that cover this script; they appear in the facts but not in the doc.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its test is `./script.js`"
+      },
+      {
+        "sentence": "The facts list tests ('it leaves no temp folder behind', 'it leaves no process behind', 'it leaves nothing new in the run folder') that are not in the test file, a mismatch between facts and test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "test.run('destroyed, it leaves its container empty"
+      },
+      {
+        "sentence": "Error paths are never provoked: the jobs() null return when the job client is missing, the paint failure when job('spirit') is absent, and the module load rejection are not tested or documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function jobs() { var b = ANSWER['spirit/job/script.js']; return (b && b.client) || null; }"
+      },
+      {
+        "sentence": "Destroy before the parts promise resolves (the gone flag) is untested and undocumented; destroying twice is also untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "parts.then(function () {\n      if (gone) return;"
+      },
+      {
+        "sentence": "The script has a preamble that preloads scripts and swallows errors, and the doc does not mention it; the silent catch hides failures.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+      },
+      {
+        "sentence": "After destroy the test only checks that the container is empty; it never checks that the watch subscription is released, so 'a later change draws nothing' is weakly verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return window.__box.innerHTML; })()"
+      },
+      {
+        "sentence": "The doc says 'six variants' and claims the stats come from the spirit job; this is not verified by the test for the other variants.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "holds six variants of the value tile"
+      },
+      {
+        "sentence": "The unused `Promise.resolve(window.spirit.readyPromise)` part and the unused `S` variable are dead code and are not marked for removal.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "var S = window.spirit = window.spirit || {};"
+      }
+    ]
   }
 }

@@ -561,5 +561,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c32401ebda35f40162c45d9beb3aa9c82bb58ad216a9355d7a6516a8f5afc1a9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446259049,
+      "executionTime": 29895,
+      "tokensIn": 10001,
+      "tokensOut": 1376
+    },
+    "gaps": [
+      {
+        "sentence": "The facts title of the add/get/delete test differs from the test file title ('owner a word' vs 'owner a route'), so the facts and the test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "all three required, owner a route, path a spirit path, label a label"
+      },
+      {
+        "sentence": "The doc says owner and path are 'words'; the test checks owner is a route (spirit/type/string/route) and path a spirit path. The doc wording is wrong, and the test title in facts also says 'a word' while the test file says 'a route'.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "owner and path words, label a label"
+      },
+      {
+        "sentence": "Three tests listed in facts (leaves nothing new in the run folder, no temp folder, no process behind) are not found in the test file, and the doc does not mention them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The script exposes many items (add, delete, get, search, listener, remote, replies, subscribe, unsubscribe, verb, verbs, debug, client) but the doc covers only the verbs and client. Listener, remote, replies, subscribe, unsubscribe, verb and debug are undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "spirit.bundle.entry.subscribe"
+      },
+      {
+        "sentence": "The doc says the test must try to break 'a required argument taken as optional', but only get without path is exercised at the door. add and delete missing arguments, and a missing owner or label, are never tried.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a required argument\ntaken as optional"
+      },
+      {
+        "sentence": "There is no garbage-argument testing: no wrong types, empty strings, malformed paths or non-object args are sent to any verb. Only two 400 cases exist.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "get by a number is refused at the door, 400"
+      },
+      {
+        "sentence": "The doc says what each verb does is judged in ./server/test/script.js, but nothing here verifies that. The add/get/delete/search behavior is not tested here at all.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "What each verb does is judged at the node in\n`./server/test/script.js`"
+      },
+      {
+        "sentence": "Verb document drift is claimed to be tested. The test only checks that the description is non-empty and the request is an object, and does not compare it with the script. The script declares only the verb names, not requests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the request the script declares"
+      },
+      {
+        "sentence": "The 400 tests check only the status and not the error body or message, so the refusal reason is not verified. The 'by a number' case sends id:1 with no other args, so it may be refused merely for missing owner, label or path.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (r.status === 400) || false;"
+      },
+      {
+        "sentence": "The spirit.branch absence test checks only the branch list, not a call to it. 'The old spirit.branch still served' is only weakly tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "W.list.indexOf('spirit.branch') === -1"
+      },
+      {
+        "sentence": "The client check only verifies that X.rows is a function. The doc does not describe what the client exposes (rows), and client behavior is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "typeof X.rows === 'function'"
+      },
+      {
+        "sentence": "The doc says 'search' takes each argument as optional, but the test only checks that the type string ends in '?'. It does not verify the types of the search arguments.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "/\\?$/.test(String(s[k]))"
+      },
+      {
+        "sentence": "The doc says 'a get without its path ... refused', but the scratch-node tests are skipped silently if the node doesn't start. The 400 tests return false in that case, so they are coupled to the start-up test. The doc does not mention this.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "if (!W.node || !W.node.up) return false;"
+      }
+    ]
   }
 }

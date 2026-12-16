@@ -900,5 +900,135 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "67550d78a903aa4529399144c28107ded537a24ef726f15338a49e143cde92ce",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797449593498,
+      "executionTime": 36069,
+      "tokensIn": 28106,
+      "tokensOut": 2046
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the mark cell is repainted when the row is told mark and blank with none, but no test covers the mark field or options.mark",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "{ name: 'mark', from: ['mark'], paint: function (v) { return typeof co.mark === 'function' ? esc(co.mark(v.key) || '') : ''; } }"
+      },
+      {
+        "sentence": "Icon rendering (iconsIn, iconPlace, data-icon, spirit/element/icon) is neither documented nor tested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function iconsIn(hosts) {"
+      },
+      {
+        "sentence": "Doc says options are only { open }, but the script also reads options.mark, used by the mark field; the API line omits it",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "options `{ open }`"
+      },
+      {
+        "sentence": "Doc lists the shadow job (data.row with publicKey, gone:true) but no test exercises it, and the script has no such code",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "**shadow** (the one table, goal/G40.11): `data.row` with a `publicKey` is merged into its row by key"
+      },
+      {
+        "sentence": "Doc says a relay that is also kept is tested; relay with kept is tested only for actions, not for label rendering (bold italic) which is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "v.relay === true ? '<b><i>' + esc(v.name) + '</i></b>' : esc(v.name)"
+      },
+      {
+        "sentence": "Doc says a good name asks contact.label; test never checks the failure path where contact.label rejects ({ok:false,error:'not renamed'})",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function (e) { return { ok: false, error: (e && e.message) || 'not renamed' }; }"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null row, no options, non-function open, non-string key); the fallback paths are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var r = row || {};\n    var co = options || {};"
+      },
+      {
+        "sentence": "openDetails returns Promise.resolve(null) when open is not a function; no test and no doc",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (typeof open !== 'function') return Promise.resolve(null);"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, a mismatch; they are undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc says the row is built via spirit.required.search.contact.row.create and reads data through spirit.required.spirit.data.contact.data, but the script uses window.spirit.requireScript and ANSWER cache; the doc's API names are stale",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "spirit.required.search.contact.row.create(row, options)"
+      },
+      {
+        "sentence": "Layer setTitle/close behaviour is not tested to act on the layer (stubs are no-ops); the test is sloppy about close and set",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "setTitle: function (text) { if (layer) layer.set({ label: String(text || '') }); }"
+      },
+      {
+        "sentence": "Relay row inherits relay flag from known contact data (was.relay) which is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var relay = r.relay === true || was.relay === true;"
+      },
+      {
+        "sentence": "The doc says the label editor checks by spirit.required.spirit.fieldRules, but the script uses the label type's isValid via requireScript",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "T.isValid(v)"
+      },
+      {
+        "sentence": "The make.mount/apply wrappers that swap actions are only tested via apply; the 'mount returns made' behavior is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return out === undefined ? made : out;"
+      },
+      {
+        "sentence": "Dead/swallowed code: the first conditional requireScript calls and the Promise.resolve(...).catch of contact script duplicate keepAnswer; redundant loads not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+      },
+      {
+        "sentence": "Dispatch watch only copies a fixed list of fields (present, name, keep, mine, blocked, relay, url); undocumented, and the later-arriving contactReady listen path is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['present', 'name', 'keep', 'mine', 'blocked', 'relay', 'url'].forEach"
+      },
+      {
+        "sentence": "Doc claims the test runs in a real Chrome verifying relay panel; test only checks folds exist and 'Storage' not in text, weak check; and the scratch tests require Chrome, returning false when absent",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return RF.relayOpened.person === false ? true : false;"
+      },
+      {
+        "sentence": "Doc claims the presence known in contacts wins over the row's own present at create; the test covers it only for a kept row's late dot, not the precedence of conflicting values explicitly (the test sets present false against true, so partly covered), and the keys 'name','keep','url' dispatch fields untested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "present: was.present !== undefined ? was.present : r.present"
+      },
+      {
+        "sentence": "Doc says a row not in the book and a relay expand to null, but expand is async and the expanded 'keep answer once' relies on the row element; add action Add with publicLabel '' fallback is untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "publicLabel: String(el.row.publicLabel || '')"
+      }
+    ]
   }
 }

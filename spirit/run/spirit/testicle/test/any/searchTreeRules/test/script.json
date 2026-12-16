@@ -528,5 +528,177 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "dd55086b8efed832e096c483ff7c3f8adbf7386e1039aba1f51305babf128104",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458580595,
+      "executionTime": 64075,
+      "tokensIn": 13415,
+      "tokensOut": 3634
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the other titles are 'covered through these', but no test runs the selector, list, row or detail placement titles.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "The other titles of the module (each search's selector, list, row and detail placed by path ...) are covered through these."
+      },
+      {
+        "sentence": "The grants panel title is never tested, yet the doc claims it is covered.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "test.run('the grants panel stands in the grant search, placed by its path'"
+      },
+      {
+        "sentence": "The 'no loose panel beside the searches' title is never tested, yet the doc claims it is covered.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "test.run('no list\\'s panel or detail stands beside the searches in spirit/element/'"
+      },
+      {
+        "sentence": "The 'selector draws its own list.js' and 'selector makes no list of its own' titles have no test and no doc line.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "test.run('each search\\'s selector draws its own list.js'"
+      },
+      {
+        "sentence": "The NO_DETAIL branch ('a search whose detail is never opened has no detail' for icon and suite) is never tested or documented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const NO_DETAIL = ['icon', 'suite'];"
+      },
+      {
+        "sentence": "The relay panel removal and the job list astray titles are never tested or documented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "test.run('there is no second contact detail: the relay panel is gone into the contact detail'"
+      },
+      {
+        "sentence": "The 'more than ten modules are read' title, used when no argument is given, is never tested or documented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "test.run('more than ten modules are read', 0.2"
+      },
+      {
+        "sentence": "The export-shape test (appliesTo, resource none, own false, forbids, checks) is not documented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "test.run('it hands out appliesTo, its resource none, own false, its forbids and checks'"
+      },
+      {
+        "sentence": "The test 'the planted repositories are git trees' is not documented.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "test.run('the planted repositories are git trees', 0.2"
+      },
+      {
+        "sentence": "Two general tests are red, and the doc does not mention them.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "\"reds\": 2"
+      },
+      {
+        "sentence": "No test calls appliesTo or checks with garbage arguments such as null, a number or an object.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "return /^spirit\\/element\\/search(\\/|\\.js$)/.test(String(scriptPath || ''));"
+      },
+      {
+        "sentence": "The module exports appliesTo, resource, own, forbids and checks, but facts lists exposed as empty, and the doc never describes the exports.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
+      },
+      {
+        "sentence": "Facts lists 'leaves nothing new / no temp folder / no process' tests that do not appear in the test file.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The script requires spirit by a relative path and requires fs and child_process directly, which breaks the requireScript rule; this is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "require('../../../../script.js');"
+      },
+      {
+        "sentence": "Dead code: the module-level path require is unused because each inner function redeclares path; the doc does not mark it for removal.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "const path = require('path');\n\nfunction appliesTo"
+      },
+      {
+        "sentence": "The error when git fails (RUN is not a repository) is never provoked or documented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "const TREE = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN"
+      },
+      {
+        "sentence": "Narrowing TARGETS to the one asked search name is reachable through checks but neither tested nor documented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "const TARGETS = askedName && askedName !== 'test' && askedName !== 'script' ? NAMES.filter"
+      },
+      {
+        "sentence": "The facts title is truncated, so it does not match the test-file title.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "a comment that sa"
+      },
+      {
+        "sentence": "Dead or redundant code: files is filtered by inReach and existsSync, then judged applies the same filter again.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "const judged = files.filter(function (f) { return inReach(f) && fs.existsSync(path.join(RUN, f)); });"
+      },
+      {
+        "sentence": "The verdict helper turns thrown errors into null, so a crashing rule only shows as a false test; this sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The title says the values search is not counted, but no code excludes values; neither the doc nor a test covers it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "filter(function (n) { return n && n !== 'test' && n !== 'script'; })"
+      },
+      {
+        "sentence": "The internal helpers folderRules and listRowsOwnTheirPanel are reachable through checks but not described in the doc.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "[folderRules, listRowsOwnTheirPanel].forEach"
+      },
+      {
+        "sentence": "Only getElementById is tested for the 'across the page' title; querySelector and the other lookups are untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "getElementById|querySelectorAll|querySelector|getElementsByClassName"
+      },
+      {
+        "sentence": "listRowsOwnTheirPanel only checks document lookups across the page, not that rows own their panel; the misleading name is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "function listRowsOwnTheirPanel(ARGS, test, RUN)"
+      },
+      {
+        "sentence": "The test stub defines test.over, but the script never uses it, so the stub is sloppy.",
+        "severity": 0.1,
+        "confidence": 0.4,
+        "quote": "over: function (t, severity, files, judge) { kept.push"
+      },
+      {
+        "sentence": "The issue and goal references in the doc are not verified by any test.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "(goal/G49.60, issue 14: the old search-child-general suite, now a product rule module)"
+      }
+    ]
   }
 }

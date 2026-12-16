@@ -790,5 +790,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "621a6e3ff5d2e44e32d72a75f873122f113dc50b4b882fb6e8d0ef422b9299b5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456609526,
+      "executionTime": 30772,
+      "tokensIn": 14882,
+      "tokensOut": 1568
+    },
+    "gaps": [
+      {
+        "sentence": "The exposed BUNDLE_ROOM export is not tested directly; the tests recompute ROOM and never compare it to B.BUNDLE_ROOM.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = { pack: pack, unpack: unpack, BUNDLE_ROOM: BUNDLE_ROOM };"
+      },
+      {
+        "sentence": "The doc says unpack returns plain objects, but unpack silently drops non-plain elements (filter(isPlain)). This behaviour is neither documented nor tested with mixed arrays, nulls or nested arrays.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return bundle.filter(isPlain);"
+      },
+      {
+        "sentence": "No test calls pack/unpack with garbage arguments (undefined, null, numbers, non-array for pack, array with non-objects). pack's fallback to [] for non-array input and unpack's String() coercion are untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const rows = Array.isArray(entries) ? entries : [];"
+      },
+      {
+        "sentence": "The doc points to BUNDLE_ROOM in spirit/server/app/script.js, but the constant is defined and exported in streamBundle; the export is not documented as part of this module's API.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "(`BUNDLE_ROOM` in spirit/server/app/script.js)"
+      },
+      {
+        "sentence": "pack of an empty or non-array input returns [] is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!rows.length) return [];"
+      },
+      {
+        "sentence": "The doc's claim about the app server suite staying green and the console use are not verified by any test in this suite; the console dependency is only a future goal.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "The app server's own suite stays green on the build; the console's use comes with goal/G48.6."
+      },
+      {
+        "sentence": "The doc does not describe that pack's size fit is computed through the listLimiter probability bucket and a half-room calculation (room/2); the rule is unverified. The size test uses only uniform entries, so the sizing is sloppily tested; the exact-boundary fit is never checked.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const fit = bucket.serialize(null, Math.floor(room / 2)).items.length;"
+      },
+      {
+        "sentence": "The size test only asserts that the result fits and is shorter. It does not check that pack is maximal (that it does not cut too much); room/2 may cut about half of what would fit, which is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "got.length < all.length && deliveryBytes(got) <= ROOM"
+      },
+      {
+        "sentence": "The unpack test for non-plain entries or for a null parse is partial; the 'no JSON' test uses only one malformed input and does not cover non-string input such as undefined, which String() turns into 'undefined'.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { bundle = JSON.parse(String(json)); } catch (e) { bundle = null; }"
+      },
+      {
+        "sentence": "The tests on app server source are regex text matches that are weak and brittle. The 'parses no JSON itself' test only checks one pattern (JSON.parse(a.json), and can be bypassed), and is not documented as sloppy.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!/JSON\\.parse\\(\\s*(String\\()?\\s*a\\.json\\b/.test(t)"
+      },
+      {
+        "sentence": "Facts list requires (error, fs/coreFiles, grant, server/app, ...) that the script does not use; the script only needs limits and listLimiter. The doc does not mention its dependencies, and the facts and script disagree.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.js').createProbabilityBucket;"
+      },
+      {
+        "sentence": "The generic tests (leaves nothing in run folder, no temp folder, no process) appear in facts but are not in the test file or the doc, so facts and test file differ.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The test guards with has() and returns false when the module is missing, so a failing load is reported as test failure without a distinct error; the doc does not mention that the module must load.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "try { B = S.requireScript('spirit/streamBundle/script.js'); } catch (e) { B = null; }"
+      }
+    ]
   }
 }

@@ -695,5 +695,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a3b11a3a0441a77d4c13a2b862f6c1cc0b7ee237ac05d9f65c47e88fbed96801",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447251182,
+      "executionTime": 31668,
+      "tokensIn": 15681,
+      "tokensOut": 1571
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list a test 'a scratch node comes up with its DEBUG on' but the test file has 'the node testicle provides is there with its DEBUG on' — a title mismatch between facts and test",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "test.run('the node testicle provides is there with its DEBUG on'"
+      },
+      {
+        "sentence": "The doc says Enter in the name presses Ask, but no test presses Enter or checks the keydown handler",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('sp-face-name'))"
+      },
+      {
+        "sentence": "The mount live-update path (watch/take) that adds, removes or merges relays on contact changes is reachable and undocumented, and no test exercises it",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "stop = contacts().watch(take);"
+      },
+      {
+        "sentence": "The success path of save (the relay confirmed message, reload callback) is neither documented nor tested; only the busy state and the empty-name refusal are tested",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "text: 'the relay confirmed ' + said.name + ' for ' + said.email"
+      },
+      {
+        "sentence": "The relay error path (rejection, 'the relay did not answer') is not documented or tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "error: (e && e.message) || 'the relay did not answer'"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null box, non-array relays, null relay entries, non-string names) to create/mount/offers",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function mount(box, opts) {\n    if (!box) return;"
+      },
+      {
+        "sentence": "The doc does not document the options (fixed, picked, name, none, reload, relays) or the mount/create return contract and destroy. The doc mentions only 'mount'; create and destroy are undocumented and untested here",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return { destroy: function () { if (container && typeof container._spFaceStop === 'function')"
+      },
+      {
+        "sentence": "The `none` option message (shown when no relay is offered but none is set) is undocumented and untested; the test covers only the draw-nothing case",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!picked) box.querySelector('.sp-face-out').textContent = String(o.none);"
+      },
+      {
+        "sentence": "Offered filters claimed OR owned, but the doc says 'seated'; the claimed/owned distinction is not documented and tests only cover limited cases (Alpha no seat, Gamma owned)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "(r.claimed || r.owned) && r.faceable === true"
+      },
+      {
+        "sentence": "Dead or redundant code: the `escape` alias, and in the form() path `!picked` is unreachable when list is empty with none set; also the keydown `else save()` fallback and the unused `store` Promise.resolve wrapper. Not flagged for removal",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var escape = esc;"
+      },
+      {
+        "sentence": "The doc says the form offers the face name, but the pre-fill of the name from the held face, and the 'No face name on this relay yet' vs 'This node holds X' texts are only checked by position, not content",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return face.name ? 'This node holds ' + face.name + ' on this relay.' : 'No face name on this relay yet.';"
+      },
+      {
+        "sentence": "Tests only check the position (holdsBelow, titleAbove) and not the content; the 'sloppy' checks are not documented. The test 'it loads the rowForm itself' is a regex on source code, which is weak and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (/spirit\\.requireScript\\(\\s*['\"]spirit\\/element\\/rowForm\\/script\\.js['\"]/.test(code)"
+      },
+      {
+        "sentence": "Changing the relay dropdown redraws the form and clears the said line; the re-draw behaviour is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "box._faceSaid = null;\n      draw(e.target.value, null);"
+      },
+      {
+        "sentence": "The doc does not mention that the script attaches the fieldInput word type to the name input (one word, letters and digits) and loads the contact script. Only general tests cover it",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "FI.attach(f.span.querySelector('.sp-face-name'), 'spirit/type/string/word/script.js');"
+      }
+    ]
   }
 }

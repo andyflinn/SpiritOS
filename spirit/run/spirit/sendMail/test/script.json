@@ -475,5 +475,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8b276860f9201356dee1546e897d38486a6c999a8e8539103e556981416b303e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797455760938,
+      "executionTime": 29100,
+      "tokensIn": 8797,
+      "tokensOut": 1420
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the driver name must be a plain word, so an upper first letter or a leading digit loads nothing. The script only compares the trimmed name to 'mailgun'. There is no plain-word check, so the claim is untrue of the script. The test passes only because the name is not 'mailgun'.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (name !== 'mailgun') return null;"
+      },
+      {
+        "sentence": "The doc says the driver is loaded from sendMail/ by name, so a missing driver file gives null. The script never loads by name. It hardcodes mailgun, so the 'driver with no file' test only shows an unknown name is rejected.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "reads spirit/state/mail.json and loads the driver it names from sendMail/"
+      },
+      {
+        "sentence": "Facts list requires and exposed items such as spirit.sendMail.mailgun, plus many requires (grant, peer, server/app, streamBundle and others). The script uses only mailgun. The doc does not mention the exposed mailgun item, and the script exports only createSender.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "\"spirit.sendMail.mailgun\""
+      },
+      {
+        "sentence": "The doc does not document the exposed spirit.sendMail.mailgun driver. It has no test in this file apart from its use through createSender, and the doc gives it no line.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "module.exports = { createSender: createSender };"
+      },
+      {
+        "sentence": "The doc's claim that 'a leading digit loads nothing' is not properly tested. The names '1mailgun' and 'Mailgun' are rejected by the string comparison alone, and no test shows a plain-word rule at work.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "'Mailgun', ' ', '1mailgun'"
+      },
+      {
+        "sentence": "Facts show 3 tests ('leaves nothing new in the run folder', 'no temp folder', 'no process behind') that are absent from the test file and the doc. The test list and the test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "No test calls createSender with garbage arguments, such as a non-string or undefined rootDir, an options object that is not an object, or a fetch that is not a function. The script's String(rootDir || '') coercion path is untried and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "String(rootDir || '')"
+      },
+      {
+        "sentence": "The doc says a driver whose create throws is not tried. The script catches it and returns null, so that try/catch path is reachable but unexercised. The doc names the gap, but the mailgun create throw is already provoked by the missing-key test, so the note is misleading.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { made = mailgun.create(v, options && options.fetch); } catch (e) { made = null; }"
+      },
+      {
+        "sentence": "The send test relies on shared state (S, P) set in an earlier test. If that test fails, the later ones return false instead of showing the cause. The doc does not mention the coupling.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!S) return false;"
+      },
+      {
+        "sentence": "The tests are sloppy: they end in `|| false`, which is redundant. The null checks use a bare comparison, and the no-driver and bad-driver tests would pass even if the fetch option were dropped. The doc does not note this.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "=== null || false;"
+      },
+      {
+        "sentence": "The returned sender is the narrowed object { driver, send }. The script's check that send is a function is untested with a driver whose create returns no send.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "made && typeof made.send === 'function' ? { driver: name, send: made.send } : null"
+      },
+      {
+        "sentence": "The doc claims the platform fetch refuses anything past the loopback. The test fetch stub only records URLs and rejects them. It never verifies that the fetch option is used when absent, so the default-fetch path (options undefined) is untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "options && options.fetch"
+      }
+    ]
   }
 }

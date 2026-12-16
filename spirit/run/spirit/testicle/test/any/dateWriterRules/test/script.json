@@ -523,5 +523,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8ce23553c29a231ff59c50535565f58817641ea0c88870fbf946a73b1d9e6c8d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457632243,
+      "executionTime": 32515,
+      "tokensIn": 13763,
+      "tokensOut": 1954
+    },
+    "gaps": [
+      {
+        "sentence": "The spec says new Date, Date.parse and the BY_HAND checks are by hand, but BY_HAND also bans getFullYear, getHours, setDate, Date.UTC and others, which the spec does not mention (it names only new Date and Date.parse)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "getFullYear|getMonth|getDate|getDay|getHours|getMinutes|getSeconds|getMilliseconds|getTimezoneOffset|setHours|setDate|setMonth|setFullYear"
+      },
+      {
+        "sentence": "Most BY_HAND methods (getFullYear, getMonth, setHours, setDate, etc.) are not tested; only getHours and Date.UTC are tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "test.run('a script that reads a date with getHours is red on the rule', 0.4"
+      },
+      {
+        "sentence": "The appliesTo and inScope functions (scope, SKIP_DIRS, VENDORED) are not tested for behavior (only typeof) and not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {\n  return !scriptPath || inScope(scriptPath);"
+      },
+      {
+        "sentence": "The spec says the rule is red until spirit/time/script.js hands out utc, but the script only checks that the word utc appears in the file (a comment would satisfy it), and the test never covers a helper without utc",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return /\\butc\\b/.test(read(TIME)) || false;"
+      },
+      {
+        "sentence": "The code stripper does not strip // comments after a quote or colon char, and treats URLs and strings poorly; a call after ':' or a quote on the same line escapes detection, and this is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
+      },
+      {
+        "sentence": "The code stripper is never tested with block comments (/* */) containing calls; only line comments are planted",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "replace(/\\/\\*[\\s\\S]*?\\*\\//g"
+      },
+      {
+        "sentence": "The first check, 'there are production scripts to judge', is not documented or tested in the test file; its body also computes callers() uselessly and returns a trivial value",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "test.run('there are production scripts to judge for the dates they write', 0.2"
+      },
+      {
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'no temp folder behind', 'no process behind') that are not in the test file; they are general tests, undocumented, and the test file/facts mismatch",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "No test calls the module with garbage arguments (null, non-string scriptPath, missing tools); the walk swallows read errors silently",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }"
+      },
+      {
+        "sentence": "The single-script mode (scriptPath given) is undocumented in the spec; the tests for it (handed one script) are not described",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const FILES = scriptPath ? [scriptPath] : walk(path.join(RUN, 'spirit'), 'spirit', []);"
+      },
+      {
+        "sentence": "The spec requires 'the helper itself judged as a violator' to be tried, but no test plants a helper with new Date to prove the helper is exempt from the hand rule; HELPER uses new Date and is only incidentally exempt",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "the helper itself judged as a violator"
+      },
+      {
+        "sentence": "The check 'the one shared painter, spirit/time/script.js, is there, handing out utc' is not documented in the spec's requirements nor tested by name in the test file",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "the one shared painter, spirit/time/script.js, is there, handing out utc"
+      },
+      {
+        "sentence": "The spec lists four doc writers (WRITERS includes spirit/time) but the spec text says 'three, beginning with'; the list is only partially documented, and the test uses only cgi as writer example",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const WRITERS = ['spirit/app/testicle/job/publishdata/agentReadme/script.js'"
+      },
+      {
+        "sentence": "The forbids array is empty and exposed but undocumented and its content is untested; the doc never says it is empty",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "The iso check's ISO_CALL regex also matches any object's .iso( call and is weak; the helper exports check also misses `exports.iso` forms like module.exports.iso or multi-line exports",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "!/module\\.exports\\s*=\\s*\\{[^}]*\\biso\\b/.test(src) && !/exports\\.iso\\b/.test(src)"
+      },
+      {
+        "sentence": "The doc check about the 'not in a comment' claim for Date.parse is untested; only new Date is planted in a comment (HAND_NONE)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "// a new Date(t) is not built here"
+      },
+      {
+        "sentence": "Unused variable 'all' and callers() call in the first test and dead PLANT/plant helper in the test are dead code, not marked for removal",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "function plant(rel, text)"
+      }
+    ]
   }
 }

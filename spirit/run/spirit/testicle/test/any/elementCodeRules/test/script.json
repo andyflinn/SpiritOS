@@ -522,5 +522,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "0446ce97f901381c0ab97f39440bb2968af503415f8df53c0c3a978e2eeb84d6",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457789755,
+      "executionTime": 31786,
+      "tokensIn": 15015,
+      "tokensOut": 1664
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that do not appear in the test file; mismatch between facts and test",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "\"it leaves no process behind\""
+      },
+      {
+        "sentence": "The spec documents only the listening and CodeMirror rules. The one-shot job element rules (built on oneShotJobElement, draws no form/button) are in script and tested but not in the spec",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "a one-shot job app's element is built on spirit/element/oneShotJobElement"
+      },
+      {
+        "sentence": "Undocumented checks in the script: no dataStore/client script, no own matched(), no api taken from what is handed, and the every() painters check. None is in the spec, and none has a planted red/green test",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "it reads no spirit.dataStore and asks for no client script: its rows come from the branch it requires"
+      },
+      {
+        "sentence": "The painters check (every mode) that icon-painting shell files load the icon element is neither documented nor tested",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "it paints icons, and loads the icon element or hands them to one that does"
+      },
+      {
+        "sentence": "The 'it takes no api from what it is handed' check has no test and no documentation",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "it takes no api from what it is handed"
+      },
+      {
+        "sentence": "The check 'it hands no search a matched() of its own' has no test and no spec",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "it hands no search a matched() of its own"
+      },
+      {
+        "sentence": "The check 'it places no element' is a tautology (!kindOf(rel) || false is always true in that branch), so it is sloppy and untested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return !kindOf(rel) || false;"
+      },
+      {
+        "sentence": "Spec says the planted writer.js requires child.js and hands it a branch by name; the test also plants wrapped.js (keepAnswer wrapper), which the spec does not mention",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const WRAPPED = 'spirit/element/zzListen/wrapped.js';"
+      },
+      {
+        "sentence": "No test passes garbage arguments (nonexistent file, empty, non-string) to appliesTo or checks; the unresolvable-path branch (full empty) silently does nothing",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "else if (full) oneFile();"
+      },
+      {
+        "sentence": "The forbids list ['shell/js'] is not documented, and the test checks only that it is an array",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "const FORBIDS_NAMES = ['shell/js'];"
+      },
+      {
+        "sentence": "Spec says child.js works out its branch from the name handed; the actual rule is just a regex for data:/child heuristics. The ON_BRANCH and child() heuristics are regex-based and loosely tested, e.g. no test for the .watch( or ON_BRANCH path alone",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return /spirit\\/element\\/search\\/script\\.js/.test(c) && /\\bdata\\s*:\\s*[\\w$'\"]/.test(c);"
+      },
+      {
+        "sentence": "appliesTo always returns true and its scriptPath parameter is unused, which is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The WRITE regex and ALONE/FROM_DATA hardcoded lists, and the dead branch 'if (!writes) {}', are undocumented. The empty branch is odd code",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!writes) {}"
+      },
+      {
+        "sentence": "The spec says the CodeMirror check exempts only codeMirror.js; the test never verifies that the exemption (rel !== codeMirror.js) works or that the one-shot rule is limited to the job path",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (rel !== 'spirit/element/codeMirror.js') {"
+      },
+      {
+        "sentence": "The test checks only the types of the exports, so the doc's claim that it hands out resource none and own false is only superficially verified",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "typeof RULE.checks === 'function'"
+      },
+      {
+        "sentence": "The spec says the scratch tree test is made as the module rules' test; the test depends on git and the repo layout, and its failure is not provoked or handled. The tests are slow and assume a copy of tracked files",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "execSync('git init -q && git add -A', { cwd: root, stdio: 'ignore' });"
+      }
+    ]
   }
 }

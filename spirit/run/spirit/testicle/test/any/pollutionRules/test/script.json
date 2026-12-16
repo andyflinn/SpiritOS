@@ -451,5 +451,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cddd9d084a85d885ae4f126cef9b1bcc86c446b6dc95b3fb8cdc4a1d87b25dab",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458355115,
+      "executionTime": 41594,
+      "tokensIn": 10935,
+      "tokensOut": 3018
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list three tests (nothing new in the run folder, no temp folder behind, no process behind) that are not in the test file, and the spec does not mention them. The facts and the test file disagree.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "\"it leaves nothing new in the run folder\" / \"it leaves no temp folder behind\" / \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The exemption logic is undocumented and untested: page modules, underTest files, NODE_NEVER_LOADED, vendored folders, TEMP_DOOR, and files outside spirit/. No planted script shows a check being skipped.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!mr.page && /^spirit\\/.+\\.js$/.test(rel) && !underTest(rel) && NODE_NEVER_LOADED.indexOf(rel) === -1 && !VENDORED_FOLDERS.holds(rel))"
+      },
+      {
+        "sentence": "The spec claims nothing is left on process, but no test plants a process leak. Only global.zzLeaked is planted. The defineProperty and global[...] detection paths are also untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "global.zzLeaked = 1;"
+      },
+      {
+        "sentence": "The spec says own is false and the module 'starts none', but the node check spawns a process through the load probe. It also writes the script into the node's run tree. Neither side effect is documented, and the test only asserts own === false.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "(await LOAD.spawned(NG.run, LOAD.askOf(RUN, rel))).names"
+      },
+      {
+        "sentence": "The temp check only matches a literal `tmpdir(` call. It misses aliased calls, os['tmpdir'], TMPDIR or '/tmp' literals. The spec says 'calls the system temp folder directly', which is broader than what is checked, and the sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return !/\\btmpdir\\s*\\(/.test(src) || false;"
+      },
+      {
+        "sentence": "The module has no exposed functions, and no test calls checks, appliesTo or the check logic with garbage or missing arguments, such as no script path or a nonexistent file. Only the runner path is exercised.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const ARGS = scriptPath ? [scriptPath] : [];"
+      },
+      {
+        "sentence": "The first test only checks types and the property values. It does not check that forbids is empty, and the spec does not say what forbids holds. appliesTo ignores its argument and always returns true, which is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The leak detection is a regex over the source text. It misses Object.assign(global, ...), dynamic keys and aliases. This weakness is neither tested nor documented.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "new RegExp('(^|[^.\\\\w$])(' + on + ')\\\\s*(\\\\.\\\\s*'"
+      },
+      {
+        "sentence": "Failure paths are untested and undocumented. If the node run is missing, the file cannot be copied or the probe errors, the check goes red through null. No test provokes these errors.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!NG.run) return null;"
+      },
+      {
+        "sentence": "The scratch-tree test is not described in the spec as a test, and the spec does not mention the git index, the copied tracked files or SPIRIT_MOUNT_BASE=http://127.0.0.1:9. The tests are also sloppy: they only inspect the first matching report line and do nothing if the tree setup failed.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a scratch tree is made of the tracked files and the planted scripts, in a git index of its own"
+      },
+      {
+        "sentence": "The load probe's err result (errText) is returned but never used. The check only looks at leaks, so a script that fails to load still passes if the probe returns names. This is dead or ignored code, not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return { err: r.errText, leaks: leaks };"
+      },
+      {
+        "sentence": "The spec claims the 191 checks were split by topic and that a module passing everything is red. No test verifies that claim, for example by planting a script that breaks both rules.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "so a module that passes everything is red"
+      },
+      {
+        "sentence": "The empty FORBIDS_NAMES array is exported as forbids but is undocumented and untested beyond being an array. The mr.page check depends on moduleRulesAt, which is not covered.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "const FORBIDS_NAMES = [];"
+      }
+    ]
   }
 }

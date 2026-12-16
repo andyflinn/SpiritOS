@@ -466,5 +466,69 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c1c2ddc0b58af826e41c138366b8fd53cd00d6040f9e495ed8a0a4a78ce14429",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797455294392,
+      "executionTime": 27416,
+      "tokensIn": 7534,
+      "tokensOut": 1036
+    },
+    "gaps": [
+      {
+        "sentence": "The script requires '../script.js' at top yet never uses it. This is dead or unused code, and the doc does not mark it for removal or mention it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "require('../script.js');"
+      },
+      {
+        "sentence": "The doc says '::1' is loopback 'also as a URL's hostname gives it, [::1]'. The bracket-stripping regex in the script is not tested directly through isLoopbackHost. Only the URL path with [::1] covers it, and the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": ".replace(/^\\[(.*)\\]$/, '$1')"
+      },
+      {
+        "sentence": "The doc says nothing of the generic tests listed in facts (no leftover files, no temp folder, no process left behind), nor of the general tests that cover this script.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The test for http to a non-loopback host does not cover hosts that only start with '127.0.0' (such as 127.0.0.1.evil.com) or a subdomain of localhost. 'localhost.example' is covered, but the doc's 'must try to break' list claims more. Edge cases are thin: 'LOCALHOST' is tested for isLoopbackHost but not for URLs, and 127.x addresses and 0.0.0.0 are not tested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "'127.0.0.2', '10.0.0.1', 'localhost.example'"
+      },
+      {
+        "sentence": "The doc says 'what is no url is refused', but garbage argument types (numbers, objects, arrays) are not tested. Only strings, null and undefined are. The doc does not say this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "['noderoutes.net', '', null, undefined, 'https//x']"
+      },
+      {
+        "sentence": "The tests use `|| false` on `every` and do not check the error type or message precisely for the loopback http case. The sloppy checks (a single bundled assertion per test, so a failure does not say which input failed) are not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return got.every(function (x) { return x.indexOf('throws') !== 0; }) || false;"
+      },
+      {
+        "sentence": "The doc claims assertRelayUrl returns a URL for https, but the test only checks hostname. It does not verify that the same URL object is returned intact, nor uppercase HTTPS, ports, or credentials in the URL (user:pass@host). Credentials are accepted by the script and are not mentioned in the doc.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (target.protocol === 'https:') return target;"
+      },
+      {
+        "sentence": "The doc does not mention that the script's own thrown error messages are exact strings, and the 'another protocol' test checks only that the message starts with the https text. The 'bad relay url' catch hides the original parse error.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "catch (e) { throw new Error('bad relay url'); }"
+      }
+    ]
   }
 }

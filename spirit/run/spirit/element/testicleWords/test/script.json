@@ -742,5 +742,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1ea90fc463324cd591adcf38e9764ea2c5cc71a0c7de7c8cf57cc8e59d3ab838",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451855626,
+      "executionTime": 38328,
+      "tokensIn": 13481,
+      "tokensOut": 2587
+    },
+    "gaps": [
+      {
+        "sentence": "Exposed function result (✅/❌) is neither documented nor tested; the only doc entry is name",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "result: function (ok) { return ok ? '✅' : '❌'; },"
+      },
+      {
+        "sentence": "Exposed functions counted, classified, leadTest and leadScript are not documented and no test calls them, though the doc's status phrases depend on them",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "classified: function (n, total, script) { return [String(n), ' of ' + total + ': ' + full(script)]; },"
+      },
+      {
+        "sentence": "The name function is never called with garbage arguments (null, undefined, a number, an empty string, backslash paths, a bare 'script.js'), although the script handles them specially.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "String(p == null ? '' : p).split('\\\\').join('/')"
+      },
+      {
+        "sentence": "The doc says the status box and the result row each require testicleWords, but this test is red in facts, so the claim is false about the current code. The doc does not mark it as pending.",
+        "severity": 0.8,
+        "confidence": 0.7,
+        "quote": "The status box (`spirit/element/statusBox/script.js`) and the result row (`spirit/element/search/testicle/row/script.js`) each require"
+      },
+      {
+        "sentence": "The doc requires that no other script builds result icons or status phrases, but the test for it is red (reds: 2). The doc does not say the requirement is currently violated.",
+        "severity": 0.8,
+        "confidence": 0.7,
+        "quote": "No other script of testicle, its elements in spirit/element among them, builds a result icon"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file (it leaves nothing new in the run folder, no temp folder, no process left behind). The test file and facts disagree, and the doc does not mention them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The claim that the server words nothing is not verified by any test.",
+        "severity": 0.35,
+        "confidence": 0.6,
+        "quote": "The server words nothing since the doing text went"
+      },
+      {
+        "sentence": "The scan covers only a subset of testicle directories (git ls-files with fixed paths), while the doc says 'every other script of testicle'. The scope is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "'spirit/app/testicle', 'spirit/element/search/script', 'spirit/element/testicleSetting', 'spirit/element/statusBox',"
+      },
+      {
+        "sentence": "The BUILT regexes do not match the phrases the doc lists: there is no '<x> of <n> reported' pattern, and the success/failure pattern only matches quoted bare words followed by punctuation. The check is sloppy and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "{ re: /['\"`] reported: ['\"`]/ },"
+      },
+      {
+        "sentence": "The doc says no name ends in script.js, but a path like x/script.js/script.js returns 'script.js'. The test only checks six hand-picked paths.",
+        "severity": 0.5,
+        "confidence": 0.45,
+        "quote": "if (parts[parts.length - 1] !== 'script.js') return parts[parts.length - 1] || '';"
+      },
+      {
+        "sentence": "Weak tests: the existence check and the '>3 files' threshold prove little. Each name rule is tested with a single example, and 'no name ends in script.js' only checks the name is non-empty.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "OTHERS.length > 3 && OTHERS.some("
+      },
+      {
+        "sentence": "The comment stripper is crude: its // regex mishandles strings containing // and can hide code. The weakness is not documented.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "l.replace(/(^|[^:'\"])\\/\\/.*$/, '$1')"
+      },
+      {
+        "sentence": "The doc title says 'words.js' but the file is script.js in testicleWords. The doc also does not mention the exposed API (result, counted, classified, leadTest, leadScript) as requirements.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "# words.js, testicle's words in one place"
+      },
+      {
+        "sentence": "The doc does not describe the suite rule for a folder literally named test, and the script, which treats any path ending in test/script.js as a suite, has no test for it. For 'spirit/test/script.js' the test only checks that the name is non-empty.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "if (parts[parts.length - 1] === 'test') parts.pop();"
+      }
+    ]
   }
 }

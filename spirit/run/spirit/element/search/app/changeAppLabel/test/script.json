@@ -688,5 +688,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "210b58549b767ded616fd8b8b1e58d9473608add96cc8ba2d0c61584dc4b2ffe",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448471065,
+      "executionTime": 31007,
+      "tokensIn": 11849,
+      "tokensOut": 1734
+    },
+    "gaps": [
+      {
+        "sentence": "Script reaches an unconfigured path: without a key it writes 'No app named: not configured.' and returns a destroy. No test covers it, and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (!key) { host.textContent = 'No app named: not configured.'; return { destroy: function () { host.innerHTML = ''; } }; }"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (missing options, empty key, non-existent key, null host); the doc is silent about it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "var key = String((options && options.key) || '');"
+      },
+      {
+        "sentence": "The failure paths of labelApp and searchApp are swallowed silently. No test provokes them and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": ".then(null, function () {  });"
+      },
+      {
+        "sentence": "The ask() path (fetching all apps via searchApp when the row is missing or the watch fires with no key) is reachable but undocumented, and no test provokes it (the Agent row is probably already present).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!row()) ask();"
+      },
+      {
+        "sentence": "paint() skips updating while the input has focus, so a remote change is not shown during editing. This is undocumented; the test blurs the input first to avoid it. The doc claims the change shows with no reload without this qualification.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (r && document.activeElement !== input) input.value = String(r.label || '');"
+      },
+      {
+        "sentence": "Facts list tests ('leaves nothing new in the run folder', 'no temp folder', 'no process behind') that are absent from the test file, so facts and the test file do not match. The doc does not mention them.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The watch-all callback that re-asks the node when watch fires with no key is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "readsOf('spirit/app/script.js').watch(function (k) { if (!k) ask(); });"
+      },
+      {
+        "sentence": "The doc does not say that the box is attached to fieldInput with the label type, and no test verifies that attach is applied (field validation is untested).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ANSWER['spirit/element/fieldInput/script.js'].attach(input, 'spirit/type/string/label/script.js');"
+      },
+      {
+        "sentence": "The test file has setup tests (scratch node, loading) that the doc does not describe, and the doc does not list any tests at all.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "a scratch node comes up, with a Chrome on its face page"
+      },
+      {
+        "sentence": "The test for the busy state samples only one tick after click and does not verify that busy ends after the answer, so the release of the busy state is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "busyAt.disabled === true && busyAt.mark === true"
+      },
+      {
+        "sentence": "The doc says Change writes via labelApp and the row says it. The test only checks the label on the node through a search and never checks that the box's row is updated or that the app branch's labelApp is the verb used.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "Change writes the box's label through the app branch's `labelApp`, and the app's row says it."
+      },
+      {
+        "sentence": "The test 'its box follows the row' updates the label through a direct node call and not through the UI. The test does not cover a label changed by another client, and it forces a blur, which is sloppy.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "await ask('spirit.app.label', { key: AGENT, label: 'Zz From Elsewhere' });"
+      },
+      {
+        "sentence": "destroy test checks only that the host has no children. It does not check that watchers are removed or that later updates do not paint, and destroy does not guard against a repeated call. The doc claims no more than that the host is emptied.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return { destroy: function () { gone = true; offRow(); offAll(); host.innerHTML = ''; } };"
+      },
+      {
+        "sentence": "The doc is wrong or incomplete: it says the test is './script.js' and refers to 'spirit.required.spirit...' but the script is exposed as spirit.element.search.app.changeAppLabel. The doc also quotes Andy about changeAppIcon and spirit/app/, which this file does not do.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "`spirit.required.spirit.element.search.app.changeAppLabel.create(host, { key })`"
+      },
+      {
+        "sentence": "The script has a conditional guard on requireScript for the label type and loads it without keeping the answer. The doc does not say this, and it is half dead because spirit is assumed elsewhere.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }"
+      }
+    ]
   }
 }

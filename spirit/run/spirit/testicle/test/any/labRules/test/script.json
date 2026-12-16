@@ -477,5 +477,141 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9ff618f64d053521f8fd4585ce4c45a9025bd99f532c98d8179113a18e77d34a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458077227,
+      "executionTime": 77339,
+      "tokensIn": 12712,
+      "tokensOut": 3542
+    },
+    "gaps": [
+      {
+        "sentence": "The rule 'labMaster lives in repo://lab/...' is exposed through checks but is neither documented in the doc nor tested.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "test.run('labMaster lives in repo://lab/, its parts with it, and nothing is left of spirit/test/labMaster/'"
+      },
+      {
+        "sentence": "The rule about the old test folder's tools moving to repo://lab/ is reachable through checks but is undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "test.run('the old test folder\\'s tools are in repo://lab/, its unused fixture and its visual json are gone'"
+      },
+      {
+        "sentence": "The .gitignore lab nodes rule is reachable through checks but is undocumented and untested. It also reaches labNodes' NODES, which the doc never mentions.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES"
+      },
+      {
+        "sentence": "The rule 'no test starts spirit/server/script.js' is undocumented and has no planted keep/break test.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "test.over('no test starts spirit/server/script.js itself: every node a test uses comes from scratchNode'"
+      },
+      {
+        "sentence": "Facts omit four tests that exist in the test file: the starter rule and suite rule keep/red tests.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "test.run('a planted general rule that only takes the node it is handed keeps the starter rule"
+      },
+      {
+        "sentence": "The test 'the planted repositories are git trees' is not documented.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "test.run('the planted repositories are git trees', 0.2"
+      },
+      {
+        "sentence": "appliesTo always returns true and ignores its argument. This is undocumented and only its type is tested.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "No test calls checks or appliesTo with garbage arguments, such as null tools, a missing tools.test, or a non-string path.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "RULE.checks(scriptPath, { test: T, run: runOf(side)"
+      },
+      {
+        "sentence": "Facts list tests that are neither in the test file nor in the listed general tests: 'it leaves no temp folder behind' and 'it leaves no process behind'.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "When given a scriptPath, checks registers no test at all. The doc only says 'Given no file', and no test passes a path.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (!String(ARGS[0] || '')) {"
+      },
+      {
+        "sentence": "The doc claim 'Red on the day it came in for 139 suites' is not verified by any test.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "Red on the day it came in for 139 suites"
+      },
+      {
+        "sentence": "The doc quotes 'planting a tiny script breaking a rule and one keeping it' as the standard, but four rules have no planted break/keep test.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "planting a tiny script breaking a rule and one keeping it, so a module that passes everything is red."
+      },
+      {
+        "sentence": "The HUMAN_TOOLS tests never plant visualScenarios.js. Only presenceShow.js is tested as red.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "'# The human tools\\n\\n- presenceShow.js\\n'"
+      },
+      {
+        "sentence": "forbids is always an empty array. The doc does not state this, and the test only checks Array.isArray.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "Error paths are not provoked: the git failure in top() or trackedAll(), and a missing HUMAN_TOOLS.md returning false, are never tested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "try { t = fs.readFileSync(path.join(top(), 'README', 'HARNESS', 'HUMAN_TOOLS.md'), 'utf8'); } catch (e) { return false; }"
+      },
+      {
+        "sentence": "The server rule's headLessChrome exclusions are undocumented.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "!/\\/test\\/headLessChrome\\.js$/.test(f)"
+      },
+      {
+        "sentence": "The red tests are sloppy. The starter and suite judges return false on a read error, so 'red' can pass for the wrong reason. This is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { c = fs.readFileSync(path.join(root, 'spirit', 'run', f), 'utf8'); } catch (e) { return false; }"
+      },
+      {
+        "sentence": "The judges treat an unreadable file inconsistently: the server-spawn rule counts it green, the starter rules count it red. This is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "try { c = fs.readFileSync(path.join(root, 'spirit', 'run', f), 'utf8'); } catch (e) { return true; }"
+      },
+      {
+        "sentence": "The doc does not describe that word matching uses \\b boundaries, nor that the common word 'ensure' will match prose.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "new RegExp('\\\\b' + w + '\\\\b').test(c)"
+      },
+      {
+        "sentence": "The test files are the only places where the doc's ROUTE label 'test/labRules' mismatches the module path 'test/any/labRules'. This is undocumented and minor.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "const ROUTE = 'spirit/testicle/test/labRules/test/script';"
+      }
+    ]
   }
 }

@@ -725,5 +725,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1d635d93b70582b86f99657a1dc7c1bbe18f32fdc6c99d0052f50e75c3e15f82",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451575593,
+      "executionTime": 33495,
+      "tokensIn": 22279,
+      "tokensOut": 1579
+    },
+    "gaps": [
+      {
+        "sentence": "The script exposes call, needs, nameOf, columnsOf, whenBranch and esc, which the doc never mentions. The doc lists only titleRow, fieldLine, search, branchOf and whyOf.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "var parts = { titleRow: titleRow, fieldLine: fieldLine, stretch: STRETCH, search: search, branchOf: branchOf, whyOf: whyOf,\n    esc: esc, call: call, needs: needs, nameOf: nameOf, columnsOf: columnsOf, whenBranch: whenBranch };"
+      },
+      {
+        "sentence": "The model-table behaviour is untested and undocumented: columnsOf's rated mark, the order by useProbability, and the providerNarrowing selector. This reachable code includes the provider offer lookup.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "function providerNarrowing() {"
+      },
+      {
+        "sentence": "The doc says branchOf is the home node's `<node>/agent/<table>`. The script and test use spirit.app.agent/<table>, with no node. The doc also names agentDetail and data.js, which the script does not use.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "`branchOf(table)` is the home node's `<node>/agent/<table>`"
+      },
+      {
+        "sentence": "The call helper turns server refusals into {refused: why}. It is exposed but untested and undocumented, and the error path is not provoked.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function call(table, action, args) {"
+      },
+      {
+        "sentence": "whenBranch and the 'agent server does not run on this node' message in create are untested, and the doc does not mention them.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "the agent server does not run on this node"
+      },
+      {
+        "sentence": "The doc says the file registers `spirit.required...list` twice and calls the table agentTable or agentDetail. The script exports through module.exports with create. The names are stale or duplicated, and the doc mentions agentRow.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It registers `spirit.required.spirit.element.table.list` and the shared `spirit.required.spirit.element.table.list`"
+      },
+      {
+        "sentence": "The doc lists a `matched` option for create. The script never reads it, and no test covers it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "agentTable.create(container, { table, detail, row, add, matched, buttons, columns })"
+      },
+      {
+        "sentence": "The script has duplicated, redundant requireScript calls of the agent script at the top. They are effectively dead or duplicate code and not marked for removal.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});"
+      },
+      {
+        "sentence": "There is no test with garbage arguments, such as a null container, non-array buttons, or a non-string table. The doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var o = options || {};"
+      },
+      {
+        "sentence": "The tests 'it leaves nothing new in the run folder', 'no temp folder' and 'no process' appear in facts but not in the test file, so facts and test do not match.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the row editor uses the key and Add mode. The script's open does nothing when o.row or o.detail is missing, silently. This is neither tested nor documented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (typeof o.row === 'function' && o.detail) o.detail.open("
+      },
+      {
+        "sentence": "The tests use a stand-in for the search element, so the real integration is not exercised. The sloppiness is undocumented. The destroy test checks the stub only.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'spirit/element/search/script.js': { create: function (host, o) {"
+      },
+      {
+        "sentence": "The doc has an unverified claim: a refusal is not shown as its bare code. No test covers the refusal display through call.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A refusal shown as its bare code (\"no such argument\") instead of the server's reason."
+      },
+      {
+        "sentence": "The test for fieldLine checks the shell.css rule. The doc says 'label at its own width' without mentioning the CSS dependency. The test is weak and its guard uses titleRow.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "/gap:\\s*1em/.test(rule)"
+      }
+    ]
   }
 }

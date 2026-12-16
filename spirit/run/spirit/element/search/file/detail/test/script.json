@@ -678,5 +678,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1ebd08805bb227558259db49e732de66321d9169f369ed013f31951cc623a3a8",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797449662761,
+      "executionTime": 28696,
+      "tokensIn": 10540,
+      "tokensOut": 1252
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls create with garbage arguments (missing opts, non-string path, nonexistent path, null host); the script's String(opts && opts.path || '') coercion is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var path = String((opts && opts.path) || '');"
+      },
+      {
+        "sentence": "Doc claims the detail fills its host and scrolls its own body (overflow auto), but no test in this file checks overflow or fill; it is only partly covered by general tests (overflow not visible), and the doc names a judge file not verified here",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It fills its host and scrolls its own body, so the panel's title bar above it stays"
+      },
+      {
+        "sentence": "Doc says it shows MIME type then size, but the test only checks for /javascript/ and any digit anywhere; order and size are not verified, so the check is sloppy and the sloppiness is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "/javascript/i.test(t) && /\\d/.test(t)"
+      },
+      {
+        "sentence": "Destroy-before-fstat-resolves race (the `gone` flag) is reachable but neither tested nor documented; the test destroys only after drawing",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (gone) return;"
+      },
+      {
+        "sentence": "Tests listed in facts (leaves nothing new in run folder, no temp folder, no process behind) are absent from the test file, so facts and test mismatch; the doc does not mention them",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc says it is placed at spirit.required.spirit.element.search.file.detail, but the test checks spirit.element.search.file.detail (and facts say exposed at spirit.element.search.file.detail.create); the path differs",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "placed at `spirit.required.spirit.element.search.file.detail`"
+      },
+      {
+        "sentence": "The test file contains no test for 'it leaves nothing new in the run folder' and 'it leaves no process behind', though facts list them (likely injected by the harness); undocumented in the doc",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc's 'what its test must try to break' lists only 3 items, but the test also has existence and scratch-node tests that are undocumented",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "A detail that loads, but shows nothing of the file."
+      },
+      {
+        "sentence": "The script's overflow='auto' styling on the first child frame is not tested here and is documented only loosely; the missing-frame branch is untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (frame && frame.style) frame.style.overflow = 'auto';"
+      },
+      {
+        "sentence": "A required-script rejection is swallowed silently (empty handler); the failure path is untested and undocumented, and the ANSWER lookup would then throw inside parts.then",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function () {  }); else ANSWER[p] = a;"
+      },
+      {
+        "sentence": "The test only reads the script source and checks it exists; the 'is there' test is weak. Doc claim that the destroy empties the host is tested only after a successful draw, not the host children being cleared by innerHTML",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return !!code || false;"
+      },
+      {
+        "sentence": "The doc says that create's opts carries only a path, but the script passes only the path on to fstat; other opts are dropped, which is undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "create(host, { path: path });"
+      }
+    ]
   }
 }

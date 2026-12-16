@@ -912,5 +912,51 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "af5ea7e366683ea55a7fdec8827374e6dd17a43399463cfba208f292c0b21fee",
+    "head": {
+      "job": "gaps",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
+      "mode": "answered",
+      "startTime": 1797455469730,
+      "executionTime": 228313,
+      "tokensIn": 17550,
+      "tokensOut": 10209
+    },
+    "gaps": [
+      {
+        "sentence": "the facts list tests like 'it leaves no temp folder behind' and 'it leaves no process behind' which are not in the test file",
+        "severity": 0.7,
+        "confidence": 1,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "the test 'a case miss alone keeps an exact match all but 1.0, never above another match' is not documented in the spec",
+        "severity": 0.2,
+        "confidence": 1,
+        "quote": "test.run('a case miss alone keeps an exact match all but 1.0, never above another match'"
+      },
+      {
+        "sentence": "the doc claims the test must try to break things that are not actually tested in the test file",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "A weight change that lets order outweigh distance"
+      },
+      {
+        "sentence": "the doc contains a typo 'spirit.required.spirit.search.string' instead of the correct requireScript mechanism",
+        "severity": 0.3,
+        "confidence": 0.9,
+        "quote": "at spirit.required.spirit.search.string"
+      },
+      {
+        "sentence": "the doc describes the function's behavior but does not explicitly name the exported function 'probabilityStringMatch'",
+        "severity": 0.1,
+        "confidence": 0.8,
+        "quote": "module.exports = { probabilityStringMatch: probabilityStringMatch };"
+      }
+    ]
   }
 }

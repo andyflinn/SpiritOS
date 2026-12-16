@@ -482,5 +482,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "de133746b9774a63e9391df0e11b7a82245cbc2ed2f67c12c9613c96927f4c2b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797454520271,
+      "executionTime": 28612,
+      "tokensIn": 8792,
+      "tokensOut": 1142
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says that with words a row that does not match is left out; the script and the test keep every row (a non-matching row stands last), so the doc is untrue about the script and the test.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "with words, a row that does not match is left out and the best match comes first"
+      },
+      {
+        "sentence": "The doc does not describe the garbage-argument handling (non-numeric, zero or negative slots fall back to SLOTS; q null or non-string is coerced). No test passes garbage such as slots=-1, 'x', NaN, or an object q.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var room = typeof slots === 'number' && slots > 0 ? slots : SLOTS;"
+      },
+      {
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process') that are not in the test file and not in the doc; the facts and the test file do not match.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not document the 'with words, every row is listed...' test, which contradicts the doc's claim, nor the 'sharing only a letter' ranking behaviour.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "the row sharing only a letter with them stands last: nothing is left out"
+      },
+      {
+        "sentence": "The script's more flag has a second path (out.more from the bucket) that no test provokes, because the bucket has infinite capacity; this is effectively dead code and is not documented as due for removal.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "more: !!out.more || out.items.length > room"
+      },
+      {
+        "sentence": "The tie-break epsilon and the score clamping (p*(1-1e-9)+tie, Math.min(1,...)) and the 0.5 score for anyone are not documented, and no test checks them, for example with a very long list that makes the tie vanish.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "bucket.seatFor(Math.min(1, p * (1 - 1e-9) + tie), row);"
+      },
+      {
+        "sentence": "The doc's 'what the test must try to break' lists the label-alone match, but the test only checks a single row (bob/andytown) and never a row whose label does not match. The tie-order test is tested only with identical labels and 'twin'. The sloppiness is not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "A match on the label alone; a tie broken against the order given"
+      },
+      {
+        "sentence": "The doc does not mention that ranker() returns an object with add/result, nor that result() can be called repeatedly. The test never calls result twice or add after result.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "add: function (rows) {"
+      },
+      {
+        "sentence": "The doc claim that a null row is no failure is tested only with '*', not with words, so the ranking path for a null row is not covered. Null rows also consume an index, which is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "var at = i++;\n        if (!row) return;"
+      },
+      {
+        "sentence": "The script's required modules (error, fs, grant, server app and so on, per the facts) are not used by the script, and the doc does not mention them; only two requires are real. The require of '../../script.js' is also undocumented.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "require('../../script.js');"
+      }
+    ]
   }
 }

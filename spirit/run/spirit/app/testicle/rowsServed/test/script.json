@@ -605,5 +605,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "38845643ca18fc29dbc4e9669c7ae9bac9ef97e2f41f8d41f296b50bc0371a75",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797445769882,
+      "executionTime": 38519,
+      "tokensIn": 11422,
+      "tokensOut": 2513
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list no tests for the script (tests: []), yet the test file contains ten test.run tests; facts and test file do not match.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"tests\": [],"
+      },
+      {
+        "sentence": "No test calls the five functions with garbage arguments (null or undefined row, non-object, missing id). test(null) and script(null) would throw a TypeError, and a missing id or tested yields NaN. Neither the spec nor the tests document this.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "key: r.script + '|' + r.suite + '|' + r.test + '|' + Number(r.id), id: Number(r.id)"
+      },
+      {
+        "sentence": "Facts list many required modules (spirit/error, grant, server/app and others), but the script has no require at all. The facts and the script disagree, and the spec says nothing about it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "module.exports = { status, test, script, suite, lean };"
+      },
+      {
+        "sentence": "The no-mutation test says 'none of the five' but never calls status, which takes no row, so it covers only four functions. It also does not check that each result is a new object, not the input.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "E.test(a); E.script(a); E.suite(a); E.lean(a);"
+      },
+      {
+        "sentence": "The isolation test is a weak regex check. It misses node:fs, double-quoted requires, and any other require. The spec's list (no file system, app server, database or engine) also differs from the test's list, which adds child_process and path.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "!/appServer|node:sqlite|testicle\\/engine|child_process|require\\('fs'\\)|require\\('path'\\)/.test(c)"
+      },
+      {
+        "sentence": "The spec says numbers are served as numbers, but non-numeric or missing id, tested and severity become NaN, which JSON turns into null. Neither the spec nor the tests cover this. The ms and limitMs fields also turn any NaN into 0, which is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "tested: Number(r.tested), judged: r.judged, suiteHash: String(r.suiteHash || ''), severity: Number(r.severity), ms: Number(r.ms) || 0"
+      },
+      {
+        "sentence": "The spec claims the engine's statusOf, testServed, served, suiteServed and leanRow are what this module takes over. No test or script line verifies this, and the spec offers no per-test list.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "the engine's `statusOf`, `testServed`, `served`, `suiteServed` and `leanRow` are what it takes over"
+      },
+      {
+        "sentence": "Facts report reds: 2, but the spec and the test say nothing about the failing general checks (the console offers spirit.app.<name>... and the intrinsic app has no element...).",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "\"reds\": 2,"
+      },
+      {
+        "sentence": "The load test swallows the require error in a try/catch and returns false. Every later test silently fails when E is null, so the cause is lost. The spec does not document this.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "try { E = LOADER.requireScript(SUBJECT); } catch (e) { E = null; }"
+      },
+      {
+        "sentence": "status is only called with truthy and falsy test values and string outcomes. Non-string outcomes such as 'RED' in another case are not tested, and a test row with a green outcome is only partly covered. The spec's 'any other outcome' is checked loosely.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "E.status(false, 'crashed') === 'needs running'"
+      },
+      {
+        "sentence": "The script's test function parameter shadows nothing, but status's first argument `test` collides in name with the exported test function. The spec does not say how truthy values (1, a string) of test are treated. Only 1, 0 and null are tested.",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "return test ? 'needs running' : outcome === 'red'"
+      }
+    ]
   }
 }

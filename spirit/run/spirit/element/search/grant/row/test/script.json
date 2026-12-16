@@ -738,5 +738,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "55ca9066c884ed89b447b3b9f3570322777368f9be3711469eec465d26de1a54",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450327958,
+      "executionTime": 42954,
+      "tokensIn": 16450,
+      "tokensOut": 3064
+    },
+    "gaps": [
+      {
+        "sentence": "The doc gives the signature as create(row, { grants, serves }), but the script reads only opts.grants and never uses serves. The doc then says the row takes no serves, so it contradicts itself and does not match the script.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "`spirit.required.search.grant.row.create(row, { grants, serves })`"
+      },
+      {
+        "sentence": "The doc says the first press of Revoke asks nothing and the second revokes, and lists a Revoke that asks on the first press as something the test must try to break. The armingButton is stubbed to record attach() calls, and only o.run() is called. The first-press and arming behaviour is never tested, and this is not documented.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "attach: function (b, o) { armed.push({ button: b, o: o }); return b; }"
+      },
+      {
+        "sentence": "No test passes garbage to create: null or non-object rows, a grants object with a non-function revoke or watch, missing key or label fields, or a non-object opts. The only unconfigured case passes no grants at all. The doc does not admit this gap.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "var configured = !!(g && g.branch && g.key && g.label && typeof g.revoke === 'function' && typeof g.watch === 'function');"
+      },
+      {
+        "sentence": "The doc names the exposed path spirit.required.search.grant.row.create. The script only does module.exports = { create }, and facts and the test use spirit.element.search.grant.row.create, so the doc's access path is wrong.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "The unwatched-table test is weak. It passes if the revoke cell is absent or does not contain 'Revoke', and it omits a table with no revoke function. Escape checks replace only the first '<'. Several tests grep the source with regexes. This sloppiness is not documented.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "return !('revoke' in nwCells) || !/Revoke/.test(nwCells.revoke || '') ? true : false;"
+      },
+      {
+        "sentence": "The tableOf cache is keyed by branch path only. A second grants object on the same branch with a different label field reuses the first one's dispatch and label. Neither the doc nor the tests cover this shared table and index.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "if (tables[b]) return tables[b];"
+      },
+      {
+        "sentence": "The watch handler ignores a falsy key or value, so deleted rows are silently skipped. The doc says nothing about deletions, and no test covers a deleted or removed row.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!key || !v) return;"
+      },
+      {
+        "sentence": "The mount path where the armingButton is not yet loaded (parts.then(controls)) is never exercised, because the stub resolves immediately. parts.then has no rejection handler. A mount with no revoke host or with undefined hosts is also untested. None of this is documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (ANSWER['spirit/element/armingButton/script.js']) controls(); else parts.then(controls);"
+      },
+      {
+        "sentence": "The doc says watch answers its release, and the script returns the g.watch result to the index. No test checks release or unwatch behaviour, such as destroying a row and no longer repainting.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return g.watch(function (key, v) {"
+      },
+      {
+        "sentence": "The unconfigured case says the row 'never falls back to one' and is 'a row of nothing'. The test only checks that nothing throws and a value is returned. It does not check the row's empty key, its cells, or that it has no actions. The script still builds name and path fields.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "return thrown === null && !!bare ? true : false;"
+      },
+      {
+        "sentence": "Duplicate loading and dead plumbing: requireScript is called twice per path, once through keepAnswer and once through Promise.all, with errors swallowed. The doc does not mark any of this for cleanup.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "var parts = Promise.all(['spirit/element/row/script.js', 'spirit/element/armingButton/script.js'].map("
+      },
+      {
+        "sentence": "The doc requires that an id or label is not read from a field the table did not name. The tests use only the table's own fields, with no decoy fields, so this is not provoked.",
+        "severity": 0.35,
+        "confidence": 0.35,
+        "quote": "An id or label read from a field the table did not name."
+      },
+      {
+        "sentence": "The doc says the test is `./script.js` and lists tests the file 'must try to break'. It does not mention the generic checks (nothing left in run folder, no temp folder, no process) that facts lists but the test file does not contain. Doc and tests are not mapped one to one.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "Its test is `./script.js`."
+      }
+    ]
   }
 }

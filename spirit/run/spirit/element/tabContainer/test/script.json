@@ -800,5 +800,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7361a622536036e6f33af2f91cb5e7f8d8a59b18fff93548ebfae733c3930294",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451544640,
+      "executionTime": 30542,
+      "tokensIn": 20988,
+      "tokensOut": 1529
+    },
+    "gaps": [
+      {
+        "sentence": "rename is exposed and doc admits the test does not reach it; no test calls rename, so renaming a tab's name, box and mount migration is entirely unverified",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "This test does not reach `rename` or `italic`."
+      },
+      {
+        "sentence": "The italic option rendering (font-style:italic) has no test",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "(t.italic ? 'font-style:italic;' : '')"
+      },
+      {
+        "sentence": "Errors thrown by a tab's mount (or destroy) are silently swallowed; this behaviour is undocumented and untested",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "try { mounted[name] = t.mount(box); } catch (e) {  }"
+      },
+      {
+        "sentence": "Doc says it loads on window.spirit.required.tabContainer; script and test use window.spirit.element.tabContainer, and the script only sets root.spirit = {} and exports via module.exports",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "It loads on `window.spirit.required.tabContainer`"
+      },
+      {
+        "sentence": "Doc claims destroy also destroys the tabs' answers as close does; close's destroy of a tab's mount result is not tested, only destroy's",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "try { if (made && typeof made.destroy === 'function') made.destroy(); } catch (e) {  }"
+      },
+      {
+        "sentence": "No test calls create or its methods with garbage arguments (null container, non-array tabs, tabs without mount, add(null), rename with garbage); a tab without a mount function is swallowed by the try/catch silently",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "var tabs = Array.isArray(o.tabs) ? o.tabs.slice() : [];"
+      },
+      {
+        "sentence": "Dead code: root.spirit = root.spirit || {} is set up but never used, and the unused root variable is not marked for removal in the doc",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "root.spirit = root.spirit || {};"
+      },
+      {
+        "sentence": "Doc does not mention tab-button, tab-content, tab-close classes, aria-selected/bold styling of the selected tab, or the shell.css/face.css rules the tests verify (--shell-well, rounded corners, padding 0.5em)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "shell.css pads .tab-content 0.5em, the standard"
+      },
+      {
+        "sentence": "The doc says the box keeps what it holds inside (overflow hidden), but no test checks overflow hidden on the box; only the general test checks overflow not visible, and that test is not documented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "that box keeps what it\n  holds inside (overflow hidden)"
+      },
+      {
+        "sentence": "Closing the selected tab when it is the last tab (no neighbour, current becomes '') and selecting the previous neighbour are not tested; the test only closes into 'fixed'",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var next = tabs[at] || tabs[at - 1];\n        current = next ? next.name : '';"
+      },
+      {
+        "sentence": "Many tests are CSS regex checks against shell.css/face.css (outside the script) and tests share mutable state sequentially, so they are order-dependent; this sloppiness is not documented, and the CSS requirements are missing from the doc",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "sheet = fs.readFileSync(require('path').join(RUN_DIR, 'spirit', 'shell', 'shell.css'), 'utf8');"
+      },
+      {
+        "sentence": "The close-button click path (data-tab-close) is exercised only by a hand-made event stub and never via a real closest on the nested span; the close click handling that stops the tab select is thinly tested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (x) { close(x.getAttribute('data-tab-close')); return; }"
+      },
+      {
+        "sentence": "Test file has no test for tab-close aria role/label or for the destroy-after-add/close guard (gone) on add/close/rename",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (gone || !tab) return;"
+      },
+      {
+        "sentence": "The doc's tests-to-break list says nothing of the test's loose 'two containers never share a prefix' check, which compares only the first id",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "return (c1b.order()[0] !== ids[0]) ? true : false;"
+      }
+    ]
   }
 }

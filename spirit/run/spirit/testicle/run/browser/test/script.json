@@ -471,5 +471,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ff7bcad4a40ac52bdf3ec0d074d0f21e39142fd7b1e1c4b858c5f3421b1a668f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456988993,
+      "executionTime": 34698,
+      "tokensIn": 13258,
+      "tokensOut": 1921
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests ('each module draws them one after the other', 'leaves nothing new in the run folder', 'leaves no temp folder behind', 'leaves no process behind') that are not in the test file; the test file's title for the several-scripts test differs, and the test file has an unlisted process-watching test",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "handed several scripts, each module draws them one after the other, and in a batch"
+      },
+      {
+        "sentence": "The doc does not mention the exposed bootNode function (its polling of spirit.verb for each server, 30000 ms) and it has no direct test",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "async function bootNode(W, servers, scratch)"
+      },
+      {
+        "sentence": "The doc does not describe the exposed bootChrome (SPIRIT_CHROME_PORT short-circuit, findChrome, BROWSER.ensure) and it has no direct test; the env short-circuit path is untested",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (process.env.SPIRIT_CHROME_PORT) return true;"
+      },
+      {
+        "sentence": "Doc claims Chrome closed and node let go at the end of the run; no test verifies the test.after cleanup (the keeper's after is a no-op)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "test.after(async function () {\n    try { if (W.chrome && W.chrome.close) W.chrome.close(); }"
+      },
+      {
+        "sentence": "serversFor is exposed but its doc coverage is only indirect; the behaviors of scanning the script source for spirit/app/X/script.js references and skipping unmounted apps are undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const seen = /spirit\\/app\\/[A-Za-z0-9_-]+(?=\\/script\\.js)/g;"
+      },
+      {
+        "sentence": "Doc claims the node and Chrome are booted side by side, each limited to test.limit.slow, but the test never checks the timing/limit, and it never checks the env vars being set (SPIRIT_MOUNT_BASE/RUN) when the node is up",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (up[0]) { process.env.SPIRIT_MOUNT_BASE = W.node.base; process.env.SPIRIT_MOUNT_RUN = W.node.run; }"
+      },
+      {
+        "sentence": "Doc says handed nothing, placeRules runs each page script alone through this file with SPIRIT_RULE_MODULES; the script has no such code and no test verifies it, so the claim is untrue about this script or unverified",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "Handed nothing, placeRules runs each page script alone through this file (`tools.runner`), with `SPIRIT_RULE_MODULES`"
+      },
+      {
+        "sentence": "Redundant condition: wantNode is computed as the same call as the guard, so the guard duplicates it; the ternary for wantNode is always true inside the block (dead branch Promise.resolve(null)), undocumented dead code",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "wantNode ? NONE.timed(function () { return bootNode(W, serversFor(given), o.scratch); }, test.limit.slow) : Promise.resolve(null),"
+      },
+      {
+        "sentence": "No test calls the exposed functions with garbage arguments (null argv, non-array given, unknown paths); errors are swallowed silently by empty catches",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { src = fs.readFileSync(path.join(RUN, one), 'utf8'); } catch (e) {  }"
+      },
+      {
+        "sentence": "bootNode failure paths (node up but no debug, a server never answering verbs within 30000ms) are not provoked by tests; the test only stubs {up:false}; startChrome's error return is untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (!(W.node && W.node.up && W.node.debug)) return false;"
+      },
+      {
+        "sentence": "Doc describes own:true modules starting their own node, fresh page per module, waiting for promises, and 'success sent again' for scripts judged by later modules; none is tested (the test stub uses own:false)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "own: false, forbids: []"
+      },
+      {
+        "sentence": "The doc's process-watching test is described but the test is sloppy: it returns green if no processes are seen (processRows returns [] on error), a vacuous pass not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "} catch (e) { return []; }"
+      },
+      {
+        "sentence": "Doc says the node is needed when any browser module applies and the Chrome likewise, but the script uses a single NONE.needed('browser') for both; the 'node only when' distinction is dead code and the doc claim of separate conditions is untrue",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const wantNode = NONE.needed('browser', list, given);"
+      },
+      {
+        "sentence": "The test for a node not coming up only checks the setup step is red; the 'green' case for the node, and the env var restore, are not tested; the serversFor test relies on the real tree (desk app), fragile",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "BROWSER.serversFor(['spirit/app/desk/server/script.js', 'spirit/fs/script.js'])"
+      },
+      {
+        "sentence": "The doc claims the world test runs on the desk and contact elements; test depends on external chrome and a timeout, and this is undocumented about the cut/limit behavior of kill",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "test.limit.long - (Date.now() - began) - 2000"
+      }
+    ]
   }
 }

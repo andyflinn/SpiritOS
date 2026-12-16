@@ -516,5 +516,129 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "0656ce08675235cc2fef5f9a57438457fef157b26f3a06b9d644f2cc23bf61cf",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457059761,
+      "executionTime": 44432,
+      "tokensIn": 17956,
+      "tokensOut": 3587
+    },
+    "gaps": [
+      {
+        "sentence": "Exposed runRel and givenOf, which turn command-line arguments into script paths, have no test and no doc line.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "function runRel(a) {"
+      },
+      {
+        "sentence": "The order parameter ('script' and 'module') of runModules, with its stage sorting, per-script dropShared and sequential awaiting, is undocumented and untested. The tests only exercise the default concurrent path.",
+        "severity": 0.65,
+        "confidence": 0.8,
+        "quote": "if (order === 'script') {"
+      },
+      {
+        "sentence": "The doc claims tools.seed hands tools.shared a pre-made value, but no test exercises seed or shared. The shared-value close/dropShared behaviour is also undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "const handed = typeof tools.seed === 'function' ? tools.seed(key) : undefined;"
+      },
+      {
+        "sentence": "files and filesOf are exported, walk the tree and read SPIRIT_SCRIPT_LIST, but are untested, undocumented and missing from facts' exposed list. SKIPPED and vendored folders are also unmentioned.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function filesOf(run, listFile) {"
+      },
+      {
+        "sentence": "The doc says a module whose checks throw is red, but the test only covers a module that fails to load. A synchronous throw or a rejected checks promise is never provoked.",
+        "severity": 0.55,
+        "confidence": 0.7,
+        "quote": "return Promise.resolve(r.module.checks(one || '', toolsFor(r))).then(null, said);"
+      },
+      {
+        "sentence": "threw maps fifteen module folders to their own fixed titles. The doc only gestures at 'the titles the old runners said'. The test only checks the fallback title, so none of the per-folder titles are verified or listed.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (dir === 'spirit/testicle/test/any/generalRules') t.run('its general rules make their tests without throwing'"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file. The test file's process-watching test is missing from facts.",
+        "severity": 0.45,
+        "confidence": 0.6,
+        "quote": "test.run('handed one node and one Chrome, the runner and every rule it runs start no other node and no other Chrome"
+      },
+      {
+        "sentence": "No test calls the exposed functions (runRel, givenOf, found, needed, timed, runModules, forbidsOf) with garbage arguments such as undefined, non-array input, non-numeric limits or a missing tools object.",
+        "severity": 0.45,
+        "confidence": 0.6,
+        "quote": "function needed(resource, list, given, own) {"
+      },
+      {
+        "sentence": "The doc lists what every module is handed (reporter, run root, spirit, node holder, forbids) but omits tools.files and tools.shared, which toolsFor adds. No test checks that they are passed.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "{ files: files, shared: shared, test: reporterFor(r.dir, t)"
+      },
+      {
+        "sentence": "The process-watching test is vacuous if processRows fails: it swallows the error and returns [], so nodes and chromes stay 0 and the test is green. The doc says a vacuous green is never acceptable, but this weakness is not documented.",
+        "severity": 0.55,
+        "confidence": 0.55,
+        "quote": "} catch (e) { return []; }"
+      },
+      {
+        "sentence": "The doc claims modules run cheapest first (none, node, browser) and that each red is shown on stderr the moment it happens. Neither claim is verified by a test in this file.",
+        "severity": 0.35,
+        "confidence": 0.55,
+        "quote": "each red is shown the moment it happens, with its module and its check"
+      },
+      {
+        "sentence": "The optional t.feed and t.drained paths and the setImmediate fallback are undocumented, and the test keeper provides neither, so the feed/drain branch is never tested.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "if (typeof t.feed !== 'function') return turn();"
+      },
+      {
+        "sentence": "reporterFor, threw, forbidsOf and the exported GENERAL and RUN constants are not named in the doc. reporterFor and threw are only indirectly tested.",
+        "severity": 0.35,
+        "confidence": 0.55,
+        "quote": "module.exports = { RUN: RUN, GENERAL: GENERAL, runRel: runRel"
+      },
+      {
+        "sentence": "The doc says SPIRIT_RULE_MODULES narrows the run to one module. The test only calls found and forbidsOf and never runs runModules narrowed, so the claim that it runs that one alone is unverified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "list = NONE.found(PLANT, LOAD); f = NONE.forbidsOf(list, PLANT, LOAD);"
+      },
+      {
+        "sentence": "found skips a script.js sitting directly in spirit/testicle/test and skips every folder named 'test'. Only the second is documented, and the GENERAL-folder exclusion is not tested.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "const own = rel === GENERAL ? null :"
+      },
+      {
+        "sentence": "The needed test does not cover the own-undefined case, a mix of resources, or the given-empty path for own modules. needed is only loosely tested.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "NONE.needed('node', W.list, [], false)"
+      },
+      {
+        "sentence": "The doc says the test plants 'six tiny modules ... one of each resource' while the test plants seven script.js files, so the description is loose. The 'many scripts' test only loosely checks that results flow early.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "early.length > 0 && early.every(function (p) { return p === 'spirit/zzOne.js'; })"
+      },
+      {
+        "sentence": "The module-load failure is silently swallowed in found (try/catch sets m = null) and in the dropShared close. This is untested for dropShared and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "try { const v = await held[key]; if (v && typeof v.close === 'function') await v.close(); } catch (e) {  }"
+      }
+    ]
   }
 }

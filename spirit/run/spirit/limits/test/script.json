@@ -1,0 +1,108 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "886ef929cbc7bfb5abb07f54889c49372f67e9dfbef77fd98f129871b7824533",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453265757,
+      "executionTime": 29704,
+      "tokensIn": 9029,
+      "tokensOut": 1644
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says SEAL_ENVELOPE is 185, but the script and the test use 169 (doc untrue about script and test)",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "`SEAL_ENVELOPE` 185"
+      },
+      {
+        "sentence": "membersFor/idleMembersFor accept a third idleBytes argument that is neither documented nor tested",
+        "severity": 0.5,
+        "confidence": 0.65,
+        "quote": "function membersFor(ramLimitMB, atRestMB, idleBytes)"
+      },
+      {
+        "sentence": "Exposed SEAT_STREAMS is exported but not documented in the doc; it is not tested directly either",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var SEAT_STREAMS = 3;"
+      },
+      {
+        "sentence": "Exposed platformName is not documented by name and is not tested directly. The test re-implements it instead (ownPlatform), so the real function is never verified, and the wsl/ubuntu branches are untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function platformName() {"
+      },
+      {
+        "sentence": "ownIdleBytes is exported and has a fallback (max across platforms) for unknown platforms; this is undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES)"
+      },
+      {
+        "sentence": "Test for MAX_LAB_NODES only checks that it is a positive integer, so the value 8 is not verified; the doc claim that spirit.type.object.lab refuses more slots is not verified by this test",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Number.isInteger(L.MAX_LAB_NODES) && L.MAX_LAB_NODES >= 1"
+      },
+      {
+        "sentence": "No tests with garbage arguments (null, NaN, negative, strings, objects, negative cap) for boundedGet, fitsSealed, fitsWrapped, membersFor. boundedGet silently falls back to PLAINTEXT_MAX for invalid caps (undocumented). boundedGet of undefined would throw",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var cap = typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX;"
+      },
+      {
+        "sentence": "Doc says the actual MEMBER_IDLE_BYTES values are measured, but the test only checks that they are positive integers, so the values are not verified and the claim is sloppily tested. Rule that idle count uses this machine's platform is only checked via a reimplementation of the logic",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Number.isInteger(m[p]) && m[p] > 0"
+      },
+      {
+        "sentence": "The membersFor ram-null case is tested only for 0 and undefined; atRestMB garbage, negative and non-numeric values are untested, and the atRest default of 0 is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var rest = Number(atRestMB) > 0 ? Number(atRestMB) : 0;"
+      },
+      {
+        "sentence": "The test for the 413 path does not check the error message text; the 'error' field is undocumented",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "error: 'answer too large for a packet'"
+      },
+      {
+        "sentence": "The wrapper tests use a fixed from/to/sig; empty or undefined arguments, which fitsWrapped coerces with String(x || ''), are untested and the coercion is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "String(from || '')"
+      },
+      {
+        "sentence": "Test facts file is empty, so no mapping of tests to functions exists; the doc does not list the tests and there is a mismatch between the facts and the test file",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The module's side effects (require of '../script.js', the browser branch exporting via window) are undocumented and untested; the browser export path is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "require('../script.js');"
+      },
+      {
+        "sentence": "The exported constants BODY_MAX, WIRE_OVERHEAD derived usage: WIRE_OVERHEAD is only a constant and is not used in any computation (dead/unused), and is not marked as such in the doc",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "var WIRE_OVERHEAD = 246;"
+      },
+      {
+        "sentence": "The tests carry a 0.2 weight and test the same constant assertions in a single boolean, so failures are not specific (sloppy); test for 'the stream event maximum' combines several claims",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "return short(got) === short([16384, 22528, 246, 512, 169]) || false;"
+      }
+    ]
+  }
+}

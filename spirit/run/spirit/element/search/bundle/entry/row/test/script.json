@@ -713,5 +713,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9a05af5b9805170ef5b26f16a8c9450b103444c1f56ebfe172a7acc085440def",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797449064466,
+      "executionTime": 31646,
+      "tokensIn": 14412,
+      "tokensOut": 1503
+    },
+    "gaps": [
+      {
+        "sentence": "The script has no test for the live path: an entry-branch watch event arriving with a key and value calls el.apply({path}) on matching elements. The only related test sends an unrelated key and checks nothing changed, so the dispatch/apply path is never verified.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "idx.forKey(key).forEach(function (el) { el.apply({ path: String(v.path || '') }); });"
+      },
+      {
+        "sentence": "The test never calls create with garbage arguments (undefined, null, non-object, numbers). The script's coercion of owner, label and path to strings is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "var r = { owner: String((row && row.owner) || ''), label: String((row && row.label) || ''), path: String((row && row.path) || '') };"
+      },
+      {
+        "sentence": "The escape fallback branch, used when spirit.escapeHtml is absent, is never tested. It also escapes differently from the stand-in (it escapes '>', while the stand-in does not), so it is dead or untested code and the doc does not mention it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return f ? f(s) : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');"
+      },
+      {
+        "sentence": "The mount wrapper has a branch for when the arming button is not yet loaded (parts.then(controls)). It is never exercised because the stand-in resolves before mounting. The delete.querySelector guard for a missing host is also untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (ANSWER['spirit/element/armingButton/script.js']) controls(); else parts.then(controls);"
+      },
+      {
+        "sentence": "The doc says a row's bundle and path never change, but the script's dispatch applies a path from watch events to matching elements. The doc does not mention this reachable behavior.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "off = E.watch(function (key, v) {"
+      },
+      {
+        "sentence": "The doc does not describe the unsubscribe function dispatch returns, nor the deferred listening via authReady, and no test checks that listeners are released on destroy. The cleanup path is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "return function () { gone = true; if (off) off(); off = null; };"
+      },
+      {
+        "sentence": "The doc says the second press asks delete and 'nothing else', but the test calls del.o.run() directly with a stand-in arming button. The real two-press arming, the el.act path, and failures of delete (rejection) are not tested or documented.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "run: function () { return el.act('delete', {}); }"
+      },
+      {
+        "sentence": "The doc and tests do not cover mounting without a delete host, or with hosts undefined.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var h = hosts || {};"
+      },
+      {
+        "sentence": "The title of the third test in facts is truncated against the test file, which gives its full title. This is a facts/test mismatch. Also, the facts list three tests (run folder, temp folder, process) that do not appear in the test file.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the row element is registered and its facts list only create, but the script ends with module.exports = { create: create }. Whether it is exported beyond the registered name is not documented, and the module export is not tested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "The doc does not mention that the test's bare-window setup (first test) stubs the arming button and its attach with a fake, so the claim that delete is an arming button is only partially verified. The sloppy testing is not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "'spirit/element/armingButton/script.js': function () { return { attach: function (b, o) { armed.push({ button: b, o: o }); return b; } }; }"
+      },
+      {
+        "sentence": "The doc says an entry row is the key of the entry list, but the script's index() is shared among all entries through dispatch and a lazy singleton. The doc does not describe this reachable index and watch behavior.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "entries = entries || ANSWER['spirit/element/row/script.js'].index(dispatch);"
+      }
+    ]
   }
 }

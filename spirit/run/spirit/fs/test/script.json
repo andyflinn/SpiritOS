@@ -664,5 +664,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "507292786c886fa55c3f89c79d55b37712856b13d4790e66f5596eafb5d05b14",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797452263593,
+      "executionTime": 31649,
+      "tokensIn": 15331,
+      "tokensOut": 1634
+    },
+    "gaps": [
+      {
+        "sentence": "Doc never mentions loadDataUrl, which is exposed, validates its path and builds a base64 data URL. No test calls it at all.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "loadDataUrl: function (path) {"
+      },
+      {
+        "sentence": "statFile, saveFile and deleteFile are exposed names with no doc line and no test. Their ok/false/reason and null mapping is unverified.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "statFile: function (path) { return orNull(call('stat', { path: path }))"
+      },
+      {
+        "sentence": "The doc covers only part of the file, such as the refusal rule, annotations and path climbs. Many tests are undocumented: the node-less world tests, the file layout tests, the verb json tests, the scratch node tests and the old-word refusal.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "the node answers no call by the old word: fs.stat is refused"
+      },
+      {
+        "sentence": "Facts list a stat test titled {size, mtimeMs, birthtimeMs} while the test file says {size, changed, created}. The facts and test titles also differ on the missing-stat test: 'ok false, code not-found' versus 'the empty object'. The facts are stale or mismatched against the test.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "answers a promise of {size, changed, created} from the process's own disc"
+      },
+      {
+        "sentence": "The names tests call the names with an empty tools object {}. loadDataUrl, which needs tools.check and tools.file, is never exercised. Its btoa/Buffer fallback and its null on a non-200 or rejected answer are untested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const names = function (answer) { return api.names(function () { return answer(); }, {}); };"
+      },
+      {
+        "sentence": "The doc says nothing of the 'search' verb or of the verb list. The test only checks that each verb has a validator and a json file.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "verbs: ['search', 'stat', 'load', 'save', 'delete'],"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file, such as 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. Facts and test do not match, and the doc does not mention them.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The path rule is tested only through spirit.checkArgs against the verbs. The kernel names loadFile, saveFile and deleteFile are never fed the path attacks. There are no garbage arguments (undefined, null, objects) for the names functions. Only a number path and an extra argument are sent to the node for stat, and none to loadFile.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const CLIMBS = ['../x', 'a/../../x', '..\\x', '/etc/passwd', '\\x', 'C:/x', 'c:\\x', 'a\u0000b'];"
+      },
+      {
+        "sentence": "The loadFile test is sloppy. Its results are unused, and non-404 statuses and an answer with no text string are not tested. The branch for e.status other than 404 and for a non-string body is not provoked.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (e && e.status === 404) return null;"
+      },
+      {
+        "sentence": "The doc says the path-climb rule covers stat, load, save and delete. The 'search' verb is not covered by it or by tests. The node-side refusal tests cover only stat and save, not load or delete.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const FILE_VERBS = ['stat', 'load', 'save', 'delete'];"
+      },
+      {
+        "sentence": "The exposed items client, debug, listener, remote, replies, subscribe, unsubscribe, verb and node are neither documented nor tested here. The script itself declares only node, verbs and names.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "node: 'spirit/fs/node/script.js',"
+      },
+      {
+        "sentence": "The orNull helper swallows any status-bearing error into null for statFile. This hides refusals such as 403 (the same flaw the doc condemns for loadFile), and it is neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function (e) { if (e && e.status) return null; throw e; }"
+      },
+      {
+        "sentence": "The 'the branch has no getAnnotations' test calls names() and reads the result synchronously. The 'no annotations' test checks 'in api.verbs' only. The tests are weak, and the doc does not note it.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "!('getAnnotations' in names(function () { return Promise.resolve({}); }))"
+      }
+    ]
   }
 }

@@ -722,5 +722,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cbe50392b49f14187dabe6c71658b4187f052a3a81eda71cced51c536468d268",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448964046,
+      "executionTime": 29874,
+      "tokensIn": 14250,
+      "tokensOut": 1588
+    },
+    "gaps": [
+      {
+        "sentence": "The doc describes 'Another party's tree (own: false)'. The script has no own option and no such handling, and no test covers it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "**Another party's tree** (`own: false`) is listed from that tree"
+      },
+      {
+        "sentence": "root.destroy is exposed and removes the node and destroys the list. It is neither documented nor tested here.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "root.destroy = function () { if (root.parentNode)"
+      },
+      {
+        "sentence": "No test calls create or show with garbage arguments, such as a non-array tree, a non-string server, a null container or missing options. Nor is garbage handling documented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "var next = String(s || '');"
+      },
+      {
+        "sentence": "The doc says show lists the branch's verbs with DEBUG among them, and a test must try to break DEBUG left out. The test's stand-in verbs have no DEBUG, so no test checks it, and the script adds no DEBUG itself.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "DEBUG among them"
+      },
+      {
+        "sentence": "The doc claims the list is a view of spirit.required.spirit.data.node.data.verbsBranch. The script uses the store path '<branch>/verbs' on spirit/client/script.js, not that name.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "its list is a view of `spirit.required.spirit.data.node.data.verbsBranch`"
+      },
+      {
+        "sentence": "keepVerbs swallows rejections silently, so a failure to load the branch script is never provoked in tests or documented. A missing branch, a script with no verbs and a missing store are all untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "}, function () {  });\n  }\n  function viewOf"
+      },
+      {
+        "sentence": "The doc does not mention the options className and placeholder, which are accepted by create. They are untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "options.placeholder || 'All Verbs'"
+      },
+      {
+        "sentence": "The doc says create is at window.spirit.required.spirit.element.search.branch.verb. The test checks window.spirit.element.search.branch.verb, and the script only sets module.exports.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "at `window.spirit.required.spirit.element.search.branch.verb`"
+      },
+      {
+        "sentence": "The script's view functions seat, watch and ready are stubs and the view's rows are built by hand. They are untested and undocumented, and possibly dead code.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "seat: function () {},\n      watch: function () { return function () {}; },\n      ready: function () { return true; },"
+      },
+      {
+        "sentence": "The doc does not mention the 'No verb matches.' empty text or that the root is a span with overflow hidden. Neither is tested in this suite.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "empty: 'No verb matches.'"
+      },
+      {
+        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder', 'no temp folder' and 'no process' that are not in the test file, so facts and the test file do not match. The doc does not list them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says show narrows the list to the verbs the node's answer lets the caller reach. The reachable filter in the script has no test for narrowing with a partial list. The only test passes TREE=['search'] and the other lists all verbs with null.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "filters: [{ name: 'reachable', when: function () { return false; }"
+      },
+      {
+        "sentence": "The doc's 'what the test must try to break' list includes 'old factory still registered' and 'DEBUG left out'. The test only partially covers these, and the sloppy checks of filtering and stand-ins are not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "The old factory still registered, or a control not appended to its container."
+      },
+      {
+        "sentence": "The test with a pick passes a hand-called opts.pick rather than a real dropdown. The test 'a pick sets its value and fires change' does not check that the change event bubbles. The doc claims a bubbling change.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A pick sets `value` and fires a bubbling `change`."
+      },
+      {
+        "sentence": "The doc requirement that the doc remains the verb half of the branch selector since G41.14 and the 'show' race handling (if server === next) are not tested or documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (server === next) list.redraw();"
+      }
+    ]
   }
 }

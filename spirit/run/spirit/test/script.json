@@ -1929,5 +1929,141 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "214f1a74c00f9d18506dc3aa9aa18ff9739a850f1e94817ec45a716960d9c7ec",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797455362936,
+      "executionTime": 36911,
+      "tokensIn": 137969,
+      "tokensOut": 2430
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says interfaces live at spirit/<name>/api.js and spirit.branchPath, but the script uses script.js plus client/script.js and has no branchPath. The doc's api.js-based loader table is stale.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "an interface: `spirit/app/<name>/api.js` or `spirit/<name>/api.js` (`spirit.branchPath(name)`)"
+      },
+      {
+        "sentence": "Doc names members `tree()`, `error`, `rules`, `outcome`, `check`, `debug`, `start`, `ready`, `events`. The script exposes branch, logError, ruleNames, callOutcome, checkArgs, debugLog, startPage, readyPromise, eventStream, so the doc names are wrong.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "### `tree()`"
+      },
+      {
+        "sentence": "Test 'nothing in spirit.js but isNode() and isBrowser() asks where it runs' is red. The script has typeof document/process/window checks elsewhere, and the doc claims no other line asks.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "No other line of spirit.js asks where it runs, and no other file is to ask."
+      },
+      {
+        "sentence": "Doc documents spirit.required.<path>, but the script places scripts directly on the spirit object (placeAt(required...), required.spirit = self) and a test asserts nothing sits under spirit.required.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "every script required stands at `spirit.required`, its run-root path one key per folder"
+      },
+      {
+        "sentence": "Doc's In-node-only section documents spirit.jobs.start/progress/end/report, nodeFacts and events.publish. The script has no spirit.jobs, and publish is delegated to PROCESS_JOB. Nothing tests the jobs API.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "| `spirit.jobs.start(name)` | the job's name | opens it; a start while one is open refuses `job-open` |"
+      },
+      {
+        "sentence": "The doc does not mention many exposed helpers: jsonPath's routing details, verbNamesOf, childPath, appParts, checkRefusal, checkReply and eventStream internals. Of these, verbNamesOf, childPath, appParts and checkRefusal have no test at all.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "self.verbNamesOf = function (scriptPath) {"
+      },
+      {
+        "sentence": "checkRefusal (maps bad-reply to 500, others to 400) and childPath are exposed but untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return { status: body.code === 'bad-reply' ? 500 : 400, body: body };"
+      },
+      {
+        "sentence": "Doc says peerPost waits waitMs (30 s default), but the script ignores waitMs and uses peerClient.LIFE_MAX_MS. The tests pass waitMs, but it has no effect.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var timer = setTimeout(function () { finish({ ok: false, code: 'no-answer'"
+      },
+      {
+        "sentence": "The doc's isAppPath description is outdated. It says a <name>.json makes an old-format app and that a manifest names the parts. The script checks only manifest.json plus the folder parts.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "a folder <name> holding <name>.json is an app (the old format)"
+      },
+      {
+        "sentence": "The faceLink, faceState, faceBooted, linkAsk, upload chunking and sealed-link code is unexercised: the doc itself admits that the login and sealed link are not run.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "a login and the sealed link themselves are not run"
+      },
+      {
+        "sentence": "formatBytes has no tests for garbage input (negative, NaN, strings, decimals<0). A negative or non-number gives sizes[NaN]/undefined output, and this is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var i = Math.floor(Math.log(bytes) / Math.log(1024));"
+      },
+      {
+        "sentence": "There are no garbage-argument tests for escapeHtml, statePath (throws TypeError, untested and undocumented), dottedPath and slashedPath, or formatTime beyond a few values.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throw new TypeError('statePath: not a product path: '"
+      },
+      {
+        "sentence": "The upload chunking (uploadSave, postCall pieces) and the 'spirit.fs.save' path are reachable via faceLink.ask but undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function uploadSave(args) {"
+      },
+      {
+        "sentence": "appPath is documented nowhere in the doc but is exposed. isLoopback, jsonPath and readStream are documented, but readStream's behaviours (lines mode, o.any, again) are tested only through the page.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function appPath(elementPath) {"
+      },
+      {
+        "sentence": "Search verbs are serialized with a queue (isSearch/serialized, dedup by key). This is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function serialized(verb, args, send) {"
+      },
+      {
+        "sentence": "The doc says subscribe handlers include onDelete, onRelayEvent, onContactRename and onReconnect. The tests never exercise these events (only snapshot, update and connection), so the claim is unverified.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "else if (kind === 'contact.rename') tellStream('onContactRename', data);"
+      },
+      {
+        "sentence": "The spirit branch's auto-verbs (debug, listener, remote, subscribe, unsubscribe) and the spirit.verb member are loaded via requireOne('spirit/server/app/verbs/script.js'). This is untested for a local branch and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['debug', 'listener', 'remote', 'subscribe', 'unsubscribe'].forEach(function (verb) {"
+      },
+      {
+        "sentence": "The doc has an empty section, 'Subscribe names its branches', and a stale 'node.card' reference. Several sections mention api.js, spirit.js at /spirit.js and shell/boot.js, none of which match the script.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "## Subscribe names its branches (goal/G49.52)"
+      },
+      {
+        "sentence": "The doc says the test 'it leaves nothing new in the run folder', 'no temp folder' and 'no process behind' exist, but nothing in the doc covers them. They are in facts but not in the test file shown, a mismatch.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "jsonPath's id-matching steps, its 'script.json' handling, and its throwing synchronously versus returning undefined are only loosely documented. The 'may answer at once or as a promise' claim is vague.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function jsonPath(route) {"
+      }
+    ]
   }
 }

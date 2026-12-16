@@ -516,5 +516,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ff3b9927356e14e8fb263efdc9a8381a0ff9c64cfcf18b97a0cb2cd3b2f8f3fb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797454010484,
+      "executionTime": 28835,
+      "tokensIn": 8670,
+      "tokensOut": 1202
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says nothing about the `branch` getter, which is tested only by a regex on 'rows$'. This is sloppy and goes unmentioned.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return (typeof b === 'string' && /rows$/.test(b)) || false;"
+      },
+      {
+        "sentence": "No test calls row() with garbage arguments (null, '', numbers, objects), and the doc does not mention that behaviour (the null fallback).",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "row: function (key) { return key != null && key !== '' ? HOME.get(ROWS + '/' + key) || null : null; }"
+      },
+      {
+        "sentence": "The doc does not describe the translator's guards: jobs without a row or row id, or with a different job id, are silently ignored. No test provokes these.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!d || !d.row || !d.row.id) return;"
+      },
+      {
+        "sentence": "The doc does not say that watch ignores a non-function fn, and no test passes a garbage callback to watch.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v);"
+      },
+      {
+        "sentence": "The doc does not mention the 'it leaves nothing new in the run folder', 'no temp folder' and 'no process behind' tests listed in facts; the test file itself contains none of them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc does not say that watch returns an unwatch handle or what it returns, and no test unwatches or checks the return value.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "watch: function (fn) { return HOME.watch(ROWS,"
+      },
+      {
+        "sentence": "The doc does not describe the page-loading fallback (window.spirit.requireScript when no D) or the node/module.exports path. Neither is tested; the node path is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then("
+      },
+      {
+        "sentence": "The doc's claim that rows() lists the rows is tested only by an indexOf on the JSON string, which is weak. The shape of rows() is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "JSON.stringify(window.spirit.provider.client.rows()).indexOf("
+      },
+      {
+        "sentence": "The doc's 'a secret in a row' claim is covered only for add. The set path is not checked, and the doc does not say the node strips secrets.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "r.indexOf('zsecretvalue') === -1"
+      },
+      {
+        "sentence": "The delete test relies on the previous test's state (W.id) and shared order. Test dependency is undocumented. The gone===true removal path is tested only through a node delete.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (d.gone === true) HOME.del(p);"
+      },
+      {
+        "sentence": "The watch test only checks that some event carries the label. It does not check the value for a delete, nor the callback arguments.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "window.zseen.some(function (s) { return s[0] ==="
+      },
+      {
+        "sentence": "The doc does not document that every test is slow and needs Chrome. A test that fails in setup returns false, which hides the cause.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!(await up())) return false;"
+      }
+    ]
   }
 }

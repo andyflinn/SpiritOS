@@ -493,5 +493,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "eddbdb264ade6e92e6b5931e7f473322f3169e756c1d695cc4f9f51d92e6a826",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458751570,
+      "executionTime": 29817,
+      "tokensIn": 9604,
+      "tokensOut": 1306
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the rule covers tracked files in git trees, but the script walks the filesystem with fs.readdirSync and never uses git; the tests plant git trees needlessly.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "walk(tools.run, function (at, rel) { if (inTestFolder(rel) && TWIG.test(path.posix.basename(rel))) bad += 1; });"
+      },
+      {
+        "sentence": "The doc does not document that appliesTo always returns false, that the rule only runs when scriptPath is empty, or the skipped folders (state, app-state, .git, lab).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const SKIP = ['state', 'app-state', '.git', 'lab'];"
+      },
+      {
+        "sentence": "The doc says nothing about the module's exports (appliesTo, resource none, own false, forbids, checks), although a test checks them.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
+      },
+      {
+        "sentence": "Tests about leaving nothing in the run folder, no temp folder and no process behind (from facts) are not documented, and the test file has no such tests, so facts and test file do not match.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the engine's name rule and 'testModule, testReport, the engine and publishdata's cgi' are affected, but no test verifies these claims or lists of files; the doc claims are unverified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Today that is testModule, testReport, the engine and publishdata's cgi"
+      },
+      {
+        "sentence": "The doc claims the five files become product rule modules, but no test verifies it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "The five that stand today (script-sibling-browser, -general, -node; search-child-browser, -general) become product rule modules"
+      },
+      {
+        "sentence": "The script skips production scripts that live under OWN (twigRules) and anything under a test folder, but the doc does not mention this exclusion, and no test covers the OWN exclusion.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "rel.indexOf(OWN) !== -1"
+      },
+      {
+        "sentence": "There is no test of garbage arguments (null tools, nonexistent run folder, unreadable files), and the read-error tolerance in walk/readFileSync is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }"
+      },
+      {
+        "sentence": "appliesTo has an unused parameter and always returns false, which is dead code, and the doc does not mark it for removal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function appliesTo(scriptPath) {\n  return false;\n}"
+      },
+      {
+        "sentence": "The reading rule only checks .js files, but the doc says production scripts in general; this is untested and undocumented. The test only plants .js production files.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!/\\.js$/.test(rel) || inTestFolder(rel)"
+      },
+      {
+        "sentence": "The verdict helper swallows exceptions and returns null, and a fake test.over is stubbed to true, so errors are not properly provoked; this sloppiness is not documented. The tests also never check the skipped folders.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The script early-returns when scriptPath is truthy; the tests never check this, and the doc does not state it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (scriptPath) return;"
+      }
+    ]
   }
 }

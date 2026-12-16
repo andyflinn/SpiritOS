@@ -482,5 +482,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d09a0ab51e65e49b673b257bc81c140837bc7e07f652bf626a829bf1bac4e79b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457445234,
+      "executionTime": 45417,
+      "tokensIn": 13255,
+      "tokensOut": 3618
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions the rule 'every old TEXT time column has its INTEGER: created, received, refusedMs, born'. It is a script check with an EXPECTED table for the chat and desk engines, and the test file exercises it only in the EMPTY case.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "test.over('every old TEXT time column has its INTEGER: created, received, refusedMs, born'"
+      },
+      {
+        "sentence": "appliesTo and inScope (spirit/*.js only, skipping test/state/temp/.git and vendored folders) are undocumented. The only test checks that appliesTo is a function, so its behaviour is untested.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "return /^spirit\\/.*\\.js$/.test(p) && !p.split('/').slice(0, -1).some("
+      },
+      {
+        "sentence": "The three single-script tests ('handed one script...') exist in the test file but are not in the doc. Facts does not list them either, so facts and test file disagree. The doc also never mentions the scriptPath single-script mode.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.run('handed one script, it judges that script alone: a broken script elsewhere in the tree leaves it green'"
+      },
+      {
+        "sentence": "Facts lists 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. None of them appears in the test file, and the doc mentions none.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The check 'there are production scripts to judge for their date columns' is in the script but is neither documented nor tested, because the test harness only collects titles and never asserts on it.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "test.run('there are production scripts to judge for their date columns', 0.2"
+      },
+      {
+        "sentence": "No test passes garbage arguments, such as null or numbers for appliesTo or undefined tools for checks. The doc is silent on this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {\n  return !scriptPath || inScope(scriptPath);"
+      },
+      {
+        "sentence": "The expected-column rule has no green case (a chat or desk engine whose created, received, refusedMs and born columns are all INTEGER). Only the empty-run red case is tested, which is sloppy and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a run holding none of the new numbers is red on the rule that asks for them"
+      },
+      {
+        "sentence": "The SPAN exclusion regex is loose and unit-tested only for 'timeoutMs'. Because it is case-insensitive and substring-based, 'age' and 'limit' wrongly exempt names such as managedAt, damagedAt or storageAt, and none of this is documented or tested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const SPAN = /execution|timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;"
+      },
+      {
+        "sentence": "Type detection is case-sensitive: the CREATE TABLE scan only matches uppercase TEXT/INTEGER, and the map check only matches lowercase 'text'. Lowercase `at text` SQL and `at: 'TEXT'` maps slip through, and no test or doc covers this.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const TYPED_MAP = /([A-Za-z_$][\\w$]*)\\s*:\\s*['\"]text['\"]/g;"
+      },
+      {
+        "sentence": "The columns() scan reads raw source without stripping comments (typedTexts uses code(), columns does not). A commented CREATE TABLE is judged, and the doc and tests say nothing of it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const src = read(f);\n    const re = /CREATE TABLE[^(]*\\(/g;"
+      },
+      {
+        "sentence": "In single-script mode a script with no tables yields an empty list. The harness treats that as green, which contradicts the 'never green on nothing' principle the doc states for the whole-run case, and no test covers it.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return scriptPath || all.length ? all.map(function (x) { return x.key; }) : null;"
+      },
+      {
+        "sentence": "The doc says nothing about the whole-tree walk, skipped folders, or the EXPECTED map of hard-coded chat and desk engine paths. Because those paths are hard-coded, the check is untested on the real files and silently reports empty types if the files move.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const EXPECTED = { 'spirit/app/chat/engine/script.js':"
+      },
+      {
+        "sentence": "Facts shows a red general test, 'its code skips no node_modules by its own name'. The script's walk and SKIP_DIRS skip folders by name, and the doc does not acknowledge the red.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "\"title\": \"its code skips no node_modules by its own name\",\n            \"green\": false"
+      },
+      {
+        "sentence": "The doc says forbids and own are handed out but gives no meaning for them. FORBIDS_NAMES is an empty array, so forbids is effectively dead and is not marked as such.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "The doc says columns naming a length of time are left out. Only 'timeoutMs' is tested, and the tests never show that REAL, BLOB or NUMERIC time columns are red.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "timeoutMs TEXT)'\""
+      }
+    ]
   }
 }

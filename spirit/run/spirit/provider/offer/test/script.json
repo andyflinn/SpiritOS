@@ -566,5 +566,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7384818c1534151b1f5a5442baaa8180efb42a0782d72629cfdb188b62dae57a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797454068291,
+      "executionTime": 27631,
+      "tokensIn": 9679,
+      "tokensOut": 1175
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls the verbs with garbage arguments (missing id, wrong types, unknown id for get/set/delete)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const refused = function (r)"
+      },
+      {
+        "sentence": "The test file title says 'openaichat' while facts lists 'openaiChat' – mismatch between facts and test titles",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "a pairing of openaichat takes no model and no price"
+      },
+      {
+        "sentence": "Doc never documents the exposed verbs get and set, although tests exercise them",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "- `add {api, provider, icon, label, default?}` answers `{id}`"
+      },
+      {
+        "sentence": "Exposed items (client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs) are undocumented and untested",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "spirit.provider.offer.subscribe"
+      },
+      {
+        "sentence": "Exposed subscribe/unsubscribe have no test and no doc line",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "spirit.provider.offer.unsubscribe"
+      },
+      {
+        "sentence": "The model/price test passes vacuously when add is refused (returns !!W.first), so the claim is sloppily tested and this is not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (refused(r)) return !!W.first || false;"
+      },
+      {
+        "sentence": "The doc says search takes text, but the test only searches with empty text; text matching is unverified, and `more` true is never tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`search {text, api?, provider?}` answers `{items, more}`."
+      },
+      {
+        "sentence": "The set verb is only tested for default; updating other fields, setting a nonexistent id, or set default false is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const r = await ask('set', { id: W.second, default: true });"
+      },
+      {
+        "sentence": "The script file only declares verbs; the doc describes branch behaviour (default, refusal, no model) that lives in another file, so the claims are not about this script",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "verbs: ['search', 'get', 'add', 'set', 'delete'],"
+      },
+      {
+        "sentence": "The doc does not say that the 'no spent' test and the cleanup tests (no temp folder, no process, run folder) exist; the general tests are undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## What its test must try to break"
+      },
+      {
+        "sentence": "Doc says delete answers {id} but nothing about deleting a missing id; the refusal tests only check the 4xx status, not the error code, so errors are not properly provoked",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "refused(await ask('add', full(W.first)))"
+      },
+      {
+        "sentence": "The doc claims a pairing left naming a gone provider must be broken, but only the delete-refused case is tested; no test of deleting provider after its pairing removed while pairing stands elsewhere or provider deleted concurrently",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a pairing left naming a provider that is gone"
+      },
+      {
+        "sentence": "Test 'two default rows for one api' only checks two rows; adding a second row with default:true is not tested, and the add path of default taking is undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "an api has one default row"
+      }
+    ]
   }
 }

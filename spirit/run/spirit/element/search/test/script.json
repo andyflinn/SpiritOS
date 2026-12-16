@@ -2047,5 +2047,57 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cc7c9848f335c808692bb9fac309ecf3c89b4e9da0e177359fae7b49315efe13",
+    "head": {
+      "job": "gaps",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
+      "mode": "answered",
+      "startTime": 1797450896044,
+      "executionTime": 259444,
+      "tokensIn": 83618,
+      "tokensOut": 30647
+    },
+    "gaps": [
+      {
+        "sentence": "The API documentation for `create` does not mention the `visible` option, which is used in the script.",
+        "severity": 0.4,
+        "confidence": 1,
+        "quote": "if (typeof o.visible === 'function') entries = entries.filter(function (e) { return o.visible(e.row); });"
+      },
+      {
+        "sentence": "The `matchRanges` function is added to `window.spirit.matchRanges` but is not mentioned in the API section of the documentation.",
+        "severity": 0.5,
+        "confidence": 1,
+        "quote": "window.spirit.matchRanges = matchRanges;"
+      },
+      {
+        "sentence": "The documentation for `create` claims it returns `{ value, row, refresh, redraw, words(), ask(verb, args), sort(field, direction), press(key), destroy }`, but the script's `create` function returns an object where `value` and `row` are part of `self`.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "var self = { value: '', row: null }; ... return self;"
+      },
+      {
+        "sentence": "The documentation states that `matchRanges` is the 'one marking rule', but it doesn't explicitly document its signature or behavior for the user.",
+        "severity": 0.3,
+        "confidence": 0.9,
+        "quote": "window.spirit.matchRanges = matchRanges;"
+      },
+      {
+        "sentence": "The documentation states that a dropdown does not ask once by itself when made, but the test `a pane search asks once by itself when it is made` suggests that the creation of a search (which can be a pane or dropdown) triggers a search.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "test.run('a pane search asks once by itself when it is made', 0.2, function () {"
+      },
+      {
+        "sentence": "There is no test for calling `create` with an empty `container`.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "function create(container, options) {"
+      }
+    ]
   }
 }

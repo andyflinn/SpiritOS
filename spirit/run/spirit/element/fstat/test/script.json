@@ -624,5 +624,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "157ece90ae207ef8db55bd0e022422388653c91a2653cf6e5a3cc4aa75fd658e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447319147,
+      "executionTime": 31256,
+      "tokensIn": 13709,
+      "tokensOut": 1532
+    },
+    "gaps": [
+      {
+        "sentence": "iconOf is exposed and doc'd but no test exercises it (icons, fallback ❔)",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "function iconOf(path) { return ICONS[kindOf(mimeOf(path))] || '❔'; }"
+      },
+      {
+        "sentence": "Doc does not describe what create returns ({path, slot}) or the slot/body hidden behavior; none of it is tested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return { path: path, slot: slot };"
+      },
+      {
+        "sentence": "Stat failure path (stat rejects, or non-numeric size returns null) is never provoked in tests though world has a statFails option that is unused",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "opts.statFails ? Promise.reject(new Error())"
+      },
+      {
+        "sentence": "The non-streaming read fallback (no r.body.getReader, arrayBuffer) is unused by tests and undocumented; noStream option never used",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return r.arrayBuffer().then(function (b) { var bytes = new Uint8Array(b); each(bytes); return { status: r.status, type: type, bytes: bytes }; });"
+      },
+      {
+        "sentence": "Doc says it is window.spirit.required.fstat; script and test use window.spirit.element.fstat",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It is `window.spirit.required.fstat`"
+      },
+      {
+        "sentence": "The test's existence check for iconOf is absent: the exposure test checks only create, read, mimeOf, kindOf",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "['create', 'read', 'mimeOf', 'kindOf'].every"
+      },
+      {
+        "sentence": "No test calls functions with garbage arguments (null, undefined, numbers) for mimeOf, kindOf, read, create",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var name = String(path || '');"
+      },
+      {
+        "sentence": "The doc says create shows MIME, size, Changed and Created facts, but no test checks the drawn facts (the render is deferred to the Chrome test) and the doc does not mark this as a gap; the test only checks stat was asked",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "facts.push(['Size', bytes], ['Changed', T.local(s.changed)], ['Created', T.local(s.created)]);"
+      },
+      {
+        "sentence": "The esc fallback escaping and the formatBytes fallback are undocumented and untested (the test always supplies formatBytes)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "s.size + ' B'"
+      },
+      {
+        "sentence": "Doc claims the test uses 'an old shell' stub; the shell test only checks w.shell.length from an earlier world and is weak: it depends on the earlier test's state and the shell is never invoked by script",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (w.shell.length === 0) ? true : false;"
+      },
+      {
+        "sentence": "Facts tests 'it leaves nothing new in the run folder', 'no temp folder', 'no process' are listed in facts but not found in the test file; mismatch",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the test judges kindOf; the test misses unknown/null input and mime-type edge cases (e.g. 'text/' vs 'javascript' substring) beyond a few samples; doc claim about 'any other ❔' unverified",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "`iconOf` (a kind's icon, any other ❔)"
+      },
+      {
+        "sentence": "Doc says fstat's facts view reads time via spirit/time and the file name is not shown; the dependency on spirit/time and MIME_TYPES is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "window.spirit.requireScript('spirit/time/script.js')"
+      },
+      {
+        "sentence": "The tests rely on shared state between tests (w, V assigned in earlier tests), making them order-dependent and sloppy; undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "r2 = await V.read('docs/a b.md'"
+      },
+      {
+        "sentence": "Doc says the test checks 'the page's fetch' and the link; a read error (fetch rejecting, non-200) is never tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return fetch('/' + encodeURI(clean), { credentials: 'same-origin' })"
+      }
+    ]
   }
 }

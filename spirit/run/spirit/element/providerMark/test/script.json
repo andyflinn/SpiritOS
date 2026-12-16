@@ -520,5 +520,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "29a7a6a17abe787828b93843c5b80ecc6e2612c7126b9a8594d7a33e14b00628",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448074078,
+      "executionTime": 28533,
+      "tokensIn": 8269,
+      "tokensOut": 1101
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls load or mark with garbage arguments. Malformed JSON labels, non-numeric useProbability, a missing items list and a null search result are never provoked, and the doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { row = JSON.parse(it.label); } catch (e) { row = null; }"
+      },
+      {
+        "sentence": "Offers whose label is unparsable or has no provider are silently dropped. This is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": ".filter(function (o) { return o.provider; });"
+      },
+      {
+        "sentence": "The provider-search failure path (offer search rejecting or returning nothing) is never provoked by tests and is not documented. Only a model.search rejection is tested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return Promise.resolve(parts[0].search({})).then(function (found) {"
+      },
+      {
+        "sentence": "The silent catch on a bad model label (malformed JSON, or useProbability that is NaN or negative) is not tested or documented. A threshold of exactly 0, or a negative value, is only partly tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { if (Number(JSON.parse(it.label).useProbability) > 0) rated[o.provider] = true; } catch (e) {  }"
+      },
+      {
+        "sentence": "Doc claims 'a model search row holds no offer' but no test verifies it, and the script never checks it. It is a parenthetical claim with no test.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(a model search row holds no offer)"
+      },
+      {
+        "sentence": "The doc does not describe the exported item, the load function, beyond the test behaviour. It omits that load requires the offer and agent scripts, the RATED_MARK constant and the Promise return. It also lists no general tests.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "module.exports = { load: load };"
+      },
+      {
+        "sentence": "The doc does not mention the general and housekeeping tests in facts (leaves nothing in the run folder, no temp folder, no process behind, browser and none suites). It also does not document the test-file helpers.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The facts list requires such as grant, peer, fs, server and streamBundle, while the script only calls spirit.requireScript on offer and agent. The facts and script do not match, and the doc does not explain it.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "spirit/provider/offer/script.js"
+      },
+      {
+        "sentence": "The mark for an id given as a number or other non-string is coerced with String(). Rows with both id and key, and an empty id, are not tested or documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "rated[String(row.id || row.key || '')]"
+      },
+      {
+        "sentence": "The tests are sloppy. They mock search with a synchronous return and never test the browser (the facts say browser true). The test for a failing offer fails only the first offer. The doc does not mention that the mocks are synchronous or that search paging is ignored.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (failing && failing === a.offer) return Promise.reject(new Error('down'));"
+      }
+    ]
   }
 }

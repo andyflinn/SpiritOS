@@ -671,5 +671,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7f84f529f29a23e65c213f0e187e1c3140ca7b5b2e00e756314751322706bdcf",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797446981079,
+      "executionTime": 30970,
+      "tokensIn": 12250,
+      "tokensOut": 1454
+    },
+    "gaps": [
+      {
+        "sentence": "Facts lists tests (scratch node DEBUG title, run-folder/temp/process leftovers) that are absent from the test file; the test file instead has a differently titled node test.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "test.run('the node testicle provides is there with its DEBUG on'"
+      },
+      {
+        "sentence": "Facts list 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' (severity 0.7); the test file has no such tests, though the cleanup is in test.after. The doc does not mention them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "test.after(function () {"
+      },
+      {
+        "sentence": "The doc says the API is at window.spirit.required.busyButton, while the test and facts say window.spirit.element.busyButton; the doc is wrong about the location.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "`window.spirit.required.busyButton.attach(button, { run })`"
+      },
+      {
+        "sentence": "No test calls create/attach with garbage arguments (null container, null button, non-function run, non-string label); the doc does not mention this. attach(null) would throw.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function attach(button, options) {"
+      },
+      {
+        "sentence": "The script's handling of label null/undefined and the non-string title/className coercion is not tested nor documented (the doc just says label put on it).",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "b.textContent = o.label == null ? '' : String(o.label);"
+      },
+      {
+        "sentence": "The script sets b.style.overflow = 'hidden' on the button, contradicting the doc claim that the element adds no style of its own; the test only counts sheets/style elements, not inline styles.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (b.style) b.style.overflow = 'hidden';"
+      },
+      {
+        "sentence": "The second-press guard calls stopImmediatePropagation, which blocks other listeners on the same button. This side effect is undocumented and not tested directly.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (e && e.stopImmediatePropagation) e.stopImmediatePropagation(); return;"
+      },
+      {
+        "sentence": "The doc says a request that answers no promise 'never wipes a mark another element put on the same button' (rowForm). No test verifies this claim.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "never wipes a mark another element put on the same button"
+      },
+      {
+        "sentence": "The doc says run 'answers a promise, or a value, or throws', but the script also accepts a missing run (null) or a thenable; a missing run is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "answer = typeof o.run === 'function' ? o.run() : null;"
+      },
+      {
+        "sentence": "The doc's First Users claims (Ask in the model table, Grant in the grants panel) are not verified by this test file; they are only claimed to be tested elsewhere.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "each tested in its own folder"
+      },
+      {
+        "sentence": "The doc says the test is `./script.js` and the page is `./busyButton-pressed.html`, but the test uses the page at /test/busyButton-pressed.html; the page is untested for content and not described.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its test is `./script.js`."
+      },
+      {
+        "sentence": "The spinner mark insertion and cleanup in done(), including the case where the mark was removed by another element, are not tested. The done() guard against a missing mark is undocumented and untested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (mark) button.removeChild(mark);"
+      },
+      {
+        "sentence": "The create() path with options omitted or without a container is untested. The 'options || {}' default branches are not exercised.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "var o = options || {};"
+      },
+      {
+        "sentence": "The doc 'What its test must try to break' says tests must check that the icon turns by a shell.css rule. The test checks only that the animation is not 'none' and that a shell sheet exists, which is loose and not documented as such.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "m.waiting.animation !== 'none' && m.waiting.shellSheet === true"
+      }
+    ]
   }
 }

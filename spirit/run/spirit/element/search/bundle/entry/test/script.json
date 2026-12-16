@@ -715,5 +715,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5f046d7dd557b810a5a43bce74468669657eded77c08c32e79243d354b75f68b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797449097529,
+      "executionTime": 30559,
+      "tokensIn": 12019,
+      "tokensOut": 1621
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says a pick sets .value to owner, label and path joined by newlines. The script does no such thing: it sets value to the `key` the list passes in, so the composition is the list's job and the test only passes a pre-built key.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "root.value = row ? String(key || '') : '';"
+      },
+      {
+        "sentence": "The pane face is never tested against placeholder or all being withheld, and the doc does not say so. The script drops placeholder in pane mode and passes `all` only in dropdown mode. The options all, empty and className are neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "all: isPane ? undefined : options.all,\n        columns: options.columns,\n        empty: options.empty,"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments such as a null container, a missing bundle or non-object options. The script would throw on a null container and does not validate the bundle.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = { create: function (container, options) { var root = createEntrySelector(options); container.appendChild(root); return root; } };"
+      },
+      {
+        "sentence": "Doc requires a pick to set .row to the entry {owner,label,path} with no number. The script stores whatever row it receives and never filters it. The test only checks that 'id' is absent from a row it supplied itself.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "root.row = row || null;"
+      },
+      {
+        "sentence": "The option className, the pane classes (entry-selector-face-pane fill) and the overflow hidden style are reachable through the interface but are undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "(options.className ? ' ' + options.className : '')"
+      },
+      {
+        "sentence": "A failed requireScript of the list (a rejection) is swallowed silently in keepAnswer. Worse, the following `.then` dereferences ANSWER[...] and throws an unhandled rejection. The test never provokes this error path and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+      },
+      {
+        "sentence": "The destroy-before-list-loaded path (the `gone` flag) and destroy/refresh before the list exists are untested and undocumented. The doc says destroy 'lets the list go', but the test only covers destroy after the list has been made.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "root.destroy = function () { gone = true; if (made) made.destroy(); made = null;"
+      },
+      {
+        "sentence": "Doc says columns are 'of path and delete', but the script passes them through unvalidated. The test uses only one columns value, and nothing tests that other values are rejected.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "columns: options.columns,"
+      },
+      {
+        "sentence": "The branch `window.spirit.requireScript ? ... : null` is dead or unreachable in practice: if requireScript is missing, ANSWER[...] is undefined and `.create` throws. The test never covers it, and the doc says nothing.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "Promise.resolve(window.spirit.requireScript ? keepAnswer('spirit/element/search/bundle/entry/list/script.js') : null)"
+      },
+      {
+        "sentence": "The test for 'a clear' and for 'a pick' does not check that the change event fires on the clear. The 'one bubbling change' is checked only as the last event, not that exactly one event was dispatched.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const e = root.events[root.events.length - 1];"
+      },
+      {
+        "sentence": "The test for the root being appended and 'refresh' is sloppy. Refresh is never tested before the list loads. Destroy is tested by a hand-written removeChild stub, not by real DOM behaviour. The doc does not note these limits.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "box.removeChild = function (c) { box.children = box.children.filter(function (k) { return k !== c; }); };"
+      },
+      {
+        "sentence": "The facts list requires such as spirit/error, grant and peer, which the script never uses, and the doc does not say why. The doc also says the selector is 'thin' and requires only its list, while the facts mismatch the script's single require.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "spirit/element/search/bundle/entry/list/script.js"
+      },
+      {
+        "sentence": "The doc refers to the test as `./script.js`, but the test file sits in test/script.js. It also does not mention the extra run-folder, temp-folder and process tests listed in the facts, and does not document the 'Andy' quote or the goal references.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its test is `./script.js`."
+      }
+    ]
   }
 }

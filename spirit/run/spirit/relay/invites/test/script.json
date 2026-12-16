@@ -510,5 +510,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "06c358fcce36a49ee285eea61a6892d8929983a682be2966afcd62375c930f75",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797454459417,
+      "executionTime": 28929,
+      "tokensIn": 11095,
+      "tokensOut": 1400
+    },
+    "gaps": [
+      {
+        "sentence": "normalizeDays has dead code: the `d < 1` branch is unreachable because d <= 0 already returns 7 and d is a floored integer. The doc does not mark it for removal.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (d < 1) return 1;"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments such as null opts, a non-object opts, a non-string label, or a null rootDir. add with no opts at all is untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const label = String((opts && opts.label) || '').trim();"
+      },
+      {
+        "sentence": "The doc lists `load` among the exposed functions only indirectly; it has no doc line of its own, and it is only tested as a helper inside other tests.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function load(rootDir) {"
+      },
+      {
+        "sentence": "The doc does not mention that add accepts an explicit expiresAt, and no test covers it with a junk value. A non-numeric expiresAt silently falls back to days.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "expiresAt: Number(opts && opts.expiresAt) || (Date.now() + days * 86400000)"
+      },
+      {
+        "sentence": "The doc claims sweepExpired answers nothing particular, but the script returns the store's count and no test checks the return value. The doc does not state it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return nodeStore.open(rootDir).invites.sweepExpired(Number(now));"
+      },
+      {
+        "sentence": "The doc does not document that match and consume trim the token differently: match trims, consume passes the raw token. The test does not check consume with a padded token, which would not be found.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const row = store.invites.get(token);"
+      },
+      {
+        "sentence": "Match for an expired invite is not tested at the boundary, and an expired invite is not shown to stay in the store after match. Nothing is tested for match with a missing label (only a missing token).",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!t || !n) return { ok: false, status: 403, error: 'invite required' };"
+      },
+      {
+        "sentence": "The tests share a ROOT across tests and depend on order; each test returns false if ROOT is null. The doc does not mention the order dependence, and the sloppy sweepExpired test asserts on tokens left over from other tests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!ROOT) return false;"
+      },
+      {
+        "sentence": "The facts list three tests (leaves nothing in run folder, no temp folder, no process left) that are not in the test file, as they are injected by the runner. The doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "\"it leaves no process behind\""
+      },
+      {
+        "sentence": "The doc says `add` mints a token and lives the normalized days, but the doc does not mention that opts.days and opts.expiresAt exist as inputs. The test passes days only as 99, so the junk-days default of 7 through add is unverified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "with no expiry, lives the normalized days."
+      },
+      {
+        "sentence": "The doc's 'What its test must try to break' says a stored day count other than the normalized one must be caught. The test checks only days 99 to 15 within a 60s tolerance, and the stored row is never read back.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a day count stored other than the one normalized"
+      },
+      {
+        "sentence": "The doc does not say the `invitedBy` default is an empty string, and no test checks it. Duplicate tokens in add (overwrite or error) are undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "invitedBy: (opts && opts.invitedBy) || '',"
+      },
+      {
+        "sentence": "The doc claims the spec's Andy quote that the label is deleted upon claim and moved to the key, but no test in this file verifies that behaviour; it is outside the script.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "as soon as that label\nclaims itself and deposits its key, the label must be deleted from invites"
+      }
+    ]
   }
 }

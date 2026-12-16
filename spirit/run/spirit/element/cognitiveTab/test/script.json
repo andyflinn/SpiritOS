@@ -667,5 +667,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9ede032ea293c244c3c0fca6e4130b7937578735d1c4d8486559607ff8380de3",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447219642,
+      "executionTime": 30142,
+      "tokensIn": 14536,
+      "tokensOut": 1511
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims the file rows hold a '> 75%' column (cognitive-sure) counting gaps above 0.75, but no test exercises rowWithSure, sureOf or the SURE_TITLE",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "cell.className = 'cognitive-sure';"
+      },
+      {
+        "sentence": "The sort-by-header behavior (toggle direction, arrows) is documented but never tested",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "th.onclick = function () { sort = { field: c.field, down: sort.field === c.field ? !sort.down : true }; draw(); };"
+      },
+      {
+        "sentence": "The doc says the tab opens via a click with open(path); no test checks the pick callback, the open option, or isState accepting only test/script.json",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "pick: function (row, key) { if (key && typeof o.open === 'function') o.open(String(key)); },"
+      },
+      {
+        "sentence": "The doc says the gaps view redraws when the file changes (watch); the test gives client {} with no watch, so the redraw is never tested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "release = C.watch(file, function () { read(); });"
+      },
+      {
+        "sentence": "The doc says the run head is shown as lines (model, provider, mode, run time, duration, tokens, job) in class cognitive-run; the test only checks the model, the other lines and the formatting are untested",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "['Tokens', typeof h.tokensIn === 'number' ? number(h.tokensIn) + ' in, ' + number(h.tokensOut || 0) + ' out' : ''],"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null container, invalid JSON, non-object cognitive, malformed gaps entries, NaN severity)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function newestRun(text) {"
+      },
+      {
+        "sentence": "The error paths (loading failure, file read failure) are not provoked by tests and not documented: 'the file search could not be loaded.', 'the files could not be loaded.', and the read error message",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function () { if (!gone) box.textContent = 'the file search could not be loaded.'; }"
+      },
+      {
+        "sentence": "The doc mentions the 'two decimals' format and no test checks the twoDecimals rounding or its blank output for non-numeric values",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "function twoDecimals(n) { var x = Number(n); return isFinite(x) ? String(Math.round(x * 100) / 100) : ''; }"
+      },
+      {
+        "sentence": "The test for the panel mock does not check the options accept, within, makeRow, placeholder or empty, so the 'test/script.json files and no other' claim is not verified",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "accept: isState,"
+      },
+      {
+        "sentence": "Facts lists tests ('leaves nothing new in the run folder', 'no temp folder', 'no process') that are absent from the test file, and the test file lists no such tests; the mismatch is not documented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the tab's label is '🔵Cognitive' and opens '🧠 script-folder-name' tabs, but this script holds no such label and there is no test; the claim is unverifiable here",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "The tab's label is \"🔵Cognitive\"."
+      },
+      {
+        "sentence": "The doc doesn't mention the IntersectionObserver lazy loading of the sure count, or the fallback when it is missing; undocumented reachable behavior",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (typeof IntersectionObserver !== 'function') see(true);"
+      },
+      {
+        "sentence": "The doc claims the earlier tab's running text is gone, which no test verifies",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "The running text of the earlier tab is gone."
+      },
+      {
+        "sentence": "The test sandbox mocks the file search and gives it only fake requireScript answers; the row element (FILE_ROW) is never mocked, so the row code is dead in tests",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var FILE_ROW = 'spirit/element/search/file/row/script.js';"
+      }
+    ]
   }
 }

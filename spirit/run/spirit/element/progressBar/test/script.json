@@ -535,5 +535,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b31fc1cde058678fc333f557fe8bad035c3b477780ad9bb4de5f2b12a0779555",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448044423,
+      "executionTime": 27615,
+      "tokensIn": 8917,
+      "tokensOut": 1115
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says it stands at spirit.required.spirit.element.progressBar as a function; the script exports an object {progressBar}, and the test places it at spirit.element.progressBar.progressBar. The doc path and shape are untrue.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "It stands at `spirit.required.spirit.element.progressBar`, a function answering markup"
+      },
+      {
+        "sentence": "Doc does not mention the export-shape test (object, never a bare function), which is in the test file.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "exposes an object holding progressBar, never a bare function"
+      },
+      {
+        "sentence": "No test passes garbage arguments (NaN, strings, null, undefined, objects, negative total). Script coerces with Number() || 0, which is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var t = Number(total) || 0;"
+      },
+      {
+        "sentence": "Doc does not mention the test that it runs on its own window and places itself at spirit.element.progressBar.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it runs on a window of its own and places itself at spirit.element.progressBar"
+      },
+      {
+        "sentence": "Negative or NaN total is treated as indeterminate by the script; neither doc nor tests cover it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var t = Number(total) || 0;"
+      },
+      {
+        "sentence": "Doc does not mention the general tests (leaves nothing in the run folder, no temp folder, no process left) listed in facts. Also, the test file itself does not contain these tests (facts/test mismatch).",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Doc says the text is escaped but the test checks only a single combined string; esc's null handling and the quote escape are only partly checked. The test ignores the text when total is 0 being escaped.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "replace(/\"/g, '&quot;')"
+      },
+      {
+        "sentence": "The doc does not describe the fixed style, the CSS classes (progress-bar, job-manifest-note) or the width markup. Tests check the progress-bar class only partly; the note class is used only by a regex.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "style=\"width:6em\""
+      },
+      {
+        "sentence": "Doc says test 'markup is read as text' yet the tests use loose regexes; the value is checked for over/under but a fractional or non-integer done is untested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Math.min(d, t)"
+      },
+      {
+        "sentence": "The doc mentions a discrepancy with G41.19 (no create, no container), which no test verifies. The script lacks a 'create' export, but this claim is untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "still no create and no container"
+      },
+      {
+        "sentence": "The doc's 'what the test must try to break' says total 0 drawn with a value is a mutation to catch; the test does so, but nothing tests a bare indeterminate tag with total 0 and done>0 beyond one case. The facts 'requires' list many modules the script never uses, undocumented.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "\"requires\": ["
+      }
+    ]
   }
 }

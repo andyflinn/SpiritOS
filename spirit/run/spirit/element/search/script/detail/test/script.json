@@ -710,5 +710,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "6aa3406af5a5a2e7733456dc6745427ee4857e8c312b024b60235950b5df4dd7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451156728,
+      "executionTime": 32526,
+      "tokensIn": 15580,
+      "tokensOut": 1822
+    },
+    "gaps": [
+      {
+        "sentence": "The exposed function `view` (kinds script/test/document, shows file text via codeMirror or mdViewer) is not documented and not tested at all.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "module.exports = { create: create, view: view };"
+      },
+      {
+        "sentence": "The script draws three buttons (Script, Test, Document) that call options.open; this is neither documented nor tested.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "[['script', '✏️Script'], ['test', '🔴Test'], ['document', '📖Document']]"
+      },
+      {
+        "sentence": "The script draws a dates block (last modified of script, suite, md via fs.statFile and time.local); undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "['script last modified', f.script], ['own suite last modified', f.test], ['own md file last modified', f.md]"
+      },
+      {
+        "sentence": "Doc only names the signature of create; view and its options.kind are missing from doc and tests.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "spirit.required.spirit.element.search.script.detail.create(container, { script }) -> { destroy() }"
+      },
+      {
+        "sentence": "Doc says the element loads testicle's api.js and data.js cache manager; the script instead uses the requireScript of testicle/script.js and the suite search (KEPT_BRANCHES, ANSWER). The doc describes the wrong loading mechanism.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "testicle's `api.js` and its cache manager (`data.js`, which the page's one stream feeds)"
+      },
+      {
+        "sentence": "Doc says the own test is read from the fs branch's mirror (spirit.required.spirit.data.fs), only once the tree is whole. The script actually runs suite.search through testicle and keeps rows in the testicle branch's 'suite' rows.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "read from the fs branch's mirror of the tree\n  (`spirit.required.spirit.data.fs`), only once the tree is whole"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, non-string script, non-function open); options.script is coerced by String().",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var file = String((options && options.script) || '');"
+      },
+      {
+        "sentence": "The claim that destroy stops the watch, destroys the suite search and ignores late answers is only tested as an empty container; the other parts are unverified.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "an\n  answer that arrives after it is ignored."
+      },
+      {
+        "sentence": "The doc's box description (title, own-test line, part below) omits the dates line and buttons, so it is untrue about the script.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "one `.testicle-detail` into its container, with a title line, a line for the own test, and the part below"
+      },
+      {
+        "sentence": "Duplicated dead code: keepAnswer of testicle script is requested twice, and the KEPT_BRANCHES loader duplicates the ANSWER loader. It is not marked for removal.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});\n  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
+      },
+      {
+        "sentence": "The doc claims a refusal by a node with no testicle is never left unhandled; no test provokes this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "A node with no testicle refuses the interface; that refusal is never left unhandled."
+      },
+      {
+        "sentence": "Errors are swallowed silently (empty catch handlers); failures of the suite search, stat or branch loading are never shown, and no test provokes them.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "asked().then(function () { ... }, function () {  });"
+      },
+      {
+        "sentence": "Tests listed in facts (leaves nothing in run folder / temp folder / process) are not in the test file and not documented; they come from the shared harness.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc says the 'no script' case asks nothing, but the test only checks the DOM and never verifies that no request was made.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "asks nothing"
+      },
+      {
+        "sentence": "The tests for the own-test line, overflow and destroy are weak: the overflow test only checks not 'visible', and the 'nothing in that place' test depends on a sleep.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (o && o !== 'visible') || false;"
+      },
+      {
+        "sentence": "The doc says the test file is `./script.js` and that the element was `fileDetail` in `../element.js`, but the real test lives in test/script.js; the doc also references outdated paths (search/suite.js, element/scriptDetail.js).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its test: `./script.js`."
+      },
+      {
+        "sentence": "The doc says the suite search is mounted with { script }, but the test only counts list elements under .testicle-below; the script passed is not verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "list: function (id) {"
+      }
+    ]
   }
 }

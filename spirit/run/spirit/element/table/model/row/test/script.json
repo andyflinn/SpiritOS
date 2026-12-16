@@ -719,5 +719,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "68eb786925397523ae252b49bee2476ae0673d4ad0aee346b7b39053cb3aac27",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451643405,
+      "executionTime": 29528,
+      "tokensIn": 15716,
+      "tokensOut": 1327
+    },
+    "gaps": [
+      {
+        "sentence": "The script requires 'spirit/app/agent/script.js' twice at the top (duplicated line) plus again via keepAnswer; the duplicate is redundant and undocumented dead code",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, undefined id, non-object detail, detail without look function); doc is silent",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "create: function (container, id, added, detail) {"
+      },
+      {
+        "sentence": "Facts list the script as using testicle/test-framework requires, while the test lists 'it leaves nothing new in the run folder', 'no temp folder', 'no process behind' tests that are not in the test file (facts/test mismatch) and not in the doc",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the offer is shown as icon and label and a missing pairing is 'gone'; the script maps any error (including network failure) to 'gone from Providers', and the test only covers a rejection. Also the no-icon case is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function () { return 'gone from Providers'; }"
+      },
+      {
+        "sentence": "The doc does not mention the 'capabilities' field's output-only handling or the probability field's 'never'/'always' keys beyond the slider; tests only check regex on JSON, which is sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "/\"never\"/.test(text) && /\"always\"/.test(text)"
+      },
+      {
+        "sentence": "The failure path when the row element fails to load (rejected promise in create) is unhandled and untested/undocumented; the script has no catch",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "Promise.resolve(keepAnswer('spirit/element/table/row/script.js')).then(function () {"
+      },
+      {
+        "sentence": "The test on the capabilities field only checks name presence; its kind output, label 'Capabilities' and the Provider label/Use probability label are not tested or documented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "{ field: 'capabilities', label: 'Capabilities', kind: 'output' }"
+      },
+      {
+        "sentence": "The doc says the script requires the agent branch's interface so data.js comes with it, but the script ignores the result (empty .catch) and the test stand-in is {}; the data.js loading claim is not verified",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "which brings\n  the branch's data.js with it"
+      },
+      {
+        "sentence": "The doc mentions 'a mandatory field the server names left out' must be tried, but no test checks server-named mandatory fields",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "a mandatory field the server names left out"
+      },
+      {
+        "sentence": "The ANSWER cache and keepAnswer helper with sync-vs-promise branch is reachable code; the synchronous (non-thenable) branch is not tested or documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "else ANSWER[p] = a;"
+      },
+      {
+        "sentence": "The browser tests are sloppy: they return false on missing setup and depend on environment; doc does not state they fail rather than skip; the doc says test 9 but test uses sequential state coupling",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!B.model || !(await rated(0.5))) return false;"
+      },
+      {
+        "sentence": "destroy twice or destroy after made is not tested; the destroy after load path is only tested once, and undocumented idempotency",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "destroy: function () { gone = true; if (made) made.destroy(); }"
+      }
+    ]
   }
 }

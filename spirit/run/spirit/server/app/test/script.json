@@ -1,0 +1,72 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d6e7e6f6b2987f9f6d5296ffd0b1d645f012d57ff01d730d5b6392e25fc15432",
+    "head": {
+      "job": "gaps",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
+      "mode": "answered",
+      "startTime": 1797455793045,
+      "executionTime": 294752,
+      "tokensIn": 49945,
+      "tokensOut": 10499
+    },
+    "gaps": [
+      {
+        "sentence": "the matches function is an exposed function with no test and no documentation",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "matches: matches,"
+      },
+      {
+        "sentence": "the RESERVED constant is an exposed item with no test and no documentation",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "const RESERVED = ['ok'];"
+      },
+      {
+        "sentence": "the AUTO_VERBS constant is an exposed item with no test and no documentation",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "const AUTO_VERBS = Object.keys(BUILT_IN.verbs);"
+      },
+      {
+        "sentence": "the start function is an exposed function with no test and no documentation",
+        "severity": 0.7,
+        "confidence": 1,
+        "quote": "module.exports.start = start;"
+      },
+      {
+        "sentence": "the server's handle function error cases for non-POST methods are not tested",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "if (httpReq.method !== 'POST') answer = Promise.resolve(refusal('bad-request', { why: 'POST only' }));"
+      },
+      {
+        "sentence": "the server's handle function error cases for non-JSON bodies are not tested",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "try { parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { ok = false; }"
+      },
+      {
+        "sentence": "the server's handle function error cases for body size limits are not tested",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "if (size > limits.BODY_MAX) over = true;"
+      },
+      {
+        "sentence": "the createAppServer checkVerbs function error logic for reserved names is not tested",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (RESERVED.indexOf(name) !== -1) throw new Error('appServer: \"' + name + '\" is reserved and cannot be a verb');"
+      },
+      {
+        "sentence": "the createAppServer route function error logic for non-plain request objects is not tested",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (!isPlain(req) || Object.keys(req).length !== 1) return Promise.resolve(refusal('bad-request', { why: 'one verb per call, as {verb: {args}}' }));"
+      }
+    ]
+  }
+}

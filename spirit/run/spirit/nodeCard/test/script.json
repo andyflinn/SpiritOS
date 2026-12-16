@@ -536,5 +536,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f5b14a62ba1d662b8505570785ce976ecf39171614181051c0562ff266593c63",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453464829,
+      "executionTime": 30030,
+      "tokensIn": 12750,
+      "tokensOut": 1568
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says `set.name` / `set.description`, but the script exposes setName and setDescription; the doc names do not match the exposed functions",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "`set.name`: normalized and stored; 400 for empty, invisible, too long, the name kept. `set.description`"
+      },
+      {
+        "sentence": "The rotate path that returns status 500 'rotate-not-saved' is never provoked by a test and is not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return { status: 500, code: 'rotate-not-saved', error: 'the new cipher key could not be saved' };"
+      },
+      {
+        "sentence": "setName's 500 'could not write identity.json' error is never provoked and not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return { status: 500, error: 'could not write identity.json' };"
+      },
+      {
+        "sentence": "advance() swallows a saveIdentity failure silently, so the counter may not persist. Untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { auth.saveIdentity(rootDir, id); } catch (e) {  }"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments: setName/setDescription with non-strings, null, undefined or a numeric value; describe/read/rotate with a bad rootDir; asks(null); verify(null). Not documented as a gap.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function setName(rootDir, text) {"
+      },
+      {
+        "sentence": "The doc claims rotate also covers a never-counted node, but the rotate tests use freshly generated identities and never try an identity with cardAt unset or 0 explicitly. The 'strictly newer than any handed out' case is only weakly tested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "the card strictly newer than any handed out, a never-counted node too."
+      },
+      {
+        "sentence": "The doc says rotate discards the old private key, but the test only checks that sealPrivateKey differs, not that the old one is gone. The doc claim 'the old private key gone' is weakly verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "after.sealPrivateKey !== before.sealPrivateKey"
+      },
+      {
+        "sentence": "The doc claims verify returns null for a card with no signature; the test only covers a body with just publicKey, which lacks several fields. A body with no sig but all other fields is not tested, nor is a bad signature of the right shape or a non-string owner.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "C.verify(JSON.stringify({ v: 1, body: { publicKey: b.publicKey } }))"
+      },
+      {
+        "sentence": "The doc doesn't document that the counter also moves on a name or sealKey change (cardContents), only on description and owner. Name change moving the counter and seal rotation are untested for counter advancement via describe.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return [fields.name, fields.description, fields.publicKey, fields.sealKey, fields.owner].join('\\n');"
+      },
+      {
+        "sentence": "The doc's 'verify null for a card with a non-string owner' (typeof body.owner check) is undocumented and only partially tested (missing owner covers it, but not a non-string owner). Verifying also accepts app-wrapped envelopes since it does not check info.app.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (typeof body.owner !== 'string') return null;"
+      },
+      {
+        "sentence": "The setDescription test's 'never cut' claim; the 128 cap is only tested with 129 chars, and the setName test with 65 only, with no boundary checks at exactly the limit. The sloppy testing is not documented.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "'y'.repeat(129)"
+      },
+      {
+        "sentence": "The doc says that the cardFrom call has no private key, empty, but nothing is said about describe returning '' for an identity without a key. The doc also does not mention the read-only exposure of descriptionMax. The result of read is tested only after setDescription had run.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "descriptionMax: DESCRIPTION.MAX_BYTES"
+      },
+      {
+        "sentence": "The test requires spirit/script.js twice and relies on a shared global; the facts list many requires (server/app, grant, peer/client and others) that the script does not use. The script's own requires do not match the facts requires list, which is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "const arrivals = spirit.requireScript('spirit/peer/arrivals/script.js');"
+      }
+    ]
   }
 }

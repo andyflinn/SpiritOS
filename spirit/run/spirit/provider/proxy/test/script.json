@@ -502,5 +502,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "6b5cedc764c8ce013fe3356dcf04bc03e96632a8d230fc2e0ff7839b54ee5f42",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797454168794,
+      "executionTime": 30524,
+      "tokensIn": 13057,
+      "tokensOut": 1514
+    },
+    "gaps": [
+      {
+        "sentence": "The plugin path (anthropic plugin request/answer, pluginAnswered) is reachable and has no test and no doc",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "if (ask.plugin) { await pluginAnswered(m, offer, provider, ask, answer); return; }"
+      },
+      {
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, a mismatch between facts and test",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "\"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "The no-such-provider refusal is never provoked by a test and is undocumented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "code: 'no-such-provider', why: 'the pairing names no provider'"
+      },
+      {
+        "sentence": "The proxy-failed catch-all refusal is neither tested nor documented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "code: 'proxy-failed'"
+      },
+      {
+        "sentence": "The CLI entry (child-process mode: process.send, memory every 30s, exit on disconnect) is not tested or documented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (require.main === module) {"
+      },
+      {
+        "sentence": "No test calls proxy/take with garbage arguments (null message, missing id, unknown api or verb, non-object args); only the missing-id guard exists, untested and undocumented. An unknown api makes codeOf return undefined and crashes into proxy-failed",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!m || m.id === undefined) return Promise.resolve();"
+      },
+      {
+        "sentence": "A request refused by the api code (ask.refused, e.g. a bad verb) is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (ask.refused) { send({ id: m.id, refused: ask.refused }); return; }"
+      },
+      {
+        "sentence": "The finished=false path (a truncated or aborted answer body) is not tested; doc says an answer not whole must be tried, but the test never cuts an answer mid-stream",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!answer.complete) finished = false;"
+      },
+      {
+        "sentence": "The 'thinking' field in the answer is reachable and untested and undocumented; the doc says the answer is just {status, body, finished}",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "(ask.thinking ? ',\"thinking\":\"\"' : '')"
+      },
+      {
+        "sentence": "Unparseable settings and secrets JSON fall back silently to {} and are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const settings = parsed(offer.settings) || {};"
+      },
+      {
+        "sentence": "The doc does not document the default-offer selection, nor the case where the offer is named by args.offer, nor that a named offer overrides the default",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "r.api === api && r['default']"
+      },
+      {
+        "sentence": "The doc says a call 'goes with the row's key' but not that the key is added as a Bearer header only without a plugin; the plugin case is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (secrets.key && !ask.plugin) headers.authorization = 'Bearer ' + secrets.key;"
+      },
+      {
+        "sentence": "The key-leak test is weak: it checks only the messages sent on the success and failure paths, not the plugin or error paths, and it relies on an arbitrary W.sent.length > 5. This sloppiness is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "W.sent.length > 5 && JSON.stringify(W.sent).indexOf(KEY) === -1"
+      },
+      {
+        "sentence": "The doc says the memory report follows each call, but a memory report also fires at start and by interval, and the test checks only memory>0 on the last message",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "setInterval(p.memory, MEMORY_EVERY_MS);"
+      },
+      {
+        "sentence": "The provider-unreachable test is weak: it checks only the code, not that the 'why' is the error code, and the dead provider's busy counter is not checked. Also, marked() silently skips a missing provider",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (p) store().providers.set(providerId, { unusable: failed ? 1 : 0 });"
+      }
+    ]
   }
 }

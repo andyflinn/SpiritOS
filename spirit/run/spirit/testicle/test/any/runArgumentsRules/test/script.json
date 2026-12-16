@@ -522,5 +522,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9a38c2a6f083e0e464e9e678e668d4f07890641b35ecca54c2198c68e8198c23",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797458398299,
+      "executionTime": 47248,
+      "tokensIn": 13342,
+      "tokensOut": 3546
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says an element 'creates no button, input, textarea, select or form, and writes no such tag', but the tests only plant a button (createElement) and an input (innerHTML). textarea, select and form, and the createElement form of the others, are never exercised.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "createElement\\(\\s*['\"](button|input|textarea|select|form)['\"]\\s*\\)|<\\s*(button|input|textarea|select|form)\\b"
+      },
+      {
+        "sentence": "The doc requires the element to require the common part 'by its full path and call its create'. No test covers an element that requires the common part but never calls create, or one that calls create without requiring it. The only negative case requires nothing at all.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return REQUIRES.test(code) && /\\.create\\(/.test(code) && !OWN.test(code);"
+      },
+      {
+        "sentence": "The script strips block and line comments before judging the element, so commented-out requires or tags are ignored. The doc does not mention this and no test plants a comment, a '//' inside a string, or a URL.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "t.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1')"
+      },
+      {
+        "sentence": "No test passes garbage arguments to checks or the rule. scriptPath is never null, a number or an object. Malformed manifest.json or run.json, a non-object or array request, and a string runArguments such as \"true\" are never tried. The script silently maps all of these to null/false, and the doc says nothing about it.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "try { const v = JSON.parse(t); return v && typeof v === 'object' ? v : null; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The script normalises scriptPath (backslash separators, a leading './', a 'spirit/run/' prefix). The doc and the tests never cover this.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "String(scriptPath || '').split(path.sep).join('/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
+      },
+      {
+        "sentence": "The test titled 'it hands out…' only checks that forbids is an array and appliesTo is a function. It never calls appliesTo, which always returns true, and never checks that forbids is empty. The doc does not describe appliesTo's behaviour.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The facts list a test title that differs from the test file by one word ('say' vs 'says'). The facts also list three tests (run folder, temp folder, process left behind) that are not in the test file, and the doc mentions none of them.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "whatever its manifest says' / facts: 'whatever its manifest say'"
+      },
+      {
+        "sentence": "The 'no script handed' test only asserts red when bad apps exist. It never shows that an all-good tree is green, and it cannot show which app caused the red. The tests do not name this sloppiness.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return ((await verdict('', SAYS)) === false && (await verdict('', ELEMENT)) === false) || false;"
+      },
+      {
+        "sentence": "allApps skips folders named test and state and dot-folders, and also walks inside apps. When files() finds no apps it returns null. The doc says only 'every app of the tree' and no test covers these cases, including an empty tree.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.'"
+      },
+      {
+        "sentence": "The nested job app is tested only against the SAYS rule, never against the ELEMENT rule, although the doc says nested job apps are judged as any other.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "test.run('a nested job app (spirit/app/cognitive/job/<name>) is judged as any other'"
+      },
+      {
+        "sentence": "The harness stubs test.over and test.run, discarding severity and time limit, so the severity 0.4 and test.limit.quick passed by the script are never verified. The doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "over: function (t, severity, files, judge) { kept.push("
+      },
+      {
+        "sentence": "Dead or unused code: the SPIRIT require, the unused scriptPath parameter of appliesTo, the unused tools.spirit, and the unreachable guard in appOf. The doc does not mark any of it for removal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const SPIRIT = require('../../../../script.js');"
+      },
+      {
+        "sentence": "The doc says the app is 'the nearest folder above it that holds a manifest.json'. The script walks up only while the path starts with 'spirit/app/' and returns '' otherwise. An app folder whose own script path equals the app dir, or a manifest above a nested app, is not tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "while (dir.indexOf('spirit/app/') === 0) {"
+      },
+      {
+        "sentence": "Planted apps that have a cgi script but no manifest.json are not covered. A script under an app folder without a manifest is judged green via appOf returning '', which the doc only partly states.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return dir === '' || !fs.existsSync(path.join(RUN, ...dir.split('/'), 'cgi', 'script.js')) ? true : ok(dir);"
+      }
+    ]
   }
 }

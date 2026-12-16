@@ -63,5 +63,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f3bb0517de1d10dc9aae6305d872090d9f7d0e38c55409f40f40c1877f0e5335",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453061358,
+      "executionTime": 30035,
+      "tokensIn": 7720,
+      "tokensOut": 1431
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims a contact that is away is not asked, but no test has an away contact; CONTACTS has no `present:false` label",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "const CONTACTS = [SILENT, OPEN, OWNERONLY, NOGRANT];"
+      },
+      {
+        "sentence": "The doc says a search that finds nothing new publishes nothing, but no test runs a second search with an unchanged list to check that nothing is published",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "if (!kept.changed) return null;"
+      },
+      {
+        "sentence": "Facts lists no tests for the script (testFile empty, tests []), yet the test file contains nine tests; facts and test file disagree",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "\"testFile\": {\"hash\": \"\", \"size\": 0}, \"tests\": []"
+      },
+      {
+        "sentence": "The doc does not mention the 5-second search timeout, which the test exercises",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const SEARCH_MS = 5000;"
+      },
+      {
+        "sentence": "The doc does not mention that remote.json is written atomically by rename, which the test checks",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "fs.renameSync(file + '.' + process.pid + '.tmp', file);"
+      },
+      {
+        "sentence": "The doc does not mention that the chosen `current` is preserved or that the node itself is prepended to the published items",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const items = [{ key: me, label: String(facts.name || '') }].concat(known);"
+      },
+      {
+        "sentence": "The doc does not say that a contact answering owner-only counts as serving, or that 200 does",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "r.status === 200 || String((r.body && r.body.code) || '') === 'owner-only'"
+      },
+      {
+        "sentence": "No test passes garbage arguments: missing, non-string or malformed targetBranch, or a malformed contact label",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "work(String(args.targetBranch))"
+      },
+      {
+        "sentence": "The doc does not mention that the job leaves by itself after the work, nor that errors are only logged",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "console.log('peerbranchsearch: ' + ((e && e.message) || e)); })\n    .then(function () { appServer.leave(0); });"
+      },
+      {
+        "sentence": "The tests never provoke the error path (a failing search or publish) or the unparseable-label path in rowOf",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { return typeof person.label === 'string' ? JSON.parse(person.label) : null; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The owner-only refusal test only checks status 403, not the `owner-only` code or the refusal reason named in the doc. The owner-only test is also sloppy: a peer's missing run could pass if the list is unchanged",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "o.answer.status === 403 && JSON.stringify(keys(o)) === JSON.stringify([OLD])"
+      },
+      {
+        "sentence": "The publish test is loose: it matches substrings in the reported text rather than checking the list structure, and the fake publishTo path is only observed through processJob.report",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "t.indexOf('\"remote\"') !== -1 && t.indexOf(OPEN) !== -1"
+      },
+      {
+        "sentence": "The `--state` argument defaults STATE_HOME to '' and the path logic in keep is not documented or tested for a missing argument",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const STATE_HOME = stateAt === -1 ? '' : path.dirname(path.resolve(String(process.argv[stateAt + 1] || '')));"
+      },
+      {
+        "sentence": "Facts lists many requires (grant, peer client, search, streamBundle) that the script does not use, which suggests stale facts or hidden dependencies; the script itself requires only the app server and contact scripts",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const contacts = spirit.requireScript('spirit/contact/script.js');"
+      }
+    ]
   }
 }

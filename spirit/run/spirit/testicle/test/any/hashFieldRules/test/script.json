@@ -47,5 +47,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "45b10898adc4d59465d03989790b466bfb78b3c2deecda20754bc77628af7895",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457936886,
+      "executionTime": 45054,
+      "tokensIn": 6812,
+      "tokensOut": 3141
+    },
+    "gaps": [
+      {
+        "sentence": "The 'type with no hash member' test asserts `!== false`, so a green or a null both pass. It is sloppy and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "(await verdict(TYPE_NONE, TYPES)) !== false"
+      },
+      {
+        "sentence": "Facts lists no tests for the script, but the test file has 15 test.run entries. Facts and test file do not match.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"tests\": [],"
+      },
+      {
+        "sentence": "The doc says a verb or type with no row is 'not judged, which is red'. The test only checks that the mocked harness returns null; no test checks that red result.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "with no row at all the test is not judged, which is red."
+      },
+      {
+        "sentence": "verdict() swallows every exception and returns null. Crashes then pass the 'not judged' (null) assertions, and no test says so.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { return await one.body(); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "No test passes garbage input: malformed JSON, a non-object JSON value, a non-string field type (object, number, null), a throwing type module, or a non-string scriptPath. Malformed files are silently treated as non-verbs, undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { v = JSON.parse(fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8')); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The doc says state and vendored folders are excluded, and the walk also skips dot-folders. No test plants a file in a state, vendored or dot folder. The dot-folder skip is undocumented. The test-folder exclusion is tested for verbs only, not types.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED.holds(rel)"
+      },
+      {
+        "sentence": "appliesTo always returns true and ignores its argument. The doc does not describe this behaviour, and the test only checks that it is a function.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "Facts lists no exposed items, but the script exports appliesTo, resource, own, forbids and checks.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"exposed\": [],"
+      },
+      {
+        "sentence": "The script only inspects top-level keys of request and reply. Nested hash fields and array-shaped request/reply are ignored. The doc and the Andy quote promise 'every single one on the whole tree', and no test covers this.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "Object.keys(o).forEach(function (k) { if (isHash(k)) found.push(o[k]); });"
+      },
+      {
+        "sentence": "Type files are checked by require()-ing arbitrary script.js files, which runs their code and clears the require cache. Load errors are silently skipped. The doc does not mention this, and no test covers a type file that throws.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "delete require.cache[require.resolve(path.join(RUN, ...rel.split('/')))]; m = require(path.join(RUN, ...rel.split('/')));"
+      },
+      {
+        "sentence": "Normalisation of the asked path (backslashes, './', 'spirit/run/' prefix) is undocumented and untested. Likewise the case where an asked file is not a verb or type file returns [] (not judged).",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
+      },
+      {
+        "sentence": "The tests replace the harness with a mock T.over that ignores severity, limit and the empty-list behaviour. The real test.over and test.limit.quick behaviour is never exercised, and the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "over: function (t, severity, files, judge) { list.push({"
+      },
+      {
+        "sentence": "Verb checks cover only uppercase HASH. Type checks cover only the optional '?' suffix missing: no hex? member test exists for types. Only exact HEX or HEX? is accepted, and the doc does not describe the strictness.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "t.replace(/\\?$/, '') === HEX"
+      },
+      {
+        "sentence": "The 'handed no file' tests are red because of a mixed planted tree, not because of one isolated bad field. This is weak isolation and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "handed no file the verbs test judges every verb file of the planted tree: red while one hash field is no hex"
+      },
+      {
+        "sentence": "The 'tools.spirit' and 'tools.node' arguments that the test passes are unused by the script, and appliesTo's parameter is unused.",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "spirit: SPIRIT, node: { node: null }"
+      }
+    ]
   }
 }

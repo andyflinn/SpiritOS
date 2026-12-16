@@ -920,5 +920,141 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "66bc94bcb19ed26ec8de63e1bf0f2f373918affdb6707cc0b472a8ba4d4818f3",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797452362915,
+      "executionTime": 38777,
+      "tokensIn": 40098,
+      "tokensOut": 2449
+    },
+    "gaps": [
+      {
+        "sentence": "The script exposes the helper functions pathsOf, labelOf, query and search (grant-level). The doc says the grant verbs are covered elsewhere, so pathsOf, labelOf, query and the grant search are not documented here. The test never calls query or the grant search at all.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "query: function (a) {\n      if (!text(a.key) || !text(a.path)) return refuse('bad-request');"
+      },
+      {
+        "sentence": "The grant refusals bad-request, not-a-path and unknown-path are never provoked by tests and are not documented. Only already-granted is tested.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (!PATH.test(a.path)) return Promise.resolve(refuse('not-a-path'));"
+      },
+      {
+        "sentence": "The entry add refusal not-a-path is undocumented. The doc's list of entry refusals omits it, and no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!PATH.test(a.path)) return Promise.resolve(refuse('not-a-path'));"
+      },
+      {
+        "sentence": "The grant search (ranked by key and path, with a more flag) is exposed and reachable but is neither tested nor documented in this spec.",
+        "severity": 0.6,
+        "confidence": 0.55,
+        "quote": "search: function (a) {\n      const words = typeof a.text === 'string' ? a.text.trim() : '';"
+      },
+      {
+        "sentence": "The exported PATH regex is neither documented nor directly tested. The not-a-path refusal for entry add is not tested.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "module.exports = { createApiAuth: createApiAuth, PATH: PATH };"
+      },
+      {
+        "sentence": "No test calls the verbs with garbage arguments such as null, undefined or non-objects. bundle(undefined) is handled, but query, grant and revoke dereference a.key and would throw on undefined. entry and search with a non-string path or owner are untested.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "const op = a && a.op;"
+      },
+      {
+        "sentence": "The periodic re-run of startPass every 60 s (setTimeout, unref) is not documented. The doc only says 'after a restart', and no test checks it.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "const later = setTimeout(startPass, 60000);"
+      },
+      {
+        "sentence": "Errors swallowed silently (told listeners, the dropStale and keepServerBundles catch blocks, labelFor) are neither documented nor provoked by tests. There is no test of a throwing listener or a failing tree.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "try { fn(change); } catch (e) {  }"
+      },
+      {
+        "sentence": "The unknown-path refusal, including the fallback on knownPath, is unverified and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!served(tree, a.path) && !s.knownPath(a.path)) return refuse('unknown-path');"
+      },
+      {
+        "sentence": "The doc says nothing about not-node-owned refusals on an entry add where the owner is an app server. The test covers it only through direct DB inserts. Also the bundle search text type check (bad-request when text is not a string) is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (a.text !== undefined && typeof a.text !== 'string') return refuse('bad-request');"
+      },
+      {
+        "sentence": "The stale entry cleanup (dropStaleEntries) only drops 'no-such-verb' entries. Entries on a vanished branch are kept, which is undocumented and untested. The tell on a stale entry being gone is also not tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (pathWhy(tree, e.path) !== 'no-such-verb') return;"
+      },
+      {
+        "sentence": "Unused imports (fs, path) and the TABLE_OPS constant are present. The 'fs' and 'path' requires are dead code, and the facts list many requires that the script does not use. The doc does not mark them for removal.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const fs = require('fs');\nconst path = require('path');"
+      },
+      {
+        "sentence": "The doc claims the 'search' is best first and ranked, but the test only checks that a match is first with one match. The ranking fallback for no words (order by index) and the more flag when truncated are never tested, so the search is sloppily tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "bucket.seatFor(words ? score * (1 - 1e-9) + 1e-9 / (2 + i) : 1 / (2 + i)"
+      },
+      {
+        "sentence": "The keepServerBundles behaviour of telling bundle and entry changes at boot, and the removal of foreign enableRemote entries, is not tested via onChange. The doc does not mention that it is told. A server whose name is not a valid owner is skipped, which is also undocumented.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "if (ownerOf(b) !== b) return;"
+      },
+      {
+        "sentence": "The test never exercises 'more: true' or the SEARCH_ROOM truncation limit. This is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "const res = bucket.serialize(null, SEARCH_ROOM);"
+      },
+      {
+        "sentence": "The doc says the bundle verbs get and delete are refused with 'bad-request' when asked by a number. The test only covers get with id and never delete. The check for a missing owner on entry get/delete is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!text(a.owner) || !text(a.label) || !text(a.path)) return Promise.resolve(refuse('bad-request'));"
+      },
+      {
+        "sentence": "Several tests (e.g. a test of the 'a bundle get by a number') are weak. The test passes {op:'get', id:1} but no owner, so it would be refused even for any reason. The 'set' test is similarly satisfied by the op list and does not prove the owner is never changed in the script.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "call(auth, 'bundle', { op: 'get', id: 1 })"
+      },
+      {
+        "sentence": "The doc claims the grant label comes from the contacts' myLabel (labelFor). This is untested and undocumented here, as is grant label inheritance via s.label.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "const use = label === null ? labelFor(a.key) : label;"
+      },
+      {
+        "sentence": "The doc says 'a refused add or set tells nothing', but the test for the refused set only checks one bundle set. The delete of a node bundle is told gone, but a refused delete (not-node-owned) tells nothing is not tested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (was.owner !== 'node') return refuse('not-node-owned');"
+      },
+      {
+        "sentence": "The spec's test section lists tests with stale IDs and the doc says 'a refused add or set tells nothing', while the test 'it leaves nothing new in the run folder' and similar general tests are not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
+      }
+    ]
   }
 }

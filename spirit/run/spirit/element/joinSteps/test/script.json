@@ -563,5 +563,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a52948780fbc57fa88ff86226ff2bea4c16eb3db2c02601b240bb42dde30b8e7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447514944,
+      "executionTime": 32800,
+      "tokensIn": 10150,
+      "tokensOut": 1546
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says functions are placed at spirit.required.spirit.element.joinSteps, but the test and facts check spirit.element.joinSteps",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It places `fromJob`, `done`, `current`, `linkRelay` at `spirit.required.spirit.element.joinSteps`."
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments (numbers, strings, arrays as job/step/facts, null step, items with null entries or non-string labels)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function done(step, f) {\n    var until = step && step.until;"
+      },
+      {
+        "sentence": "done with a null/undefined step or null facts is never tested; done(step, undefined) would throw on f.seated",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (until === 'email') return !!f.seated;"
+      },
+      {
+        "sentence": "Doc claims the step 'until: face' / 'opened' are the face steps the code still knows and manifest from spirit/app/join/manifest.json, but the test uses hard-coded manifest copies and never reads the real manifest; claim unverified",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the steps are the Join app's manifest\n(`spirit/app/join/manifest.json`) and the face steps the code still knows."
+      },
+      {
+        "sentence": "current does not guard against null entries in the steps list (list[i].optional throws) and no test provokes it; undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!list[i].optional && !done(list[i], f)) return list[i];"
+      },
+      {
+        "sentence": "The first-step test asserts on a test-local MANIFEST copy, not the real manifest, so 'step 1 judged by email/relay url again' is not truly guarded",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const one = MANIFEST[0];\n  return (one.until === 'email'"
+      },
+      {
+        "sentence": "Test 'done by its own fact' only checks truthy cases; does not verify that other facts don't leak (e.g. relayUrl set but no seat is not done)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "J.done(s, facts(p[1])) !== true || J.done(s, facts()) !== false"
+      },
+      {
+        "sentence": "Doc does not mention the generic tests (leaves nothing in run folder, no temp folder, no process) that appear in facts but not the test file",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The optional-skip test only checks the manifest flag and one case; it does not show an optional step being skipped when it is first and undone in other states, nor that optional is honored for non-contact steps",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return (MANIFEST[1].optional === true && nameOf(now) === 'Your face') || false;"
+      },
+      {
+        "sentence": "The doc says linkRelay never answers a contact's url, but the test only covers relay:false, not a label whose relay is truthy non-true (e.g. 'true'), or missing url; sloppy coverage not documented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return row && row.relay === true ? String(row.url || '') : '';"
+      },
+      {
+        "sentence": "fromJob test of coercions: face/faceUrl with non-string values and the opened argument being falsy/truthy non-boolean are untested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "face: String(d.face || ''), faceUrl: String(d.faceUrl || ''), opened: !!opened,"
+      },
+      {
+        "sentence": "Facts list requires (grant, peer, server, etc.) that the script never uses; doc does not mention dependencies and facts mismatch the script, which has none",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"requires\": [\n      \"spirit/error/script.js\","
+      },
+      {
+        "sentence": "relayUrl in fromJob is returned but never consumed by any step; the 'relayUrl' fact is not used in done (dead/unused field) and doc does not say so",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "relayUrl: String(d.relayUrl || '')"
+      },
+      {
+        "sentence": "linkRelay swallows JSON parse errors silently; the error path is exercised only for one malformed label and not documented as sloppy; first-match behavior with duplicate keys is untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "try { row = hit ? JSON.parse(hit.label) : null; } catch (e) { row = null; }"
+      }
+    ]
   }
 }

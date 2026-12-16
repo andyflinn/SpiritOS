@@ -814,5 +814,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "162394b07c4304fad3299190202485ae43b36ab519bed53d9a519c531f4f6e8d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450403281,
+      "executionTime": 32576,
+      "tokensIn": 18737,
+      "tokensOut": 1921
+    },
+    "gaps": [
+      {
+        "sentence": "The exposed function `set` (readSet) has no direct test and no doc line; the spec never mentions it",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "module.exports = { create: create, set: readSet, SET: SET };"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file, so facts and test disagree, and the spec documents none of them",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The `made.reload`, `refresh`, `redraw` and `destroy` methods are reachable and never tested or documented; destroy cleanup of watches is unverified by this test",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "reload: function () { return load(); },"
+      },
+      {
+        "sentence": "iconRows filtering with the iconRow type isValid is undocumented and untested: invalid glyph rows dropped silently, with errors swallowed",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (T.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g];"
+      },
+      {
+        "sentence": "Spec says 'a refusal kept as an empty set' must be broken, but no test provokes a refused read or a load failure/malformed JSON, and catch swallows everything returning {}",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": ".catch(function () { reading = null; return {}; });"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null host, bad opts, non-function pick/details/visible) to create; opts handling is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var o = opts || {};"
+      },
+      {
+        "sentence": "The options face, visible, placeholder, all, pick, details and empty are reachable through create but are neither documented nor tested (pick/made.value/made.row never checked)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "pick: function (row, key) { made.value = key; made.row = row; if (typeof o.pick === 'function') o.pick(row, key); },"
+      },
+      {
+        "sentence": "The error path 'The icons could not be loaded.' when the cache promise rejects is never provoked by a test nor documented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "host.textContent = 'The icons could not be loaded.'"
+      },
+      {
+        "sentence": "The spec claims the list is kept in the fs branch cache (icons.keep) but no test verifies the keep or the handle('icons') cache",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "F().icons.keep(set);"
+      },
+      {
+        "sentence": "Dead/redundant code: the search stub always returns empty items, the duplicate requireScript calls of the same paths (including an unguarded window.spirit.requireScript), and the unused 'spirit/element/icon/script.js' load are not marked for removal",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "search: function () { return Promise.resolve({ status: 200, body: { items: [], more: false } }); },"
+      },
+      {
+        "sentence": "The stamp-based change detection (modified:size) and held() fallback of keywords/glyph key are undocumented; the test only checks one change via a file write and never checks a same-stamp rewrite",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function stampOf(row) { return row ? String(row.modified) + ':' + String(row.size) : ''; }"
+      },
+      {
+        "sentence": "Spec says the star test is the key break, yet the test is sloppy: a 'none' result also comes from the 10 s timeout or a rejected read, so it cannot distinguish refusal from slowness; undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "setTimeout(function () { r(\"none\"); }, 10000)"
+      },
+      {
+        "sentence": "Repeated requireScript of the same paths and the first line's top-level fire-and-forget are dead or redundant code, undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['spirit/element/search/icon/row/script.js', 'spirit/element/search/script.js', 'spirit/element/icon/script.js'].forEach"
+      },
+      {
+        "sentence": "The spec says the list reads through spirit.required.spirit.fs.api.loadFile but the script uses ANSWER/F() client and spirit.requireScript; the cache path 'spirit.required.spirit.data.fs.data.icons' is also not what the script uses",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "spirit.required.spirit.data.fs.data.icons"
+      },
+      {
+        "sentence": "Spec claims a wrapper-before-bind hazard is tested ('the test binds the fs branch before it counts its reads'), but the test only wraps loadFile and F.watch after requireScript with no explicit check",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A wrapper put on a branch before it binds"
+      },
+      {
+        "sentence": "Spec says 'the old file left in place / reader left on the old path' are broken by tests, but only source-string checks for the Icons app file exist (no checks for any other old path)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A reader left on the old path, or the old file left in place."
+      },
+      {
+        "sentence": "Tests are sloppy: test 'rows stay after the stream connects' sets __sameLoad and sleeps 4s, with no check of the stream actually connecting; the reconnect tests use fixed sleeps",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "await sleep(4000);"
+      }
+    ]
   }
 }

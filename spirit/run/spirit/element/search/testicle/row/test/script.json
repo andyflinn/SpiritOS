@@ -683,5 +683,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "97fb859264229062f7d4e9b5e0040854d50b284405a2b462eae6d11cfc7da9ed",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797451414958,
+      "executionTime": 30133,
+      "tokensIn": 11463,
+      "tokensOut": 1435
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the module stands at spirit.required.spirit.element.search.testicle.row, but the test and facts place it at spirit.element.search.testicle.row, and the script never assigns that name itself.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "It stands at `spirit.required.spirit.element.search.testicle.row` with a `create`"
+      },
+      {
+        "sentence": "The script requires 'spirit/app/testicle/script.js' twice, a duplicated call and dead code. It is neither used nor marked for removal in the doc.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
+      },
+      {
+        "sentence": "The facts list tests for leaving nothing in the run folder, no temp folder and no process behind. These are not in the test file shown and not in the doc, so the facts and the test file do not match.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "No test passes garbage to create (null, undefined, missing key, non-numeric severity, non-string script). The script's fallback handling (`row || {}`, `Number(...) || 0`, `esc(null)`) is not exercised, and the doc does not state the lack of garbage tests.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var r = row || {};"
+      },
+      {
+        "sentence": "The script loads spirit/app/testicle/script.js, but the doc says it loads only the shared row element. The extra load is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "keepAnswer('spirit/app/testicle/script.js')"
+      },
+      {
+        "sentence": "The script also requires spirit/element/testicleWords/script.js, which the doc does not mention. The test only checks that the row element is required, not testicleWords.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "keepAnswer('spirit/element/testicleWords/script.js');"
+      },
+      {
+        "sentence": "The severity test accepts either 0.55 or 0.56 for 0.555 with a loose regex. This is sloppy, and the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "/^0\\.5[56]$/.test(got[3])"
+      },
+      {
+        "sentence": "The script and suite cell tests are weak. They check for a tooltip and a name with regexes, and never test escaping of the tooltip or names, a path with no folder, or empty values.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "nameCell(v.script)"
+      },
+      {
+        "sentence": "The doc claims escaping only for the title. The nameCell tooltip escaping (esc(p)) is not documented or tested with hostile characters.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'<span title=\"' + esc(p) + '\">'"
+      },
+      {
+        "sentence": "The module-level shared `index` is created lazily with a no-op subscriber (`R.index(function () {})`). This is undocumented, and the test only counts that one index was made.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "index = index || R.index(function () {});"
+      },
+      {
+        "sentence": "The doc says the script is exposed through a `create` and a test row 'keyed by the full key'. The test never checks that a missing key becomes '', which is the script's behaviour (`String(r.key || '')`).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "key: String(r.key || ''),"
+      },
+      {
+        "sentence": "The 'What its test must try to break' section claims the icons-swapped case is tried, but the tests do not check the shape of the verified field for truthy non-boolean values (the `!!v.verified` coercion).",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "result(!!v.verified)"
+      },
+      {
+        "sentence": "The doc does not list the individual tests, and the browser-run general tests (no pollution, no listeners) are not mentioned. The claim that the test runs in node on a bare window is not stated as a limit: the file is never loaded in a real browser by its own test.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "The browser file runs in node on a bare window"
+      }
+    ]
   }
 }

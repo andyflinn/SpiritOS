@@ -130,5 +130,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e66bd0e45a94cbec335a00e3de36c8cdfa58ecdc5d9ba25ae9995a37a1370a42",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457138152,
+      "executionTime": 30225,
+      "tokensIn": 20919,
+      "tokensOut": 1650
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests not in the test file ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind'); the file has no such tests, so facts and test file mismatch",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Spec says the classifier is handed three scripts and lists four planted scripts, but the test plants and hands nine HANDED scripts (digit, camel, folder, built, served, never) plus quick, slow and unhanded; the 'three scripts' claim is stale",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "the classifier handed three scripts runs to its end"
+      },
+      {
+        "sentence": "The script has no exposed functions, but the script's core behaviours (the browser-rules run via browserRules, classOf, the REFUSED_BY_NODE reclassification, the handedScratch path, the LOAD_MS timeout/hung handling, TOOL_DOWN exit code) are not tested or documented; the hung and tool-down paths are never provoked",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (got === null || (got && P.debugStatus === 200 && !P.report)) { freshPage(w); return { page: { err: true, hung: true }, P: null }; }"
+      },
+      {
+        "sentence": "The browser rules are run on the same load and filed under the browser runner, but no test checks this (spec claims it, no test verifies that browserRules runs or its rows are filed under the browser suite, nor that a browser red never affects classification)",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (m.P && k && !k.nodeOnly) await browserRules(rel, m.P);"
+      },
+      {
+        "sentence": "Spec says the stand-in keeps `script.classify` but the stand-in implements `script.set`, `exposed.set`, `testicle.result`, `suite.set`; the spec is untrue about the test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it keeps every `testicle.result`, `suite.set`\nand `script.classify`"
+      },
+      {
+        "sentence": "The test titled for the 'script that fails to load' check differs from facts, which say 'and the page script no exposed.set', contradicting the spec/test that the page script does get exposed.set",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "The script that fails to load gets no file and no `exposed.set`, and the page script no `exposed.set`."
+      },
+      {
+        "sentence": "No test passes garbage arguments (nonexistent paths, non-.js args, '--' flags, '--test' option) to the classifier; the argument parsing and the missing-file branch are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; })"
+      },
+      {
+        "sentence": "The broken-by-compilation path (compiles(), a syntax error script) is not tested: the planted broken script throws at runtime, not a syntax error, so the `broken` branch is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function compiles(rel) {"
+      },
+      {
+        "sentence": "Spec claims the stand-in answers `preferences` and the switch matters, but the classifier script never reads preferences; the claim and the scriptJson tests verify nothing in script (dead/irrelevant test scaffolding)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "The stand-in answers `preferences` with `{preferences: {interactive, scriptJson}}`"
+      },
+      {
+        "sentence": "Dead/unused code in the script: the unused constant, helper, and the unused 'handedScratch' branch (the handed-scratch path env SPIRIT_MOUNT_* is never tested) and unused 'tell' fallbacks; not marked for removal",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const LACKS_BROWSER = /\\b(window|document|navigator"
+      },
+      {
+        "sentence": "The 'nothing is reported for a script it was not handed' test is sloppy: it only checks that reports hold handed scripts, and UNHANDED is never verified as absent from a real run; also the 'hung' node-load path is exercised only via a timing test",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "all.every(function (r) { return r && HANDED.indexOf(r.script) !== -1; })"
+      },
+      {
+        "sentence": "Spec says server-app (node.json active) enabling and server-only scripts ('spirit/server/script.js' NODE_ONLY) are classified; no test covers NODE_ONLY or serverApps activation, and the spec admits the node with every app on is not checked",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const NODE_ONLY = ['spirit/server/script.js'];"
+      }
+    ]
   }
 }

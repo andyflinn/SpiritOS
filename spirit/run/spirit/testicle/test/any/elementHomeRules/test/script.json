@@ -436,5 +436,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "2087d63b812d8e8f84e9b3f164977e71e72fef5445bda1e6dbb8d84054ba8c02",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457822874,
+      "executionTime": 27428,
+      "tokensIn": 10866,
+      "tokensOut": 1194
+    },
+    "gaps": [
+      {
+        "sentence": "Only the single 'it names no shell/js' check of oneFile is exercised. The other oneFile checks (spirit.elements reach, stray spirit.element reach) have no planted-script test, and neither has the whole-tree every() mode",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "test.run('its code reaches no element through spirit.elements'"
+      },
+      {
+        "sentence": "The spec only covers the shell/js check and the export shape; it does not document the other oneFile checks or the every() checks (placedByHand, old spirit.elements, stray reaches), which are untested and undocumented",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "test.over('no product script puts an element on spirit.element or spirit.elements by hand'"
+      },
+      {
+        "sentence": "The every() mode (no argument) is never run by the test, so its checks are untested and undocumented",
+        "severity": 0.7,
+        "confidence": 0.75,
+        "quote": "if (!arg) every();"
+      },
+      {
+        "sentence": "No test passes garbage arguments (undefined, nonexistent path, non-js file) to checks; the full-resolution and non-existent file branch (else if (full)) is unchecked",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "else if (full) oneFile();"
+      },
+      {
+        "sentence": "The facts list tests (leaves nothing new in run folder, no temp folder, no process behind) that do not appear in the test file nor the spec; the mismatch is undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The appliesTo function always returns true and is only tested for being a function; its behaviour with the scriptPath argument is unverified (and the parameter is unused)",
+        "severity": 0.3,
+        "confidence": 0.55,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The test harness stub passes forbids: {} and never checks that FORBIDS_NAMES behaves as the doc implies; the forbids list contents are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const FORBIDS_NAMES = ['shell/js', 'shell/node_modules', 'spirit.elements', 'ui.elements', 'spirit\\\\.elements'];"
+      },
+      {
+        "sentence": "The 'red' test is sloppy: it only plants a comment naming shell/js, not a code reference, and the verdict helper returns null on error, which is not distinguished from false; the 'keeps' test passes for true only, but the stub swallows errors as null and the weakness is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The spec claims the checks moved from the general rules module and cites the 191 checks; this is unverifiable by the tests",
+        "severity": 0.2,
+        "confidence": 0.35,
+        "quote": "the 191 checks of today's general file are split by topic"
+      },
+      {
+        "sentence": "Dead or unused code: the 'bare' parameter handling, unused 'ARGS'-less helpers like gitIn are used, but the 'spirit/run' and 'unquoted' md/txt branches are only reachable for tracked md files; the unquoted md/txt branch and REPO path resolution are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return /\\.(md|txt)$/.test(rel) ? src.replace(/\"[^\"]*\"/g, blank) : src;"
+      }
+    ]
   }
 }

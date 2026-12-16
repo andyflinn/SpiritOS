@@ -846,5 +846,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "560ce6793225915635a7fdb2d2cdb378bc6c30b3d00a8a194a976f2f2eb56d78",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797452402973,
+      "executionTime": 30195,
+      "tokensIn": 16046,
+      "tokensOut": 1449
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the reads follow the node serving them, and that another node's grants are filed under that node (page vs process). No test runs two nodes or a page with a different node; the code has no node logic at all, so the claim is unverified and untrue of this script.",
+        "severity": 0.7,
+        "confidence": 0.6,
+        "quote": "Another node's grants are filed under that node: on a page never among the page's node's, in a process the reads follow the node whose rows came last."
+      },
+      {
+        "sentence": "Doc says the test must try to break 'two nodes mixed', but no test sends jobs from two nodes; the job helper always uses SENDER.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "two nodes mixed."
+      },
+      {
+        "sentence": "Doc says `branch` is 'under the node that served it', but the test only checks the 'spirit.grant/' prefix and length, and the script returns HOME.path(ROWS) with no node. The test title even says 'no node in it'. Contradiction between doc and test/script.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "get branch() { return HOME.path(ROWS); }"
+      },
+      {
+        "sentence": "No test passes garbage arguments (non-object jobs, null job, non-function watch arg, objects as ids, null row) to the exposed functions. The job handler's `job && ...` guard and the typeof fn check are not provoked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v);"
+      },
+      {
+        "sentence": "Facts list three generic tests (run folder, temp folder, process) that are absent from the test file and undocumented; a mismatch between facts and the test file.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The watch callback's guard for a non-function fn is untested and undocumented. The `rows()` result is checked only by its keys inside another test. `rows()` has no test of its own, and the doc just names it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "rows: function () { return HOME.branch(ROWS); },"
+      },
+      {
+        "sentence": "Doc claims `watch` hears id and row, undefined once gone. The test exercises only a single path and does not check a replacement or the deletion of a non-existent grant. The 'gone' of an unknown grant is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (d.gone === true) V.del(g);"
+      },
+      {
+        "sentence": "The 'gone' handling accepts only strict `true`; no test shows that other truthy values (e.g. 'true', 1) do not remove a grant, and the doc does not mention it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "d.gone === true"
+      },
+      {
+        "sentence": "Doc says the row is 'kept whole', but the script stores a shallow copy (Object.assign); nested values are shared and no test checks that mutating the source does not alter the stored row. The copy semantics are undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "V.set(g, Object.assign({}, d.row))"
+      },
+      {
+        "sentence": "The doc says the test runs beside the real client only; the test's page=true variant (world(true)) is never used, so the browser branch (`window.spirit.requireScript` fallback) is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
+      },
+      {
+        "sentence": "Doc lists the tests on the stated aims ('a grant taken back kept; a row of another job taken'), but the test for 'a job of another id' also relies on state left by earlier tests (the shared `w`), so the tests are order-dependent; this sloppiness is not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "let w = null;"
+      },
+      {
+        "sentence": "The doc does not mention the exposed `grantKey` being coerced with String() for non-string input (tested with 7, 8), nor that the key is a plain concatenation with no escaping, so keys that contain newlines can collide.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function grantKey(key, path) { return String(key) + '\\n' + String(path); }"
+      }
+    ]
   }
 }

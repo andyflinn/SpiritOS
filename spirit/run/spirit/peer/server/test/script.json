@@ -548,5 +548,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "edf217ce916a9b92add8f0f18b46cba772b20a8b9f4793a2462ca4b747cc9618",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797453970932,
+      "executionTime": 37915,
+      "tokensIn": 15069,
+      "tokensOut": 2575
+    },
+    "gaps": [
+      {
+        "sentence": "The doc has a `post` requirement but covers none of the post tests in the test file: 202 with a hash, the accepted/try/delivered life, the card post, the queue and count fields, the empty delivered text, and the patienceMs expiry.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "a post to B answers 202 with its hash before its delivered event is on A's stream"
+      },
+      {
+        "sentence": "The doc says post via a relay that does not name the peer is refused 503, but the test expects a post with `via` to be refused 400 no-such-argument. The doc contradicts the test.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "post with via is refused 400 no-such-argument, naming via"
+      },
+      {
+        "sentence": "The doc says post to an unreachable peer is refused 503. The only matching test accepts any status >= 400 and never checks for 503, so the claim is unverified.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "return (r.status >= 400 && !!r.body && !('hash' in r.body)) || false;"
+      },
+      {
+        "sentence": "The doc's Known section says a delivered post needs a seat on a relay and is 'not here'. The test seats two nodes on a scratch relay and asserts delivery, so the doc is untrue about the test.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "a delivered post needs a seat on a relay: not here."
+      },
+      {
+        "sentence": "The grant tests check that B, granted spirit.peer or spirit, cannot call spirit.peer.post or spirit.subscribe through A. This access-control behaviour is not in the doc.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "B, granted spirit.peer by A, asking A for spirit.peer.post is refused"
+      },
+      {
+        "sentence": "The test titled for patienceMs expiry (ends expired 3 to 6 s after acceptance) is undocumented. The doc does not mention the patienceMs argument or the expired status.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "with B stopped, a post to B with patienceMs 3000 answers 202 and ends expired, 3 to 6 s after it was accepted"
+      },
+      {
+        "sentence": "The test 'spirit/peer/script.js's post declares no via, nor does post.json's request' is undocumented. The doc never says via was removed from the verb.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "spirit/peer/script.js's post declares no via, nor does post.json's request"
+      },
+      {
+        "sentence": "The facts list tests that do not appear in the test file: no run folder leftovers, no temp folder, no process left behind. The doc does not say where they come from.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "No test calls the verbs with garbage arguments, such as a non-string or malformed publicKey, a non-object body, or post without `to` or with non-JSON text. The doc does not mention this gap.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });"
+      },
+      {
+        "sentence": "The handlers are never run against the HAND stub. On a relay the test checks only the key set, not behaviour, and the script never reads IS_RELAY. The doc's claim 'the same on a relay' is therefore verified only by key names. The doc does not flag this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "on a relay it hands the same answers as on a node"
+      },
+      {
+        "sentence": "The 400 refusals for acquire (missing key, bad label) check only the status code, not the error code or reason. The label case builds a fresh key with a NUL character, so it could be refused for another reason. This sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "publicLabel: 'zz\\u0000bad' })).status === 400"
+      },
+      {
+        "sentence": "The script delegates to node.hub.handlePost and handleContact with node.router() and node.readJsonBody. The doc does not describe these dependencies or the verb-to-hub mapping.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "node.hub.handlePost(rq, rs, node.readJsonBody, { router: node.router() });"
+      },
+      {
+        "sentence": "The suite relies on fixed pauses and timing windows (3 s, 1.5 s, and the 3 to 6 s expiry window) and on a scratch relay with a restart. These are flaky and sloppy, and the doc does not document them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "await pause(3000);"
+      },
+      {
+        "sentence": "The setup tests (a scratch node comes up; A's and B's subscribe streams are open) are undocumented, as is the test setup that seats nodes via an invite token.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "A's spirit.subscribe and B's are open, as a face of each opens it, each having heard its snapshot"
+      }
+    ]
   }
 }

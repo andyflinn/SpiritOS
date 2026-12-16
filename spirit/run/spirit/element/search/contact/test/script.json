@@ -755,5 +755,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8768a1ec997cf6450059f266a392faeafd869399cc2e0121d7c000d767840096",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797449630739,
+      "executionTime": 30896,
+      "tokensIn": 14310,
+      "tokensOut": 1519
+    },
+    "gaps": [
+      {
+        "sentence": "The options.className and options.empty options are handed on or applied but are undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "(o.className ? ' ' + o.className : '')"
+      },
+      {
+        "sentence": "The dropdown's default placeholder 'choose a contact…' is undocumented and untested; the test always gives a placeholder",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "o.placeholder || 'choose a contact…'"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, non-object options, non-function details); a null container would throw in appendChild",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function (container, options) { var root = createContactSelector(options); container.appendChild(root);"
+      },
+      {
+        "sentence": "Facts list 'spirit.element.search.contact.list' and '.row' as exposed, but the script's module.exports has only create, and the doc mentions neither",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "module.exports = { create: function (container, options) {"
+      },
+      {
+        "sentence": "The script's required-scripts load list is not documented in full: it also loads spirit/element/search/script.js, spirit/element/row/script.js and search/contact/row/script.js, but the doc names only the list and the contact branch",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "'spirit/element/search/script.js', 'spirit/element/row/script.js',\n      'spirit/element/search/contact/row/script.js'"
+      },
+      {
+        "sentence": "The root has overflow hidden set and a className option, but the doc and the tests do not mention either",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (root.style) root.style.overflow = 'hidden';"
+      },
+      {
+        "sentence": "A failed require of any script is swallowed (empty rejection handler, no catch on Promise.all), so a failure leaves the picker empty with no error; this error path is neither tested nor documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+      },
+      {
+        "sentence": "The doc says the root requires 'no data.js', but the test only checks the stubbed require list, so the claim is only weakly verified (the stand-in answers {} for anything)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!loaded.some(function (p) { return /data\\.js$/.test(p); })"
+      },
+      {
+        "sentence": "The pane drops options.all (undefined) and sets an empty placeholder; the doc does not say this, and the dropdown face's 'all' is only checked with a value",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "all: isPane ? undefined : o.all,"
+      },
+      {
+        "sentence": "The doc claims a pick fires one bubbling change, but the test only checks a stand-in pick call; the pick fallback to row.key when no key is given is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "String(key || row.key || '')"
+      },
+      {
+        "sentence": "The test file's destroy test does not check that a destroyed picker ignores a later mark or refresh (made=null); this is an unproven behaviour",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "made = null;"
+      },
+      {
+        "sentence": "The module-level eager requireScript preload at the top of the script is undocumented redundant behaviour",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+      },
+      {
+        "sentence": "The doc does not mention the tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind', which are listed in facts but absent from the test file",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The dropdown face's details are also passed (the details function is not restricted to a pane), but the test only checks them for a pane; the dropdown details path is untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "details: typeof o.details === 'function' ? o.details : null,"
+      },
+      {
+        "sentence": "The doc says the test is run in node on a bare window, but facts list browser tests and the test uses a headless-chrome page loader; the 'filters handed on' check is sloppy (identity only) and the doc states no limits",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "the browser file run in node on a bare window"
+      }
+    ]
   }
 }

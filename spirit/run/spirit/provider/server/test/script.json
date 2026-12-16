@@ -496,5 +496,165 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3acc190b67be3c18bb1d0163ff3b6dc9b743cb70d51bcbded1b4c890101f5ff9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797454239485,
+      "executionTime": 51057,
+      "tokensIn": 11714,
+      "tokensOut": 2245
+    },
+    "gaps": [
+      {
+        "sentence": "startOnce is exposed but neither documented nor tested; it forks the proxy child process",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "function startOnce(node, offerTables) {"
+      },
+      {
+        "sentence": "The whole proxy machinery is reachable through startOnce and relay but undocumented and untested: startProxy, heard, rowsChanged, and the restart after PROXY_AGAIN_MS",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "const again = setTimeout(function () { if (!held.child) startProxy(); }, PROXY_AGAIN_MS);"
+      },
+      {
+        "sentence": "relay's success path, which sends the call to the child and streams its pieces back, is never tested or documented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "held.child.send({ id: id, api: api, verb: verb, args: args });"
+      },
+      {
+        "sentence": "The proxy-down refusal on child exit/error, and the destroy of responses whose headers were already sent, are never provoked or documented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "held.calls.forEach(function (res) { if (res.headersSent) res.destroy(); else refusedInto(res, 'proxy-down', 'the proxy ended'); });"
+      },
+      {
+        "sentence": "Search ranking is never verified: the only search test has a single row, so ordering and the 'more' truncation at SEARCH_ROOM are untested",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const r = bucket.serialize(null, SEARCH_ROOM);"
+      },
+      {
+        "sentence": "No test calls the verbs or exports with garbage arguments, such as a non-object secrets, a null call to listed, or a missing id",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const ask = function (verb, a) { return W.v[verb].handler(a || {}); };"
+      },
+      {
+        "sentence": "A secret value that is not a string makes the secrets refused, but this is neither tested nor documented; only the bad-name case is tested",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "typeof change[k] !== 'string'"
+      },
+      {
+        "sentence": "Add with bad secrets returning BAD_SECRETS is never tested; only set is tested for it",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (secrets === null) return BAD_SECRETS;"
+      },
+      {
+        "sentence": "Deleting a secret by giving it an empty string value is neither documented nor tested",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (change[k] === '') delete out[k]; else out[k] = change[k];"
+      },
+      {
+        "sentence": "The doc claims table tells a row on its job and ranks a search, but the only direct table test checks newId alone",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "`table(node, job)` makes new ids, tells a row on its job, and ranks a search."
+      },
+      {
+        "sentence": "Search with empty text, which ranks rows by insertion order, is neither tested nor documented",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "const score = words ? Number(probabilityStringObjectMatch(words, row)) || 0 : 1;"
+      },
+      {
+        "sentence": "Set and get on a missing id answering no-such-provider are untested; only get after delete is checked, and delete on a missing id is never tried",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "if (!was) return none(a.id);"
+      },
+      {
+        "sentence": "refuseMultipleRequests and the unusable flags are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "unusable: !!r.unusable, refuseMultipleRequests: !!r.refuseMultipleRequests,"
+      },
+      {
+        "sentence": "Memory news on PROXY_JOB is undocumented",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "held.node.jobs.ownNews(PROXY_JOB, 'memory', { memory: m.memory });"
+      },
+      {
+        "sentence": "Trailing-slash url equality, which keeps the secrets, is tested only implicitly and is not documented",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "function sameUrl(u) { return String(u || '').replace(/\\/+$/, ''); }"
+      },
+      {
+        "sentence": "listed returning false when no root is set, i.e. before verbs is called, is neither tested nor documented",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (!active.root) return false;"
+      },
+      {
+        "sentence": "Facts list three tests that are not in the test file: run-folder, temp-folder and process leaks",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Set with url changed and new secrets given starts from an empty set; this combination is untested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "const held = moved ? {} : parsed(was.secrets) || {};"
+      },
+      {
+        "sentence": "Inside set, a local 'held' shadows the module-level proxy state; this is sloppy and undocumented",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "const held = moved ? {} : parsed(was.secrets) || {};"
+      },
+      {
+        "sentence": "Errors thrown by ownNews are silently swallowed, which is undocumented and untested; a node without jobs is also untested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "try { node.jobs.ownNews(job, 'row', { row: row, gone: gone === true }); } catch (e) {  }"
+      },
+      {
+        "sentence": "The relay test checks only head >= 400, not the exact status from the error code, so it is sloppy",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "return (res.head >= 400 && JSON.parse(res.body).code === 'proxy-down') || false;"
+      },
+      {
+        "sentence": "refusedInto falls back to 502 with the code as its text for unknown codes; this is untested and undocumented",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "res.writeHead((e && e.status) || 502,"
+      },
+      {
+        "sentence": "The doc says a secret never leaves news, but only the first news is checked; news from set and delete is not checked for secrets",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "JSON.stringify(W.news).indexOf(KEY) === -1"
+      },
+      {
+        "sentence": "The facts 'requires' list does not match the script's actual requires (e.g. listLimiter and limits are missing, grant is listed), so facts are inaccurate",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "const { createProbabilityBucket } = spirit.requireScript('spirit/listLimiter/script.js');"
+      }
+    ]
   }
 }

@@ -447,5 +447,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8cf34ab71e42249868f15d7e6967a71f1e3b22768306ce5614e106475aee2fda",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457321087,
+      "executionTime": 46251,
+      "tokensIn": 9076,
+      "tokensOut": 3580
+    },
+    "gaps": [
+      {
+        "sentence": "The script defines a test, 'there is a module to judge for its buckets', which the spec never names. The spec's requirements mention only the seat rule's title, so this one is undocumented. The facts list a similarly named but different test ('there is a module to judge'), so the titles also mismatch.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "test.run('there is a module to judge for its buckets', 0.2,"
+      },
+      {
+        "sentence": "The test's verdict() helper runs only the body whose title equals the seat rule title. The 'there is a module to judge for its buckets' test is never executed or asserted. Its branches are untested: missing file gives false, no argument uses testsFor discovery, and an empty reach gives false.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (t.title === title) return v;"
+      },
+      {
+        "sentence": "Detection of a guarded seat is not tested or documented as limited. GUARDED matches only a single-line 'if (...) x.seatFor(' whose condition has no nested parentheses. Forms like 'if (!(score > 0)) x.seatFor(', a multi-line if, '&&', or a ternary are missed. The spec lists 'a drop written another way' as something the test must try to break, but the test does not try any of them.",
+        "severity": 0.7,
+        "confidence": 0.6,
+        "quote": "'\\\\bif\\\\s*\\\\((?!\\\\s*!\\\\s*\\\\w+\\\\s*\\\\))[^()]*' + WORDS + '[^()]*\\\\)\\\\s*\\\\{?\\\\s*[\\\\w.]+\\\\.seatFor\\\\('"
+      },
+      {
+        "sentence": "The six-line look-back for a continue/return and the ABOUT_WORDS filter are undocumented heuristics. No test covers the window edge: a return 7 lines up, or a continue/return whose line has none of the words. The spec does not state them.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "for (let k = Math.max(0, i - 6); k < i && !drop; k++) {"
+      },
+      {
+        "sentence": "The 'exposed' test checks only typeof and shape. It never checks that appliesTo returns true, that forbids is empty, or that checks is called with arguments. The spec says only 'hands out', so appliesTo's unconditional true is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "No test calls the module with garbage arguments: a nonexistent path, a non-string, null/undefined, a directory, or a file that is empty or unreadable. The path resolution over path.resolve, RUN and REPO is undocumented and untested.",
+        "severity": 0.55,
+        "confidence": 0.55,
+        "quote": "for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) {"
+      },
+      {
+        "sentence": "The no-argument mode discovers files through testModule testsFor('') filtered to 'run/none'. It is not documented, and the test always passes a planted path, so the mode is untested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "SPIRIT.requireScript('spirit/testicle/testModule/script.js').testsFor('')"
+      },
+      {
+        "sentence": "The TOO_BIG case passes only because its continue line contains none of the WORDS. It is not tested against a size guard that also mentions a word such as 'found' or 'match', which would be falsely flagged. The spec's 'row too big taken for a dropped score' risk is covered by one lucky example.",
+        "severity": 0.5,
+        "confidence": 0.45,
+        "quote": "if (size(row) > room) { more = true; continue; }"
+      },
+      {
+        "sentence": "Comment stripping in code() is undocumented and untested. The tests never plant a seat or drop inside a // or /* */ comment. The regexp can also eat '//' that follows a character other than ':', quote or backslash, such as a URL in a string, and this is not tested.",
+        "severity": 0.45,
+        "confidence": 0.45,
+        "quote": ".replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1');"
+      },
+      {
+        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind' for this script. They appear in neither the test file nor the spec. The facts list and the test file therefore disagree.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The `!\\w+` exclusion for 'if (!found) seatFor(' is undocumented and untested. The same goes for the `\\bq\\b` and `p<>=` word patterns, which are never separately exercised. A plausible drop such as 'if (found) seat' is never tested.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "(?!\\\\s*!\\\\s*\\\\w+\\\\s*\\\\))"
+      },
+      {
+        "sentence": "The spec's note that the rule reads code, not a run, is stated as a known limit. The spec does not mark that only .seatFor( calls are inspected. A bucket filled through another method, or an aliased seatFor, escapes the rule, and no test shows this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!/\\.seatFor\\(/.test(line)) return;"
+      },
+      {
+        "sentence": "The facts list exposed as empty, yet the script exports five items: appliesTo, resource, own, forbids, checks. The spec documents them, but the exposed items are not matched to tests individually. forbids is an always-empty constant (FORBIDS_NAMES) with no test of its content and no spec statement of its purpose.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "const FORBIDS_NAMES [];"
+      },
+      {
+        "sentence": "The verdict harness swallows exceptions from the rule and returns null, and the stub test.over treats a thrown judge as false. A crash in the rule can therefore satisfy the 'is red' tests. The tests assert === false, and the stubbed judge turns exceptions into false, which makes those tests sloppy. This is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.35,
+        "quote": "try { v = await judge(f); } catch (e) { v = false; }"
+      }
+    ]
   }
 }

@@ -598,5 +598,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "89d5823a8942c848aafa6a643aadd012a461d1737c1016b27192e429a1e64cbc",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456475269,
+      "executionTime": 30390,
+      "tokensIn": 17021,
+      "tokensOut": 1499
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says boot asks node.shell({ at }) and loads spirit/app/<name>/<name>.js; the script never calls node.shell and loads spirit/element/script.js. The test even asserts no node.shell.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "boot asks `node.shell({ at })` (home or face) and loads `spirit/app/<name>/<name>.js`"
+      },
+      {
+        "sentence": "Core behaviors (event delivery, presence, job updates, taken/face-elsewhere handling, sealed lines, reconnect) are undocumented and untested; the tests are all static greps of the source.",
+        "severity": 0.8,
+        "confidence": 0.7,
+        "quote": "function deliver(ev) {"
+      },
+      {
+        "sentence": "The doc says nothing about the join-from-link flow (?join=, relay param, spirit.contact.join, status messages), and no test covers it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function joinFromLink() {"
+      },
+      {
+        "sentence": "No test runs the boot in a browser or calls it with garbage (bad events, malformed lines, non-JSON, bad verb names); the tests only grep the source.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "ask('spirit.contact.join', { key: joinRelayKey, email: '', code: code })"
+      },
+      {
+        "sentence": "Doc says boot keeps no stream loop of its own, but the script opens and manages its own event stream (openStream, readStream, retry, reconnect). The test only greps for getReader and /face/stream, so it is sloppy.",
+        "severity": 0.7,
+        "confidence": 0.6,
+        "quote": "stream = spirit.readStream({"
+      },
+      {
+        "sentence": "The 'ask' dispatcher and its error path (400 no-such-verb) are neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "code: 'no-such-verb', error: 'no verb ' + name"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process behind') that are not in the test file, and the doc does not mention them; this is a mismatch between facts and test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc lists the loaded components but omits spirit/element/joinSteps/script.js, spirit/contact/script.js and spirit/job/script.js, which the script loads. The doc also says 'No other spirit/element element' while the script loads element/script.js and joinSteps.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "spirit.requireScript('spirit/element/joinSteps/script.js')"
+      },
+      {
+        "sentence": "The cannot-seal warning (readable on relay) and the 401 reload are undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "This browser cannot seal: your traffic is readable on the relay."
+      },
+      {
+        "sentence": "The doc claim about the 'the tree's row' and branch api.js loading ('the job branch's, for the jobs it streams') is checked only by a loose regexp allow-list, not by an exact test. The script also loads spirit/job/script.js.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "window.spirit.requireScript('spirit/job/script.js')"
+      },
+      {
+        "sentence": "The script fetches '/spirit' with 'spirit.relay.face.events', but the doc speaks of the /face/stream route. The doc is stale about routes.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "call: 'spirit.relay.face.events'"
+      },
+      {
+        "sentence": "Error swallowing: the empty catch blocks silently hide handler errors, and loadParts silently swallows failures, which is undocumented. The loadParts failure handler returns null.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function () { return null; }"
+      },
+      {
+        "sentence": "The doc says the test checks that face.html links /shell/favicon.svg and spirit.js loads boot, but these checks are weak regexes. The doc's 'what its test must try to break' lists only a few items, not the stream test (box v148) at the same level. The head intro is a stale history narrative.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return !/\\.getReader\\s*\\(/.test(c) && !/fetch\\s*\\(\\s*['\"`]\\/face\\/stream/.test(c)"
+      }
+    ]
   }
 }

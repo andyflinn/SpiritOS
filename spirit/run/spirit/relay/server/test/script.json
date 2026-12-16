@@ -1767,5 +1767,129 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "6868a9a2a692b4a24a90b4ac6d6687a424f4d449889f9d97e7c268b4d30f654a",
+    "head": {
+      "job": "gaps",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "mode": "answered",
+      "startTime": 1797454714508,
+      "executionTime": 483484,
+      "tokensIn": 57916,
+      "tokensOut": 24396
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says every garbage entry is called by its verb's name, but the test rewrites every non-OWN verb to 'card'.",
+        "severity": 0.9,
+        "confidence": 0.95,
+        "quote": "const verb = OWN.indexOf(v) !== -1 ? v : 'card';"
+      },
+      {
+        "sentence": "The exported MEMBER array is neither documented nor exercised by any test.",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "module.exports = { verbs: verbs, OWN: OWN, MEMBER: MEMBER };"
+      },
+      {
+        "sentence": "Facts titles use faceCall/faceState/faceAnswer/faceFeed/faceLogin while the test file uses face.call/face.state/face.answer/face.feed/face.login.",
+        "severity": 0.7,
+        "confidence": 0.95,
+        "quote": "\"a spirit.relay.faceCall with an Origin of another face is refused with a 4xx and no face event\""
+      },
+      {
+        "sentence": "The exported verbs(node) function and its required node fields are undocumented; the doc only speaks generically about verbs.",
+        "severity": 0.75,
+        "confidence": 0.9,
+        "quote": "function verbs(node) {"
+      },
+      {
+        "sentence": "The face.logout handler exists but the doc never mentions it and no test calls it.",
+        "severity": 0.65,
+        "confidence": 0.9,
+        "quote": "'face.logout': { handler: function (req, res) {"
+      },
+      {
+        "sentence": "Facts omits the existing test 'the face page asked with a token in its address serves face.html'.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "test.run('the face page asked with a token in its address serves face.html', 0.2, async function () {"
+      },
+      {
+        "sentence": "sameAsNode only checks served versus non-served, so for refused addresses it accepts any status and does not verify the doc's 'same status' claim.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "return served(r.status) ? r.body.equals(n.body) : true;"
+      },
+      {
+        "sentence": "Eported OWN array is used by the test but is not documented as an exposed API.",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "module.exports = { verbs: verbs, OWN: OWN, MEMBER: MEMBER };"
+      },
+      {
+        "sentence": "Doc never mentions the tests that the relay answers spirit.branch/spirit.verb as introSpector asks any peer.",
+        "severity": 0.55,
+        "confidence": 0.85,
+        "quote": "test.run('the relay answers spirit.branch, as introSpector asks any peer, with its branch names', 0.4, async function () {"
+      },
+      {
+        "sentence": "Doc claims a stranger's search excludes the owner's own name, face logins, email and emailVerified, but the corresponding facts test is red.",
+        "severity": 0.85,
+        "confidence": 0.8,
+        "quote": "\"title\": \"a stranger's search on the relay is neither matched nor answered by the owner's own name, the face logins, the email or emailVer\", \"green\": false"
+      },
+      {
+        "sentence": "Doc does not mention the test that 1100 early stranger posts get a finite retryAfter of at most an hour.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "test.run('a stranger that posts too early a thousand and more times is told to wait a finite time, an hour at most', 0.4, async function () {"
+      },
+      {
+        "sentence": "The test that no non-relay branch empties its verbs on spirit.IS_RELAY is not documented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "test.run('no branch server but spirit.relay\\'s empties its verbs on spirit.IS_RELAY', 0.2, function () {"
+      },
+      {
+        "sentence": "The verbs() early return for non-relay use is neither documented nor directly tested.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (!spirit.IS_RELAY) return {};"
+      },
+      {
+        "sentence": "Doc says every /face/* POST requires the session name to match the face, but only faceAsk/face.call enforces it; face.state just reports loggedIn false.",
+        "severity": 0.65,
+        "confidence": 0.75,
+        "quote": "json(res, 200, { face: at.name, loggedIn: !!(s.ok && s.name === at.name) });"
+      },
+      {
+        "sentence": "The face.login success path that sets the spirit_face cookie has no test; face.login is only exercised in garbage/refused cases.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "if (said.loggedIn) faceSetCookie(res, said.session);"
+      },
+      {
+        "sentence": "The face.events success path through relay.faceOpen is not tested; the only call is an unauthenticated/no-Origin garbage call.",
+        "severity": 0.45,
+        "confidence": 0.7,
+        "quote": "const said = relay.faceOpen(faceCookie(req), res, { here: body.here === true, key: String(body.key || '') });"
+      },
+      {
+        "sentence": "Doc says the number of asks is said up front, but no test asserts or prints that number.",
+        "severity": 0.35,
+        "confidence": 0.6,
+        "quote": "The number of asks is said up front."
+      },
+      {
+        "sentence": "Doc's Known note that a stranger's asks are mostly refused 429 and the owner's reach the verb is not asserted by the test.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "A stranger's asks are mostly refused 429 by the relay's address table before they reach a verb; the owner's reach it."
+      }
+    ]
   }
 }

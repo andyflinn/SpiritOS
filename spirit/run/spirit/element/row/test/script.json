@@ -756,5 +756,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "fcd36f8bf7f6b5bef8cba14108fb4ee6592f775b03a680a06bf3c9e3d2f7ebbb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448136725,
+      "executionTime": 29302,
+      "tokensIn": 15464,
+      "tokensOut": 1285
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the index calls the release when the last element leaves and re-subscribes on the next add. The release and re-subscribe path is not tested, and the doc admits this without marking it as a gap.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (typeof release === 'function') release();"
+      },
+      {
+        "sentence": "The doc says the module loads on window.spirit.required.row. The test reads window.spirit.element.row, and the script itself only does module.exports.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It loads on `window.spirit.required.row`."
+      },
+      {
+        "sentence": "No test passes garbage arguments, such as non-array fields or actions, non-function paint or expand, or non-object changes. For example, a field with null entries would throw in fields.map(f.name). The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "var fields = Array.isArray(p.fields) ? p.fields : [];"
+      },
+      {
+        "sentence": "The doc says destroy drops hosts so apply paints nothing. The test only checks that apply after destroy leaves the row unchanged. It does not check that mount after destroy still paints, since mount does not check gone.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "hosts = h || null;\n      fields.forEach(paint);"
+      },
+      {
+        "sentence": "The doc says a paint that throws gives '' and nothing else is lost. The mount and apply repaint paths of a throwing paint are untested. Only cells() is tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "catch (e) { return ''; }"
+      },
+      {
+        "sentence": "The doc says a repaint happens when a field's own value changed, but the test for a field with a from list never checks that the field's own name is ignored when from is given. A field with from that omits its own name does not repaint on its own change. The doc does not say this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var from = Array.isArray(f.from) ? f.from : [f.name];"
+      },
+      {
+        "sentence": "The doc says expandInfo keeps one promise. A rejecting expand or a throwing expand is not tested or documented. A synchronous throw escapes expandInfo.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "expanded = Promise.resolve(typeof p.expand === 'function' ? p.expand(el) : null);"
+      },
+      {
+        "sentence": "A throwing action run is not documented or tested. It throws synchronously from act instead of rejecting.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return Promise.resolve(a.run(el, ctx || {}));"
+      },
+      {
+        "sentence": "A key matching Object.prototype names, or a re-destroy after the index is released, is not tested. The test that destroy removes only its own element never checks removal from the index when keys are shared.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "var byKey = Object.create(null);"
+      },
+      {
+        "sentence": "The doc has no entry for the mount/test-harness tests of leaving nothing behind in the run folder, the temp folder and processes. These facts list tests that are undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc lists the return shape of index() as add, remove, forKey and keys, but the factual list of returned element members omits nothing. The test never checks that create exposes no extra members. The doc does not say that remove is only called indirectly by destroy.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "remove: function (key, el) {"
+      },
+      {
+        "sentence": "The test for removing an unregistered element lacks a case where the key exists but the element is absent, and the doc states that behavior only loosely.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "if (i !== -1) list.splice(i, 1);"
+      }
+    ]
   }
 }

@@ -493,5 +493,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "23082bebfeb49446a338c010938274623024491f1f9ae0ecb6b122e86eab0d99",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797457746368,
+      "executionTime": 42635,
+      "tokensIn": 9177,
+      "tokensOut": 3134
+    },
+    "gaps": [
+      {
+        "sentence": "The spec says no TRACKED file stands under spirit/DEBUG, but the script never consults git. It walks the filesystem, so untracked files count and tracked files in skipped directories do not. The test builds git trees that the rule never reads.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "walk(path.join(tools.run, 'spirit', 'DEBUG'), function () { held += 1; });"
+      },
+      {
+        "sentence": "The script silently skips the directories state, app-state, .git and lab. A DEBUG reference or file under them passes unnoticed. The spec does not mention this and no test exercises it.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const SKIP = ['state', 'app-state', '.git', 'lab'];"
+      },
+      {
+        "sentence": "The spec does not document the two tests 'it hands out appliesTo, its resource none…' and 'the planted repositories are git trees', nor the module's exports.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4"
+      },
+      {
+        "sentence": "The spec says no script, test or page may name DEBUG. The script only reads .js and .html files, so .json, .md, .sh and similar files are never judged. This restriction is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!/\\.(js|html)$/.test(rel) || rel.indexOf(OWN) !== -1) return;"
+      },
+      {
+        "sentence": "The exemption covers every file under the debugRules folder by substring match on the path, not just 'the rule module and its own test' as the spec says. Only the two named files are tested, so the broader exemption is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "rel.indexOf(OWN) !== -1"
+      },
+      {
+        "sentence": "The facts list three tests (nothing new in the run folder, no temp folder left, no process left) that are not in the test file and not in the spec. The spec and test file do not match the facts.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "appliesTo always returns false and ignores its argument. The `if (scriptPath) return;` branch is therefore dead, and the per-script mode is unreachable. The spec does not mark this for removal.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return false;\n}"
+      },
+      {
+        "sentence": "The test only checks the types and constant values of the exports. It never calls appliesTo, never calls checks with a script path, and never passes garbage arguments such as a missing tools object, an unreadable run folder or a non-string path.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "typeof RULE.appliesTo === 'function' && RULE.resource === 'none'"
+      },
+      {
+        "sentence": "The test stub for test.run discards the severity and time limit and only runs the body. The 0.8 severities and the quick limit the rule declares are never verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "run: function (t, severity, body) { kept.push({ title: t, body: body }); }"
+      },
+      {
+        "sentence": "The naming regex is loose: 'spirit/DEBUG' matches any text such as spirit/DEBUGGER, and '/DEBUG/' matches any path segment. The tests only check one require form, one fetch form and one page form, so false positives and the plain 'spirit/DEBUG' variants are unverified and undocumented.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "new RegExp('spirit/' + 'DEBUG|/' + 'DEBUG/')"
+      },
+      {
+        "sentence": "The folder rule is tested with one file at the top level only. Nested files under spirit/DEBUG, a missing folder, and the exemption on the folder rule are not tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "plant('folder', 'spirit/run/spirit/DEBUG/script.js', CLEAN);"
+      },
+      {
+        "sentence": "The spec says the replacement route is covered by the tests of testicle's server, which is a claim no test here verifies.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "is the tests of testicle's server, not this module's."
+      },
+      {
+        "sentence": "Unreadable files and directories are silently ignored, so a read error hides a violation instead of failing. This is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "try { text = fs.readFileSync(at, 'utf8'); } catch (e) { return; }"
+      },
+      {
+        "sentence": "The verdict helper returns null on a missing title or a thrown error, and the stub swallows tools.over. The green-case assertions rely on strict equality with true. A rename of a rule title would still go red, but the doc does not say the tests are title-coupled beyond 'judged by their titles'.",
+        "severity": 0.15,
+        "confidence": 0.2,
+        "quote": "if (!one) return null;"
+      }
+    ]
   }
 }

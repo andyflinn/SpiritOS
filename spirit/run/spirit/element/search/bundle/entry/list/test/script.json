@@ -784,5 +784,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "133d7bb5bee443bce08958e1fdb733275ba6f169a2b6d44f1222cd5609f08a61",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797449030909,
+      "executionTime": 31990,
+      "tokensIn": 16029,
+      "tokensOut": 1524
+    },
+    "gaps": [
+      {
+        "sentence": "The script exposes `ready` (the parts promise) but the doc only mentions `create`; `ready` is undocumented and has no test",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "module.exports = { create: create, ready: parts };"
+      },
+      {
+        "sentence": "The options pick, face, placeholder, all, and empty are passed through but the doc does not list them and the test does not verify them (pick is never exercised, default placeholder/empty text untested)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); },"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null host, non-array columns, unknown column names, bundle without owner/label, non-function pick) to create",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var o = opts || {};"
+      },
+      {
+        "sentence": "Unknown column names are silently filtered out and an empty or invalid columns option falls back to ['path']; neither is documented or tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var names = Array.isArray(o.columns) && o.columns.length ? o.columns : ['path'];"
+      },
+      {
+        "sentence": "Without a bundle option, the search omits owner and label and the bundle filter passes every row; the doc and tests only cover the bundle case",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (b) { ask.owner = b.owner; ask.label = b.label; }"
+      },
+      {
+        "sentence": "The doc says the handle answers `{ list, refresh(), destroy() }` and the test checks list identity; the doc doesn't flag the exposed `ready` export",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "answering `{ list, refresh(), destroy() }`"
+      },
+      {
+        "sentence": "The test checks ready/parts are never exercised; the failure paths (requireScript missing, rejected promises swallowed) are not provoked or documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return window.spirit.requireScript ? keepAnswer(p) : null;"
+      },
+      {
+        "sentence": "The `delete` column has label '' and no sort. The doc names `delete` as a field but the test only checks field names, never that the delete column works or renders",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "delete: { field: 'delete', label: '' },"
+      },
+      {
+        "sentence": "The bundle filter has `when` returning false (never active) and its doc and test are only partial; the filter is effectively dead/unclear and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "{ name: 'bundle', when: function () { return false; },"
+      },
+      {
+        "sentence": "The doc says a picked entry is shown as its path, but name returns '' for a null row; this case is untested and undocumented",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "name: function (row) { return row ? String(row.path || '') : ''; },"
+      },
+      {
+        "sentence": "The top-level preloading of the bundle entry script swallows errors silently; undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+      },
+      {
+        "sentence": "The doc claims the data is a handle on the entry branch's rows; the test only checks the handle's path and that rows is a function, not that rows are actually kept. The test is sloppy and not documented as such",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "data: ENTRIES().handle('rows'),"
+      },
+      {
+        "sentence": "The doc states the generic tests (leaving nothing in the run folder, temp folder, process) but does not list them, and browser-run general tests are not mentioned in the doc",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its test is `./script.js`."
+      },
+      {
+        "sentence": "The test 'it makes one branch picker ... for its 🪣 row' and 'the list draws no filter row' are claimed in the doc but the 🪣 row placement is only verified via the selectors array, not by an actual rendering",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "in the search's 🪣 row (goal/G41.26)"
+      },
+      {
+        "sentence": "The `under` helper's edge cases (null chosen, path prefix) and the trimming of text with a null args are only partly tested; no test for a search with undefined args",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "var ask = { text: String((args && args.text) || '').trim() };"
+      }
+    ]
   }
 }

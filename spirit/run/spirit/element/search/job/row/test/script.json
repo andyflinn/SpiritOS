@@ -1,0 +1,126 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "48b31d46eabe7e1208fefa40e8d12ae65bdea856e107119929f63d8a3caa777c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450563146,
+      "executionTime": 33228,
+      "tokensIn": 7220,
+      "tokensOut": 2054
+    },
+    "gaps": [
+      {
+        "sentence": "The facts file is empty ({}), so no exposed functions or tests are listed; the test list cannot be reconciled with facts",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments (null, non-object, numbers). create(null), kindOf(null), mark(non-string) and actionOf(null) are untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var job = row || {};"
+      },
+      {
+        "sentence": "Spec says the row places itself at spirit.required...job.row, but the script never assigns that; it only sets module.exports, and the test checks spirit.element.search.job.row, so the path in the spec differs from the test",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "module.exports = { create: create, kindOf: kindOf, STATUS_ICON: STATUS_ICON, mark: mark, actionOf: actionOf };"
+      },
+      {
+        "sentence": "actionOf is tested with only six cases. Missing: cancelled/error/pending status, null or undefined input, and a server without data. The spec doesn't note this",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "[{ kind: 'server', status: 'stopped' }, 'delete'],"
+      },
+      {
+        "sentence": "The status field's glyph path through the icon element (glyphOf with I.create) is never tested; the test stand-in for the icon returns {} so only the esc fallback runs. Only the running glyph is checked, and unknown statuses are not tested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function glyphOf(glyph) {"
+      },
+      {
+        "sentence": "Progress branches are undocumented and untested: the 'start' state draws an indeterminate bar (0,0,name), garbage done/total are coerced to 0, and a non-function bar returns ''",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (c.state === 'start') return bar(0, 0, String(c.name || ''));"
+      },
+      {
+        "sentence": "The 'updated' test only checks non-empty. It never verifies the formatted time, and a missing time module silently gives '' (undocumented fallback)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return paint('updated', s.row) !== '' && paint('updated', { id: 'q' }) === '' ? true : false;"
+      },
+      {
+        "sentence": "The escape test covers only the name field. status, kind, progress and the bar text are unchecked, and only '<' is escaped by the stand-in",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const escaped = /&lt;/.test(paint('name', { id: '<b>' }));"
+      },
+      {
+        "sentence": "The spec says the row is keyed by the job's id, but the script uses key || id || '', so a job.key takes priority. This is undocumented and untested, and an empty key is allowed",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "key: String(job.key || job.id || ''),"
+      },
+      {
+        "sentence": "kindOf(job) throws on null/undefined input because it reads job.kind without a guard, while actionOf and others guard. The spec does not document this",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function kindOf(job) { return job.kind === 'permanent' ? 'node' : job.kind === 'server' ? 'server' : 'transient'; }"
+      },
+      {
+        "sentence": "The status field paints an unknown status as plain text with no glyph, and error/cancelled/pending/stopped glyphs are untested and undocumented; the spec only says 'its glyph and its word'",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(STATUS_ICON[j.status] ? glyphOf(STATUS_ICON[j.status]) + ' ' : '') + esc(j.status)"
+      },
+      {
+        "sentence": "mark toggles the latest flag with !el.row.latest rather than setting it from the actual latest(). The spec says it 'repaints', and the toggling behaviour is undocumented. The tests also don't cover mark before any index exists, since index is created lazily",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "el.apply({ latest: !el.row.latest });"
+      },
+      {
+        "sentence": "The module-level index is shared state, created lazily by the first create. mark before any create silently does nothing, which is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!index || !id) return;"
+      },
+      {
+        "sentence": "The spec says the test runs on stand-ins for the row, icon and progress bar. The icon is only a generic {} stand-in, the time module is real, and the spec doesn't mention this. The row stand-in never exercises real row behaviour",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.resolve({});"
+      },
+      {
+        "sentence": "The latest option's default (a function returning '') and the non-function fallback are undocumented and untested",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "var latest = typeof o.latest === 'function' ? o.latest : function () { return ''; };"
+      },
+      {
+        "sentence": "The unused 'error' status and the duplicate 'cancelled'/'stopped' icons exist in STATUS_ICON. The spec doesn't mention 'error', which is not in TERMINAL, so no delete action is offered for it",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "error: '⚠️',"
+      },
+      {
+        "sentence": "Test names 'the row runs on a bare window' and others return true unconditionally or only check file existence, so they are weak; the first test asserts nothing about the load",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!fs.existsSync(FILE)) return false;"
+      },
+      {
+        "sentence": "The spec's 'What its test must try to break' item about a row the dot left never being repainted is only partly covered. mark is tested, but the list-level repaint is not",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "A row the dot left that is never repainted, so two rows show it."
+      }
+    ]
+  }
+}

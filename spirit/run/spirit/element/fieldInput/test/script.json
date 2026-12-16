@@ -586,5 +586,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b8ddf58295a8b09ceee25d90db403b45991f3f0bd0d545362d40a53f9f11a2c6",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797447284437,
+      "executionTime": 33130,
+      "tokensIn": 12183,
+      "tokensOut": 1937
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says line limit 1024 bytes, but no test exercises a line type; the claim is unverified",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "description 128, paragraph 2048, line\n  1024"
+      },
+      {
+        "sentence": "Doc says the fits limit applies to 'the glyph type... at most 32 bytes' but script special-cases glyph by hardcoded path and calls isValid with try/catch; this special-case is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (String(type) === 'spirit/type/string/glyph/script.js' && v) { var T = typeOf(type); try { T && T.isValid(v); } catch (e) { return false; } }"
+      },
+      {
+        "sentence": "Undocumented behaviour: unknown or non-matching type paths (fileOf regex) are never loaded and impose Infinity limit, so fits returns true for anything; only attach's no-maxlength is tested, fits with an unknown rule is not tested or documented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "return T && typeof T.MAX_BYTES === 'number' ? T.MAX_BYTES : Infinity;"
+      },
+      {
+        "sentence": "No test calls fits/attach with garbage arguments (non-string values, null/undefined type, object value, input without addEventListener)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function fits(value, type) {\n    var v = String(value);"
+      },
+      {
+        "sentence": "The doc does not document the maxLength setting by attach, though tests cover it (name 64, description 128, paragraph 2048, glyph 32, email 254)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "attach sets the input's maxlength to its rule's bytes"
+      },
+      {
+        "sentence": "Email 254-byte rule and tests of unknown rule and email are not documented in the doc",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "the email rule is fieldRules' 254 bytes"
+      },
+      {
+        "sentence": "Doc says fieldInput is placed at spirit.required.spirit.element.fieldInput, but the test reads win.spirit.element.fieldInput and the script only does module.exports",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "It places `fits` and `attach` at `spirit.required.spirit.element.fieldInput`"
+      },
+      {
+        "sentence": "Doc quotes Andy asking the input to tell how many characters were typed in excess, but the script and the doc itself state it never says how far past; the goal contradicts the behaviour and is not flagged",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the input tell you how man characters you typed in excess of the limit"
+      },
+      {
+        "sentence": "Selection fallback when selectionStart/End are not numbers (append at end) is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "typeof input.selectionStart === 'number' ? input.selectionStart : v.length"
+      },
+      {
+        "sentence": "Tests listed in facts (leaves nothing new in run folder, no temp folder, no process left) are absent from the test file and doc; mismatch with facts",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc does not mention the asynchronous load of the type: when the type isn't loaded yet, limit is Infinity and maxLength is set later after load; the first-keystroke race is unprotected and untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!setMax()) load(type).then(setMax, function () {});"
+      },
+      {
+        "sentence": "Dead fallback code: the unescape/encodeURIComponent branch when TextEncoder is missing is never run by tests (test window supplies TextEncoder) and is not marked",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return unescape(encodeURIComponent(String(s))).length;"
+      },
+      {
+        "sentence": "Non-insert inputType handling is only tested with delete types; other kinds (historyUndo, formatBold) and the early return are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (kind.indexOf('insert') !== 0) return;"
+      },
+      {
+        "sentence": "Drop path via dataTransfer is tested only for paste; missing data / empty dataTransfer fallback (added = '') is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "e.dataTransfer && typeof e.dataTransfer.getData === 'function' ? e.dataTransfer.getData('text/plain') : ''"
+      },
+      {
+        "sentence": "Test for 'it never says how far past' asserts a hard-coded list of keys of the stub; brittle and only checks 'made === 0'; sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "JSON.stringify(keys) === JSON.stringify(['addEventListener', 'heard', 'maxLength', 'selectionEnd', 'selectionStart', 'type', 'value'])"
+      },
+      {
+        "sentence": "Doc says what the test must try to break includes a line break let through at the limit, but the line-break test only uses insertLineBreak, not insertParagraph, which is also handled",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (kind === 'insertLineBreak' || kind === 'insertParagraph') added = '\\n';"
+      },
+      {
+        "sentence": "The test for 'one glyph' uses a stubbed window with the type files; the 'runs on a window of its own' test is not documented as a test and the fakes (vm, stub input) make the test sloppy about real browser events; not noted",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "win.spirit = { requireScript: function () { return Promise.resolve(); } };"
+      }
+    ]
   }
 }

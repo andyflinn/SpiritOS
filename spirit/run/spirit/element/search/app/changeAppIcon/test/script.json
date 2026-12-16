@@ -688,5 +688,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9e59a57cfcb47dfef2dd6e284af658d08e7f783f5b19ebae6b3a1aa2ecf4fa4d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797448439743,
+      "executionTime": 29832,
+      "tokensIn": 12369,
+      "tokensOut": 1391
+    },
+    "gaps": [
+      {
+        "sentence": "Spec claims an empty key shows 'No app named: not configured.', and that is not documented or tested; garbage arguments (no key, missing options, null host) are never tried",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (!key) { host.textContent = 'No app named: not configured.'; return { destroy: function () { host.innerHTML = ''; } }; }"
+      },
+      {
+        "sentence": "The spec says Change with nothing picked changes nothing, but no test presses Change with nothing picked and checks that no iconApp call is made. The test 'the app's icon stays 🤖' only checks the icon value, not that no call was written",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!picked) return null;"
+      },
+      {
+        "sentence": "Error paths are swallowed silently (iconApp failure, searchApp failure, keepAnswer rejection) and no test provokes them. The spec does not document the silent failure",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": ".then(null, function () {  });"
+      },
+      {
+        "sentence": "The ask() fallback (searchApp with q '' seating rows when the row is missing or the apps change) is reachable and undocumented. The test only passes through it indirectly",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "s.searchApp({ q: '' })"
+      },
+      {
+        "sentence": "The test file's 'it leaves nothing new in the run folder', 'no temp folder' and 'no process' tests are listed in facts but absent from the test file, so facts and test mismatch. The spec documents none of them",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The spec says an icon changed elsewhere shows with no reload; the test only simulates it through a node call (spirit.app.icon) and never checks the watch path directly, so it is weakly verified",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "An icon changed elsewhere shows, with no reload."
+      },
+      {
+        "sentence": "The test 'the app's icon stays 🤖' is sloppy: it passes if the click did nothing at all, and it never verifies that the button is the Change button",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "bs[bs.length - 1].click(); return 1;"
+      },
+      {
+        "sentence": "Spec says nothing about the icon dropdown's list (face dropdown, 'choose an icon' placeholder) or the pick callback; the test relies on the 'choose an icon' text, which is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "face: 'dropdown', pick: function (r, glyph) { picked = glyph || ''; }"
+      },
+      {
+        "sentence": "The load test ('it loads through spirit.requireScript and is ...') is not documented as a test in the spec. Likewise the scratch node startup test",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "it loads through spirit.requireScript and is spirit.element.search.app.changeAppIcon"
+      },
+      {
+        "sentence": "The destroy test checks only that the host's children are empty; it does not check that the watchers are unsubscribed (offRow, offAll) or that list.destroy was called. The spec doesn't mention it",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "return { destroy: function () { gone = true; offRow(); offAll(); list.destroy(); host.innerHTML = ''; } };"
+      },
+      {
+        "sentence": "The spec says the icon is written 'through the app branch's iconApp'; the script's use of requireScript('spirit/app/script.js') with the readyPromise is undocumented. The module also uses apps() from the .client, which is not mentioned. If the app client is unavailable, apps().watch throws on a null",
+        "severity": 0.35,
+        "confidence": 0.3,
+        "quote": "var offRow = apps().watch(key, paint);"
+      },
+      {
+        "sentence": "The spec's busy claim is tested only through a flaky setTimeout 0 probe, and the busy end state (button re-enabled after the answer) is never tested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "setTimeout(r, 0)"
+      }
+    ]
   }
 }

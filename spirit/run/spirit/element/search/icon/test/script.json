@@ -720,5 +720,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "92892e4836153db9a8402b71ff815dc31db25e9ecc604db24e48e9f2774800e8",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797450466910,
+      "executionTime": 28245,
+      "tokensIn": 12755,
+      "tokensOut": 1491
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file; the test file has tests missing from facts (the field-shows-glyph test)",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc does not document the refresh, redraw and destroy methods on the returned root; none is tested",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "root.refresh = function () { list.refresh(); };"
+      },
+      {
+        "sentence": "Doc does not document the options (face, placeholder, all, empty, exclude, value) accepted by create",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "var o = options || {};"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, non-array exclude, non-string value)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var exclude = Array.isArray(o.exclude) ? o.exclude.map(String) : [];"
+      },
+      {
+        "sentence": "The test about the dropdown field showing the glyph alone is in the test file but absent from facts (mismatch)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "once a glyph is picked its dropdown field shows that icon alone, not its name"
+      },
+      {
+        "sentence": "destroy is reachable but untested by the script-specific test, and the doc is silent about it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "root.destroy = function () { list.destroy(); if (root.parentNode) root.parentNode.removeChild(root); };"
+      },
+      {
+        "sentence": "The face:'pane' option is reachable but untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "face: o.face === 'pane' ? 'pane' : 'dropdown',"
+      },
+      {
+        "sentence": "The initial value option and placeholder behaviour (value used as placeholder) is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "placeholder: root.value || o.placeholder,"
+      },
+      {
+        "sentence": "root.row, set on pick, is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "root.row = row || null;"
+      },
+      {
+        "sentence": "Facts exposes spirit.element.search.icon.list and .row, but the script exports only create; the doc does not explain this",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "The exclude filter falls back to row.key and tolerates null rows; this branch is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return !row || exclude.indexOf(String(row.glyph || row.key || '')) === -1;"
+      },
+      {
+        "sentence": "The doc claims the dropdown field holds the glyph and the arrow; the test strips the arrow and only checks the text equals the glyph, never the arrow. The test also depends on the earlier pick test for its state",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "the dropdown's field, after a pick, holds the glyph and the arrow, without the icon's name."
+      },
+      {
+        "sentence": "The pick test is sloppy: it checks the first row only, and the 'one change' check relies on a 300ms wait; the doc does not mention this",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "pv.value && pv.value === pv.want && pv.changes === 1"
+      },
+      {
+        "sentence": "The doc says it reads the file 'through spirit.required.spirit.fs.api.loadFile', but the test hooks spirit/fs/script.js loadFile; the script itself never reads the file (the list does). The doc claim is not about this script's own code",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "It reads `spirit/iconSet.json` through `spirit.required.spirit.fs.api.loadFile`, and nothing else."
+      },
+      {
+        "sentence": "Its overflow:hidden constraint is undocumented in the doc and is covered only by a general test",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "if (root.style) root.style.overflow = 'hidden';"
+      },
+      {
+        "sentence": "keepAnswer swallows rejections silently and the cache ANSWER may be unset if loading is async, so create could throw; this is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function () {  }"
+      }
+    ]
   }
 }

@@ -456,5 +456,75 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3a893635a4f2e79627c5016611dfcfb934b0a194c274fa788b3992d175e2bab9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797456859182,
+      "executionTime": 25979,
+      "tokensIn": 8336,
+      "tokensOut": 992
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not document the options.ms wait window, the default MOST_MS of 1500, or the early-break logic after the snapshot is seen; the tests only ever pass ms values explicitly",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const wait = options && Number(options.ms) > 0 ? Number(options.ms) : MOST_MS;"
+      },
+      {
+        "sentence": "No test calls jobsOf/jobOf with garbage arguments (undefined base, non-string id, non-object options, negative or NaN ms)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "async function jobOf(base, id, options)"
+      },
+      {
+        "sentence": "The doc never says that jobsOf swallows every error, including a malformed stream or fetch failure, and returns an empty array; only the closed-port case is tested, not an HTTP error status or broken stream",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "} catch (e) {  }\n  ctl.abort();"
+      },
+      {
+        "sentence": "Doc does not document the job-updated merge semantics (Object.assign shallow merge, an update for a job not in the snapshot creates a new entry), and no test covers an update-only job",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (kind === 'job-updated' && d && d.id) jobs.set(d.id, Object.assign({}, jobs.get(d.id) || {}, d));"
+      },
+      {
+        "sentence": "The merge test relies on timing: the update is sent via setImmediate and the reader breaks after the snapshot is seen on a 50ms idle poll. This is sloppy and undocumented, and the update can be missed",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (got === null) { if (seen) break; continue; }"
+      },
+      {
+        "sentence": "Tests in facts (leaves nothing new in the run folder, no temp folder, no process left behind) are not in the doc, and the doc lists no general tests",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc and facts list requires (spirit/error, grant, peer, etc.) that the script does not use; the script requires only ../../script.js. The facts/script mismatch is undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "require('../../script.js');"
+      },
+      {
+        "sentence": "Doc states the script's exposed functions only implicitly; jobOf's null return and the x-spirit-reader header are not described as a contract. The snapshot's malformed-data skipping is untested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "try { d = JSON.parse(data); } catch (e) { return; }"
+      },
+      {
+        "sentence": "Unreachable or redundant code: the `j && j.id` guard, the `d &&` check and the `got.done` branch are never exercised by tests",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "if (got.done) break;"
+      }
+    ]
   }
 }
