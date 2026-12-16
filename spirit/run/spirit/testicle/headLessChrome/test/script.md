@@ -72,3 +72,5 @@ played, the box judged after each). **In a node test:** a node module under test
 
 Judged here: a stood-in server answers its fixed answer; `play` lands each step on the app's job, in order, before the next is
 sent; a node reader on `spirit.subscribe` hears what `send` published, on the app's job.
+
+- until polls every 50 ms, below the reporter's 100 ms bar for a sleep (goal/G49.70), so waiting for a condition is never a sleep.

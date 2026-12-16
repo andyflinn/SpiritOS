@@ -11,7 +11,7 @@ const RUN = path.join(__dirname, '..', '..', '..');
 const WAIT = 20000;
 
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-async function until(fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) {  } await sleep(250); } return false; }
+async function until(fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) {  } await sleep(50); } return false; }
 function freePort() { return new Promise(function (resolve) { const s = net.createServer(); s.listen(0, '127.0.0.1', function () { const p = s.address().port; s.close(function () { resolve(p); }); }); }); }
 
 function runPattern(name) { return new RegExp('spirit[\\\\/]app[\\\\/]' + name + '[\\\\/](?:server|cgi)[\\\\/]script\\.js'); }

@@ -174,6 +174,34 @@ function takesRow(rel) {
 
 const ownTimeout = setTimeout;
 const ownImmediate = setImmediate;
+const SLEEP_MS = 100;
+const SLEEP_TITLE = 'no test sleeps on a fixed timer: every wait ends when what it waits for comes';
+const sleptOf = Object.create(null);
+function setterOf(stack) {
+  const lines = String(stack || '').split('\n').slice(1);
+  for (const l of lines) {
+    const m = /\((.*):\d+:\d+\)\s*$/.exec(l) || /at (.*):\d+:\d+\s*$/.exec(l);
+    if (!m) continue;
+    const file = m[1];
+    if (/^node:|^internal\//.test(file) || path.resolve(file) === __filename) continue;
+    return runRel(path.resolve(file)) || '';
+  }
+  return '';
+}
+function testCode(rel) { return /(^|\/)test\//.test(rel) || rel.indexOf('spirit/testicle/') === 0; }
+global.setTimeout = function (fn, ms) {
+  const n = Number(ms) || 0;
+  const t = current;
+  if (n < SLEEP_MS || !t || typeof fn !== 'function' || !/\[native code\]/.test(Function.prototype.toString.call(fn))) return ownTimeout.apply(this, arguments);
+  const at = setterOf(new Error().stack);
+  if (!at || !testCode(at)) return ownTimeout.apply(this, arguments);
+  const args = Array.prototype.slice.call(arguments);
+  args[0] = function () {
+    if (current === t && !t.done) { const s = t.script || SCRIPT; (sleptOf[s] = sleptOf[s] || []).push({ test: String(t.title), ms: n, at: at }); }
+    return fn.apply(this, arguments);
+  };
+  return ownTimeout.apply(this, args);
+};
 const queue = [];
 const afters = [];
 let started = false;
@@ -348,7 +376,24 @@ async function runAll() {
       foreign[key] = null;
     });
   };
+  const ranHere = Object.create(null);
+  const sleepTold = Object.create(null);
+  const sleepRow = function (script) {
+    if (ONLY !== null || !ranHere[script] || sleepTold[script]) return;
+    sleepTold[script] = true;
+    const slept = sleptOf[script] || [];
+    const pass = slept.length === 0;
+    if (pass) { test.successCount++; line(SLEEP_TITLE + ' ' + ICON.SUCCESS); }
+    else {
+      test.failureCount++; line(SLEEP_TITLE + ' ' + ICON.ERROR);
+      held[script] = false;
+      slept.forEach(function (s) { process.stderr.write(ICON.ERROR + ' ' + script + ' | slept ' + s.ms + ' ms, set in ' + s.at + ', in the test: ' + s.test + '\n'); });
+    }
+    const testHash = require('crypto').createHash('sha256').update(SLEEP_TITLE).digest('hex').slice(0, 32);
+    lastSent = reportToTesticle({ script: script, suite: SUITE_FILE, test: cutTitle(SLEEP_TITLE), verified: pass, severity: 0.5, testHash: testHash }, undefined, reportGate);
+  };
   const succeeded = function (script) {
+    sleepRow(script);
     if (ONLY === null) foreignVerdicts(script);
     if (ONLY !== null || (reported[script] && !since[script])) return;
     reported[script] = true;
@@ -377,7 +422,7 @@ async function runAll() {
     if (seen[once]) { dupTitles[script] = true; held[script] = false; }
     if (lastSent) { const landed = lastSent; lastSent = null; await Promise.race([landed, new Promise(function (r) { ownTimeout(r, sentOnce ? LANDING_MS : FIRST_LANDING_MS); })]); sentOnce = true; }
     if (titleProblem(title) || typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function') t.verdict = { pass: false, crash: true };
-    else await one(t);
+    else { await one(t); ranHere[script] = true; }
     seen[once] = true;
     const v = t.verdict || { pass: false };
     const severity = v.crash ? 0.7 : (sev >= 0 && sev <= 1 ? sev : 0.7);

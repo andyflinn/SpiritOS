@@ -44,7 +44,7 @@ const TWICE = [
   "test.run('" + 'é'.repeat(64) + "x', 0.2, function () { return true; }, 1000);",
   "test.run('', 0.2, function () { return true; }, 1000);",
 ].join('\n');
-const until = async function (fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) {  } await new Promise(function (r) { setTimeout(r, 200); }); } return false; };
+const until = async function (fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) {  } await new Promise(function (r) { setTimeout(r, 50); }); } return false; };
 const STOPPED = [
   "'use strict';",
   "const fs = require('fs');",
@@ -76,6 +76,17 @@ const STEPPED = [
   "test.run('stepped, takes 3600 ms', 0.2, function () { return wait(3600); }, test.limit.quick);",
   "test.run('stepped, never answers', 0.2, function () { return new Promise(function () {}); }, test.limit.quick);",
   "test.run('stepped, a timed one takes 1500 ms', 0.2, function () { return wait(1500); }, test.limit.quick);",
+].join('\n');
+const SLEEPY = [
+  "'use strict';",
+  "const test = " + REPORTER_FROM(2) + ";",
+  "test.run('sleepy, sleeps 150 ms on a timer', 0.2, function () { return new Promise(function (r) { setTimeout(r, 150); }).then(function () { return true; }); }, test.limit.quick);",
+].join('\n');
+const AWAKE = [
+  "'use strict';",
+  "const test = " + REPORTER_FROM(2) + ";",
+  "test.run('awake, waits for a condition under a cleared limit', 0.2, function () { return new Promise(function (r) { const cap = setTimeout(function () { r(false); }, 2000); setImmediate(function () { clearTimeout(cap); r(true); }); }); }, test.limit.quick);",
+  "test.run('awake, a short pause of 50 ms', 0.2, function () { return new Promise(function (r) { setTimeout(r, 50); }).then(function () { return true; }); }, test.limit.quick);",
 ].join('\n');
 const BURST = [
   "'use strict';",
@@ -155,6 +166,8 @@ function scratchTree(port) {
   put('probe/times.json', JSON.stringify(TIMES));
   put('probe/test/stepped.js', STEPPED);
   put('probe/test/burst.js', BURST);
+  put('probe/test/sleepy.js', SLEEPY);
+  put('probe/test/awake.js', AWAKE);
   put('probe/steppedTimes.json', JSON.stringify({ 'stepped, a timed one takes 1500 ms': 100 }));
   put('spirit/testicle/run/none/script.js', GENERAL);
   put('spirit/testicle/run/node/script.js', GENERAL_TWO);
@@ -312,8 +325,8 @@ if (process.platform !== 'win32') {
     return (await stopProbe(function (kid) { kid.kill('SIGTERM'); }, 'stopped.js')) || false;
   }, test.limit.slow, { why: 'it waits up to 10 s for a stopped suite to end' });
 }
-test.run('the completion line counts every test, and the exit code says a test failed', 0.2, function () {
-  return (/✅:4\s+❌:8/.test(W.probe.out) && W.probe.code === 1) || false;
+test.run('the completion line counts every test, the reporter\'s own no-sleep row too, and the exit code says a test failed', 0.2, function () {
+  return (/✅:5\s+❌:8/.test(W.probe.out) && W.probe.code === 1) || false;
 }, test.limit.quick);
 
 test.run('each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once', 0.2, function () {
@@ -354,7 +367,7 @@ test.run('a general test runs with the file it judges', 0.2, async function () {
   return /Test completed\./.test(W.general.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a general test reports the file it judges as its script', 0.4, function () {
-  const g = ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/testicle/run/none/script.js'; });
+  const g = ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/testicle/run/none/script.js' && s.test !== SLEEP_ROW; });
   return (g.length === 1 && g[0].script === 'probe/probe.js' && g[0].test === 'a general rule holds' && g[0].severity === 0.4) || false;
 }, test.limit.quick);
 
@@ -433,7 +446,7 @@ test.run('test.over times its whole walk under its one limit: a walk past it is 
 test.run('test.over prints each failing file\'s row under that file, and counts each red row', 0.4, function () {
   const out = String((W.over && W.over.out) || '').split('\n').map(function (l) { return l.replace(/^\*+\s*/, '').trim(); });
   const at = out.indexOf('probe/third.js');
-  return (at !== -1 && out[at + 1] === 'over, two of three files fail ❌' && /✅:2\s+❌:8/.test(W.over.out)) || false;
+  return (at !== -1 && out[at + 1] === 'over, two of three files fail ❌' && /✅:3\s+❌:8/.test(W.over.out)) || false;
 }, test.limit.quick);
 
 test.run('the probe suite runs with one test named', 0.2, async function () {
@@ -637,7 +650,7 @@ test.run('each script\'s suite.set reaches the node after every result of that s
     const got = M.node.results[script] || {};
     const at = Object.keys(got).map(function (t) { return got[t]; });
     const set = M.node.sets[script] || [];
-    return at.length === 10 && set.length === 1 && set[0] >= Math.max.apply(null, at);
+    return at.length === 11 && set.length === 1 && set[0] >= Math.max.apply(null, at);
   }) || false;
 }, test.limit.quick);
 test.after(function () {
@@ -654,3 +667,16 @@ test.after(function () {
   try { if (W.node) W.node.close(); } catch (e) {  }
   [W.tree, W.quietTree].forEach(function (t) { try { if (t) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(t); } catch (e) {  } });
 });
+
+const SLEEP_ROW = 'no test sleeps on a fixed timer: every wait ends when what it waits for comes';
+const sleepRowOf = function (suite) { return ((W.node && W.node.sets) || []).filter(function (a) { return a && a.suite === suite && a.test === SLEEP_ROW; }); };
+test.run('a suite whose test waits out a timer of 150 ms gets the reporter\'s own test row, no test sleeps on a fixed timer, red, and fails', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'probe/test/sleepy.js');
+  const rows = sleepRowOf('probe/test/sleepy.js');
+  return (run.code !== 0 && markIn(run.out, SLEEP_ROW) === '❌' && rows.length === 1 && rows[0].verified === false) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+test.run('a suite that waits only for conditions under limits it clears, and pauses under 100 ms, gets that row green', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'probe/test/awake.js');
+  const rows = sleepRowOf('probe/test/awake.js');
+  return (run.code === 0 && markIn(run.out, SLEEP_ROW) === '✅' && rows.length === 1 && rows[0].verified === true) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
