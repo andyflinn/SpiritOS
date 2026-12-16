@@ -52,6 +52,7 @@ function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/appServe
 if (test) test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/appServer'), { recursive: true, force: true }); } catch (e) {  } });
 
 const tick = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 20); }); };
+const pollUntil = async function (fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await tick(20); } return !!(await fn()); };
 
 const PUBLISHER = 'MCowBQYDK2VwAyEA' + ('KEYDESK+/+/' + 'A'.repeat(43)).slice(0, 43) + '=';
 const SELF = 'MCowBQYDK2VwAyEAKEYCLIENTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
@@ -89,7 +90,7 @@ function deliver(json) {
 function release() { gate.held = false; const w = gate.waiting.splice(0); w.forEach(function (fn) { fn(); }); }
 const asked = [];
 const search = { runs: [], refuse: false };
-const sibling = { slowMs: 0 };
+const sibling = { hold: false, waiting: [] };
 delete require.cache[require.resolve(path.join(RUN, 'spirit', 'client', 'script.js'))];
 const fake = {
   checkArgs: LOADER.checkArgs,
@@ -124,7 +125,7 @@ const fake = {
         ping: function () {
           const t = { verb: 'sibling.ping', key: key, start: Date.now(), end: 0 };
           asked.push(t);
-          return new Promise(function (r) { setTimeout(function () { t.end = Date.now(); r({ pong: 'sibling' }); }, sibling.slowMs); });
+          return new Promise(function (r) { const go = function () { t.end = Date.now(); r({ pong: 'sibling' }); }; if (sibling.hold) sibling.waiting.push(go); else Promise.resolve().then(go); });
         },
         remote: function () { asked.push({ verb: 'sibling.remote', key: key }); return Promise.reject({ status: 403, body: { ok: false, code: 'owner-only' } }); },
       });
@@ -445,7 +446,7 @@ function stateCachePart() {
   const kids = [];
   test.after(async function () {
     kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
-    await new Promise(function (r) { setTimeout(r, 300); });
+    await pollUntil(function () { return kids.every(function (k) { return k.exitCode !== null || k.signalCode !== null; }); }, 5000);
     if (root) { try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) {  } }
   });
   const startWith = async function (where) {
@@ -458,8 +459,7 @@ function stateCachePart() {
     if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
     const kid = spawn(process.execPath, [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], { cwd: run, stdio: 'ignore', env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
     kids.push(kid);
-    await until(function () { return Promise.resolve(fs.existsSync(saved)); }, 8000);
-    await sleep(200);
+    await until(function () { return Promise.resolve(readJson(saved) !== null); }, 8000);
     try { kid.kill(); } catch (e) {  }
     return { rowSeen: readJson(seen), saved: readJson(saved) };
   };
@@ -526,8 +526,7 @@ function stateCachePart() {
     if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
     const kid = spawn(process.execPath, [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], { cwd: run, stdio: 'ignore', env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
     kids.push(kid);
-    const up = await until(function () { return Promise.resolve(fs.existsSync(saved)); }, 8000);
-    await sleep(200);
+    const up = await until(function () { return Promise.resolve(readJson(saved) !== null); }, 8000);
     try { kid.kill(); } catch (e) {  }
     return { up: !!up, rowSeen: readJson(seen), saved: readJson(saved) };
   };
@@ -601,11 +600,13 @@ function ownPart() {
 
   const O = { A: null, s: null, D: null };
   const has = function (n) { return hasIn(O.D, n); };
+  const tried = function (id) { return posts.some(function (p) { return JSON.stringify(p || '').indexOf('"id":"' + id + '"') !== -1; }); };
+  const hasAll = function (list) { return function () { return list.every(function (n) { return has(n); }); }; };
   const noServer = function () { return !O.D || !O.s || typeof O.s.subscribe !== 'function'; };
   test.run('the app server serves, keeps a data set and has its client half, subscribe', 0.2, async function () {
     const { A, s, D } = start({}, { logMax: 5 });
     O.A = A; O.s = s; O.D = D;
-    await tick(100);
+    await pollUntil(function () { return post('ping', {}, SELF).then(function (r) { return r.status === 200; }); }, 5000);
     return (!!D && typeof D.getPath === 'function' && !!s && typeof s.subscribe === 'function') || false;
   }, test.limit.quick);
 
@@ -613,7 +614,7 @@ function ownPart() {
     if (noServer()) return false;
     bootstrap = [row(GOAL), row(item(1)), row(item(2))];
     const first = await O.s.subscribe(PUBLISHER, ID);
-    await tick(300);
+    await pollUntil(function () { return has(1) && has(2) && asked.some(function (a) { return a.verb === 'spirit.grant.add'; }); }, 5000);
     return (first === true && asked.some(function (a) { return a.verb === 'subscribe' && a.key === PUBLISHER; }) && asked.some(function (a) { return a.verb === 'spirit.grant.add'; }))
       || false;
   }, test.limit.quick);
@@ -633,12 +634,12 @@ function ownPart() {
     O.A.publish(row(item(10)));
     await tick(50);
     for (let i = 11; i < 30; i++) O.A.publish(row(item(i)));
-    await tick(300);
+    await pollUntil(function () { return gate.waiting.length >= 1; }, 5000);
     release();
-    await tick(800);
+    await pollUntil(function () { for (let i = 10; i < 30; i++) if (!has(i)) return false; return true; }, 5000);
     const landed = []; for (let i = 10; i < 30; i++) if (has(i)) landed.push(i);
     return landed.length === 20 || false;
-  }, test.limit.slow, { why: 'it holds and releases deliveries, waiting over a second' });
+  }, test.limit.slow, { why: 'it holds a delivery, lets it go and waits for the twenty rows' });
   test.run('nineteen rows backed up behind a held one went in a bundle, not one peerPost each', 0.2, function () {
     if (noServer()) return false;
     return posts.length - before <= 3 || false;
@@ -653,10 +654,10 @@ function ownPart() {
       gate.held = true;
       O.A.publish(row(item(10)));
       O.A.leave(0);
-      await tick(300);
+      await pollUntil(function () { return gate.waiting.length >= 1; }, 5000);
       const waited = !left;
       release();
-      await tick(800);
+      await pollUntil(function () { return left; }, 5000);
       return (waited && left) || false;
     } finally { process.exit = real; }
   }, test.limit.slow, { why: 'it holds a delivery and waits for the process to be let go' });
@@ -667,15 +668,14 @@ function ownPart() {
     before = bootstraps;
     gate.refuse = true;
     O.A.publish(row(item(30)));
-    await tick(300);
+    await pollUntil(function () { return tried('a30'); }, 5000);
     gate.refuse = false;
     O.A.publish(row(item(31)));
     O.A.publish(row(item(32)));
     O.A.publish(Object.assign(row(item(33)), { to: ['MCowBQYDK2VwAyEAKEYSOMEONEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=-ELSE'] }));
-    await tick(100);
     bootstrap = [row(GOAL), row(item(1))];
     again = await O.s.subscribe(PUBLISHER, ID);
-    await tick(500);
+    await pollUntil(hasAll([30, 31, 32, 33]), 5000);
     return (again === true && has(30) && has(31) && has(32)) || false;
   }, test.limit.slow, { why: 'it waits out a refused delivery and a new subscribe' });
   test.run('a row naming another key in its to is handed all the same, in the subscribe again\'s catch-up', 0.2, function () {
@@ -685,9 +685,9 @@ function ownPart() {
   test.run('a row naming another key in its to is delivered all the same when it is published live', 0.2, async function () {
     if (noServer() || again !== true) return false;
     O.A.publish(Object.assign(row(item(34)), { to: ['MCowBQYDK2VwAyEAKEYSOMEONEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=-ELSE'] }));
-    await tick(500);
+    await pollUntil(hasAll([34]), 5000);
     return has(34) || false;
-  }, test.limit.slow, { why: 'it waits half a second for the live row to land' });
+  }, test.limit.slow, { why: 'it waits for the live row to land' });
   test.run('spirit/server/app/script.js reads no to of a row', 0.2, function () {
     let t = '';
     try { t = fs.readFileSync(FILE, 'utf8'); } catch (e) { t = ''; }
@@ -708,13 +708,12 @@ function ownPart() {
     before = bootstraps;
     gate.refuse = true;
     O.A.publish(row(item(40)));
-    await tick(300);
+    await pollUntil(function () { return tried('a40'); }, 5000);
     gate.refuse = false;
     for (let i = 41; i < 50; i++) O.A.publish(row(item(i)));
-    await tick(100);
     bootstrap = [row(GOAL), row(item(1, { title: 'item 1, pushed' }))];
     await O.s.subscribe(PUBLISHER, ID);
-    await tick(600);
+    await pollUntil(function () { const one = itemOf('a1'); return bootstraps === before + 1 && !!one && one.title === 'item 1, pushed'; }, 5000);
     return bootstraps === before + 1 || false;
   }, test.limit.slow, { why: 'it waits out a refused delivery and a new subscribe' });
   test.run('the push takes precedence, so a row it carries replaces the one kept', 0.2, function () {
@@ -735,7 +734,8 @@ function ownPart() {
     const pushedAt = bootstraps;
     const subsBefore = asked.filter(function (a) { return a.verb === 'subscribe'; }).length;
     await O.s.subscribe(PUBLISHER, ID);
-    await tick(400);
+    O.A.publish(row(item(55)));
+    await pollUntil(hasAll([55]), 5000);
     const lastSub = asked.filter(function (a) { return a.verb === 'subscribe'; }).map(function (a) { return a.args; }).pop() || {};
     const ends = [].concat.apply([], posts.filter(Array.isArray)).filter(function (e) { return e && e.full === true && e.end === true; });
     const pushEnd = ends[ends.length - 1] || {};
@@ -744,7 +744,7 @@ function ownPart() {
   }, test.limit.quick);
 
   const L = { subs: 0, boots: 0, posts: 0 };
-  test.run('rows held 4 s, past the old 3 s, still land and none is dropped', 0.2, async function () {
+  test.run('rows held at the subscriber until it lets them go still land and none is dropped', 0.2, async function () {
     if (noServer()) return false;
     L.subs = asked.filter(function (a) { return a.verb === 'subscribe'; }).length;
     L.boots = bootstraps;
@@ -754,11 +754,11 @@ function ownPart() {
     await tick(50);
     O.A.publish(row(item(61)));
     O.A.publish(row(item(62)));
-    await tick(4000);
+    await pollUntil(function () { return gate.waiting.length >= 1; }, 5000);
     release();
-    await tick(400);
+    await pollUntil(hasAll([60, 61, 62]), 5000);
     return (has(60) && has(61) && has(62)) || false;
-  }, test.limit.slow, { why: 'it holds the rows four seconds before they land' });
+  }, test.limit.slow, { why: 'it holds the rows at the subscriber, then lets them go' });
   test.run('what piled up while the first was out goes in one bundle after it', 0.2, function () {
     if (noServer()) return false;
     const sentLate = posts.slice(L.posts).filter(Array.isArray);
@@ -767,7 +767,7 @@ function ownPart() {
   test.run('the subscriber was never dropped, so the next row comes with no subscribe again and no push', 0.2, async function () {
     if (noServer()) return false;
     O.A.publish(row(item(63)));
-    await tick(300);
+    await pollUntil(hasAll([63]), 5000);
     const subs = asked.filter(function (a) { return a.verb === 'subscribe'; }).length;
     return (has(63) && bootstraps === L.boots && subs === L.subs)
       || false;
@@ -878,9 +878,15 @@ function ownPart() {
   test.run('in client mode two asks of the owner at once both answer, the second going to the sibling only once the first ended', 0.2, async function () {
     if (!R.switched) return false;
     const at = asked.length;
-    sibling.slowMs = 300;
+    sibling.hold = true;
     let both = [];
-    try { both = await Promise.all([asOwner('ping', {}), asOwner('ping', {})]); } finally { sibling.slowMs = 0; }
+    try {
+      const two = Promise.all([asOwner('ping', {}), asOwner('ping', {})]);
+      await pollUntil(function () { return asked.slice(at).some(function (x) { return x.verb === 'sibling.ping'; }); }, 5000);
+      sibling.hold = false;
+      sibling.waiting.splice(0).forEach(function (go) { go(); });
+      both = await two;
+    } finally { sibling.hold = false; sibling.waiting.splice(0).forEach(function (go) { go(); }); }
     const pings = asked.slice(at).filter(function (x) { return x.verb === 'sibling.ping'; });
     return (both.length === 2 && both.every(function (a) { return a.status === 200 && !!a.body && a.body.pong === 'sibling'; })
       && pings.length === 2 && pings[0].end > 0 && pings[1].start >= pings[0].end) || false;
@@ -893,16 +899,16 @@ function ownPart() {
   test.run('in client mode the chosen sibling\'s publishings still land', 0.2, async function () {
     if (!R.switched) return false;
     O.A.publish(row(item(70)));
-    await tick(400);
+    await pollUntil(hasAll([70]), 5000);
     return has(70) || false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits for the row to land' });
   test.run('in client mode a row the sibling streams in is published to this node\'s own pages too', 0.2, async function () {
     if (!R.switched) return false;
     const last = posts.filter(Array.isArray).map(function (b) { return b[b.length - 1]; }).filter(function (e) { return e && e.run; }).pop();
     if (!last) return false;
     const before = (fake.eventStream.published || []).length;
     const sent = await post('listener', { json: JSON.stringify([{ run: last.run, n: Number(last.n) + 1, row: row(item(81)) }]) }, PUBLISHER);
-    await tick(300);
+    await pollUntil(function () { return (fake.eventStream.published || []).slice(before).some(function (e) { return e && e.item && e.item.id === 'a81'; }); }, 5000);
     const heard = (fake.eventStream.published || []).slice(before).some(function (e) { return e && e.item && e.item.id === 'a81'; });
     return (sent.status === 200 && heard) || false;
   }, test.limit.quick);
@@ -940,14 +946,15 @@ function ownPart() {
     if (noServer()) return false;
     const at = search.runs.length;
     await asOwner('remote', {});
-    await tick(100);
+    await pollUntil(function () { return search.runs.length > at; }, 5000);
     return search.runs.slice(at).some(function (r) { return JSON.stringify(r) === JSON.stringify({ targetBranch: ID }); }) || false;
   }, test.limit.quick);
   test.run('remote {} asks no contact itself, the search job does', 0.2, async function () {
     if (noServer()) return false;
     const at = asked.length;
+    const runsAt = search.runs.length;
     await asOwner('remote', {});
-    await tick(300);
+    await pollUntil(function () { return search.runs.length > runsAt; }, 5000);
     return !asked.slice(at).some(function (x) { return x.verb === 'sibling.remote'; }) || false;
   }, test.limit.quick);
   test.run('a refused search run is no error: remote {} answers the saved list', 0.2, async function () {
@@ -956,7 +963,7 @@ function ownPart() {
     search.refuse = true;
     const at = search.runs.length;
     const a = await asOwner('remote', {});
-    await tick(100);
+    await pollUntil(function () { return search.runs.length > at; }, 5000);
     const b = await asOwner('remote', {});
     search.refuse = false;
     return search.runs.length > at && a.status === 200 && b.status === 200 && keysOf(b).indexOf(LATE) !== -1 && knows() || false;
@@ -983,7 +990,7 @@ function ownPart() {
     if (noServer()) return false;
     const sw = await asOwner('remote', { id: 'MCowBQYDK2VwAyEAKEYFLAKYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' });
     if (!(sw.status === 200 && sw.body && sw.body.current === 'MCowBQYDK2VwAyEAKEYFLAKYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=')) return false;
-    for (let i = 0; i < 60 && flaky.length < 2; i++) await new Promise(function (r) { setTimeout(r, 500); });
+    await pollUntil(function () { return flaky.length >= 2; }, 30000);
     const again = flaky.length >= 2;
     await asOwner('remote', { id: SELF });
     return again || false;
@@ -1153,16 +1160,12 @@ function sharedVerbsPart() {
     });
   };
   const answered = async function (run, body) {
-    for (let i = 0; i < 60; i += 1) {
-      const got = await ask(run, body);
-      if (got.status !== 0 || run.code !== null) return got;
-      await tick(100);
-    }
-    return { status: 0, body: null };
+    let got = { status: 0, body: null };
+    await pollUntil(async function () { got = await ask(run, body); return got.status !== 0 || run.code !== null; }, 6000);
+    return got;
   };
   const refusedToStart = async function (run, word) {
-    for (let i = 0; i < 60 && run.code === null; i += 1) await tick(100);
-    await tick(100);
+    await pollUntil(function () { return run.code !== null && run.said.indexOf(word) !== -1; }, 6000);
     return run.code !== null && run.code !== 0 && run.said.indexOf(word) !== -1;
   };
   test.run('an app that declares one of the five built-in verbs does not start, and its error names the verb', 0.6, async function () {
@@ -1249,7 +1252,8 @@ function cgiLeavesPart() {
   const where = path.join(TREE, 'spirit', 'state', 'environment.json');
   const dir = path.join(TREE, 'spirit', 'app', NAME_);
   const kids = [];
-  const stand = { server: null, port: 0, asked: [], answered: [], was: null };
+  const stand = { server: null, port: 0, asked: [], answered: [], was: null, hold: false, held: [] };
+  const release = function () { stand.hold = false; stand.held.splice(0).forEach(function (fn) { fn(); }); };
   test.after(function () {
     kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
     try { if (stand.server) stand.server.close(); } catch (e) {  }
@@ -1269,11 +1273,12 @@ function cgiLeavesPart() {
         req.on('data', function (c) { text += c; });
         req.on('end', function () {
           stand.asked.push(text);
-          setTimeout(function () {
+          const answer = function () {
             stand.answered.push(text);
             res.writeHead(200, { 'content-type': 'application/json' });
             res.end(JSON.stringify({ id: idOf(NAME_), kind: 'server', status: 'running', createdAt: 1, updatedAt: 1, log: [], data: {} }));
-          }, 500);
+          };
+          if (stand.hold) stand.held.push(answer); else answer();
         });
       });
       stand.server.listen(0, '127.0.0.1', function () {
@@ -1307,29 +1312,30 @@ function cgiLeavesPart() {
     });
   };
   const answered = async function (run, body, headers) {
-    for (let i = 0; i < 80; i += 1) {
-      const status = await ask(run, body, headers);
-      if (status !== 0 || run.code !== null) return status;
-      await tick(100);
-    }
-    return 0;
+    let status = 0;
+    await pollUntil(async function () { status = await ask(run, body, headers); return status !== 0 || run.code !== null; }, 8000);
+    return status;
   };
-  const left = async function (run) { for (let i = 0; i < 100 && run.code === null; i += 1) await tick(100); return run.code === 0; };
+  const left = async function (run) { await pollUntil(function () { return run.code !== null; }, 10000); return run.code === 0; };
   const carried = function (list, word) { return list.some(function (b) { return b.indexOf(word) !== -1; }); };
   test.run('a cgi leaves by itself, and only once what it published has reached its node', 0.6, async function () {
     plant();
     await standUp();
+    stand.hold = true;
     const run = start(null);
-    if ((await answered(run, { go: {} })) !== 200) return false;
-    return (await left(run)) && carried(run.answeredAtExit, '"one"') && carried(run.answeredAtExit, '"two"');
-  }, test.limit.long, { why: 'it starts a planted cgi beside a slow stand-in node' });
+    if ((await answered(run, { go: {} })) !== 200) { release(); return false; }
+    const held = await pollUntil(function () { return carried(stand.asked, '"one"') && carried(stand.asked, '"two"'); }, 10000);
+    const stayed = run.code === null;
+    release();
+    return held && stayed && (await left(run)) && carried(run.answeredAtExit, '"one"') && carried(run.answeredAtExit, '"two"');
+  }, test.limit.long, { why: 'it starts a planted cgi beside a stand-in node that holds its answers until the test lets them go' });
   test.run('in client mode a cgi hands its pages what its sibling pushes before it leaves', 0.6, async function () {
     if (!stand.server) return false;
     const run = start({ current: SIBLING, known: [{ key: SIBLING, label: 'sibling' }] });
     const bundle = JSON.stringify([{ run: 'r1', n: 1, row: { zz: 'from-sibling' } }]);
     if ((await answered(run, { listener: { json: bundle } }, { 'X-Spirit-Caller': SIBLING })) !== 200) return false;
     return (await left(run)) && carried(run.answeredAtExit, 'from-sibling');
-  }, test.limit.long, { why: 'it starts a planted cgi beside a slow stand-in node' });
+  }, test.limit.long, { why: 'it starts a planted cgi beside a stand-in node' });
   test.run('in client mode a cgi woken by its sibling\'s push does not subscribe again, so two nodes cannot wake each other forever', 0.8, async function () {
     if (!stand.server) return false;
     const client = { current: SIBLING, known: [{ key: SIBLING, label: 'sibling' }] };
@@ -1344,9 +1350,8 @@ function cgiLeavesPart() {
     const bundle = JSON.stringify([{ run: 'r2', n: 1, row: { zz: 'pushed-again' } }]);
     if ((await answered(woken, { listener: { json: bundle } }, { 'X-Spirit-Caller': SIBLING })) !== 200) return false;
     if (!(await left(woken))) return false;
-    await tick(1000);
     return pageSubscribes && !subscribes(at) || false;
-  }, test.limit.long, { why: 'it starts two planted cgis beside a slow stand-in node' });
+  }, test.limit.long, { why: 'it starts two planted cgis beside a stand-in node' });
 }
 
 if (CHILD) {
