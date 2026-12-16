@@ -15,7 +15,7 @@ name: it presses the app's tools, its Add buttons and the first row of each list
   refused before it leaves, said and with all that was given kept, counts as no fault. A search's own box is not judged.
 - A save or a send replaces no field on screen.
 - While a field left is saved, the cursor and the typing stay in the next field.
-- What a refused save or send was given stays on screen.
+- A field left after typing, which saves when left, shows its old value again on the next drawn frame; the new value comes only with the node's data (goal/G49.70, Andy: *"you enter a value into a field, make sure it reverts to its old value right after you leave the field"*, *"...if it has an onChange handler"*, *"... or an onLeave handler"*, *"yes. no waits for server in field and form rules."*). Its old value is what it held when the rules first saw it. A field that reverted counts as handed to the node even before its save leaves the page.
 - An app that shows no field is judged by no test: nothing is counted green.
 
 ## What its test must try to break
@@ -23,4 +23,4 @@ name: it presses the app's tools, its Add buttons and the first row of each list
 A module that passes a form drawn anew, a field nobody saves or a dead button; a module that faults a good form; a form
 behind Add or behind a row never reached.
 
-- No wait on a clock (goal/G49.70, Andy: *"why wait for anything???"*): after typing, leaving a field, pressing a button, a tool, Add or a row, it looks at the next drawn frame; the field reaches the node when the page sent its save, seen as it leaves; only where the answer decides (a redraw after the save, a refusal) it waits for that save's answer, at most 2 s, and looks one frame later. It slept 1.2 s after each step and 2.4 s after building the app.
+- No wait on a clock and none on the node (goal/G49.70, Andy: *"why wait for anything???"*, *"no waits for server in field and form rules"*): after typing it waits until the field holds what was typed (a page condition); after leaving a field, pressing a button, a tool, Add or a row, it looks two drawn frames later; a save counts when the page sent it. No check waits for an answer from the node; the refused-save checks, which needed one, are gone.

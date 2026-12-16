@@ -10,22 +10,23 @@ const PER_PANEL = 8;
 const SEND_WORDS = '^(add|send|ask|save|create|post|log ?in|join|invite|claim|redeem|accept|connect|rename|change|set|apply|ok|go)\\b';
 
 const PAGE = "(function () { if (window.zzF) return true; var Z = window.zzF = { calls: [], n: 0 };" +
-  " var f = window.fetch; window.fetch = function (u, o) { var c = { body: String((o && o.body) || ''), refused: false, done: false }; var p = f.apply(this, arguments); Z.inflight = (Z.inflight || 0) + 1; var out = function () { Z.inflight -= 1; }; p.then(out, out); if (c.body) { Z.calls.push(c); p.then(function (r) { return r.clone().json().then(function (b) { c.refused = !r.ok || (!!b && b.ok === false); c.done = true; }, function () { c.refused = !r.ok; c.done = true; }); }, function () { c.refused = true; c.done = true; }); } return p; };" +
+  " var f = window.fetch; window.fetch = function (u, o) { var c = { body: String((o && o.body) || '') }; if (c.body) Z.calls.push(c); return f.apply(this, arguments); };" +
   " Z.seen = function (e) { return !!e && e.isConnected && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };" +
   " Z.root = function () { return document.getElementById('zzapp'); };" +
-  " Z.id = function (e) { if (!e.zzId) e.zzId = ++Z.n; Z.held = Z.held || {}; Z.held[e.zzId] = e; return e.zzId; };" +
+  " Z.id = function (e) { if (!e.zzId) { e.zzId = ++Z.n; Z.orig = Z.orig || {}; Z.orig[e.zzId] = e.CodeMirror ? e.CodeMirror.getValue() : String(e.value || ''); } Z.held = Z.held || {}; Z.held[e.zzId] = e; return e.zzId; };" +
   " Z.words = function (e) { var l = e.id ? document.querySelector('label[for=\"' + CSS.escape(e.id) + '\"]') : null; if (l) return l.textContent.trim(); if (e.classList.contains('CodeMirror')) { var h = e.parentElement && e.parentElement.previousElementSibling; return 'code ' + (h ? h.textContent.trim().slice(0, 40) : ''); } return (e.getAttribute('placeholder') || e.getAttribute('aria-label') || e.getAttribute('name') || e.type || e.tagName); };" +
   " Z.fields = function () { var all = Array.prototype.slice.call(Z.root().querySelectorAll('input, textarea, .CodeMirror'));" +
   "  return all.filter(function (e) { if (!Z.seen(e)) return false; if (e.classList.contains('CodeMirror')) return !!e.CodeMirror && !e.CodeMirror.getOption('readOnly'); if (e.closest('.CodeMirror')) return false; if (e.disabled || e.readOnly) return false; return e.tagName === 'TEXTAREA' || /^(text|email|search|url|tel|password|number)$/.test(e.type); })" +
   "  .map(function (e) { var code = e.classList.contains('CodeMirror'); return { id: Z.id(e), code: code, search: !code && e.classList.contains('ps-text'), type: e.zzType || '', input: code ? '' : e.type, words: Z.words(e) }; }); };" +
   " Z.value = function (id) { var e = Z.held[id]; if (!e) return null; return e.CodeMirror ? e.CodeMirror.getValue() : String(e.value); };" +
+  " Z.origin = function (id) { return (Z.orig || {})[id]; };" +
   " Z.here = function (id) { return !!Z.held[id] && Z.held[id].isConnected; };" +
   " Z.focused = function (id) { var e = Z.held[id]; return !!e && (document.activeElement === e || e.contains(document.activeElement)); };" +
   " Z.enter = function (id, over) { var e = Z.held[id]; if (!Z.seen(e)) return false; e.scrollIntoView({ block: 'center' }); if (e.CodeMirror) { e.CodeMirror.focus(); e.CodeMirror.setCursor(e.CodeMirror.lineCount(), 0); } else { e.focus(); if (over) e.select(); else if (e.type !== 'number' && e.type !== 'email') e.setSelectionRange(e.value.length, e.value.length); } return Z.focused(id); };" +
   " Z.leave = function () { if (document.activeElement) document.activeElement.blur(); return true; };" +
   " Z.mark = function () { return Z.calls.length; };" +
-  " Z.quiet = function () { var still = 0; var end = Date.now() + 2000; return new Promise(function (r) { (function look() { requestAnimationFrame(function () { still = (Z.inflight || 0) === 0 ? still + 1 : 0; if (still >= 2 || Date.now() > end) r(true); else look(); }); }()); }); };" +
-  " Z.sent = function (from, words) { return Z.calls.slice(from).filter(function (c) { return c.body.indexOf(words) !== -1; }).map(function (c) { return { refused: c.refused, done: c.done }; }); };" +
+  " Z.quiet = function () { return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); }); };" +
+  " Z.sent = function (from, words) { return Z.calls.slice(from).filter(function (c) { return c.body.indexOf(words) !== -1; }).map(function () { return true; }); };" +
   " Z.sender = function (id) { var e = Z.held[id]; var row = e && e.closest('form, .shell-row-form'); for (var n = e && e.parentElement, i = 0; n && n !== Z.root() && i < 5; n = n.parentElement, i++) { var own = n === row; var b = Array.prototype.filter.call(n.querySelectorAll('button'), function (x) { return Z.seen(x) && !x.disabled && !x.closest('.CodeMirror') && !x.hasAttribute('data-tool') && !/-(field|clear)$/.test(x.id) && ((own && !/^(delete|remove|cancel|close|clear)/i.test(x.textContent.trim())) || new RegExp('" + SEND_WORDS.replace(/\\/g, '\\\\') + "', 'i').test(x.textContent.trim())); })[0]; if (b) return { button: Z.id(b), picks: Array.prototype.filter.call(n.querySelectorAll('button[id$=field]'), Z.seen).map(Z.id), group: Z.fields().filter(function (f) { return !f.search && n.contains(Z.held[f.id]); }) }; } return null; };" +
   " Z.first = function () { var r = Array.prototype.filter.call(document.querySelectorAll(':popover-open tr[data-key]'), Z.seen)[0]; if (!r) return false; (r.querySelector('td[data-field=label]') || r.querySelector('td') || r).click(); return true; };" +
   " Z.adds = function () { return Array.prototype.filter.call(Z.root().querySelectorAll('button'), function (b) { return Z.seen(b) && !b.disabled && /^add\\b/i.test(b.textContent.trim()); }).map(Z.id); };" +
@@ -47,8 +48,7 @@ async function walk(page) {
   const ev = function (x) { return page.evaluate(x); };
   const frame = function () { return ev("zzF.quiet()"); };
   const Z = function (fn, ...args) { return ev('zzF.' + fn + '(' + args.map(function (a) { return JSON.stringify(a); }).join(',') + ')'); };
-  const answered = function (from, words) { return H.until(function () { return Z('sent', from, words).then(function (c) { return c.every(function (x) { return x.done; }); }); }, 2000); };
-  const found = { fields: 0, saved: 0, refusals: 0, judged: [], tools: [], lost: [], replaced: [], cursor: [], dropped: [] };
+  const found = { fields: 0, saved: 0, refusals: 0, judged: [], tools: [], lost: [], replaced: [], cursor: [], stuck: [] };
   const done = new Set();
   let n = 0;
   await ev(PAGE);
@@ -71,6 +71,7 @@ async function walk(page) {
       const label = where + ' ' + f.words;
       found.judged.push(label);
       const mark = await Z('mark');
+      const old = String(await Z('origin', f.id));
       const words = await type(f, true);
       if (!words) continue;
       found.fields += 1;
@@ -83,20 +84,15 @@ async function walk(page) {
       else await Z('leave');
       const kept = ahead ? was + key : '';
       await frame();
-      let calls = await Z('sent', mark, words);
-      if (calls.length) {
-        await answered(mark, words);
-        await frame();
-        calls = await Z('sent', mark, words);
+      const calls = await Z('sent', mark, words);
+      const back = (await Z('here', f.id)) && String(await Z('value', f.id)) === old;
+      if (calls.length || back) {
         found.saved += 1;
         const gone = [];
         for (const id of here) if (!(await Z('here', id))) gone.push(id);
         if (gone.length) found.replaced.push(label);
         if (ahead && !((await Z('focused', ahead.id)) && (await Z('value', ahead.id)) === kept)) found.cursor.push(label);
-        if (calls.some(function (c) { return c.refused; })) {
-          found.refusals += 1;
-          if (!((await Z('here', f.id)) && String(await Z('value', f.id)).indexOf(words) !== -1)) found.dropped.push(label);
-        }
+        if (!back && !gone.length) found.stuck.push(label);
         continue;
       }
       const send = (await Z('here', f.id)) ? await Z('sender', f.id) : null;
@@ -121,18 +117,13 @@ async function walk(page) {
       const said = await ev('zzF.root().innerText');
       await Z('press', send.button);
       await frame();
-      let out = await Z('sent', from, words);
-      if (out.length) { await answered(from, words); await frame(); out = await Z('sent', from, words); }
+      const out = await Z('sent', from, words);
       const standing = async function () { for (const [g, w] of given) if (!((await Z('here', g.id)) && String(await Z('value', g.id)).indexOf(w) !== -1)) return false; return true; };
       if (!out.length) { if ((await ev('zzF.root().innerText')) !== said && (await standing())) found.refusals += 1; else found.lost.push(label); continue; }
       found.saved += 1;
       const gone = [];
       for (const id of before) if (!(await Z('here', id))) gone.push(id);
       if (gone.length) found.replaced.push(label);
-      if (out.some(function (c) { return c.refused; })) {
-        found.refusals += 1;
-        if (!(await standing())) found.dropped.push(label);
-      }
     }
   }
   const tools = (await Z('tools')) || [];
@@ -193,7 +184,7 @@ function checks(scriptPath, tools) {
     if (!f.saved) return;
     test.run('a save or a send replaces no field on screen', 0.4, function () { return f.replaced.length === 0; }, test.limit.quick);
     test.run('while a field left is saved, the cursor and the typing stay in the next field', 0.4, function () { return f.cursor.length === 0; }, test.limit.quick);
-    if (f.refusals) test.run('what a refused save was given stays on screen', 0.4, function () { return f.dropped.length === 0; }, test.limit.quick);
+    test.run('a field left after typing shows its old value again at once, the new one only when the node\'s data brings it', 0.4, function () { return f.stuck.length === 0; }, test.limit.quick);
   });
 }
 

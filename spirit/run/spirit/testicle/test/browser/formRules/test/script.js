@@ -20,9 +20,9 @@ async function walked(script) {
   await W.page.evaluate('(function () { var root = document.getElementById("zzapp"); ' + script + ' return true; }())');
   try { return await RULE.walk(W.page); } catch (e) { return null; }
 }
-const none = function (f) { return f.lost.length + f.replaced.length + f.cursor.length + f.dropped.length === 0; };
-const SLOW = { why: 'a form is typed into and given time to save' };
-const GOOD = "[1, 2].forEach(function () { var i = input(root); i.onchange = function () { ask(i.value); }; });";
+const none = function (f) { return f.lost.length + f.replaced.length + f.cursor.length + f.stuck.length === 0; };
+const SLOW = { why: 'a form is built in the page and typed into' };
+const GOOD = "[1, 2].forEach(function () { var i = input(root); i.onchange = function () { var v = i.value; i.value = ''; ask(v); }; });";
 
 test.run('it judges an app\'s own face, and no other script, on the node its runner hands it (own false)', 0.2, function () {
   return (RULE.appliesTo('spirit/app/agent/element/script.js') === true && RULE.appliesTo('spirit/element/table/row/script.js') === false && RULE.appliesTo('spirit/element/search/script.js') === false && RULE.resource === 'browser' && RULE.own === false) || false;
@@ -38,7 +38,7 @@ test.run('a headless Chrome comes up', 0.2, async function () {
   W.page = await chromePage(findChrome());
   return (!!W.page && !W.page.error) || false;
 }, test.limit.slow, { why: 'a browser is started' });
-test.run('fields saved when they are left are faulted in nothing', 0.2, async function () {
+test.run('fields saved when they are left, showing their old value again at once, are faulted in nothing', 0.2, async function () {
   const f = await walked(GOOD);
   return (!!f && f.fields === 2 && f.saved === 2 && none(f)) || false;
 }, test.limit.slow, SLOW);
@@ -62,9 +62,9 @@ test.run('a send refused before it leaves, said and with the input kept, is not 
   const f = await walked("var g = document.createElement('div'); root.appendChild(g); input(g); var n = document.createElement('span'); g.appendChild(n); button(g, 'Send', function () { n.textContent = 'pick a model first'; });");
   return (!!f && f.refusals === 1 && none(f)) || false;
 }, test.limit.slow, SLOW);
-test.run('a refused send that empties its field is faulted', 0.2, async function () {
-  const f = await walked("window.answer = false; var g = document.createElement('div'); root.appendChild(g); var a = input(g); button(g, 'Send', function () { ask(a.value).then(function () { a.value = ''; }); });");
-  return (!!f && f.refusals === 1 && f.dropped.length === 1) || false;
+test.run('a field that saves when left but keeps the typed value on screen, before the node\'s data brings it, is faulted', 0.2, async function () {
+  const f = await walked("var i = input(root); i.onchange = function () { ask(i.value); };");
+  return (!!f && f.saved === 1 && f.stuck.length === 1) || false;
 }, test.limit.slow, SLOW);
 test.run('a search\'s own box is not faulted for saving nothing', 0.2, async function () {
   const f = await walked(GOOD + " input(root, 'ps-text');");
