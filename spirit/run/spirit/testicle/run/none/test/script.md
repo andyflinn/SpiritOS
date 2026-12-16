@@ -27,3 +27,9 @@ The test plants six tiny modules in a tree of its own (one of each resource, one
 ## A load handed in (goal/G49.70)
 
 - tools.seed(key), when the caller gives it, hands tools.shared the value for that key instead of making it: the classifier hands the browser rules the page load it already made.
+
+## One node and one Chrome, handed (goal/G49.70)
+
+Andy, 2026-12-16: *"all general tests broswer or node or none, MUST rely only on the browser and the node provided."*; *"the app mount rules etc. can rely on the one provided node. you just reset it"*.
+
+- Handed a node and a Chrome (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`, `SPIRIT_CHROME_PORT`, as testicle's world hands them), the runner and every rule it runs start no other node and no other Chrome. The test starts a world as testicle does (`headLessChrome/script.js --world`), runs the runner on desk's `script.js` and watches every process the runner starts: none may be a node (`spirit/server/script.js` without `--app`) or a Chrome main process. A runner cut short by the limit is red, never a vacuous green.

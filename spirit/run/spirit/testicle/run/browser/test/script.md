@@ -16,3 +16,9 @@ The test plants two browser modules, each drawing a page for 50 ms, and one of n
 - it runs every browser module and no other, each handed this runner;
 - handed several scripts, it goes script first: every module on one script, one after the other, before the next script, in a batch (so the page rules share one page per script);
 - the servers of a script of an app whose manifest mounts one are turned on with the agent's.
+
+## One node and one Chrome, handed (goal/G49.70)
+
+Andy, 2026-12-16: *"all general tests broswer or node or none, MUST rely only on the browser and the node provided."*; *"the app mount rules etc. can rely on the one provided node. you just reset it"*.
+
+- Handed a node and a Chrome (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`, `SPIRIT_CHROME_PORT`, as testicle's world hands them), the runner and every rule it runs start no other node and no other Chrome. The test starts a world as testicle does (`headLessChrome/script.js --world`), runs the runner on the desk and contact elements and watches every process the runner starts: none may be a node (`spirit/server/script.js` without `--app`) or a Chrome main process. A runner cut short by the limit is red, never a vacuous green.
