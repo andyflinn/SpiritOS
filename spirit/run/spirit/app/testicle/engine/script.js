@@ -43,7 +43,7 @@ if (!STATE) {
 }
 fs.mkdirSync(STATE, { recursive: true });
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const TEST_MODULE = path.join(RUN, 'spirit/testicle/testModule/script.js');
+const testModule = spirit.requireScript('spirit/testicle/testModule/script.js');
 
 const db = new DatabaseSync(path.join(STATE, 'testicle.db'));
 db.exec('PRAGMA busy_timeout = 5000');
@@ -784,23 +784,20 @@ function pairs() {
   return made;
 }
 function pairsFresh() {
-  return new Promise(function (resolve, reject) {
-    execFile(process.execPath, [TEST_MODULE], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }, function (err, out) {
-      if (err) return reject(err);
-      const byFile = Object.create(null);
-      const bySuite = Object.create(null);
-      const tests = Object.create(null);
-      String(out).split('\n').filter(Boolean).forEach(function (l) {
-        const p = l.split(' ');
-        if (!inScope(p[0]) || (p[1] && !inScope(p[1]))) return;
-        if (DEBUG && (ownSuite(p[0]) || p[1] === CLASSIFY)) return;
-        tests[p[0]] = true;
-        if (!p[1]) return;
-        (byFile[p[1]] = byFile[p[1]] || []).push(p[0]);
-        (bySuite[p[0]] = bySuite[p[0]] || []).push(p[1]);
-      });
-      resolve({ byFile: byFile, bySuite: bySuite, tests: tests });
+  return Promise.resolve().then(function () {
+    const byFile = Object.create(null);
+    const bySuite = Object.create(null);
+    const tests = Object.create(null);
+    testModule.testsFor('').forEach(function (t) {
+      const p = [t.test, t.file || ''];
+      if (!inScope(p[0]) || (p[1] && !inScope(p[1]))) return;
+      if (DEBUG && (ownSuite(p[0]) || p[1] === CLASSIFY)) return;
+      tests[p[0]] = true;
+      if (!p[1]) return;
+      (byFile[p[1]] = byFile[p[1]] || []).push(p[0]);
+      (bySuite[p[0]] = bySuite[p[0]] || []).push(p[1]);
     });
+    return { byFile: byFile, bySuite: bySuite, tests: tests };
   });
 }
 
