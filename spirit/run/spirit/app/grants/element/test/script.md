@@ -30,17 +30,17 @@ panel's `grantsPanel.nodeGrants` since goal/G43.24, and what the panel draws and
 - An element refused, the container says *Grants could not be loaded.*
 - `destroy()` destroys the tabs and empties the container; destroyed before its elements load, nothing is made.
 
-## goal/G41.32, in a real browser on a scratch node
+## goal/G41.32, in a real browser on the provided node
 
-On a lab node reset to the files under test (goal/G47.3), the Grants app opened from its tile in the shell app on `/face.html`, the box's
+On the node and the browser its runner provides, starting none of its own (goal/G49.70), the Grants app opened from its tile in the shell app on `/face.html`, the box's
 bundle lines judged by real clicks: no Edit or Delete in the pane; a row pressed opens a closable tab in the app's own tab
 row, named owner-bundle (Andy: *"the tabs should name owner-bundle"*), its close button small and on the tab's right; the
 same row again makes that tab active; the close button takes the tab away and the bundle stays. The branchEditor has a
 rowForm below the others: ❌, *"Delete <bundle-name> bundle and branches"*, an arming button: one press only arms, the
 second deletes and the tab closes. A bundle deleted at the door closes its tab. A server's bundle opens read-only, with no
 form and no Delete, and the node refuses its delete. Nothing makes a server's bundle any more (node-owned adds alone since
-goal/G41.32, no bundle sync since goal/G43.20), so the test plants one in the scratch node's node.db, owned by desk, as a
-node.db made before holds it. With no tabContainer configured, as in the agent app for now, the
+goal/G41.32, no bundle sync since goal/G43.20), so the test plants one in the provided node's node.db, owned by desk, as a
+node.db made before holds it. The bundles and the row it plants are taken away before it plants and again after. With no tabContainer configured, as in the agent app for now, the
 pane has no Edit or Delete, and a press throws nothing.
 
 ## What its test must try to break

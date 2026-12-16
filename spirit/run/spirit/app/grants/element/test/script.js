@@ -9,7 +9,6 @@ const vm = require('vm');
 const { spawn, execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
@@ -64,11 +63,6 @@ function treeFiles() {
   return execSync('git ls-files --cached --others --exclude-standard -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 })
     .split('\n').filter(Boolean).filter(function (f) { return fs.existsSync(path.join(REPO, f)) && fs.statSync(path.join(REPO, f)).isFile(); });
 }
-function scratch() {
-  const root = LABH.scratchTree().root;
-  return { root: root, run: path.join(root, 'spirit', 'run') };
-}
-function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
 
 
 const U = {};
@@ -211,14 +205,28 @@ test.run('when an element is refused it says Grants could not be loaded.', 0.2, 
 
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const B = {};
+const PLANTED = ['zzOne', 'zzTwo', 'zzThree'];
+function nodeDb(fn) {
+  try {
+    const db = new (require('node:sqlite').DatabaseSync)(path.join(B.node.run, 'spirit', 'state', 'node.db'));
+    db.exec('PRAGMA busy_timeout = 5000');
+    try { fn(db); } finally { db.close(); }
+    return true;
+  } catch (e) { return false; }
+}
+async function unplant() {
+  if (!B.up) return;
+  for (const label of PLANTED) await home('spirit.bundle.delete', { owner: 'node', label: label });
+  nodeDb(function (db) {
+    db.prepare("DELETE FROM entry WHERE owner = 'spirit.app.desk' AND label = 'zzDeskOwned'").run();
+    db.prepare("DELETE FROM bundle WHERE owner = 'spirit.app.desk' AND label = 'zzDeskOwned'").run();
+  });
+}
 async function closeBundleWorld() {
   if (B.closed) return;
   B.closed = true;
-  const chrome = B.chrome;
-  try { if (chrome && chrome.sock) chrome.sock.close(); if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
-  try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
-  await stop(B.child);
-  if (B.s) { try { LABH.freeTree(B.s); } catch (e) {  } }
+  try { if (B.chrome && B.chrome.sock) B.chrome.sock.close(); } catch (e) {  }
+  await unplant();
 }
 test.after(closeBundleWorld);
 const home = async function (verb, args) {
@@ -237,14 +245,13 @@ const tabs = function () { return B.chrome.evaluate('JSON.stringify(Array.protot
 const tabNamed = async function (label) { return (await tabs()).filter(function (t) { return t.text.indexOf(label) !== -1; }); };
 const waitFor = function (fn, ms) { return H.until(fn, ms || 5000); };
 
-test.run('a scratch node comes up for the bundle lines', 0.2, async function () {
-  B.s = scratch();
-  const port = await H.freePort();
-  B.child = LABH.startNodeOn(B.s.run, port);
-  B.base = 'http://127.0.0.1:' + port;
-  B.up = !!(await H.until(function () { return home('spirit.branch').then(function (r) { return r.status === 200; }); }, 60000));
+test.run('the provided node is up for the bundle lines', 0.2, async function () {
+  B.node = await H.providedNode();
+  B.base = B.node.base;
+  B.up = !!(B.node.up && B.node.run);
+  await unplant();
   return B.up || false;
-}, test.limit.slow, { why: 'it starts a scratch node and waits for it' });
+}, test.limit.slow, { why: 'it asks the provided node and clears bundles a run before left' });
 test.run('a Chrome page opens for the bundle lines', 0.2, async function () {
   if (!B.up) return false;
   const where = H.findChrome();
@@ -264,13 +271,11 @@ test.run('three bundles of the node\'s are added', 0.2, async function () {
 test.run('a server\'s bundle is planted in the node\'s database', 0.2, async function () {
   if (!B.up) return false;
   await home('spirit.bundle.entry.add', { owner: 'node', label: 'zzOne', path: 'spirit.contact' });
-  try {
-    const db = new (require('node:sqlite').DatabaseSync)(path.join(B.s.run, 'spirit', 'state', 'node.db'));
-    db.exec('PRAGMA busy_timeout = 5000');
+  const planted = nodeDb(function (db) {
     db.prepare("INSERT INTO bundle (owner, label) VALUES ('spirit.app.desk', 'zzDeskOwned')").run();
     db.prepare("INSERT INTO entry (owner, label, path) VALUES ('spirit.app.desk', 'zzDeskOwned', 'spirit.app.desk.item.get')").run();
-    db.close();
-  } catch (e) { return false; }
+  });
+  if (!planted) return false;
   const all = await home('spirit.bundle.search', { text: '' });
   const rows = ((all.body && all.body.items) || []).map(function (i) { return parsed(i.label) || {}; });
   B.serverBundle = rows.filter(function (r) { return r.owner && r.owner !== 'node'; })[0];
@@ -361,10 +366,10 @@ test.run('zzOne pressed again opens no second tab, and its tab is active', 0.2, 
   if (!B.tile) return false;
   await waitFor(function () { return shown('zzTwo'); });
   await click('zzOne', '#zzBox .bundle-selector-face-pane');
-  await H.sleep(800);
+  await waitFor(function () { return tabNamed('zzOne').then(function (t) { return t.some(function (x) { return x.on; }); }); });
   const again = await tabNamed('zzOne');
   return again.length === 1 && again[0].on ? true : false;
-}, test.limit.slow, { why: 'it presses a tile and waits 800 ms' });
+}, test.limit.quick);
 
 test.run('the close button takes the zzOne tab away', 0.2, async function () {
   if (!B.tile) return false;
@@ -386,7 +391,7 @@ test.run('one press of the Delete row only arms it, and the bundle stays', 0.2, 
   await waitFor(function () { return pageText().then(function (t) { return t.indexOf('Delete zzTwo bundle and entries') !== -1; }); });
   B.hadTwo = (await tabNamed('zzTwo')).length === 1;
   const pressedOnce = await B.chrome.evaluate('(function () { var f = ' + DELBTN + '; var b = f && f.querySelector("button"); if (!b) return false; b.click(); return true; }())');
-  await H.sleep(500);
+  await waitFor(function () { return B.chrome.evaluate('(function () { var f = ' + DELBTN + '; var b = f && f.querySelector("button"); return !!b && b.hasAttribute("data-armed"); }())'); });
   return pressedOnce === true && (await home('spirit.bundle.get', { owner: 'node', label: 'zzTwo' })).status === 200 ? true : false;
 }, test.limit.quick);
 test.run('the second press of the Delete row deletes the bundle', 0.2, async function () {
@@ -461,7 +466,6 @@ test.run('a bundle editor with no tabContainer configured lists the bundles with
 test.run('a row in that bundle editor is pressed', 0.2, async function () {
   if (!B.page) return false;
   const pressed = await click('zzOne', '#zzAgentLike');
-  await H.sleep(500);
   return pressed || false;
 }, test.limit.quick);
 test.run('a press on a row throws nothing', 0.2, function () {
@@ -485,13 +489,6 @@ async function wcall(base, verb, args) {
     return { status: r.status, text: text, body: parsed(text) };
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
-async function wboot(run) {
-  const port = await H.freePort();
-  const child = LABH.startNodeOn(run, port);
-  const base = 'http://127.0.0.1:' + port;
-  const up = await H.until(function () { return wcall(base, 'spirit.branch').then(function (r) { return r.status === 200; }); }, 60000);
-  return { child: child, base: base, up: !!up };
-}
 const HANDS = '(function () {' +
   'function box() { return document.getElementById("zzBox"); }' +
   'function seen(e) { return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; }' +
@@ -513,9 +510,6 @@ const wwaitFor = function (expr, ms) { return H.until(function () { return R.c.e
 {
   test.after(async function () {
     try { if (R.c && R.c.sock) R.c.sock.close(); } catch (e) {  }
-    try { if (R.c && R.c.kid) R.c.kid.kill(); } catch (e) {  }
-    if (R.N) await stop(R.N.child);
-    if (R.s) { try { LABH.freeTree(R.s); } catch (e) {  } }
   });
 
   const PARTS = SPIRIT.appParts('spirit/app/' + NAME);
@@ -587,12 +581,11 @@ const wwaitFor = function (expr, ms) { return H.until(function () { return R.c.e
   }, test.limit.quick);
 
 
-  test.run('a scratch node comes up', 0.2, async function () {
+  test.run('the provided node is up for the wrapper', 0.2, async function () {
     await closeBundleWorld();
-    R.s = scratch();
-    R.N = await wboot(R.s.run);
+    R.N = await H.providedNode();
     return R.N.up || false;
-  }, test.limit.slow, { why: 'it starts a scratch node' });
+  }, test.limit.slow, { why: 'it asks the provided node' });
 
   test.run('the node lists Files as intrinsic', 0.2, async function () {
     if (!R.N || !R.N.up) return false;
@@ -647,10 +640,10 @@ const wwaitFor = function (expr, ms) { return H.until(function () { return R.c.e
   }, test.limit.quick);
   test.run('its Grants tab draws the grants panel, configured', 0.2, async function () {
     if (!R.page) return false;
-    await H.sleep(1500);
+    await wwaitFor('count("[data-grants=line]") > 0 || /not configured|could not be loaded/i.test(text())', 8000);
     const grText = await T('text()');
     return R.grOpen && !/not configured|could not be loaded/i.test(grText) ? true : false;
-  }, test.limit.slow, { why: 'it waits 1.5 s for the panel to draw' });
+  }, test.limit.quick);
   test.run('over the tiles one bar is in view, 🔒 Grants', 0.2, async function () {
     if (!R.page) return false;
     const grBars = await T('bars()');
