@@ -6,7 +6,7 @@
   var T = {
     members: MEMBERS,
     defaultValue: function () { return {"url":"http://127.0.0.1:45993"}; },
-    ruleDescription: function () { return "a relay this node added, joined, faced or left: its address, and its key, the face name and email, or the label where the verb hands them back"; },
+    ruleDescription: function () { return "a relay this node added, joined, faced or left: its address, and its key, face name, email or label where given"; },
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) no("a contactLink is an object");
       var sp = spiritOf();

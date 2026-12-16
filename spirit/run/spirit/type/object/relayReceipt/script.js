@@ -6,7 +6,7 @@
   var T = {
     members: MEMBERS,
     defaultValue: function () { return {"status":0,"hash":"0"}; },
-    ruleDescription: function () { return "a relay's receipt for a packet posted to it: the status, the packet's hash, the time it grants for the answer, and the answer itself, from, text and sig, when it came back while the post was held"; },
+    ruleDescription: function () { return "a relay's receipt for a posted packet: status, hash, the time granted, and the answer (from, text, sig) if it came back"; },
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) no("a relayReceipt is an object");
       var sp = spiritOf();
