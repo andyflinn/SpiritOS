@@ -3,7 +3,6 @@ function underTest(p) { return require('../../../../../script.js').requireScript
 const S = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const { until, findChrome, scratchNode, chromePage } = H;
@@ -17,7 +16,10 @@ const owed = function (app) { return Object.keys(OWED_AT).filter(function (n) { 
 const idOf = function (app) { return S.dottedPath('spirit/app/' + app); };
 const hasServer = function (app) { const d = path.join(RUN, 'spirit', 'app', app); return fs.existsSync(path.join(d, 'manifest.json')) && fs.existsSync(path.join(d, 'server', 'script.js')); };
 
-const W = { node: null, page: null, fail: false, reports: {} };
+const PAGE = S.requireScript('spirit/testicle/test/browser/pageRules/script.js');
+const W = {};
+function fresh() { Object.keys(W).forEach(function (k) { delete W[k]; }); Object.assign(W, { node: null, page: null, fail: false, reports: {}, judged: {} }); }
+fresh();
 function cleanup() {
   test.after(async function () {
     try { if (W.page && W.page.sock) W.page.sock.close(); } catch (e) {  }
@@ -35,10 +37,34 @@ function answers(page) {
     new Promise(function (r) { setTimeout(function () { r(false); }, HANG_MS); })]);
 }
 
-async function world() {
+async function heldOn(page, app) {
+  const keys = JSON.stringify(owed(app).map(function (n) { return ['app', app, OWED_AT[n]]; }));
+  let held = [];
+  await until(async function () {
+    const h = await page.evaluate('(function () { var r = window.spirit || {}; return ' + keys + '.filter(function (k) { return k.reduce(function (o, x) { return o == null ? undefined : o[x]; }, r) !== undefined; }).map(function (k) { return k[2]; }); }())');
+    held = (Array.isArray(h) ? h : []).map(function (at) { return Object.keys(OWED_AT).filter(function (n) { return OWED_AT[n] === at; })[0]; });
+    return held.length === owed(app).length;
+  }, SETTLE_LIMIT_MS);
+  return { held: held, owed: owed(app) };
+}
+async function sharedLoad(rel, tools) {
+  const P = await PAGE.opened(rel, tools);
+  if (P.fail || !P.page || P.debugStatus !== 200) { W.reports[rel] = { fail: true }; return P; }
+  if (P.noElement) { W.reports[rel] = { none: true }; return P; }
+  if (P.stage !== 'mounted') { W.reports[rel] = { fail: true }; return P; }
+  W.reports[rel] = await heldOn(P.page, appOf(rel));
+  return P;
+}
+async function world(tools) {
   if (!TARGETS.length) { W.fail = true; return; }
   const chrome = findChrome();
   if (!chrome) { W.fail = true; return; }
+  const one = tools && typeof tools.shared === 'function' && TARGETS.length === 1 ? TARGETS[0] : '';
+  if (one) {
+    const P = await sharedLoad(one, tools);
+    if (P.fail || !P.page) { W.fail = true; sayWorld(); W.worldSaid = true; judge(one); return; }
+    if (!judgedApps().length) { sayWorld(); W.worldSaid = true; judge(one); return; }
+  }
   const apps = Array.from(new Set(TARGETS.map(appOf))).filter(hasServer);
   const chromeStarted = process.env.SPIRIT_CHROME_PORT ? Promise.resolve(null) : H.sharedChrome(chrome);
   W.node = await scratchNode({ servers: apps.map(function (n) { return S.dottedPath('spirit/app/' + n); }) });
@@ -62,7 +88,8 @@ async function world() {
   sayWorld();
   W.worldSaid = true;
   const closePage = function () { try { if (W.page && W.page.sock) W.page.sock.close(); } catch (e) {  } try { if (W.page && W.page.kid) W.page.kid.kill(); } catch (e) {  } try { if (W.page && W.page.profile) fs.rmSync(W.page.profile, { recursive: true, force: true }); } catch (e) {  } W.page = null; };
-  for (const rel of TARGETS) {
+  if (one) judge(one);
+  for (const rel of one ? [] : TARGETS) {
     closePage();
     W.page = await chromePage(chrome);
     if (W.page.error) { W.reports[rel] = { fail: true }; continue; }
@@ -83,14 +110,7 @@ async function world() {
       judge(rel);
       continue;
     }
-    const keys = JSON.stringify(owed(app).map(function (n) { return ['app', app, OWED_AT[n]]; }));
-    let held = [];
-    await until(async function () {
-      const h = await W.page.evaluate('(function () { var r = window.spirit || {}; return ' + keys + '.filter(function (k) { return k.reduce(function (o, x) { return o == null ? undefined : o[x]; }, r) !== undefined; }).map(function (k) { return k[2]; }); }())');
-      held = (Array.isArray(h) ? h : []).map(function (at) { return Object.keys(OWED_AT).filter(function (n) { return OWED_AT[n] === at; })[0]; });
-      return held.length === owed(app).length;
-    }, SETTLE_LIMIT_MS);
-    W.reports[rel] = { held: held, owed: owed(app) };
+    W.reports[rel] = await heldOn(W.page, app);
     judge(rel);
   }
   closePage();
@@ -205,6 +225,7 @@ function sayWorld() {
   test.run('there are scripts under spirit/app/ to judge, a scratch node with their apps\' servers on, and a Chrome page', 0.2, function () { return !W.fail || false; }, test.limit.quick);
 }
 function judge(rel) {
+  W.judged[rel] = true;
   const r = W.reports[rel];
   if (r && r.none) return;
   if (r && r.owed && !r.owed.length) return;
@@ -222,24 +243,30 @@ function appliesTo(scriptPath) {
   const p = String(scriptPath || '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
   return !p || p.indexOf('spirit/app/') === 0;
 }
-function start(R) {
-  TARGETS = (R.given.length ? R.given : execFileSync('git', ['ls-files', '--', 'spirit/app'], { cwd: RUN, encoding: 'utf8' }).split('\n')).filter(inReach);
-  world().then(null, function () { W.fail = true; }).then(function () {
+function start(R, tools) {
+  TARGETS = (R.given.length ? R.given : tools.files().all.filter(function (f) { return f.indexOf('spirit/app/') === 0; })).filter(inReach);
+  return world(R.shared ? tools : null).then(null, function () { W.fail = true; }).then(function () {
     if (!W.worldSaid) sayWorld();
-    TARGETS.forEach(function (rel) { if (!(rel in W.reports) && W.fail) judge(rel); });
+    TARGETS.forEach(function (rel) { if (!W.judged[rel] && W.fail) judge(rel); });
     if (!W.apps) { W.appsFail = true; judgedApps().forEach(function (k) { judgeApp(Object.assign({ key: k }, declared(k))); }); }
     cleanup();
     test.release();
   });
 }
 function checks(scriptPath, tools) {
+  if (scriptPath && typeof tools.shared === 'function') {
+    fresh();
+    test = tools.test;
+    test.hold();
+    return start({ given: [String(scriptPath)], shared: true }, tools);
+  }
   const R = tools.appWorld || (tools.appWorld = { given: [], started: false });
   if (scriptPath) R.given.push(String(scriptPath));
   if (R.started) return;
   R.started = true;
   test = tools.test;
   test.hold();
-  setImmediate(function () { start(R); });
+  setImmediate(function () { start(R, tools); });
 }
 
 const FORBIDS_NAMES = [];

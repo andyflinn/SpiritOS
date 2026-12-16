@@ -16,6 +16,40 @@ test.run('it hands out appliesTo, its resource browser, own true, its forbids an
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
+const HANDED = 'spirit/app/desk/element/desk/script.js';
+async function judgedOnHanded(holds) {
+  const asked = { evaluate: 0, keys: [] };
+  const page = { evaluate: function () { asked.evaluate += 1; return Promise.resolve(holds); } };
+  const said = {};
+  let released = null;
+  const done = new Promise(function (r) { released = r; });
+  const T = {
+    limit: test.limit,
+    run: function (title, severity, body) { const v = body(); said[title] = v === true; },
+    forScript: function (rel, fn) { fn(); },
+    hold: function () {  },
+    release: function () { released(); },
+    after: function () {  }
+  };
+  const tools = {
+    test: T,
+    files: function () { return { all: [HANDED], scripts: [HANDED] }; },
+    shared: function (key) { asked.keys.push(key); return Promise.resolve({ stage: 'mounted', fail: false, debugStatus: 200, report: { state: 'mounted' }, page: page }); }
+  };
+  RULE.checks(HANDED, tools);
+  const ended = await Promise.race([done.then(function () { return true; }), sleep(60000).then(function () { return false; })]);
+  return { ended: ended, asked: asked, said: said };
+}
+const HELD_TITLE = 'mounted alone with its app\'s server on, it loaded its own app\'s script.js and client/script.js';
+test.run('handed a load shared by the runner, it judges the script on that load: asked for the shared page of the script, the page holding its app\'s script.js and client/script.js, it is green', 0.4, async function () {
+  const r = await judgedOnHanded(['verbs', 'client']);
+  return (r.ended && r.asked.keys.indexOf('page:' + HANDED) !== -1 && r.asked.evaluate > 0 && r.said[HELD_TITLE] === true) || false;
+}, test.limit.slow, { why: 'it waits on the rule\'s judgement of a handed page' });
+test.run('handed a load shared by the runner whose page holds neither its app\'s script.js nor client/script.js, it is red', 0.4, async function () {
+  const r = await judgedOnHanded([]);
+  return (r.ended && r.asked.evaluate > 0 && r.said[HELD_TITLE] === false) || false;
+}, test.limit.slow, { why: 'it waits on the rule\'s judgement of a handed page' });
+
 const ELEMENTS = ['spirit/app/testicle/element/script.js', 'spirit/app/desk/element/appHeader/script.js', 'spirit/app/desk/element/script.js',
   'spirit/app/desk/element/desk/script.js', 'spirit/app/desk/element/deskDetails/script.js', 'spirit/app/chat/element/contactLabel/script.js'];
 const HANG = 'spirit/app/testicle/zzBrowserHang.js';

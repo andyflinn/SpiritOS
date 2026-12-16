@@ -391,7 +391,27 @@ async function loadMount(P, page, node, rel) {
   if (P.watchId) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: P.watchId });
   return P;
 }
-async function session() {
+function closeOf(P) {
+  return async function () {
+    const page = P.page; const node = P.node;
+    if (page && page.sock) try { page.sock.close(); } catch (e) {  }
+    if (page && page.kid) try { page.kid.kill(); } catch (e) {  }
+    if (node && !node.shared) {
+      try { if (typeof node.release === 'function') await node.release(); else SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
+    }
+    if (page && page.profile) { if (page.kid && page.kid.exitCode === null && page.kid.signalCode === null && page.kid.once) await new Promise(function (r) { page.kid.once('exit', r); }); try { fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  } }
+  };
+}
+function opened(one, tools) {
+  const make = function () { return bounded(open(one)).then(function (P) { if (!P.close) P.close = closeOf(P); return P; }); };
+  return tools && typeof tools.shared === 'function' ? tools.shared('page:' + one, make) : make();
+}
+async function session(tools) {
+  const P = await opened(rel, tools);
+  if (P.stage !== 'mounted') return P;
+  return bounded(probes(P));
+}
+async function open(rel) {
   const P = { stage: 'chrome', fail: false };
   const chrome = findChrome();
   if (!chrome) { P.fail = true; return P; }
@@ -423,13 +443,17 @@ async function session() {
   OPENED.push(page);
   drawing = P;
   if (page.error) { P.fail = true; return P; }
-  const quiet = quietOf(page);
   await loadMount(P, page, node, rel);
   if (P.debugStatus !== 200) return P;
   const report = P.report;
   if (report && report.state === 'failed' && /(?:places|hands back) no element with a create/.test(report.error)) { P.noElement = true; P.stage = 'no element'; return P; }
   if (!report || report.state !== 'mounted') return P;
   P.stage = 'mounted';
+  return P;
+}
+async function probes(P) {
+  const page = P.page;
+  const quiet = quietOf(page);
 
   P.unbounded = JSON.parse(await page.evaluate('JSON.stringify(Array.prototype.map.call(document.getElementById("mount-box").report.box.children, function (el) { var cs = getComputedStyle(el); return { x: cs.overflowX, y: cs.overflowY }; }).filter(function (b) { return b.x === "visible" || b.y === "visible"; }))'));
   P.boxCount = await page.evaluate('document.getElementById("mount-box").report.box.children.length');
@@ -793,15 +817,7 @@ function oneFile(P) {
   pageAfter(P);
 }
 function pageAfter(P) {
-  test.after(async function () {
-    const page = P.page; const node = P.node;
-    if (page && page.sock) try { page.sock.close(); } catch (e) {  }
-    if (page && page.kid) try { page.kid.kill(); } catch (e) {  }
-    if (node && !node.shared) {
-      try { if (typeof node.release === 'function') await node.release(); else SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
-    }
-    if (page && page.profile) { if (page.kid && page.kid.exitCode === null && page.kid.signalCode === null && page.kid.once) await new Promise(function (r) { page.kid.once('exit', r); }); try { fs.rmSync(page.profile, { recursive: true, force: true }); } catch (e) {  } }
-  });
+  test.after(closeOf(P));
 }
 
 function handedMissing() { test.run('the file it was handed is there', 0.2, function () { return false; }, test.limit.quick); }
@@ -816,13 +832,13 @@ function checks(scriptPath, tools) {
     if (EXEMPT.indexOf(rel) !== -1) return Promise.resolve();
     if (!full) { handedMissing(); return Promise.resolve(); }
     if (!pageScript(rel)) { handedNoPage(); return Promise.resolve(); }
-    return bounded(session()).then(oneFile);
+    return session(tools).then(oneFile);
   }
   return (async function () {
     useScript(one);
     const d = { rel: rel, full: full };
     if (EXEMPT.indexOf(rel) !== -1) { test.forScript(rel, function () {  }); return; }
-    d.P = d.full && pageScript(d.rel) ? await bounded(session()) : null;
+    d.P = d.full && pageScript(d.rel) ? await session(tools) : null;
     OPENED.splice(0).concat(d.P && d.P.page ? [d.P.page] : []).forEach(function (pg) {
       try { if (pg.sock) pg.sock.close(); } catch (e) {  }
       try { if (pg.kid) pg.kid.kill(); } catch (e) {  }
@@ -837,4 +853,4 @@ function checks(scriptPath, tools) {
 }
 
 const FORBIDS_NAMES = [];
-module.exports = { loadMount: loadMount, appliesTo: appliesTo, resource: 'browser', own: false, forbids: FORBIDS_NAMES, checks: checks };
+module.exports = { loadMount: loadMount, opened: opened, appliesTo: appliesTo, resource: 'browser', own: false, stage: 1, forbids: FORBIDS_NAMES, checks: checks };
