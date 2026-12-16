@@ -390,3 +390,18 @@ test.run('the world, told reset, starts its node again on the same address with 
     return (!!r && r.up === true && r.base === world.base && answers === 200 && !fs.existsSync(path.join(state, 'zzLeft.json')) && fs.readFileSync(path.join(state, 'identity.json'), 'utf8') === id) || false;
   } finally { try { w.stdin.end(); } catch (e) {  } }
 }, test.limit.long, { why: 'it starts a world, plants state, and resets it' });
+test.run('standInOn stands an app\'s server in on the provided node and puts the real one back after: its verb answers the fixed answer, then the file is as before and the verb gone', 0.6, async function () {
+  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  const node = await H.providedNode({});
+  if (!node.up) return false;
+  const fs = require('fs');
+  const path = require('path');
+  const file = path.join(node.run, 'spirit', 'app', 'desk', 'server', 'script.js');
+  const was = fs.readFileSync(file, 'utf8');
+  const ask = function (call) { return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: {} }) }).then(function (r) { return r.text(); }, function () { return ''; }); };
+  const s = await H.standInOn(node, 'spirit.app.desk', { zzping: { ok: 'zzstood' } });
+  const said = await ask('spirit.app.desk.zzping');
+  await s.undo();
+  const after = await ask('spirit.app.desk.zzping');
+  return (s.up && /zzstood/.test(said) && fs.readFileSync(file, 'utf8') === was && !/zzstood/.test(after)) || false;
+}, test.limit.long, { why: 'it stands a server in on the provided node, asks it, and puts the real one back' });

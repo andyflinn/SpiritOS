@@ -442,15 +442,35 @@ function runAsPage(file, context, src) {
   return box.exports;
 }
 
+function standInText(answers) {
+  const verbs = answers && typeof answers === 'object' ? answers : {};
+  return "'use strict';\n// A STAND-IN, written by spirit/testicle/headLessChrome/script.js standIn for a test: it serves fixed answers and publishes nothing.\n" +
+    "require('../../../script.js');\nconst ANSWERS = " + JSON.stringify(verbs) + ";\nconst served = {};\n" +
+    "Object.keys(ANSWERS).forEach(function (v) { served[v] = { request: {}, reply: ANSWERS[v], accepts: function (a) { return a !== null && typeof a === 'object'; }, handler: function () { return ANSWERS[v]; } }; });\n" +
+    "spirit.requireScript('spirit/server/app/script.js').serve(served);\n";
+}
 function standIn(run, appId, answers) {
   const file = path.join(run, ...SPIRIT.appParts(SPIRIT.slashedPath(String(appId))).server.split('/'));
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const verbs = answers && typeof answers === 'object' ? answers : {};
-  fs.writeFileSync(file, "'use strict';\n// A STAND-IN, written by spirit/testicle/headLessChrome/script.js standIn for a test: it serves fixed answers and publishes nothing.\n" +
-    "require('../../../script.js');\nconst ANSWERS = " + JSON.stringify(verbs) + ";\nconst served = {};\n" +
-    "Object.keys(ANSWERS).forEach(function (v) { served[v] = { request: {}, reply: ANSWERS[v], accepts: function (a) { return a !== null && typeof a === 'object'; }, handler: function () { return ANSWERS[v]; } }; });\n" +
-    "spirit.requireScript('spirit/server/app/script.js').serve(served);\n");
+  fs.writeFileSync(file, standInText(answers));
   return file;
+}
+async function standInOn(node, appId, answers, test) {
+  const id = String(appId);
+  const post = function (call, args) { return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) }).then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; }); };
+  const asked = function (verb) { return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: id + '.' + verb, args: {} }) }).then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); }, function () { return { status: 0, text: '' }; }); };
+  const P = SPIRIT.requireScript('spirit/testicle/planter/script.js').planter(node.run, null);
+  const verbs = Object.keys(answers && typeof answers === 'object' ? answers : {});
+  const rel = SPIRIT.appParts(SPIRIT.slashedPath(id)).server;
+  const toggle = async function () { await post('spirit.app.active', { key: id, active: false }); await post('spirit.app.active', { key: id, active: true }); };
+  P.plant(rel, standInText(answers));
+  await toggle();
+  const first = verbs[0];
+  const up = !first || await until(function () { return asked(first).then(function (r) { return r.status === 200 && r.text === JSON.stringify(answers[first]); }); }, 30000);
+  let undone = false;
+  const undo = async function () { if (undone) return; undone = true; P.restore(); await toggle(); if (first) await until(function () { return asked(first).then(function (r) { return r.status !== 0 && !/app-not-running/.test(r.text) && r.text !== JSON.stringify(answers[first]); }); }, 30000); };
+  if (test && typeof test.after === 'function') test.after(undo);
+  return { up: !!up, file: path.join(node.run, ...rel.split('/')), undo: undo };
 }
 function publisher(node, appId) {
   const id = String(appId);
@@ -472,7 +492,7 @@ function publisher(node, appId) {
   return { send: send, play: play };
 }
 
-module.exports = { providedNode: providedNode, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
+module.exports = { standInOn: standInOn, providedNode: providedNode, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
 
 if (require.main === module && process.argv.indexOf('--world') !== -1) {
   (async function () {
