@@ -505,6 +505,7 @@ if (require.main === module && process.argv.indexOf('--world') !== -1) {
       if (ended) return;
       ended = true;
       try { if (chrome) await browserJob.stop(); } catch (e) {  }
+      try { if (node && node.name) LAB.get().stopNode(node.name); } catch (e) {  }
       try { if (node && node.release) await node.release(); } catch (e) {  }
       process.exit(0);
     };
