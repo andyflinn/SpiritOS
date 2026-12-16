@@ -860,7 +860,7 @@ function apply(changed, P) {
       scriptUp(rel);
       if (rel !== 'spirit/script.js') dependency.dependents(rel).forEach(function (d) { const own = ownTestOf(d); if (d !== rel && there(d) && there(own)) suiteUp(d, own); });
     });
-    if (shaped) suiteTable.reds().forEach(function (r) { if (isGeneral(r.suite) && there(r.script) && there(r.suite)) suiteUp(r.script, r.suite); });
+    if (shaped) suiteTable.reds().forEach(function (r) { const why = (suiteTable.get(r.script, r.suite) || {}).reason; if (isGeneral(r.suite) && there(r.script) && there(r.suite) && why !== 'hung' && why !== 'crashed') suiteUp(r.script, r.suite); });
     if (shaped) dropStale();
     written.forEach(function (p) {
       const r = suiteTable.get(p[0], p[1]);
