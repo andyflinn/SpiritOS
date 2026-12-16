@@ -62,7 +62,7 @@ function contactOver(source, heard) {
   };
 }
 function answered(rows) { return { status: 200, text: '', body: { name: '', rows: rows, ownedUrls: [], claimedUrls: [], mustPick: false, relayStatus: {}, more: false } }; }
-const CARD = { ok: true, name: 'Andy', description: 'a node', key: 'NODEKEY+INFO==' };
+const CARD = { name: 'Andy', description: 'a node', key: 'NODEKEY+INFO==' };
 
 function world(o) {
   const opt = o || {};
@@ -257,7 +257,7 @@ test.run('no key is shown, neither the node\'s nor a relay\'s', 0.2, function ()
   return (!/NODEKEY|RELAYKEY/.test(all) && !/\bkey\b/i.test(said.replace(/cipher key/g, ''))) ? true : false;
 }, test.limit.quick);
 test.run('a card refused is said in the node\'s words, and nothing is kept', 0.2, async function () {
-  refused = world({ card: function () { return { status: 403, body: { ok: false, error: 'owner only' } }; } });
+  refused = world({ card: function () { return { status: 403, body: { error: 'owner only' } }; } });
   h2 = node('<container>');
   m2 = refused.els.nodeInfo.create(h2, {});
   await m2.ready;
@@ -450,7 +450,7 @@ function formsPart() {
   }
   function under(n) { const out = []; (function walk(x) { x.nodes.concat(x.kids).forEach(function (c) { out.push(c); walk(c); }); }(n)); return out; }
 
-  const CARD = { ok: true, name: 'Andy', description: 'a node', key: 'NODEKEY+INFO==' };
+  const CARD = { name: 'Andy', description: 'a node', key: 'NODEKEY+INFO==' };
   function rows(starred) {
     const MAIL = { sendMail: true };
     return [

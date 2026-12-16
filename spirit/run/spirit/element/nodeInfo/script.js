@@ -103,7 +103,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       }).then(function (r) {
         if (gone) return;
         var card = r && r.body;
-        if (!card || !card.ok) { say((card && card.error) || 'spirit.card did not answer'); return; }
+        if (!card || r.status !== 200) { say((card && card.error) || 'spirit.card did not answer'); return; }
         ANSWER['spirit/script.js'].client.card.keep(card);
       });
     }, function () { say('Info could not be loaded.'); });

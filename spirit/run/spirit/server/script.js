@@ -1170,11 +1170,11 @@ catch (e) {
       readJsonBody(rq).then(function () {
         const said = nodeCard.rotate(ROOT_DIR);
         let relays = 0;
-        if (said.ok) {
+        if (said.status < 400) {
           try { relays = peerRouter ? peerRouter.handOverCardEverywhere() : 0; } catch (e) { relays = 0; }
         }
-        rs.writeHead(said.ok ? 200 : said.status, { 'Content-Type': 'application/json; charset=utf-8' });
-        rs.end(JSON.stringify(Object.assign({ relays: relays }, said)));
+        rs.writeHead(said.status, { 'Content-Type': 'application/json; charset=utf-8' });
+        rs.end(JSON.stringify(said.status < 400 ? { relays: relays, at: said.at } : { code: said.code, error: said.error }));
       }).catch(function (e) { bodyRefused(rq, rs, e, true); });
     } },
   });

@@ -90,7 +90,7 @@ function world(answer) {
   w.E = win.spirit.element || {}; w.win = win;
   return w;
 }
-const stored = function (name, args) { return { status: 200, body: { ok: true, name: String(args.name).trim() } }; };
+const stored = function (name, args) { return { status: 200, body: { name: String(args.name).trim() } }; };
 
 let w, host, el, input, rf, save, said, inSpan, spanText, nameBefore, c, N, r, h2, i2, s2;
 test.run('spirit/element/changeMyLabel/script.js exists', 0.2, function () {
@@ -191,7 +191,7 @@ test.run('its Save is handed to the rowForm as press, and the press settles only
   return (asked === 3 && at === 'saved') ? true : false;
 }, test.limit.quick);
 test.run('the node\'s refusal is said beside the field', 0.2, async function () {
-  r = world(function () { return { status: 200, body: { ok: false, error: 'name reserved' } }; });
+  r = world(function () { return { status: 400, body: { error: 'name reserved' } }; });
   await settle();
   h2 = node('host');
   r.E.changeMyLabel.create(h2);

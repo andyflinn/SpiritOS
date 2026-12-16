@@ -424,12 +424,12 @@ test.run('wait remove takes call=zzseq.ping out again', 0.4, async function () {
   return (p.ended && p.out.indexOf(SEQ) === -1) || false;
 }, test.limit.slow, { why: 'it runs console.js twice' });
 
-test.run('at spirit.app, "active key=spirit.app.icons active=true" answers ok, through the function its api.js names', 0.4, async function () {
+test.run('at spirit.app, "active key=spirit.app.icons active=true" answers the empty object, through the function its api.js names', 0.4, async function () {
   if (!up()) return false;
   await go('path <<');
   await go('path app');
   const p = await go('active key=spirit.app.icons active=true');
   await go('path <<');
   const o = json(p.out);
-  return (p.ended && p.code === 0 && !!o && o.ok === true) || false;
+  return (p.ended && p.code === 0 && !!o && typeof o === 'object' && Object.keys(o).length === 0) || false;
 }, test.limit.slow, { why: 'it runs console.js four times' });

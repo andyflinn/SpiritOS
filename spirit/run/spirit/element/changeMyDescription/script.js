@@ -39,7 +39,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       if (bad) { say(bad, true); return Promise.resolve(); }
       return root.spirit.callOutcome(Promise.resolve(root.spirit.readyPromise).then(function () { return keepAnswer('spirit/script.js'); }).then(function (s) { return s['set.description']({ description: input.value }); })).then(function (r) {
         var body = (r && r.body) || {};
-        if (!body.ok) { say(body.error || 'could not save', true); return; }
+        if (!r || r.status !== 200) { say(body.error || 'could not save', true); return; }
         card().keep({ description: String(body.description == null ? '' : body.description) });
         say('saved', false);
       }, function (e) { say((e && e.message) || 'could not save', true); });

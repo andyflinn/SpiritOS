@@ -107,7 +107,7 @@ function world(answer) {
   w.button = function (host) { return host.querySelector('[data-rotate]'); };
   return w;
 }
-const rotated = function () { return { status: 200, body: { ok: true, at: 2, relays: 1 } }; };
+const rotated = function () { return { status: 200, body: { at: 2, relays: 1 } }; };
 
 let w, at, E, host, made, said, missing, b, a, rot, after, slow, h2, b2, busy, no, h3, b3, again, none, h4, b4, h5,
   b5, late, letGo, h6, m6;
@@ -209,7 +209,7 @@ test.run('once the key is rotated, the explanation stays', 0.2, function () {
   return (EXPLAINED.every(function (l) { return after.indexOf(l) !== -1; })) ? true : false;
 }, test.limit.quick);
 test.run('once the node is asked, the button is drawn disabled until the answer lands', 0.2, async function () {
-  slow = world(function () { return { wait: true, body: { ok: true, at: 3, relays: 2 } }; });
+  slow = world(function () { return { wait: true, body: { at: 3, relays: 2 } }; });
   h2 = node('<div>');
   slow.win.spirit.element.rotateKey.create(h2, {});
   await settle();
@@ -229,7 +229,7 @@ test.run('the node\'s late answer, when it lands, is said', 0.2, async function 
   return (slow.calls.length === 1 && /number 3, handed to 2 relay/.test(words(h2))) ? true : false;
 }, test.limit.quick);
 test.run('the node\'s refusal is said, escaped, and nothing claims a rotation', 0.2, async function () {
-  no = world(function () { return { status: 403, body: { ok: false, code: 'owner-only', error: 'owner <only>' } }; });
+  no = world(function () { return { status: 403, body: { code: 'owner-only', error: 'owner <only>' } }; });
   h3 = node('<div>');
   no.win.spirit.element.rotateKey.create(h3, {});
   await settle();

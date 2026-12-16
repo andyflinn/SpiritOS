@@ -67,7 +67,7 @@ wsl's three, and Andy: *"cw, fix the console. push it"*; then cw's own fix of th
   every app, is spirit/testicle/test/app/any/folderRules/script.js's rule 8 (Andy: *"let the verb list be checked by a general test like
   app-child-general"*);
 - a double quote typed `\"` inside a quoted value arrives as one: `setDescription description="a \"quoted\" word"`;
-- at spirit.app, `active key=icons active=true` answers ok, through the function the branch's api.js names for it;
+- at spirit.app, `active key=icons active=true` answers the empty object, through the function the branch's api.js names for it;
 - a wait-row added while a wait runs, with a row arriving meanwhile, is still in `wait list` once that wait has ended;
 - `remote` and `DEBUG` are offered at `spirit.app.agent`, a new-format app with a server (its app row's `nodeMount`), and not at
   `spirit.app.pullorigin`, a cgi app with no server (goal/G49.31).

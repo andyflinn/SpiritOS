@@ -623,24 +623,22 @@ function createHub(rootDir) {
   function handleNodeCard(req, res) {
     var card = nodeCard.read(rootDir);
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify(Object.assign({ ok: true }, card)));
+    res.end(JSON.stringify(card));
   }
 
   function handleNodeName(req, res, readJsonBody) {
     readJsonBody(req).then(function (body) {
       var said = nodeCard.setName(rootDir, body && body.name);
-      res.writeHead(said.ok ? 200 : said.status,
-        { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify(said));
+      res.writeHead(said.status, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(said.status < 400 ? { name: said.name } : { error: said.error }));
     }).catch(function () { fail(res, 400, 'Invalid JSON body'); });
   }
 
   function handleNodeDescription(req, res, readJsonBody) {
     readJsonBody(req).then(function (body) {
       var said = nodeCard.setDescription(rootDir, body && body.description);
-      res.writeHead(said.ok ? 200 : said.status,
-        { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify(said));
+      res.writeHead(said.status, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(said.status < 400 ? { description: said.description } : { error: said.error }));
     }).catch(function () { fail(res, 400, 'Invalid JSON body'); });
   }
 

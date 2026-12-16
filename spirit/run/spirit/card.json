@@ -1,11 +1,5 @@
 {
-  "description": "What this node tells strangers about itself: {ok, name, description, publicKey, descriptionMax}. The key exists from the node's first boot, before it listens.",
+  "description": "What this node tells strangers about itself: a card, {name, description, publicKey, descriptionMax}. The key exists from the node's first boot, before it listens.",
   "request": {},
-  "reply": {
-    "ok": "spirit/type/boolean/script.js",
-    "name": "spirit/type/string/labelSelect/script.js",
-    "description": "spirit/type/string/descriptionSelect/script.js",
-    "publicKey": "spirit/type/string/IDNew/script.js",
-    "descriptionMax": "spirit/type/number/integer/script.js"
-  }
+  "reply": "spirit/type/object/card/script.js"
 }

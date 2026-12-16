@@ -87,7 +87,7 @@ function world(answer) {
   w.E = win.spirit.element || {}; w.win = win;
   return w;
 }
-const stored = function (name, args) { return { status: 200, body: { ok: true, description: String(args.description).trim() } }; };
+const stored = function (name, args) { return { status: 200, body: { description: String(args.description).trim() } }; };
 
 let w, host, el, input, rf, save, said, inSpan, spanText, c, N, r, h2, i2, s2;
 test.run('spirit/element/changeMyDescription/script.js exists', 0.2, function () {
@@ -189,7 +189,7 @@ test.run('its Save is handed to the rowForm as press, and the press settles only
   return (asked === 3 && at === 'saved') ? true : false;
 }, test.limit.quick);
 test.run('the node\'s refusal is said beside the field', 0.2, async function () {
-  r = world(function () { return { status: 200, body: { ok: false, error: 'refused here' } }; });
+  r = world(function () { return { status: 400, body: { error: 'refused here' } }; });
   await settle();
   h2 = node('host');
   r.E.changeMyDescription.create(h2);

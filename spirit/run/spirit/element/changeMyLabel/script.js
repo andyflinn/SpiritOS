@@ -40,7 +40,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       if (bad) { say(bad, true); return Promise.resolve(); }
       return root.spirit.callOutcome(Promise.resolve(root.spirit.readyPromise).then(function () { return keepAnswer('spirit/script.js'); }).then(function (s) { return s['set.name']({ name: input.value }); })).then(function (r) {
         var body = (r && r.body) || {};
-        if (!body.ok) { say(body.error || 'could not save', true); return; }
+        if (!r || r.status !== 200) { say(body.error || 'could not save', true); return; }
         card().keep({ name: String(body.name == null ? '' : body.name) });
         say('saved', false);
       }, function (e) { say((e && e.message) || 'could not save', true); });

@@ -22,8 +22,8 @@
 
     function draw() {
       if (gone) return;
-      var done = result && result.ok;
-      var failed = result && !result.ok;
+      var done = result && result.done;
+      var failed = result && !result.done;
       body.innerHTML =
         '<div class="stat-tile wide">' +
           '<div class="label">Rotate this node\'s cipher key</div>' +
@@ -55,7 +55,7 @@
       draw();
       S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return keepAnswer('spirit/script.js'); }).then(function (s) { return s['rotate.cipher']({}); })).then(function (r) {
         busy = false;
-        result = r && r.status === 200 && r.body ? r.body : { ok: false, error: (r && r.body && (r.body.error || r.body.code)) || 'no answer' };
+        result = r && r.status === 200 && r.body ? Object.assign({ done: true }, r.body) : { done: false, error: (r && r.body && (r.body.error || r.body.code)) || 'no answer' };
         draw();
       });
     }

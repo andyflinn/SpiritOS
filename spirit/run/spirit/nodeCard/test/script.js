@@ -97,17 +97,17 @@ test.run('read answers name, description, publicKey and the description cap from
 }, test.limit.quick);
 test.run('setName normalizes and stores the name; the card carries it', 0.2, function () {
   const r = C.setName(A, '  alpha   two ');
-  return (r.ok === true && r.name === 'alpha two' && auth.loadIdentity(A).name === 'alpha two' && C.verify(C.describe(A)).name === 'alpha two') || false;
+  return (r.status === 200 && !('ok' in r) && r.name === 'alpha two' && auth.loadIdentity(A).name === 'alpha two' && C.verify(C.describe(A)).name === 'alpha two') || false;
 }, test.limit.quick);
 test.run('setName refuses, 400, an empty name, an invisible character, one too long; the name stays', 0.2, function () {
   const got = ['  ', 'a‮b', 'x'.repeat(65)].map(function (t) { return C.setName(A, t); });
-  return (got.every(function (r) { return r.ok === false && r.status === 400; }) && auth.loadIdentity(A).name === 'alpha two') || false;
+  return (got.every(function (r) { return !('ok' in r) && r.status === 400; }) && auth.loadIdentity(A).name === 'alpha two') || false;
 }, test.limit.quick);
 test.run('setDescription answers what was stored; empty and too long are refused, 400, the stored one kept, never cut', 0.2, function () {
   const ok = C.setDescription(A, '  said   twice ');
   const long = C.setDescription(A, 'y'.repeat(129));
   const clear = C.setDescription(A, '');
-  return (ok.ok === true && ok.description === 'said twice' && long.ok === false && long.status === 400 && clear.ok === false && clear.status === 400 && C.read(A).description === 'said twice') || false;
+  return (ok.status === 200 && !('ok' in ok) && ok.description === 'said twice' && long.status === 400 && clear.status === 400 && C.read(A).description === 'said twice') || false;
 }, test.limit.quick);
 
 test.run('rotate makes a new seal key, discards the old private key, keeps the identity key and makes the card strictly newer', 0.2, function () {
@@ -116,7 +116,7 @@ test.run('rotate makes a new seal key, discards the old private key, keeps the i
   const r = C.rotate(R);
   const after = auth.loadIdentity(R);
   const f = C.verify(C.describe(R));
-  return (r.ok === true && r.at >= 2 && after.sealPublicKey !== before.sealPublicKey && after.sealPrivateKey !== before.sealPrivateKey && after.publicKey === before.publicKey && !!f && f.sealKey === after.sealPublicKey && f.at === r.at) || false;
+  return (r.status === 200 && !('ok' in r) && r.at >= 2 && after.sealPublicKey !== before.sealPublicKey && after.sealPrivateKey !== before.sealPrivateKey && after.publicKey === before.publicKey && !!f && f.sealKey === after.sealPublicKey && f.at === r.at) || false;
 }, test.limit.quick);
 test.run('after a card was published, the rotated card\'s counter is above it', 0.2, function () {
   const R = home('rotor2');

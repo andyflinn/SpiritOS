@@ -105,20 +105,20 @@ function read(rootDir) {
 function setName(rootDir, text) {
   const id = auth.loadIdentity(rootDir);
   const bad = problemOf(LABEL, text);
-  if (bad) return { ok: false, status: 400, error: bad };
+  if (bad) return { status: 400, error: bad };
 
   id.name = spirit.normalizeString(text);
   try { auth.saveIdentity(rootDir, id); }
-  catch (e) { return { ok: false, status: 500, error: 'could not write identity.json' }; }
-  return { ok: true, status: 200, name: id.name };
+  catch (e) { return { status: 500, error: 'could not write identity.json' }; }
+  return { status: 200, name: id.name };
 }
 
 function setDescription(rootDir, text) {
   const bad = problemOf(DESCRIPTION, text);
-  if (bad) return { ok: false, status: 400, error: bad };
+  if (bad) return { status: 400, error: bad };
 
   const saved = auth.setDescription(rootDir, spirit.normalizeString(text));
-  return { ok: true, status: 200, description: String(saved.description || '') };
+  return { status: 200, description: String(saved.description || '') };
 }
 
 function rotate(rootDir) {
@@ -128,9 +128,9 @@ function rotate(rootDir) {
   id.sealPrivateKey = pair.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
   id.cardAt = Math.max(Number(id.cardAt) || 0, 1);
   try { auth.saveIdentity(rootDir, id); }
-  catch (e) { return { ok: false, status: 500, code: 'rotate-not-saved', error: 'the new cipher key could not be saved' }; }
+  catch (e) { return { status: 500, code: 'rotate-not-saved', error: 'the new cipher key could not be saved' }; }
   const fields = verify(describe(rootDir));
-  return { ok: true, at: fields ? fields.at : 0 };
+  return { status: 200, at: fields ? fields.at : 0 };
 }
 
 module.exports = {
