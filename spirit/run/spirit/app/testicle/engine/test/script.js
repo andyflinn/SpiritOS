@@ -758,6 +758,13 @@ test.run('a run killed past its limit, leaving a folder in the run folder, is re
   return (!!killed && !!c && !yes(c.verified)) || false;
 }, test.limit.slow, { why: 'it waits for a run killed at its limit' });
 
+const classifyPartsIn = function (text) {
+  const out = [];
+  const re = /"ttlParts":\{"job":\d+,"classify":(\d+)/g;
+  let m;
+  while ((m = re.exec(text))) out.push(Number(m[1]));
+  return out;
+};
 const ttlsIn = function (text) {
   const out = [];
   const re = /"ttl":\s*(\d+)/g;
@@ -799,7 +806,7 @@ test.run('when the classifier changes, every fake is classified again, browser t
   return !!ok || false;
 }, test.limit.long, { why: 'it waits for a classifying run' });
 
-test.run('while the classifier runs testicle\'s own stream carries ttl, the milliseconds left of the classify run, from above zero, never rising, once classifications of about a second are known', 0.9, async function () {
+test.run('while the classifier runs testicle\'s own stream carries in ttlParts.classify the milliseconds left of the classify run, from above zero, never rising, down to 0, once classifications of about a second are known', 0.9, async function () {
   if (!unclassified) return false;
   await idle(15000);
   say(CLS, { wait: 1000 });
@@ -811,7 +818,7 @@ test.run('while the classifier runs testicle\'s own stream carries ttl, the mill
   await idle(60000);
   heard.stop();
   say(CLS, {});
-  const all = ttlsIn(heard.text);
+  const all = classifyPartsIn(heard.text);
   const lead = all.findIndex(function (x) { return x > 0; });
   const seen = (lead === -1 ? [] : all.slice(lead)).filter(function (x, i, l) { return i === 0 || x !== l[i - 1]; });
   const totals = (heard.text.match(/classifier[^}]*?total\\*"?:\s*(\d+)/g) || []).map(function (m) { return Number(/(\d+)$/.exec(m)[1]); });
