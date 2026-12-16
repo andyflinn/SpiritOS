@@ -26,7 +26,7 @@ function processRows() {
   }
   return [];
 }
-function ownEnv(extra) { const e = Object.assign({}, process.env, extra || {}); delete e.SPIRIT_CHROME_PORT; delete e.SPIRIT_MOUNT_BASE; delete e.SPIRIT_MOUNT_RUN; return e; }
+function ownEnv(extra) { const e = Object.assign({}, process.env, extra || {}); delete e.SPIRIT_MOUNT_BASE; delete e.SPIRIT_MOUNT_RUN; return e; }
 function descendants(pid) {
   let rows = [];
   try { rows = processRows(); } catch (e) { return []; }
@@ -42,11 +42,11 @@ function descendants(pid) {
 const W = { nodes: new Set(), chromes: new Set(), out: '', firstAt: 0, endAt: 0, startAt: 0 };
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const http = require('http');
-const SCR = { tree: null, run: '', subject: '', base: '', server: null, sets: [] };
+const SCR = { node: null, plants: null, planted: false, run: '', subject: '', env: '', kept: null, base: '', server: null, sets: [] };
 function gitStatus() { try { return execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--ignored'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(function (l) { return l && !/spirit\/run\/spirit\/state\/|\/temp\/|node_modules\/|^.. lab\//.test(l); }).sort().join('\n'); } catch (e) { return null; } }
 const STATUS_BEFORE = gitStatus();
-async function scratch() {
-  if (SCR.tree) return true;
+async function provided() {
+  if (SCR.node) return SCR.node.up;
   SCR.server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (d) { body += d; });
@@ -61,27 +61,40 @@ async function scratch() {
   });
   await new Promise(function (r) { SCR.server.listen(0, '127.0.0.1', r); });
   SCR.base = 'http://127.0.0.1:' + SCR.server.address().port;
-  SCR.tree = LABH.scratchTree();
-  SCR.run = SCR.tree.run;
+  SCR.node = await LABH.providedNode();
+  if (!SCR.node.up || !SCR.node.run) return false;
+  SCR.run = SCR.node.run;
   SCR.subject = path.join(SCR.run, 'spirit', 'testicle', 'run', 'browser', 'script.js');
-  fs.mkdirSync(path.join(SCR.run, 'spirit', 'state'), { recursive: true });
-  fs.writeFileSync(path.join(SCR.run, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: SCR.server.address().port }));
+  SCR.env = path.join(SCR.run, 'spirit', 'state', 'environment.json');
+  SCR.kept = fs.readFileSync(SCR.env, 'utf8');
+  SCR.plants = SPIRIT.requireScript('spirit/testicle/planter/script.js').planter(SCR.run, test);
   return fs.existsSync(SCR.subject);
 }
-test.after(function () { try { if (SCR.tree) LABH.freeTree(SCR.tree); } catch (e) {  } try { if (SCR.server) SCR.server.close(); } catch (e) {  } });
-function plant(rel, text) { const file = path.join(SCR.run, ...rel.split('/')); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); return file; }
+async function onStub(fn) {
+  const stub = SPIRIT.requireScript('spirit/testicle/planter/script.js').planter(SCR.run, test);
+  await SCR.node.stop();
+  stub.plant('spirit/state/environment.json', JSON.stringify({ PORT: SCR.server.address().port }));
+  try { return await fn(); } finally { stub.restore(); await SCR.node.start(); }
+}
+test.after(async function () {
+  try { if (SCR.plants) SCR.plants.restore(); } catch (e) {  }
+  try { if (SCR.node && SCR.node.run && (SCR.planted || !SCR.node.up)) await SCR.node.restart(); } catch (e) {  }
+  try { if (SCR.server) SCR.server.close(); } catch (e) {  }
+});
+function plant(rel, text) { SCR.planted = true; return SCR.plants.plant(rel, text); }
 function newestTested(script) {
   return SCR.sets.filter(function (x) { return x.args.script === script; }).reduce(function (a, x) { return Math.max(a, x.at); }, 0);
 }
 
-test.run('a script that never ends is planted, in a scratch copy of the tree', 0.2, async function () {
-  if (!(await scratch())) return false;
+test.run('a script that never ends is planted, in the provided node\'s tree', 0.2, async function () {
+  if (!(await provided())) return false;
   const f = plant(HANG, '\'use strict\';\n// planted by spirit/testicle/test/browser/pageRules/test/script.js: it never ends\nfor (;;) { /* hang */ }\n');
   return fs.existsSync(f) || false;
-}, test.limit.slow, { why: 'it takes a lab tree and starts a stand-in testicle' });
+}, test.limit.slow, { why: 'it waits for the provided node and starts a stand-in testicle' });
 test.run('the general test runs on six elements with the hung script among them, watched from outside', 0.2, async function () {
   const list = ELEMENTS.slice(0, 2).concat([HANG]).concat(ELEMENTS.slice(2));
-  if (!SCR.tree) return false;
+  if (!SCR.node || !SCR.node.up) return false;
+  return onStub(async function () {
   W.startAt = Date.now();
   const kid = spawn(process.execPath, [SCR.subject].concat(list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser' }) });
   kid.stdout.on('data', function (d) { W.out += d; });
@@ -106,6 +119,7 @@ test.run('the general test runs on six elements with the hung script among them,
   W.tested = {};
   for (const f of ELEMENTS) W.tested[f] = newestTested(f);
   return true;
+  });
 }, test.limit.long, { why: 'it runs the browser runner on six elements' });
 
 test.run('the real tree holds no plant after the run: none of the planted paths is there', 0.4, function () {
@@ -117,8 +131,12 @@ test.run('the run ends by itself, within four minutes', 0.4, function () {
 test.run('the whole run starts one node', 0.4, function () {
   return W.nodes.size === 1 || false;
 }, test.limit.quick);
-test.run('the whole run starts one Chrome', 0.4, function () {
-  return W.chromes.size === 1 || false;
+test.run('the whole run starts no Chrome: it takes the one provided', 0.4, function () {
+  return (!!W.list && W.chromes.size === 0) || false;
+}, test.limit.quick);
+test.run('after the run the provided node answers again, its environment.json as it was', 0.4, function () {
+  if (!W.list) return false;
+  return (SCR.node.up && fs.readFileSync(SCR.env, 'utf8') === SCR.kept) || false;
 }, test.limit.quick);
 test.run('every element after the hung script is judged, and its results stand in testicle from this run', 0.4, function () {
   if (!W.tested) return false;
@@ -144,10 +162,21 @@ test.run('the browser runner holds no fixed sleep, nor the page modules it runs'
   return bad.length === 0 || false;
 }, test.limit.quick);
 
+function ranOn(rel) {
+  return onStub(function () {
+    return new Promise(function (r) {
+      let out = '';
+      const kid = spawn(process.execPath, [SCR.subject, rel], { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv() });
+      kid.stdout.on('data', function (d) { out += d; });
+      kid.stderr.on('data', function (d) { out += d; });
+      kid.on('close', function () { r(out); });
+    });
+  });
+}
 const FLAG = 'spirit/element/zzBrowserFlag.js';
 const FLAG_CLIENT = 'spirit/zzflag/client/script.js';
 test.run('a change written into a row of true or false fields alone redraws the element that draws it', 0.4, async function () {
-  if (!(await scratch())) return false;
+  if (!(await provided())) return false;
   plant(FLAG_CLIENT, [
     '\'use strict\';',
     '// planted by spirit/testicle/test/browser/pageRules/test/script.js: a branch client holding one row of one true or false field',
@@ -174,11 +203,7 @@ test.run('a change written into a row of true or false fields alone redraws the 
     '  }',
     '  module.exports = { create: create };',
     '})();', ''].join('\n'));
-  let out = '';
-  const kid = spawn(process.execPath, [SCR.subject, FLAG], { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv() });
-  kid.stdout.on('data', function (d) { out += d; });
-  kid.stderr.on('data', function (d) { out += d; });
-  await new Promise(function (r) { kid.on('close', r); });
+  const out = await ranOn(FLAG);
   return out.split('\n').some(function (l) { return l.indexOf('a change written into what it watches redraws it \u2705') !== -1; }) || false;
 }, test.limit.long, { why: 'it runs the browser runner on a planted element' });
 
@@ -193,13 +218,9 @@ function planted(top, wrapped) {
     .concat(wrapped ? ['(function () {'].concat(body, ['}());']) : ['(function () {'].concat(body, ['}());'])).concat(['']).join('\n');
 }
 async function judged(src) {
-  if (!(await scratch())) return '';
+  if (!(await provided())) return '';
   plant(LEAK, src);
-  let out = '';
-  const kid = spawn(process.execPath, [SCR.subject, LEAK], { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv() });
-  kid.stdout.on('data', function (d) { out += d; });
-  kid.stderr.on('data', function (d) { out += d; });
-  await new Promise(function (r) { kid.on('close', r); });
+  const out = await ranOn(LEAK);
   return out.split('\n').filter(function (l) { return l.indexOf(POLLUTE) !== -1; }).map(function (l) { return /✅\s*$/.test(l) ? 'green' : /❌\s*$/.test(l) ? 'red' : ''; })[0] || '';
 }
 test.run('an element that declares a var outside any function is judged red for polluting the window', 0.4, async function () {

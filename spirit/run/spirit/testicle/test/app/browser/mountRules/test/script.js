@@ -14,7 +14,7 @@ test.run('it hands out appliesTo, its resource browser, own false (it takes the 
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'browser' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
 
-function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
 const HANDED = 'spirit/app/desk/element/desk/script.js';
 async function judgedOnHanded(holds) {
@@ -37,7 +37,9 @@ async function judgedOnHanded(holds) {
     shared: function (key) { asked.keys.push(key); return Promise.resolve({ stage: 'mounted', fail: false, debugStatus: 200, report: { state: 'mounted' }, page: page }); }
   };
   RULE.checks(HANDED, tools);
-  const ended = await Promise.race([done.then(function () { return true; }), sleep(60000).then(function () { return false; })]);
+  let over = false;
+  done.then(function () { over = true; });
+  const ended = !!(await S.requireScript('spirit/testicle/headLessChrome/script.js').until(function () { return Promise.resolve(over); }, 60000));
   return { ended: ended, asked: asked, said: said };
 }
 const HELD_TITLE = 'mounted alone with its app\'s server on, it loaded its own app\'s script.js and client/script.js';
@@ -54,7 +56,7 @@ const ELEMENTS = ['spirit/app/testicle/element/script.js', 'spirit/app/desk/elem
   'spirit/app/desk/element/desk/script.js', 'spirit/app/desk/element/deskDetails/script.js', 'spirit/app/chat/element/contactLabel/script.js'];
 const HANG = 'spirit/app/testicle/zzBrowserHang.js';
 
-function ownEnv(extra) { const e = Object.assign({}, process.env, extra || {}); delete e.SPIRIT_CHROME_PORT; delete e.SPIRIT_MOUNT_BASE; delete e.SPIRIT_MOUNT_RUN; return e; }
+function ownEnv(extra) { const e = Object.assign({}, process.env, extra || {}); delete e.SPIRIT_MOUNT_BASE; delete e.SPIRIT_MOUNT_RUN; return e; }
 function descendants(pid) {
   if (process.platform !== 'linux') return null;
   let rows = [];
@@ -71,11 +73,11 @@ function descendants(pid) {
 const W = { nodes: new Set(), chromes: new Set(), out: '', firstAt: 0, endAt: 0, startAt: 0 };
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const http = require('http');
-const SCR = { tree: null, run: '', subject: '', server: null, sets: [] };
+const SCR = { node: null, plants: null, run: '', subject: '', env: '', kept: null, server: null, sets: [] };
 function gitStatus() { try { return execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--ignored'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(function (l) { return l && !/spirit\/run\/spirit\/state\/|\/temp\/|node_modules\/|^.. lab\//.test(l); }).sort().join('\n'); } catch (e) { return null; } }
 const STATUS_BEFORE = gitStatus();
-async function scratch() {
-  if (SCR.tree) return true;
+async function provided() {
+  if (SCR.node) return SCR.node.up;
   SCR.server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (d) { body += d; });
@@ -89,28 +91,37 @@ async function scratch() {
     });
   });
   await new Promise(function (r) { SCR.server.listen(0, '127.0.0.1', r); });
-  SCR.tree = LABH.scratchTree();
-  SCR.run = SCR.tree.run;
+  SCR.node = await LABH.providedNode();
+  if (!SCR.node.up || !SCR.node.run) return false;
+  SCR.run = SCR.node.run;
   SCR.subject = path.join(SCR.run, 'spirit', 'testicle', 'run', 'browser', 'script.js');
-  fs.mkdirSync(path.join(SCR.run, 'spirit', 'state'), { recursive: true });
-  fs.writeFileSync(path.join(SCR.run, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: SCR.server.address().port }));
+  SCR.env = path.join(SCR.run, 'spirit', 'state', 'environment.json');
+  SCR.kept = fs.readFileSync(SCR.env, 'utf8');
+  SCR.plants = S.requireScript('spirit/testicle/planter/script.js').planter(SCR.run, test);
   return fs.existsSync(SCR.subject);
 }
-test.after(function () { try { if (SCR.tree) LABH.freeTree(SCR.tree); } catch (e) {  } try { if (SCR.server) SCR.server.close(); } catch (e) {  } });
+async function onStub(fn) {
+  await SCR.node.stop();
+  SCR.plants.plant('spirit/state/environment.json', JSON.stringify({ PORT: SCR.server.address().port }));
+  try { return await fn(); } finally { SCR.plants.restore(); await SCR.node.start(); }
+}
+test.after(async function () {
+  try { if (SCR.node && SCR.node.run && !SCR.node.up) await SCR.node.start(); } catch (e) {  }
+  try { if (SCR.server) SCR.server.close(); } catch (e) {  }
+});
 function newestTested(script) {
   return SCR.sets.filter(function (x) { return x.args.script === script; }).reduce(function (a, x) { return Math.max(a, x.at); }, 0);
 }
 
-test.run('a script that never ends is planted, in a scratch copy of the tree', 0.2, async function () {
-  if (!(await scratch())) return false;
-  const f = path.join(SCR.run, ...HANG.split('/'));
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, '\'use strict\';\n// planted by spirit/testicle/test/app/browser/mountRules/test/script.js: it never ends\nfor (;;) { /* hang */ }\n');
+test.run('a script that never ends is planted, in the provided node\'s tree', 0.2, async function () {
+  if (!(await provided())) return false;
+  const f = SCR.plants.plant(HANG, '\'use strict\';\nfor (;;) {  }\n');
   return fs.existsSync(f) || false;
-}, test.limit.slow, { why: 'it takes a lab tree and starts a stand-in testicle' });
+}, test.limit.slow, { why: 'it waits for the provided node and starts a stand-in testicle' });
 test.run('the general test is run on six elements, the hang among them, and watched from outside', 0.2, async function () {
   const list = ELEMENTS.slice(0, 2).concat([HANG]).concat(ELEMENTS.slice(2));
-  if (!SCR.tree) return false;
+  if (!SCR.node || !SCR.node.up) return false;
+  return onStub(async function () {
   W.startAt = Date.now();
   const kid = spawn(process.execPath, [SCR.subject].concat(list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
   kid.stdout.on('data', function (d) { W.out += d; });
@@ -123,7 +134,7 @@ test.run('the general test is run on six elements, the hang among them, and watc
       if (/chrome/.test(p.args) && /--headless/.test(p.args) && /--user-data-dir=/.test(p.args) && !/--type=/.test(p.args)) W.chromes.add(p.pid);
     });
     if (!W.firstAt && newestTested(ELEMENTS[0]) > W.startAt) W.firstAt = Date.now();
-    await Promise.race([done, sleep(90)]);
+    await Promise.race([done, pause(90)]);
   }
   if (!ended) {
     W.hung = true;
@@ -135,6 +146,7 @@ test.run('the general test is run on six elements, the hang among them, and watc
   W.tested = {};
   for (const f of ELEMENTS) W.tested[f] = newestTested(f);
   return true;
+  });
 }, test.limit.long, { why: 'it runs the browser runner on six elements' });
 
 test.run('the real tree holds no plant after the run: the planted path is not there', 0.4, function () {
@@ -147,9 +159,13 @@ test.run('the whole run starts one node', 0.4, function () {
   if (process.platform !== 'linux') return false;
   return W.nodes.size === 1 || false;
 }, test.limit.quick);
-test.run('the whole run starts one Chrome', 0.4, function () {
+test.run('the whole run starts no Chrome: it takes the one provided', 0.4, function () {
   if (process.platform !== 'linux') return false;
-  return W.chromes.size === 1 || false;
+  return (!!W.list && W.chromes.size === 0) || false;
+}, test.limit.quick);
+test.run('after the run the provided node answers again, its environment.json as it was', 0.4, async function () {
+  if (!W.list) return false;
+  return (SCR.node.up && fs.readFileSync(SCR.env, 'utf8') === SCR.kept) || false;
 }, test.limit.quick);
 test.run('every element after the hung script is judged, its results standing in testicle from this run', 0.4, function () {
   if (!W.tested) return false;
