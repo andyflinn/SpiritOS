@@ -157,9 +157,27 @@ async function handed(opts) {
     await post('spirit.app.active', { key: name, active: true });
     await until(function () { return post('spirit.verb', { branch: name, which: '' }).then(function (r) { return !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 30000);
   }
-  const theRuns = function () { return Promise.reject(new Error('a handed node is its run\'s: ask scratchNode({ own: true }) for one to stop or restart')); };
-  return { base: base, root: run ? path.dirname(path.dirname(run)) : '', run: run, child: null, up: true, debug: true, shared: true,
-    startPage: function () { return Promise.resolve(true); }, stop: theRuns, restart: theRuns, release: function () { return Promise.resolve(); } };
+  const root = run ? path.dirname(path.dirname(run)) : '';
+  const name = path.basename(root);
+  const port = Number(new URL(base).port);
+  const answers = function () { return post('spirit.branch', {}).then(function (r) { return r.status === 200; }); };
+  const n = { base: base, root: root, run: run, port: port, child: null, up: true, debug: true, shared: true,
+    startPage: function () { return Promise.resolve(true); }, release: function () { return Promise.resolve(); } };
+  n.stop = async function () {
+    LAB.get().stopNode(name);
+    n.up = false;
+    return !!(await until(function () { return answers().then(function (a) { return !a; }); }, 10000));
+  };
+  n.start = async function () {
+    const child = spawn(process.execPath, ['spirit/server/script.js', '--port', String(port)], { cwd: run, stdio: 'ignore', detached: true, windowsHide: true });
+    child.unref();
+    LAB.get().noteNode(name, child.pid);
+    n.up = !!(await until(answers, 60000));
+    if (n.up) await post('spirit.debug', { debug: { on: true } });
+    return n.up;
+  };
+  n.restart = async function () { await n.stop(); return n.start(); };
+  return n;
 }
 async function scratchNode(o) {
   const opts = o || {};

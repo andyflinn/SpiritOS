@@ -322,3 +322,31 @@ test.run('providedNode starts no node: with no node provided (SPIRIT_MOUNT_BASE 
   try { n = await H.providedNode({}); } finally { if (was !== undefined) process.env.SPIRIT_MOUNT_BASE = was; }
   return (!!n && n.up === false && !!n.error && Date.now() - t0 < 500) || false;
 }, test.limit.quick);
+
+const RS = {};
+const pidOf = function (n) { const L = require('../../../script.js').requireScript('spirit/testicle/labNodes/script.js'); try { return require('fs').readFileSync(require('path').join(L.NODES, require('path').basename(n.root) + '.pid'), 'utf8').trim(); } catch (e) { return ''; } };
+const answersAt = function (base) { return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; }); };
+test.run('the provided node\'s stop leaves its address answering nothing', 0.4, async function () {
+  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  RS.n = await H.providedNode({});
+  if (!RS.n.up) return false;
+  RS.pid = pidOf(RS.n);
+  RS.stopped = await RS.n.stop();
+  return (RS.stopped && !(await answersAt(RS.n.base))) || false;
+}, test.limit.slow, { why: 'it stops the provided node and waits until its address answers nothing' });
+test.run('the provided node\'s start brings it back on the same address', 0.4, async function () {
+  if (!RS.stopped) return false;
+  RS.started = await RS.n.start();
+  return (RS.started && (await answersAt(RS.n.base))) || false;
+}, test.limit.slow, { why: 'it starts the provided node again and waits until it answers' });
+test.run('the node started again is noted as the lab node\'s, so the world\'s release stops it', 0.4, function () {
+  if (!RS.started) return false;
+  const now = pidOf(RS.n);
+  return (!!now && now !== RS.pid) || false;
+}, test.limit.quick);
+test.run('the provided node\'s restart stops it and brings it back on the same address', 0.4, async function () {
+  if (!RS.started) return false;
+  const before = pidOf(RS.n);
+  const up = await RS.n.restart();
+  return (up && (await answersAt(RS.n.base)) && pidOf(RS.n) !== before) || false;
+}, test.limit.slow, { why: 'it restarts the provided node and waits until it answers' });
