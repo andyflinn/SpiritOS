@@ -305,8 +305,10 @@ async function scratchFaceRelay(o) {
 const browserJob = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
 const OPEN_LIMIT_MS = 5000;
 async function pageOf(port) {
-  const late = new Promise(function (r) { setTimeout(function () { r(null); }, OPEN_LIMIT_MS); });
+  let timer = null;
+  const late = new Promise(function (r) { timer = setTimeout(function () { r(null); }, OPEN_LIMIT_MS); });
   const opened = await Promise.race([openPage(port), late]);
+  clearTimeout(timer);
   if (opened && !opened.error) return opened;
   return opened || { error: 'the shared Chrome opened no page in ' + (OPEN_LIMIT_MS / 1000) + ' s' };
 }

@@ -12,6 +12,7 @@ const HELPER = path.join(RUN, 'spirit', 'testicle', 'headLessChrome', 'script.js
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+const until = require(HELPER).until;
 const under = function (p, dir) { const rel = path.relative(dir, String(p || '')); return !!p && !!rel && rel.indexOf('..') !== 0 && !path.isAbsolute(rel); };
 const tempCopies = function () { try { return fs.readdirSync(os.tmpdir()).filter(function (n) { return /^spirit-(shell-child|relay-child|relay-face)-/.test(n); }).length; } catch (e) { return -1; } };
 
@@ -128,10 +129,9 @@ test.run('freeTree frees the lab node and deletes nothing: its tree is still the
   return (r.held === true && r.lock === false && r.tree === true) || false;
 }, test.limit.long, { why: 'a child process takes and frees a lab tree' });
 test.run('no lab node is left locked once its holders ended', 0.2, async function () {
-  await sleep(500);
   const handed = (process.env.SPIRIT_MOUNT_RUN || '').split(/[\\/]/);
-  const left = LOCKS().filter(function (n) { if (handed.indexOf(n.replace(/\.lock$/, '')) !== -1) return false; let pid = ''; try { pid = fs.readFileSync(path.join(LAB_NODES, n), 'utf8').trim(); process.kill(Number(pid), 0); return true; } catch (e) { return false; } });
-  return !left.length || false;
+  const left = function () { return LOCKS().filter(function (n) { if (handed.indexOf(n.replace(/\.lock$/, '')) !== -1) return false; let pid = ''; try { pid = fs.readFileSync(path.join(LAB_NODES, n), 'utf8').trim(); process.kill(Number(pid), 0); return true; } catch (e) { return false; } }); };
+  return !!(await until(function () { return Promise.resolve(left().length === 0); }, 5000)) || false;
 }, test.limit.quick);
 const LAB_GIT = path.join(REPO, 'lab', 'repo', '.git');
 const planted = [];
@@ -190,7 +190,7 @@ test.run('handed a node and a Chrome, scratchNode and providedPage start neither
       const walk = function (p) { (kids[p] || []).forEach(function (k) { if (/spirit\/server\/script\.js --port/.test(args[k])) own.nodes.add(k); else if (/chrome/.test(args[k]) && /--headless/.test(args[k]) && !/--type=/.test(args[k])) own.chromes.add(k); walk(k); }); };
       walk(String(kid.pid));
     } catch (e) {  }
-    await sleep(200);
+    await sleep(50);
   }
   if (!ended) { try { kid.kill('SIGKILL'); } catch (e) {  } await done; }
   const m = /@@(.*)/.exec(out);
@@ -223,12 +223,8 @@ const pageLeft = async function (end) {
   if (end === 'kill') kid.kill('SIGTERM');
   await within(ended, 15000);
   const list = function () { return fetch('http://127.0.0.1:' + HANDED.chrome.port + '/json/list').then(function (x) { return x.json(); }); };
-  let left = true;
-  for (let i = 0; i < 20 && left; i++) {
-    try { left = (await list()).some(function (t) { return t.type === 'page' && t.title === mark; }); } catch (e) { left = true; }
-    if (left) await sleep(250);
-  }
-  return left;
+  const gone = await until(function () { return list().then(function (l) { return !l.some(function (t) { return t.type === 'page' && t.title === mark; }); }); }, 5000);
+  return !gone;
 };
 test.run('a page a run opened in the shared Chrome is gone once that run closes it and exits at once', 0.4, async function () { return !(await pageLeft('exit')); }, test.limit.slow, { why: 'a child process opens a page in the shared Chrome, ends, and the Chrome is read' });
 test.run('a page a run opened in the shared Chrome is gone once that run is killed', 0.4, async function () { return !(await pageLeft('kill')); }, test.limit.slow, { why: 'a child process opens a page in the shared Chrome, is killed, and the Chrome is read' });
@@ -298,7 +294,7 @@ test.run('a node reader on spirit.subscribe hears what publisher sends, on the a
         if (/event: job-updated\ndata: [^\n]*"id":"spirit\.app\.testicle"[^\n]*"zzNode":3/.test(buf)) { heard = true; return; }
       }
     }());
-    await PUB.H.sleep(500);
+    await PUB.H.until(function () { return Promise.resolve(buf.length > 0); }, 5000);
     await PUB.H.publisher(PUB.node, 'spirit.app.testicle').send({ zz: { zzNode: 3 } });
     await Promise.race([reading, PUB.H.sleep(10000)]);
   } catch (e) {  } finally { ctrl.abort(); }

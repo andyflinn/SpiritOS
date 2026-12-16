@@ -231,7 +231,7 @@ the plain instance. The face shell calls `start()` once its link is up, the home
 the page. The Desk element, opened on that same page, asks `desk.items.search` itself and draws.
 
 **No api up front** (goal/G43.27; Andy: *"MAKE SURE spirit.js doesn't load every fucking api upfront!!!!!!!!!!!!!!"*).
-The red loads the home page in a real browser (headless Chrome) on a scratch node and counts every call to the node's
+The red loads the home page in a real browser (headless Chrome) on the provided node and counts every call to the node's
 door (section 9): the page never asks for every branch (`spirit.branch`, or an ask with no branch); a branch's verbs are
 asked only when the page calls one of them, and never twice; a branch the page has not touched, required later, costs one
 ask then and none on the next. A check that finds nothing to judge is red.
@@ -306,7 +306,7 @@ holds no finder that looks a branch up by its name, and every caller names the f
 
 ## The relay login
 
-goal/G43.18, box v29, *The relay login*. Its test is a section of `./script.js`: a real scratch node and relay, a face on a starred relay (box v29: a face only on one), its real login, and a real Chrome on the face at `<name>.localhost`.
+goal/G43.18, box v29, *The relay login*. Its test is a section of `./script.js`: the provided node and a real scratch relay, a face on a starred relay (box v29: a face only on one), its real login, and a real Chrome on the face at `<name>.localhost`.
 
 Andy's box: *"The relay serves a logged-out face one plain page, the one-field form, with spirit.js and seal.js only, which make the sealed link home. boot.js, shell.css, face.css and every other part of the shell come from the home node over that link."* and *"The login is spirit.faceLogin, in spirit.js, no app. It holds the relay's own calls, state, login and logout on /face/api, and draws the one field when logged out. shell/login/ and its login.json go."* Since goal/G49.25 those calls are `spirit.relay.face.state`, `face.login` and `face.logout` at the relay's one door, `/spirit`.
 
@@ -325,7 +325,7 @@ support"*. The branch finder over `api.js` (goal/G43.27) and its duplicate went 
 
 - A folder of the old app format, `<name>.json` beside `<name>.js`, `api.js`, `data.js` and `element.js`, is no app to `spirit.isAppPath`;
   a `<name>.json` beside an invalid `manifest.json` makes no app either: the manifest and the folders alone decide.
-- A folder of the old branch shape, `api.js` and `data.js` and no `script.js`, planted in the scratch node's tree before it starts,
+- A folder of the old branch shape, `api.js` and `data.js` and no `script.js`, planted in the provided node's tree,
   is no branch: the node hands no interface for it.
 - `spirit/app/contact/` is an app folder with no api.js.
 

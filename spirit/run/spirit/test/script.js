@@ -1089,19 +1089,29 @@ function calls() {
   return L.page.heard.filter(function (m) { return m.method === 'Network.requestWillBeSent' && /\/spirit$/.test(m.params.request.url) && m.params.request.postData; })
     .map(function (m) { try { return JSON.parse(m.params.request.postData); } catch (e) { return null; } }).filter(Boolean);
 }
-const PLANTED_OLD = 'spirit/zzoldshape';
-function plantOldShape(run) {
-  const d = path.join(run, 'spirit', 'zzoldshape');
-  fs.mkdirSync(d, { recursive: true });
-  fs.writeFileSync(path.join(d, 'api.js'), "'use strict';\nif (typeof require === 'function') require('../script.js').requireScript('spirit/zzoldshape/data.js'); else window.spirit.requireScript('spirit/zzoldshape/data.js');\nmodule.exports = { verbs: { zzping: {} } };\n");
-  fs.writeFileSync(path.join(d, 'data.js'), "'use strict';\nif (typeof module !== 'undefined' && module) module.exports = {};\n");
+const { planter } = require(path.join(RUN, 'spirit', 'testicle', 'planter', 'script.js'));
+const PV = {};
+async function provided() {
+  if (!PV.node) {
+    PV.node = await H.providedNode();
+    PV.plant = PV.node.run ? planter(PV.node.run, test) : null;
+  }
+  return PV.node;
 }
-test.run('a scratch node comes up with a headless page on it', 0.2, async function () {
-  L.node = await H.scratchNode({ before: plantOldShape });
-  L.page = L.node.up ? await H.providedPage(H.findChrome()) : null;
-  if (!L.node.up || !L.page || L.page.error) { L.page = null; return false; }
+function nodeCall(call, args) {
+  return fetch(PV.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
+    .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
+}
+test.run('the provided node, an old-shape folder planted in its tree and desk switched off, has a headless page on it', 0.2, async function () {
+  L.node = await provided();
+  if (!L.node.up || !PV.plant) return false;
+  PV.plant.plant('spirit/zzoldshape/api.js', "'use strict';\nif (typeof require === 'function') require('../script.js').requireScript('spirit/zzoldshape/data.js'); else window.spirit.requireScript('spirit/zzoldshape/data.js');\nmodule.exports = { verbs: { zzping: {} } };\n");
+  PV.plant.plant('spirit/zzoldshape/data.js', "'use strict';\nif (typeof module !== 'undefined' && module) module.exports = {};\n");
+  const off = await nodeCall('spirit.app.active', { key: 'spirit.app.desk', active: false });
+  L.page = await H.providedPage();
+  if (off.status !== 200 || !L.page || L.page.error) { L.page = null; return false; }
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
+}, test.limit.slow, { why: 'it plants into the provided node and opens a page in the provided Chrome' });
 const SPIRIT_VERB_NAMES = ['card', 'debug', 'set.name', 'set.description', 'rotate.cipher', 'publish', 'subscribe'];
 const requestFile = function (name) { try { return JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', name + '.json'), 'utf8')).request; } catch (e) { return undefined; } };
 test.run('spirit/script.js puts out the spirit branch\'s seven verbs, card, debug, setName, setDescription, rotateCipher, publish and subscribe, each argument said as its verb file says it', 0.2, function () {
@@ -1152,22 +1162,21 @@ test.run('spirit.branch and spirit.verb declare their branch as a path, not a wo
   const v = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'verb.json'), 'utf8'));
   return (JSON.stringify(b.reply.branches) === '["spirit/type/string/path/script.js"]' && v.request.branch === 'spirit/type/string/path/script.js') || false;
 }, test.limit.quick);
-test.run('a scratch node comes up with an app named over 32 bytes planted and on', 0.2, async function () {
-  D.node = await H.scratchNode({ before: function (run) {
-    const dir = path.join(run, 'spirit', 'app', LONG);
-    fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
-    fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🎲', label: 'Long', intrinsic: false }));
-    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
-    fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify({ description: 'Does nothing.', request: {}, reply: {} }));
-    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-    fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), "'use strict';\nrequire('../../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: {}, handler: function () { return {}; } } }, {});\n");
-    const state = path.join(run, 'spirit', 'state', 'app', LONG);
-    fs.mkdirSync(state, { recursive: true });
-    fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
-  } });
-  return (!!D.node && D.node.up && LONG.length + 'spirit.app.'.length > 32) || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+test.run('the provided node takes an app named over 32 bytes, planted in its tree and switched on', 0.2, async function () {
+  D.node = await provided();
+  if (!D.node.up || !PV.plant) return false;
+  const dir = 'spirit/app/' + LONG + '/';
+  PV.plant.plant(dir + 'manifest.json', JSON.stringify({ icon: '🎲', label: 'Long', intrinsic: false }));
+  PV.plant.plant(dir + 'script.js', "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
+  PV.plant.plant(dir + 'run.json', JSON.stringify({ description: 'Does nothing.', request: {}, reply: {} }));
+  PV.plant.plant(dir + 'client/script.js', "'use strict';\nmodule.exports = {};\n");
+  PV.plant.plant(dir + 'cgi/script.js', "'use strict';\nrequire('../../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: {}, handler: function () { return {}; } } }, {});\n");
+  PV.plant.plant('spirit/state/app/' + LONG + '/node.json', JSON.stringify({ active: true }));
+  const found = await H.until(function () { return nodeCall('spirit.app.search', { q: '' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === LONGID; }); }); }, 30000);
+  const on = found ? await nodeCall('spirit.app.active', { key: LONGID, active: true }) : { status: 0 };
+  const listed = on.status === 200 && await H.until(function () { return nodeCall('spirit.branch', {}).then(function (r) { return !!r.body && Array.isArray(r.body.branches) && r.body.branches.indexOf(LONGID) !== -1; }); }, 30000);
+  return (listed && LONG.length + 'spirit.app.'.length > 32) || false;
+}, test.limit.slow, { why: 'it plants an app into the provided node and waits for the node to list it' });
 const doorOf = async function (call, args) {
   if (!D.node || !D.node.up) return null;
   try {
@@ -1183,7 +1192,6 @@ test.run('on the node, spirit.verb answers the verbs of the app of the long name
   const r = await doorOf('spirit.verb', { branch: LONGID, which: '' });
   return (!!r && r.status === 200 && !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.indexOf('run') !== -1) || false;
 }, test.limit.slow, { why: 'it calls the node over HTTP' });
-test.after(async function () { try { if (D.node) await D.node.release(); } catch (e) {  } });
 test.run('spirit/node/ and spirit/event/ are gone, and each of the seven verbs has its spirit/<verb>.json', 0.2, function () {
   const RUNP = path.resolve(__dirname, '..', '..');
   const gone = !fs.existsSync(path.join(RUNP, 'spirit', 'node')) && !fs.existsSync(path.join(RUNP, 'spirit', 'event'));
@@ -1195,15 +1203,19 @@ test.run('spirit/eventEngine/script.js is the stream\'s engine: it puts out crea
 }, test.limit.quick);
 test.run('the page called verbs as it loaded', 0.2, async function () {
   if (!L.page) return false;
-  await L.page.send('Page.navigate', { url: L.node.base + '/' });
-  await H.until(function () { return L.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000);
-  await H.sleep(6000);
-  L.atLoad = calls();
   const isAsk = function (c) { return c.call === 'api' || c.call === 'spirit.verb' || c.call === 'spirit.branch'; };
+  await L.page.send('Page.setLifecycleEventsEnabled', { enabled: true });
+  const mark = L.page.heard.length;
+  await L.page.send('Page.navigate', { url: L.node.base + '/' });
+  await H.until(function () {
+    const idle = L.page.heard.slice(mark).some(function (m) { return m.method === 'Page.lifecycleEvent' && m.params.name === 'networkAlmostIdle'; });
+    return Promise.resolve(idle && calls().some(function (c) { return !isAsk(c); }));
+  }, 30000);
+  L.atLoad = calls();
   L.verbCalls = L.atLoad.filter(function (c) { return !isAsk(c); });
   L.asked = L.atLoad.filter(function (c) { return isAsk(c) && c.args && c.args.branch; }).map(function (c) { return String(c.args.branch); });
   return L.verbCalls.length > 0 || false;
-}, test.limit.slow, { why: 'it opens the home page and waits 6 s' });
+}, test.limit.slow, { why: 'it opens the home page and waits until its network is idle' });
 test.run('on a real page, the page never asks for every branch, spirit.branch or an ask with no branch', 0.2, function () {
   if (!L.atLoad) return false;
   const whole = L.atLoad.filter(function (c) { return (c.call === 'api' || c.call === 'spirit.branch' || c.call === 'spirit.verb') && !(c.args && c.args.branch); });
@@ -1356,6 +1368,7 @@ function atFace(relay, method, p, body, sid) {
 async function faceOf(N, R) {
   const added = await homeCall(N.base, 'spirit.contact.add', { url: R.base, label: 'scratch' });
   const key = String((added.body && added.body.relayKey) || R.relayKey || '');
+  FL.relayKey = key;
   await homeCall(N.base, 'spirit.contact.join', { key: key, email: MAIL });
   await until(function () { return R.mailed.length > 0; }, 5000);
   const code = R.mailed[0] && ((/[?&]join=([A-Za-z0-9_-]+)/.exec(R.mailed[0].text)) || [])[1];
@@ -1364,7 +1377,7 @@ async function faceOf(N, R) {
   const star = await homeCall(N.base, 'spirit.contact.faceable', { key: R.relayKey, faceable: true });
   if (star.status !== 200) return {};
   let f = null;
-  for (let i = 0; i < 10; i++) { f = await homeCall(N.base, 'spirit.contact.face', { key: key, name: NAME }); if (f.status === 200) break; await sleep(2000); }
+  await until(function () { return homeCall(N.base, 'spirit.contact.face', { key: key, name: NAME }).then(function (r) { f = r; return r.status === 200; }); }, 20000);
   if (!f || f.status !== 200) return {};
   await until(function () { return atFace(R, 'POST', '/spirit', { call: 'spirit.relay.face.state', args: {} }).then(function (s) { return s.status === 200; }); }, 15000);
   const from = R.mailed.length;
@@ -1386,13 +1399,12 @@ const sleep = H.sleep;
 const FL = {};
 test.run('a real node has a real face on a starred relay, logged in', 0.2, async function () {
   if (L.page && L.page.kid) L.page.kid.kill();
-  if (L.node && L.node.child) L.node.child.kill();
-  FL.N = await H.scratchNode();
+  FL.N = await provided();
   FL.R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
   if (!FL.N.up || !FL.R.up) return false;
   const F = FL.F = await faceOf(FL.N, FL.R);
   return !!F.sid || false;
-}, test.limit.long, { why: 'it starts a scratch node and a scratch relay' });
+}, test.limit.long, { why: 'it starts a scratch relay and faces the provided node on it' });
 function faceUp() { return !!FL.F && !!FL.F.sid; }
 test.run('the relay serves the face its page', 0.2, async function () {
   if (!faceUp()) return false;
@@ -1476,11 +1488,11 @@ async function freeEarlierWorlds() {
   earlierFreed = true;
   for (const x of [L, C]) { if (x.page && x.page.kid) { try { x.page.kid.kill(); } catch (e) {  } } }
   try { if (FL.chrome && FL.chrome.kid) FL.chrome.kid.kill(); } catch (e) {  }
-  try { if (FL.R) FL.R.stop(); } catch (e) {  }
-  for (const n of [L.node, C.node, FL.N]) {
-    if (!n) continue;
-    try { if (typeof n.release === 'function') await n.release(); else if (n.child) n.child.kill(); } catch (e) {  }
+  if (FL.relayKey && FL.N && FL.N.base) {
+    try { await homeCall(FL.N.base, 'spirit.contact.leave', { key: FL.relayKey }); await homeCall(FL.N.base, 'spirit.contact.forget', { publicKey: FL.relayKey }); } catch (e) {  }
+    FL.relayKey = '';
   }
+  try { if (FL.R) FL.R.stop(); } catch (e) {  }
 }
 test.after(async function () {
   if (T.node) T.node.close();
@@ -1520,9 +1532,9 @@ function goBetween(port) {
     });
   });
 }
-test.run('a page on a scratch node has its stream open', 0.2, async function () {
+test.run('a page on the provided node has its stream open', 0.2, async function () {
   await freeEarlierWorlds();
-  SIL.node = await H.scratchNode();
+  SIL.node = await provided();
   if (!SIL.node.up) return false;
   SIL.gate = await goBetween(Number(new URL(SIL.node.base).port));
   SIL.page = await H.providedPage(H.findChrome());
@@ -1531,11 +1543,10 @@ test.run('a page on a scratch node has its stream open', 0.2, async function () 
   if (!(await H.until(function () { return SIL.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000))) return false;
   await SIL.page.evaluate('window.zzConn = []; window.spirit.eventStream.subscribe({ onConnection: function (u) { window.zzConn.push(u); } }); true');
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
+}, test.limit.slow, { why: 'it opens the provided node\'s page through a go-between' });
 test.after(async function () {
   try { if (SIL.gate) SIL.gate.stop(); } catch (e) {  }
   try { if (SIL.page && SIL.page.kid) SIL.page.kid.kill(); } catch (e) {  }
-  try { if (SIL.node && SIL.node.release) await SIL.node.release(); } catch (e) {  }
 });
 const subscribeIds = function () { return SIL.page.heard.filter(function (m) { return m.method === 'Network.requestWillBeSent' && /spirit\.subscribe/.test(String(m.params.request.postData || '')); }).map(function (m) { return m.params.requestId; }); };
 const subscribes = function () { return subscribeIds().length; };
@@ -1543,7 +1554,7 @@ const endedAt = function (id) { let at = -1; SIL.page.heard.forEach(function (m,
 const sentAt = function (id) { let at = -1; SIL.page.heard.forEach(function (m, i) { if (m.method === 'Network.requestWillBeSent' && m.params.requestId === id && at < 0) at = i; }); return at; };
 test.run('a stream with no event for 5 s is reset, and the page opens a new one by itself', 0.8, async function () {
   if (!SIL.page || !SIL.gate) return false;
-  await H.sleep(1500);
+  await H.until(function () { return Promise.resolve(subscribes() > 0); }, 10000);
   const before = subscribes();
   if (!before) return false;
   SIL.old = subscribeIds()[before - 1];
@@ -1586,21 +1597,20 @@ const LD_ASK = "(async function () {\n" +
   "  try { var str = await Promise.resolve(S.requireScript('spirit/zzLoader/str/script.js')); out.strRefused = false; out.strGot = typeof str; } catch (e) { out.strRefused = true; }\n" +
   "  return JSON.stringify(out);\n" +
   "})()";
-test.run('a scratch node with the loader\'s planted scripts comes up, with a page on it', 0.2, async function () {
+test.run('the provided node, the loader\'s scripts planted in its tree, has a page on it', 0.2, async function () {
   await freeEarlierWorlds();
-  try { if (SIL.page && SIL.page.kid) SIL.page.kid.kill(); if (SIL.node && SIL.node.release) await SIL.node.release(); SIL.node = null; } catch (e) {  }
-  LD.node = await H.scratchNode({ before: function (run) {
-    Object.keys(LD_PLANT).forEach(function (rel) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.writeFileSync(path.join(run, rel), LD_PLANT[rel]); });
-  } });
-  if (!LD.node.up) return false;
-  LD.page = await H.providedPage(H.findChrome());
-  if (!LD.page || LD.page.error) return false;
+  try { if (SIL.page && SIL.page.kid) SIL.page.kid.kill(); if (SIL.gate) SIL.gate.stop(); SIL.gate = null; } catch (e) {  }
+  LD.node = await provided();
+  if (!LD.node.up || !PV.plant) return false;
+  Object.keys(LD_PLANT).forEach(function (rel) { PV.plant.plant(rel, LD_PLANT[rel]); });
+  const served = await H.until(function () { return Promise.all(Object.keys(LD_PLANT).map(function (rel) { return fetch(LD.node.base + '/' + rel).then(function (r) { return r.status === 200; }); })).then(function (all) { return all.every(Boolean); }); }, 30000);
+  LD.page = await H.providedPage();
+  if (!served || !LD.page || LD.page.error) return false;
   await LD.page.send('Page.navigate', { url: LD.node.base + '/' });
   return !!(await H.until(function () { return LD.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000)) || false;
-}, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
+}, test.limit.slow, { why: 'it plants into the provided node and opens a page in the provided Chrome' });
 test.after(async function () {
   try { if (LD.page && LD.page.kid) LD.page.kid.kill(); } catch (e) {  }
-  try { if (LD.node && LD.node.release) await LD.node.release(); } catch (e) {  }
 });
 function ldNode() {
   if (LD.inNode !== undefined) return LD.inNode;
