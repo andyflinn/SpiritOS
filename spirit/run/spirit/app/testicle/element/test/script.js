@@ -1493,6 +1493,19 @@ test.run('the status tab shows a tile time/test with the average ms of the 128 t
   if (!(await feedNode(monitorTtl('', 0)))) return false;
   return !!(await until(function () { return etaTile('time/test').then(function (t) { return !t; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds a run, 129 test rows with tested times and one more, then a gap with ttl and an end, and reads the tile after each' });
+test.run('a test row with no ms, as a search serves it, leaves time/test the average of the rows that carry one', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  const base = Date.now() + 100000;
+  if (!(await feedNode(monitorTtl(RUNNING_SUITE, 90000)))) return false;
+  for (let n = 201; n <= 330; n++) if (!(await feedNode(testRowFed(n, 20000, base + n)))) return false;
+  const want = await formatted(20000);
+  if (!want || !(await until(function () { return etaTile('time/test').then(function (t) { return !!t && t.value === want; }); }, 10000))) return false;
+  for (let n = 331; n <= 340; n++) { const row = testRowFed(n, 0, base + n); delete row.app.testicle.row.ms; if (!(await feedNode(row))) return false; }
+  await sleep(1500);
+  const t = await etaTile('time/test');
+  if (!(await feedNode(monitorTtl('', 0)))) return false;
+  return (!!t && t.value === want) || false;
+}, test.limit.slow, { why: 'it feeds a run, 130 test rows with ms and ten without, and reads the tile' });
 test.run('when the job ends its ETA tile goes', 0.8, async function () {
   if (!(await openStatusTab())) return false;
   const id = ETAJOBS[1][1];
