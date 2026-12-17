@@ -9,6 +9,7 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const APPS = path.join(RUN, 'spirit', 'app');
+const AUTO_VERBS = Object.keys(SPIRIT.requireScript('spirit/server/app/verbs/script.js').verbs).concat(['verb']);
 const idOf = function (n) { return 'spirit.app.' + n; };
 
 const W = {};
@@ -58,7 +59,7 @@ test.run('spirit.app holds keys, and no app in it has a createApp, monitor\'s be
   try { W.onApp = JSON.parse(await W.chrome.evaluate('(function () { var S = window.spirit; var APPS = []; return Promise.all(["spirit/app/monitor/element/script.js"].map(function (p) { return Promise.resolve(S.requireScript(p)).then(null, function () { return null; }); })).then(function () {' +
     ' return Promise.resolve(S.requireScript("spirit/app/script.js")).then(function (b) { return b.searchApp({ q: "" }); }).then(function (r) { var rows = (r && (r.items || r.rows)) || (Array.isArray(r) ? r : []); APPS = rows.map(function (x) { return String((x && (x.key || (x.row && x.row.key))) || ""); }).filter(Boolean); }); }).then(function () {' +
     ' var out = { keys: Object.keys(S.app || {}), words: [] };' +
-    ' var AUTO = ["remote", "listener", "subscribe", "unsubscribe", "verb"];' +
+    ' var AUTO = ' + JSON.stringify(AUTO_VERBS) + ';' +
     ' out.keys.forEach(function (k) { var v = S.app[k]; if (typeof v === "function" && !/[A-Z]/.test(k) && AUTO.indexOf(k) === -1) out.words.push(k);' +
     ' });' +
     ' out.judged = APPS.length;' +
