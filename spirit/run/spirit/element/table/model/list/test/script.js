@@ -199,19 +199,20 @@ const rCall = async function (name, args) {
 };
 const rPage = function (code) { return R.chrome.evaluate(code); };
 const rShown = async function () { return String(await rPage("(document.getElementById('ml').innerText.match(/gemma-[ab]|other-a/g) || []).sort().join(',')")); };
+const rField = "(function () { var f = Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-field$/.test(b.id); }); (f[1] || {click: function () {}}).click(); })()";
+const rSaying = function (words) {
+  return "Array.from(document.querySelectorAll('*')).filter(function (e) { return e.getClientRects().length > 0 && String(e.textContent).trim() === " + JSON.stringify(words) + " && !Array.from(e.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(words) + "; }); })";
+};
 const rPick = async function (words) {
-  const H = PAGE_LOAD;
-  await rPage("(function () { var f = Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-field$/.test(b.id); }); (f[1] || {click: function () {}}).click(); })()");
-  await H.sleep(700);
-  await rPage("(function () { var all = Array.from(document.querySelectorAll('*')).filter(function (e) { return e.getClientRects().length > 0 && String(e.textContent).trim() === " + JSON.stringify(words) + " && !Array.from(e.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(words) + "; }); }); if (all.length) all[all.length - 1].click(); })()");
-  await H.sleep(1200);
+  const before = Number(await rPage(rSaying(words) + '.length'));
+  await rPage(rField);
+  await PAGE_LOAD.until(function () { return rPage("(function () { var all = " + rSaying(words) + "; if (all.length <= " + before + ") return false; all[all.length - 1].click(); return true; })()"); }, 5000);
 };
 const rNone = async function () {
-  await rPage("(function () { var f = Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-field$/.test(b.id); }); (f[1] || {click: function () {}}).click(); })()");
-  await PAGE_LOAD.sleep(500);
-  await rPage("(function () { var n = Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-none$/.test(b.id); })[0]; if (n) n.click(); })()");
-  await PAGE_LOAD.sleep(1200);
+  await rPage(rField);
+  await PAGE_LOAD.until(function () { return rPage("(function () { var n = Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-none$/.test(b.id); })[0]; if (!n) return false; n.click(); return true; })()"); }, 2000);
 };
+const rShows = function (names) { return PAGE_LOAD.until(async function () { return await rShown() === names; }, 8000); };
 
 test.run('a scratch node with the agent holds two providers with models, and the model list is mounted in Chrome', 0.2, async function () {
   const lists = { '/a/v1/models': ['gemma-a', 'other-a'], '/b/v1/models': ['gemma-b'] };
@@ -231,8 +232,7 @@ test.run('a scratch node with the agent holds two providers with models, and the
   await R.chrome.send('Page.navigate', { url: R.node.base + '/' });
   await PAGE_LOAD.until(function () { return rPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
   const mounted = await rPage("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/table/model/list/script.js'); }).then(function (M) { var d = document.createElement('div'); d.id = 'ml'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); M.create(d, { look: function (t) { return { icon: '🧠', name: t }; } }); return true; }, function () { return false; })");
-  await PAGE_LOAD.sleep(2500);
-  return (mounted === true) || false;
+  return (mounted === true && await rShows('gemma-a,gemma-b,other-a')) || false;
 }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
 test.run('the list shows every model with no provider picked, and the search\'s 🪣 row has a provider dropdown beside Ask\'s', 0.2, async function () {
   const fields = await rPage("Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-field$/.test(b.id); }).length");
@@ -240,15 +240,15 @@ test.run('the list shows every model with no provider picked, and the search\'s 
 }, test.limit.slow, { why: 'a page is read' });
 test.run('with Aprov picked the list shows only its models', 0.2, async function () {
   await rPick('Aprov');
-  return (await rShown() === 'gemma-a,other-a') || false;
+  return (await rShows('gemma-a,other-a')) || false;
 }, test.limit.slow, { why: 'a page is driven' });
 test.run('with Bprov picked the list shows only gemma-b', 0.2, async function () {
   await rPick('Bprov');
-  return (await rShown() === 'gemma-b') || false;
+  return (await rShows('gemma-b')) || false;
 }, test.limit.slow, { why: 'a page is driven' });
 test.run('with none picked again the list shows every model', 0.2, async function () {
   await rNone();
-  return (await rShown() === 'gemma-a,gemma-b,other-a') || false;
+  return (await rShows('gemma-a,gemma-b,other-a')) || false;
 }, test.limit.slow, { why: 'a page is driven' });
 const rOrder = async function () { return String(await rPage("(document.getElementById('ml').innerText.match(/gemma-[ab]|other-a/g) || []).join(',')")); };
 test.run('with ratings set, the list with no words and no sorted column puts the higher rating first and the unrated last', 0.2, async function () {
@@ -259,8 +259,7 @@ test.run('with ratings set, the list with no words and no sorted column puts the
   if (!b || !o) return false;
   await rCall('spirit.app.agent.model.set', { id: o, useProbability: 0.5 });
   await rCall('spirit.app.agent.model.set', { id: b, useProbability: 0.9 });
-  await PAGE_LOAD.sleep(2500);
-  return (await rOrder() === 'gemma-b,other-a,gemma-a') || false;
+  return (await PAGE_LOAD.until(async function () { return await rOrder() === 'gemma-b,other-a,gemma-a'; }, 8000)) || false;
 }, test.limit.slow, { why: 'a page is driven' });
 const rMarked = async function (name) { return rPage("(function () { var e = Array.from(document.querySelectorAll('#ml *')).filter(function (x) { return String(x.textContent).trim() === " + JSON.stringify(name) + " && !Array.from(x.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(name) + "; }); })[0]; var row = e ? (e.closest('tr') || e.parentElement) : null; return row ? row.innerText.indexOf('🟢') !== -1 : null; }())"); };
 test.run('a model with a rating shows 🟢 in its row', 0.2, async function () {
