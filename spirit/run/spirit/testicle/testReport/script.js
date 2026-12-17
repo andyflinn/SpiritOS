@@ -104,7 +104,7 @@ let testicle = null;
         try { held = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'app', 'testicle', verb + '.json'), 'utf8')); } catch (e) { held = null; }
         const seen = {};
         (function walk(v) {
-          if (typeof v === 'string') { const p = v.replace(/\?$/, ''); if (/^spirit\/.*\/script\.js$/.test(p) && !seen[p]) { seen[p] = true; try { real.requireScript(p); } catch (e) {  } } }
+          if (typeof v === 'string') { const p = v.replace(/\?$/, ''); if (/^spirit\/.*\/script\.js$/.test(p) && !seen[p]) { seen[p] = true; let m = null; try { m = real.requireScript(p); } catch (e) { m = null; } if (m && typeof m.then !== 'function' && m.members && typeof m.members === 'object') walk(m.members); } }
           else if (Array.isArray(v)) v.forEach(walk);
           else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k]); });
         }(held && [held.request, held.reply]));
