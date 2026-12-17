@@ -12,7 +12,7 @@ const WORK = 'spirit/relay/server/script.js';
 
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
 const ruleOf = function (r) { return String(r).replace(/\?$/, ''); };
-const fieldsOf = function (side) { return VR.shapeOf(RUN, side) || {}; };
+const fieldsOf = function (side) { return VR.shapeOf(side) || {}; };
 const required = function (side) { const args = fieldsOf(side); return Object.keys(args).filter(function (a) { return !/\?$/.test(String(args[a])); }); };
 async function ask(base, call, args) {
   try {

@@ -132,7 +132,7 @@ test.run('the file cache marks spirit/fs a branch, and not an app', 0.2, functio
 const VERBS = ['search', 'stat', 'load', 'save', 'delete'];
 let branchScript = null;
 const verbRequest = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
-const shapedVerbs = function () { const v = branchScript && branchScript.verbs; if (!v || typeof v !== 'object') return null; const o = {}; Object.keys(v).forEach(function (k) { o[k] = verbRequest.shapeOf(RUN, v[k]); }); return o; };
+const shapedVerbs = function () { const v = branchScript && branchScript.verbs; if (!v || typeof v !== 'object') return null; const o = {}; Object.keys(v).forEach(function (k) { o[k] = verbRequest.shapeOf(v[k]); }); return o; };
 test.run('spirit/fs/script.js is required as the branch, an object holding a validator for each of its verbs', 0.2, async function () {
   try { branchScript = await LOADER.requireScript('spirit/fs/script.js'); } catch (e) { branchScript = null; }
   const v = shapedVerbs();
@@ -148,7 +148,7 @@ test.run('each verb\'s arguments are its <verb>.json request, the same names and
   const v = shapedVerbs();
   if (!v) return false;
   return VERBS.every(function (n) {
-    let req = null; try { req = verbRequest.shaped(RUN, JSON.parse(fsNew.readFileSync(path.join(RUN, 'spirit', 'fs', n + '.json'), 'utf8'))).request; } catch (e) { req = null; }
+    let req = null; try { req = verbRequest.shaped(JSON.parse(fsNew.readFileSync(path.join(RUN, 'spirit', 'fs', n + '.json'), 'utf8'))).request; } catch (e) { req = null; }
     return !!req && JSON.stringify(Object.keys(req).sort().map(function (k) { return [k, req[k]]; })) === JSON.stringify(Object.keys(v[n]).sort().map(function (k) { return [k, v[n][k]]; }));
   }) || false;
 }, test.limit.quick);

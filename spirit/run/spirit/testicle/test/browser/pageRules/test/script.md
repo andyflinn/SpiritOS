@@ -440,8 +440,7 @@ vendored code left out; with no file, all of them in one check; with a file, tha
 
 ## The classifier hands its load (goal/G49.70)
 
-- loadMount's report holds what the mount page tells: required, exposed and loadErrors besides state and error, so the classifier classifies from that one load.
-- staged(P) says what a load is (mounted, no element, or neither), for open() and for a load the classifier made.
+- The load itself, loadMount and staged, is spirit/testicle/pageMount's, which the rules and the classifier both take.
 - A load handed in (P.keep) is never closed by the rule: the classifier's page goes on to its next script.
 
 - No wait on a clock inside the page (goal/G49.70, Andy: *"enforce this"*): a probe on a listened path ends at the first change of the box, or at the second drawn frame with none, red; the leak check builds the element again, waits two drawn frames, destroys it, waits two drawn frames, and compares; the reporter cannot see timers inside Chrome, so these are held to it here.

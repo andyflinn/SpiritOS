@@ -14,7 +14,7 @@ function checks(scriptPath, tools) {
   function requestOf(rel) {
     let held = null;
     try { held = JSON.parse(fs.readFileSync(path.join(RUN, rel), 'utf8')); } catch (e) { return null; }
-    return held && typeof held === 'object' ? SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(RUN, held.request) : null;
+    return held && typeof held === 'object' ? SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(held.request) : null;
   }
   const takesOp = function (rel) { const r = requestOf(rel); return !!r && Object.prototype.hasOwnProperty.call(r, 'op'); };
   function branches() {

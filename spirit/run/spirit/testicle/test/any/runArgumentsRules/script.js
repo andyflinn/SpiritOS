@@ -34,7 +34,7 @@ function checks(scriptPath, tools) {
     }('spirit/app'));
     return out.sort();
   };
-  const asks = function (dir) { const r = json(dir + '/run.json'); const f = r && typeof r === 'object' ? SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(RUN, r.request) : null; return !!(f && Object.keys(f).length > 0); };
+  const asks = function (dir) { const r = json(dir + '/run.json'); const f = r && typeof r === 'object' ? SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(r.request) : null; return !!(f && Object.keys(f).length > 0); };
   const says = function (dir) { const m = json(dir + '/manifest.json'); return !!m && m.runArguments === true; };
   const SAYS_OK = function (dir) { return says(dir) === asks(dir); };
   const OWN = /createElement\(\s*['"](button|input|textarea|select|form)['"]\s*\)|<\s*(button|input|textarea|select|form)\b/i;

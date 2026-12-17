@@ -66,7 +66,7 @@ if (asked) {
 TARGETS.forEach(function (b) {
 });
 
-const requestOf = function (dir, v) { try { const j = JSON.parse(fs.readFileSync(path.join(RUN, dir, v + '.json'), 'utf8')); return j && typeof j === 'object' ? SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(RUN, j.request) : null; } catch (e) { return null; } };
+const requestOf = function (dir, v) { try { const j = JSON.parse(fs.readFileSync(path.join(RUN, dir, v + '.json'), 'utf8')); return j && typeof j === 'object' ? SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(j.request) : null; } catch (e) { return null; } };
 const withScript = TARGETS.filter(function (b) { return has(b.dir + '/script.js'); }).filter(function (b) {
   const at = path.join(RUN, b.dir, 'script.js');
   try { delete require.cache[require.resolve(at)]; b.smod = require(at); } catch (e) { b.smod = { threw: true }; }
@@ -106,7 +106,7 @@ if (withScript.length) {
       if (!b.sverbs) return false;
       return Object.keys(b.sverbs).every(function (v) {
         const j = verbFile(b, v);
-        return !!j && !!SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(RUN, j.request) && described(j.request) &&
+        return !!j && !!SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(j.request) && described(j.request) &&
           Object.prototype.hasOwnProperty.call(j, 'reply') && described(j.reply);
       });
     });

@@ -41,7 +41,7 @@ var SEALED_MAX = 3 * Math.floor((PAYLOAD_MAX - SEAL_ENVELOPE) / 4);
 
 var ANSWER_MAX = Math.floor(SEALED_MAX / 2);
 
-var CACHE_MAX_PAGE = 512 * 1024;
+var CACHE_MAX_PAGE = 1024 * 1024;
 var CACHE_MAX_NODE = 16 * 1024 * 1024;
 var MAX_LAB_NODES = 8;
 

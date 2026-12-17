@@ -9,7 +9,8 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/type/object/contactLabelAsk/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const MEMBERS = {"publicKey":"spirit/type/string/ID/script.js","myLabel":"spirit/type/string/labelSelect/script.js"};
-const FULL = {"publicKey":"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=","myLabel":""};
+const ID_KEY = LOADER.requireScript('spirit/type/string/ID/script.js').defaultValue();
+const FULL = { "publicKey": ID_KEY, "myLabel": "" };
 
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };

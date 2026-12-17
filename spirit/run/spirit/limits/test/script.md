@@ -23,7 +23,7 @@ its own test"* (goal/G47.1, box v72). In process; the seal ceiling is measured o
 A derived constant written down instead of derived (the chain broken); the floor moved inside the multiply (two bytes
 too generous); a byte cap measured in characters; an answer cut instead of refused.
 - Two cache caps, each named here once (goal/G49.60, issue 5; Andy: the node cache files big, the browser cache much smaller): `CACHE_MAX_PAGE`,
-  512 KB, for a browser cache, and `CACHE_MAX_NODE`, 16 MB, for every cache a node or a process keeps, never below 4 MB. `CACHE_MAX`, the one
+  1 MB, for each branch a browser caches (Andy, goal/G49.70: "increase the MAX memory per browser-branch to 1 Megabyte"), and `CACHE_MAX_NODE`, 16 MB, for every cache a node or a process keeps, never below 4 MB. `CACHE_MAX`, the one
   shared 1 MB of goal/G49.39, is gone.
 - How many members a relay admits (goal/G49.40, box v6): `MEMBER_IDLE_BYTES`, the measured idle cost of a member that
   publishdata writes, one for each platform (windows, wsl, ubuntu; Andy: *"of course these measurements must be by platform"*),

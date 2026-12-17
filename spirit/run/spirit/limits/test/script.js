@@ -77,8 +77,8 @@ test.run('boundedGet with no cap given bounds at the plaintext maximum', 0.2, fu
   const over = { v: 'x'.repeat(L.PLAINTEXT_MAX) };
   return (L.boundedGet(under) === under && L.boundedGet(over).code === 'answer-too-large') || false;
 }, test.limit.quick);
-test.run('the limits name the browser cache cap, CACHE_MAX_PAGE, 512 KB', 0.2, function () {
-  return L.CACHE_MAX_PAGE === 512 * 1024 || false;
+test.run('the limits name the browser cache cap, CACHE_MAX_PAGE, 1 MB per branch', 0.2, function () {
+  return L.CACHE_MAX_PAGE === 1024 * 1024 || false;
 }, test.limit.quick);
 test.run('the limits name the node cache cap, CACHE_MAX_NODE, 16 MB', 0.2, function () {
   return L.CACHE_MAX_NODE === 16 * 1024 * 1024 || false;

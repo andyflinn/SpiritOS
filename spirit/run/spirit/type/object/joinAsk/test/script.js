@@ -9,7 +9,8 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/type/object/joinAsk/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const MEMBERS = {"key":"spirit/type/string/ID/script.js","email":"spirit/type/string/email/script.js","code":"spirit/type/string/label/script.js?","link":"spirit/type/string/URL/script.js?"};
-const FULL = {"key":"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=","email":"nobody@example.com","code":"new","link":"http://127.0.0.1:45441"};
+const ID_KEY = LOADER.requireScript('spirit/type/string/ID/script.js').defaultValue();
+const FULL = { "key": ID_KEY, "email": "nobody@example.com", "code": "new", "link": "http://127.0.0.1:45441" };
 
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };

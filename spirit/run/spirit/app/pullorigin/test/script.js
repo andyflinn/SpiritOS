@@ -22,11 +22,11 @@ test.run('its one verb is run, and run takes nothing', 0.4, async function () {
   if (!W.m) return false;
   const listed = JSON.stringify(W.m.verbs);
   let b = null; try { b = await SPIRIT.requireScript(DIR + '/script.js'); } catch (e) { b = null; }
-  return (listed === '["run"]' && !!b && JSON.stringify(Object.keys(b.verbs || {})) === '["run"]' && JSON.stringify(VR.shapeOf(RUN, b.verbs.run)) === '{}') || false;
+  return (listed === '["run"]' && !!b && JSON.stringify(Object.keys(b.verbs || {})) === '["run"]' && JSON.stringify(VR.shapeOf(b.verbs.run)) === '{}') || false;
 }, test.limit.quick);
 test.run('its run.json describes run and takes nothing, as script.js declares it', 0.4, function () {
   let j = null; try { j = JSON.parse(read(DIR + '/run.json')); } catch (e) { j = null; }
-  return (!!j && typeof j.description === 'string' && !!j.description.trim() && JSON.stringify(VR.shapeOf(RUN, j.request || {})) === '{}') || false;
+  return (!!j && typeof j.description === 'string' && !!j.description.trim() && JSON.stringify(VR.shapeOf(j.request || {})) === '{}') || false;
 }, test.limit.quick);
 test.run('it requires its own client, spirit/app/pullorigin/client/script.js, the five verbs\' description, and no other script', 0.4, function () {
   const named = own().match(/requireScript\(\s*'([^']+)'\s*\)/g) || [];

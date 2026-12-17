@@ -39,7 +39,7 @@ test.run("testicle's interface script.js loads", 0.2, async function () {
   W.listed = Array.isArray(W.api.verbs) ? W.api.verbs.slice() : (isPlain(W.api.verbs) ? Object.keys(W.api.verbs) : null);
   W.names = W.listed || [];
   let b = null; try { b = await spirit.requireScript('spirit/app/testicle/script.js'); } catch (e) { b = null; }
-  W.verbs = Object.keys((b && b.verbs) || {}).reduce(function (o, v) { o[v] = spirit.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(RUN, b.verbs[v]); return o; }, {});
+  W.verbs = Object.keys((b && b.verbs) || {}).reduce(function (o, v) { o[v] = spirit.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(b.verbs[v]); return o; }, {});
   return true;
 }, test.limit.quick);
 

@@ -92,7 +92,7 @@ test.run('this node has a verb with a JSON field', 0.2, async function () {
     let verbs = {};
     try { verbs = ((await Promise.resolve(LOADER.requireScript(LOADER.slashedPath(f) + '/script.js'))) || {}).verbs || {}; } catch (e) { verbs = {}; }
     for (const v of Object.keys(verbs)) {
-      const req = LOADER.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(RUN, verbs[v]);
+      const req = LOADER.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(verbs[v]);
       if (!req || typeof req !== 'object') continue;
       const k = Object.keys(req).filter(function (x) { return /^spirit\/type\/string\/json\/script\.js\??$/.test(String(req[x])); })[0];
       if (k) { jsonCase = { branch: f, verb: v, key: k }; break; }

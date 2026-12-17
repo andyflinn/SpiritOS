@@ -40,7 +40,7 @@ test.run('the icons interface names its verbs', 0.2, async function () {
 test.run('each argument of each icon verb carries a rule', 0.2, function () {
   if (!W.verbs || !W.verbs.length || !W.api || !W.api.verbs) return false;
   const good = function (r) { return typeof r === 'string' && (/^[a-z]+\??$/i.test(r) || /^spirit(\/app\/icons)?\/type(\/[A-Za-z]+)+\/script\.js\??$/.test(r)); };
-  return W.verbs.every(function (v) { const rules = verbRequest.fieldsOf(RUN, W.api.verbs[v]); return !!rules && Object.keys(rules).every(function (k) { return good(rules[k]); }); });
+  return W.verbs.every(function (v) { const rules = verbRequest.fieldsOf(W.api.verbs[v]); return !!rules && Object.keys(rules).every(function (k) { return good(rules[k]); }); });
 }, test.limit.quick);
 test.run('the icons interface handles nothing: it requires only its companion client and the five verbs\' description', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;

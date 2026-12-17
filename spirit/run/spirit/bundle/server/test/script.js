@@ -109,7 +109,7 @@ test.run('search by text ranks the bundle its words name first', 0.2, async func
 }, test.limit.quick);
 test.run("search narrowed by an owner answers that owner's bundles alone", 0.2, async function () {
   const node = ((await ask(NAME + '.search', { owner: OWN })).body || {}).items || [];
-  const none = await ask(NAME + '.search', { owner: 'zzNoSuchOwner' });
+  const none = await ask(NAME + '.search', { owner: 'zznosuchowner' });
   return (node.length > 0 && node.every(function (i) { return (parsed(i.label) || {}).owner === OWN; }) && none.status === 200 && same(keysOf(none), [])) || false;
 }, test.limit.quick);
 test.run('delete by owner and label takes the bundle and every entry of it, the other bundle kept', 0.2, async function () {

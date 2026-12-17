@@ -134,7 +134,7 @@ function placed() {
     try { names = fs.readdirSync(path.join(RUN, dir), { withFileTypes: true }); } catch (e) { return; }
     names.forEach(function (d) {
       const at = dir + '/' + d.name;
-      if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name !== 'node_modules' && d.name.charAt(0) !== '.' && !VENDORED_FOLDERS.holds(path.join(RUN, at))) walk(at); }
+      if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED_FOLDERS.holds(path.join(RUN, at))) walk(at); }
       else if (/\.js$/.test(d.name) && !underTest(at)) scripts.push(at);
     });
   }('spirit'));

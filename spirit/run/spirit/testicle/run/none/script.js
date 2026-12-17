@@ -70,7 +70,7 @@ function reporterFor(dir, t) {
   return own;
 }
 
-const SKIPPED = ['.git', 'state', 'app-state', 'node_modules'];
+const SKIPPED = ['.git', 'state', 'app-state'];
 let filesKept = null;
 function files() {
   if (!filesKept) filesKept = filesOf(RUN, process.env.SPIRIT_SCRIPT_LIST);

@@ -51,6 +51,10 @@ plant('spirit/zztrunk/script.js', "module.exports = { verbs: { c: { z: 'spirit/t
 plant('spirit/app/zznew/helperTypes.json', JSON.stringify({ request: { m: 'spirit/type/string/zzMixed/script.js' } }));
 plant('spirit/app/zzother/more.json', JSON.stringify({ request: { m: 'spirit/type/string/zzMixed/script.js', t: 'spirit/type/string/zzTrunkToo/script.js' } }));
 plant('spirit/zztrunk/more.json', JSON.stringify({ request: { t: 'spirit/type/string/zzTrunkToo/script.js' } }));
+plant('spirit/app/zzmine/more.json', JSON.stringify({ request: { m: 'spirit/type/string/zzMember/script.js', s: 'spirit/type/string/zzSelf/script.js' } }));
+plant('spirit/type/string/zzMember/script.js', 'module.exports = {};\n');
+plant('spirit/type/object/zzHolder/script.js', "module.exports = { members: { m: 'spirit/type/string/zzMember/script.js' } };\n");
+plant('spirit/type/string/zzSelf/script.js', "module.exports = { me: 'spirit/type/string/zzSelf/script.js' };\n");
 plant('spirit/app/zzbranch/manifest.json', JSON.stringify({ icon: 'b', label: 'Zz Branch', intrinsic: false }));
 plant('spirit/app/zzbranch/script.js', "module.exports = { verbs: { go: {} } };\n");
 plant('spirit/app/zzbranch/client/script.js', 'module.exports = {};\n');
@@ -115,6 +119,12 @@ test.run('a type named by the trunk beside a non-intrinsic app keeps the rule', 
 }, test.limit.quick);
 test.run('a type named by the trunk keeps the rule', 0.4, function () {
   return (!!V.t && V.t['spirit/type/string/zzTrunk/script.js'] === true) || false;
+}, test.limit.quick);
+test.run('a type named by a type of spirit/type/ beside a non-intrinsic app keeps the rule: that type is the trunk', 0.4, function () {
+  return (!!V.t && V.t['spirit/type/string/zzMember/script.js'] === true) || false;
+}, test.limit.quick);
+test.run('a type naming itself is no user of itself: named besides by a non-intrinsic app alone, it is red', 0.4, function () {
+  return (!!V.t && V.t['spirit/type/string/zzSelf/script.js'] === false) || false;
 }, test.limit.quick);
 test.run("a type named by nobody is no app's own, and keeps this rule", 0.4, function () {
   return (!!V.t && V.t['spirit/type/string/zzNobody/script.js'] === true) || false;

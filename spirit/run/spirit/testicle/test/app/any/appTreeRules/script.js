@@ -43,7 +43,7 @@ function checks(scriptPath, tools) {
     return rel === app + '/element/script.js';
   }, test.limit.slow, { why: 'it reads the tree from git' });
 
-  const READERS = TREE.filter(function (rel) { return /\.(js|json)$/.test(rel) && !inTest(rel) && rel.indexOf('spirit/type/') !== 0; });
+  const READERS = TREE.filter(function (rel) { return /\.(js|json)$/.test(rel) && !inTest(rel); });
   const TEXTS = {};
   const textOf = function (rel) { if (!(rel in TEXTS)) TEXTS[rel] = readText(rel); return TEXTS[rel]; };
   const typeFiles = function () {
@@ -53,7 +53,7 @@ function checks(scriptPath, tools) {
     });
   };
   test.over('a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone', 0.4, typeFiles, function (rel) {
-    const users = READERS.filter(function (f) { return textOf(f).indexOf(rel) !== -1; });
+    const users = READERS.filter(function (f) { return f !== rel && textOf(f).indexOf(rel) !== -1; });
     if (!users.length) return true;
     return users.some(function (u) { const app = appOf(u); return !app || APPS[app] === true; });
   }, test.limit.slow, { why: 'it reads every script and json of the tree for the names of the types' });

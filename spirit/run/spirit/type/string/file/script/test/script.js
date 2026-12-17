@@ -39,7 +39,7 @@ test.run('the old place of the type, spirit/type/string/script/, is gone', 0.6, 
   return !fs.existsSync(path.join(RUN, 'spirit', 'type', 'string', 'script', 'script.js'));
 }, test.limit.quick);
 test.run('the doc job\'s callback takes its script by this type, so a script in a test folder is not refused', 0.8, function () {
-  const req = VR.shapeOf(RUN, JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'cognitive', 'job', 'gaps', 'complain.json'), 'utf8')).request);
+  const req = VR.shapeOf(JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'cognitive', 'job', 'gaps', 'complain.json'), 'utf8')).request);
   return (!!req && req.script === SUBJECT) || false;
 }, test.limit.quick);
 test.run('it has a default value and a description, as every type has, and the default is one it takes', 0.2, function () {

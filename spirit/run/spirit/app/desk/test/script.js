@@ -8,8 +8,8 @@ const RUN = path.resolve(__dirname, '../../../..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const VERB_SHAPE = S.requireScript('spirit/testicle/verbRequest/script.js');
-function shapeOf(side) { return VERB_SHAPE.shapeOf(RUN, side); }
-function shaped(j) { return VERB_SHAPE.shaped(RUN, j); }
+function shapeOf(side) { return VERB_SHAPE.shapeOf(side); }
+function shaped(j) { return VERB_SHAPE.shaped(j); }
 const FILE = fs.existsSync(path.join(__dirname, '..', 'script.js')) ? path.join(__dirname, '..', 'script.js') : path.join(__dirname, '..', 'api.js');
 require(path.join(RUN, 'spirit', 'script.js'));
 const spirit = globalThis.spirit;

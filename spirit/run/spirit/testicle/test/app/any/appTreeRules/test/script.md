@@ -8,7 +8,9 @@ branches", "they are new general rules", and why: "how else can apps ever ship s
   types only).
 - `spirit/type/` is the intrinsic type tree (goal/G49.36; Andy: *"a type that even multiple non-intrinsic apps share has still no
   business in the intrinsic type tree"*): a type of it named by non-intrinsic apps alone, one or several, is a red row where it
-  stands; one the trunk or an intrinsic app names, beside any other, keeps the rule, and so does one named by nobody. Where
+  stands; one the trunk or an intrinsic app names, beside any other, keeps the rule, and so does one named by nobody. Another type of
+  `spirit/type/` naming it is the trunk naming it (an intrinsic verb's request type names its members' types); a type naming
+  itself is no user of itself. Where
   non-intrinsic apps keep a type they share, and how many copies, is theirs.
 - An app that is no branch holds no `AGENTS.md` and no `<verb>.json` (goal/G49.31; Andy: *"every BRANCH must hold AGENTS.md
   and <verb>.json files, apps like job are NOT branches and won't hold those files"*). A branch is what `spirit.isBranchPath`

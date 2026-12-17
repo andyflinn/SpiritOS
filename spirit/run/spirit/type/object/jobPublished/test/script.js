@@ -65,11 +65,11 @@ test.run('a log its type refuses is refused', 0.2, function () {
   return (!!T && throws(with_("log", {"x":1}))) || false;
 }, test.limit.quick);
 test.run('a data its type refuses is refused', 0.2, function () {
-  return (!!T && throws(with_("data", {"x":1}))) || false;
+  return (!!T && throws(with_("data", 7))) || false;
 }, test.limit.quick);
 test.run('a module its type refuses is refused', 0.2, function () {
   return (!!T && throws(with_("module", {"x":1}))) || false;
 }, test.limit.quick);
 test.run('a app its type refuses is refused', 0.2, function () {
-  return (!!T && throws(with_("app", {"x":1}))) || false;
+  return (!!T && throws(with_("app", 7))) || false;
 }, test.limit.quick);

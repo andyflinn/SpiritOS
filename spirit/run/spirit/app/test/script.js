@@ -39,7 +39,7 @@ test.run('every argument rule is one of spirit.js\'s standard rules, a trailing 
   if (!W.names.length) return false;
   const bad = [];
   W.names.forEach(function (v) {
-    const shape = VR.shapeOf(RUN, W.verbs[v]);
+    const shape = VR.shapeOf(W.verbs[v]);
     if (!isPlain(shape)) { bad.push(v); return; }
     Object.keys(shape).forEach(function (arg) {
       const raw = String(shape[arg]);
@@ -67,8 +67,8 @@ test.run('each verb is one the node mounts for the app branch, spirit.app, with 
   const sameKeys = JSON.stringify(Object.keys(c.verbs).sort()) === JSON.stringify(W.names.slice().sort());
   const wrong = W.names.filter(function (v) {
     if (JSON.stringify(c.branch.verbs[v]) !== JSON.stringify(W.verbs[v])) return true;
-    const own = c.verbs[v] && VR.shapeOf(RUN, c.verbs[v].request);
-    return own !== undefined && JSON.stringify(Object.keys(own).sort()) !== JSON.stringify(Object.keys(VR.shapeOf(RUN, W.verbs[v])).sort());
+    const own = c.verbs[v] && VR.shapeOf(c.verbs[v].request);
+    return own !== undefined && JSON.stringify(Object.keys(own).sort()) !== JSON.stringify(Object.keys(VR.shapeOf(W.verbs[v])).sort());
   });
   return W.names.length > 0 && sameKeys && wrong.length === 0 ? true : false;
 }, test.limit.slow, { why: 'it boots the branches of the tree as the one server does' });

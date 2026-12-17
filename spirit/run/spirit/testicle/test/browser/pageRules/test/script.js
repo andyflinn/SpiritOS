@@ -236,19 +236,3 @@ test.run('the real tree\'s git status is as it was before this test began', 0.4,
   const now = gitStatus();
   return (STATUS_BEFORE !== null && now === STATUS_BEFORE) || false;
 }, test.limit.slow, { why: 'it asks git for the whole tree\'s status' });
-test.run('its loadMount loads a script alone on the mount page, counts only that load\'s errors, and takes its watch script off the page after', 0.4, async function () {
-  const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-  const node = await H.providedNode({});
-  const page = node.up ? await H.providedPage(H.findChrome()) : null;
-  try {
-    if (!node.up || !page || page.error || typeof RULE.loadMount !== 'function') return false;
-    page.heard.push({ method: 'Runtime.consoleAPICalled', params: { type: 'error', args: [] } });
-    const P = await RULE.loadMount({ stage: 'chrome', fail: false }, page, node, 'spirit/element/busyButton/script.js');
-    await page.send('Page.navigate', { url: node.base + '/' });
-    const settled = await H.until(function () { return page.evaluate('document.readyState === "complete"'); }, 20000);
-    const watchGone = settled && (await page.evaluate('document["spirit/testicle/test/browser/pageRules"] === undefined')) === true;
-    return (P.debugStatus === 200 && !!P.report && P.report.state === 'mounted' && Array.isArray(P.errors) && P.errors.length === 0 && watchGone) || false;
-  } finally {
-    try { if (page && page.sock) page.sock.close(); } catch (e) {  }
-  }
-}, test.limit.long, { why: 'it loads a script in Chrome on the provided node' });

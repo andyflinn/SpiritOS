@@ -150,7 +150,7 @@ function freshPage(w) {
   try { if (old && old.kid) old.kid.kill(); } catch (e) {  }
   try { if (old && old.profile) setTimeout(function () { try { fs.rmSync(old.profile, { recursive: true, force: true }); } catch (e) {  } }, 1000); } catch (e) {  }
 }
-const PR = SPIRIT.requireScript('spirit/testicle/test/browser/pageRules/script.js');
+const MOUNT = SPIRIT.requireScript('spirit/testicle/pageMount/script.js');
 const MOUNT_MS = 20000;
 async function mountLoad(rel) {
   const w = await world();
@@ -161,14 +161,14 @@ async function mountLoad(rel) {
   }
   const node = { base: w.node.base, run: path.join(w.node.root, 'spirit', 'run'), root: w.node.root, shared: true, up: true, debug: true };
   const P = { stage: 'chrome', fail: false, node: node, page: w.page, keep: true, close: function () { return Promise.resolve(); } };
-  const done = PR.loadMount(P, w.page, node, rel).then(function () { return true; }, function () { return false; });
+  const done = MOUNT.loadMount(P, w.page, node, rel).then(function () { return true; }, function () { return false; });
   let late = null;
   const got = await Promise.race([done, new Promise(function (r) { late = setTimeout(function () { r(null); }, MOUNT_MS); })]);
   clearTimeout(late);
   if (got === null || (got && P.debugStatus === 200 && !P.report)) { freshPage(w); return { page: { err: true, hung: true }, P: null }; }
   if (!got || P.debugStatus !== 200) return { page: { err: true, tool: true }, P: null };
   const r = P.report;
-  PR.staged(P);
+  MOUNT.staged(P);
   const requires = await pageRequires(w.page, rel);
   return { page: { err: r.loaded ? (r.loadErrors || []).join('; ') : String(r.error || 'not loaded'), exposed: Array.isArray(r.exposed) ? r.exposed : [], requires: requires }, P: P };
 }
