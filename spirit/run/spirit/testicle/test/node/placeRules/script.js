@@ -32,7 +32,7 @@ function checks(scriptPath, tools) {
       E.run = n.run || path.join(n.root, 'spirit', 'run');
       if (typeof tools.before === 'function') await tools.before(E.run);
       const apps = (E.given.length ? E.given : tools.files().all.filter(function (f) { return f.indexOf('spirit/app/') === 0; }))
-        .map(function (f) { return (/^spirit\/app\/([^/]+)\//.exec(f) || [])[1]; }).filter(function (x, i, all) { return x && all.indexOf(x) === i; });
+        .map(function (f) { return (/^spirit\/app\/([^/]+)\//.exec(f) || [])[1]; }).filter(function (x, i, all) { return x && all.indexOf(x) === i && fs.existsSync(path.join(E.run, 'spirit', 'app', x, 'manifest.json')); });
       const post = function (call, args) { return fetch(n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) }).then(function (r) { return r.json().then(function (x) { return { status: r.status, body: x }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; }); };
       for (const name of apps.map(function (x) { return SPIRIT.dottedPath('spirit/app/' + x); })) {
         await post('spirit.app.active', { key: name, active: true });

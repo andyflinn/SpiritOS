@@ -32,7 +32,7 @@ demanding that they're placed in the spirit object according to these rules IF t
 
 - Each script is required in a process of its own, in a copy of the tree, so a server script never starts on the live
   checkout. The copy is the tree of the node its runner hands it (goal/G49.70), with the apps of the scripts handed turned on (every
-  app, handed none) and its environment naming that node's port (goal/G47.1, cleaning: an app's api.js binds its branch
+  app, handed none; a folder under spirit/app is an app only with its manifest.json, so a script of the adapter, the client or the manager turns nothing on) and its environment naming that node's port (goal/G47.1, cleaning: an app's api.js binds its branch
   through the node, and one went red "this VM has no node" in a copy without one).
 - No argument: every tracked product script but spirit.js; of those that load on the node, each answers spirit.requireScript at
   once and stands at spirit.required.<its path> (a branch's api.js, which binds its branch, judged by its place alone); a
