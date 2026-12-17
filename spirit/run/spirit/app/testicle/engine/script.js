@@ -671,7 +671,7 @@ function judgeStray(j) {
   catch (e) { logError('judgeStray ' + j.script + ' ' + j.suite, e); }
 }
 const RUN_MARK = 'SPIRIT_TESTICLE_RUN';
-const HIDDEN = path.join(RUN, 'spirit', 'testicle', 'hidden', 'script.js');
+const HIDDEN = path.join(RUN, 'spirit/testicle/hidden/script.js');
 function suiteEnv(env) {
   delete env.SPIRIT_JOB_ID;
   const want = '--require=' + HIDDEN;
