@@ -381,6 +381,23 @@ test.run('a row written again is newest again', 0.2, function () {
   D.byteCap(CAP.was);
   return fine ? true : false;
 }, test.limit.quick);
+test.run('a full cache reads no other row when one row is written again and again: its old copy goes, the others stay', 0.8, function () {
+  const was = D.byteCap();
+  D.byteCap(20000);
+  S.zzagain = { client: {} };
+  D.makeStore(S.zzagain.client, 'spirit.zzagain', function () { return {}; });
+  const V = D.viewAt('spirit.zzagain');
+  let read = 0;
+  const row = function () { return { toJSON: function () { read += 1; return 'x'.repeat(40); } }; };
+  for (let i = 0; i < 1000; i += 1) V.set('big/' + i, row());
+  const kept = Object.keys(V.branch('big')).join();
+  V.set('big/999', row());
+  read = 0;
+  for (let i = 0; i < 1000; i += 1) V.set('big/999', row());
+  const after = Object.keys(V.branch('big')).join();
+  D.byteCap(was);
+  return kept.split(',').length > 100 && after === kept && read <= 2000;
+}, test.limit.quick);
 test.run('on a page the cache has the browser cap, 512 KB, smaller than the node cap a process has', 0.4, function () {
   const { P } = pageCopy();
   return typeof P.whole.byteCap === 'function' && P.whole.byteCap() === 512 * 1024 && CAP.was === 16 * 1024 * 1024 ? true : false;

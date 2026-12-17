@@ -9,6 +9,7 @@ box v72). Pure, so each test makes its own bucket in process.
   probability 0 until higher ones push them out; full, a lower or equal one is turned away (`false`), a higher one takes
   the lowest seat; no seat for a probability outside 0 to 1 or not a number, nor in a bucket of no capacity; any object,
   the bucket knows nothing of strings.
+- `unseat(object)` (goal/G49.70): a held object goes and its bytes come back; one not held, or pushed out, answers `false`.
 - `serialize(map, maxBytes)`: the object portion only, through `map`; `bytes` the UTF-8 length of the items as JSON;
   the ceiling in bytes, stopping at the first that will not fit, never skipping to a smaller one; 0 or left out is
   unbounded (goal/G27.14); `more` when something was turned away or pushed out, `truncated` only when cut.

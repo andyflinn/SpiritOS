@@ -127,6 +127,29 @@ test.run('one pushed out by a higher one counts as turned away', 0.2, function (
   return (s.more === true && short(s.items) === short(['b'])) || false;
 }, test.limit.quick);
 
+test.run('unseat takes a held object out and gives its bytes back: the next one fits without pushing any out', 0.5, function () {
+  const b = B.createProbabilityBucket(40);
+  const old = { n: 'old' };
+  b.seatFor(0.9, old); b.seatFor(0.1, { n: 'low' }); b.seatFor(0.5, { n: 'mid' });
+  const took = b.unseat(old);
+  const out = b.seatFor(0.9, { n: 'new' });
+  return (took === true && Array.isArray(out) && out.length === 0 && short(names(b)) === short(['new', 'mid', 'low'])) || false;
+}, test.limit.quick);
+test.run('unseat of an object it does not hold, or has pushed out, answers false and changes nothing', 0.3, function () {
+  const b = B.createProbabilityBucket(12);
+  const gone = { n: 'a' };
+  b.seatFor(0.1, gone); b.seatFor(0.5, { n: 'b' });
+  return (b.unseat(gone) === false && b.unseat({ n: 'b' }) === false && short(names(b)) === short(['b'])) || false;
+}, test.limit.quick);
+test.run('after thousands of objects seated and taken out it holds the rest in their order', 0.4, function () {
+  const b = B.createProbabilityBucket(1000000);
+  const all = [];
+  for (let i = 0; i < 3000; i += 1) { all.push({ n: i }); b.seatFor(i % 2 ? 0.5 : 0.8, all[i]); }
+  all.forEach(function (o, i) { if (i % 100 !== 7 && i % 100 !== 8) b.unseat(o); });
+  const want = all.filter(function (o, i) { return i % 100 === 8; }).concat(all.filter(function (o, i) { return i % 100 === 7; })).map(function (o) { return o.n; });
+  return short(names(b).join()) === short(want.join()) && names(b).length === 60 && b.serialize().more === false;
+}, test.limit.quick);
+
 test.run('sort re-scores every held object through compare, highest first', 0.2, function () {
   const b = B.createProbabilityBucket(1000);
   b.seatFor(0.9, { n: 'a', v: 0.1 }); b.seatFor(0.5, { n: 'b', v: 0.8 }); b.seatFor(0.1, { n: 'c', v: 0.4 });

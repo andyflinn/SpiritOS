@@ -54,7 +54,7 @@
     recorded(s.type + '/' + s.key);
     if (!(s.key in b)) return;
     delete b[s.key];
-    S.last.delete(s.type + '/' + s.key);
+    unseated(S, s.type + '/' + s.key);
     tell(s.type, s.key, undefined);
   }
   function del(path) {
@@ -68,27 +68,21 @@
   function seated(S, path, value) {
     var make = rowBucket();
     if (!make) return;
-    if (!S.bucket) { S.bucket = make(cacheMax()); S.seated = 0; }
+    if (!S.bucket) { S.bucket = make(cacheMax()); }
     var p = 1;
     var weigh = S.reads && typeof S.reads.probability === 'function' ? S.reads.probability : null;
     if (weigh && JOB) { try { p = Number(weigh(JOB, path)); } catch (e) { p = 1; } if (!(p >= 0 && p <= 1)) p = 1; }
     var entry = { path: path, p: p, seen: SEEN, job: SEEN ? seenJobs.get(SEEN) : null, toJSON: function () { return [path, value]; } };
-    S.last.delete(path);
+    unseated(S, path);
     S.last.set(path, entry);
-    seatEntry(S, entry, false);
-  }
-  function seatEntry(S, entry, again) {
-    S.seated += 1;
     var out = S.bucket.seatFor(entry.p, entry);
-    S.seated -= out === false ? 1 : out.length;
-    var gone = (out === false ? [entry] : out).filter(function (g) { return S.last.get(g.path) === g; });
-    if (gone.length && !again && S.seated > S.last.size) {
-      S.bucket = rowBucket()(cacheMax());
-      S.seated = 0;
-      Array.from(S.last.values()).forEach(function (e) { seatEntry(S, e, true); });
-      return;
-    }
-    gone.forEach(function (g) { dropped(S, g); });
+    (out === false ? [entry] : out).forEach(function (g) { dropped(S, g); });
+  }
+  function unseated(S, path) {
+    var was = S.last.get(path);
+    if (!was) return;
+    S.last.delete(path);
+    if (S.bucket) S.bucket.unseat(was);
   }
   function dropped(S, gone) {
     if (S.last.get(gone.path) !== gone) return;
@@ -170,7 +164,6 @@
     if (!S) return;
     Object.keys(S.tables).forEach(function (t) { Object.keys(S.tables[t]).forEach(function (k) { delIn(S, split(S.name + '/' + t + '/' + k)); }); });
     S.bucket = null;
-    S.seated = 0;
     S.last = new Map();
   }
 
