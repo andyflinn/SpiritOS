@@ -1,0 +1,126 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "661ae2c44bf9a47686f261e6ceee486cb2cd77458d76887ca4ad188836beb315",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519644038,
+      "executionTime": 18786,
+      "tokensIn": 3515,
+      "tokensOut": 4096
+    },
+    "gaps": [
+      {
+        "sentence": "The 'spirit not loaded' refusal path is never exercised by any test, and the spec does not document it.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a itemsSearchAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Garbage arguments are only partly covered: undefined, booleans, functions, NaN and Date values are never passed to isValid.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "ruleDescription is only checked for being a function; its returned text is never tested, and the spec does not state it.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.items.search asks for\"; },"
+      },
+      {
+        "sentence": "The refusal tests accept any Error, so they would pass even if the refusal came from the missing spirit object rather than from the member check.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "No test verifies that the fault message from spirit.checkArgs is propagated, or that checkArgs is actually called with the expected arguments.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The spiritOf fallback to root.spirit or a global spirit is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The positive path is tested only with the default values; no test shows a non-empty text or a true boolean passes.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const FULL = {\"text\":\"\",\"currentGoalOnly\":false,\"goalsOnly\":false,\"includeClosed\":false};"
+      },
+      {
+        "sentence": "The browser branch (window) of the IIFE root selection is untested; the spec only describes node loading.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The default values (empty text, false booleans) are not stated in the spec.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return {\"text\":\"\",\"currentGoalOnly\":false,\"goalsOnly\":false,\"includeClosed\":false}; },"
+      },
+      {
+        "sentence": "Each member's refusal test uses only the single bad value {\"x\":1}, so the tests do not show that a wrong-typed value is refused for the right reason for each member type.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return (!!T && throws(with_(\"goalsOnly\", {\"x\":1}))) || false;"
+      },
+      {
+        "sentence": "The facts file is empty, so the mapping between the tests and the exposed functions cannot be checked and the facts-to-test mismatch is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "The spec does not document the exported members object, and T.members is the same mutable MEMBERS reference used by checkArgs, so mutation is possible and untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The members test compares JSON.stringify output, which depends on key order rather than content, so it is a sloppy equality check.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return (!!T && JSON.stringify(T.members) === JSON.stringify(MEMBERS)) || false;"
+      },
+      {
+        "sentence": "The referenced member type files (spirit/type/string/descriptionSelect, spirit/type/boolean) are never checked to exist or load from this type.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var MEMBERS = {\"text\":\"spirit/type/string/descriptionSelect/script.js\",\"currentGoalOnly\":\"spirit/type/boolean/script.js\""
+      },
+      {
+        "sentence": "The spec's claim that the type serves goal G49.70 and that it is the one request format is not verified by any test or check.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "The request type of spirit.app.desk.items.search (goal/G49.70, Andy: *\"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type\"*, and no redundant types)"
+      },
+      {
+        "sentence": "The defaultValue test checks one call only; it does not verify that each call returns a fresh object, which the spec does not state either.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (!!T && valid(T.defaultValue())) || false;"
+      },
+      {
+        "sentence": "The test file path is built from seven parent-directory segments, which is fragile and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');"
+      },
+      {
+        "sentence": "The existence test returns false without a reason when the file is missing, so a failure gives no diagnostic.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "if (!fs.existsSync(FILE)) return false;"
+      }
+    ]
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "77c5cbc8b5e22f8542f1dcd5c5fadec7085cbeb559450ca420a8ff55302f15bb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519493401,
+      "executionTime": 17109,
+      "tokensIn": 3150,
+      "tokensOut": 3985
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription is an exposed function with no test; no test checks it returns a string",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.press.abandon and 10 more verbs ask for\"; }"
+      },
+      {
+        "sentence": "The spirit-not-loaded error path in isValid is never exercised by the tests",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a deskPressAbandonAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Doc claims each member that some value breaks is tested, but only the id member is tested with one breaking value",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "a id its type refuses is refused\", ... throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Garbage argument undefined is passed to isValid nowhere in the tests, though the doc claims values that are no object are covered",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Facts file is empty ({}), so exposed functions and the test list cannot be cross-checked; mismatch undocumented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "Other garbage inputs (true, a function, NaN, Date, undefined, Object.create(null)) are untested",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "what is no object is refused: null, a list, a string, a number"
+      },
+      {
+        "sentence": "The error message from spirit.checkArgs (fault.message) is never checked; tests only assert that some Error is thrown",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "Doc says the test covers each member's breaking values, but only one invalid id value ({\"x\":1}) is used; no string, number, or null id is tried",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The valid() helper swallows every exception and returns false, so a crashing isValid is reported as a rejection; undocumented sloppiness",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const valid = function (v) { try { return T.isValid(v) === true; } catch (e) { return false; } };"
+      },
+      {
+        "sentence": "throws() accepts any Error, including TypeError from a script bug, so a broken check passes the refusal tests; undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The global fallback lookup in spiritOf (root.spirit or global spirit) is reachable but not documented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Tests depend on T being set by the first test; if the load test fails, all others silently fail; this coupling is undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "let T = null;"
+      },
+      {
+        "sentence": "Doc claims 'no redundant types' and goal G49.70 compliance, a claim no test verifies",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "(goal/G49.70, Andy: *\"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type\"*, and no redundant types)"
+      },
+      {
+        "sentence": "Doc claims test covers each required member left out; the required-member loop checks only [\"id\"], so the check is trivially one-item",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "[\"id\"].every(function (k) { return throws(without(k)); })"
+      },
+      {
+        "sentence": "Doc lists the verbs served but the test never verifies the verb list or the ruleDescription text naming them",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.press.abandon and 10 more verbs ask for\"; }"
+      },
+      {
+        "sentence": "The browser loading path (window root) is not tested; the doc claims it loads the type as the node loads it",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "defaultValue is tested only by passing its own check; it is never called with garbage or checked for returning a fresh object",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return {\"id\":\"\"}; },"
+      },
+      {
+        "sentence": "The test titles 'a id its type refuses' and 'what is no object' are ungrammatical, making the documented coverage unclear",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "test.run('a id its type refuses is refused'"
+      },
+      {
+        "sentence": "Doc says the type's members are judged by spirit.checkArgs, but the test never checks that checkArgs is called with the type name and members",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var fault = sp.checkArgs(\"deskPressAbandonAsk\", MEMBERS, v);"
+      },
+      {
+        "sentence": "Doc claims values are checked for a member not named, but only the single name zzNotAMember is tested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "Exposed T.members can be mutated by callers; no test or doc covers this",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Doc describes the test as covering values that are no object, but the test file has no assertions for undefined input, which the script also refuses",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a deskPressAbandonAsk is an object\");"
+      },
+      {
+        "sentence": "Doc's Requirements do not mention the thrown-error contract (Error instances) that the test asserts",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "A value missing any of id is refused."
+      },
+      {
+        "sentence": "Test file reads the script from disk with fs.existsSync before loading, a second load path not documented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (!fs.existsSync(FILE)) return false;"
+      }
+    ]
+  }
+}

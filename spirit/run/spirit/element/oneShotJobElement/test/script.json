@@ -647,119 +647,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "cf17705813d68156019b21b141c0413665e503fa276aacddacd227982d0227b0",
+    "hash": "45a9d7661d2e9e369a5f9f452e55c3e7d82d30217939f6a20470e70388bb07de",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797500761507,
-      "executionTime": 31331,
-      "tokensIn": 17120,
-      "tokensOut": 1654
+      "startTime": 1797520227790,
+      "executionTime": 31476,
+      "tokensIn": 17209,
+      "tokensOut": 1450
     },
     "gaps": [
       {
-        "sentence": "Doc does not list the test that a face taking a mode is handed 'dropdown' (field of a form is closed, never the pane); the test exists but is undocumented",
+        "sentence": "Doc does not list the test that a face taking a mode is handed dropdown (closed field, never the pane); the script passes face:'dropdown' but the doc never mentions it",
         "severity": 0.5,
         "confidence": 0.8,
-        "quote": "a face that takes a mode is handed dropdown: a field of a form is a closed field, never the pane"
+        "quote": "face: 'dropdown', pick: function (row, key)"
       },
       {
-        "sentence": "Doc does not list the test that the fields sit inside the one-row form with the Run button and status line",
-        "severity": 0.5,
+        "sentence": "Doc does not mention the test that the fields are inside the one-row form, in the same bubble as the Run button and status line",
+        "severity": 0.4,
         "confidence": 0.8,
         "quote": "the fields are inside the one-row form, the same bubble as the Run button and the status line"
       },
       {
-        "sentence": "Doc does not list the test that fields come before the Run button",
+        "sentence": "Doc does not mention the test that the fields come before the Run button in the row",
         "severity": 0.4,
         "confidence": 0.8,
         "quote": "in the row the fields come before the Run button"
       },
       {
-        "sentence": "Doc does not list the test that a value picked in a dropdown face with no value of its own reaches run (the pick callback and reader fallback is undocumented)",
-        "severity": 0.6,
+        "sentence": "Doc does not mention the pick test: a value picked in a dropdown face holding no value of its own reaches the app's run",
+        "severity": 0.5,
         "confidence": 0.8,
-        "quote": "pick: function (row, key) { chosen = row && key ? String(key) : ''; }"
+        "quote": "a value picked in a dropdown face that holds no value of its own reaches the app's run"
       },
       {
-        "sentence": "Doc does not list the test that with nothing picked Run sends the field empty",
-        "severity": 0.5,
+        "sentence": "Doc does not mention the test that with nothing picked Run sends the field empty",
+        "severity": 0.4,
         "confidence": 0.8,
         "quote": "with nothing picked Run sends the field empty, which a job reads as all"
       },
       {
-        "sentence": "Error handling is swallowed silently (empty catch, bad run.json, failed type require); no test provokes these and doc is silent",
-        "severity": 0.6,
+        "sentence": "Options besides app and widgets (button, quiet) are passed through to the task but are neither documented nor tested",
+        "severity": 0.5,
         "confidence": 0.7,
-        "quote": "}).then(null, function () {  });"
+        "quote": "button: options && options.button, quiet: options && options.quiet"
       },
       {
-        "sentence": "No test passes garbage arguments to create (missing options, non-string app, non-object widgets, bad run.json)",
+        "sentence": "Run.json parse failure, missing run.json, or a non-string/object request path are swallowed silently by an empty catch; no test and no documentation. No test for garbage arguments (no options, non-object widgets, bad app path).",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "var app = String((options && options.app) || '');"
+        "quote": "try { spec = JSON.parse(String(text)); } catch (e) { spec = null; }"
       },
       {
-        "sentence": "Facts list tests (nothing left in run folder, no temp folder, no process left behind) that are absent from the test file and doc; mismatch between facts and test file",
-        "severity": 0.4,
+        "sentence": "Facts list generic tests (no leftover run folder, temp folder, process) for this suite, which are absent from the test file and from the doc; the facts/test listing mismatches",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Doc says 'one status line' etc. but options button/quiet passed through to the task are neither documented nor tested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "button: options && options.button, quiet: options && options.quiet"
-      },
-      {
-        "sentence": "Checkbox and number input types are reachable but untested and undocumented",
+        "sentence": "Checkbox/number input type mapping and the fieldInput.attach with paragraph type (with maxLength 2048 fallback) are untested and undocumented",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "input.type = f.type === 'checkbox' ? 'checkbox' : f.type === 'number' ? 'number' : 'text';"
       },
       {
-        "sentence": "The request may be an inline object or a type name with members; the string-type path (T.members) is untested and undocumented",
+        "sentence": "Final catch swallows all errors silently, so failures in building the element are never surfaced, tested or documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "}).then(null, function () {  });"
+      },
+      {
+        "sentence": "Destroy only tested for container emptiness; the destruction of drawn faces, the task and the 'gone' race (destroy before load) are not tested",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "return Promise.resolve(S.requireScript(asked.replace(/\\?$/, ''))).then(function (T) { return (T && T.members) || {}; }"
+        "quote": "gone = true;\n        drawn.forEach("
       },
       {
-        "sentence": "Destroy tests only check the container is empty; destroy of drawn faces and the task is not verified, and destroy before load (gone flag) is untested",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "drawn.forEach(function (d) { try { if (d && typeof d.destroy === 'function') d.destroy(); } catch (e) {  } });"
-      },
-      {
-        "sentence": "Falling back to a plain input with a maxLength 2048 when fieldInput.attach is missing is untested and undocumented; fieldInput attach with paragraph type undocumented",
-        "severity": 0.4,
+        "sentence": "Spec claims the widgets exception works, but the test only checks the draw, not that widget value is sent on Run; a face value reader (made.value) path is untested",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "if (FI && typeof FI.attach === 'function') FI.attach(input, 'spirit/type/string/paragraph/script.js'); else input.maxLength = 2048;"
+        "quote": "return made && made.value !== undefined ? made.value : chosen;"
       },
       {
-        "sentence": "The doc does not mention the widgets option, the app path to dir/run.json derivation and the task id derived from the dir",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "id: dir.split('/').join('.')"
-      },
-      {
-        "sentence": "The exposed create function and the returned destroy handle are not documented as an API (signature, options)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "module.exports = { create: create };"
-      },
-      {
-        "sentence": "Doc claims the optional-argument test plants pick as required, but zzone pick is declared with no trailing ? so statement is confusing; also doc says 'Planted as zztwo' while the optional-field filter is only tested with a button-only app, not mixed optional/required",
+        "sentence": "Doc says nothing about the optional-argument fields being filtered out; the doc covers only the button case. Test only covers zztwo with all-optional fields, not mixed required/optional behavior",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return !/\\?$/.test(String(request[f.key]))"
+        "quote": ".filter(function (f) { return !/\\?$/.test(String(request[f.key])); })"
       },
       {
-        "sentence": "Test for a destroyed element is sloppy: only checks innerHTML on one instance, and the tests' reliance on timing/until without failure causes is undocumented",
+        "sentence": "Doc says the tests run against the face page and 'zzone's pick is optional', which contradicts the test plant where pick is not marked with '?'",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return html === '' ? true : false;"
+        "quote": "whose `pick` is optional, are `spirit/type/string/zzFaced`"
+      },
+      {
+        "sentence": "Doc does not mention the request-as-object path (spec.request not a string) or fallback to an empty object",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof asked !== 'string') return asked || {};"
       }
     ]
   }

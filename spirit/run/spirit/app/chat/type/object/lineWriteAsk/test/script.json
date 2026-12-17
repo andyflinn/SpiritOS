@@ -1,0 +1,72 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cfe4ade9da6f848cb03c6b5c4a1b458837ccd5f31b41fab989b9dbd13fb2f165",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519293571,
+      "executionTime": 28318,
+      "tokensIn": 3533,
+      "tokensOut": 1121
+    },
+    "gaps": [
+      {
+        "sentence": "Facts is empty ({}), so no exposed functions or tests are listed; the tests in the test file cannot be cross-checked against facts.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The script's ruleDescription is never tested for its content, only that it exists as a function. The spec does not describe its return value.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.chat.line.write asks for\"; }"
+      },
+      {
+        "sentence": "The tests depend on spirit.checkArgs, which is never loaded or mocked in the test. If it is missing, isValid throws on every input, so the 'throws' tests pass vacuously. The 'refused' tests cannot tell a real refusal from the not-loaded error.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The refusal tests only check that some Error is thrown, not which error. A member refused for the wrong reason, or the 'spirit object not loaded' error, would still pass. The spec does not document this sloppiness.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The spec claims the members are judged by spirit.checkArgs, but no test verifies this delegation or the 'not loaded' error path in the script.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "The script has an undocumented error branch for when the spirit object or checkArgs is not loaded. No test provokes it, and the spec does not mention it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a lineWriteAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The spec says the type checks 'each member that some value breaks', but the tests use only one bad value ({x:1}) per member. They do not test wrong primitive types, empty strings, or an invalid IDNew, and no garbage such as undefined, NaN or functions is passed.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "with_(\"to\", {\"x\":1})"
+      },
+      {
+        "sentence": "The spec does not document the members export or the exact members map as a public item. It also leaves out the exact defaultValue contents, which the test only checks against isValid. The default omits re, which is not stated.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"to\":\"MCowBQYDK2VwAyEANrNqPPaIac2"
+      },
+      {
+        "sentence": "The 'missing any required member' test and the 'optional re left out' test are the only checks of optionality. The test for a present re with a valid lineRef passes only through FULL, whose writer value looks like a placeholder and is not checked on its own.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "\"re\":{\"writer\":\"MCowBQYDK2VwAyEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"seq\":1}"
+      }
+    ]
+  }
+}

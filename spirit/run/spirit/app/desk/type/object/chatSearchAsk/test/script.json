@@ -1,0 +1,84 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "02a044830e4a728830d92f5a5cbd9ac2ebf334760fd08f9401ddb002d386cc02",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519408402,
+      "executionTime": 27094,
+      "tokensIn": 3729,
+      "tokensOut": 1228
+    },
+    "gaps": [
+      {
+        "sentence": "Facts file is empty ({}), so it lists no exposed functions or tests; mismatch with the script's exposed defaultValue, ruleDescription, isValid and the 13 tests in the test file",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "ruleDescription is exposed but no test checks its return value, and the spec only names it without stating what it returns",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.chat.search asks for\"; }"
+      },
+      {
+        "sentence": "The spec claims isValid is judged by spirit.checkArgs, but no test verifies that delegation, and the error path when the spirit object is not loaded is never provoked or documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a chatSearchAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The member-type tests only try one garbage value ({\"x\":1}) per member; value-level rules (UTC, wordSelect, chatScope, deskId constraints) are never tested with valid versus invalid values, which is sloppy and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test of the 'not an object' case does not cover undefined, booleans, functions, and the like; garbage-argument testing is thin and undocumented. The spec doesn't mention it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The throws helper only checks for an Error instance, not the message or cause, so tests pass for the wrong reason (for example when spirit is not loaded); the spec does not note this weakness",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The defaultValue includes a hard-coded timestamp (since/before) and id goal/G1, which is neither documented nor tested for being a valid UTC. The test's FULL uses a different timestamp. Whether the default is valid depends on the id format",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"since\":1797492815283,\"before\":1797492815283"
+      },
+      {
+        "sentence": "The spec does not document the default value's contents or that the 'members' property is exposed, even though a test checks it. The spec only describes it as 'its members'",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it holds its members under the one name members, as its verbs ask them"
+      },
+      {
+        "sentence": "The spiritOf fallback logic (root.spirit vs global spirit) is reachable but undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "Spec says since/before are UTC, but no test or doc covers the since/before relationship (since after before) or an empty text/by/scope being acceptable",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "`since` \"spirit/type/number/UTC/script.js\"; `before`"
+      },
+      {
+        "sentence": "The spec's test description lacks the existence/file check and per-test timing/limits (0.2 weights, quick limits), and the 'loads' test is described as 'loads the type as the node loads it'",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
+  }
+}

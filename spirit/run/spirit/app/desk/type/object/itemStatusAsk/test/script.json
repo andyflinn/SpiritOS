@@ -1,0 +1,72 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "44e7075b2747b5467170161857bc5e5cdfd058bcec6bf25919f79515de059822",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519617421,
+      "executionTime": 25768,
+      "tokensIn": 3369,
+      "tokensOut": 962
+    },
+    "gaps": [
+      {
+        "sentence": "The script's error path when the spirit object or checkArgs is not loaded is never tested and not documented in the spec.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a itemStatusAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The facts file is empty ({}), so the test list cannot be matched against facts. No exposed functions or tests are listed, which is a mismatch.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "{}"
+      },
+      {
+        "sentence": "The spec does not state the defaultValue content (it omits tone), or the ruleDescription text. ruleDescription is not tested for its return value, only that it exists as a function.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.item.status asks for\"; }"
+      },
+      {
+        "sentence": "The doc's test list says it checks 'values that are no object' but the test only checks null, a list, a string and a number, so undefined, booleans and functions are never tried; there are no garbage-argument tests for other cases.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The `spiritOf` fallback chain (root.spirit vs global spirit) is reachable but not documented or tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The member-type tests only try one bad value ({x:1}) per member, which is sloppy, and the spec doesn't document this. The error message content is never checked, only that an Error is thrown, so the cause of the throw is not verified; a throw from a missing spirit object would pass these tests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The script exports a `members` property, but the spec only mentions members in its prose and does not document `members` as an exposed item.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The spec claim that members are judged by spirit.checkArgs is not directly verified by any test. The tests do not check delegation, and the optional '?' suffix semantics are not tested for tone with valid values.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "The spec says the test checks 'each member that some value breaks', but the test uses only an object value, and the test's 'a value missing any of id, word' test never confirms that the failure is due to the missing member.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "each member that some value breaks given such a value."
+      }
+    ]
+  }
+}

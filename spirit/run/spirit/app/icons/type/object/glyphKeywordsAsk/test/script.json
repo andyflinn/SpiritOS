@@ -1,0 +1,96 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "62f38b9fe634e31ff0bded97e4f8c802afaee63b3336ef52ace59116a107f802",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519691404,
+      "executionTime": 27981,
+      "tokensIn": 3258,
+      "tokensOut": 1436
+    },
+    "gaps": [
+      {
+        "sentence": "The test never provokes the 'spirit object not loaded' error branch of isValid; the test cannot show that this error is raised properly",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a glyphKeywordsAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The spec does not document the `members` export, nor the exported `ruleDescription` text. ruleDescription is not tested for its content, only that it is a function.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.icons.icon.add and 1 more verbs ask for\"; }"
+      },
+      {
+        "sentence": "The spec does not document the error behaviour when spirit.checkArgs is unavailable. This reachable error path is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The spec claims an unknown member is refused, but the test only checks that some error is thrown. It does not check the error message or the cause, so it could pass for the wrong reason (e.g. the non-loaded spirit object).",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "The `throws` helper accepts any Error, so refusal tests are sloppy. The test passes if spirit is not loaded, and this weakness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "No test passes garbage arguments such as undefined, booleans or functions. Only null, [], 'x' and 7 are tried, and those are combined in one test. Garbage member values are only tried with {x:1}.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The facts are empty ({}), so there is no list of exposed functions or tests to cross-check. The tests cannot be matched against facts.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The test checks wrong-typed glyph and keywords only with {x:1}. It does not test boundary values such as an empty glyph, invalid JSON keywords or a wrongly typed string. The doc claim 'each member that some value breaks' is tested thinly.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(with_(\"keywords\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test for the members of the type calls the spirit via checkArgs, but the test never verifies that spirit is loaded. Valid-value tests would fail silently if it were missing, and the dependency is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "var sp = spiritOf();"
+      },
+      {
+        "sentence": "The spec says the type serves add and set, while ruleDescription says 'add and 1 more verbs'. The wording is vague and not verified by a test.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "what spirit.app.icons.icon.add and 1 more verbs ask for"
+      },
+      {
+        "sentence": "The spec states that defaultValue passes its own check. The default is {glyph:'?'} with no keywords, which is not documented. The test never checks defaultValue's content or that it returns fresh objects.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"glyph\":\"?\"}; }"
+      },
+      {
+        "sentence": "The member path with the '?' suffix means optional, and a keywords string that is not valid JSON is never tested. The valid-value test uses only '{}'.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const FULL = {\"glyph\":\"?\",\"keywords\":\"{}\"};"
+      },
+      {
+        "sentence": "The spec says the test loads the type 'as the node loads it', but the test's first case only checks that the file exists and exports three functions. The isValid result for an invalid glyph is not documented.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
+  }
+}

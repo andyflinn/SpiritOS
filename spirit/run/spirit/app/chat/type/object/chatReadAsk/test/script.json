@@ -1,0 +1,90 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1db14a4bd9fc11b05b3fa45dd914b6fad3faeb1f74493f5de6dd1baf6708369e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519187079,
+      "executionTime": 28535,
+      "tokensIn": 3443,
+      "tokensOut": 1270
+    },
+    "gaps": [
+      {
+        "sentence": "Facts file is empty, so no exposed functions or tests are listed; it does not match the tests in the test file (11 tests present)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "Doc does not mention that isValid throws when the spirit object / checkArgs is not loaded; this error path is never provoked by tests",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a chatReadAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "ruleDescription is never tested for its returned value, only that it is a function; doc does not describe its content",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return \"what spirit.app.chat.chat.read asks for\";"
+      },
+      {
+        "sentence": "Doc does not document the `members` export (T.members), which is exposed and tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Doc does not state that the script depends on a global/root spirit object for validation (spiritOf fallback); the fallback branches are untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Tests of member type refusal use only one garbage value ({x:1}); no tests with other garbage (null, strings, negative, NaN) for peer/before/after, and no valid-type acceptance checks beyond full; sloppy and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"before\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The 'throws' helper accepts any Error, so tests do not verify the error is the intended one (e.g. a missing member vs. spirit not loaded); errors are not precisely provoked and this is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc claims about 'the one argument check, spirit.checkArgs' judging members are not verified by a test (no test of delegation, or of the optional '?' semantics beyond omission, e.g. null/undefined values)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "Non-object rejection tests don't cover undefined, boolean, function; doc says 'what is no object' generally",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "defaultValue returns only peer (no before/after) and is documented only as passing its check; the content is not tested or documented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return {\"peer\":\"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=\"}"
+      },
+      {
+        "sentence": "Test only runs missing-required-member check for peer, and the doc test description says 'each required member' generically; the unknown-member test uses only a single key",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "Doc says 'its test' is ./script.js, and lists the exists/loads test by 'loads the type as the node loads it'; the test also checks file existence and function types which isn't documented; also the tests of before/after refused are bundled",
+        "severity": 0.15,
+        "confidence": 0.2,
+        "quote": "it loads the type as the node loads it, checks its members"
+      }
+    ]
+  }
+}

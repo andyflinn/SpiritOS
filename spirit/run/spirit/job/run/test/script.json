@@ -653,95 +653,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "bfb4565263b7ee5b66e5fbddb4c40e05c8b4d460f53e5dd2cf3e8287bb215fd7",
+    "hash": "e2e7aab7b30e680704616f1c8fe2e44d31745ca23ec78f3eba894fa808afad23",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453171038,
-      "executionTime": 29807,
-      "tokensIn": 13772,
-      "tokensOut": 1407
+      "startTime": 1797520399455,
+      "executionTime": 30494,
+      "tokensIn": 14396,
+      "tokensOut": 1499
     },
     "gaps": [
       {
-        "sentence": "The watch option and the guard process (detached watcher that kills the child tree and removes folders when the parent dies) are reachable through run but are neither documented nor tested.",
+        "sentence": "The script exports `guard` behaviour via the `watch` option (o.watch.remove): it spawns a detached watcher that kills the child and removes folders when the parent dies. Undocumented and untested.",
         "severity": 0.7,
-        "confidence": 0.85,
+        "confidence": 0.8,
         "quote": "if (o.watch && child.pid) guard(process.pid, child.pid, o.watch.remove);"
       },
       {
-        "sentence": "The script also exposes closeInput, which is neither documented nor tested. The doc handle list omits it.",
+        "sentence": "The doc says nothing about the test that a process ending while a grandchild holds its output is done when the process ends (the 'exit' flush timer path, EXIT_FLUSH_MS).",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "closeInput: function () { try { child.stdin.end(); } catch (e) { } }"
-      },
-      {
-        "sentence": "The doc says run takes a job option. The script never reads o.job, so the claim is untrue about the script and the option is dead.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "run({ job, command, args, cwd, env, limitMs })"
-      },
-      {
-        "sentence": "The test that a process ending while a grandchild holds its output is done at exit is not documented. The script has the EXIT_FLUSH_MS delay and the exit/close logic, and the doc does not mention this behaviour.",
-        "severity": 0.6,
-        "confidence": 0.7,
         "quote": "a process that ends while a grandchild of its own still holds its output is done when the process ends"
       },
       {
-        "sentence": "The facts list three tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file and the doc. This is a mismatch between facts and test.",
-        "severity": 0.5,
-        "confidence": 0.65,
-        "quote": "it leaves no process behind"
+        "sentence": "The doc says nothing about closeInput, which is returned in the handle and is not tested or documented, while the doc and test list the handle's members without it.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "closeInput: function () { try { child.stdin.end(); } catch (e) { } },"
       },
       {
-        "sentence": "onMessage and send are not tested for behaviour, only for existing as functions. The doc admits this, but the 'run answers a handle' test only checks their type.",
+        "sentence": "The doc does not list the `watch` option, yet the script supports it. It is reachable through run and is not documented.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "o.watch.remove"
+      },
+      {
+        "sentence": "The doc says `job` is an option of run, but the script never reads o.job (it is dead); the doc only says it is 'not pinned'.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "child.on('message', function (m) { messageFns.forEach(function (f) { f(m); }); });"
+        "quote": "run({ job, command, args, cwd, env, limitMs })"
       },
       {
-        "sentence": "There is no test for a nonexistent command (spawn error leads to exitCode -1). The doc says it is not pinned, but the error branch stays unprovoked.",
+        "sentence": "The facts list three tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file or the doc; the test file has fewer tests than facts.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc mentions that a nonexistent command is not pinned, but the error path (child.on('error') -> finish(-1)) is untested and the doc doesn't flag it as a risk. The doc also never states that exitCode is -1 for non-numeric codes.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "child.on('error', function () { finish(-1); });"
       },
       {
-        "sentence": "No test passes garbage arguments to run, such as no options, undefined, or a non-string command. The doc does not mention this.",
+        "sentence": "Nothing tests run with garbage arguments (undefined options, missing command, non-string args, negative limitMs); run(undefined) would throw from spawn with command undefined.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "const o = options || {};"
       },
       {
-        "sentence": "The doc says that onLine gets each line without its line end. The script also flushes a trailing partial line without a newline, merges stdout and stderr, and strips \\r. None of this is documented, and the trailing-line flush, \\r stripping and stderr are not tested.",
-        "severity": 0.4,
+        "sentence": "The doc describes the handle as having only pid, kill, write, onLine, onMessage, send and done, which is untrue because closeInput also exists.",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "const line = l.replace(/\\r$/, '');"
+        "quote": "`pid`, `kill()`, `write(text)`, `onLine(fn)`, `onMessage(fn)`, `send(message)` and `done`"
       },
       {
-        "sentence": "The kill and limit tests are sloppy. 'done answers at once' is not measured, and the limit test allows 2500 ms, while its title says within a second of the limit.",
-        "severity": 0.35,
-        "confidence": 0.55,
-        "quote": "d.ended === 'limit' && d.ms < 2500"
-      },
-      {
-        "sentence": "The doc does not mention that kill after exit, or limit versus kill precedence, does nothing. It also leaves undocumented that exitCode is -1 for a signal or spawn failure. Neither is tested.",
-        "severity": 0.35,
+        "sentence": "The limit test is claimed 'within a second of the limit' but only asserts d.ms < 2500 for a 400ms limit; the looseness is undocumented.",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "exitCode: typeof code === 'number' ? code : -1"
+        "quote": "d.ms < 2500"
       },
       {
-        "sentence": "The write and closeInput error swallowing (try/catch) is neither tested nor documented. The kill-tree fallback on Windows (taskkill) and the ps failure path are also untested.",
+        "sentence": "endTree is exported and documented only in one line. Its POSIX branch (ps parsing, fallback when ps fails) and the win32 branch are not individually tested, and ps failure is never provoked.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "rows = cp.execFileSync('ps', ['-A', '-o', 'pid=,ppid=']"
+      },
+      {
+        "sentence": "The guard watcher function is dead/unreachable without watch and never exercised by tests; the doc doesn't mention it.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function guard(parent, child, remove)"
+      },
+      {
+        "sentence": "The doc says nothing about stderr being merged into onLine, partial trailing lines flushed at close, or CRLF stripping, and the tests don't verify them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "child.stderr.on('data', function (d) { feed(d.toString('utf8')); });"
+      },
+      {
+        "sentence": "A test 'ended' claim: kill after the process has finished or a second kill/limit race (stop guarded by ended !== 'exit') is untested and undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "process.platform === 'win32'"
-      },
-      {
-        "sentence": "The doc says the test covers the tree-ending of a program started by a program. The tests do not cover the tree-ending of the watch guard path, and the endTree ps-based walk is exercised only on one platform.",
-        "severity": 0.25,
-        "confidence": 0.3,
-        "quote": "execFileSync('ps', ['-A', '-o', 'pid=,ppid=']"
+        "quote": "if (finished || ended !== 'exit') return;"
       }
     ]
   }

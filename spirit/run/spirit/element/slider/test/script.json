@@ -638,113 +638,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c3df92e9fe302201e61fbffb46c47e29671b2f3fe412c8d969081ca2249abd05",
+    "hash": "639fd020383a7bdaa4ccf363e23e39b1a3d90f017f37fbb2380891108150e49c",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451480663,
-      "executionTime": 30130,
-      "tokensIn": 13213,
-      "tokensOut": 1579
+      "startTime": 1797520292441,
+      "executionTime": 30782,
+      "tokensIn": 14800,
+      "tokensOut": 1589
     },
     "gaps": [
       {
-        "sentence": "The script exposes set(), value(), reset(), dragging() and destroy() methods and a names option, a change callback, and a value option; the doc lists none of them and none are tested directly",
+        "sentence": "The returned handle (value, set, reset, dragging, destroy) is not documented and not tested by any slider-specific test; only create is exposed in the doc",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "set: function (v) { value = typeof v === 'number' ? v : null; paint(); },"
+        "quote": "return {\n      value: function () { return value; },\n      set: function (v) {"
       },
       {
-        "sentence": "The names option (mapping values to labels) is reachable, undocumented and untested",
+        "sentence": "The `dragging()` method and the pointerdown flag are not documented or tested; the pointerdown handler is never exercised",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "Array.isArray(o.names) && o.names[v] !== undefined ? String(o.names[v]) : String(v)"
+        "quote": "range.addEventListener('pointerdown', function () { down = true; });"
       },
       {
-        "sentence": "The change callback is never tested or documented",
-        "severity": 0.5,
+        "sentence": "The `change` callback option is never documented in the spec and never tested (not in the create options list)",
+        "severity": 0.6,
         "confidence": 0.7,
         "quote": "if (typeof o.change === 'function') o.change(value);"
       },
       {
-        "sentence": "No test calls create with garbage arguments (missing options, non-numeric lowest/highest, highest <= lowest, negative step, bad gradient). The fallback to 0..1 and step 0.01 are undocumented and untested",
+        "sentence": "No test passes garbage arguments to create (non-numeric lowest/highest, missing container, highest<=lowest fallback to 0..1, negative step)",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "if (!(max > min)) { min = 0; max = 1; }"
       },
       {
-        "sentence": "The dragging() function and pointerdown handler are reachable but undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.65,
-        "quote": "dragging: function () { return down; }"
-      },
-      {
-        "sentence": "The doc lists a value option, but no test passes it; the value-over-default precedence is untested",
-        "severity": 0.4,
-        "confidence": 0.6,
+        "sentence": "The `value` option (initial value) is documented in the call but no test opens a slider with a value option",
+        "severity": 0.5,
+        "confidence": 0.7,
         "quote": "var value = typeof o.value === 'number' ? o.value : fallback;"
       },
       {
-        "sentence": "Default step 0.01 fallback is undocumented and untested",
-        "severity": 0.3,
-        "confidence": 0.55,
+        "sentence": "The `names` option and the band logic are documented only as named stops, while the doc lists the option signature without `names`; the `names` option is missing from the documented call",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "create(container, { lowest, highest, step, value, default, noneText, gradient })"
+      },
+      {
+        "sentence": "The fallback step of 0.01 when step is invalid is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "var step = Number(o.step) > 0 ? Number(o.step) : 0.01;"
       },
       {
-        "sentence": "The reset() and destroy() methods of the returned object are not tested directly; the test only clicks the button. Destroy is only covered by general tests, and is undocumented",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "destroy: function () { container.innerHTML = ''; }"
+        "sentence": "The `destroy`, `set`, and `reset` API methods have no slider-specific test; only the generic 'destroyed' test covers destroy; the reset button is tested but not the reset() method",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "reset: function () { value = fallback; paint(); },"
       },
       {
-        "sentence": "The doc is silent on the fieldInput attachment and requireScript of the float type, which is reachable code but not documented and not tested by the unique tests",
+        "sentence": "Facts list tests (run folder, temp folder, process) that are not in the test file; the mismatch between facts and test file is undocumented",
         "severity": 0.4,
-        "confidence": 0.55,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Tests for named stops (three tests at severity 0.4) are in the test file but missing from the facts list, a mismatch",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "test.run('each boundary lies halfway between two stops: just below it the lower stop is taken, just above it the higher'"
+      },
+      {
+        "sentence": "The fieldInput.attach integration with the float type is not documented in the spec and is not tested in the slider's own tests",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "F.attach(range, 'spirit/type/number/float/script.js')"
       },
       {
-        "sentence": "The rejection handler of the fieldInput promise swallows errors silently; this error path is not provoked by tests and not documented",
+        "sentence": "The test suite is sloppy: the test helpers return false when the page is unavailable, and gradient and number-beside checks are loose (regex of 0.5, c.length>=2)",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "function () {  }"
+        "confidence": 0.4,
+        "quote": "B.chrome && B.chrome.evaluate ? B.chrome.evaluate(x) : Promise.resolve(undefined)"
       },
       {
-        "sentence": "Doc claims the test must break a 'slider that rounds a value off its ends', but the test only checks the ends at defaults; it never moves to the ends or tests out-of-range values. Sloppy testing is not documented",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "Spec says the 'what its test must try to break' includes rounding off ends, but no test moves beyond the ends or checks rounding of values to step",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "A slider that rounds a value off its ends"
       },
       {
-        "sentence": "Facts list tests (leaves nothing new in run folder, no temp folder, no process left) that are absent from the test file and not documented; mismatch between facts and test file",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The input event live-updates the label without calling change; this behaviour while dragging is undocumented and untested (the test dispatches input and change together)",
+        "sentence": "The noneText with value null, the set(non-number) → null path, and the shown() fallback when names lacks an entry are untested",
         "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "range.addEventListener('input', function () { value = Number(range.value); words.textContent = shown(value); });"
-      },
-      {
-        "sentence": "The doc says the 'value' option exists and 'a default of none being null' but the reset check is loose: the reset button is found by regex on text/title/aria-label, so the test accepts any matching button",
-        "severity": 0.25,
         "confidence": 0.4,
-        "quote": "return /reset/i.test((x.textContent || '') + ' ' + (x.title || '') + ' ' + (x.getAttribute('aria-label') || ''))"
+        "quote": "set: function (v) { value = typeof v === 'number' ? v : null; paint(); },"
       },
       {
-        "sentence": "The doc does not document the existence/Chrome/scratch node setup tests nor the tests of the 'no gradient' case being tied to box 1",
+        "sentence": "The bands logic for a single band (bands<2) and for non-integer ends is untested; the test uses only 2,3,4,6 names",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function bandOf(at) { return bands < 2 ? min : min + Math.round(Number(at) / FINE * (bands - 1)); }"
+      },
+      {
+        "sentence": "The doc says the reset button is found by text, title or aria-label; the script only gives it the text 'Reset'; the assumption is unsettled ('To be settled with the build')",
         "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "test.run('with no gradient given, the slider has none'"
-      },
-      {
-        "sentence": "The doc says the reset button is assumed and 'to be settled', and the Reset button text hardcoded in the script is undocumented",
-        "severity": 0.15,
         "confidence": 0.3,
-        "quote": "<button type=\"button\" id=\"' + pre + 'reset\">Reset</button>"
+        "quote": "To be settled with the build."
       }
     ]
   }

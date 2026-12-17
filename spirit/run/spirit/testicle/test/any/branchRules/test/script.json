@@ -586,191 +586,137 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b3fcc9ead0265c13f3051e8009619d26f4077eac7d4fe56d09b5f8ce2c3c247e",
+    "hash": "7e9ff2bfd629299877f843c0903e08833f69750a0040d9848ab28dc6d195a0d9",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797501848429,
-      "executionTime": 79229,
-      "tokensIn": 36449,
-      "tokensOut": 3775
+      "startTime": 1797520710774,
+      "executionTime": 34981,
+      "tokensIn": 36441,
+      "tokensOut": 2372
     },
     "gaps": [
       {
-        "sentence": "The doc says the module reads the tree from git, but the script reads tools.files() and the test asserts that no git is started.",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "The planted run is a git tree, since the module reads the tree from git."
+        "sentence": "Facts list tests (e.g. 'the planted run is a git tree', 'a scratch node comes up...', 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'the scratch node of each script's run comes up') that are not in the test file; the test has differently titled ones ('the provided node, started again...', 'the node handed to each script's run is up')",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.run('the provided node, started again with the branch planted in its tree, comes up with an address in front of it that counts what reaches it'"
       },
       {
-        "sentence": "The facts list a test that does not exist in the test file.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "\"title\": \"the planted run is a git tree\""
-      },
-      {
-        "sentence": "The no-git test is in the test file but missing from facts and undocumented in the doc.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "it starts no git for the tree: it reads the files it is handed in tools.files"
-      },
-      {
-        "sentence": "Dead code: an empty forEach loop, not marked for removal in the doc.",
-        "severity": 0.2,
-        "confidence": 0.9,
-        "quote": "TARGETS.forEach(function (b) {\n});"
-      },
-      {
-        "sentence": "The facts title for the scratch-node test differs from the test file's title ('the provided node, started again...').",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "a scratch node comes up with an address in front of it that counts what reaches it"
-      },
-      {
-        "sentence": "The facts title differs from the test, which says 'the node handed to each script's run is up'.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "the scratch node of each script's run comes up"
-      },
-      {
-        "sentence": "The doc names DEBUG as a forbidden verb; the script checks lowercase 'debug'.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const FIVE = ['debug', 'listener', 'subscribe', 'unsubscribe', 'remote'];"
-      },
-      {
-        "sentence": "The doc says a folder given that is no branch is red; the script returns silently and registers no test.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "if (handed && !home && !handedApp) return;"
-      },
-      {
-        "sentence": "The doc describes branches by api.js/data.js; the script judges script.js and client/script.js.",
-        "severity": 0.7,
-        "confidence": 0.8,
+        "sentence": "Spec describes api.js/data.js/old-format branch recognition, makeStore/data.js, watch, etc. (old format) while the script judges script.js/client/script.js branches. Large parts of spec are untrue about the script",
+        "severity": 0.6,
+        "confidence": 0.7,
         "quote": "a system branch is `spirit/<name>/` holding `api.js` and `data.js`"
       },
       {
-        "sentence": "The doc requires no duplicate <name>/api.js; no such check exists in the script.",
+        "sentence": "Spec claims the script checks data.js, makeStore, watch naming, fieldInput, duplicate api.js; none exists in the script and none is tested",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "no other `<name>/api.js` is in the tree"
+        "confidence": 0.7,
+        "quote": "**A branch's watch is called `watch`**"
       },
       {
-        "sentence": "The doc says every input field validates by type (fieldInput.attach); the script has no such check.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "hands as many to `fieldInput.attach` with a `spirit.type.<...>`"
-      },
-      {
-        "sentence": "The doc's data.js cache rules (makeStore name, no fs, watch naming) are absent from the script.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "A branch's watch is called `watch`"
-      },
-      {
-        "sentence": "The doc says the description names identity.icon/label in <name>.json; the script checks top-level manifest.json icon and label.",
+        "sentence": "Spec says the planted run is a git tree, but the test file has no such test and plants no git tree for PLANT",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "typeof j.icon === 'string' && !!j.icon && typeof j.label === 'string'"
+        "confidence": 0.6,
+        "quote": "The planted run is a git tree, since the module reads the tree from git."
       },
       {
-        "sentence": "The api default-pairing check is undocumented and untested.",
+        "sentence": "Spec claims manifest rule checks identity.icon/label in <name>.json, but script checks manifest.json with icon and label at top level; spec outdated",
         "severity": 0.5,
-        "confidence": 0.8,
+        "confidence": 0.6,
+        "quote": "**`<name>.json` names `identity.icon` and `identity.label`**"
+      },
+      {
+        "sentence": "Manifest rules (icon/label, no kind/operated, name not an app verb) are in the script but not tested with a breaking plant; only old-format 'not judged' cases are tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "test.run('its manifest names its icon and its label'"
+      },
+      {
+        "sentence": "Dead code: an empty forEach over TARGETS, unused 'apps' loop, unused ZZ helpers; FORBIDS_NAMES empty; undocumented, not marked for removal",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "TARGETS.forEach(function (b) {\n});"
+      },
+      {
+        "sentence": "Test 'it starts no git for the tree' is not documented in the spec",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "test.run('it starts no git for the tree: it reads the files it is handed in tools.files'"
+      },
+      {
+        "sentence": "Server-app rules: the planted tests' APP_KEEPS engine/script.js uses appServer.publish, and the 'THROUGH' red uses spirit.eventStream.publish, but no test for processJob path or nested app; the cgi exit test only has exit 0 and 2 cases; nested-app claim untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const PAST_THE_SERVER = [/\\beventStream\\s*\\.\\s*publish\\b/, /spirit\\/job\\/processJob\\/script\\.js/];"
+      },
+      {
+        "sentence": "Spec claims garbage tests of every kind, but the garbage-args rule is tested only for one string-vs-integer drift; most GARBAGE_KINDS and NOT_AN_OBJECT cases are not verified by planted failures",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const GARBAGE_KINDS = ['garbage', 12345, true, null, { x: 'garbage' }, [1, 2, 3]];"
+      },
+      {
+        "sentence": "The 'every broken call refused at the door with 4xx and code' rule is not exercised red by any test; the unjudged branch ('verb with an argument no type file judges') is untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (a.unjudged) return Promise.resolve({ status: 0 });"
+      },
+      {
+        "sentence": "Unused/dead helpers: the `RELAY_DIR` relay rule, the api-provider pairing and app-switching steps, and 'its branch carries no FS set' are neither in the spec nor tested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "test.run(\"on a node the api list names no spirit.relay: the relay branch is a relay's only\""
+      },
+      {
+        "sentence": "Api pairing/provider and app-active steps are undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "an api is served once it has a default pairing: the scratch node holds a provider and one pairing for each"
       },
       {
-        "sentence": "The relay check is undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "on a node the api list names no spirit.relay: the relay branch is a relay's only"
-      },
-      {
-        "sentence": "The doc claims the interface served equals script.js word for word; no such check exists in the script.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "the interface the node serves is its `script.js`, word for word"
-      },
-      {
-        "sentence": "The doc says the pong copy has placing, interface and verbs red; the test checks only two titles.",
+        "sentence": "Spec says 'Its data.js served at its path'; the script has no such check",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "said(out, NEW_TITLES[0]) === false && said(out, NEW_TITLES[1]) === false"
-      },
-      {
-        "sentence": "The doc's decided extra verbs are DEBUG, remote and listener; the script also allows subscribe and unsubscribe.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "const decided = ['debug', 'remote', 'listener', 'subscribe', 'unsubscribe'];"
-      },
-      {
-        "sentence": "The manifest icon/label check and the 'name is no verb' check have no test in the test file.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "test.run('its name is no verb of the app branch'"
-      },
-      {
-        "sentence": "No test calls appliesTo or checks with garbage arguments.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "function appliesTo(scriptPath) {"
-      },
-      {
-        "sentence": "Three facts tests are absent from the test file.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind / it leaves no process behind / it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The doc says a branch with no verb 'says so'; the script registers no test for it.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (thrownAt.length) {"
-      },
-      {
-        "sentence": "The broken-calls 4xx check, the no-FS-set check and the handed-folder check are never provoked red by the test file; this is undocumented.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "every broken call to its branch on /spirit is refused at the door with a 4xx and a code"
-      },
-      {
-        "sentence": "The old-format tests pass because the rule is never registered (null), so the judge itself is never exercised; this sloppiness is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "return (await verdict(KEEPS, RULE_TITLE)) === null;"
-      },
-      {
-        "sentence": "The appliesTo filter (spirit/ paths only) is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "return !scriptPath || /^spirit\\//.test(String(scriptPath));"
-      },
-      {
-        "sentence": "The REQUIRES keep plant puts the require in unreachable code, so only a text search passes it; this is undocumented.",
-        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "if (typeof require !== 'function') window.spirit.requireScript('spirit/server/app/verbs/script.js');"
+        "quote": "**the node serves it as a script that calls `makeStore`**"
       },
       {
-        "sentence": "The forbids export (an empty list) and own:false semantics are not explained beyond their existence.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "const FORBIDS_NAMES = [];"
-      },
-      {
-        "sentence": "The doc claims the tree includes untracked, non-ignored files; this is unverified by any test.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "every file not yet added that git does not ignore"
-      },
-      {
-        "sentence": "The doc says the broken-call answer must come within 8 s, but the script retries each call twice; this is undocumented.",
-        "severity": 0.2,
+        "sentence": "Script's rule 'its name is no verb of the app branch' reads app verbs and has no test with a red case; the 'apps' filter uses kind==='app' which branchesOf may never produce for new-shape",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "return once(2);"
+        "quote": "const apps = TARGETS.filter(function (b) { return b.kind === 'app'; });"
+      },
+      {
+        "sentence": "The verb .json checks (each verb has json, described by type path, lists by name) have a request-with-reply check; rule 'verbs array of names regex' is tested only in one plant; script.js that throws is reported but untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return !!b.sverbs || !!b.smod.threw;"
+      },
+      {
+        "sentence": "Sloppy test: verdict() returns null on a thrown body or missing rule, so 'not judged' tests pass if the rule were broken or absent; and the swallowed catches hide errors",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "Spec says the app server's request:/reply: check is gone, and 'goal/G49.68'; the old 'node its runner provides; never a live one' claim and the 'over 20 branches' claim are verified only by script not by test",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ALL.length >= 20"
+      },
+      {
+        "sentence": "Test for the tracked-files claim: spec says tree includes untracked-not-ignored files, but script uses tools.files().all and tracked only; untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "The tree is every file git keeps and every file not yet added that git does not ignore"
+      },
+      {
+        "sentence": "Spec states hands-out of own false is verified, but the exposed list in facts is empty while module exports are checked only by shape",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'node', own: false, forbids: FORBIDS_NAMES, checks: checks };"
       }
     ]
   }

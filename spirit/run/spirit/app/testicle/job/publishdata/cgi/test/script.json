@@ -598,53 +598,41 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "767c5103adc7a7244610a87e2f575e5f1afaaf4ac61c2061e6be74860fc22bad",
+    "hash": "501a3b19b4118c4b0cfbb9cef8ed29c995e677e59e0211014947628c1d20cc55",
     "head": {
       "job": "gaps",
       "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
       "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797445489306,
-      "executionTime": 280151,
-      "tokensIn": 63024,
-      "tokensOut": 8434
+      "startTime": 1797519723051,
+      "executionTime": 371334,
+      "tokensIn": 63049,
+      "tokensOut": 45936
     },
     "gaps": [
       {
-        "sentence": "The exposed function 'run' is undocumented in the spec",
-        "severity": 0.5,
-        "confidence": 1,
-        "quote": "run: { handler: function () { setImmediate(work); return { started: true }; } }"
-      },
-      {
-        "sentence": "There is a mismatch between the empty tests list in facts and the actual tests in the test file",
-        "severity": 0.4,
-        "confidence": 1,
-        "quote": "\\\"tests\\\": []"
-      },
-      {
-        "sentence": "The exposed function 'run' is reachable through the interface but not mentioned in the doc",
-        "severity": 0.4,
-        "confidence": 1,
-        "quote": "run: { handler: function () { setImmediate(work); return { started: true }; } }"
-      },
-      {
-        "sentence": "The spec claim that the default output directory is <clone>/platform/<platform>/ is untrue; the script uses a temporary folder",
-        "severity": 0.7,
+        "sentence": "the output folder is --out, else <clone>/platform/<platform>/, but script defaults to a temp folder",
+        "severity": 0.8,
         "confidence": 0.9,
         "quote": "const tempOut = outArg ? '' : spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/out-' + process.pid);"
       },
       {
-        "sentence": "Functions 'redTable' and 'otherReds' are dead code as they are never called in the script",
-        "severity": 0.2,
+        "sentence": "the tell function swallows errors silently",
+        "severity": 0.4,
         "confidence": 0.9,
-        "quote": "function redTable(files) { ... function otherReds(reds) {"
+        "quote": "return Promise.resolve(J.progress(done, STEPS, text, eta)).catch(function () {  });"
       },
       {
-        "sentence": "There is no test calling the script with garbage arguments like non-numeric ports",
-        "severity": 0.1,
+        "sentence": "the script does not have a test for a failed git push",
+        "severity": 0.5,
         "confidence": 0.8,
-        "quote": "const port = /^\\d+$/.test(String(argv[0] || '')) ? Number(argv[0]) : ..."
+        "quote": "const p = git(['push', '--quiet', 'origin', sha + ':refs/heads/master'], withIndex);"
+      },
+      {
+        "sentence": "the script is not tested with garbage arguments for the run function",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "if (process.argv.indexOf('--pipe') !== -1) { spirit.requireScript('spirit/server/app/script.js').serve(module.exports = { run: { handler: function () { setImmediate(work); return { started: true }; } }, ... }"
       }
     ]
   }

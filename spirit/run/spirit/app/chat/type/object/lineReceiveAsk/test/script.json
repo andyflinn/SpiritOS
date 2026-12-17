@@ -1,0 +1,96 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b20ded2658c914b25b981e53cf62ad01d5430620d94f770056897746f8461940",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519263848,
+      "executionTime": 29099,
+      "tokensIn": 3578,
+      "tokensOut": 1439
+    },
+    "gaps": [
+      {
+        "sentence": "Facts is empty {}, so the exposed functions and tests cannot be matched with the test file; the tests listed in facts do not match the 12 tests in the test file",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The spec does not document the exposed `members` property, even though the test checks it and the script exports it",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The spec does not document the ruleDescription text, and no test checks its return value; the test only checks that it is a function",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.chat.line.receive asks for\"; }"
+      },
+      {
+        "sentence": "The spec does not document that isValid depends on a global spirit object and throws when checkArgs is missing; no test provokes this error",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a lineReceiveAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Member-type tests are sloppy: they only try one garbage value ({\"x\":1}) per member. They do not check boundaries such as a non-integer seq, a non-UTC created or an empty text. This is not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"seq\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The `throws` helper accepts any Error, so a test passes even when the error is for the wrong reason (for example, spirit not loaded). Error messages are never checked, so the tests do not show that each error is provoked properly. The spec does not document this",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "The non-object test checks only null, [], a string and a number. It does not check undefined, a boolean or a function, and no test calls the script with garbage arguments such as no argument at all",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spec says defaultValue passes its own check, but the default is a hard-coded literal with a fixed timestamp, which is undocumented. It is also not shown to be the same as what the verb asks for",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return {\"seq\":0,\"created\":1797492815278,\"text\":\"nothing written yet\"}"
+      },
+      {
+        "sentence": "The spec does not document the spiritOf fallback to the global `spirit`, a reachable branch that no test covers",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The spec claims members are judged by spirit.checkArgs, but no test checks that checkArgs is actually called or what it does. The tests depend on the external spirit object, which is not documented. The test loads it via LOADER with no setup shown",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "The spec's Its test paragraph does not mention the 'exists and loads' test or the ruleDescription check, and says the test checks 'the optional members', plural, when there is only one optional member. It also lists tests in a different shape than the test file",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "the optional members left out"
+      },
+      {
+        "sentence": "A re value that is valid (a full lineRef) is only tested via the FULL fixture, and the re check is not tested with a mal-formed lineRef that is a real object. The `?` optional marker semantics are not verified beyond omission",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "\"re\":\"spirit/app/chat/type/object/lineRef/script.js?\""
+      },
+      {
+        "sentence": "The unknown-member test only tries a single extra key. The test also does not check that a value with an unknown member is refused when all other members are valid beyond this one fixture. defaultValue is tested only for validity, not for its content",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      }
+    ]
+  }
+}

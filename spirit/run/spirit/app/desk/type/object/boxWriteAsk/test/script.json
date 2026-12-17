@@ -1,0 +1,78 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "31cd368c50019d277de67bafd549115d3dc7298871cec942dad632eb5fc2dbbd",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519322241,
+      "executionTime": 27915,
+      "tokensIn": 3247,
+      "tokensOut": 1179
+    },
+    "gaps": [
+      {
+        "sentence": "The spec never states that ruleDescription() returns the fixed string \"what spirit.app.desk.box.write asks for\", and no test calls ruleDescription() or checks its output (only typeof function)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.box.write asks for\"; }"
+      },
+      {
+        "sentence": "The spec does not document the error thrown when the spirit object or checkArgs is not loaded, and no test provokes that branch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a boxWriteAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The facts file is empty, so no exposed functions or tests are listed. It cannot be reconciled with the test file's 10 tests",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "The member-type tests are sloppy: each passes only {\"x\":1} (one garbage object) for the invalid case. There are no boundary values such as negative or float version, an empty id or non-string text, and the spec does not note this",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"version\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper only checks that some Error was thrown, so a test can pass for the wrong reason, for example when spirit is not loaded. The error messages are never verified, and the spec does not acknowledge this",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Exposed members (members, defaultValue, ruleDescription, isValid) are only partly documented: `members` is described as a list, but defaultValue's concrete value {\"id\":\"goal/G1\",\"text\":\"\",\"version\":0} is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"id\":\"goal/G1\",\"text\":\"\",\"version\":0}; }"
+      },
+      {
+        "sentence": "There is no test with garbage arguments such as undefined, NaN or functions for isValid. Only null, [], 'x' and 7 are tried. The spec does not mention the gap",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spec says each member that some value breaks is tested, but the tests use one object value for all three members. Whether the text type (box) or id type (deskId) actually refuses specific bad strings is never verified, so the claim about type-level checking is not verified by the tests",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "and each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "The spec says members are judged by spirit.checkArgs, but no test verifies that checkArgs is actually called or that the member type scripts are consulted. The tests rely on the real spirit object being present",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The spiritOf fallback logic (root.spirit vs global spirit) and the fault.message path are reachable but undocumented and untested in their alternatives",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ed324a013ba7834d9304674156c3faa41da2e28bee193e2b69e34aa29535cd9d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519595901,
+      "executionTime": 21044,
+      "tokensIn": 3106,
+      "tokensOut": 226
+    },
+    "gaps": [
+      {
+        "sentence": "The tests never provide a spirit object (root.spirit), so the isValid path depends on global spirit being loaded; the error when spirit/checkArgs is not loaded is never provoked by any test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a itemRenameAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The spec does not document the error path when the spirit object or checkArgs is missing; the script throws a specific error that is neither documented nor tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no("
+      }
+    ]
+  }
+}

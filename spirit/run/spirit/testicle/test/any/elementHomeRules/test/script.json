@@ -439,101 +439,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c9a3bf46c07b25163dd88cdd4d612fcb9ba77ea86b6b95ca8b1e92d0b4c009e7",
+    "hash": "744bb42e5e2f032401606eda8fe83a2ee7e353aa59901175b1ae5386c98ad85c",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797501970300,
-      "executionTime": 46330,
-      "tokensIn": 13407,
-      "tokensOut": 3846
+      "startTime": 1797520746840,
+      "executionTime": 34044,
+      "tokensIn": 13394,
+      "tokensOut": 1966
     },
     "gaps": [
       {
-        "sentence": "The spec documents only the shell/js oneFile check and the two placement rules. The script's every() suite (6 tree-wide checks: hand-placed elements, old spirit.elements, shell/js across the tree, stray spirit.element reaches) is not documented.",
+        "sentence": "The check 'it names no shell/js' is documented and tested, but the other two single-file checks (spirit.elements reach and stray spirit.element reach) are neither documented nor tested. The test only covers the shell/js check.",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "test.over('no product script puts an element on spirit.element or spirit.elements by hand', 0.4, productScripts"
-      },
-      {
-        "sentence": "The every() checks have no test in the test file. The harness only picks titles by name, and only the oneFile 'it names no shell/js' is ever evaluated. Neither the tree-wide checks nor placedByHand is verified.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "test.over('no code reaches an element through spirit.elements', 0.4, function () { return floor(E.elementFiles, 100); }"
-      },
-      {
-        "sentence": "The oneFile checks 'its code reaches no element through spirit.elements' and 'it reaches through spirit.element only for elements the tree holds' are untested here. They are exercised only by the general tests, and the spec mentions only the shell/js one.",
-        "severity": 0.5,
         "confidence": 0.7,
+        "quote": "test.run('its code reaches no element through spirit.elements'"
+      },
+      {
+        "sentence": "'it reaches through spirit.element only for elements the tree holds' has no test planting a stray reach, and is undocumented.",
+        "severity": 0.6,
+        "confidence": 0.65,
         "quote": "if (/\\.(js|html)$/.test(rel)) test.run('it reaches through spirit.element only for elements the tree holds'"
       },
       {
-        "sentence": "Facts lists the tests of the test file as the exports test, the two planted-script tests, and three leak tests. It omits the four placement tests (inOwn, outOwn, onlyOut, sharedUse) that are in the test file. Facts also lists leak tests ('leaves nothing new in the run folder', 'no temp folder', 'no process') that are not in the test file. The two lists do not match.",
-        "severity": 0.5,
+        "sentence": "The doc does not say that the module checks the whole tree (every, with no argument) as well as one file (oneFile), nor the whole-tree checks about spirit.element and spirit.elements, which are only partly named.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "test.run('an element of its own, beside the face, of an intrinsic app is red"
-      },
-      {
-        "sentence": "The spec says users are scripts whose code names the element's path. The script does a raw substring search over the whole file text, so comments, strings and path prefixes count as users. It does not look at code only.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return scripts.filter(function (r) { return r !== el && texts[r].indexOf(el) !== -1; }).map(ownerOf);"
-      },
-      {
-        "sentence": "Undocumented intrinsic-detection behaviour. An unparsable or intrinsic-less manifest counts as non-intrinsic. Manifests at the spirit/ level (i>1) are ignored. A shared element with no users passes. None of this is in the spec or tested.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "try { m = JSON.parse(fs.readFileSync(path.join(RUN, dir, 'manifest.json'), 'utf8')); } catch (e) { m = null; } return { branch: dir, intrinsic: !!m && m.intrinsic === true };"
-      },
-      {
-        "sentence": "The test helper is sloppy. Exceptions and a missing title both collapse into false or null. A 'red' expectation can therefore pass because a file is missing or the rule threw, not because the rule judged the planted tree red. The planted trees do not isolate the cause.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false;"
-      },
-      {
-        "sentence": "No test calls the module with garbage arguments, such as a non-existent path, a non-js file, undefined tools or a directory. An unresolved arg silently registers no checks, and this is neither documented nor tested.",
-        "severity": 0.4,
-        "confidence": 0.5,
         "quote": "if (!arg) { every(); placed(); }\nelse if (full) oneFile();"
       },
       {
-        "sentence": "appliesTo always returns true and ignores its argument. This is neither documented nor tested beyond a typeof check. The exports test checks only types, not the values or behaviour of appliesTo, forbids or checks.",
-        "severity": 0.3,
+        "sentence": "The tree-wide checks of every() (no hand-placed elements, no old spirit.elements, no shell/js in any file, no stray spirit.element reach) are undocumented and have no test in the test file.",
+        "severity": 0.7,
+        "confidence": 0.6,
+        "quote": "test.over('no product script puts an element on spirit.element or spirit.elements by hand', 0.4, productScripts"
+      },
+      {
+        "sentence": "Exposed list is empty, yet the module exports appliesTo, resource, own, forbids and checks; the doc says nothing of what forbids holds or what appliesTo does (always true).",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "The FORBIDS blanking mechanism (unforbidden) is undocumented and untested. The test passes forbids: {} so it never runs. The FORBIDS_NAMES list is not described in the spec.",
+        "sentence": "The doc says the rule is red when 'they are all one branch that is not intrinsic', but the test never covers the case of an element with no users (which passes), nor an intrinsic-only user. The unused-element path (`if (!u.length) return true`) is untested and undocumented.",
         "severity": 0.4,
         "confidence": 0.5,
+        "quote": "if (!u.length) return true;"
+      },
+      {
+        "sentence": "The ownerOf fallback for a malformed manifest.json (JSON parse error treated as non-intrinsic-unknown) and for a missing manifest are untested and undocumented. Garbage input is never tried.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { m = JSON.parse(fs.readFileSync(path.join(RUN, dir, 'manifest.json'), 'utf8')); } catch (e) { m = null; }"
+      },
+      {
+        "sentence": "The doc says users are scripts 'whose code names its path', but the script uses a plain substring search over the whole file text, comments included, so a comment naming the path counts as a user. This is a mismatch and sloppy, undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "texts[r].indexOf(el) !== -1"
+      },
+      {
+        "sentence": "The tests for the module check only the shape of the exports with typeof; they do not check the forbids content or that appliesTo returns true. This is sloppy and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "Array.isArray(RULE.forbids) && typeof RULE.checks === 'function'"
+      },
+      {
+        "sentence": "The doc says a core folder with no manifest is intrinsic; this fallback is untested. The test plants no core element with its own folder and no manifest. It also does not test the face exemption (the face is excluded by regex) with a non-intrinsic branch face.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return { branch: 'spirit', intrinsic: true };"
+      },
+      {
+        "sentence": "The test's fake tool object passes forbids as {} and swallows judge exceptions as false, so the real unforbidden() path and error paths are never provoked. This sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { v = await judge(f); } catch (e) { v = false; }"
+      },
+      {
+        "sentence": "The FORBIDS_NAMES list and the unforbidden() blanking are undocumented and untested; the list includes 'ui.elements', which no check treats specially, so part of it may be dead.",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "const FORBIDS_NAMES = ['shell/js', 'shell/node_modules', 'spirit.elements', 'ui.elements', 'spirit\\\\.elements'];"
       },
       {
-        "sentence": "The placement tests are not documented test by test. The spec only summarises them in one sentence. The exports test is not named either.",
+        "sentence": "Facts list tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind', which are absent from the test file and from the doc. Those general tests are undocumented, and the facts and the test file do not match.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "test.run('an element under spirit/element/ that a non-intrinsic app and a core script both use keeps the rule'"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The spec says an app's face is the element/script.js, but the script exempts only that exact file from the 'own' check. Other element files, including nested ones, are checked. The test covers only a nested zzpart/script.js. Non-script files and deeper nesting are untested.",
+        "sentence": "Dead or unused code: the helper gitIn is used only in elementRuleFiles, and the variables test.limit.slow with the 'floor' helper plus the unused 'spirit' tool, 'plantRepo' in the test is never called. It is not marked for removal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }"
+      },
+      {
+        "sentence": "The doc says the old name is built in the test, which is true; but it does not document the extra requirement that the planted rule asks for a 'one' side without a script, nor the test's use of a fake tools object. The doc claims 'the box' says a tiny script breaking each rule is planted, but the other checks are not planted.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "&& !/^spirit\\/(?:[^/]+\\/)+element\\/script\\.js$/.test(r)"
-      },
-      {
-        "sentence": "The spec says the shell/js test is green or red on planted scripts. Only a comment form of the old name is tested. A code form, a non-js file (.md, .json) and the html path are not. The planted trees also do not test whether test and doc files are read.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "const BREAKS = plant('one', 'spirit/zzBreaks/script.js', \"'use strict';\\n// it stood in \" + 'shell' + '/js'"
-      },
-      {
-        "sentence": "The spec's description of the module (resource none, own false) does not mention that the tree-wide checks depend on git ls-files and on more than 100 files. This is environment-dependent behaviour, so those checks are fragile and undocumented.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "return E.elementFiles.length > 100 || false;"
+        "quote": "const BREAKS = plant('one', 'spirit/zzBreaks/script.js'"
       }
     ]
   }

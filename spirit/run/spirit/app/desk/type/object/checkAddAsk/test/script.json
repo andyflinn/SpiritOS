@@ -1,0 +1,78 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "afb30744ee23071cdc813b90fb78fce8a0ec93c118204dda9d2c054271344ec7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519436042,
+      "executionTime": 28275,
+      "tokensIn": 3433,
+      "tokensOut": 995
+    },
+    "gaps": [
+      {
+        "sentence": "Facts is empty ({}), so it lists no exposed functions or tests; it does not match the test file, which has 11 tests",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The test never exercises the missing-spirit-object error ('which is not loaded'); this error path is not provoked and not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a checkAddAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Member-type tests only pass the garbage value {\"x\":1}; no test shows that a valid-typed but semantically wrong value (e.g. bad kind string, nonexistent file) is refused, so the member tests are sloppy and the doc does not say so",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"kind\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test never checks that defaultValue's content or ruleDescription's text is correct; ruleDescription is only checked to be a function, and the doc does not describe its text",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.check.add asks for\"; }"
+      },
+      {
+        "sentence": "The 'refused' tests accept any Error, so a refusal for the wrong reason (e.g. spirit not loaded) passes; the unknown-member and missing-member tests can pass falsely",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not document that validation depends on a global spirit object being loaded (root.spirit or global spirit) and that isValid throws otherwise",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var sp = spiritOf();"
+      },
+      {
+        "sentence": "The doc does not mention the exposed `members` property, which the script exports and a test checks",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "There is no test with garbage arguments such as undefined, a function or NaN, or calling isValid with no argument; only null, array, string and number",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc claims the test checks 'each member that some value breaks', but each test uses only one broken value; the claim is overstated",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "The loader test checks only that the file exists and loads, so the doc's 'as the node loads it' claim is only partly verified; the doc does not state that the tests depend on a loaded spirit",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
+  }
+}

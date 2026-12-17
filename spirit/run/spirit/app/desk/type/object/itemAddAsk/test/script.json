@@ -1,0 +1,78 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e823591e4159ae2a9578791258373e6ed860c4e3d8afdc8546ebac860e445c01",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519569244,
+      "executionTime": 26232,
+      "tokensIn": 3383,
+      "tokensOut": 1199
+    },
+    "gaps": [
+      {
+        "sentence": "Spec claims members are judged by spirit.checkArgs, but no test exercises the missing-spirit path (spiritOf null) which throws 'not loaded'; that error is never provoked and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a itemAddAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Facts file is empty ({}), so exposed functions and the tests listed cannot be matched against the test file; mismatch between facts and tests",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "Exposed items members, defaultValue and ruleDescription: ruleDescription has no test of its returned value and the spec gives no wording for it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.item.add asks for\"; }"
+      },
+      {
+        "sentence": "Spec does not document that isValid depends on a global/root spirit object being loaded, nor the error thrown when it is not",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Tests use only a single garbage value {\"x\":1} per member; no test with garbage like null, undefined, numbers, arrays for members; sloppy and undocumented. Type checks for member values are only tested with one object value",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"goal\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test 'throws' helper accepts any Error, so tests do not verify the right error message/reason is provoked (e.g. missing vs unknown member vs bad type); sloppy and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Spec doesn't say defaultValue omits blocks (returns only goal and title) and the test does not verify default content; defaultValue values 'goal/G1','new' undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return {\"goal\":\"goal/G1\",\"title\":\"new\"};"
+      },
+      {
+        "sentence": "The optional marker '?' in the blocks member path is only validated via test omission; no test shows that blocks with a valid non-empty value passes (FULL uses empty string only)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FULL = {\"goal\":\"goal/G1\",\"title\":\"new\",\"blocks\":\"\"};"
+      },
+      {
+        "sentence": "Test environment for spirit.checkArgs is not isolated; tests rely on the spirit global being present without checking, so failures could be attributed to a missing spirit rather than the rule; undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const valid = function (v) { try { return T.isValid(v) === true; } catch (e) { return false; } };"
+      },
+      {
+        "sentence": "Spec's test description says it loads type 'as the node loads it' and the 'exists' test is a hidden dependency: if file missing, T stays null and later tests fail uniformly; also the test checks the module's existence which spec's list doesn't enumerate as a requirement",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "if (!fs.existsSync(FILE)) return false;"
+      }
+    ]
+  }
+}

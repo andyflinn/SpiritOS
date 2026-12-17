@@ -1,0 +1,174 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7683b52856e84726e6f9139b872047273b9d26250b61bd5452fce115c5f5baa5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519244447,
+      "executionTime": 18456,
+      "tokensIn": 3359,
+      "tokensOut": 4061
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls isValid with garbage arguments such as undefined, NaN, a function, or a Symbol; only null, [], 'x' and 7 are tried.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "return (!!T && throws(null) && throws([]) && throws('x') && throws(7)) || false;"
+      },
+      {
+        "sentence": "The error path where spirit.checkArgs is not loaded is never provoked by any test.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a labelKeyPage is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "ruleDescription() is only checked for being a function; its returned string is never verified.",
+        "severity": 0.55,
+        "confidence": 0.85,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The positive test only uses an empty items list, so entries matching the key/label member shape are never validated as passing.",
+        "severity": 0.65,
+        "confidence": 0.8,
+        "quote": "const FULL = {\"items\":[],\"more\":false};"
+      },
+      {
+        "sentence": "The spec says the type's members are judged by spirit.checkArgs, but no test verifies that checkArgs is called with MEMBERS and the value, or that its fault message is propagated.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The items member is refused only for {\"x\":1}; no test gives items a wrong primitive, a null, or an array of malformed rows, so the element shape of items is untested.",
+        "severity": 0.55,
+        "confidence": 0.75,
+        "quote": "test.run('a items its type refuses is refused', 0.2, function () {"
+      },
+      {
+        "sentence": "The more member is refused only for {\"x\":1}; a string, number, or null given for more is not tried.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "throws(with_(\"more\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The fallback lookup of spirit via root.spirit or the global spirit is never exercised; no test covers spiritOf returning null.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Null or undefined given as a member value (items: null, more: undefined) is never tested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const with_ = function (k, v) { const r = full(); r[k] = v; return r; };"
+      },
+      {
+        "sentence": "The spec promises each optional member is tested left out, but the script defines no optional members and the test has no such case.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "defaultValue() is only tested to pass isValid; its exact content {items:[],more:false} is never asserted, and the no-shared-reference property is untested.",
+        "severity": 0.45,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return {\"items\":[],\"more\":false}; },"
+      },
+      {
+        "sentence": "The test titled 'a items its type refuses' contains a grammatical error, and the spec copies the sloppy wording, so the documentation misstates the test.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "test.run('a items its type refuses is refused', 0.2"
+      },
+      {
+        "sentence": "The tests depend on a global spirit object being loaded, yet the spec does not document this prerequisite, and the valid cases would fail without it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a labelKeyPage is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The facts file is empty, so the listing of exposed functions and unique tests required for cross-referencing is missing for this script.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "The spec claims the type is the reply of chat.read.json, chat.search.json and desk chat.search.json, but nothing in the script or test verifies those verb references.",
+        "severity": 0.45,
+        "confidence": 0.5,
+        "quote": "It is the reply of `app/chat/chat.read.json`, `app/chat/chat.search.json`, `app/desk/chat.search.json`."
+      },
+      {
+        "sentence": "The MEMBERS constant is duplicated in test and script, and the test compares its JSON stringified form, so a drift between the two would go unnoticed except for this one equality check.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "const MEMBERS = {\"items\":[{\"key\":\"spirit/type/string/label/script.js\",\"label\":\"spirit/type/string/json/script.js\"}],\"more\":\"spirit/type/boolean/script.js\"};"
+      },
+      {
+        "sentence": "The spec claims the type stands in chat's own type folder and that desk names it at this path; the test only loads the path and does not verify the folder claim.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "It stands in chat's own type folder: only chat's and desk's verbs name it"
+      },
+      {
+        "sentence": "The exported members object is a mutable shared reference; no test or doc notes that callers can alter it.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The browser branch of the module wrapper (window) is never tested; only the node path via globalThis is exercised.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The spec says a value missing any of items, more is refused, but the test does not check that the thrown message names the missing member.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (!!T && [\"items\",\"more\"].every(function (k) { return throws(without(k)); })) || false;"
+      },
+      {
+        "sentence": "Extra members are refused only by one key, zzNotAMember; the check with a valid member plus a second unknown member, or an unknown key with a null value, is not covered.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "return (!!T && throws(with_('zzNotAMember', 1))) || false;"
+      },
+      {
+        "sentence": "The spec does not mention that isValid throws for a non-object before consulting spirit, so the ordering of checks is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a labelKeyPage is an object\");"
+      },
+      {
+        "sentence": "The test's throws helper accepts any thrown value that is an Error, so a non-Error throw from isValid would be reported as a pass only when it is not instanceof Error; the doc does not note this weak check.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The test for file existence returns false on missing file but the subsequent tests still run with T null, producing failures that are not documented as cascading.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (!fs.existsSync(FILE)) return false;"
+      },
+      {
+        "sentence": "The spec's Requirements list does not state the required type of the top-level value (object, not array, not null) as a documented requirement tied to a test name, so the null/list/string/number case is only in the test title.",
+        "severity": 0.15,
+        "confidence": 0.25,
+        "quote": "- A member it does not name is refused, and so is what is no object."
+      },
+      {
+        "sentence": "Unused variable RUN and path computation indicate sloppy test setup that the doc does not mention.",
+        "severity": 0.1,
+        "confidence": 0.25,
+        "quote": "const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');"
+      }
+    ]
+  }
+}

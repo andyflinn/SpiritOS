@@ -1,0 +1,78 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "90035a0b59ac3306ed95d05c70db8b538f2fe5310363d40f3b7680af0ef016d0",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519464745,
+      "executionTime": 27766,
+      "tokensIn": 3250,
+      "tokensOut": 1089
+    },
+    "gaps": [
+      {
+        "sentence": "Facts file is empty, so no exposed functions or test lists are described; the facts do not match the 10 tests in the test file",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "Tests never exercise the 'spirit object not loaded' error branch (missing spirit.checkArgs), and the spec does not mention it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a checkSetAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The member-type tests only try an object value ({\"x\":1}); no test checks a wrong-but-plausible value (e.g. an invalid id string, an unknown state, an empty label), so the member type checks are sloppily tested and this is undocumented",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "throws(with_(\"state\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The spec does not document the error branch/behavior when spirit is not loaded, nor the spiritOf lookup (root.spirit or global spirit)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Garbage arguments are only tried for non-object top-level values (null, list, string, number); undefined, boolean, function, NaN are not tested, and member garbage is limited to one object shape",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Spec says defaultValue passes its own check, but the specific default value {id goal/G1, check new, state open} is not documented, and ruleDescription text is neither documented nor verified by any test (only typeof function)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.check.set asks for\"; }"
+      },
+      {
+        "sentence": "The test harness sets up no spirit object, so the tests rely on an undeclared global spirit.checkArgs; the dependency is undocumented and the tests would fail with 'not loaded' if absent",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "T = LOADER.requireScript(SUBJECT)"
+      },
+      {
+        "sentence": "The spec claims the 'members' property, and the 'exists and loads' test, are requirements but the spec's Requirements do not list the exposed `members` property as an interface item (only mentioned in the test description)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The spec claim that members are judged by spirit.checkArgs is not verified directly; tests don't check the error message or that fault.message is propagated, and the error type is only checked as instanceof Error",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The unnamed-member test uses only one extra key, and does not check that the refusal is due to that key rather than another cause",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      }
+    ]
+  }
+}

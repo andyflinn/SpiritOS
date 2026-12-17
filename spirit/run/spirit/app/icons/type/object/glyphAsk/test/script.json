@@ -1,0 +1,84 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5a8c4ebc506529fcd5bc8df10c93a2c9814dcdf2d55d080fea5c2e28f5473dd3",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519663564,
+      "executionTime": 26899,
+      "tokensIn": 2985,
+      "tokensOut": 1118
+    },
+    "gaps": [
+      {
+        "sentence": "Facts is empty ({}), so no exposed functions or tests are listed; it does not match the 8 tests in the test file",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The spec does not document the `members` export, though the script exports it and a test checks it",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The spec never documents the failure when the spirit object or checkArgs is not loaded. No test provokes that error path",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a glyphAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The ruleDescription output is never checked by a test for its content. It is only checked to be a function, and the spec does not state its text",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return \"what spirit.app.icons.icon.delete and 1 more verbs ask for\";"
+      },
+      {
+        "sentence": "The glyph member is tested only with an object value ({x:1}). Other bad types, such as a number, null or a string that is not a valid glyph, are not tested, which is sloppy and undocumented garbage-argument testing",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"glyph\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test checks that defaultValue passes isValid but never checks its exact value ({glyph:'?'}), and the spec does not state it",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return {\"glyph\":\"?\"}; }"
+      },
+      {
+        "sentence": "The test treats any Error as a refusal and does not check the error message. It would also pass on the not-loaded error or a TypeError, so the provoked error is not verified",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "The spec says it answers a refusal for 'what is no object' but never mentions that arrays are refused as well. The test only checks null, [], 'x' and 7 together in a single assertion, so an individual failure is not isolated",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spec says the test checks 'each member that some value breaks', but the test refuses only one bad glyph value, and the spec's description of the test is imprecise",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "and each member that some value breaks given such a value."
+      },
+      {
+        "sentence": "The spec does not mention that the script is a node module with a window/globalThis root that is resolved dynamically. The spiritOf fallback to the global `spirit` is also undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The spec says it lists spirit.app.icons.icon.delete and icon.get, but the ruleDescription says '1 more verbs'. The wording is a mismatch and is untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "what spirit.app.icons.icon.delete and 1 more verbs ask for"
+      }
+    ]
+  }
+}

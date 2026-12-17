@@ -1,0 +1,84 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8a1c6aa41e8d8e5bbcfbdc1a5a7d64c4a713053a9db07548dfd7426f6dd94481",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519510854,
+      "executionTime": 27330,
+      "tokensIn": 2946,
+      "tokensOut": 1161
+    },
+    "gaps": [
+      {
+        "sentence": "Facts is empty ({}), so no exposed functions or tests are listed; facts cannot be reconciled with the 8 tests in the test file",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "ruleDescription is exposed but no test checks its returned value and the spec only mentions it exists; the test only checks it is a function",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.goal.add asks for\"; }"
+      },
+      {
+        "sentence": "The test never has the spirit object loaded or stubbed, so isValid's branch 'spirit object, which is not loaded' is never provoked; the tests may pass or fail solely depending on the environment, and that error path is untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "no(\"a goalAddAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The spec does not document the error branch when spirit.checkArgs is missing or not a function; this reachable error is untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function')"
+      },
+      {
+        "sentence": "The exported `members` property is not mentioned in the spec requirements, only tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS"
+      },
+      {
+        "sentence": "The test claims to check each member 'that some value breaks', but tests only a single bad title value ({x:1}); a string that is not a description, number, null, etc. is not tried; weak garbage-argument coverage",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"title\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test uses a throws helper that accepts any Error, so it does not verify the specific error message (e.g. 'a goalAddAsk is an object' vs fault.message); error provocation is sloppy and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The fallback in spiritOf (global spirit variable) is reachable but undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "(root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "defaultValue returned content is only validated via isValid; not compared with the declared default; and the default title 'not described yet' is not documented in spec",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"title\":\"not described yet\"}; }"
+      },
+      {
+        "sentence": "The spec's test description says the test checks 'each member that some value breaks' and 'as the node loads it', while the test file's first test just requires via LOADER and checks existence; also the test 'a value missing any of title' is a one-element loop; the first test is not mentioned in the spec",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "Test for a member not named uses only one unknown key and the spec does not say what the check does with null/prototype or array edge cases like an empty object vs. a Date object (typeof 'object') which passes the object check",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "v === null || typeof v !== 'object' || Array.isArray(v)"
+      }
+    ]
+  }
+}

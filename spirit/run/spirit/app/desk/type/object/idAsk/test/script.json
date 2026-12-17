@@ -1,0 +1,90 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d73c4a605f40ec15eb18704c35682516213ecad4a518895f60afa0a0663fcecc",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519538538,
+      "executionTime": 29641,
+      "tokensIn": 3013,
+      "tokensOut": 1391
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription() is exposed and the spec lists it, but no test calls it or checks its returned text",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.item.box and 4 more verbs ask for\"; }"
+      },
+      {
+        "sentence": "Facts is empty ({}): no exposed functions or tests are listed, so tests cannot be matched against the script or the doc",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The error branch when spirit is not loaded or checkArgs is not a function is reachable but never provoked by a test, and the spec does not mention it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a idAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The spirit-fallback lookup (root.spirit or global spirit) is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The test only checks that ruleDescription is a function. The spec says that the test checks 'each member that some value breaks', but only one bad value ({\"x\":1}) is tried, so the type check is sloppy",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Garbage argument testing is thin: no undefined, boolean, function, or no-argument calls. `throws` accepts any Error, so a wrong error message or wrong cause goes unnoticed",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spec says a member 'it does not name is refused', but the script only delegates this to spirit.checkArgs. No test provides a spirit object, so the test depends on an external checkArgs and does not verify the script's own refusal logic",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "var fault = sp.checkArgs(\"idAsk\", MEMBERS, v);"
+      },
+      {
+        "sentence": "The test's `throws` helper passes on any Error, including a TypeError from a bug, so refusal is not shown to come from the intended check",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The members property is exposed, but the spec lists it only implicitly. The 'members' test is not described in the spec. The default value test's content, and the default value {id: goal/G1}, are not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"id\":\"goal/G1\"}; }"
+      },
+      {
+        "sentence": "The script path in MEMBERS and the test's SUBJECT are inconsistent in type location (script is under type/string/deskId; subject is type/object/idAsk). The script cannot be confirmed as the one under test",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const SUBJECT = 'spirit/app/desk/type/object/idAsk/script.js';"
+      },
+      {
+        "sentence": "The spec's 'Its test' says it checks 'the node loads it', and each member is broken. It does not document the test's 0.2 weights, the time limit test.limit.quick, or that all tests share a mutable T set by the first test",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "test.run('spirit/app/desk/type/object/idAsk/script.js exists and loads', 0.2"
+      },
+      {
+        "sentence": "The spec says that members are judged by the one argument check, but the script passes the type name 'idAsk' and a MEMBERS map, which the doc does not explain. The members value is a path to the type script, and the test does not verify that the path resolves to an existing deskId type",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "var MEMBERS = {\"id\":\"spirit/app/desk/type/string/deskId/script.js\"};"
+      }
+    ]
+  }
+}

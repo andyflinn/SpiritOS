@@ -1,0 +1,78 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f6d8873df5f8041548985f28b01aa2faad40ad47e9a7499dbe2c3d6caec76a6f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519216807,
+      "executionTime": 26682,
+      "tokensIn": 3470,
+      "tokensOut": 1210
+    },
+    "gaps": [
+      {
+        "sentence": "The spec does not document that isValid depends on a loaded spirit object with checkArgs and throws a distinct error when it is not loaded; no test provokes this error path",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "a chatSearchAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Spec does not document that ruleDescription returns the string 'what spirit.app.chat.chat.search asks for'; no test checks its return value, only that it is a function",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return \"what spirit.app.chat.chat.search asks for\"; }"
+      },
+      {
+        "sentence": "Facts is empty ({}), so no exposed functions or tests are listed; the facts/tests mismatch cannot be verified and the 11 tests in the test file are not reflected in facts",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The test helper `throws` accepts any Error, so a refusal for the wrong reason (e.g. spirit not loaded) passes; error is not verified to be the right one, and this sloppiness is not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Test for defaultValue only checks it passes isValid; it never checks the content. Default has only peer, a hardcoded key, which is not documented in the spec",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return {\"peer\":\"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=\"}; }"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin: the non-object test only runs four inputs (undefined, boolean, function, NaN not tried) and members are only tested with one garbage value {x:1}, not other wrong types",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spec never mentions the exposed `members` property (and that it is exported), although the test checks it",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Spec says a test checks 'each member that some value breaks', but the optional-member test deletes both text and who at once, and the missing-member test covers only peer; the per-member optional omission is not individually tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "[\"text\",\"who\"].forEach(function (k) { delete r[k]; });"
+      },
+      {
+        "sentence": "Test never verifies the valid values for text and who are meaningful (FULL uses empty strings), so validity of non-empty text/who and the peer type constraint are not positively tested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const FULL = {\"peer\":\"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=\",\"text\":\"\",\"who\":\"\"};"
+      },
+      {
+        "sentence": "Spec claim that it is judged by spirit.checkArgs is not verified by a test that the spirit object is used; tests rely on the global environment",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      }
+    ]
+  }
+}

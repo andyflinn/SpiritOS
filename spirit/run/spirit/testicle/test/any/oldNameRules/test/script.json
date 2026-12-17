@@ -444,125 +444,161 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "fb4bc007ea658170ca5d8bc0f5a0e063f93c4da019dc6833e3a15410418a05f9",
+    "hash": "d3ec1463f726cfdfbf0f036369423f5cc38c2e251236c4425c8c2fe3fcf65e33",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797494925682,
-      "executionTime": 47955,
-      "tokensIn": 16387,
-      "tokensOut": 3804
+      "startTime": 1797520849974,
+      "executionTime": 77240,
+      "tokensIn": 16371,
+      "tokensOut": 3402
     },
     "gaps": [
       {
-        "sentence": "The script's fieldRules and buildStamp rules (folder gone, no product script names it) are neither documented nor tested.",
+        "sentence": "Facts lists only four unique tests, but the test file holds about 25. The six-folder, forbidden-word, backup and commit tests are all missing from facts.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "test.run('six lower-case folders and no mixed-case name keep the names rule green'"
+      },
+      {
+        "sentence": "The fieldRules and buildStamp checks are neither documented nor tested.",
         "severity": 0.7,
-        "confidence": 0.8,
+        "confidence": 0.9,
         "quote": "test.over('spirit/fieldRules/ is gone, and no product script names it'"
       },
       {
-        "sentence": "The product-script rules for packet.js, contact.faceable, relabel/auth peer verb and .processJob are undocumented and untested. The test mock passes forbids {}, so the unforbidden() masking is never exercised.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "no product script reaches processJob as a member: none names .processJob"
-      },
-      {
-        "sentence": "The /api/ route rule and the deleted-verifier (deskVerify) rule are in the script but absent from the doc and the test file.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "no tracked file names a route under /api/: not the node\\'s door, not one of the relay\\'s routes"
-      },
-      {
-        "sentence": "The deleted-verifier rule is neither documented nor tested.",
+        "sentence": "The check that no product script requires spirit/client/packet.js is undocumented and untested.",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "no tracked file names the deleted verifier, by path or by content"
+        "confidence": 0.9,
+        "quote": "test.over('no product script requires spirit/client/packet.js; the spirit object requires spirit/peer/packet/script.js'"
       },
       {
-        "sentence": "The exported forbids list (buildStamp, fieldRules, packet.js, contact.faceable, .processJob, relabel) is not documented. The test only checks that it is an array.",
+        "sentence": "The checks for contact.faceable, relabel/peer verb and .processJob are undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "test.over('no product script reaches processJob as a member: none names .processJob'"
+      },
+      {
+        "sentence": "The /api/ route check is undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "test.over('no tracked file names a route under /api/: not the node\\'s door"
+      },
+      {
+        "sentence": "The deleted-verifier check (deskVerify) is undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "test.over('no tracked file names the deleted verifier, by path or by content'"
+      },
+      {
+        "sentence": "Facts says nothing is exposed, yet the script exports five items.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "const FORBIDS_NAMES = ['buildStamp', 'fieldRules', 'spirit/client/packet.js', 'contact.faceable', '.processJob', 'relabel'];"
+        "confidence": 0.8,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
       },
       {
-        "sentence": "The facts list only 4 unique tests, while the test file holds about 30. Facts and test file disagree, so the facts are stale. Facts also list 'it leaves nothing new...' tests that are not in the test file.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "test.run('it hands out appliesTo, its resource none, own false, its forbids and checks'"
+        "sentence": "unforbidden(), which blanks forbidden names in a rule's own files, is reachable through tools.forbids but is never exercised: the test always passes forbids {}. The doc never mentions it.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "RULE.checks(scriptPath, { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });"
       },
       {
-        "sentence": "Checks only run when no script path is given; with a path nothing is registered. This is undocumented and untested. appliesTo always returns true and is not documented.",
+        "sentence": "The content of the forbids export (FORBIDS_NAMES) is undocumented. The test only checks that it is an array.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "Array.isArray(RULE.forbids)"
+      },
+      {
+        "sentence": "appliesTo always returns true and ignores its argument. This is undocumented, and the test only checks its type, never its result.",
         "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.8,
+        "quote": "function appliesTo(scriptPath) {\n  return true;"
+      },
+      {
+        "sentence": "When given a script path, checks registers no test at all. This is neither documented nor tested; every test passes ''.",
+        "severity": 0.5,
+        "confidence": 0.8,
         "quote": "if (!String(ARGS[0] || '')) {"
       },
       {
-        "sentence": "The doc says the backup/commit/word rules skip the codeMirror folder. The names rule uses vendored folders instead, and the commit rule also skips it, which the doc does not say. The codeMirror skip is tested only for backup, not for the forbidden word or commit rules.",
+        "sentence": "No test calls checks with garbage arguments, such as missing tools, a non-string path or a non-git run folder.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "function checks(scriptPath, tools) {"
+      },
+      {
+        "sentence": "products() returns null under 100 files, which silently turns the product checks red. This is undocumented and untested.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const aside = function (f) { return OWN_RULE.indexOf(f) !== -1 || f.indexOf('spirit/element/codeMirror/') === 0; };"
-      },
-      {
-        "sentence": "The address-option exemption covers both ipv4 and ipv6, but the test plants only ipv6. The font- and voice- variants are planted together in one file, so each is not isolated. The doc claims both.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const a = { \" + FW + \": 'ipv6' };"
-      },
-      {
-        "sentence": "The test never calls the rule with garbage arguments (null tools, non-string scriptPath, missing tools.test). Failures in verdict are swallowed to null or false, so errors are not provoked or checked.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "try { v = await judge(f); } catch (e) { v = false; }"
-      },
-      {
-        "sentence": "The doc requirement for the hand-out only lists the shape. The test checks just typeof/Array, which is shallow and does not check the contents of forbids.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "Array.isArray(RULE.forbids) && typeof RULE.checks === 'function'"
-      },
-      {
-        "sentence": "The warning.txt rule uses REPO = run/../.. while the other rules use git top-level. This inconsistency is undocumented. The doc names only add.warning.txt and does not say which repository root is meant.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const REPO = path.join(RUN, '..', '..');"
-      },
-      {
-        "sentence": "Sloppy test: the 'sixMissing' case removes only one of six folders. sixPath and sixContent each plant only one mixed-case name, so the other five are untested. The mock verdict returns null for a missing title, so a renamed rule could pass unnoticed.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "fs.rmSync(path.join(runOf('sixMissing'), 'spirit', 'app', SIX[3].toLowerCase())"
-      },
-      {
-        "sentence": "Unused or dead code: sixPaths is assigned but never read elsewhere. The appliesTo parameter is unused. The vendored/products gating (files.length < 100 returns null) is undocumented and untested.",
-        "severity": 0.2,
-        "confidence": 0.4,
+        "confidence": 0.7,
         "quote": "return files.length < 100 ? null : files;"
       },
       {
-        "sentence": "The commit rule's scope (it skips aside files) is not documented. Its dotted form is tested, but a commitSelect dotted name or the path rule inside aside is not.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "return repoFiles().map(asRun).filter(function (f) { return !aside(f); });"
+        "sentence": "The doc says the test plants the word in the rule's own files. It plants only script.js and test/script.md, never test/script.js, so one of the three exemptions is untested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "plant('bkAside', 'spirit/testicle/test/any/oldNameRules/test/script.md', 'backup\\n');"
       },
       {
-        "sentence": "The doc claims that the module and its test never name a mixed-case name whole. The script and test hold 'backup' whole and the family word via 'fam'+'ily' in titles. The doc does not mention the exceptions, and the claim is not verified by any test.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "the module and its test build their mixed-case names from parts, so neither names one whole."
+        "sentence": "The doc quotes a forbidden-word rule title that differs from the script's actual title.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "*no tracked file says the word, in any case, by path or by content*"
       },
       {
-        "sentence": "Doc claims such as 'the 191 checks ... split by topic' and the 'box' quotes are not verified by any test.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "the 191 checks of today's general file are split by topic into such modules"
+        "sentence": "The doc claims vendored folders are excluded from the six-folder rule, but no test plants a vendored file.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "every tracked file of the repository (vendored folders apart) is a row"
       },
       {
-        "sentence": "The slow rules grep the whole repository, and the test.over judges depend on git availability. This sloppy dependency (grepped swallows errors) is undocumented.",
+        "sentence": "Error branches are never provoked by the tests: a git grep failure, an unreadable file in the forbidden-word judge, a codeText read failure. The doc does not mention this.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "try { text = fs.readFileSync(fs.existsSync(inRun) ? inRun : path.join(top(), f), 'utf8'); } catch (e) { return false; }"
+      },
+      {
+        "sentence": "The commit rule's aside() exemption (codeMirror and the rule's own files) is undocumented for that rule and untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "commitHits = grepped(['-I', '-F', '-e', 'type/string/commit', '-e', 'type.string.commit']);\n    return repoFiles().map(asRun).filter(function (f) { return !aside(f); });"
+      },
+      {
+        "sentence": "The tests are sloppy: verdict swallows every exception into false, so the red tests pass for any failure, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { v = await judge(f); } catch (e) { v = false; }"
+      },
+      {
+        "sentence": "The test plants 101 stub files for the backup, commit and forbidden-word rules, which do not use products(). The padding is unexplained and undocumented.",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "} catch (e) { hits = String((e && e.stdout) || ''); }"
+        "confidence": 0.5,
+        "quote": "for (let i = 0; i < 101; i++) plant(side, 'spirit/zzAll/file' + i + '/script.js', STUB);"
+      },
+      {
+        "sentence": "The warning.txt rule runs git in REPO, two levels above run, but the doc does not say it scans the whole repository rather than the run folder.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "const REPO = path.join(RUN, '..', '..');"
+      },
+      {
+        "sentence": "Facts lists general 'leaves no temp folder/process' tests as unique tests, but they are absent from the test file.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The test's temp route omits 'any' from the module path, so it is inconsistent with the module location.",
+        "severity": 0.1,
+        "confidence": 0.4,
+        "quote": "const ROUTE = 'spirit/testicle/test/oldNameRules/test/script';"
+      },
+      {
+        "sentence": "Unused helper state: sixPaths is held outside the test, and the tools.node and tools.spirit fields are never used. The doc does not mark them for removal.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "let sixPaths = null;"
       }
     ]
   }

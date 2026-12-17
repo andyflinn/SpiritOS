@@ -1,0 +1,90 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "57bbb64298f6b911d667cd6f7ca92e175422efebda46cba1b8f725526b857c39",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519379711,
+      "executionTime": 27818,
+      "tokensIn": 3837,
+      "tokensOut": 1262
+    },
+    "gaps": [
+      {
+        "sentence": "Facts file is empty, so exposed functions and test lists cannot be cross-checked; mismatch between facts and the tests in the test file",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "Test never checks that isValid throws when spirit object/checkArgs is not loaded; this error path is unprovoked and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a chatReplyAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "ruleDescription is never tested for its returned value; the test only checks it is a function; spec doesn't state its text",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.chat.reply asks for\"; }"
+      },
+      {
+        "sentence": "Nested answer structure (head, its members, optional why/tokensIn/tokensOut, reply) is never tested: only {x:1} is tried as a bad answer; no test for a missing nested member, wrong nested type, or optional members being accepted/omitted",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"answer\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Spec does not document the dependency on a global spirit object (spiritOf via root.spirit) needed by isValid",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Garbage-argument testing is shallow: no undefined, boolean, function, NaN, or wrong-typed id (number, empty string) are tried; the id test uses only an object",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Spec's test description claims 'each member that some value breaks' but the tests use only one fixed bad value per member; the weakness is not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "and each member that some value breaks given such a value."
+      },
+      {
+        "sentence": "Spec requirement 'what is no object is refused' tests the Array/null case, but the thrown error message is never verified; throws() accepts any Error, so failures from other causes (e.g. spirit not loaded) would pass the refusal tests sloppily",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Test for 'a value holding every member passes' uses a FULL value that omits the optional members why/tokensIn/tokensOut, so a fully populated value is never tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FULL = {\"id\":\"goal/G1\",\"answer\":{\"head\":{\"job\":\"\""
+      },
+      {
+        "sentence": "The spec does not document the exposed `members` property as a tested item beyond listing it, nor the module export shape (T.members)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The defaultValue hard-codes a startTime and goal id; spec says nothing about its content, and test only checks it validates",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"startTime\":1797492815282"
+      },
+      {
+        "sentence": "Test file's first test with 'exists and loads' is not described in spec; the spec lists several checks but not existence/loading explicitly as a test (though mentioned as loads)",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
+  }
+}

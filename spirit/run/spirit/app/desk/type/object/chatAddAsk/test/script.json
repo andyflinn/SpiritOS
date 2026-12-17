@@ -1,0 +1,84 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "345a571ad2fc3dd17973031d9aadd917c7817e32a5f16e779f5325d2df1fa992",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797519351056,
+      "executionTime": 27661,
+      "tokensIn": 3119,
+      "tokensOut": 1177
+    },
+    "gaps": [
+      {
+        "sentence": "Facts file is empty ({}), so it lists no exposed functions or tests; the tests in the test file cannot be reconciled with facts.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "ruleDescription is documented only by name; its returned text is never specified and no test checks its value, only that it is a function.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.desk.chat.add asks for\"; }"
+      },
+      {
+        "sentence": "The doc does not document the `members` export, which the script exposes and a test checks.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc claims a type that doesn't load the spirit object is checked by spirit.checkArgs, but the test never provokes the error when the spirit object is not loaded or checkArgs is missing.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "a chatAddAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Tests only check that a throw is an Error. They never verify the message or which error was provoked, so the wrong error could pass (sloppy, undocumented).",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Tests for non-object values are weak: only null, [], 'x' and 7 are tried. No undefined, boolean, function or NaN garbage inputs; the doc does not mention this limit.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Member-type tests use only one garbage value ({\"x\":1}) per member; no test checks that a valid value of the member type is accepted beyond the default, nor other bad types (number, null, empty string). Doc claims 'each member that some value breaks' without documenting weakness.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Doc describes the test as 'it loads the type as the node loads it' but the test loads with LOADER.requireScript and checks only file existence and function types. The doc's test list does not mention the existence check.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!fs.existsSync(FILE)) return false;"
+      },
+      {
+        "sentence": "The reachable fault path `no(fault.message)` is not verified for message propagation. The test never confirms fault results from spirit.checkArgs are passed through, and the spirit lookup via root.spirit or global is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "var sp = spiritOf();"
+      },
+      {
+        "sentence": "The doc says defaultValue passes its own check but does not document the default value itself (id goal/G1, text 'nothing written yet'). The test constant FULL duplicates it, so a check against the defaults is circular.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return {\"id\":\"goal/G1\",\"text\":\"nothing written yet\"};"
+      },
+      {
+        "sentence": "The test mixes the test 'a member it does not name is refused' with one extra key only and never tests multiple unknown keys or inherited properties. Doc is silent.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      }
+    ]
+  }
+}
