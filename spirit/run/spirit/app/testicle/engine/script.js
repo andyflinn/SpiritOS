@@ -692,7 +692,7 @@ function timesEnv(j) {
   const limits = Object.create(null);
   testTable.timed(j.suite).forEach(function (r) {
     if (scripts.indexOf(r.script) === -1) return;
-    const same = r.suiteHash === j.suiteHash && r.judged === (j.batch ? j.hashes[r.script] : j.scriptHash);
+    const same = !!r.verified && r.suiteHash === j.suiteHash && r.judged === (j.batch ? j.hashes[r.script] : j.scriptHash);
     if (same && Number(r.ms) > 0) times[r.test] = Math.max(Number(times[r.test]) || 0, Number(r.ms));
     if (Number(r.limitMs) > 0) limits[r.test] = Math.max(Number(limits[r.test]) || 0, Number(r.limitMs));
   });
@@ -759,7 +759,8 @@ function askThenEnd(j, pids, who) {
   const finish = function () {
     if (done) return;
     done = true;
-    endPids(pids.filter(alive));
+    const named = foldersIn(j.pids).map(Number).filter(function (p) { return p && p !== process.pid && p !== kid.pid && pids.indexOf(p) === -1; });
+    endPids(pids.concat(named).filter(alive));
     if (!over()) { try { kid.kill('SIGKILL'); } catch (e) { logError(who + ': the kill', e); } }
   };
   if (over()) { finish(); return; }

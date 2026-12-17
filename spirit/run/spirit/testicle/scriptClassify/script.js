@@ -169,9 +169,27 @@ async function mountLoad(rel) {
   if (!got || P.debugStatus !== 200) return { page: { err: true, tool: true }, P: null };
   const r = P.report;
   PR.staged(P);
-  return { page: { err: r.loaded ? (r.loadErrors || []).join('; ') : String(r.error || 'not loaded'), exposed: Array.isArray(r.exposed) ? r.exposed : [] }, P: P };
+  const requires = await pageRequires(w.page, rel);
+  return { page: { err: r.loaded ? (r.loadErrors || []).join('; ') : String(r.error || 'not loaded'), exposed: Array.isArray(r.exposed) ? r.exposed : [], requires: requires }, P: P };
 }
 
+const LOADED_SCRIPTS = "JSON.stringify((function (rel) { var es = performance.getEntriesByType('resource').filter(function (e) { return /\\.js$/.test(new URL(e.name).pathname); }); var me = es.filter(function (e) { return new URL(e.name).pathname === '/' + rel; })[0]; return me ? es.filter(function (e) { return e.startTime >= me.startTime; }).map(function (e) { return decodeURIComponent(new URL(e.name).pathname.slice(1)); }) : null; }(REL)))";
+function pageRequires(page, rel) {
+  if (!page || typeof page.evaluate !== 'function') return Promise.resolve(null);
+  return Promise.resolve(page.evaluate(LOADED_SCRIPTS.replace('REL', JSON.stringify(rel)))).then(function (s) {
+    const list = JSON.parse(String(s || 'null'));
+    if (!Array.isArray(list)) return null;
+    const KIND = SPIRIT.requireScript('spirit/type/string/file/script/testicle/script.js');
+    return list.filter(function (p, i) { return p !== rel && list.indexOf(p) === i && p.indexOf('spirit/') === 0 && !KIND.underTest(p); });
+  }, function () { return null; });
+}
+function bothRequires(node, page) {
+  const lists = [node && Array.isArray(node.requires) ? node.requires : null, page && Array.isArray(page.requires) ? page.requires : null].filter(Boolean);
+  if (!lists.length) return {};
+  const all = [];
+  lists.forEach(function (l) { l.forEach(function (p) { if (all.indexOf(p) === -1) all.push(p); }); });
+  return { requires: JSON.stringify(all.sort()) };
+}
 const REFUSED_BY_NODE = /^(?:Uncaught \(in promise\) )?(?:Error: )?no interface for the branch [\w.]+$/;
 function classOf(node, page) {
   if (page.err && REFUSED_BY_NODE.test(String(page.err).trim())) page = { err: '' };
@@ -208,18 +226,6 @@ function compiles(rel) {
   try { new (require('vm').Script)('(function (exports, require, module, __filename, __dirname) {' + src.replace(/^#!.*/, '') + '\n})', { filename: rel }); return true; }
   catch (e) { return false; }
 }
-const NONE = SPIRIT.requireScript('spirit/testicle/run/none/script.js');
-const BROWSER = posix(path.relative(RUN, path.join(__dirname, '..', 'run', 'browser', 'script.js')));
-let browserList = null;
-function browserRules(rel, P) {
-  browserList = browserList || NONE.found();
-  const own = Object.create(test);
-  own.run = function (title, severity, body, limit, opts) { return test.run(title, severity, body, limit, Object.assign({}, opts || {}, { suite: BROWSER })); };
-  own.over = function (title, severity, files, judge, limit, opts) { return test.over(title, severity, files, judge, limit, Object.assign({}, opts || {}, { suite: BROWSER })); };
-  const tools = { test: own, run: RUN, spirit: SPIRIT, node: { node: P.node, chrome: null }, forbids: NONE.forbidsOf(browserList), runner: path.join(RUN, BROWSER), batch: true,
-    seed: function (key) { return key === 'page:' + rel ? P : undefined; } };
-  return Promise.resolve(NONE.runModules('browser', browserList, [rel], tools, 'script')).then(null, function () {  });
-}
 const TOOL_DOWN = 3;
 if (AS_COMMAND && typeof process.send === 'function') process.on('disconnect', function () { process.exit(TOOL_DOWN); });
 function classify(rel, broken, loaded) {
@@ -241,9 +247,10 @@ function classify(rel, broken, loaded) {
     } catch (e) { k = null; }
     if (!k) return false;
     let told = null;
-    try { told = await tell(Object.assign({ script: rel }, k, (node && Array.isArray(node.requires)) ? { requires: JSON.stringify(node.requires) } : {})); } catch (e) { return false; }
-    if (node && !node.err && Array.isArray(node.exposed) && (node.exposed.length || !page || page.err || !Array.isArray(page.exposed))) await handExposed(rel, told, node.exposed);
-    else await handExposed(rel, told, page && !page.err && Array.isArray(page.exposed) ? page.exposed : []);
+    try { told = await tell(Object.assign({ script: rel }, k, bothRequires(node, page))); } catch (e) { return false; }
+    const names = [];
+    [node && !node.err ? node.exposed : null, page && !page.err ? page.exposed : null].forEach(function (l) { if (Array.isArray(l)) l.forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); }); });
+    await handExposed(rel, told, names);
     return true;
   }, test.limit.long, { script: rel, why: 'it loads the script on a scratch node and a page' });
 }
@@ -268,7 +275,6 @@ if (toLoad.length) {
         const m = await mountLoad(rel);
         const k = classOf(node, m.page);
         classify(rel, false, { node: node, page: m.page, k: k });
-        if (m.P && k && !k.nodeOnly) await browserRules(rel, m.P);
       }
     }()).then(function () { test.release(); }, function () { test.release(); });
     test.release();

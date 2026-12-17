@@ -17,6 +17,8 @@ const TITLE = 'it loads, so it can be classified';
 const DIGIT_TITLE = 'no folder of its path is named with a digit';
 const NODE = 'spirit/zzclassify/nodeside/script.js';
 const PAGE = 'spirit/zzclassify/pageSide.js';
+const PAGE_HELPER = 'spirit/zzclassify/pageHelper.js';
+const BOTH = 'spirit/zzclassify/bothSides.js', NODE_ONLY_HELPER = 'spirit/zzclassify/nodeHelper.js', PAGE_ONLY_HELPER = 'spirit/zzclassify/pageOnlyHelper.js';
 const BROKEN = 'spirit/zzclassify/broken.js';
 const UNHANDED = 'spirit/zzclassify/unhanded.js';
 const NEVER = 'spirit/zzclassify/test/never.js';
@@ -27,7 +29,11 @@ const BUILT = 'spirit/zzclassify/builtName.js';
 const SERVED = 'spirit/zzclassify/served/script.js';
 const PLANTED = {};
 PLANTED[NODE] = "'use strict';\nconst os = require('os');\nmodule.exports = { cpus: os.cpus().length, pid: process.pid };\n";
-PLANTED[PAGE] = "'use strict';\nmodule.exports = { title: window.document.title };\n";
+PLANTED[PAGE] = "'use strict';\nwindow.spirit.requireScript('" + PAGE_HELPER + "');\nmodule.exports = { title: window.document.title };\n";
+PLANTED[BOTH] = "'use strict';\nconst S = typeof window === 'undefined' ? require('../script.js') : window.spirit;\nS.requireScript(typeof window === 'undefined' ? '" + NODE_ONLY_HELPER + "' : '" + PAGE_ONLY_HELPER + "');\nmodule.exports = typeof window === 'undefined' ? { both: 1, onNode: 1 } : { both: 1, inPage: 1 };\n";
+PLANTED[NODE_ONLY_HELPER] = "'use strict';\nmodule.exports = { inNode: 1 };\n";
+PLANTED[PAGE_ONLY_HELPER] = "'use strict';\nmodule.exports = { inPage: 1 };\n";
+PLANTED[PAGE_HELPER] = "'use strict';\nmodule.exports = { helps: 1 };\n";
 PLANTED[BROKEN] = "'use strict';\nthrow new Error('it fails to load');\n";
 PLANTED[DIGIT] = "'use strict';\nmodule.exports = { base64: 1 };\n";
 PLANTED[FOLDER] = "'use strict';\nmodule.exports = { plain: 1 };\n";
@@ -36,7 +42,7 @@ PLANTED[BUILT] = "'use strict';\nconst o = {};\n['al' + 'pha', 'be' + 'ta'].forE
 PLANTED[SERVED] = "'use strict';\nconst spirit = require('../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ 'item.get': { handler: function () { return {}; } }, 'model.add': { handler: function () { return {}; } } });\n";
 PLANTED[NEVER] = "'use strict';\nmodule.exports = { unused: 1 };\n";
 PLANTED[UNHANDED] = "'use strict';\nmodule.exports = {};\n";
-const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL, FOLDER, BUILT, SERVED];
+const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL, FOLDER, BUILT, SERVED, BOTH];
 const MARKS = path.join(require('os').tmpdir(), 'zzclassify-marks-' + process.pid);
 const QUICK = 'spirit/zzclassify/quick.js';
 PLANTED[QUICK] = "'use strict';\nmodule.exports = { quick: 1 };\n";
@@ -81,7 +87,7 @@ function classify(run, scripts) {
     let out = '';
     kid.stdout.on('data', function (c) { out += c; });
     kid.stderr.on('data', function (c) { out += c; });
-    const timer = setTimeout(function () { try { kid.kill('SIGKILL'); } catch (e) {  } }, test.limit.long - 20000);
+    const timer = setTimeout(function () { try { kid.kill('SIGKILL'); } catch (e) {  } }, test.limit.long - 3000);
     kid.on('close', function (code) { clearTimeout(timer); resolve({ code: code, out: out }); });
   });
 }
@@ -127,6 +133,23 @@ test.run('the node script is reported classifyable and told node-only', 0.8, fun
   return (reportedOnce(NODE, true) && c.length === 1 && c[0].nodeOnly === true && c[0].browserOnly === false) || false;
 }, test.limit.quick);
 
+test.run('the page script, which fails to load on the node, has the scripts its page load fetched filed as its dependencies: its helper is among them', 0.8, function () {
+  const c = classOf(PAGE)[0];
+  let got = null;
+  try { got = JSON.parse(String((c && c.requires) || 'null')); } catch (e) { got = null; }
+  return (Array.isArray(got) && got.indexOf(PAGE_HELPER) !== -1 && got.indexOf(PAGE) === -1) || false;
+}, test.limit.quick);
+test.run('a script that loads on the node and in a page has both loads\' dependencies filed, joined: the helper it requires on the node and the one its page fetches', 0.8, function () {
+  const c = classOf(BOTH)[0];
+  let got = null;
+  try { got = JSON.parse(String((c && c.requires) || 'null')); } catch (e) { got = null; }
+  return (Array.isArray(got) && got.indexOf(NODE_ONLY_HELPER) !== -1 && got.indexOf(PAGE_ONLY_HELPER) !== -1) || false;
+}, test.limit.quick);
+test.run('a script that loads on the node and in a page has both loads\' exposed names filed, joined, each once', 0.8, function () {
+  const e = exposedOf(BOTH)[0];
+  const names = ((e && e.exposed) || []).map(function (x) { return String(x).split('.').pop(); });
+  return (names.indexOf('onNode') !== -1 && names.indexOf('inPage') !== -1 && names.filter(function (n) { return n === 'both'; }).length === 1) || false;
+}, test.limit.quick);
 test.run('the page script is reported classifyable and told browser-only', 0.8, function () {
   const c = classOf(PAGE);
   return (reportedOnce(PAGE, true) && c.length === 1 && c[0].browserOnly === true && c[0].nodeOnly === false) || false;
@@ -235,7 +258,7 @@ const processRows = function () {
     return text.split(/\r?\n/).map(function (l) { const m = /^\s*(\d+)\s+(\d+)\s?(.*)$/.exec(l); return m ? { pid: Number(m[1]), ppid: Number(m[2]), args: m[3] } : null; }).filter(Boolean);
   } catch (e) { return []; }
 };
-const familyOf = function (rows, root) {
+const processTreeOf = function (rows, root) {
   const out = [];
   const inside = Object.create(null);
   inside[root] = true;
@@ -253,7 +276,7 @@ function classifyWatched(run, scripts, ms) {
     let open = true;
     kid.stdout.on('data', function (c) { out += c; });
     kid.stderr.on('data', function (c) { out += c; });
-    const look = function () { if (!open) return; familyOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 50); };
+    const look = function () { if (!open) return; processTreeOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 50); };
     setTimeout(look, 50);
     const timer = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, ms);
     kid.on('close', function () {

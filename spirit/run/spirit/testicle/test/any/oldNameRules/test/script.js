@@ -90,6 +90,28 @@ plant('bkAside', 'spirit/testicle/test/any/oldNameRules/test/script.md', 'backup
 plant('cmPath', 'spirit/type/string/commit/script.js', STUB);
 plant('cmContent', 'spirit/zzAll/file0/script.js', "'use strict';\nrequire('spirit/type/string/commitSelect/script.js');\n");
 plant('cmDotted', 'spirit/zzAll/file0/script.js', "'use strict';\nconst t = 'spirit.type.string.commit';\n");
+const FW = 'fam' + 'ily';
+const FW_TITLE = 'no tracked file says ' + FW + ', in any case, by path or by content: CSS\'s font-' + FW + ' and node\'s address option apart (this rule\'s own three files and the third-party codeMirror folder apart)';
+['fwKeeps', 'fwPath', 'fwContent', 'fwUpper'].forEach(function (side) {
+  for (let i = 0; i < 101; i++) plant(side, 'spirit/zzAll/file' + i + '/script.js', STUB);
+  plant(side, 'spirit/zzAll/style/script.js', "'use strict';\nconst css = 'font-" + FW + ": serif; voice-" + FW + ": x';\nconst o = { fontF" + FW.slice(1) + ": 1 };\nconst a = { " + FW + ": 'ipv6' };\nmodule.exports = { css: css, o: o, a: a };\n");
+});
+plant('fwPath', 'spirit/zz' + FW + '/script.js', STUB);
+plant('fwContent', 'spirit/zzAll/file0/script.js', "'use strict';\n// the " + FW + " of a process\nmodule.exports = {};\n");
+plant('fwUpper', 'spirit/zzAll/file0/script.js', "'use strict';\nconst x = '" + FW.toUpperCase() + "';\nmodule.exports = {};\n");
+const FW_MADE = ['fwKeeps', 'fwPath', 'fwContent', 'fwUpper'].every(gitTree);
+test.run('a planted repository whose only mentions are CSS\'s font property and node\'s address option keeps the forbidden-word rule green', 0.6, async function () {
+  return (FW_MADE && (await verdict('fwKeeps', '', FW_TITLE)) === true) || false;
+}, test.limit.quick);
+test.run('the forbidden word in a path of a planted repository is red', 0.6, async function () {
+  return (FW_MADE && (await verdict('fwPath', '', FW_TITLE)) === false) || false;
+}, test.limit.quick);
+test.run('the forbidden word inside a file, a comment too, is red', 0.6, async function () {
+  return (FW_MADE && (await verdict('fwContent', '', FW_TITLE)) === false) || false;
+}, test.limit.quick);
+test.run('the forbidden word in capitals inside a file is red', 0.6, async function () {
+  return (FW_MADE && (await verdict('fwUpper', '', FW_TITLE)) === false) || false;
+}, test.limit.quick);
 const BK_MADE = ['bkKeeps', 'bkPath', 'bkContent', 'bkUpper', 'bkAside', 'cmKeeps', 'cmPath', 'cmContent', 'cmDotted'].every(gitTree);
 test.run('the backup and commit planted repositories are git trees', 0.2, function () { return BK_MADE || false; }, test.limit.quick);
 test.run('a planted repository with no mention of backup keeps the backup rule green', 0.4, async function () {

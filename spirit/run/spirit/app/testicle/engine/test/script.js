@@ -38,13 +38,13 @@ const head = function (paths) {
     "function passed(ms) { const to = Date.now() + ms; return new Promise(function (r) { (function again() { if (Date.now() >= to) r(true); else setTimeout(again, 20); }()); }); }\n" +
     "function body(t) { return function () { if (t.outcome === 'throw') throw new Error('zz thrown, as a divide by zero would'); if (t.outcome === 'hang') return new Promise(function () {}); if (t.outcome === 'slow') return passed(t.ms || 300); return t.outcome !== 'red'; }; }\n";
 };
-const FAMILY_CHILD = "const c = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 60000)'], { detached: true, stdio: 'ignore' }); c.unref(); console.log(c.pid);";
+const GRANDCHILD = "const c = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 60000)'], { detached: true, stdio: 'ignore' }); c.unref(); console.log(c.pid);";
 const OWN_FAKE = function (paths, name) {
   return head(paths) +
     "if (C.crash) process.exit(1);\n" +
     "if (C.startDelay) { const until = Date.now() + C.startDelay; while (Date.now() < until) {} }\n" +
     "if (C.orphan) { const k = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 30000)'], { detached: true, stdio: 'ignore' }); k.unref(); log('orphan', { orphan: k.pid }); }\n" +
-    "if (C.family) { const k = require('child_process').spawn(process.execPath, ['-e', " + JSON.stringify(FAMILY_CHILD) + "], { stdio: ['ignore', 'pipe', 'ignore'] }); k.stdout.on('data', function (d) { log('family', { family: Number(String(d).trim()) }); }); }\n" +
+    "if (C.grandchild) { const k = require('child_process').spawn(process.execPath, ['-e', " + JSON.stringify(GRANDCHILD) + "], { stdio: ['ignore', 'pipe', 'ignore'] }); k.stdout.on('data', function (d) { log('grandchild', { grandchild: Number(String(d).trim()) }); }); }\n" +
     "if (C.litter) fs.mkdirSync(require('path').join(process.cwd(), 'zzLitter'), { recursive: true });\n" +
     "if (C.deep) fs.writeFileSync(require('path').join(process.cwd(), 'spirit', 'zzDeep.js'), 'left by a test\\n');\n" +
     "if (C.stray) require(" + JSON.stringify(paths.temp) + ").tempFolder(ME.replace(/\\.js$/, '') + '/kept');\n" +
@@ -756,7 +756,7 @@ test.run('a suite run again after its tests were timed is handed SPIRIT_TEST_TIM
   return again || false;
 }, test.limit.quick);
 
-test.run('a best time holds for the script it was measured on: run again unchanged a suite is handed its times, and once its script changed it is handed none', 0.8, async function () {
+test.run('a best time holds for the script it was measured on: run again unchanged a suite is handed its times, once its script changed it is handed none, and none of a check whose last result was red', 0.8, async function () {
   if (!rested) return false;
   const timedNow = async function (start) {
     const from = runlog().length;
@@ -769,8 +769,11 @@ test.run('a best time holds for the script it was measured on: run again unchang
   await timedNow(function () { return press(ND, NDS); });
   const again = await timedNow(function () { return press(ND, NDS); });
   const changed = await timedNow(function () { touch(ND); });
-  return again === true && changed === false;
-}, test.limit.long, { why: 'it waits for three runs' });
+  await timedNow(function () { return press(ND, NDS); });
+  await ask('testicle.result', { script: ND, suite: NDS, test: 'node answers', verified: false, severity: 0.5, ms: 5 });
+  const afterRed = await timedNow(function () { return press(ND, NDS); });
+  return again === true && changed === false && afterRed === false;
+}, test.limit.long, { why: 'it waits for five runs' });
 
 const LITTER = 'it leaves nothing new in the run folder', STRAY = 'it leaves no temp folder behind';
 const dropTemp = function (suite) {
@@ -1700,25 +1703,25 @@ test.run('after that cancel the suites the Run All had marked and not run stay m
   const busy = await ask('busy', {});
   return (kept && /false/.test(String(busy.text))) || false;
 }, test.limit.quick);
-test.run('a suite stopped by run.all.cancel leaves none of its family standing: the process its own child started, after that child ended, is ended too', 0.9, async function () {
+test.run('a suite stopped by run.all.cancel leaves none of its process tree standing: the process its own child started, after that child ended, is ended too', 0.9, async function () {
   if (!up()) return false;
   say(NONES, { tests: [{ title: 'none is quick', outcome: 'green' }] });
   say(BRS, { tests: [{ title: 'browser is quick', outcome: 'green' }] });
-  say(NDS, { family: true, tests: [{ title: 'node is slow now', outcome: 'slow', ms: 25000 }] });
+  say(NDS, { grandchild: true, tests: [{ title: 'node is slow now', outcome: 'slow', ms: 25000 }] });
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
   const from = runlog().length;
   await ask('run.all', {});
   const on = await until(function () { return Promise.resolve(starts(from).some(function (l) { return l.suite === NDS; })); }, 40000);
-  const fam = await until(function () { return Promise.resolve(runlog().slice(from).some(function (l) { return l.ev === 'family' && l.family > 0; })); }, 10000);
-  const pid = fam ? runlog().slice(from).filter(function (l) { return l.ev === 'family'; })[0].family : 0;
+  const spawned = await until(function () { return Promise.resolve(runlog().slice(from).some(function (l) { return l.ev === 'grandchild' && l.grandchild > 0; })); }, 10000);
+  const pid = spawned ? runlog().slice(from).filter(function (l) { return l.ev === 'grandchild'; })[0].grandchild : 0;
   const stood = !!pid && isPidAlive(pid);
   await ask('run.all.cancel', {});
   const gone = !!pid && !!(await until(function () { return Promise.resolve(!isPidAlive(pid)); }, 12000));
   if (pid && isPidAlive(pid)) { try { process.kill(pid, 'SIGKILL'); } catch (e) {  } }
   say(NDS, {});
   await idle(30000);
-  return (!!on && !!fam && stood && gone) || false;
+  return (!!on && !!spawned && stood && gone) || false;
 }, test.limit.long, { why: 'it stops a suite whose child started a process and ended, and waits to see that process gone' });
 test.run('in auto, run.all.cancel drops the forced queue and testicle goes on in its own cycle: the marked suites still run', 0.9, async function () {
   if (!up()) return false;

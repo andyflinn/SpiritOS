@@ -17,6 +17,13 @@ The box: "six folders go to lower case in place ... The names in code (requires 
 - *the six folders stand in lower case, each a folder of the repository*: red while any of the six lower-case names is not a folder of a tracked path.
 - Its test plants four git repositories: one with the six folders in lower case and no mixed-case name (both rules green); one with a mixed-case folder (names rule red); one with a mixed-case name inside a file (names rule red); one missing a lower-case folder (stand-in rule red).
 
+## A forbidden word stays out (goal/G49.70)
+
+Andy, 2026-12-17: *"GET RID IF ANYTHING OF OURS THAT MENTIONS THAT WORD!!!!!!!!!"*, *"DON'T EVER FUCKING BRING IT BACK!"* The word had come back in test code of 15 and 16 December, for the processes a suite's child started; it is said process tree and grandchild process now. The rule and its test build the word from parts.
+
+- *no tracked file says the word, in any case, by path or by content*: every tracked file of the repository, outside the codeMirror folder and the rule's own three files, is a row; red when its path holds the word, or its content once CSS's font property (`font-`, `voice-` and the camel-cased form) and node's own address option for IPv4 and IPv6 are taken out. Those two are not ours to rename.
+- Its test plants git repositories: one whose only mentions are those two (green); the word in a path, in a comment, in capitals (each red).
+
 ## The backup branch and the commit type are gone (goal/G49.69, box v77)
 
 Andy: *"WHEN I SAY KILL IT INCLUDES CODE, DOCUMENTATION, REFERENCES, EVERYTHING"*; *"EVERY MOTHERFUCKING SINGLE MENTION OF MOTHERFUCKING BACKUP WILL FUCKING GO"*. The box: *"no tracked file of SpiritOS mentions backup, in any case"*; the vendored codeMirror folder is a third-party library and is not touched; the rule skips it by its path, and skips its own three files (this module's `script.js`, `test/script.js` and `test/script.md`), which say what it checks and hold the name whole. Also: *"nothing in production uses the type commit or its select commitSelect, so both are deleted."*

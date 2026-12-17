@@ -74,7 +74,7 @@ const processRows = function () {
     return text.split(/\r?\n/).map(function (l) { const m = /^\s*(\d+)\s+(\d+)\s?(.*)$/.exec(l); return m ? { pid: Number(m[1]), ppid: Number(m[2]), args: m[3] } : null; }).filter(Boolean);
   } catch (e) { return []; }
 };
-const familyOf = function (rows, root) {
+const processTreeOf = function (rows, root) {
   const out = [];
   const inside = Object.create(null);
   inside[root] = true;
@@ -105,7 +105,7 @@ function runnerWatched(scripts, w, ms) {
     const kid = spawn(process.execPath, ['spirit/testicle/run/node/script.js'].concat(scripts), { cwd: NONE.RUN, env: env, stdio: 'ignore', windowsHide: true });
     const seen = Object.create(null);
     let open = true;
-    const look = function () { if (!open) return; familyOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 50); };
+    const look = function () { if (!open) return; processTreeOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 50); };
     setTimeout(look, 50);
     let cut = false;
     const timer = setTimeout(function () { cut = true; try { kid.kill(); } catch (e) {  } }, ms);

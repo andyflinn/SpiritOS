@@ -88,6 +88,20 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
     gone = grepped(['-i', '-I', '-F', 'backup']);
     return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
   }, function (f) { return !gone.has(f) && f.toLowerCase().indexOf('backup') === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  const FAM = 'fam' + 'ily';
+  const famFree = function (text) { return String(text).replace(new RegExp('(font-|voice-|font)' + FAM, 'gi'), '').replace(new RegExp(FAM + "\\s*:\\s*['\"]ipv[46]['\"]", 'gi'), ''); };
+  let famHits = new Set();
+  test.over('no tracked file says fam' + 'ily, in any case, by path or by content: CSS\'s font-' + FAM + ' and node\'s address option apart (this rule\'s own three files and the third-party codeMirror folder apart)', 0.5, function () {
+    famHits = grepped(['-i', '-I', '-F', FAM]);
+    return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
+  }, function (f) {
+    if (f.toLowerCase().indexOf(FAM) !== -1) return false;
+    if (!famHits.has(f)) return true;
+    let text = '';
+    const inRun = path.join(top(), 'spirit', 'run', f);
+    try { text = fs.readFileSync(fs.existsSync(inRun) ? inRun : path.join(top(), f), 'utf8'); } catch (e) { return false; }
+    return famFree(text).toLowerCase().indexOf(FAM) === -1;
+  }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   let commitHits = new Set();
   test.over('the types commit and commitSelect are gone: no tracked path holds them and no tracked file names their path', 0.5, function () {
     commitHits = grepped(['-I', '-F', '-e', 'type/string/commit', '-e', 'type.string.commit']);
