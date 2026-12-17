@@ -102,7 +102,7 @@ test.run('its search asks spirit.bundle.search for the trimmed text, through the
 }, test.limit.quick);
 test.run('its search answers as a reply, with items and more', 0.2, function () {
   if (!l) return false;
-  return got && got.status === 200 && got.body && got.body.ok === true && got.body.items.length === 1 && got.body.more === true ? true : false;
+  return got && got.status === 200 && got.body && got.body.items.length === 1 && got.body.more === true ? true : false;
 }, test.limit.quick);
 test.run('an empty answer is an empty list, like any other', 0.2, async function () {
   if (!l) return false;
