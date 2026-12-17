@@ -383,7 +383,7 @@ function installJobs(port) {
     const file = path.join(appState(serverHost.rootDir, dir), 'node.json');
     let state = {};
     try { state = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch (e) { state = {}; }
-    if (state.debug === on) return;
+    if ((state.debug === true) === (on === true)) return;
     state.debug = on;
     try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(state, null, 2) + '\n'); } catch (e) {  }
     const args = appArgs.get(dir);
