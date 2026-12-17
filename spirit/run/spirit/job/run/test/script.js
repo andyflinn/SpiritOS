@@ -72,8 +72,8 @@ test.run('limitMs ends a program that runs longer: ended limit, within a second 
 }, test.limit.quick);
 test.run('kill ends the program: ended cancelled, and done answers at once', 0.6, async function () {
   if (!M) return false;
-  const h = start('setInterval(function () {}, 1000)');
-  await new Promise(function (r) { setTimeout(r, 200); });
+  const h = start('console.log("up"); setInterval(function () {}, 1000)');
+  await new Promise(function (r) { h.onLine(r); });
   h.kill();
   const d = await h.done;
   return (d.ended === 'cancelled' && (await gone(h.pid, 2000))) || false;

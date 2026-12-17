@@ -34,11 +34,11 @@ function plantArgsApp(run) {
   fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: ARGS_ROW.icon, label: ARGS_ROW.label, intrinsic: false, runArguments: true }));
   fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
   fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify({ description: 'Publishes the word it is given.',
-    request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js?' }, reply: { started: 'spirit/type/boolean/script.js' } }));
+    request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js' }, reply: { started: 'spirit/type/boolean/script.js' } }));
   fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
   fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
     "spirit.requireScript('spirit/server/app/script.js').serve({",
-    "  run: { request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js?' }, reply: { started: true }, handler: function (args) { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'got ' + String((args || {}).word) } }); setTimeout(function () { process.exit(0); }, 60000); return { started: true }; } },",
+    "  run: { request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js' }, reply: { started: true }, handler: function (args) { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'got ' + String((args || {}).word) } }); setTimeout(function () { process.exit(0); }, 60000); return { started: true }; } },",
     '}, {});', ''].join('\n'));
   fs.mkdirSync(path.join(dir, 'element'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'element', 'script.js'), "'use strict';\nvar T = window.spirit.requireScript('spirit/element/oneShotJobElement/script.js');\nmodule.exports = { create: function (host) { var m = document.createElement('i'); m.setAttribute('data-part', 'zzmark'); host.appendChild(m); var inner = null; Promise.resolve(T).then(function (c) { inner = c.create(host, { app: 'spirit/app/zzargs/script.js' }); }); return { destroy: function () { if (inner) inner.destroy(); m.remove(); } }; } };\n");
@@ -118,10 +118,10 @@ test.run('in the panel, a cgi app with a verb run shows its task row: its label 
 test.run('in the panel, an app that is no cgi app shows no Run button', 0.2, async function () {
   if (!runMade) return false;
   await chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "under-norun"; document.body.appendChild(c); window.noRunDetail = spirit.element.search.app.detail.create(c, { row: ' + R + ', panel: true }); return true; }())');
-  await new Promise(function (r) { setTimeout(r, 1500); });
-  const any = await chrome.evaluate('[].some.call(document.querySelectorAll("#under-norun button"), function (b) { return b.textContent.trim() === "Run"; })');
-  return any === false ? true : false;
-}, test.limit.slow, { why: 'it waits 1.5 s for a Run button that must not come' });
+  const drawn = await chrome.evaluate('document.getElementById("under-norun").children.length > 0');
+  const any = await until(function () { return chrome.evaluate('[].some.call(document.querySelectorAll("#under-norun button"), function (b) { return b.textContent.trim() === "Run"; })'); }, 1500);
+  return drawn === true && !any ? true : false;
+}, test.limit.slow, { why: 'it looks for 1.5 s for a Run button that must not come' });
 test.run('pressed, the Run button stays busy while the node is asked: disabled, with its turning mark', 0.2, async function () {
   if (!runMade) return false;
   pressed = JSON.parse(await chrome.evaluate('(function () { var b = [].filter.call(document.querySelectorAll("#under-run button"), function (x) { return x.textContent.trim() === "Run"; })[0]; b.click(); return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return JSON.stringify({ disabled: b.disabled, mark: !!b.querySelector(".shell-busy") }); }); }())'));
@@ -145,7 +145,7 @@ const argsLook = function () {
 test.run('in the panel, an app whose element is built on the common part has its element drawn in the Run row\'s place, a field for each argument, wherever the app stands', 0.4, async function () {
   if (loaded !== 'loaded') return false;
   await chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "under-args"; document.body.appendChild(c); window.argsDetail = spirit.element.search.app.detail.create(c, { row: ' + JSON.stringify(ARGS_ROW) + ', panel: true }); return true; }())');
-  await until(function () { return argsLook().then(function (l) { return l.word && l.word.there; }); }, 15000);
+  await until(function () { return argsLook().then(function (l) { return !!l.word && l.word.there && !!l.pick && l.pick.there && l.pick.widgets.length > 0 && l.mark === 1; }); }, 15000);
   argsMade = await argsLook();
   return (!!argsMade.word && argsMade.word.there && !!argsMade.pick && argsMade.pick.there && argsMade.mark === 1) || false;
 }, test.limit.long, { why: 'the detail reads the app and draws its form' });

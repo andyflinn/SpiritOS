@@ -9,7 +9,7 @@ const SUBJECT = 'spirit/app/testicle/lab/script.js';
 const LABTYPE = 'spirit/type/object/lab/script.js';
 
 let M = null;
-const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+const until = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').until;
 const code = async function (f) { try { await f(); return ''; } catch (e) { return String((e && (e.refusal || e.code)) || ''); } };
 const listening = function (port) {
   return new Promise(function (resolve) {
@@ -18,6 +18,7 @@ const listening = function (port) {
     s.once('error', function () { resolve(false); });
   });
 };
+const closed = function (port) { return until(function () { return listening(port).then(function (on) { return !on; }); }, 5000); };
 const deadPid = function () {
   const c = require('child_process').spawnSync(process.execPath, ['-e', 'process.stdout.write(String(process.pid))'], { encoding: 'utf8' });
   return Number(c.stdout);
@@ -62,10 +63,8 @@ test.run('a hand with every slot held waits, and is answered the slot a give fre
     const held = [];
     for (let i = 0; i < L.MAX_LAB_NODES; i++) held.push(await M.hand({ files: {} }, { pid: process.pid }));
     let answered = null;
-    await sleep(0);
     const waiting = M.hand({ files: { 'late.txt': 'x' } }, { pid: process.pid }).then(function (s) { answered = s; return s; });
-    await sleep(600);
-    const stillWaiting = answered === null;
+    const stillWaiting = !(await until(function () { return answered !== null; }, 600));
     await M.give({ id: held[2].id });
     const s = await waiting;
     return (stillWaiting && s.id === held[2].id && s.state === 'held' && fs.existsSync(path.join(s.folder, 'late.txt'))) || false;
@@ -104,8 +103,7 @@ test.run('a held slot has a node up: a port that answers, and give ends it', 0.8
     const s = await M.hand({ files: {} }, { pid: process.pid });
     const up = s.port > 0 && await listening(s.port);
     const freed = await M.give({ id: s.id });
-    await sleep(300);
-    return (up && freed.port === 0 && !(await listening(s.port))) || false;
+    return (up && freed.port === 0 && await closed(s.port)) || false;
   } finally { await drain(); }
 }, test.limit.slow, { why: 'it waits for processes and ports' });
 test.run('restart keeps the folder and its files, starts a new process on a new port, and the old port is closed', 0.8, async function () {
@@ -113,8 +111,7 @@ test.run('restart keeps the folder and its files, starts a new process on a new 
   try {
     const s = await M.hand({ files: { 'keep.txt': 'kept' } }, { pid: process.pid });
     const r = await M.restart({ id: s.id });
-    await sleep(300);
-    return (r.id === s.id && r.folder === s.folder && r.state === 'held' && r.port > 0 && r.port !== s.port && await listening(r.port) && !(await listening(s.port)) &&
+    return (r.id === s.id && r.folder === s.folder && r.state === 'held' && r.port > 0 && r.port !== s.port && await listening(r.port) && await closed(s.port) &&
       fs.readFileSync(path.join(s.folder, 'keep.txt'), 'utf8') === 'kept') || false;
   } finally { await drain(); }
 }, test.limit.slow, { why: 'it waits for processes and ports' });
@@ -124,8 +121,7 @@ test.run('reap ends the node of a slot it takes back', 0.8, async function () {
     const s = await M.hand({ files: {} }, { pid: deadPid() });
     const was = s.port > 0 && await listening(s.port);
     await M.reap();
-    await sleep(300);
-    return (was && !(await listening(s.port))) || false;
+    return (was && await closed(s.port)) || false;
   } finally { await drain(); }
 }, test.limit.slow, { why: 'it waits for processes and ports' });
 
@@ -134,8 +130,7 @@ const SPIRIT_CALL = function (port, call) {
   return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: {} }) }).then(function (r) { return r.status; }, function () { return 0; });
 };
 const answers = async function (port, call) {
-  for (let i = 0; i < 120; i++) { if ((await SPIRIT_CALL(port, call)) === 200) return true; await sleep(250); }
-  return false;
+  return until(function () { return SPIRIT_CALL(port, call).then(function (status) { return status === 200; }); }, 30000);
 };
 test.run('a held slot runs a real spirit node: its port answers the spirit verb spirit.branch', 0.9, async function () {
   if (!M) return false;
@@ -168,8 +163,7 @@ test.run('give ends the real node: its port no longer answers', 0.9, async funct
     const s = await M.hand({ files: {} }, { pid: process.pid });
     const up = await answers(s.port, 'spirit.branch');
     await M.give({ id: s.id });
-    await sleep(500);
-    return (up && !(await listening(s.port))) || false;
+    return (up && await closed(s.port)) || false;
   } finally { await drain(); }
 }, test.limit.slow, { why: 'a real node takes seconds to start' });
 test.run('the node of a slot runs without debug mode: asked to turn it on, it does not answer debug true', 0.9, async function () {

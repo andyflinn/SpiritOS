@@ -9,7 +9,7 @@ const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const http = require('http');
 const net = require('net');
-const { sleep, scratchRelay, scratchFaceRelay, scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { sleep, until: when, scratchRelay, scratchFaceRelay, scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = LOADER.requireScript('spirit/limits/script.js');
 
 const FILES = [path.join(__dirname, '..', 'script.js'), path.join(RUN, 'spirit', 'server', 'script.js')];
@@ -83,10 +83,10 @@ test.run('with a run://index.html in the relay\'s tree, a face serves it at /ind
   if (!SAME.R || !SAME.R.up || !SAME.R.members || !SAME.R.members.harbour || !SAME.R.run) return false;
   fs.writeFileSync(path.join(SAME.R.run, 'index.html'), INDEX);
   const H = SAME.R.members.harbour.host;
-  for (let i = 0; i < 40; i += 1) {
+  for (let i = 0; i < 200; i += 1) {
     const r = await getOf(SAME.R.port, H, '/index.html');
     if (r.status === 200 && r.body.toString('utf8') === INDEX) { indexed = await getOf(SAME.R.port, H, '/'); return true; }
-    await sleep(250);
+    await sleep(50);
   }
   return false;
 }, test.limit.slow, { why: 'it waits for the relay to see a file written into its tree' });
@@ -177,9 +177,11 @@ function facePost(verb, o) {
     const args = o.args || { request: JSON.stringify({ call: 'spirit.job.create', args: { command: 'sh', args: ['-c', 'id'] } }) };
     const body = JSON.stringify({ call: 'spirit.relay.' + verb, args: args });
     headers['Content-Length'] = Buffer.byteLength(body);
-    const q = http.request({ host: '127.0.0.1', port: R.port, path: '/spirit', method: 'POST', headers: headers }, function (r) { r.resume(); clearTimeout(t); resolve({ status: r.statusCode }); });
-    const t = setTimeout(function () { resolve({ status: 0 }); q.destroy(); }, 1200);
-    q.on('error', function () { clearTimeout(t); resolve({ status: 0 }); });
+    const q = http.request({ host: '127.0.0.1', port: R.port, path: '/spirit', method: 'POST', headers: headers }, function (r) { r.resume(); end({ status: r.statusCode }); });
+    let over = false;
+    const end = function (r) { over = true; resolve(r); };
+    when(function () { return over; }, 1200).then(function (came) { if (!came) { end({ status: 0 }); q.destroy(); } });
+    q.on('error', function () { end({ status: 0 }); });
     q.end(body);
   });
 }
@@ -189,7 +191,7 @@ async function faceRefused(o) {
   if (!FP.R || !FP.R.up) return false;
   const from = FP.R.lines.length;
   const r = await facePost('face.call', o);
-  await sleep(100);
+  await when(function () { return faceEvents(from).length > 0; }, 100);
   const ev = faceEvents(from);
   return (r.status >= 400 && r.status < 500 && !ev.length) || false;
 }
@@ -243,12 +245,12 @@ function raw(base, head, body, opts) {
     let done = false;
     const s = net.connect(Number(u.port), u.hostname);
     const finish = function (r) { if (done) return; done = true; s.destroy(); resolve(r); };
-    const timer = setTimeout(function () { finish(got ? answer() : { hung: true }); }, o.ms || ASK_MS);
+    when(function () { return done; }, o.ms || ASK_MS).then(function (came) { if (!came) finish(got ? answer() : { hung: true }); });
     function answer() { const m = /^HTTP\/1\.[01] (\d{3})/.exec(got); return { status: m ? Number(m[1]) : 0, text: got.slice(got.indexOf('\r\n\r\n') + 4, got.indexOf('\r\n\r\n') + 304) }; }
     s.on('connect', function () { s.write(head); if (body) s.write(body); });
-    s.on('data', function (d) { got += d.toString('latin1'); if (/\r\n\r\n/.test(got) && o.keepOpen) { clearTimeout(timer); finish(answer()); } });
-    s.on('end', function () { clearTimeout(timer); finish(got ? answer() : { status: 0, text: '' }); });
-    s.on('error', function (e) { clearTimeout(timer); finish(got ? answer() : { error: true }); });
+    s.on('data', function (d) { got += d.toString('latin1'); if (/\r\n\r\n/.test(got) && o.keepOpen) finish(answer()); });
+    s.on('end', function () { finish(got ? answer() : { status: 0, text: '' }); });
+    s.on('error', function (e) { finish(got ? answer() : { error: true }); });
   });
 }
 function postHead(p, len, type, host, extra) {
@@ -407,7 +409,7 @@ async function door(ri) {
   let bad = r0.waits && r.hung ? false : broke(r);
   if (r0.expect && r.status !== r0.expect) bad = true;
   let alive = await G.plain();
-  if (!alive) { await sleep(500); alive = await G.plain(); }
+  if (!alive) alive = await when(G.plain, 500);
   if (!alive) bad = true;
   if (relay.child.exitCode !== null && !G.killer) { G.killer = true; bad = true; }
   return !bad || false;
@@ -649,8 +651,7 @@ async function badStatus(status) {
   if (!BA.R || !BA.R.up) return false;
   if (!(await ready())) return false;
   BA.got[status] = await answered({ 'X-Spirit-Status': status, 'X-Spirit-Type': 'text/plain' });
-  await sleep(100);
-  return BA.R.child.exitCode === null || false;
+  return !(await when(function () { return BA.R.child.exitCode !== null; }, 100)) || false;
 }
 function viewerGot(status) {
   const got = BA.got[status];
@@ -679,8 +680,7 @@ test.run('an answer with a bad x-spirit-type leaves the relay still running', 0.
   if (!BA.R || !BA.R.up) return false;
   if (!(await ready())) return false;
   await answered({ 'X-Spirit-Status': '200', 'X-Spirit-Type': 'text/\x7fbad' });
-  await sleep(100);
-  return BA.R.child.exitCode === null || false;
+  return !(await when(function () { return BA.R.child.exitCode !== null; }, 100)) || false;
 }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
 test.run('a good status, 201, still reaches the viewer as it is', 0.2, async function () {
   if (!BA.R || !BA.R.up) return false;
@@ -765,6 +765,7 @@ async function askNA(n, call, args) {
     return { status: r.status, body: parsedNA(await r.text()) };
   } catch (e) { return { status: 0, body: null }; }
 }
+function claimed(n, args) { return when(function () { return askNA(n, 'spirit.contact.claim', args).then(function (r) { return r.status === 201; }); }, 15000); }
 function listenNA(n) {
   const out = { events: [], close: function () {} };
   const ctl = new AbortController();
@@ -799,9 +800,7 @@ test.run('a scratch node seated as the owner of a scratch relay comes up', 0.2, 
   if ((await askNA(NA.a, 'spirit.contact.add', { url: NA.relay.base, label: 'Zz Relay' })).status !== 200) return false;
   await NA.a.restart();
   NA.stream = listenNA(NA.a);
-  await sleep(3000);
-  if ((await askNA(NA.a, 'spirit.contact.claim', { key: NA.rk, name: 'zzown' })).status !== 201) return false;
-  await sleep(1500);
+  if (!(await claimed(NA.a, { key: NA.rk, name: 'zzown' }))) return false;
   const ownB = (await askNA(NA.a, 'spirit.branch', {})).body;
   NA.own = ownB && Array.isArray(ownB.branches) ? ownB.branches : null;
   return Array.isArray(NA.own) || false;
@@ -815,7 +814,7 @@ test.run('the relay answers the plain card ask as a node does: its receipt carri
   let end = null;
   while (Date.now() < until && !end) {
     end = NA.stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null;
-    if (!end) await sleep(100);
+    if (!end) await sleep(50);
   }
   const fields = end && end.data.status === 'delivered' && typeof end.data.text === 'string' ? nodeCard.verify(end.data.text) : null;
   return (!!fields && fields.publicKey === NA.rk) || false;
@@ -916,7 +915,7 @@ function relayRow(key) {
 async function rowUntil(key, fit, ms) {
   const until = Date.now() + ms;
   let r = relayRow(key);
-  while (!(r && fit(r)) && Date.now() < until) { await sleep(300); r = relayRow(key); }
+  while (!(r && fit(r)) && Date.now() < until) { await sleep(50); r = relayRow(key); }
   return (r && fit(r)) ? r : null;
 }
 async function relayAsk(n, stream, body) {
@@ -927,7 +926,7 @@ async function relayAsk(n, stream, body) {
   let end = null;
   while (Date.now() < until && !end) {
     end = stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null;
-    if (!end) await sleep(100);
+    if (!end) await sleep(50);
   }
   const text = (r.body && typeof r.body.text === 'string' && r.body.text) || (end && end.data.status === 'delivered' && end.data.text) || '';
   return text ? { text: text, body: parsedNA(text) } : null;
@@ -940,7 +939,6 @@ test.run('a second scratch node, zzbee, comes up with the relay on its list and 
   if ((await askNA(ONE.b, 'spirit.contact.add', { url: NA.relay.base, label: 'Zz Relay' })).status !== 200) return false;
   await ONE.b.restart();
   ONE.streamB = listenNA(ONE.b);
-  await sleep(3000);
   return true;
 }, test.limit.long, { why: 'it starts a scratch node and restarts it' });
 
@@ -997,17 +995,17 @@ test.run('zzbee takes a seat on the relay by the owner\'s invite, and the owner 
   const inv = await relayAsk(NA.a, NA.stream, { invite: { label: 'zzbee', days: 1 } });
   const token = (inv && inv.body && inv.body.body && inv.body.body.invite && inv.body.body.invite.token) || '';
   if (!token) return false;
-  if ((await askNA(ONE.b, 'spirit.contact.claim', { key: NA.rk, name: 'zzbee', invite: token, inviteLabel: 'zzbee' })).status !== 201) return false;
-  await sleep(1500);
-  ONE.seated = (await askNA(NA.a, 'spirit.peer.acquire', { publicKey: ONE.kb, publicLabel: 'Zz Bee' })).status === 201;
+  if (!(await claimed(ONE.b, { key: NA.rk, name: 'zzbee', invite: token, inviteLabel: 'zzbee' }))) return false;
+  ONE.seated = await when(function () { return askNA(NA.a, 'spirit.peer.acquire', { publicKey: ONE.kb, publicLabel: 'Zz Bee' }).then(function (r) { return r.status === 201; }); }, 10000);
   return ONE.seated || false;
 }, test.limit.long, { why: 'it mints an invite through the relay and seats the second node' });
 
 test.run('a stranger\'s search on the relay finds a member by the name the member sent', 0.4, async function () {
   if (!ONE.seated) return false;
-  const r = await relayAsk(ONE.b, ONE.streamB, { search: { q: 'zzown' } });
-  ONE.byOwn = r;
-  return (!!r && r.text.indexOf(NA.ka) !== -1) || false;
+  return !!(await when(async function () {
+    ONE.byOwn = await relayAsk(ONE.b, ONE.streamB, { search: { q: 'zzown' } });
+    return !!ONE.byOwn && ONE.byOwn.text.indexOf(NA.ka) !== -1;
+  }, 15000)) || false;
 }, test.limit.long, { why: 'it posts a search to the relay and waits up to 15 s for its receipt' });
 test.run('a stranger\'s search on the relay is ranked by the members\' own names alone: the owner\'s own name for a member neither raises it nor is answered, nor are the face logins, the email or emailVerified', 0.6, async function () {
   if (!ONE.labelled || !ONE.byOwn || ONE.byOwn.text.indexOf(NA.ka) === -1) return false;
@@ -1060,8 +1058,7 @@ test.run('a relay of one seat, owned by the same node, takes its owner\'s claim 
   if ((await askNA(NA.a, 'spirit.contact.add', { url: P11.relay.base, label: 'Zz One Seat' })).status !== 200) return false;
   await NA.a.restart();
   NA.stream = listenNA(NA.a);
-  await sleep(3000);
-  P11.seated = (await askNA(NA.a, 'spirit.contact.claim', { key: P11.rk, name: 'zzone' })).status === 201;
+  P11.seated = await claimed(NA.a, { key: P11.rk, name: 'zzone' });
   return P11.seated || false;
 }, test.limit.long, { why: 'it starts a scratch relay, restarts the owner\'s node and seats it' });
 test.run('past its one seat, the relay refuses the owner\'s invite as full', 0.6, async function () {
@@ -1073,7 +1070,7 @@ test.run('past its one seat, the relay refuses the owner\'s invite as full', 0.6
   let end = null;
   while (Date.now() < until && !end) {
     end = NA.stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null;
-    if (!end) await sleep(100);
+    if (!end) await sleep(50);
   }
   const text = (r.body && typeof r.body.text === 'string' && r.body.text) || (end && end.data.status === 'delivered' && end.data.text) || '';
   const body = parsedNA(text);
@@ -1089,7 +1086,7 @@ test.run('a node that only asked the full relay\'s card has a row there, kept by
   while (!r && Date.now() < until) {
     let s = null;
     try { s = nodeStore.open(P11.relay.run); r = s.contact.get(ONE.kb); } catch (e) { r = null; } finally { try { if (s && s.close) s.close(); } catch (e) {  } }
-    if (!r) await sleep(300);
+    if (!r) await sleep(50);
   }
   P11.shadow = !!r && r.keep !== true && r.member !== true;
   return P11.shadow || false;
