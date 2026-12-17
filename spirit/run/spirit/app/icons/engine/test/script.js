@@ -59,7 +59,7 @@ test.run('with no own set, search answers the system set, its first glyph among 
   const all = W.all = await icon('search', { text: '' });
   const shown = items(all).map(function (r) { return r && r.glyph; });
   return all.status === 200 && shown.indexOf(W.sys) !== -1 ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it searches the whole system set, some 800 glyphs, near a second on Windows' });
 test.run('each item\'s label is a row holding a glyph and its keywords', 0.2, function () {
   if (!W.all) return false;
   const all = W.all;
