@@ -188,6 +188,7 @@ In a pane and in a dropdown's pane alike:
 - **The 🪣 row of selectors on top** (Andy: *"the selectorRow must start with a\n🪣icon"*): its 🪣 the icon element
   too, a square of its font size, over the 🗜; its first selector starting where the search input does.
 - **The row icons are the icon element** (`spirit/element/icon/script.js`): 🗜 and 🔎 are spans of class `shell-icon`.
+- **A cell of only pictographs is the icon element too**, so a page draws no pictograph outside it (the page rules): the model list's rated 🟢 and every row's icon; a cell with words beside a pictograph stays text, its matched letters marked.
 - **Each icon is a square of its font size**, whatever its glyph. A bare glyph takes its own width, which differs
   from glyph to glyph and from browser to browser.
 - **The icons stand one under the other**, as wide as each other.

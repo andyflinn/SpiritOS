@@ -1509,6 +1509,14 @@ async function popupPart() {
       'return Object.keys(window.__z).every(function (k) { return !!window.__z[k].list && !!window.__z[k].field; }) ? "made" : null; }, function () { return null; })');
     return (made === 'made') ? true : false;
   }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  const CELLS = '(function () { ' + PAGE_DATA + 'var box = window.zzCells; if (!box) { box = window.zzCells = document.createElement("div"); box.style.cssText = "position:fixed;left:-1000px;top:0;width:500px;height:200px;display:flex;flex-direction:column"; document.body.appendChild(box); box.made = spirit.element.search.create(box, { face: "pane", columns: [{ field: "mark" }, { field: "name" }], data: window.__branchOf([{ key: "a", mark: "🟢", name: "ann 🟢" }]) }); } var m = box.querySelector("td[data-field=mark]"), n = box.querySelector("td[data-field=name]"); return m && n ? JSON.stringify({ mark: !!m.querySelector(".shell-icon"), name: !!n.querySelector(".shell-icon"), nameText: n.textContent }) : ""; }())';
+  test.run('a cell of only pictographs is the icon element of spirit/element/icon/script.js; a cell of words and a pictograph stays text', 0.2, async function () {
+    if (made !== 'made') return false;
+    let got = null;
+    await until(function () { return chrome.evaluate(CELLS).then(function (x) { got = x ? JSON.parse(x) : null; return !!got; }); }, 10000);
+    await chrome.evaluate('(function () { var b = window.zzCells; if (b) { b.made.destroy(); b.remove(); } window.zzCells = null; return true; }())');
+    return (!!got && got.mark === true && got.name === false && got.nameText === 'ann 🟢') || false;
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   const look = function (k) {
     return chrome.evaluate('(function () { var z = window.__z[' + JSON.stringify(k) + ']; var f = z.field.getBoundingClientRect(); var l = z.list.getBoundingClientRect(); var b = z.box.getBoundingClientRect(); ' +
       'var open = l.height > 0 && getComputedStyle(z.list).visibility !== "hidden"; var x = Math.round(l.left + Math.min(l.width / 2, 60)), y = Math.round(Math.min(l.bottom - 4, Math.max(l.top + 4, b.bottom + 40))); ' +

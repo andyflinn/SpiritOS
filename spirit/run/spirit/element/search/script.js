@@ -200,6 +200,11 @@
       if (typeof s.element.addEventListener === 'function') s.element.addEventListener('change', onSelector);
     });
 
+    function cellHtml(value) {
+      var s = String(value == null ? '' : value);
+      var bare = s.replace(/[\p{Extended_Pictographic}\uFE0F\u200D\u{1F3FB}-\u{1F3FF}\s]/gu, '');
+      return s.trim() && !bare && /\p{Extended_Pictographic}/u.test(s) ? iconHtml(s.trim()) : mark(s);
+    }
     function mark(text) {
       var s = String(text == null ? '' : text);
       var ranges = typeof window.spirit.matchRanges === 'function' ? window.spirit.matchRanges(s, words()) : [];
@@ -381,7 +386,7 @@
       var was = entry.painted;
       if (was && was.row === rowNow && was.words === typed) return;
       var tds = n.querySelectorAll('td[data-field]');
-      columns.forEach(function (c, i) { if (tds[i]) tds[i].innerHTML = mark(typeof c.show === 'function' ? c.show(rowNow) : valueOf(entry, c.from || c.field)); });
+      columns.forEach(function (c, i) { if (tds[i]) tds[i].innerHTML = cellHtml(typeof c.show === 'function' ? c.show(rowNow) : valueOf(entry, c.from || c.field)); });
       entry.painted = { row: rowNow, words: typed };
     }
     function showNode(n, on) {
