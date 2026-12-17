@@ -151,7 +151,7 @@ test.run('the face page opens in Chrome with its spirit ready', 0.2, async funct
   c = await providedPage(where);
   if (c.error) return false;
   await c.send('Page.navigate', { url: N.base + '/' });
-  return !!(await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
+  return !!(await until(function () { return c.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
 }, test.limit.long, { why: 'it opens the face page in Chrome' });
 
 test.run('it loads alone through spirit.requireScript and mounts with create(container, { pick }), answering destroy', 0.2, async function () {

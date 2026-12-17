@@ -58,7 +58,7 @@ test.run('a scratch node of its own comes up with two planted apps, and Chrome o
   };
   jobOf = function (id) { return call('spirit.job.get', { key: id }).then(function (j) { return (j.body && j.body.job) || null; }); };
   await chrome.send('Page.navigate', { url: node.base + '/' });
-  await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node and opens it in Chrome' });
 test.run('it loads through requireScript as spirit.element.search.job.detail, whose create takes a host, an id and close', 0.2, async function () {

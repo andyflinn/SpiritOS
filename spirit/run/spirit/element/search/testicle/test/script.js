@@ -182,7 +182,7 @@ test.run('the face page has its spirit', 0.2, async function () {
   c = await providedPage(where);
   if (c.error) return false;
   await c.send('Page.navigate', { url: N.base + '/' });
-  return !!(await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
+  return !!(await until(function () { return c.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
 }, test.limit.long, { why: 'it opens the face page in Chrome' });
 
 test.run('it loads through spirit.requireScript and mounts with create(container), answering destroy', 0.2, async function () {
@@ -515,7 +515,7 @@ test.run('a fresh page opens the search again with no words and no selector', 0.
   if (!many) return false;
   if (!c || c.error || !c.evaluate) return false;
   await c.send('Page.navigate', { url: N.base + '/' });
-  if (!(await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000))) return false;
+  if (!(await until(function () { return c.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000))) return false;
   await c.evaluate(HANDS);
   opened = await c.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/search/testicle/script.js"); }).then(function () {' +
     ' var E = window.spirit.element.search.testicle;' +

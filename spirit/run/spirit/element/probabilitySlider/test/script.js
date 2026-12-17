@@ -44,7 +44,7 @@ test.run('a scratch node comes up, and a Chrome opens its page with the slider l
   B.chrome = await H.providedPage(B.found);
   if (!B.chrome || B.chrome.error) return false;
   await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
-  await H.until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await H.until(function () { return page('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   B.loaded = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('" + ASSUMED.requires + "'); }).then(function (E) { return !!E && typeof E.create === 'function'; }, function () { return false; })");
   return B.loaded === true || false;
 }, test.limit.slow, { why: 'it starts a scratch node and a browser' });

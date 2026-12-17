@@ -24,7 +24,7 @@ async function up() {
   W.chrome = await providedPage(findChrome());
   if (!W.chrome || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
-  await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return page('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   await page('window.spirit.readyPromise.then(function () { return true; })');
   return true;
 }

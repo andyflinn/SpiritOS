@@ -24,7 +24,7 @@ test.run('a scratch node comes up, and Chrome opens its face page', 0.2, async f
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
-  await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   js = function (s) { return chrome.evaluate(s); };
   mount = function (id, served) {
     return js('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/search/grant/detail/script.js"); }).then(function () { var E = (((window.spirit.element || {}).search || {}).grant || {}).detail; if (!E || typeof E.create !== "function") return false; var old = document.getElementById("' + id + '"); if (old) old.remove(); var b = document.body.appendChild(document.createElement("div")); b.id = "' + id + '"; window.__revoked = window.__revoked || []; window["__" + "' + id + '"] = E.create(b, { row: { contact: "KEYZZ", name: "Zz Peer", path: "zz/thing" }, grants: { key: "contact", label: "name", revoke: function (k, p) { window.__revoked.push(k + " " + p); return Promise.resolve(true); }, watch: function (fn) { window.__watchers = (window.__watchers || []).concat([fn]); window.__released = window.__released || 0; return function () { window.__released += 1; }; } }, serves: function () { return ' + (served ? 'true' : 'false') + '; } }); return "made"; }, function () { return false; })');

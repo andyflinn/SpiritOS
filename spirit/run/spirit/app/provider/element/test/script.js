@@ -55,7 +55,7 @@ test.run('the provided node is handed two providers and a pairing, and Chrome on
   W.chrome = await providedPage(findChrome());
   if (!W.chrome || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
-  await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return page('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   await page('window.spirit.readyPromise.then(function () { return true; })');
   await page(HELPERS);
   return (W.alpha !== '' && W.beta !== '' && W.pair !== '') || false;
@@ -116,7 +116,7 @@ test.run('the provided node is handed a provider and a pairing, and Chrome on it
   W.chrome = await providedPage(findChrome());
   if (!W.chrome || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
-  await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return page('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   const made = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/app/provider/element/script.js'); }).then(function (A) {" +
     " var d = document.createElement('div'); d.id = 'uit'; d.style.cssText = 'position:fixed;top:0;left:0;width:1200px;height:760px;background:#fff;z-index:99999;overflow:auto;display:flex;flex-direction:column';" +
     " document.body.appendChild(d); A.create(d, {}); return true; }, function () { return false; })");

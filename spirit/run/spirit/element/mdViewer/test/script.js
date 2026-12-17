@@ -29,7 +29,7 @@ test.run('a scratch node comes up and its face page, which loads markdown-it, op
   if (!page || page.error) { if (page && page.kid) X.page = page; return false; }
   X.page = page;
   await page.send('Page.navigate', { url: node.base + '/' });
-  X.ready = await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
+  X.ready = await H.until(function () { return page.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
   return X.ready ? true : false;
 }, test.limit.slow, { why: 'it starts a scratch node and opens a page in Chrome' });
 

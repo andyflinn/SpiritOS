@@ -71,13 +71,13 @@ if (process.platform === 'linux') {
     let cmd = '';
     try { cmd = pid ? fs.readFileSync('/proc/' + pid + '/cmdline', 'utf8').split('\0').join(' ') : ''; } catch (e) { cmd = ''; }
     return (/spirit\/app\/chat\/server\/script\.js/).test(cmd) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it reads the node\'s job stream, a stream opened and its first answer awaited' });
 } else {
   test.run('the job the node runs for it names spirit/app/chat/server/script.js', 0.2, async function () {
     if (!X.call) return false;
     const job = await jobOf();
     return (/spirit(\/|\\\\)app(\/|\\\\)chat(\/|\\\\)server(\/|\\\\)script\.js/).test(JSON.stringify(job)) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it reads the node\'s job stream, a stream opened and its first answer awaited' });
 }
 
 test.run('the app selector\'s tiles are drawn on a page', 0.2, async function () {
@@ -87,7 +87,7 @@ test.run('the app selector\'s tiles are drawn on a page', 0.2, async function ()
   const page = X.page = await H.providedPage(chrome);
   if (!page || page.error) { X.page = page && page.kid ? page : null; return false; }
   await page.send('Page.navigate', { url: X.node.base + '/' });
-  await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
+  await H.until(function () { return page.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
   const tiles = await page.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/script.js"); }).then(function (E) { window.pageErrors = []; window.addEventListener("error", function (e) { window.pageErrors.push(true); }); var c = document.createElement("div"); c.id = "faces"; c.style.cssText = "position:fixed;left:0;top:0;width:1200px;height:760px;display:flex;flex-direction:column;background:#111;z-index:9"; document.body.appendChild(c); window.fsel = E.create(c, { face: "tiles" }); if (window.fsel.parentNode !== c) c.appendChild(window.fsel); return "made"; }, function () { return null; })');
   X.TILE = 'Array.prototype.filter.call(document.querySelectorAll("#faces .app-icon"), function (t) { return t.offsetParent !== null && String(t.textContent).indexOf("Chat") !== -1; })[0]';
   return tiles === 'made' ? true : false;

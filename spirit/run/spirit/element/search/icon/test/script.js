@@ -32,7 +32,7 @@ test.run('a scratch node comes up, with Chrome on its face page', 0.2, async fun
   if (c.error) { if (c.kid) chrome = c; return false; }
   chrome = c;
   await chrome.send('Page.navigate', { url: N.base + '/' });
-  await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   rows = async function () {
     await chrome.evaluate('(function () { var f = window.__root.querySelector("button[id$=field]"); var p = f && document.getElementById(f.id.replace(/field$/, "popup")); if (f && p && p.hidden) f.click(); })()');
     return parsed(await chrome.evaluate('JSON.stringify((function () { var f = window.__root.querySelector("button[id$=field]"); var p = f && document.getElementById(f.id.replace(/field$/, "popup")); return [].map.call(p ? p.querySelectorAll("tr[data-key]") : [], function (r) { return r.getAttribute("data-key"); }); })())')) || [];
@@ -90,7 +90,7 @@ test.run('once a glyph is picked its dropdown field shows that icon alone, not i
 test.run('a selector and two lists made together read the icon set file once', 0.2, async function () {
   if (!rows) return false;
   await chrome.send('Page.navigate', { url: N.base + '/' });
-  await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   await chrome.evaluate(ASKS + '.then(function () {' +
     ' return Promise.all([window.spirit.requireScript("spirit/element/search/icon/script.js"), window.spirit.requireScript("spirit/element/search/icon/list/script.js")]); }).then(function () { var box = document.body.appendChild(document.createElement("div"));' +
     ' window.__root = window.spirit.element.search.icon.create(box, {}); window.spirit.element.search.icon.list.create(document.body.appendChild(document.createElement("div")), { face: "pane" }); window.spirit.element.search.icon.list.create(document.body.appendChild(document.createElement("div")), { face: "pane" }); return 1; })');

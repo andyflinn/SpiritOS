@@ -61,7 +61,7 @@ test.after(async function () {
     PAGES.push(chrome);
     if (chrome.error) return false;
     await chrome.send('Page.navigate', { url: node.base + '/' });
-    await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+    await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
     W1.up = true;
     return true;
   }, test.limit.long, { why: 'it restarts the provided node over its planted app and opens Chrome' });
@@ -449,7 +449,7 @@ test.after(async function () {
   test.run('the face page reloads and the app selector loads', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.send('Page.navigate', { url: node.base + '/' });
-    await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+    await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
     loaded = await chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/script.js"); }).then(function () { return "loaded"; }, function () { return false; })');
     W1.loaded = loaded === 'loaded';
     return (loaded === 'loaded') ? true : false;

@@ -729,7 +729,7 @@ const jobLines = async function (id) { const r = await door('spirit.app.desk.ite
 const mountDesk = "(function () { var d = document.createElement('div'); d.id = 'zzDesk'; d.style.cssText = 'position:fixed;top:0;left:0;width:1200px;height:800px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); return Promise.resolve(window.spirit.requireScript('spirit/app/desk/element/script.js')).then(function (E) { E.create(d, {}); return true; }); })()";
 async function openItem(title) {
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
-  await NODE.until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await NODE.until(function () { return page('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   await page('window.spirit.readyPromise.then(function () { return ' + mountDesk + '; })');
   return !!(await NODE.until(function () { return page("(function () { var t = " + JSON.stringify(title) + "; if (Array.prototype.some.call(document.querySelectorAll('#zzDesk .app-container'), function (c) { return c.getClientRects().length && c.innerText.indexOf(t) !== -1; })) return true; var all = Array.prototype.slice.call(document.querySelectorAll('#zzDesk *')).filter(function (x) { return x.tagName === 'TD' && x.textContent.indexOf(t) !== -1 && !x.closest('.app-container'); }); if (all.length) all[all.length - 1].click(); return false; })()"); }, 15000));
 }

@@ -60,7 +60,7 @@ test.run('a scratch node comes up with a Chrome page open on its face', 0.2, asy
   W.chrome = await providedPage(findChrome());
   if (!W.node.up || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
-  await until(function () { return W.chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return W.chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   W.page = true;
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node and opens a page in Chrome' });

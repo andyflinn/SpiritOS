@@ -160,7 +160,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   const text = function () { return page("(document.getElementById('row') || {}).innerText || ''"); };
   const draw = async function () {
     await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
-    await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+    await until(function () { return page('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
     return page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/table/model/row/script.js'); }).then(function (R) { var d = document.createElement('div'); d.id = 'row'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); R.create(d, '" + B.model + "', false, { look: function (t) { return { icon: '•', name: t }; } }); return true; }, function () { return false; })");
   };
   const moved = function (v) { return page('(function () { var i = ' + SLIDER + '; if (!i) return false; i.focus(); i.value = ' + JSON.stringify(String(v)) + "; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); i.blur(); return true; })()"); };

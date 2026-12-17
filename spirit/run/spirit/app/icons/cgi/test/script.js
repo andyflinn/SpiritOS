@@ -156,7 +156,7 @@ const add = function (page, glyph, words) { return page.evaluate('(function () {
 test.run('the Icons tile is there and is pressed', 0.2, async function () {
   if (!W.ready) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
-  await until(function () { return W.chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return W.chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   const opened = await open(W.chrome);
   W.opened = opened === true;
   return W.opened || false;

@@ -105,7 +105,7 @@ test.run('an op, which icon.search takes no more, is refused', 0.2, async functi
 test.run('on a page, spirit.requireScript of its interface answers icon.search as a function', 0.2, async function () {
   if (!W.up) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
-  await until(function () { return W.chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return W.chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   const bound = await W.chrome.evaluate('window.spirit.readyPromise.then(function (s) { return s.requireScript(\'' + IFACE + '\'); }).then(function (api) { return typeof (api && api["icon.search"]); }, function () { return false; })');
   return bound === 'function' || false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });

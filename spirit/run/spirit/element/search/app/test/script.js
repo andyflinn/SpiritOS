@@ -28,7 +28,7 @@ test.run('a scratch node comes up with Chrome on its face page', 0.2, async func
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) { chrome = chrome.error ? (chrome.kid ? chrome : null) : chrome; return false; }
   await chrome.send('Page.navigate', { url: node.base + '/' });
-  await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   text = function () { return chrome.evaluate('String((document.getElementById("under-test") || {}).innerText || "")'); };
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });

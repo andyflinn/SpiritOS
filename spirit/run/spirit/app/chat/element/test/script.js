@@ -44,7 +44,7 @@ test.run('a scratch node comes up with chat switched on and its face page open i
     return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.chat.chats.search', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; });
   }, 40000);
   await page.send('Page.navigate', { url: node.base + '/' });
-  X.ready = await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
+  X.ready = await H.until(function () { return page.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
   return X.ready ? true : false;
 }, test.limit.slow, { why: 'it starts a scratch node and opens a page in Chrome' });
 

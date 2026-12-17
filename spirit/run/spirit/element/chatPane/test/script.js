@@ -202,7 +202,7 @@ test.run('a scratch node with the agent, a persona with a model, and the chat pa
   N.chrome = await providedPage(findChrome());
   if (!N.chrome || N.chrome.error) return false;
   await N.chrome.send('Page.navigate', { url: N.node.base + '/' });
-  await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await until(function () { return page('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   const drawn = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/chatPane/script.js'); }).then(function (C) { var d = document.createElement('div'); d.id = 'chat'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d); C.create(d, { persona: { id: '" + N.persona + "', label: 'red persona' } }); return true; }, function () { return false; })");
   await drawnIn('chat');
   return (N.persona !== '' && drawn === true) || false;

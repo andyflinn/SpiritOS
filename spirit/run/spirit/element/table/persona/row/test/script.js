@@ -151,7 +151,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     B.chrome = await providedPage(findChrome());
     if (!made || !B.chrome || B.chrome.error) return false;
     await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
-    await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+    await until(function () { return page('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
     const drawn = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/table/persona/row/script.js'); }).then(function (R) { var d = document.createElement('div'); d.id = 'row'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); R.create(d, '" + made.id + "', false, { look: function (t) { return { icon: '•', name: t }; } }); return true; }, function () { return false; })");
     const opened = await until(function () { return page("(function () { var b = Array.prototype.filter.call(document.querySelectorAll('#row button'), function (x) { return /Pick a model/.test(x.textContent); })[0]; if (!b) return false; b.click(); return true; })()"); }, 8000);
     return (drawn === true && !!opened) || false;
@@ -245,7 +245,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     R.chrome = await PAGE_LOAD.providedPage(PAGE_LOAD.findChrome());
     if (!filled || filled.added !== 3 || !R.persona || !R.chrome || R.chrome.error) return false;
     await R.chrome.send('Page.navigate', { url: R.node.base + '/' });
-    await PAGE_LOAD.until(function () { return rPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+    await PAGE_LOAD.until(function () { return rPage('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
     const mounted = await rPage("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/table/persona/row/script.js'); }).then(function (M) { var d = document.createElement('div'); d.id = 'pr'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); M.create(d, " + JSON.stringify(R.persona) + ", false, { look: function (t) { return { icon: '🧠', name: t }; } }); return true; }, function () { return false; })");
     await until(async function () { return !!(await rPage("Array.from(document.querySelectorAll('#pr button')).some(function (x) { return /Pick a model|gemma|other-a/.test(x.innerText) && /field$/.test(x.id); })")); }, 8000);
     return (mounted === true) || false;

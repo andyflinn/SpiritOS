@@ -267,7 +267,7 @@ test.run('three bundles of the node\'s are added', 0.2, async function () {
   B.two = await home('spirit.bundle.add', { label: 'zzTwo' });
   B.three = await home('spirit.bundle.add', { label: 'zzThree' });
   return B.one.status === 200 && B.two.status === 200 && B.three.status === 200 ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it writes three bundles through the bundle server, each a database write, near a second together on Windows' });
 test.run('a server\'s bundle is planted in the node\'s database', 0.2, async function () {
   if (!B.up) return false;
   await home('spirit.bundle.entry.add', { owner: 'node', label: 'zzOne', path: 'spirit.contact' });

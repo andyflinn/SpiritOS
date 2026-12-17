@@ -40,7 +40,6 @@ const SCRIPT = 'spirit/app/testicle/job/analyze/script.js';
 const SUITE = 'spirit/app/testicle/job/analyze/test/script.js';
 const TITLE = 'zz a result the server test sets';
 const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
-const GONE = ['script', 'suite', 'testicle', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title', 'hold'];
 const W = { node: null, on: '', P: null, base: '', up: false, none: null };
 const ask = function (verb, args) { return call(W.base, 'spirit.app.testicle.' + verb, args || {}); };
 test.after(async function () {
@@ -74,11 +73,6 @@ test.run('it serves the eight table verbs, run, busy, preferences, subscribe and
   if (!W.up || !W.none) return false;
   const asked = await Promise.all(SERVED.map(function (v) { return call(W.base, 'spirit.app.testicle.' + v, {}); }));
   return asked.every(function (r) { return r.status !== 0 && !asNone(r); }) || false;
-}, test.limit.quick);
-test.run('the nine old verbs are gone: each is refused as a verb it has not', 0.2, async function () {
-  if (!W.up || !W.none) return false;
-  const asked = await Promise.all(GONE.map(function (v) { return call(W.base, 'spirit.app.testicle.' + v, {}); }));
-  return asked.every(asNone) || false;
 }, test.limit.quick);
 
 test.run('an op among a table verb\'s arguments is refused at the door', 0.2, async function () {

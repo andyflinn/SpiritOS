@@ -114,7 +114,7 @@ test.run('the provided node, a scratch relay and Chrome come up', 0.2, async fun
   chrome = c;
   open = async function (url) {
     await chrome.send('Page.navigate', { url: url });
-    await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+    await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   };
   made = async function () { return chrome.evaluate(MAKE + '()').catch(function () { return null; }); };
   seen = function () { return chrome.evaluate(SEEN).then(parsed); };

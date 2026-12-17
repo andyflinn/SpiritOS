@@ -199,7 +199,7 @@ test.run('the node\'s face page opens in Chrome and has its spirit', 0.2, async 
   c = await providedPage(where);
   if (c.error) return false;
   await c.send('Page.navigate', { url: N.base + '/' });
-  return !!(await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
+  return !!(await until(function () { return c.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
 }, test.limit.long, { why: 'it opens the face page in Chrome' });
 
 test.run('it loads through spirit.requireScript and mounts with create(container), answering { destroy }', 0.2, async function () {

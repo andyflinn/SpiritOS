@@ -230,7 +230,7 @@ test.run('a scratch node with the agent holds two providers with models, and the
   R.chrome = await PAGE_LOAD.providedPage(PAGE_LOAD.findChrome());
   if (!filled || filled.added !== 3 || !R.chrome || R.chrome.error) return false;
   await R.chrome.send('Page.navigate', { url: R.node.base + '/' });
-  await PAGE_LOAD.until(function () { return rPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await PAGE_LOAD.until(function () { return rPage('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   const mounted = await rPage("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/table/model/list/script.js'); }).then(function (M) { var d = document.createElement('div'); d.id = 'ml'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); M.create(d, { look: function (t) { return { icon: '🧠', name: t }; } }); return true; }, function () { return false; })");
   return (mounted === true && await rShows('gemma-a,gemma-b,other-a')) || false;
 }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
