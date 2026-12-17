@@ -93,7 +93,8 @@ function appRules(all) {
       return each(faceless, function (f) { return (!isFile(f.dir + '/element.js') && !isFile(f.dir + '/element/script.js')) ? true : false; });
     }, test.limit.quick);
   }
-  const extra = function (f) { return f.files.filter(function (x) { return /\.js$/.test(x) && x !== f.main && isElement(x); }); };
+  const faceOfAppWithin = function (x) { return /\/element\/script\.js$/.test(x) && isFile(x.replace(/element\/script\.js$/, 'manifest.json')); };
+  const extra = function (f) { return f.files.filter(function (x) { return /\.js$/.test(x) && x !== f.main && !faceOfAppWithin(x) && isElement(x); }); };
   const intrinsic = have.filter(function (f) { return f.id.intrinsic === true; });
   const free = have.filter(function (f) { return f.id.intrinsic !== true; });
   if (intrinsic.length) {

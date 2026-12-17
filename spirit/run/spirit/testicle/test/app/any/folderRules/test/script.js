@@ -49,6 +49,24 @@ test.run('a planted folder of the old format, its <name>.json saying all an old 
   return (await verdict('spirit/app/zzold/zzold.json', THERE)) === null;
 }, test.limit.quick);
 
+const OWN = 'the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/';
+test.run('an app within an intrinsic app, with a manifest of its own, has its own face: the app around it stays green', 0.5, async function () {
+  const face = "'use strict';\nmodule.exports = { create: function () { return {}; } };\n";
+  plant('spirit/app/zzouter/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz Outer', intrinsic: true }));
+  plant('spirit/app/zzouter/element/script.js', face);
+  plant('spirit/app/zzouter/job/inner/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz Inner', intrinsic: true }));
+  plant('spirit/app/zzouter/job/inner/element/script.js', face);
+  return (await verdict('spirit/app/zzouter/manifest.json', OWN)) === true;
+}, test.limit.quick);
+test.run('an element left in an intrinsic app where no app of its own stands is still red, and so is a second one in the app within', 0.5, async function () {
+  const face = "'use strict';\nmodule.exports = { create: function () { return {}; } };\n";
+  plant('spirit/app/zzstray/manifest.json', JSON.stringify({ icon: 'z', label: 'Zz Stray', intrinsic: true }));
+  plant('spirit/app/zzstray/element/script.js', face);
+  plant('spirit/app/zzstray/job/bare/element/script.js', face);
+  plant('spirit/app/zzouter/job/inner/other/script.js', face);
+  return (await verdict('spirit/app/zzstray/manifest.json', OWN)) === false && (await verdict('spirit/app/zzouter/manifest.json', OWN)) === false;
+}, test.limit.quick);
+
 test.run("a file of spirit/app/manager/, no app's folder, is judged with every app, and not as an app with no manifest", 0.4, async function () {
   plant('spirit/app/manager/script.js', "'use strict';\nmodule.exports = {};\n");
   const asked = await verdict('spirit/app/manager/script.js', 'the file asked about is in a sub-folder of spirit/app/ the tree holds');

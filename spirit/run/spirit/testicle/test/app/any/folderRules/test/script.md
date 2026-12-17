@@ -74,6 +74,8 @@ every other sub-folder `spirit/app/<name>/`:
 - A sub-folder with no manifest, or a manifest missing intrinsic or holding a non-boolean.
 - A face whose main element is `<name>.js` or `browser<Name>.js` instead of `element.js`.
 - An element left in an intrinsic app's folder, or outside a non-intrinsic app's `element/`.
+- An app within an app, as testicle's gaps, with a manifest of its own: its `element/script.js` is its own face, never a stray
+  of the app around it (goal/G49.70: it held 40 of testicle's scripts red); any other element in it still is.
 - A verb served with no description file, or an app with a server and no `api.js`.
 - The console offering `remote` or `debug` on an app with no server, or leaving out one of its verbs.
 - A new-format app (goal/G49.29; goal/G49.31) read as the old: its `manifest.json` taken for missing, or its face,
