@@ -8,7 +8,6 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, providedPage, findChrome, until, appRuns, watchRuns } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
-function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const APP = path.join(RUN, 'spirit', 'app', 'icons');
 const ID = 'spirit.app.icons';
 
@@ -193,7 +192,7 @@ test.run('after five Adds at once, all five are in the set, none lost to another
   const watching = watchRuns(W.node.root, 'icons', { base: W.node.base });
   await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/app/icons/script.js"); }).then(function (s) { ' + JSON.stringify(five) + '.forEach(function (x, i) { s["icon.add"]({ glyph: x, keywords: JSON.stringify(["five" + i]) }); }); return true; })');
   const allFive = await until(function () { const s = json(W.SET) || {}; return Promise.resolve(five.every(function (x) { return x in s; })); }, 12000);
-  await sleep(1000);
+  await until(function () { return Promise.resolve(none()); }, 3000);
   W.watched = await watching.stop();
   const s5 = W.s5 = json(W.SET);
   return allFive ? true : false;
@@ -214,9 +213,8 @@ test.run('two runs of icons.js never happen at once', 0.2, function () {
 test.run('a page writing spirit/state/app/icons/data/iconSet.json itself is refused, and the set stands', 0.8, async function () {
   if (!W.drew) return false;
   await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/fs/script.js"); }).then(function (s) { return s.saveFile("spirit/state/app/icons/data/iconSet.json", "{}"); }).then(function (r) { return JSON.stringify(r); }, function () { return false; })');
-  await sleep(800);
   return W.G1 in (json(W.SET) || {}) ? true : false;
-}, test.limit.slow, { why: 'it asks the page to save and waits 800 ms' });
+}, test.limit.slow, { why: 'it asks the page to save' });
 
 test.run('Icons is switched off', 0.2, async function () {
   if (!W.ready) return false;
@@ -226,10 +224,9 @@ test.run('Icons is switched off', 0.2, async function () {
 }, test.limit.quick);
 test.run('switched off, a verb of spirit.app.icons answers app-not-served', 0.2, async function () {
   if (!W.ready) return false;
-  await sleep(1500);
-  const asked = W.verbs.length ? await ask(ID + '.' + W.verbs[0], {}) : { text: '' };
-  return /app-not-served/.test(asked.text) || false;
-}, test.limit.slow, { why: 'it waits 1.5 s, then asks the node' });
+  if (!W.verbs.length) return false;
+  return await until(function () { return ask(ID + '.' + W.verbs[0], {}).then(function (r) { return /app-not-served/.test(r.text); }); }, 10000) || false;
+}, test.limit.slow, { why: 'it asks the node until it says so' });
 test.run('switched off, the node\'s api list names no icons branch', 0.2, async function () {
   if (!W.ready) return false;
   const tOff = await ask('spirit.branch', {});

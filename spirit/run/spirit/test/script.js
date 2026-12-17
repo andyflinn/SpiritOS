@@ -501,7 +501,7 @@ test.run('in node, spirit.requireScript of a path, a script.js or another file, 
 }, test.limit.slow, { why: 'it copies a scratch run root and starts node in it' });
 const AP = { out: null };
 test.run('spirit.appPath is run in a process whose file cache holds an app', 0.2, function () {
-  const dir = path.join(RUN, 'spirit-appPath-test');
+  const dir = tempFolder('spirit/test/appPath');
   fs.rmSync(dir, { recursive: true, force: true });
   const put = function (rel, text) { const f = path.join(dir, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
   put('spirit/zzApps/zzShell/manifest.json', JSON.stringify({ icon: 'Z', label: 'Zz Shell', intrinsic: false }));

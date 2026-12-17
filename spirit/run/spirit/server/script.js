@@ -359,6 +359,7 @@ function replyChecked(call, reply, res) {
   };
   return res;
 }
+const ANY_TEXT = 'spirit/type/string/fileContent/script.js';
 function checkedHandler(call, branch, verb, handler) {
   const replies = (branch && branch.replies) || {};
   const reply = Object.prototype.hasOwnProperty.call(replies, verb) ? replies[verb] : undefined;
@@ -366,7 +367,7 @@ function checkedHandler(call, branch, verb, handler) {
     return readJsonBody(req).then(function (args) {
       const bad = spirit.checkArgs(call, (branch && branch.verbs && branch.verbs[verb]) || {}, args);
       if (bad) { answered(res, spirit.checkRefusal(bad)); return null; }
-      return handler(req, reply === undefined || String(call).indexOf('spirit.api.') === 0 ? res : replyChecked(call, reply, res));
+      return handler(req, reply === undefined || reply === ANY_TEXT || String(call).indexOf('spirit.api.') === 0 ? res : replyChecked(call, reply, res));
     }, function () { return handler(req, res); });
   };
 }
