@@ -12,14 +12,14 @@
 <script>
 (function () {
   var box = document.getElementById("mount-box");
-  var report = box.report = { state: "loading", error: "", box: box, destroy: null, requiring: false, required: false, exposed: [], loadErrors: [] };
-  window.addEventListener("error", function (e) { if (report.requiring && !report.required) report.loadErrors.push(String(e.message)); });
+  var report = box.report = { state: "loading", error: "", box: box, destroy: null, requiring: false, loaded: false, exposed: [], loadErrors: [] };
+  window.addEventListener("error", function (e) { if (report.requiring && !report.loaded) report.loadErrors.push(String(e.message)); });
   function failed(e) { report.state = "failed"; report.error = String((e && e.message) || e || "failed"); }
   var module = new URLSearchParams(location.search).get("module") || "";
   if (!/^spirit\/[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/.test(module) || module.indexOf("..") !== -1) { failed(new Error("no module to mount: " + module)); return; }
   var file = module + ".js";
   Promise.resolve(spirit.startPage()).then(function () { report.requiring = true; return spirit.requireScript(file); }).then(function (el) {
-    report.required = true;
+    report.loaded = true;
     try { report.exposed = el && (typeof el === "object" || typeof el === "function") ? Object.keys(el).sort() : []; } catch (e) { report.exposed = []; }
     if (!el || typeof el.create !== "function" || (el.verbs && typeof el.verbs === "object")) throw new Error(file + " hands back no element with a create");
     return Promise.resolve(el.create(box)).then(function (m) {

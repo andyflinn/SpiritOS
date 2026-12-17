@@ -169,7 +169,7 @@ async function mountLoad(rel) {
   if (!got || P.debugStatus !== 200) return { page: { err: true, tool: true }, P: null };
   const r = P.report;
   PR.staged(P);
-  return { page: { err: r.required ? (r.loadErrors || []).join('; ') : String(r.error || 'not loaded'), exposed: Array.isArray(r.exposed) ? r.exposed : [] }, P: P };
+  return { page: { err: r.loaded ? (r.loadErrors || []).join('; ') : String(r.error || 'not loaded'), exposed: Array.isArray(r.exposed) ? r.exposed : [] }, P: P };
 }
 
 const REFUSED_BY_NODE = /^(?:Uncaught \(in promise\) )?(?:Error: )?no interface for the branch [\w.]+$/;

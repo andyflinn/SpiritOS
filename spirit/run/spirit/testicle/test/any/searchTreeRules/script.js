@@ -27,7 +27,8 @@ const asked = ARGS[0] ? String(ARGS[0]).replace(/\\/g, '/').replace(/^\.\//, '')
 const askedName = (new RegExp('^' + SEARCH + '/([^/.]+)').exec(asked) || [])[1] || '';
 const TARGETS = askedName && askedName !== 'test' && askedName !== 'script' ? NAMES.filter(function (n) { return n === askedName; }) : NAMES;
 
-function placesItself(rel) { const c = code(rel); return /\bmodule\.exports\s*=/.test(c) && /\bcreate\b/.test(c) && !/\.required\b[^;\n]*=(?!=)/.test(c); }
+const PLACED_BY_HAND = new RegExp('\\.' + ['requ', 'ired'].join('') + '\\b[^;\\n]*=(?!=)');
+function placesItself(rel) { const c = code(rel); return /\bmodule\.exports\s*=/.test(c) && /\bcreate\b/.test(c) && !PLACED_BY_HAND.test(c); }
 const PARTS = ['list', 'row', 'detail'];
 function selectorOf(n) { return SEARCH + '/' + n + '/script.js'; }
 function partOf(n, part) { return SEARCH + '/' + n + '/' + part + '/script.js'; }

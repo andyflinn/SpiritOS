@@ -46,7 +46,7 @@ const MOST_BYTES = (function () {
 const LOADER_REL = path.relative(RUN, require.resolve('../../../../script.js')).split(path.sep).join('/');
 const WATCH = String.raw`(function () {
   var PR = document["spirit/testicle/test/browser/pageRules"] = {};
-  var W = PR.watch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [], required: [], selfCalls: [] };
+  var W = PR.watch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [], asked: [], selfCalls: [] };
   W.listeners = []; W.intervals = [];
   [window, document].forEach(function (t) {
     var add = t.addEventListener, remove = t.removeEventListener;
@@ -111,7 +111,7 @@ const WATCH = String.raw`(function () {
   var realFetch = window.fetch;
   window.fetch = function (url, o) {
     W.net.push(Object.assign({ kind: 'fetch', url: String(url) }, caller()));
-    if (moduleMade()) { try { var cb = JSON.parse(String((o && o.body) || '')); var fam = cb && typeof cb.call === 'string' && cb.call !== 'spirit.branch' && cb.call !== 'spirit.verb' && cb.call !== 'spirit.subscribe' ? cb.call : ''; if (fam && W.branches.indexOf(fam) === -1) W.branches.push(fam); if (fam && itself()) W.selfCalls.push({ name: fam, req: W.required.slice() }); } catch (e) {  } }
+    if (moduleMade()) { try { var cb = JSON.parse(String((o && o.body) || '')); var fam = cb && typeof cb.call === 'string' && cb.call !== 'spirit.branch' && cb.call !== 'spirit.verb' && cb.call !== 'spirit.subscribe' ? cb.call : ''; if (fam && W.branches.indexOf(fam) === -1) W.branches.push(fam); if (fam && itself()) W.selfCalls.push({ name: fam, req: W.asked.slice() }); } catch (e) {  } }
     var w = moduleMade() ? isWrite(o && o.body) : null;
     if (!w) return realFetch.apply(this, arguments);
     W.writes.push(w); opened();
@@ -124,7 +124,7 @@ const WATCH = String.raw`(function () {
   function kept(kind, fn) {
     return function () {
       var watching = kind === 'data.watch' || kind === 'data.watchPath';
-      var s = { kind: kind, mine: moduleMade(), self: watching && itself(), req: W.required.slice(), live: true, path: watching ? String(arguments[0] || '') : '' }; W.subs.push(s);
+      var s = { kind: kind, mine: moduleMade(), self: watching && itself(), req: W.asked.slice(), live: true, path: watching ? String(arguments[0] || '') : '' }; W.subs.push(s);
       var args = Array.prototype.map.call(arguments, function (a) { return kind === 'data.watch' && typeof a === 'function' ? function () { streamed(); return a.apply(this, arguments); } : a; });
       var off = fn.apply(this, args);
       return function () { s.live = false; return typeof off === 'function' ? off.apply(this, arguments) : undefined; };
@@ -212,7 +212,7 @@ const WATCH = String.raw`(function () {
     if (!o || typeof o !== 'object' || o.__watched) return;
     Object.defineProperty(o, '__watched', { value: true });
     var rq = o.requireScript;
-    var keepReq = function (f) { if (typeof f !== 'function' || f.__kept) return f; var g = function (want) { if (itself()) W.required.push(String(want)); return f.apply(this, arguments); }; g.__kept = true; return g; };
+    var keepReq = function (f) { if (typeof f !== 'function' || f.__kept) return f; var g = function (want) { if (itself()) W.asked.push(String(want)); return f.apply(this, arguments); }; g.__kept = true; return g; };
     Object.defineProperty(o, 'requireScript', { configurable: true, enumerable: true, get: function () { return rq; }, set: function (v) { rq = keepReq(v); } });
     rq = keepReq(rq);
     var els = o.element;
@@ -300,7 +300,7 @@ async function loadMount(P, page, node, rel) {
   await page.send('Page.navigate', { url: node.base + address });
   let report = null;
   await until(function () {
-    return page.evaluate('JSON.stringify(document.getElementById("mount-box").report ? { state: document.getElementById("mount-box").report.state, error: String(document.getElementById("mount-box").report.error || ""), required: document.getElementById("mount-box").report.required === true, exposed: document.getElementById("mount-box").report.exposed || [], loadErrors: document.getElementById("mount-box").report.loadErrors || [] } : null)').then(function (s) {
+    return page.evaluate('JSON.stringify(document.getElementById("mount-box").report ? { state: document.getElementById("mount-box").report.state, error: String(document.getElementById("mount-box").report.error || ""), loaded: document.getElementById("mount-box").report.loaded === true, exposed: document.getElementById("mount-box").report.exposed || [], loadErrors: document.getElementById("mount-box").report.loadErrors || [] } : null)').then(function (s) {
       report = s ? JSON.parse(s) : null; return !!report && report.state !== 'loading';
     });
   }, WAIT);
