@@ -6,7 +6,5 @@
     "text": "spirit/type/string/paragraph/script.js",
     "re": "spirit/app/chat/type/object/lineRef/script.js?"
   },
-  "reply": {
-    "kept": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/app/chat/type/object/lineKept/script.js"
 }

@@ -17,10 +17,5 @@
       "response_format": "spirit/type/object/responseFormat/script.js?"
     }
   },
-  "reply": {
-    "status": "spirit/type/number/integer/script.js",
-    "body": "spirit/type/string/fileContent/script.js",
-    "finished": "spirit/type/boolean/script.js",
-    "thinking": "spirit/type/string/fileContent/script.js"
-  }
+  "reply": "spirit/type/object/completion/script.js"
 }

@@ -3,7 +3,9 @@
   "request": {
     "job": "spirit/type/string/file/script.js",
     "values": "spirit/type/object/textMap/script.js",
-    "files": [ "spirit/type/object/agentJobFile/script.js?" ],
+    "files": [
+      "spirit/type/object/agentJobFile/script.js?"
+    ],
     "timeBudget": "spirit/type/number/count/script.js?",
     "json": "spirit/type/boolean/script.js?",
     "callback": {
@@ -12,7 +14,5 @@
       "into": "spirit/type/string/word/script.js"
     }
   },
-  "reply": {
-    "run": "spirit/type/string/fileContent/script.js"
-  }
+  "reply": "spirit/type/object/jobRunAnswer/script.js"
 }

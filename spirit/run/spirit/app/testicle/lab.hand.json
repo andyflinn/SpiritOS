@@ -3,12 +3,5 @@
   "request": {
     "files": "spirit/type/object/textMap/script.js"
   },
-  "reply": {
-    "id": "spirit/type/string/word/script.js",
-    "state": "spirit/type/string/word/script.js",
-    "holder": "spirit/type/string/fileContent/script.js",
-    "port": "spirit/type/number/count/script.js",
-    "folder": "spirit/type/string/fileContent/script.js",
-    "since": "spirit/type/number/UTC/script.js"
-  }
+  "reply": "spirit/type/object/labSlot/script.js"
 }

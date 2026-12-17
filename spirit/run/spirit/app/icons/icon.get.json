@@ -3,7 +3,5 @@
   "request": {
     "glyph": "spirit/type/string/glyph/script.js"
   },
-  "reply": {
-    "row": "spirit/type/object/iconRow/script.js?"
-  }
+  "reply": "spirit/app/icons/type/object/iconFound/script.js"
 }

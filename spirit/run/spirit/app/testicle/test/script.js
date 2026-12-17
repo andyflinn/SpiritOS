@@ -29,7 +29,7 @@ const TABLE_VERBS = Object.keys(SHAPES);
 const LAB_SLOT = 'id state holder port folder since';
 const LAB = { 'lab.hand': ['files', LAB_SLOT], 'lab.restart': ['id', LAB_SLOT], 'lab.give': ['id', LAB_SLOT] };
 const LAB_VERBS = Object.keys(LAB);
-const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences']);
+const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences', 'run.all.cancel']);
 const OLD = ['script', 'suite', 'testicle', 'hold', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title'];
 const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'a title' };
 
@@ -60,7 +60,7 @@ test.run("every rule is one of spirit.js's standard rules or a type's path, a tr
   });
   return bad === 0 || false;
 }, test.limit.quick);
-test.run('script.js names exactly the nine table verbs, lab.hand, lab.restart and lab.give, the run limits, red, run, runAll, scriptJson.clear, exposed.set, exposed.get, busy and preferences', 0.2, function () {
+test.run('script.js names exactly the nine table verbs, lab.hand, lab.restart and lab.give, the run limits, red, run, runAll, scriptJson.clear, exposed.set, exposed.get, busy, preferences and run.all.cancel', 0.2, function () {
   if (!W.api) return false;
   return W.names.slice().sort().join() === VERBS.slice().sort().join() || false;
 }, test.limit.quick);
@@ -70,7 +70,8 @@ test.run('none of the old verbs is left: script, suite, testicle, red, hold, scr
 }, test.limit.quick);
 
 const APP = path.join(RUN, 'spirit', 'app', 'testicle');
-const jsonOf = function (v) { try { return JSON.parse(fs.readFileSync(path.join(APP, v + '.json'), 'utf8')); } catch (e) { return null; } };
+const membersOf = function (spec) { if (typeof spec !== 'string') return spec; try { return S.requireScript(spec.replace(/\?$/, '')).members || {}; } catch (e) { return null; } };
+const jsonOf = function (v) { try { const j = JSON.parse(fs.readFileSync(path.join(APP, v + '.json'), 'utf8')); j.request = membersOf(j.request); j.reply = membersOf(j.reply); return j; } catch (e) { return null; } };
 const said = function (o) { return Object.keys(o || {}).map(function (k) { return k + (typeof o[k] === 'string' && /\?$/.test(o[k]) ? '?' : ''); }).sort().join(' '); };
 const declares = function (v) {
   const j = jsonOf(v); const want = SHAPES[v];
@@ -145,9 +146,9 @@ test.run('a lab slot answered by a lab verb is typed: id a word, port a count, s
 }, test.limit.quick);
 test.run('the lab verbs take what a suite process or a job hands them, and refuse an op or a name they do not hold', 0.4, function () {
   if (!W.api) return false;
-  return (passes('lab.hand', { files: { 'a/b.js': 'x' } }) && passes('lab.restart', { id: 'lab1' }) && passes('lab.give', { id: 'lab1' }) &&
+  return (passes('lab.hand', { files: { 'a/b.js': 'x' } }) && passes('lab.restart', { id: 'laba' }) && passes('lab.give', { id: 'laba' }) &&
     LAB_VERBS.every(function (v) { return refusedAs(v, { op: 'hand' }) === 'no-such-argument' || refusedAs(v, { op: 'hand' }) === 'bad-request'; }) &&
-    refusedAs('lab.give', {}) === 'bad-request' && refusedAs('lab.restart', { id: 'lab1', port: 5 }) === 'no-such-argument') || false;
+    refusedAs('lab.give', {}) === 'bad-request' && refusedAs('lab.restart', { id: 'laba', port: 5 }) === 'no-such-argument') || false;
 }, test.limit.quick);
 test.run('lab.get is not a verb', 0.4, function () {
   if (!W.api) return false;

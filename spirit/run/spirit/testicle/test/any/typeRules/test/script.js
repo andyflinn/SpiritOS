@@ -29,6 +29,30 @@ async function verdict(scriptPath, title, forbids) {
   try { return (await one.body()) === true; } catch (e) { return null; }
 }
 
+const STRING_TYPE = "'use strict';\nmodule.exports = { defaultValue: function () { return 'a'; }, isValid: function (v) { if (v === null || v === undefined) throw new Error('none'); return typeof v === 'string'; }, ruleDescription: function () { return 'a string'; } };\n";
+plant('spirit/app/zzin/manifest.json', JSON.stringify({ intrinsic: true }));
+plant('spirit/app/zzout/manifest.json', JSON.stringify({ intrinsic: false }));
+const IN_OWN = 'spirit/app/zzin/type/zzinrow/script.js';
+const OUT_OWN = 'spirit/app/zzout/type/zzoutrow/script.js';
+const ONLY_OUT = 'spirit/type/zz/onlyout/script.js';
+const SHARED = 'spirit/type/zz/shared/script.js';
+[IN_OWN, OUT_OWN, ONLY_OUT, SHARED].forEach(function (rel) { plant(rel, STRING_TYPE); });
+plant('spirit/app/zzout/thing.get.json', JSON.stringify({ description: 'a verb', request: { a: ONLY_OUT, b: SHARED }, reply: {} }));
+plant('spirit/zzcore/do.json', JSON.stringify({ description: 'a verb', request: { b: SHARED }, reply: {} }));
+const OWN_TITLE = 'a type under a branch\'s own type/ folder belongs to a branch that is not intrinsic: the types of an intrinsic branch stand under spirit/type/';
+const TOP_TITLE = 'a type under spirit/type/ is not used by one non-intrinsic branch alone, in its verb files, its code or its types: such a type stands in that branch\'s own type/ folder';
+test.run('a type in the own type/ folder of an intrinsic app is red: an intrinsic branch keeps its types under spirit/type/', 0.6, async function () {
+  return (await verdict(IN_OWN, OWN_TITLE)) === false;
+}, test.limit.quick);
+test.run('a type in the own type/ folder of an app that is not intrinsic keeps the rule', 0.6, async function () {
+  return (await verdict(OUT_OWN, OWN_TITLE)) === true;
+}, test.limit.quick);
+test.run('a type under spirit/type/ that only a non-intrinsic app uses is red: it belongs in that app\'s own type/ folder', 0.6, async function () {
+  return (await verdict(ONLY_OUT, TOP_TITLE)) === false;
+}, test.limit.slow, { why: 'it reads every verb file and type of a planted tree' });
+test.run('a type under spirit/type/ that a non-intrinsic app and a core branch both use keeps the rule', 0.6, async function () {
+  return (await verdict(SHARED, TOP_TITLE)) === true;
+}, test.limit.slow, { why: 'it reads every verb file and type of a planted tree' });
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);

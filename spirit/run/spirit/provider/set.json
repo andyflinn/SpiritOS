@@ -9,7 +9,5 @@
     "secrets": "spirit/type/object/textMap/script.js?",
     "refuseMultipleRequests": "spirit/type/boolean/script.js?"
   },
-  "reply": {
-    "id": "spirit/type/string/IDNew/script.js"
-  }
+  "reply": "spirit/type/object/rowId/script.js"
 }

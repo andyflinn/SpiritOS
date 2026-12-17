@@ -6,11 +6,5 @@
     "invite": "spirit/type/string/label/script.js?",
     "inviteLabel": "spirit/type/string/label/script.js?"
   },
-  "reply": {
-    "publicLabel": "spirit/type/string/label/script.js",
-    "publicKey": "spirit/type/string/IDNew/script.js",
-    "claimed": "spirit/type/number/UTC/script.js",
-    "card": "spirit/type/string/fileContent/script.js",
-    "mine": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/claimedSeat/script.js"
 }

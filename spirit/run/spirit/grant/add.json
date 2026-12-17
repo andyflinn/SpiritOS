@@ -4,9 +4,5 @@
     "key": "spirit/type/string/IDNew/script.js",
     "path": "spirit/type/string/path/script.js"
   },
-  "reply": {
-    "key": "spirit/type/string/IDNew/script.js",
-    "label": "spirit/type/string/labelSelect/script.js",
-    "path": "spirit/type/string/path/script.js"
-  }
+  "reply": "spirit/type/object/grantKey/script.js"
 }

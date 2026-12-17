@@ -4,7 +4,5 @@
     "key": "spirit/type/string/IDNew/script.js",
     "path": "spirit/type/string/path/script.js"
   },
-  "reply": {
-    "allowed": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/allowed/script.js"
 }

@@ -3,7 +3,5 @@
   "request": {
     "on": "spirit/type/boolean/script.js?"
   },
-  "reply": {
-    "debug": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/debugState/script.js"
 }

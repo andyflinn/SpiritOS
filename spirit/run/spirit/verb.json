@@ -4,7 +4,5 @@
     "branch": "spirit/type/string/path/script.js",
     "which": "spirit/type/string/routeSelect/script.js"
   },
-  "reply": {
-    "verbs": ["spirit/type/string/route/script.js"]
-  }
+  "reply": "spirit/type/object/verbList/script.js"
 }

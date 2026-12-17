@@ -3,7 +3,5 @@
   "request": {
     "json": "spirit/type/string/json/script.js"
   },
-  "reply": {
-    "heard": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/heard/script.js"
 }

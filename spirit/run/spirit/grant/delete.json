@@ -4,7 +4,5 @@
     "key": "spirit/type/string/ID/script.js",
     "path": "spirit/type/string/path/script.js"
   },
-  "reply": {
-    "revoked": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/revoked/script.js"
 }

@@ -48,7 +48,8 @@ test.run('no app keeps an ./api/ folder', 0.2, function () {
 test.run('spirit/job/get.json is there to serve as the shape', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'job', 'get.json')) ? true : false;
 }, test.limit.quick);
-function verbJson(v) { let d = null; try { d = JSON.parse(read('spirit/app/agent/' + v + '.json')); } catch (e) { d = null; } return d; }
+function membersOf(spec) { if (typeof spec !== 'string') return spec; try { return S.requireScript(spec.replace(/\?$/, '')).members || {}; } catch (e) { return null; } }
+function verbJson(v) { let d = null; try { d = JSON.parse(read('spirit/app/agent/' + v + '.json')); d.request = membersOf(d.request); d.reply = membersOf(d.reply); } catch (e) { d = null; } return d; }
 function describes(d) { return !!d && typeof d.description === 'string' && d.description.trim().length > 0; }
 const NEED = true, MAY = false;
 function asked(want, got) {

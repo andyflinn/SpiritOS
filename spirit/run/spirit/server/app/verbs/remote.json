@@ -3,14 +3,5 @@
   "request": {
     "id": "spirit/type/string/IDNew/script.js?"
   },
-  "reply": {
-    "current": "spirit/type/string/IDNew/script.js",
-    "items": [
-      {
-        "key": "spirit/type/string/IDNew/script.js",
-        "label": "spirit/type/string/label/script.js"
-      }
-    ],
-    "more": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/remoteNodes/script.js"
 }

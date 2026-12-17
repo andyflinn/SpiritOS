@@ -16,3 +16,5 @@ The lab module (goal/G49.60, issue 13): the slots of the lab, `hand`, `restart`,
 - The small stand-in server may stay only where a test uses it.
 
 - The node of a slot runs without debug mode (asked for it, it does not answer debug true) and is closed to every origin (a call with an Origin header gets no allow-origin header): testicle's pages module reaches it by forwarding, from this machine, not from the page's own origin.
+
+The slots are named laba to labh, as a slot's id is a word and a word holds no digit (goal/G49.70, 2026-12-17): named lab1 to lab8, every real slot was refused by lab.restart and lab.give. Hands run at once and start their nodes side by side; the git checkouts of their folders are made one after the other, as git refuses two worktree adds in one repository at the same moment.

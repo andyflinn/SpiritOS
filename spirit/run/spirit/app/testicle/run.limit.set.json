@@ -3,7 +3,5 @@
   "request": {
     "runLimit": "spirit/type/number/count/script.js"
   },
-  "reply": {
-    "runLimit": "spirit/type/number/count/script.js"
-  }
+  "reply": "spirit/type/object/runLimit/script.js"
 }

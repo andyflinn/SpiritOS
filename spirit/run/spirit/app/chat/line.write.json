@@ -5,8 +5,5 @@
     "text": "spirit/type/string/paragraph/script.js",
     "re": "spirit/app/chat/type/object/lineRef/script.js?"
   },
-  "reply": {
-    "seq": "spirit/type/number/integer/script.js",
-    "outcome": "spirit/type/string/word/script.js"
-  }
+  "reply": "spirit/app/chat/type/object/lineWritten/script.js"
 }

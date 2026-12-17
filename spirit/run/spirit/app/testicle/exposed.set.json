@@ -6,5 +6,5 @@
       "spirit/type/string/helper/script.js"
     ]
   },
-  "reply": {}
+  "reply": "spirit/type/object/script.js"
 }

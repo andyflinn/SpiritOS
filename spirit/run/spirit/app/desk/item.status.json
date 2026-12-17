@@ -5,7 +5,5 @@
     "word": "spirit/type/string/description/script.js",
     "tone": "spirit/app/desk/type/string/statusTone/script.js?"
   },
-  "reply": {
-    "change": "spirit/type/number/integer/script.js"
-  }
+  "reply": "spirit/app/desk/type/object/change/script.js"
 }

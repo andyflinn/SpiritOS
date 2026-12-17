@@ -6,7 +6,5 @@
     "oldTitle": "spirit/type/string/description/script.js",
     "title": "spirit/type/string/description/script.js"
   },
-  "reply": {
-    "renamed": "spirit/type/number/integer/script.js"
-  }
+  "reply": "spirit/type/object/testRenamed/script.js"
 }

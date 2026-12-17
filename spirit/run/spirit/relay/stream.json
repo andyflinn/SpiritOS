@@ -4,7 +4,5 @@
     "key": "spirit/type/string/IDNew/script.js",
     "sig": "spirit/type/string/signature/script.js"
   },
-  "reply": {
-    "kind": "spirit/type/string/word/script.js"
-  }
+  "reply": "spirit/type/object/streamKind/script.js"
 }

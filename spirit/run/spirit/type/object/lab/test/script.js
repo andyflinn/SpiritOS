@@ -11,8 +11,8 @@ const FILE = path.join(RUN, SUBJECT);
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
 const valid = function (v) { try { return T.isValid(v) === true; } catch (e) { return false; } };
-const free = function (n) { return { id: 'lab' + n, state: 'free', holder: '', port: 0, folder: '/tmp/lab' + n, since: 0 }; };
-const held = function (n) { return { id: 'lab' + n, state: 'held', holder: '4242', port: 45600 + n, folder: '/tmp/lab' + n, since: 1797073698655 }; };
+const free = function (n) { return { id: 'lab' + String.fromCharCode(96 + n), state: 'free', holder: '', port: 0, folder: '/tmp/lab' + n, since: 0 }; };
+const held = function (n) { return { id: 'lab' + String.fromCharCode(96 + n), state: 'held', holder: '4242', port: 45600 + n, folder: '/tmp/lab' + n, since: 1797073698655 }; };
 const slots = function (n) { const a = []; for (let i = 1; i <= n; i++) a.push(free(i)); return a; };
 
 test.run('spirit/type/object/lab/script.js exists and loads', 0.2, function () {

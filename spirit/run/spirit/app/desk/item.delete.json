@@ -3,7 +3,5 @@
   "request": {
     "id": "spirit/app/desk/type/string/deskId/script.js"
   },
-  "reply": {
-    "change": "spirit/type/number/integer/script.js"
-  }
+  "reply": "spirit/app/desk/type/object/change/script.js"
 }

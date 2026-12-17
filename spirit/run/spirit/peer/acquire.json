@@ -5,9 +5,5 @@
     "publicLabel": "spirit/type/string/label/script.js?",
     "url": "spirit/type/string/URL/script.js?"
   },
-  "reply": {
-    "publicKey": "spirit/type/string/IDNew/script.js",
-    "publicLabel": "spirit/type/string/labelSelect/script.js",
-    "keep": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/contactAcquired/script.js"
 }

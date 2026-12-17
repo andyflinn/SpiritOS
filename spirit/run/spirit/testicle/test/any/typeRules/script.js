@@ -56,6 +56,41 @@ function unforbidden(rel, text) {
   const targets = function () { return TARGETS.length > 0 ? TARGETS : null; };
   const eachType = function (fn) { return function (rel) { const T = load(rel); return !!T && fn(T) === true; }; };
 
+  const ownerOf = function (rel) {
+    const steps = rel.split('/');
+    for (let i = steps.length - 1; i > 1; i--) {
+      const dir = steps.slice(0, i).join('/');
+      if (at(dir + '/manifest.json')) { let m = null; try { m = JSON.parse(fs.readFileSync(path.join(RUN, dir, 'manifest.json'), 'utf8')); } catch (e) { m = null; } return { branch: dir, intrinsic: !!m && m.intrinsic === true }; }
+    }
+    return { branch: 'spirit', intrinsic: true };
+  };
+  const branchTypeOwner = function (rel) { const i = rel.indexOf('/type/'); return i > 0 && rel.indexOf('spirit/type/') !== 0 ? ownerOf(rel.slice(0, i) + '/script.js') : null; };
+  let usersOf = null;
+  const users = function () {
+    if (usersOf) return usersOf;
+    usersOf = Object.create(null);
+    const note = function (type, user) { const k = String(type).replace(/\?$/, ''); (usersOf[k] = usersOf[k] || []).push(user); };
+    const scan = function (v, user) { if (typeof v === 'string') { if (/^spirit\/(?:[A-Za-z0-9]+\/)*type\/(?:[A-Za-z0-9]+\/)*script\.js\??$/.test(v)) note(v, user); } else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { scan(v[k], user); }); };
+    (function each(dir) {
+      let names = [];
+      try { names = fs.readdirSync(path.join(RUN, dir), { withFileTypes: true }); } catch (e) { return; }
+      names.forEach(function (d) {
+        const rel = dir + '/' + d.name;
+        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name !== 'node_modules' && d.name.charAt(0) !== '.') each(rel); return; }
+        if (/\.js$/.test(d.name) && !underTest(rel) && rel.indexOf('/type/') === -1) { let text = ''; try { text = fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { text = ''; } (text.match(/spirit\/(?:[A-Za-z0-9]+\/)*type\/(?:[A-Za-z0-9]+\/)*script\.js/g) || []).forEach(function (p) { note(p, ownerOf(rel)); }); return; }
+        if (/\.json$/.test(d.name) && d.name !== 'manifest.json') { let v = null; try { v = JSON.parse(fs.readFileSync(path.join(RUN, rel), 'utf8')); } catch (e) { v = null; } if (v && v.request !== undefined) scan([v.request, v.reply], ownerOf(rel)); }
+      });
+    }('spirit'));
+    ALL.forEach(function (rel) { const T = load(rel); if (T && T.members) scan(T.members, rel.indexOf('spirit/type/') === 0 ? { branch: 'spirit', intrinsic: true } : (branchTypeOwner(rel) || { branch: 'spirit', intrinsic: true })); });
+    return usersOf;
+  };
+  test.over('a type under a branch\'s own type/ folder belongs to a branch that is not intrinsic: the types of an intrinsic branch stand under spirit/type/', 0.6, function () { const own = TARGETS.filter(function (rel) { return !!branchTypeOwner(rel); }); return own.length ? own : null; }, function (rel) { return branchTypeOwner(rel).intrinsic === false; }, test.limit.quick);
+  test.over('a type under spirit/type/ is not used by one non-intrinsic branch alone, in its verb files, its code or its types: such a type stands in that branch\'s own type/ folder', 0.6, function () { const top = TARGETS.filter(function (rel) { return rel.indexOf('spirit/type/') === 0; }); return top.length ? top : null; }, function (rel) {
+    const u = users()[rel] || [];
+    if (!u.length) return true;
+    const branches = u.map(function (x) { return x.intrinsic ? '' : x.branch; });
+    return !(branches.every(function (b) { return b !== '' && b === branches[0]; }));
+  }, test.limit.slow, { why: 'it reads every verb file and every type of the tree' });
   test.over('every type file, under spirit/type/ or any folder\'s own type/, is an object holding defaultValue, isValid and ruleDescription', 0.4, targets, eachType(function (T) { return typeof T === 'object' && typeof T.defaultValue === 'function' && typeof T.isValid === 'function' && typeof T.ruleDescription === 'function'; }), test.limit.quick);
   test.over('for every type file, isValid answers true for its own defaultValue()', 0.4, targets, eachType(function (T) { try { return T.isValid(T.defaultValue()) === true; } catch (e) { return false; } }), test.limit.quick);
   test.over('for every type file, isValid throws an error for null and for undefined', 0.4, targets, eachType(function (T) { return throws(T, null) && throws(T, undefined); }), test.limit.quick);

@@ -123,6 +123,8 @@ const ICONS = path.join(RUN, 'spirit', 'app', 'icons');
 const hasVerb = function (verb) { return (W.verbs || []).indexOf(verb) !== -1; };
 const verbShape = function (verb, request, reply) {
   let j = null; try { j = JSON.parse(fs.readFileSync(path.join(ICONS, verb + '.json'), 'utf8')); } catch (e) { return false; }
+  const membersOf = function (spec) { if (typeof spec !== 'string') return spec; try { return S.requireScript(spec.replace(/\?$/, '')).members || {}; } catch (e) { return null; } };
+  j.request = membersOf(j.request); j.reply = membersOf(j.reply);
   const said = function (o) { return Object.keys(o || {}).map(function (k) { return k + (typeof o[k] === 'string' && /\?$/.test(o[k]) ? '?' : ''); }).sort().join(' '); };
   const named = hasVerb(verb);
   return named && said(j.request) === request.split(' ').filter(Boolean).sort().join(' ') && said(j.reply) === reply.split(' ').sort().join(' ');

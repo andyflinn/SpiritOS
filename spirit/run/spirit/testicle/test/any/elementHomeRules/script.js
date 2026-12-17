@@ -127,6 +127,41 @@ function every() {
   }, test.limit.slow, { why: 'it reads every tracked file of the tree' });
 }
 
+function placed() {
+  const scripts = [];
+  (function walk(dir) {
+    let names = [];
+    try { names = fs.readdirSync(path.join(RUN, dir), { withFileTypes: true }); } catch (e) { return; }
+    names.forEach(function (d) {
+      const at = dir + '/' + d.name;
+      if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name !== 'node_modules' && d.name.charAt(0) !== '.' && !VENDORED_FOLDERS.holds(path.join(RUN, at))) walk(at); }
+      else if (/\.js$/.test(d.name) && !underTest(at)) scripts.push(at);
+    });
+  }('spirit'));
+  const ownerOf = function (r) {
+    const steps = r.split('/');
+    for (let i = steps.length - 1; i > 1; i--) {
+      const dir = steps.slice(0, i).join('/');
+      if (fs.existsSync(path.join(RUN, dir, 'manifest.json'))) { let m = null; try { m = JSON.parse(fs.readFileSync(path.join(RUN, dir, 'manifest.json'), 'utf8')); } catch (e) { m = null; } return { branch: dir, intrinsic: !!m && m.intrinsic === true }; }
+    }
+    return { branch: 'spirit', intrinsic: true };
+  };
+  const own = scripts.filter(function (r) { return /^spirit\/(?:[^/]+\/)+element\/.+\.js$/.test(r) && r.indexOf('spirit/element/') !== 0 && !/^spirit\/(?:[^/]+\/)+element\/script\.js$/.test(r); });
+  const shared = scripts.filter(function (r) { return r.indexOf('spirit/element/') === 0; });
+  let texts = null;
+  const usersOf = function (el) {
+    if (!texts) { texts = Object.create(null); scripts.forEach(function (r) { try { texts[r] = fs.readFileSync(path.join(RUN, r), 'utf8'); } catch (e) { texts[r] = ''; } }); }
+    return scripts.filter(function (r) { return r !== el && texts[r].indexOf(el) !== -1; }).map(ownerOf);
+  };
+  test.over('an element in a branch\'s own element/ folder, its face apart, belongs to a branch that is not intrinsic: the elements of an intrinsic branch stand under spirit/element/', 0.6, function () { return own.length ? own : null; }, function (r) { return ownerOf(r).intrinsic === false; }, test.limit.quick);
+  test.over('an element under spirit/element/ is not used by one non-intrinsic branch alone: such an element stands in that branch\'s own element/ folder', 0.6, function () { return shared.length ? shared : null; }, function (r) {
+    const u = usersOf(r);
+    if (!u.length) return true;
+    const b = u.map(function (x) { return x.intrinsic ? '' : x.branch; });
+    return !b.every(function (x) { return x !== '' && x === b[0]; });
+  }, test.limit.slow, { why: 'it reads every script of the tree' });
+}
+
 function oneFile() {
     test.run('it names no shell/js', 0.4, function () {
       const hits = linesMatching(rel, OLD_ELEMENT_PATH);
@@ -142,7 +177,7 @@ function oneFile() {
     }, test.limit.quick);
 }
 
-if (!arg) every();
+if (!arg) { every(); placed(); }
 else if (full) oneFile();
 }
 

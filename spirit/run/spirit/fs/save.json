@@ -4,5 +4,5 @@
     "path": "spirit/type/string/file/script.js",
     "content": "spirit/type/string/fileContent/script.js"
   },
-  "reply": {}
+  "reply": "spirit/type/object/script.js"
 }

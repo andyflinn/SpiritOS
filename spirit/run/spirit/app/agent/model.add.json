@@ -8,7 +8,5 @@
     "task": "spirit/type/string/descriptionSelect/script.js?",
     "useProbability": "spirit/type/number/probability/script.js?"
   },
-  "reply": {
-    "id": "spirit/type/string/IDNew/script.js"
-  }
+  "reply": "spirit/type/object/rowId/script.js"
 }

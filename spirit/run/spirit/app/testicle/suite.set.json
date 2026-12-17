@@ -7,9 +7,5 @@
     "reason": "spirit/type/string/word/script.js?",
     "requires": "spirit/type/string/json/script.js?"
   },
-  "reply": {
-    "script": "spirit/type/string/fileContent/script.js",
-    "suite": "spirit/type/string/fileContent/script.js",
-    "success": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/suiteVerdict/script.js"
 }

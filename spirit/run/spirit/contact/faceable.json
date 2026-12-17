@@ -4,8 +4,5 @@
     "key": "spirit/type/string/ID/script.js",
     "faceable": "spirit/type/boolean/script.js"
   },
-  "reply": {
-    "key": "spirit/type/string/IDNew/script.js",
-    "faceable": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/faceableKey/script.js"
 }

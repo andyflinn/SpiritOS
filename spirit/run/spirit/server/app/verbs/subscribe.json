@@ -5,7 +5,5 @@
     "run": "spirit/type/string/hex/script.js?",
     "since": "spirit/type/number/integer/script.js?"
   },
-  "reply": {
-    "subscribed": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/subscribed/script.js"
 }

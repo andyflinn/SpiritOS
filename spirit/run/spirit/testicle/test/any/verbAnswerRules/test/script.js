@@ -25,9 +25,12 @@ const ELSEWHERE = plant('spirit/zzbad/other.json', verb('spirit/zz/notatype/scri
 const ASKGONE = plant('spirit/zzbad/ask.json', verb(CARD, 'spirit/type/object/zzgoneask/script.js'));
 const ASKOUT = plant('spirit/zzbad/askout.json', verb(CARD, 'spirit/zz/notatype/script.js'));
 plant('spirit/zzgood/rows.json', { rows: [] });
+const APPROW = plantText('spirit/app/zzapp/type/object/zzrow/script.js', "'use strict';\nmodule.exports = {};\n");
+plantText('spirit/app/zzapp/script.js', "'use strict';\n");
+const APPVERB = plant('spirit/app/zzapp/row.get.json', verb(APPROW, APPROW));
 plant('spirit/zzgood/test/card.json', verb({ ok: 'spirit/type/boolean/script.js' }));
 
-const TITLE = 'every verb file answers one defined type: its reply is the path of a spirit/type script that is there, never a list of fields';
+const TITLE = 'every verb file answers one defined type: its reply is the path of a type script that is there, under spirit/type/ or the type/ folder of a branch, never a list of fields';
 const ASKS = 'every verb file asks one defined type: its request is the path of a spirit/type script that is there, never a list of fields';
 async function verdict(scriptPath, title) {
   const RULE = module_();
@@ -57,13 +60,17 @@ test.run('handed a script whose verbs each answer one type that is there, the em
   const v = await verdict('spirit/zzgood/script.js');
   return (!!v && JSON.stringify(v.judged) === JSON.stringify([TYPED, NOTHING]) && v.failing.length === 0) || false;
 }, test.limit.quick);
+test.run('handed a branch whose verb answers a type of the branch\'s own type folder, it is green', 0.6, async function () {
+  const v = await verdict('spirit/app/zzapp/script.js');
+  return (!!v && JSON.stringify(v.judged) === JSON.stringify([APPVERB]) && v.failing.length === 0) || false;
+}, test.limit.quick);
 test.run('handed a script whose verbs answer a list of fields, a type that is not there, a path outside spirit/type or no answer at all, it is red on each of them', 0.6, async function () {
   const v = await verdict('spirit/zzbad/script.js');
   return (!!v && JSON.stringify(v.failing) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE].sort())) || false;
 }, test.limit.quick);
 test.run('in the whole-tree run it judges every verb file of the file list it is handed, a test folder and a file that is no verb left out, and is red on the bad ones alone', 0.6, async function () {
   const v = await verdict('');
-  return (!!v && JSON.stringify(v.judged) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE, ASKGONE, ASKOUT, TYPED, NOTHING].sort()) && JSON.stringify(v.failing) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE].sort())) || false;
+  return (!!v && JSON.stringify(v.judged) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE, ASKGONE, ASKOUT, TYPED, NOTHING, APPVERB].sort()) && JSON.stringify(v.failing) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE].sort())) || false;
 }, test.limit.quick);
 test.run('handed a script whose verbs each ask one type that is there, the empty object included, it is green on the request rule', 0.6, async function () {
   const v = await verdict('spirit/zzgood/script.js', ASKS);

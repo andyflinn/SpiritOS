@@ -3,7 +3,5 @@
   "request": {
     "targetBranch": "spirit/type/string/path/script.js"
   },
-  "reply": {
-    "started": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/started/script.js"
 }

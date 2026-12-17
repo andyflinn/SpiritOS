@@ -77,7 +77,7 @@ test.run('give and restart of a slot not in the lab are refused no-such-slot', 0
 }, test.limit.quick);
 test.run('restart of a free slot is refused slot-free', 0.4, async function () {
   if (!M) return false;
-  return (await code(function () { return M.restart({ id: 'lab1' }); })) === 'slot-free' || false;
+  return (await code(function () { return M.restart({ id: 'laba' }); })) === 'slot-free' || false;
 }, test.limit.quick);
 test.run('a file whose path leaves the slot folder is refused bad-request and no slot stays held', 0.4, async function () {
   if (!M) return false;

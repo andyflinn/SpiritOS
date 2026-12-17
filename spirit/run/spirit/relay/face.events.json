@@ -4,7 +4,5 @@
     "here": "spirit/type/boolean/script.js?",
     "key": "spirit/type/string/fileContent/script.js?"
   },
-  "reply": {
-    "type": "spirit/type/string/word/script.js"
-  }
+  "reply": "spirit/type/object/eventKind/script.js"
 }

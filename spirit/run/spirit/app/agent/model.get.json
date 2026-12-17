@@ -3,17 +3,5 @@
   "request": {
     "id": "spirit/type/string/IDNew/script.js"
   },
-  "reply": {
-    "id": "spirit/type/string/IDNew/script.js",
-    "sealPublicKey": "spirit/type/string/fileContent/script.js",
-    "icon": "spirit/type/string/glyphSelect/script.js",
-    "label": "spirit/type/string/descriptionSelect/script.js",
-    "offer": "spirit/type/string/IDNewSelect/script.js",
-    "capabilities": [
-      "spirit/type/string/fileContent/script.js"
-    ],
-    "task": "spirit/type/string/fileContent/script.js",
-    "offerIcon": "spirit/type/string/glyphSelect/script.js",
-    "useProbability": "spirit/type/number/probability/script.js"
-  }
+  "reply": "spirit/type/object/modelRow/script.js"
 }

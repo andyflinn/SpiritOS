@@ -3,7 +3,5 @@
   "request": {
     "preferences": "spirit/type/object/testiclePreferences/script.js?"
   },
-  "reply": {
-    "preferences": "spirit/type/object/testiclePreferences/script.js"
-  }
+  "reply": "spirit/type/object/preferencesAnswer/script.js"
 }

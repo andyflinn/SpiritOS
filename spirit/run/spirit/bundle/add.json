@@ -4,8 +4,5 @@
     "label": "spirit/type/string/label/script.js",
     "owner": "spirit/type/string/route/script.js?"
   },
-  "reply": {
-    "owner": "spirit/type/string/route/script.js",
-    "label": "spirit/type/string/label/script.js"
-  }
+  "reply": "spirit/type/object/bundleKey/script.js"
 }

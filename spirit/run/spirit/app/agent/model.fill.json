@@ -3,11 +3,5 @@
   "request": {
     "provider": "spirit/type/string/IDNew/script.js?"
   },
-  "reply": {
-    "added": "spirit/type/number/integer/script.js",
-    "removed": "spirit/type/number/integer/script.js",
-    "failed": [
-      "spirit/type/string/fileContent/script.js"
-    ]
-  }
+  "reply": "spirit/type/object/modelFill/script.js"
 }

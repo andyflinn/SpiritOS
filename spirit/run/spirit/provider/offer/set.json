@@ -9,7 +9,5 @@
     "default": "spirit/type/boolean/script.js?",
     "settings": "spirit/type/object/textMap/script.js?"
   },
-  "reply": {
-    "id": "spirit/type/string/IDNew/script.js"
-  }
+  "reply": "spirit/type/object/rowId/script.js"
 }

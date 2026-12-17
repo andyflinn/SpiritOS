@@ -3,9 +3,5 @@
   "request": {
     "publicKey": "spirit/type/string/ID/script.js"
   },
-  "reply": {
-    "publicKey": "spirit/type/string/IDNew/script.js",
-    "keep": "spirit/type/boolean/script.js",
-    "blocked": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/contactKeep/script.js"
 }

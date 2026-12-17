@@ -3,13 +3,5 @@
   "request": {
     "script": "spirit/type/string/file/script.js"
   },
-  "reply": {
-    "name": "spirit/type/string/file/script.js",
-    "hash": "spirit/type/string/hex/script.js",
-    "deleted": "spirit/type/boolean/script.js",
-    "changed": "spirit/type/number/integer/script.js",
-    "reClassify": "spirit/type/boolean/script.js",
-    "browserOnly": "spirit/type/boolean/script.js",
-    "nodeOnly": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/scriptRow/script.js"
 }

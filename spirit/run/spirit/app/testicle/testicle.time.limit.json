@@ -6,19 +6,5 @@
     "test": "spirit/type/string/description/script.js",
     "ms": "spirit/type/number/count/script.js"
   },
-  "reply": {
-    "key": "spirit/type/string/fileContent/script.js",
-    "id": "spirit/type/number/integer/script.js",
-    "script": "spirit/type/string/fileContent/script.js",
-    "suite": "spirit/type/string/fileContent/script.js",
-    "test": "spirit/type/string/fileContent/script.js",
-    "current": "spirit/type/boolean/script.js",
-    "verified": "spirit/type/boolean/script.js",
-    "tested": "spirit/type/number/integer/script.js",
-    "judged": "spirit/type/string/fileContent/script.js",
-    "suiteHash": "spirit/type/string/hex/script.js",
-    "severity": "spirit/type/number/probability/script.js",
-    "ms": "spirit/type/number/count/script.js",
-    "limitMs": "spirit/type/number/count/script.js"
-  }
+  "reply": "spirit/type/object/testRow/script.js"
 }

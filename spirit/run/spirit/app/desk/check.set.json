@@ -5,7 +5,5 @@
     "check": "spirit/type/string/label/script.js",
     "state": "spirit/app/desk/type/string/checkState/script.js"
   },
-  "reply": {
-    "change": "spirit/type/number/integer/script.js"
-  }
+  "reply": "spirit/app/desk/type/object/change/script.js"
 }

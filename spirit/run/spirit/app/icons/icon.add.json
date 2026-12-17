@@ -4,9 +4,5 @@
     "glyph": "spirit/type/string/glyph/script.js",
     "keywords": "spirit/type/string/json/script.js?"
   },
-  "reply": {
-    "added": "spirit/type/boolean/script.js",
-    "row": "spirit/type/object/iconRow/script.js",
-    "known": "spirit/type/string/glyph/script.js?"
-  }
+  "reply": "spirit/app/icons/type/object/iconAdded/script.js"
 }

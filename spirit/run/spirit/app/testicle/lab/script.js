@@ -15,7 +15,7 @@ const WAIT_MAX_MS = 600000;
 
 function refused(code) { return Object.assign(new Error(code), { refusal: code }); }
 const slots = [];
-for (let n = 1; n <= LIMITS.MAX_LAB_NODES; n += 1) slots.push({ id: 'lab' + n, state: 'free', holder: '', port: 0, folder: TEMP.path('spirit/app/testicle/lab/lab' + n), since: 0 });
+for (let n = 1; n <= LIMITS.MAX_LAB_NODES; n += 1) slots.push({ id: 'lab' + String.fromCharCode(96 + n), state: 'free', holder: '', port: 0, folder: TEMP.path('spirit/app/testicle/lab/lab' + n), since: 0 });
 
 const nodes = Object.create(null);
 function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
@@ -57,7 +57,13 @@ function slotOf(id) {
   return s;
 }
 function gitLab(args) { return execFileSync('git', ['-C', LABNODES.LAB_REPO].concat(args), { windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 }).trim(); }
+let treeTurn = Promise.resolve();
 function addTree(s, sha) {
+  const mine = treeTurn.then(function () { return addTreeNow(s, sha); });
+  treeTurn = mine.then(null, function () {});
+  return mine;
+}
+function addTreeNow(s, sha) {
   return new Promise(function (resolve, reject) {
     execFile('git', ['-C', LABNODES.LAB_REPO, 'worktree', 'add', '-q', '--detach', s.folder, sha], { windowsHide: true, encoding: 'utf8', timeout: 120000 }, function (e) { if (e) reject(e); else resolve(); });
   });

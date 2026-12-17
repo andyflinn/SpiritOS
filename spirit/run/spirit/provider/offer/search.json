@@ -5,13 +5,5 @@
     "api": "spirit/type/string/fileSelect/script.js?",
     "provider": "spirit/type/string/IDNew/script.js?"
   },
-  "reply": {
-    "items": [
-      {
-        "key": "spirit/type/string/IDNew/script.js",
-        "label": "spirit/type/string/json/script.js"
-      }
-    ],
-    "more": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/idKeyPage/script.js"
 }

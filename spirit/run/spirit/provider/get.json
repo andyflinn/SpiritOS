@@ -3,16 +3,5 @@
   "request": {
     "id": "spirit/type/string/IDNew/script.js"
   },
-  "reply": {
-    "id": "spirit/type/string/IDNew/script.js",
-    "icon": "spirit/type/string/glyph/script.js",
-    "label": "spirit/type/string/label/script.js",
-    "url": "spirit/type/string/URL/script.js",
-    "plugin": "spirit/type/string/wordSelect/script.js",
-    "secretsSet": [
-      "spirit/type/string/word/script.js"
-    ],
-    "unusable": "spirit/type/boolean/script.js",
-    "refuseMultipleRequests": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/providerRow/script.js"
 }

@@ -6,7 +6,5 @@
     "words": "spirit/app/desk/type/string/paragraphSelect/script.js",
     "test": "spirit/type/string/fileSelect/script.js"
   },
-  "reply": {
-    "change": "spirit/type/number/integer/script.js"
-  }
+  "reply": "spirit/app/desk/type/object/change/script.js"
 }

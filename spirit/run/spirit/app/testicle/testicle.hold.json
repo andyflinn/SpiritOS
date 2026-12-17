@@ -6,7 +6,5 @@
     "test": "spirit/type/string/description/script.js",
     "holder": "spirit/type/string/IDNew/script.js?"
   },
-  "reply": {
-    "holder": "spirit/type/string/fileContent/script.js"
-  }
+  "reply": "spirit/type/object/testHolder/script.js"
 }

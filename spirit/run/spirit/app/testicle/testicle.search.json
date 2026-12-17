@@ -8,13 +8,5 @@
     "text": "spirit/type/string/descriptionSelect/script.js?",
     "due": "spirit/type/boolean/script.js?"
   },
-  "reply": {
-    "items": [
-      {
-        "key": "spirit/type/string/fileContent/script.js",
-        "label": "spirit/type/string/json/script.js"
-      }
-    ],
-    "more": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/textKeyPage/script.js"
 }

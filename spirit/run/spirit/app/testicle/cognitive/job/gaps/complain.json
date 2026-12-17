@@ -4,5 +4,5 @@
     "script": "spirit/type/string/file/script/script.js",
     "answer": "spirit/type/object/agentReply/script.js"
   },
-  "reply": {}
+  "reply": "spirit/type/object/script.js"
 }

@@ -3,9 +3,5 @@
   "request": {
     "offer": "spirit/type/string/IDNewSelect/script.js?"
   },
-  "reply": {
-    "status": "spirit/type/number/integer/script.js",
-    "body": "spirit/type/string/fileContent/script.js",
-    "finished": "spirit/type/boolean/script.js"
-  }
+  "reply": "spirit/type/object/apiAnswer/script.js"
 }

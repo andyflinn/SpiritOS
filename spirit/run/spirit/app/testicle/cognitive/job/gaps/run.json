@@ -3,5 +3,5 @@
   "request": {
     "script": "spirit/type/string/file/scriptSelect/script.js?"
   },
-  "reply": {}
+  "reply": "spirit/type/object/script.js"
 }

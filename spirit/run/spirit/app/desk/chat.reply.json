@@ -17,7 +17,5 @@
       "reply": "spirit/type/string/fileContent/script.js"
     }
   },
-  "reply": {
-    "change": "spirit/type/number/integer/script.js"
-  }
+  "reply": "spirit/app/desk/type/object/change/script.js"
 }
