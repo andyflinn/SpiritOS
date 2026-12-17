@@ -7,10 +7,9 @@ const http = require('http');
 const { execSync, spawn } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
-const LABH = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, scratchFaceRelay, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, scratchFaceRelay, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const SET = 'spirit/iconSet.json';
 const OWN = 'spirit/state/app/icons/data/iconSet.json';
@@ -97,16 +96,14 @@ test.run('the row element does not name the Icons app\'s file either, comments i
 
 test.after(async function () {
   if (chrome && chrome.kid) chrome.kid.kill();
-  if (N && N.child) N.child.kill();
   if (R && R.stop) await R.stop();
   try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
-  try { if (N && N.root) LABH.freeTree(N); } catch (e) {  }
 });
-test.run('a scratch node, a scratch relay and Chrome come up', 0.2, async function () {
+test.run('the provided node, a scratch relay and Chrome come up', 0.2, async function () {
   const where = findChrome();
   if (!where) return false;
   if (!PLANTED || !glyphs.length) return false;
-  N = await scratchNode();
+  N = await providedNode({});
   R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
   if (!N.up || !R.up) return false;
   const own = path.join(N.root, 'spirit', 'run', OWN);
@@ -134,7 +131,7 @@ test.run('a scratch node, a scratch relay and Chrome come up', 0.2, async functi
     return !!(await until(function () { return chrome.evaluate('window.__box.innerText').then(function (x) { return String(x).indexOf(lastOnly) === -1 && String(x).indexOf(glyph) === -1; }); }, 6000));
   };
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node, a relay and Chrome' });
+}, test.limit.slow, { why: 'it asks the provided node, starts a scratch relay and opens Chrome' });
 
 test.run('the list is made', 0.2, async function () {
   if (!open) return false;
@@ -181,13 +178,12 @@ test.run('the file was read once for both lists', 0.2, async function () {
 }, test.limit.quick);
 test.run('the node goes away and comes back while the page stays open', 0.2, async function () {
   if (one !== 'made') return false;
-  const port = Number(new URL(N.base).port);
-  N.child.kill();
-  await until(function () { return Promise.resolve(N.child.exitCode !== null); }, 8000);
-  N.child = LABH.startNodeOn(N.run, port);
+  const stopped = await N.stop();
+  if (!stopped) return false;
+  await N.start();
   const back = await until(function () { return home(N.base, 'spirit.card').then(function (r) { return r.status === 200; }, function () { return false; }); }, 30000);
   return !!back ? true : false;
-}, test.limit.slow, { why: 'it kills the node and waits for it to restart' });
+}, test.limit.long, { why: 'it stops the provided node and waits for it to start again' });
 test.run('the rows are still there after the reconnect', 0.2, async function () {
   if (one !== 'made') return false;
   if (!(await until(function () { return chrome.evaluate('window.__back > 0'); }, 20000))) return false;
