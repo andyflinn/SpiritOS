@@ -140,6 +140,15 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
           for (var i = 0; i < ROWS; i++) { var k = 'zz-plant-' + i; R.planted.push(k); try { S.client.setPath(R.data + '/' + k, plant(template, i)); } catch (e) { R.plantError = true; } }
           return settle(function () { return L.querySelectorAll('[data-key]').length + '|' + L.scrollHeight; }, 15000);
         }).then(function () {
+          var mineDrawn = function () { return L.querySelector('[data-key^="zz-plant-"]'); };
+          if (mineDrawn()) return null;
+          var box = Array.prototype.filter.call(host.querySelectorAll('input[id$="text"]'), function (x) { return !x.closest('[id$="-selectors"]'); })[0];
+          if (!box) return null;
+          R.typed = true;
+          box.value = 'zzLongValue';
+          box.dispatchEvent(new Event('input', { bubbles: true }));
+          return until(mineDrawn, 8000).then(function () { return settle(function () { return L.querySelectorAll('[data-key]').length + '|' + L.scrollHeight; }, 15000); });
+        }).then(function () {
           var after = L.getBoundingClientRect();
           var p = pane.getBoundingClientRect();
           R.listAfter = { h: after.height, w: after.width, bottom: after.bottom, right: after.right };
