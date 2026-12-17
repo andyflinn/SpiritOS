@@ -221,9 +221,31 @@ function resetTree(name, dir, sha) {
   }
   throw new Error('lab node ' + name + ' could not be reset: ' + String(last && (last.stderr || last.message)).slice(0, 300));
 }
+function slashed(p) { return String(p).split('\\').join('/').toLowerCase(); }
+async function endInFolder(dir) {
+  const P = spirit.requireScript('spirit/app/testicle/engine/processes/script.js');
+  const rows = await P.list();
+  P.close();
+  if (!rows) return 0;
+  const inside = slashed(dir) + '/';
+  const byPid = new Map(rows.map(function (r) { return [r.pid, r]; }));
+  const mine = new Set();
+  for (let p = process.pid; p && byPid.has(p) && !mine.has(p); p = byPid.get(p).parent) mine.add(p);
+  const roots = new Set();
+  rows.forEach(function (r) {
+    if (mine.has(r.pid) || slashed(r.line).indexOf(inside) === -1) return;
+    const up = byPid.get(r.parent);
+    roots.add(up && !mine.has(up.pid) && SERVER_LINE.test(up.line) ? up.pid : r.pid);
+  });
+  const endTree = spirit.requireScript('spirit/job/run/script.js').endTree;
+  roots.forEach(function (pid) { endTree(pid); });
+  return roots.size;
+}
+const SERVER_LINE = /spirit[\\/]server[\\/]script\.js --port /;
 async function reset(name, sha) {
   stopNode(name);
   const dir = path.join(NODES, name);
+  await endInFolder(dir);
   if (!fs.existsSync(path.join(dir, '.git'))) { await withLabLock(function () { addWorktree(dir, sha); }); return dir; }
   return resetTree(name, dir, sha);
 }
@@ -281,4 +303,4 @@ function seatMembers(run, rows) {
   (rows || []).forEach(function (r) { store.members.put({ publicKey: r.publicKey, publicLabel: r.publicLabel || '', claimedAt: at }); });
   return (rows || []).length;
 }
-module.exports = { reset: reset, handOut: handOut, handOutSync: handOutSync, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };
+module.exports = { endInFolder: endInFolder, reset: reset, handOut: handOut, handOutSync: handOutSync, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };

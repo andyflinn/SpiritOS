@@ -60,6 +60,15 @@ test.run('stopping a lab node ends its whole process tree: the node noted and a 
   LAB.stopNode(H.lab.name);
   return ((await ended(t.parent)) && (await ended(t.child))) || false;
 }, test.limit.slow, { why: 'it starts two processes and waits for both to end' });
+test.run('a process left running in a lab node\'s folder, noted nowhere, is ended before the folder is cleaned: endInFolder ends it', 0.4, async function () {
+  if (!H.lab) return false;
+  const left = require('child_process').spawn(process.execPath, ['-e', 'setInterval(function () {}, 1000)', path.join(H.lab.root, 'spirit', 'run', 'zz-left-behind')], { stdio: 'ignore', windowsHide: true });
+  const ended = await LAB.endInFolder(H.lab.root);
+  const at = Date.now() + 10000;
+  let up = true;
+  while (up && Date.now() < at) { try { process.kill(left.pid, 0); } catch (e) { up = false; } if (up) await new Promise(function (r) { setTimeout(r, 50); }); }
+  return (ended >= 1 && !up) || false;
+}, test.limit.slow, { why: 'it lists the machine\'s processes and waits for one to end' });
 test.run('release frees the node: its lock is gone', 0.4, function () {
   if (!H.lab) return false;
   H.lab.release();

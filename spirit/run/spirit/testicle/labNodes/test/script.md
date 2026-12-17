@@ -15,6 +15,9 @@ to product rules) or are they tests?!"*), loaded by `spirit.requireScript`, its 
   holding this process's pid; `release()` removes the lock.
 - **Stopping a node:** `stopNode(name)` ends the whole process tree of the pid `noteNode(name, pid)` wrote, a process the
   node started detached included, as its app servers are (goal/G49.70: app servers outlived their node in wsl's labs).
+- **Before a reset cleans a node's folder:** `endInFolder(dir)` ends every process whose command line names a path in that
+  folder, and for one started by a spirit node the node with it, its own process and its parents excepted (Andy, goal/G49.70:
+  a node of the morning, noted nowhere, held a lab folder and stopped publishdata; "correct my node and its lab").
 
 ## The snapshot handed by testicle (goal/G49.70)
 
