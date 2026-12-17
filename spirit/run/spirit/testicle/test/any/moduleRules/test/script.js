@@ -41,11 +41,11 @@ test.run('quotesTitles is true for a script record, test/<name>.json, and the fo
   return (yes.every(RULE.quotesTitles) && !no.some(RULE.quotesTitles)) || false;
 }, test.limit.quick);
 const SAYS = plant('spirit/zz/says/script.js', "'use strict';\nfunction checks(t) {\n  t.test.run('it names no zz\\'s word', 0.4, function () { return true; }, t.test.limit.quick);\n}\nmodule.exports = { checks: checks };\n");
-test.run('titlesOut takes every title a rule module says out of a text, as written, JSON-escaped or cut, and leaves the rest', 0.4, function () {
+test.run('titlesOut takes every title a rule module says out of a text, as written, JSON-escaped or cut, every rule module given none', 0.4, function () {
   if (typeof RULE.titlesOut !== 'function') return false;
   const text = '{"title": "it names no zz\'s word", "note": "the word stays"}\n| it names no zz\'s word | 1 |\n';
   const out = RULE.titlesOut(text, SAYS);
-  return (out.indexOf("it names no zz's word") === -1 && out.indexOf('the word stays') !== -1 && RULE.titlesOut('x', path.join(PLANT, 'spirit/zz/none.js')) === 'x') || false;
+  return (out.indexOf("it names no zz's word") === -1 && out.indexOf('the word stays') !== -1 && RULE.titlesOut('x', path.join(PLANT, 'spirit/zz/none.js')) === 'x' && RULE.titlesOut('a it names no shell/js b') === 'a  b' && RULE.titlesOut('a it names shell/js b') === 'a it names shell/js b') || false;
 }, test.limit.quick);
 const WRITTEN_TITLE = 'every spirit.requireScript of a written path in it names a file that exists';
 const QUOTED = plant('spirit/zz/quoted/script.js', "'use strict';\nrequire('../../script.js');\nconst text = \"const T = spirit.requireScript('spirit/gone/script.js');\\n\";\nmodule.exports = { text: text };\n");

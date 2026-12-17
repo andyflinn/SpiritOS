@@ -118,7 +118,7 @@ function every() {
     return E.elementFiles.length > 100 || false;
   }, test.limit.quick);
   test.over('no code, test or document names shell/js', 0.4, function () { return floor(E.elementFiles, 100); }, function (f) {
-    if (TITLES.quotes(f)) { try { return !OLD_ELEMENT_PATH.test(unforbidden(f, TITLES.out(readSource(f), __filename))); } catch (e) { return false; } }
+    if (TITLES.quotes(f)) { try { return !OLD_ELEMENT_PATH.test(unforbidden(f, TITLES.out(readSource(f)))); } catch (e) { return false; } }
     return !linesMatching(f, OLD_ELEMENT_PATH).length;
   }, test.limit.slow, { why: 'it reads every tracked file of the tree' });
   test.over('no code reaches an element through spirit.elements', 0.4, function () { return floor(E.elementFiles, 100); }, function (f) {

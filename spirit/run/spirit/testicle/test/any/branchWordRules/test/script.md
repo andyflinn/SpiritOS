@@ -17,3 +17,4 @@ had another name, a six-letter word beginning "fam"; this spec, like the module 
 
 The word in a comment, inside a name, in capitals, in a plural, in JSON and in a document; the word beside the font property in
 the same stylesheet; a file outside spirit/run; and the spared cases, each kept green or left unjudged.
+- A file that quotes test titles, a script record or one of the four published files moduleRules' `quotesTitles` names, is judged with every title of the rule modules and their tests taken out by `titlesOut`: a title naming a forbidden word is how a rule says itself; any other mention there, a stale title of a renamed test or a path in a record's facts, stays red.

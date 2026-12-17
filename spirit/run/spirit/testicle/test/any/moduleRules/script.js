@@ -224,9 +224,25 @@ function cutTitle(title) {
   for (const ch of String(title).trim()) { const b = Buffer.byteLength(ch, 'utf8'); if (bytes + b > 128) break; out += ch; bytes += b; }
   return out;
 }
-function titlesOut(text, ruleFile) {
+const RULE_HOME = path.join(__dirname, '..', '..');
+function ruleModules() {
+  const out = [];
+  (function down(dir) {
+    let names = [];
+    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    names.forEach(function (d) {
+      if (d.isDirectory()) down(path.join(dir, d.name));
+      else if (d.name === 'script.js') out.push(path.join(dir, d.name));
+    });
+  }(RULE_HOME));
+  return out;
+}
+const FORMS_HELD = Object.create(null);
+function titleForms(ruleFile) {
+  const key = ruleFile || '';
+  if (key in FORMS_HELD) return FORMS_HELD[key];
   let src = '';
-  try { src = fs.readFileSync(ruleFile, 'utf8'); } catch (e) { return String(text); }
+  (ruleFile ? [ruleFile] : ruleModules()).forEach(function (f) { try { src += fs.readFileSync(f, 'utf8') + '\n'; } catch (e) {  } });
   const forms = [];
   let m;
   TITLE_SAID.lastIndex = 0;
@@ -235,6 +251,11 @@ function titlesOut(text, ruleFile) {
     [title, cutTitle(title)].forEach(function (t) { [t, JSON.stringify(t).slice(1, -1), t.split('|').join('\\|')].forEach(function (f) { if (f && forms.indexOf(f) === -1) forms.push(f); }); });
   }
   forms.sort(function (x, y) { return y.length - x.length; });
-  return forms.reduce(function (t, f) { return t.split(f).join(''); }, String(text));
+  FORMS_HELD[key] = forms.length ? new RegExp(forms.map(function (f) { return f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g') : null;
+  return FORMS_HELD[key];
+}
+function titlesOut(text, ruleFile) {
+  const said = titleForms(ruleFile);
+  return said ? String(text).replace(said, '') : String(text);
 }
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks, codeOf: codeOf, moduleRulesAt: moduleRulesAt, quotesTitles: quotesTitles, titlesOut: titlesOut };

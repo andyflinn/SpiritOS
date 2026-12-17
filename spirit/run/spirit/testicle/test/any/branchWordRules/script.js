@@ -1,5 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
+const TITLES = { quotes: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').quotesTitles, out: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').titlesOut };
 function gitOnce(tools, args, opts) {
   const key = String(opts && opts.cwd) + ' ' + args.join(' ');
   const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;
@@ -37,7 +38,11 @@ function checks(scriptPath, tools) {
   const runRel = path.relative(ROOT, RUN).split(path.sep).join('/');
   const RUN_PREFIX = runRel ? runRel + '/' : '';
   function spared(repoRel) { return VENDORED.holds(repoRel) || /(^|\/)node_modules\//.test(repoRel); }
-  function fileHolds(abs) { try { return holdsOldWord(fs.readFileSync(abs, 'utf8')); } catch (e) { return false; } }
+  function fileHolds(abs) {
+    let text = '';
+    try { text = fs.readFileSync(abs, 'utf8'); } catch (e) { return false; }
+    return holdsOldWord(TITLES.quotes(path.relative(ROOT, abs).split(path.sep).join('/')) ? TITLES.out(text) : text);
+  }
   function repoFiles() {
     let listed = [];
     try {

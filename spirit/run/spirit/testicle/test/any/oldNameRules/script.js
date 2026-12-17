@@ -1,6 +1,7 @@
 'use strict';
 function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
+const TITLES = { quotes: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').quotesTitles, out: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').titlesOut };
 
 function appliesTo(scriptPath) {
   return true;
@@ -53,6 +54,13 @@ if (!String(ARGS[0] || '')) {
 function gitIn(cwd, args) { return require('child_process').execFileSync('git', args, { cwd: cwd, encoding: 'utf8' }).split('\n').filter(Boolean); }
   test.over('no <verb>.warning.txt is left', 0.4, function () { return gitIn(REPO, ['ls-files']); }, function (f) { return !/\.warning\.txt$/.test(f); }, test.limit.quick);
   const top = function () { return require('child_process').execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: RUN, encoding: 'utf8' }).trim(); };
+  const quotedOnly = function (f, holds) {
+    if (!TITLES.quotes(f)) return false;
+    const inRun = path.join(top(), 'spirit', 'run', f);
+    let text = '';
+    try { text = fs.readFileSync(fs.existsSync(inRun) ? inRun : path.join(top(), f), 'utf8'); } catch (e) { return false; }
+    return !holds(TITLES.out(text));
+  };
   const asRun = function (f) { return f.indexOf('spirit/run/') === 0 ? f.slice('spirit/run/'.length) : f; };
   const repoFiles = function () { return require('child_process').execFileSync('git', ['ls-files'], { cwd: top(), encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean); };
   const grepped = function (args) {
@@ -72,7 +80,7 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
   test.over('no tracked file names the deleted verifier, by path or by content', 0.4, function () {
     verifierHits = grepped(['-i', '-I', word]);
     return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
-  }, function (f) { return !verifierHits.has(f) && f.toLowerCase().indexOf(word.toLowerCase()) === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  }, function (f) { return (!verifierHits.has(f) || quotedOnly(f, function (t) { return t.toLowerCase().indexOf(word.toLowerCase()) !== -1; })) && f.toLowerCase().indexOf(word.toLowerCase()) === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   const SIX = [['openai', 'Chat'], ['pull', 'Origin'], ['push', 'Origin'], ['publish', 'Data'], ['peer', 'Branch', 'Search'], ['head', 'Less', 'Browser']].map(function (p) { return p.join(''); });
   let sixHits = new Set();
   let sixPaths = null;
@@ -80,14 +88,14 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
     sixHits = grepped(['-I', '-F'].concat(SIX.reduce(function (a, n) { return a.concat(['-e', n]); }, [])));
     const vendoredFolders = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
     return repoFiles().map(asRun).filter(function (f) { return !vendoredFolders.holds(f); });
-  }, function (f) { return !sixHits.has(f) && !SIX.some(function (n) { return f.indexOf(n) !== -1; }); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  }, function (f) { return (!sixHits.has(f) || quotedOnly(f, function (t) { return SIX.some(function (n) { return t.indexOf(n) !== -1; }); })) && !SIX.some(function (n) { return f.indexOf(n) !== -1; }); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   const OWN_RULE = ['spirit/testicle/test/any/oldNameRules/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.md', 'spirit/testicle/test/any/oldNameRules/test/script.json'];
   const aside = function (f) { return OWN_RULE.indexOf(f) !== -1 || f.indexOf('spirit/element/codeMirror/') === 0; };
   let gone = new Set();
   test.over('no tracked file mentions backup, in any case, by path or by content (this rule\'s own three files and the third-party codeMirror folder apart)', 0.5, function () {
     gone = grepped(['-i', '-I', '-F', 'backup']);
     return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
-  }, function (f) { return !gone.has(f) && f.toLowerCase().indexOf('backup') === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  }, function (f) { return (!gone.has(f) || quotedOnly(f, function (t) { return /backup/i.test(t); })) && f.toLowerCase().indexOf('backup') === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   const FAM = 'fam' + 'ily';
   const famFree = function (text) { return String(text).replace(new RegExp('(font-|voice-|font)' + FAM, 'gi'), '').replace(new RegExp(FAM + "\\s*:\\s*['\"]ipv[46]['\"]", 'gi'), ''); };
   let famHits = new Set();
@@ -100,13 +108,14 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
     let text = '';
     const inRun = path.join(top(), 'spirit', 'run', f);
     try { text = fs.readFileSync(fs.existsSync(inRun) ? inRun : path.join(top(), f), 'utf8'); } catch (e) { return false; }
+    if (TITLES.quotes(f)) text = TITLES.out(text);
     return famFree(text).toLowerCase().indexOf(FAM) === -1;
   }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   let commitHits = new Set();
   test.over('the types commit and commitSelect are gone: no tracked path holds them and no tracked file names their path', 0.5, function () {
     commitHits = grepped(['-I', '-F', '-e', 'type/string/commit', '-e', 'type.string.commit']);
     return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
-  }, function (f) { return !commitHits.has(f) && f.indexOf('type/string/commit') === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  }, function (f) { return (!commitHits.has(f) || quotedOnly(f, function (t) { return /type[/.]string[/.]commit/.test(t); })) && f.indexOf('type/string/commit') === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   test.run('the six folders stand in lower case, each a folder of the repository', 0.4, function () {
     sixPaths = repoFiles().map(asRun);
     return SIX.every(function (n) { return sixPaths.some(function (f) { return ('/' + f).indexOf('/' + n.toLowerCase() + '/') !== -1; }); }) || false;

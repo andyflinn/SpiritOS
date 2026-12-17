@@ -1,6 +1,7 @@
 'use strict';
 function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = require('../../../../script.js');
+const TITLES = { quotes: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').quotesTitles, out: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').titlesOut };
 
 function appliesTo(scriptPath) {
   return true;
@@ -67,7 +68,7 @@ function every() {
   }, test.limit.quick);
   test.over('none of them names the old run://test/, in code, comment or document', 0.4, function () {
     return E.files && E.files.length > 0 ? E.files : null;
-  }, function (f) { try { return !OLD_NAMED.test(unforbidden(f, fs.readFileSync(path.join(RUN, f), 'utf8'))); } catch (e) { return true; } }, test.limit.quick);
+  }, function (f) { try { const text = fs.readFileSync(path.join(RUN, f), 'utf8'); return !OLD_NAMED.test(unforbidden(f, TITLES.quotes(f) ? TITLES.out(text) : text)); } catch (e) { return true; } }, test.limit.quick);
   test.run('testModule.js lists tests', 0.2, function () {
     E.listed = fs.existsSync(path.join(RUN, 'spirit/testicle/testModule/script.js')) ? SPIRIT.requireScript('spirit/testicle/testModule/script.js').testsFor('', { root: RUN }).map(function (t) { return t.test; }) : [];
     return E.listed.length > 0 || false;
