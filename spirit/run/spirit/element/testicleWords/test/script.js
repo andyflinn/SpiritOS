@@ -34,8 +34,8 @@ test.run('no other script of testicle builds a result icon or a status phrase it
   });
   return bad.length === 0 || false;
 }, test.limit.quick);
-test.run('the status box and the result row each require testicleWords', 0.8, function () {
-  const need = ['spirit/element/statusBox/script.js', 'spirit/element/search/testicle/row/script.js'];
+test.run('the result row and the published data each require testicleWords', 0.8, function () {
+  const need = ['spirit/element/search/testicle/row/script.js', 'spirit/app/testicle/job/publishdata/cgi/script.js'];
   const not = need.filter(function (f) { try { return fs.readFileSync(path.join(RUN, f), 'utf8').indexOf('spirit/element/testicleWords/script.js') === -1; } catch (e) { return true; } });
   return not.length === 0 || false;
 }, test.limit.quick);

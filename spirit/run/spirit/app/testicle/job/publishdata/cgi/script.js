@@ -259,8 +259,9 @@ function writeTestState(out, platform, commit) {
 
 const GENERAL_SUITE = /^spirit\/testicle\/run\/[^/]+\/script\.js$/;
 const SUITE_DOCS = [{ label: 'The general tests', file: 'generalTests.md' }, { label: 'The own suites', file: 'ownSuites.md' }];
-function marked(reds) { return Number(reds) > 0 ? '❌' : '✅'; }
-function redCount(reds) { return Number(reds) > 0 ? '❌ ' + reds : String(reds); }
+const WORDS = spirit.requireScript('spirit/element/testicleWords/script.js');
+function marked(reds) { return WORDS.result(!(Number(reds) > 0)); }
+function redCount(reds) { return Number(reds) > 0 ? WORDS.result(false) + ' ' + reds : String(reds); }
 const GENERAL_NOTES = [
   'test: the general test; ✅ when none of its checks is red.',
   'reach: how many script files it tested.',
