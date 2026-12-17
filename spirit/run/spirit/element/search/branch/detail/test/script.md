@@ -18,7 +18,7 @@ the branch's script.js answered as the node's loader hands it (no tree reader si
 - What it paints is escaped.
 - `destroy()` takes it out of its host; one destroyed before it drew draws nothing.
 - It fills its host and scrolls its own body, so the panel's title bar above it stays (Q21: the panel itself never scrolls); judged by
-  `spirit/element/test/search-child-browser.js`.
+  the browser rule module `spirit/testicle/test/browser/searchPageRules/script.js`.
 
 ## What its test must try to break
 

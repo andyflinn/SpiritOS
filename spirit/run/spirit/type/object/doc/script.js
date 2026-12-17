@@ -2,13 +2,13 @@
 (function (root) {
   function no(why) { throw new Error(why); }
   function plain(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
-  function type(name) { var S = (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); return S.requireScript('spirit/type/' + name + '/script.js'); }
+  function type(typePath) { var S = (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); return S.requireScript(typePath); }
   function shape(doc, route, index) {
     if (!plain(doc)) no('a doc is an object');
     Object.keys(doc).forEach(function (k) { if (k !== 'segment' && k !== 'title' && k !== 'paragraph' && k !== 'detail') no('a doc holds no member ' + k); });
-    type('string/word').isValid(doc.segment);
-    type('string/label').isValid(doc.title);
-    type('string/paragraph').isValid(doc.paragraph);
+    type('spirit/type/string/word/script.js').isValid(doc.segment);
+    type('spirit/type/string/label/script.js').isValid(doc.title);
+    type('spirit/type/string/paragraph/script.js').isValid(doc.paragraph);
     var here = route ? route + '.' + doc.segment : doc.segment;
     index.push({ route: here, doc: doc });
     if ('detail' in doc) {
@@ -50,8 +50,8 @@
     shape(doc, '', index);
     var routes = {};
     index.forEach(function (e) { routes[e.route] = true; });
-    var linklabel = type('string/linklabel');
-    var routeType = type('string/route');
+    var linklabel = type('spirit/type/string/linklabel/script.js');
+    var routeType = type('spirit/type/string/route/script.js');
     index.forEach(function (e) { links(e.doc.paragraph, routes, linklabel, routeType); });
     return true;
   }

@@ -69,8 +69,21 @@ if (!String(ARGS[0] || '')) {
     const verbs = m && m.verbs;
     if (!verbs || typeof verbs !== 'object') return false;
     if (Array.isArray(verbs)) return true;
+    const typePath = function (t) { return /^spirit\/(.+\/)?type\/.+\/script\.js\??$/.test(String(t)); };
+    const typed = function (d) {
+      if (Array.isArray(d)) return d.length === 1 && typed(d[0]);
+      if (d !== null && typeof d === 'object') return Object.keys(d).every(function (k) { return typed(d[k]); });
+      return typePath(d);
+    };
     return Object.keys(verbs).every(function (v) {
-      return Object.keys(verbs[v] || {}).every(function (a) { return /^spirit\/(.+\/)?type\/.+\/script\.js\??$/.test(String(verbs[v][a])); });
+      const asked = verbs[v];
+      if (typeof asked !== 'string') return Object.keys(asked || {}).every(function (a) { return typePath(asked[a]); });
+      const rel = asked.replace(/\?$/, '');
+      if (!typePath(rel) || !shFs.existsSync(shPath.join(SH.run, rel))) return false;
+      let T = null;
+      try { T = require(shPath.join(SH.run, rel)); } catch (e) { return false; }
+      const members = T && T.members;
+      return !members || typeof members !== 'object' || typed(members);
     });
   }, test.limit.quick);
 }

@@ -230,7 +230,7 @@ Planted app servers, started as the node starts one:
 
 - an app declaring `DEBUG`, `listener`, `remote`, `subscribe` or `unsubscribe` does not start, and its error names the verb;
 - a verb whose typed reply has a field named `ok` is not served, at start or at the call;
-- `DEBUG` with a wrong argument is refused in the words the type check of `spirit/server/app/verbs/DEBUG.json` makes;
+- `DEBUG` with a wrong argument is refused in the words the type check of `spirit/server/app/verbs/debug.json` makes;
 - the spirit object, asked `listener`, `remote` or `subscribe` with a wrong argument, refuses in those same words: it holds no rules of its own for them;
 - the app server's own code hands no `request` or `reply` sample beside a handler, and takes the five from `spirit/server/app/verbs/script.js`.
 

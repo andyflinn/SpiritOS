@@ -125,13 +125,15 @@ function missingRequires(rel) {
   let src = '';
   try { src = readSource(rel); } catch (e) { return []; }
   const code = codeOf(src, false);
+  const bare = codeOf(src, true);
+  const inCode = function (at, head) { return bare.slice(at, at + head) === code.slice(at, at + head); };
   const asked = [];
   const one = /\b(?:[A-Za-z_$][\w$]*\s*\.\s*)?(?:require|requireScript)\s*\(\s*(['"])((?:run:\/\/|\/)?spirit\/[^'"\n]+)\1/g;
   let m = null;
-  while ((m = one.exec(code))) asked.push({ p: m[2], at: m.index });
+  while ((m = one.exec(code))) { if (inCode(m.index, m[0].indexOf('(') + 2)) asked.push({ p: m[2], at: m.index }); }
   const list = /\[((?:\s*['"][^'"\n]+\.(?:js|css|json|html)['"]\s*,?)+)\s*\]/g;
   while ((m = list.exec(code))) {
-    if (!/\brequire\b/.test(code.slice(m.index + m[0].length, m.index + m[0].length + 200))) continue;
+    if (!inCode(m.index, 2) || !/\brequire\b/.test(code.slice(m.index + m[0].length, m.index + m[0].length + 200))) continue;
     (m[1].match(/['"][^'"\n]+['"]/g) || []).forEach(function (q) { asked.push({ p: q.slice(1, -1), at: m.index }); });
   }
   asked.forEach(function (a) { a.p = a.p.replace(/^run:\/\//, ''); });
@@ -213,4 +215,26 @@ else oneFile();
 }
 
 const FORBIDS_NAMES = [];
-module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks, codeOf: codeOf, moduleRulesAt: moduleRulesAt };
+const QUOTES_TITLES = [/(^|\/)test\/[^/]+\.json$/, /^platform\/[^/]+\/(testState\.json|testState\.md|generalTests\.md|ownSuites\.md)$/];
+function quotesTitles(repoPath) { const p = String(repoPath || ''); return QUOTES_TITLES.some(function (re) { return re.test(p); }); }
+const TITLE_SAID = /\btest\.(?:run|over)\(\s*'((?:[^'\\\n]|\\.)*)'/g;
+function cutTitle(title) {
+  let out = '';
+  let bytes = 0;
+  for (const ch of String(title).trim()) { const b = Buffer.byteLength(ch, 'utf8'); if (bytes + b > 128) break; out += ch; bytes += b; }
+  return out;
+}
+function titlesOut(text, ruleFile) {
+  let src = '';
+  try { src = fs.readFileSync(ruleFile, 'utf8'); } catch (e) { return String(text); }
+  const forms = [];
+  let m;
+  TITLE_SAID.lastIndex = 0;
+  while ((m = TITLE_SAID.exec(src))) {
+    const title = m[1].replace(/\\(.)/g, '$1');
+    [title, cutTitle(title)].forEach(function (t) { [t, JSON.stringify(t).slice(1, -1), t.split('|').join('\\|')].forEach(function (f) { if (f && forms.indexOf(f) === -1) forms.push(f); }); });
+  }
+  forms.sort(function (x, y) { return y.length - x.length; });
+  return forms.reduce(function (t, f) { return t.split(f).join(''); }, String(text));
+}
+module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks, codeOf: codeOf, moduleRulesAt: moduleRulesAt, quotesTitles: quotesTitles, titlesOut: titlesOut };

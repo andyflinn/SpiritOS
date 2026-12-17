@@ -34,6 +34,28 @@ test.run('it hands out codeOf and moduleRulesAt, the code reader and the module 
   const blanked = RULE.codeOf("var a = 'require(1)'; // b\n", true);
   return (blanked === "var a = '          ';     \n" && RULE.moduleRulesAt(PLANT, KEEPS).early === false && RULE.moduleRulesAt(PLANT, BREAKS).early === true) || false;
 }, test.limit.quick);
+test.run('quotesTitles is true for a script record, test/<name>.json, and the four published files quoting titles, false for the rest', 0.4, function () {
+  if (typeof RULE.quotesTitles !== 'function') return false;
+  const yes = ['spirit/app/adapter/test/script.json', 'spirit/element/test/codeMirror.json', 'spirit/run/spirit/server/test/script.json', 'platform/windows/testState.json', 'platform/windows/testState.md', 'platform/wsl/generalTests.md', 'platform/wsl/ownSuites.md'];
+  const no = ['spirit/app/adapter/script.json', 'spirit/element/codeMirror.json', 'spirit/app/adapter/test/sub/script.json', 'spirit/server/test/script.js', 'spirit/server/test/script.md', 'platform/windows/packets.md', 'platform/windows/README.md', 'platform/windows/sub/testState.md', 'xplatform/windows/testState.md', ''];
+  return (yes.every(RULE.quotesTitles) && !no.some(RULE.quotesTitles)) || false;
+}, test.limit.quick);
+const SAYS = plant('spirit/zz/says/script.js', "'use strict';\nfunction checks(t) {\n  t.test.run('it names no zz\\'s word', 0.4, function () { return true; }, t.test.limit.quick);\n}\nmodule.exports = { checks: checks };\n");
+test.run('titlesOut takes every title a rule module says out of a text, as written, JSON-escaped or cut, and leaves the rest', 0.4, function () {
+  if (typeof RULE.titlesOut !== 'function') return false;
+  const text = '{"title": "it names no zz\'s word", "note": "the word stays"}\n| it names no zz\'s word | 1 |\n';
+  const out = RULE.titlesOut(text, SAYS);
+  return (out.indexOf("it names no zz's word") === -1 && out.indexOf('the word stays') !== -1 && RULE.titlesOut('x', path.join(PLANT, 'spirit/zz/none.js')) === 'x') || false;
+}, test.limit.quick);
+const WRITTEN_TITLE = 'every spirit.requireScript of a written path in it names a file that exists';
+const QUOTED = plant('spirit/zz/quoted/script.js', "'use strict';\nrequire('../../script.js');\nconst text = \"const T = spirit.requireScript('spirit/gone/script.js');\\n\";\nmodule.exports = { text: text };\n");
+const CALLED = plant('spirit/zz/called/script.js', "'use strict';\nconst spirit = require('../../script.js');\nmodule.exports = spirit.requireScript('spirit/gone/script.js');\n");
+test.run('a requireScript written inside a string, the text of a file a test plants, is no call: a missing path there keeps the rule', 0.4, async function () {
+  return (await verdict(QUOTED, WRITTEN_TITLE)) === true;
+}, test.limit.quick);
+test.run('a requireScript called in code with a written path no file stands at breaks the rule', 0.4, async function () {
+  return (await verdict(CALLED, WRITTEN_TITLE)) === false;
+}, test.limit.quick);
 test.run('a planted script with use strict that takes spirit first keeps the shape', 0.4, async function () {
   return (await verdict(KEEPS, RULE_TITLE)) === true;
 }, test.limit.quick);

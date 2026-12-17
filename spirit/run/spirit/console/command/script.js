@@ -193,7 +193,8 @@ function valueOf(rule, text) {
 function rulesOf(spec) {
   if (typeof spec !== 'string') return spec || {};
   let T = null;
-  try { T = spirit.requireScript(spec.replace(/\?$/, '')); } catch (e) { T = null; }
+  const typePath = spec.replace(/\?$/, '');
+  try { T = spirit.requireScript(typePath); } catch (e) { T = null; }
   return T && T.members && typeof T.members === 'object' && !Array.isArray(T.members) ? T.members : {};
 }
 function verbCommand(s, verbs, words, line) {

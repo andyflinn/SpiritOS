@@ -39,7 +39,15 @@ for (let i = 0; i < 20; i++) {
   plant('keeps', 'spirit/app/zzapp/v' + i + '.json', JSON.stringify({ description: 'a verb', request: { id: 'spirit/app/zzapp/type/string/zzT/script.js' } }));
   plant('breaks', 'spirit/app/zzapp/v' + i + '.json', JSON.stringify({ description: 'a verb', request: { id: 'spirit/app/zzapp/type/string/zzGone/script.js' } }));
 }
-const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks') };
+['zzA', 'zzB', 'zzC'].forEach(function (b) {
+  ['typed', 'typeGone'].forEach(function (side) {
+    const ask = side === 'typeGone' && b === 'zzC' ? 'spirit/type/zz/gone/script.js' : 'spirit/type/zz/ask/script.js?';
+    plant(side, 'spirit/' + b + '/script.js', "'use strict';\nmodule.exports = { verbs: { get: '" + ask + "' } };\n");
+    plant(side, 'spirit/' + b + '/client/script.js', "'use strict';\nmodule.exports = {};\n");
+  });
+});
+['typed', 'typeGone'].forEach(function (side) { plant(side, 'spirit/type/zz/ask/script.js', "'use strict';\nmodule.exports = { members: { id: 'spirit/type/zz/script.js', ids: ['spirit/type/zz/script.js'] } };\n"); });
+const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks'), typed: gitTree('typed'), typeGone: gitTree('typeGone') };
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
@@ -60,4 +68,10 @@ test.run('verb .json files naming an app\'s own type file, there, keep the rule'
 }, test.limit.quick);
 test.run('verb .json files naming an app\'s own type file that is not there are red', 0.4, async function () {
   return (await verdict('breaks', '', JSON_TITLE)) === false;
+}, test.limit.quick);
+test.run('three planted branches whose every verb names one request type by its path, its members type scripts, keep the rule', 0.4, async function () {
+  return MADE.typed && (await verdict('typed', '', RULE_TITLE)) === true;
+}, test.limit.quick);
+test.run('the same with one verb naming a type file that is not there is red', 0.4, async function () {
+  return MADE.typeGone && (await verdict('typeGone', '', RULE_TITLE)) === false;
 }, test.limit.quick);

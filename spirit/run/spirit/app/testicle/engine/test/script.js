@@ -1,5 +1,6 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
+const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
 
 
 const fs = require('fs');
@@ -2012,7 +2013,7 @@ const keepNotes = function () {
   (function walk(rel) {
     fs.readdirSync(abs(rel), { withFileTypes: true }).forEach(function (d) {
       const at = path.posix.join(rel, d.name);
-      if (d.isDirectory()) { if (d.name !== 'state' && d.name !== 'node_modules') walk(at); }
+      if (d.isDirectory()) { if (d.name !== 'state' && !VENDORED_FOLDERS.holds(at)) walk(at); }
       else if (d.name === 'script.json' && path.posix.basename(rel) === 'test') P.plant(at, fs.readFileSync(abs(at)));
     });
   }('spirit'));

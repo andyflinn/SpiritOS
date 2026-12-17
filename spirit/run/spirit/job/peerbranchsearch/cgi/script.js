@@ -21,7 +21,8 @@ function nameOf(person) {
   return String((named && (named.myLabel || named.name || named.publicLabel)) || person.name || '');
 }
 function serves(target, key) {
-  return spirit.callOutcome(Promise.resolve(spirit.requireScript(appServer.appApiPath(target), key, { patienceMs: SEARCH_MS, kind: 'background' })).then(function (branch) {
+  const apiPath = appServer.appApiPath(target);
+  return spirit.callOutcome(Promise.resolve(spirit.requireScript(apiPath, key, { patienceMs: SEARCH_MS, kind: 'background' })).then(function (branch) {
     return branch.remote({});
   })).then(function (r) { return !!r && (r.status === 200 || String((r.body && r.body.code) || '') === 'owner-only'); }, function () { return false; });
 }

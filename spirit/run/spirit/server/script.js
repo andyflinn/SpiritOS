@@ -575,7 +575,8 @@ let peerRouter = null;
 function requestFields(r) {
   if (typeof r !== 'string') return r && typeof r === 'object' && !Array.isArray(r) ? r : {};
   let T = null;
-  try { T = spirit.requireScript(r.replace(/\?$/, '')); } catch (e) { T = null; }
+  const typePath = r.replace(/\?$/, '');
+  try { T = spirit.requireScript(typePath); } catch (e) { T = null; }
   return T && T.members && typeof T.members === 'object' ? T.members : {};
 }
 const loopbackVerbs = (function nodeBranches() {

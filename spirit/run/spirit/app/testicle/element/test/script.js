@@ -2,6 +2,7 @@
 
 
 const SPIRIT = require('../../../../script.js');
+const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -52,7 +53,7 @@ const filesIn = function (dir, keep) {
   (function walk(d) {
     let l = [];
     try { l = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
-    l.forEach(function (e) { const f = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== 'node_modules' && e.name !== '.git') walk(f); } else if (!keep || keep(f)) out.push(f); });
+    l.forEach(function (e) { const f = path.join(d, e.name); if (e.isDirectory()) { if (!VENDORED_FOLDERS.holds(f) && e.name !== '.git') walk(f); } else if (!keep || keep(f)) out.push(f); });
   }(dir));
   return out;
 };

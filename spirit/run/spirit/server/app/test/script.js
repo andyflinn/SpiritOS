@@ -1219,8 +1219,8 @@ function sharedVerbsPart() {
 function interfacePart() {
   const walk = function (dir, out) {
     fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
-      if (e.name === 'node_modules' || e.name === 'test' || e.name === 'state' || e.name.charAt(0) === '.') return;
       const full = path.join(dir, e.name);
+      if (LOADER.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS.holds(full) || e.name === 'test' || e.name === 'state' || e.name.charAt(0) === '.') return;
       if (e.isDirectory()) walk(full, out);
       else if (e.name === 'script.js') out.push(full);
     });

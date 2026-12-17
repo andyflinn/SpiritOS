@@ -6,6 +6,7 @@ function appliesTo(scriptPath) {
 }
 
 const codeOf = SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').codeOf;
+const TITLES = { quotes: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').quotesTitles, out: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').titlesOut };
 
 function checks(scriptPath, tools) {
 const ARGS = scriptPath ? [scriptPath] : [];
@@ -33,7 +34,7 @@ for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) 
 const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
 function gitIn(cwd, args) { return require('child_process').execFileSync('git', args, { cwd: cwd, encoding: 'utf8' }).split('\n').filter(Boolean); }
 const OLD_NODE_MODULES = /spirit\/run\/node_modules/;
-const NODE_MODULES_ON_PURPOSE = /^spirit\/run\/spirit\/(job\/engine|fs\/server)\/test\/script\.(js|md)$/;
+const NODE_MODULES_ON_PURPOSE = /^spirit\/run\/spirit\/(job\/engine|fs\/server)\/test\/script\.(js|md|json)$/;
 function codeLinesMatching(rel, re, bare) {
   if (!/\.(js|html)$/.test(rel)) return [];
   let src = '';
@@ -83,7 +84,10 @@ function every() {
   test.over('no tracked file of the repository names spirit/run/node_modules', 0.4, function () {
     return gitIn(REPO, ['ls-files']).filter(function (f) { return !NODE_MODULES_ON_PURPOSE.test(f) && !/^platform\/[^/]+\/testState\.(json|md)$/.test(f) && !/\.(png|jpe?g|gif|ico|woff2?|ttf|zip|db)$/i.test(f) && fs.existsSync(path.join(REPO, f)); })
       .map(function (f) { inRepo[asRun(f)] = f; return asRun(f); });
-  }, function (f) { return !OLD_NODE_MODULES.test(unforbidden(inRepo[f], fs.readFileSync(path.join(REPO, inRepo[f]), 'utf8'))); }, test.limit.quick);
+  }, function (f) {
+    const text = fs.readFileSync(path.join(REPO, inRepo[f]), 'utf8');
+    return !OLD_NODE_MODULES.test(unforbidden(inRepo[f], TITLES.quotes(inRepo[f]) ? TITLES.out(text, __filename) : text));
+  }, test.limit.quick);
   test.run('.gitignore holds no exception for spirit/run/node_modules', 0.4, function () {
     return !/run\/node_modules/.test(fs.readFileSync(path.join(REPO, '.gitignore'), 'utf8')) || false;
   }, test.limit.quick);

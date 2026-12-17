@@ -8,3 +8,4 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`.
 - Handed a planted script that names no old library place, *"it names no spirit/run/node_modules"* is green; handed one whose comment names it, red. The old name is built in the test.
+- A file that quotes test titles, a script record or one of the four published files moduleRules' `quotesTitles` names, is judged with this module's own titles taken out by `titlesOut`: its title naming the old library place is how it says itself; any other mention there stays red. The fs/server test's record is on purpose, as its script and document are.

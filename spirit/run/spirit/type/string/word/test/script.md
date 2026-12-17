@@ -1,6 +1,6 @@
 # spirit/type/string/word/script.js
 
-The type spirit.type.string.word: a word, 1 to 32 characters, each from 'a' to 'z' (goal/G49.69, box v41). The same definition holds in `spirit/word.js`, which checks a word through this type. Its test: `./script.js`.
+The type spirit.type.string.word: a word, 1 to 32 characters, each from 'a' to 'z' (goal/G49.69, box v41). The same definition holds in `spirit/word/script.js`, which checks a word through this type. Its test: `./script.js`.
 
 ## What it is
 

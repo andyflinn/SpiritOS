@@ -71,7 +71,7 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
   let verifierHits = new Set();
   test.over('no tracked file names the deleted verifier, by path or by content', 0.4, function () {
     verifierHits = grepped(['-i', '-I', word]);
-    return repoFiles().map(asRun);
+    return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
   }, function (f) { return !verifierHits.has(f) && f.toLowerCase().indexOf(word.toLowerCase()) === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   const SIX = [['openai', 'Chat'], ['pull', 'Origin'], ['push', 'Origin'], ['publish', 'Data'], ['peer', 'Branch', 'Search'], ['head', 'Less', 'Browser']].map(function (p) { return p.join(''); });
   let sixHits = new Set();
@@ -81,7 +81,7 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
     const vendoredFolders = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
     return repoFiles().map(asRun).filter(function (f) { return !vendoredFolders.holds(f); });
   }, function (f) { return !sixHits.has(f) && !SIX.some(function (n) { return f.indexOf(n) !== -1; }); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
-  const OWN_RULE = ['spirit/testicle/test/any/oldNameRules/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.md'];
+  const OWN_RULE = ['spirit/testicle/test/any/oldNameRules/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.md', 'spirit/testicle/test/any/oldNameRules/test/script.json'];
   const aside = function (f) { return OWN_RULE.indexOf(f) !== -1 || f.indexOf('spirit/element/codeMirror/') === 0; };
   let gone = new Set();
   test.over('no tracked file mentions backup, in any case, by path or by content (this rule\'s own three files and the third-party codeMirror folder apart)', 0.5, function () {

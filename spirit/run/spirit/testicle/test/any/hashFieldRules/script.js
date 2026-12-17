@@ -35,16 +35,21 @@ function checks(scriptPath, tools) {
     if (!v || typeof v !== 'object') return null;
     const found = [];
     ['request', 'reply'].forEach(function (side) {
-      const o = v[side];
+      const o = typeof v[side] === 'string' ? membersOf(v[side].replace(/\?$/, '')) : v[side];
       if (o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).forEach(function (k) { if (isHash(k)) found.push(o[k]); });
     });
     return found.length ? found : null;
   };
-  const memberFields = function (rel) {
+  const membersOf = function (rel) {
+    if (!/^spirit\/[\w/.-]+\/script\.js$/.test(rel)) return null;
     let m = null;
     try { delete require.cache[require.resolve(path.join(RUN, ...rel.split('/')))]; m = require(path.join(RUN, ...rel.split('/'))); } catch (e) { return null; }
     const o = m && m.members;
-    if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : null;
+  };
+  const memberFields = function (rel) {
+    const o = membersOf(rel);
+    if (!o) return null;
     const found = [];
     Object.keys(o).forEach(function (k) { if (isHash(k)) found.push(o[k]); });
     return found.length ? found : null;

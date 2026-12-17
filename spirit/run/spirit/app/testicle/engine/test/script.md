@@ -293,7 +293,7 @@ The box, in Andy's words where he gave them:
   every one of the six is still classified, nothing pressed.
 - **Every general test takes a list** (box v94, 2: *"else it will process all scripts listed in the arguments that fit"*;
   Andy: *"general tests ALL must accept a list as an argument, RIGHT?"*): two scripts that each break the rules are written;
-  `script-sibling-general.js`, `-node.js` and `-browser.js`, each handed both, name both in their failures (one fixed
+  the runners `spirit/testicle/run/none/script.js`, `spirit/testicle/run/node/script.js` and `spirit/testicle/run/browser/script.js`, each handed both, name both in their failures (one fixed
   title per check, its answer naming each script that breaks it, goal/G47.2).
 - **The server hands a general test a list** (Andy: *"WSL, write the reds for the server half of passing a list to
   general tests."*): a planted folder `spirit/zzBatch/` with its own `-general`, `-node` and `-browser` tests (each logging
@@ -308,8 +308,6 @@ Andy: *"the testicle tests set the testicle server to \"debug\". in debug mode, 
 
 - The test writes `{ debug: true }` into its scratch node's `spirit/state/app/testicle/data/preferences.json` before the node
   starts; no verb sets it, and Andy's own testicle, with no debug set, sees the whole tree as before.
-- `spirit/app/testicle/test/script-sibling-general.js`, `-node.js` and `-browser.js` are there, each with a test: in debug
-  mode the only general tests testicle sees, beside the planted worlds' own.
 - In debug mode, once the start is worked off, testicle's scripts are only those under `spirit/app/testicle/`, and the
   classifier judged only those.
 - Every planted world lives under the git-ignored `temp/` of `spirit/app/testicle/` (`.gitignore` keeps it out, git holds nothing
@@ -537,7 +535,7 @@ Cancel kills publishdata's whole process tree, so its own undo never runs, and t
 
 - Busy is one flag (goal/G49.70, Andy: *"MAKE SURE YOU CHECK THAT running status on ONE FUCKING PLACE"*, the 🛌 switching back and forth): in auto, with two suites flagged, testicle's stream carries busy true from the first job and never false between the two suites, and false once it is idle. The red reads the busy flags and the suites named in the running rows of the stream; fewer than two suites heard is a failure, so it cannot pass on one run.
 
-- The red count counts only rows of scripts on the disc (goal/G49.70, Andy's Red 583 against 79 reported on 13 December; cw found rows of a script spelled openaiChat that is gone from the disc): the red count in testicle's stream is the same after a red row of a script gone from the disc is planted as before it; a red row of a script on the disc raises it by one. The red plants the first and then the second row in testicle's own database and reads the counts of the stream.
+- The red count counts only rows of scripts on the disc (goal/G49.70, Andy's Red 583 against 79 reported on 13 December; cw found rows of a script whose folder was spelled in mixed case, gone from the disc): the red count in testicle's stream is the same after a red row of a script gone from the disc is planted as before it; a red row of a script on the disc raises it by one. The red plants the first and then the second row in testicle's own database and reads the counts of the stream.
 
 - While testicle is busy the stream never says ttl 0 and every status message carries the whole state (goal/G49.70, Andy: *"WHERE THE FUCK ARE THE STATUS BUBBLES"* after a restart in auto): the page shows the ETA and time/test tiles only while ttl is above 0, and a fresh start in auto said busy true with ttl 0 while 937 suites were owed; each message replaces the node's last one, so each carries busy, running, ttl, owed, reds and blues.
 

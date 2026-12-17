@@ -162,7 +162,7 @@ function takeNode() {
   if (!at) return Promise.resolve(true);
   const mark = process.env.SPIRIT_TESTICLE_RUN || String(process.pid);
   if (!takenNode) takenNode = fetch(at, { method: 'POST', body: mark }).then(function (r) { return r.json(); }).then(function (a) { return !!(a && a.up); }, function () { return false; });
-  const reporter = require.cache[path.join(RUN, 'spirit', 'testicle', 'testReport', 'script.js')];
+  const reporter = require.cache[path.join(RUN, 'spirit/testicle/testReport/script.js')];
   return reporter && reporter.exports && typeof reporter.exports.waits === 'function' ? reporter.exports.waits(takenNode) : takenNode;
 }
 async function handed(opts) {

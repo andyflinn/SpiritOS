@@ -33,6 +33,8 @@ const TYPE_HEX = plant('spirit/type/object/ok/script.js', typeFile({ job: LABEL,
 const TYPE_CONTENT = plant('spirit/type/object/bad/script.js', typeFile({ hash: CONTENT }));
 const TYPE_CASE = plant('spirit/zz/type/string/bad/script.js', typeFile({ sealedHash: WORD }));
 const TYPE_NONE = plant('spirit/type/object/plain/script.js', typeFile({ job: LABEL }));
+const BY_TYPE_HEX = plant('spirit/zz/ok/i.json', verb('spirit/type/object/ok/script.js', 'spirit/type/object/plain/script.js'));
+const BY_TYPE_CONTENT = plant('spirit/zz/bad/j.json', verb('spirit/type/object/ok/script.js', 'spirit/type/object/bad/script.js?'));
 
 const VERBS = 'every hash field of a verb file, request or reply, is typed spirit.type.string.hex';
 const TYPES = 'every hash member of a type is typed spirit.type.string.hex';
@@ -82,4 +84,10 @@ test.run('handed no file on a planted tree whose hash fields are all hex, both t
   put('spirit/zz/a.json', verb({ testHash: HEX + '?' }, { hash: HEX }));
   put('spirit/type/object/t/script.js', typeFile({ hash: HEX }));
   return ((await verdict('', VERBS, root)) === true && (await verdict('', TYPES, root)) === true) || false;
+}, test.limit.quick);
+test.run('a verb file whose request and reply name types is judged by their members: a hash member typed hex keeps the rule', 0.5, async function () {
+  return (await verdict(BY_TYPE_HEX, VERBS)) === true;
+}, test.limit.quick);
+test.run('a verb file whose reply names a type with a hash member typed fileContent is red', 0.5, async function () {
+  return (await verdict(BY_TYPE_CONTENT, VERBS)) === false;
 }, test.limit.quick);

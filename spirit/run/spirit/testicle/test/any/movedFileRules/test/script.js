@@ -37,3 +37,12 @@ test.run('a planted manager that holds createApp keeps the rule', 0.4, async fun
 test.run('a planted manager without createApp is red', 0.4, async function () {
   return (await verdict('breaks', '', RULE_TITLE)) === false;
 }, test.limit.quick);
+const JOB_TITLE = 'spirit/script.js requires spirit/job/processjob/script.js by its path';
+plant('keeps', 'spirit/script.js', "'use strict';\nfunction load() { return requireOne('spirit/job/processjob/script.js'); }\nmodule.exports = { load: load };\n");
+plant('breaks', 'spirit/script.js', "'use strict';\nfunction load() { return requireOne('spirit/job/processJob/script.js'); }\nmodule.exports = { load: load };\n");
+test.run('a planted spirit.js that requires spirit/job/processjob/script.js by its path keeps the rule', 0.4, async function () {
+  return (await verdict('keeps', '', JOB_TITLE)) === true;
+}, test.limit.quick);
+test.run('a planted spirit.js that requires the job by an old spelling, processJob, is red', 0.4, async function () {
+  return (await verdict('breaks', '', JOB_TITLE)) === false;
+}, test.limit.quick);

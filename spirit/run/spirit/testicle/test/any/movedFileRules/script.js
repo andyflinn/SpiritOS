@@ -85,7 +85,7 @@ if (!String(ARGS[0] || '')) {
     const c = codeText('spirit/job/script.js');
     return (['search', 'get', 'create', 'cancel', 'delete'].every(function (v) { return new RegExp('\\b' + v + '\\s*:\\s*\\{|[\'"]' + v + '[\'"]').test(c); }) && !/installJobs/.test(c)) || false;
   }, test.limit.quick);
-  const requiresProcessJob = function (rel) { return /(?:requireScript|requireOne)\(\s*['"]spirit\/job\/processJob\/script\.js['"]\s*\)/.test(codeText(rel)) || false; };
+  const requiresProcessJob = function (rel) { return /(?:requireScript|requireOne)\(\s*['"]spirit\/job\/processjob\/script\.js['"]\s*\)/.test(codeText(rel)) || false; };
   test.run('spirit/server/app/script.js requires spirit/job/processjob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/server/app/script.js'); }, test.limit.quick);
   test.run('spirit/script.js requires spirit/job/processjob/script.js by its path', 0.2, function () { return requiresProcessJob('spirit/script.js'); }, test.limit.quick);
   test.run('spirit/app/testicle/job/publishdata/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/job/publishdata/script.js') || false; }, test.limit.quick);
