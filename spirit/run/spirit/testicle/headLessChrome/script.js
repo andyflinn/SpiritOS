@@ -146,7 +146,15 @@ async function startNode(lab, port) {
     .then(function (r) { return r.json(); }).then(function (b) { return !!(b && b.debug === true); }, function () { return false; }) : false;
   return { child: child, base: base, port: at, up: up, debug: debug };
 }
-function stopChild(child) { return new Promise(function (r) { if (!child || child.exitCode !== null) return r(); child.once('exit', function () { r(); }); try { child.kill(); } catch (e) { r(); } setTimeout(r, 6000); }); }
+function stopChild(child) {
+  return new Promise(function (r) {
+    if (!child || child.exitCode !== null) return r();
+    const late = setTimeout(r, 6000);
+    const ended = function () { clearTimeout(late); r(); };
+    child.once('exit', ended);
+    try { child.kill(); } catch (e) { ended(); }
+  });
+}
 
 let takenNode = null;
 function takeNode() {

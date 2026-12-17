@@ -3,7 +3,7 @@
 
 const LOADER = require('../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/peer/server/script.js';
 const BRANCH = 'spirit/peer/script.js';
 const NAME = 'spirit.peer';
@@ -146,26 +146,29 @@ test.run('two scratch nodes come up seated on one scratch relay, A its owner and
   T.relay = await scratchRelay({ owner: auth.loadIdentity(T.a.run) });
   if (!T.relay || !T.relay.up) return false;
   T.rk = auth.loadIdentity(T.relay.run).publicKey;
-  for (const n of [T.a, T.b]) if ((await askAt(n, 'spirit.contact.add', { url: T.relay.base, label: 'Zz Relay' })).status !== 200) return false;
+  const adds = async function (n) { return (await askAt(n, 'spirit.contact.add', { url: T.relay.base, label: 'Zz Relay' })).status === 200; };
+  if (!(await adds(T.a))) return false;
   await T.a.restart();
-  await T.b.restart();
   T.streamA = listen(T.a);
   T.streamB = listen(T.b);
-  await pause(3000);
-  if ((await askAt(T.a, 'spirit.contact.claim', { key: T.rk, name: 'zzay' })).status !== 201) return false;
-  await pause(1500);
-  const inv = await postFromA({ to: T.rk, text: JSON.stringify({ app: 'relay', body: { invite: { label: 'zzbee', days: 1 } } }) }, 15000);
-  const delivered = inv.life.filter(function (e) { return e.data.status === 'delivered'; })[0];
-  const receipt = (inv.r.body && typeof inv.r.body.text === 'string' && inv.r.body.text) || (delivered && delivered.data.text) || '';
-  const said = parsed(receipt) || {};
-  const token = (said.body && said.body.invite && said.body.invite.token) || '';
-  if (!token) return false;
-  if ((await askAt(T.b, 'spirit.contact.claim', { key: T.rk, name: 'zzbee', invite: token, inviteLabel: 'zzbee' })).status !== 201) return false;
-  await pause(1500);
-  if ((await askAt(T.a, NAME + '.acquire', { publicKey: T.kb, publicLabel: 'Zz Bee' })).status !== 201) return false;
-  if ((await askAt(T.b, NAME + '.acquire', { publicKey: T.ka, publicLabel: 'Zz Ay' })).status !== 201) return false;
-  return true;
-}, test.limit.long, { why: 'it starts a scratch relay and two scratch nodes, restarts both and seats them' });
+  const made = function (n, call, args) { return until(async function () { return (await askAt(n, call, args)).status === 201; }, 10000); };
+  if (!(await made(T.a, 'spirit.contact.claim', { key: T.rk, name: 'zzay' }))) return false;
+  const invited = function () { return postFromA({ to: T.rk, text: JSON.stringify({ app: 'relay', body: { invite: { label: 'zzbee', days: 1 } } }) }, 15000); };
+  let token = '';
+  await until(async function () {
+    const inv = await invited();
+    const delivered = inv.life.filter(function (e) { return e.data.status === 'delivered'; })[0];
+    const receipt = (inv.r.body && typeof inv.r.body.text === 'string' && inv.r.body.text) || (delivered && delivered.data.text) || '';
+    const said = parsed(receipt) || {};
+    token = (said.body && said.body.invite && said.body.invite.token) || '';
+    return token !== '';
+  }, 10000);
+  if (!token || !(await adds(T.b))) return false;
+  if (!(await made(T.b, 'spirit.contact.claim', { key: T.rk, name: 'zzbee', invite: token, inviteLabel: 'zzbee' }))) return false;
+  if (!(await made(T.a, NAME + '.acquire', { publicKey: T.kb, publicLabel: 'Zz Bee' }))) return false;
+  if (!(await made(T.b, NAME + '.acquire', { publicKey: T.ka, publicLabel: 'Zz Ay' }))) return false;
+  return await until(function () { return T.streamB.events.some(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.status === 'delivered'; }); }, 10000) || false;
+}, test.limit.long, { why: 'it starts a scratch relay and two scratch nodes, restarts A and seats both, B once it holds its invite' });
 test.run('A\'s spirit.subscribe and B\'s are open, as a face of each opens it, each having heard its snapshot', 0.2, function () {
   return [T.streamA, T.streamB].every(function (s) { return !!s && s.events.some(function (e) { return e.kind === 'snapshot'; }); }) || false;
 }, test.limit.quick);
