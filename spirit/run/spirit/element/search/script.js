@@ -97,6 +97,8 @@
   }
 
   var made = 0;
+  var ROWS_MAX = 128;
+
   function create(container, options) {
     var o = options || {};
     var pre = 'probsearch-' + (++made) + '-';
@@ -254,7 +256,7 @@
       if (typeof o.visible === 'function') entries = entries.filter(function (e) { return o.visible(e.row); });
       var searching = !!words();
       var rows = order(entries, { words: words(), values: values, filters: filters, sort: sortBy, columns: columns, score: o.score, order: o.order });
-      if (Number(o.most) > 0) rows = rows.slice(0, Number(o.most));
+      rows = rows.slice(0, Number(o.most) > 0 ? Math.min(ROWS_MAX, Number(o.most)) : ROWS_MAX);
       shown = rows;
       var top = 0;
       if (searching) rows.forEach(function (w) { if (w.rank > top) top = w.rank; });
@@ -387,6 +389,13 @@
       n.hidden = !on;
       n.style.display = on ? n.shownDisplay : 'none';
     }
+    function letGo(entry) {
+      var n = entry.node;
+      entry.node = null;
+      entry.painted = null;
+      if (n && n.parentNode) n.parentNode.removeChild(n);
+      if (n && !tiles && entry.el) entry.el.mount(null);
+    }
     function keep(list, rows, how) {
       var h = frame(list);
       if (h.head) h.head.innerHTML = headHtml(how.searching).replace(/^<thead>|<\/thead>$/g, '');
@@ -411,7 +420,14 @@
         else if (!showing[k]) showNode(child, false);
         child = next;
       }
-      Object.keys(byKey).forEach(function (k2) { var e2 = byKey[k2]; if (e2.node && !showing[k2] && !e2.node.parentNode) { showNode(e2.node, false); h.body.appendChild(e2.node); } });
+      var room = ROWS_MAX - rows.length;
+      Object.keys(byKey).forEach(function (k2) {
+        var e2 = byKey[k2];
+        if (!e2.node || showing[k2]) return;
+        if (e2.gone || room <= 0) { letGo(e2); return; }
+        room -= 1;
+        if (!e2.node.parentNode) { showNode(e2.node, false); h.body.appendChild(e2.node); }
+      });
       showNode(h.root, !!rows.length);
       showNode(h.note, !rows.length);
       if (!rows.length) h.note.textContent = o.empty || 'Nothing matches.';

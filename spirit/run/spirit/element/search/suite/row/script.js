@@ -36,6 +36,7 @@
     var mount = el.mount;
     el.mount = function (hosts) {
       mount(hosts);
+      button = null;
       var cell = hosts && hosts.run;
       if (cell && !r.script) cell.innerHTML = '';
       if (cell && r.script) {

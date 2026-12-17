@@ -262,7 +262,17 @@ every element the same and still in the page; typed words put the best match fir
 the rows go back. Throughout, the table is the one first drawn, and no row element or table is taken out of the page.
 
 What it must try to break: a list rebuilt from its HTML on any change; a row element made again for a key it already
-drew; a hidden row taken out of the page; a new record that redraws its neighbours.
+drew; a hidden row taken out of the page while the page has room for it; a new record that redraws its neighbours.
+
+### 128 row elements at most (goal/G49.70)
+
+Andy: *"it's not the size of our cache limit that has the highest impact on UI performance (RAM usage), it the fact that we
+retain the ui for every row cached"*, *"i'd rather lose and rebuild the ui for rows are beyond, let's say, the first 128
+rows (based on current search string as well)"*. The list orders every row it holds, by its words, filters and sort, and
+shows the first 128. Rows hidden by a filter or a selector keep their element in the page only while shown and hidden
+together are no more than 128. Every other row has no element in the page: its values are kept and go on changing, so the
+order is the same, and its element is made again when it comes back into the first 128. A record gone from the list's branch
+takes its element with it. A list of three hundred rows is judged, in the order of its names, with words that bring up a row past the 128.
 
 - On a reconnect a search runs once more by itself (box v148): a search on the provided node's page, the node restarted, asks again with nothing typed, and its new row is drawn beside the one it held.
 
