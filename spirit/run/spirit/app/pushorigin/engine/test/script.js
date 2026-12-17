@@ -44,7 +44,7 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
   const made = git(['commit', '-q', '-m', 'the commit to push'], clone);
   W.head = (git(['rev-parse', 'HEAD'], clone).stdout || '').trim();
   return made.status === 0 && !!W.head ? true : false;
-}, test.limit.slow, { why: 'it makes a git origin and clone' });
+}, test.limit.long, { why: 'it makes a git origin and clone, and copies the tree\'s 2700 files into the clone and commits them' });
 
 test.run('run with no argument it ends well', 0.2, function () {
   if (!W.head) return false;
