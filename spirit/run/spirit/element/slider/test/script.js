@@ -114,6 +114,7 @@ test.run('with no gradient given, the slider has none', 0.2, async function () {
   const s = await seen(1);
   return (!!s && s.gradients.length === 0) || false;
 }, test.limit.slow, { why: 'the page draws the slider' });
+<<<<<<< Updated upstream
 const STOPS = {};
 const stopsOf = async function (n) {
   if (STOPS[n]) return STOPS[n];
@@ -143,3 +144,50 @@ const boundsRight = function (r) { return !!r && r.before.every(function (t, k) 
     return boundsRight(await stopsOf(n)) || false;
   }, test.limit.slow, { why: 'it moves the slider across every boundary on the page' });
 });
+=======
+const NAMES = ['zzone', 'zztwo', 'zzthree', 'zzfour', 'zzfive', 'zzsix'];
+const named = function (n, count) { return made(n, { lowest: 0, highest: count - 1, step: 1, default: 0, names: NAMES.slice(0, count) }); };
+const putAt = function (n, f) {
+  return page("(function () { var i = document.querySelector('#box" + n + " input[type=range]'); if (!i) return false; var lo = Number(i.min), hi = Number(i.max); i.focus(); i.value = String(lo + " + f + " * (hi - lo)); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); i.blur(); return true; })()");
+};
+const stopAt = async function (n, f) {
+  if ((await putAt(n, f)) !== true) return null;
+  const s = await seen(n);
+  if (!s || !(s.max > s.min)) return null;
+  const name = NAMES.filter(function (w) { return new RegExp('\\b' + w + '\\b').test(s.text); })[0] || '';
+  return { name: name, knob: (s.value - s.min) / (s.max - s.min) };
+};
+const near = function (a, b) { return Math.abs(a - b) < 0.01; };
+const COUNTS = [2, 3, 4, 6];
+test.run('with named stops, the first stop is at the left end of the track and the last at the right end, for two, three, four and six names', 0.4, async function () {
+  if (!B.loaded) return false;
+  for (const count of COUNTS) {
+    const n = 20 + count;
+    if ((await named(n, count)) !== true) return false;
+    const left = await stopAt(n, 0), right = await stopAt(n, 1);
+    if (!left || !right || left.name !== NAMES[0] || !near(left.knob, 0) || right.name !== NAMES[count - 1] || !near(right.knob, 1)) return false;
+  }
+  return true;
+}, test.limit.slow, { why: 'the page draws the slider' });
+test.run('once left, a named stop puts the knob on its own place, the stops evenly apart from end to end: stop k of n at k/(n-1) of the track', 0.4, async function () {
+  if (!B.loaded) return false;
+  for (const count of COUNTS) {
+    for (let k = 0; k < count; k++) {
+      const s = await stopAt(20 + count, k / (count - 1));
+      if (!s || s.name !== NAMES[k] || !near(s.knob, k / (count - 1))) return false;
+    }
+  }
+  return true;
+}, test.limit.slow, { why: 'the page draws the slider' });
+test.run('each boundary lies halfway between two stops: just below it the lower stop is taken, just above it the higher', 0.4, async function () {
+  if (!B.loaded) return false;
+  for (const count of COUNTS) {
+    for (let k = 0; k < count - 1; k++) {
+      const half = (k + 0.5) / (count - 1);
+      const below = await stopAt(20 + count, half - 0.01), above = await stopAt(20 + count, half + 0.01);
+      if (!below || !above || below.name !== NAMES[k] || above.name !== NAMES[k + 1]) return false;
+    }
+  }
+  return true;
+}, test.limit.slow, { why: 'the page draws the slider' });
+>>>>>>> Stashed changes
