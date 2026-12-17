@@ -9,7 +9,7 @@ const http = require('http');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, scratchFaceRelay, providedPage, findChrome, sleep, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, scratchFaceRelay, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const JS = path.join(__dirname, '..', '..', '..', '..');
 function load(file) { PAGE_LOAD.runAsPage(file); }
@@ -382,14 +382,12 @@ test.after(function () {
   try { if (chrome && chrome.sock) chrome.sock.close(); if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
   try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
   try { if (RF.R) RF.R.stop(); } catch (e) {  }
-  try { if (RF.N && RF.N.child) RF.N.child.kill(); } catch (e) {  }
-  try { if (RF.N && RF.N.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(RF.N); } catch (e) {  }
 });
-test.run('a scratch node and a scratch face relay come up', 0.2, async function () {
-  RF.N = await scratchNode();
+test.run('the provided node and a scratch face relay come up', 0.2, async function () {
+  RF.N = await providedNode({});
   RF.R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
   return RF.N.up && RF.R.up ? true : false;
-}, test.limit.slow, { why: 'it starts a scratch node and a scratch face relay' });
+}, test.limit.slow, { why: 'it asks the provided node and starts a scratch face relay' });
 test.run('a real node has a real face, logged in', 0.2, async function () {
   if (!RF.N || !RF.N.up || !RF.R || !RF.R.up) return false;
   RF.F = await faceOf(RF.N, RF.R);
