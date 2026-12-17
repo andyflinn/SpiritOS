@@ -12,7 +12,7 @@ const SUBJECT = 'spirit/element/search/contact/detail/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const SRC = fs.readFileSync(FILE, 'utf8');
 
-const { scratchNode, scratchFaceRelay, providedPage, findChrome, sleep, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, scratchFaceRelay, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const settle = async function () {
   for (let i = 0; i < 30; i++) await new Promise(function (r) { setImmediate(r); });
@@ -864,6 +864,8 @@ test.run('Of its capacity a relay\'s facts show one figure, the members it can s
 const rowsOf = function (key) { return S.stream.kept.filter(function (e) { return e.kind === 'job-updated' && e.data && e.data.id === 'spirit.contact' && e.data.data && e.data.data.row && e.data.data.row.publicKey === key; }).map(function (e) { return e.data.data.row; }); };
 const last = function (key) { const r = rowsOf(key); return r.length ? r[r.length - 1] : null; };
 const joinCode = function (relay) { return relay.mailed[0] && ((/[?&]join=([A-Za-z0-9_-]+)/.exec(relay.mailed[0].text)) || [])[1]; };
+const HEAR = 'Promise.resolve(window.spirit.requireScript("spirit/contact/script.js")).then(function (b) { window.__zzHeard = []; b.client.watch(function (k, row) { window.__zzHeard.push(JSON.stringify([k, row])); }); return true; }, function () { return false; })';
+const pageHeard = function (has) { return S.chrome.evaluate('(window.__zzHeard || []).some(function (t) { return ' + JSON.stringify(has) + '.every(function (w) { return t.indexOf(w) !== -1; }); })'); };
 const panelText = function () { return S.chrome.evaluate('document.getElementById("zzPanel").textContent').then(String); };
 const starred = async function (k) { const a = await home(S.N.base, 'spirit.contact.get', { key: k }); return !!(a.body && a.body.person && a.body.person.faceable === true); };
 
@@ -874,12 +876,10 @@ test.after(async function () {
   try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
   try { if (S.R) S.R.stop(); } catch (e) {  }
   S.others.forEach(function (o) { try { o.stop(); } catch (e) {  } });
-  try { if (S.N && S.N.child) S.N.child.kill(); } catch (e) {  }
-  try { if (S.N && S.N.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(S.N); } catch (e) {  }
 });
 
 test.run('the relay mails a join code', 0.2, async function () {
-  S.N = await scratchNode();
+  S.N = await providedNode({});
   S.R = await scratchFaceRelay({ members: [] });
   if (!S.N.up || !S.R.up) return false;
   S.me = (await home(S.N.base, 'spirit.card')).body.publicKey;
@@ -891,7 +891,7 @@ test.run('the relay mails a join code', 0.2, async function () {
   await until(function () { return S.R.mailed.length > 0; }, 5000);
   S.code = joinCode(S.R);
   return !!S.code || false;
-}, test.limit.slow, { why: 'it starts a scratch node and relay, then joins' });
+}, test.limit.slow, { why: 'it asks the provided node, starts a scratch relay, then joins' });
 test.run('Once the join code is given, the relay\'s row says it is claimed', 0.2, async function () {
   if (!S.code) return false;
   await home(S.N.base, 'spirit.contact.join', { key: S.R.relayKey, email: MAIL, code: S.code });
@@ -962,7 +962,7 @@ test.run('the row says the new label', 0.2, async function () {
   if (!S.up) return false;
   await until(function () { const r = last(S.key); return !!r && !!r.roll && r.roll.relayLabel === LABEL; }, 8000);
   return ((last(S.key) || {}).roll || {}).relayLabel === LABEL || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits for the relay\'s new label to come on the stream' });
 
 test.run('In Chrome the contact detail is mounted for the relay\'s key, told it is a relay', 0.2, async function () {
   if (!S.up) return false;
@@ -976,6 +976,8 @@ test.run('In Chrome the contact detail is mounted for the relay\'s key, told it 
   await chrome.evaluate('Promise.resolve(window.spirit.readyPromise).then(function () { return true; }, function () { return false; })');
   const mounted = await chrome.evaluate('Promise.resolve(window.spirit.requireScript("spirit/element/search/contact/detail/script.js")).then(function () { var E = window.spirit.element.search.contact.detail; if (!E || typeof E.create !== "function") return false; var h = document.createElement("div"); h.id = "zzPanel"; document.body.appendChild(h); window.__panel = E.create(h, { key: ' + JSON.stringify(S.key) + ', relay: true }); return "ok"; }, function () { return false; })');
   if (mounted !== 'ok') return false;
+  const hearing = await chrome.evaluate(HEAR);
+  if (hearing !== true) return false;
   S.chrome = chrome;
   return true;
 }, test.limit.slow, { why: 'it opens Chrome and waits for the page to start' });
@@ -1016,9 +1018,9 @@ const faceHead = 'Array.prototype.slice.call(document.querySelectorAll("#zzPanel
 const hasFaceHead = function () { return S.chrome.evaluate('!!(' + faceHead + ')'); };
 test.run('With no 😏, the relay\'s detail has no "A face name" fold', 0.2, async function () {
   if (!S.chrome) return false;
-  await sleep(1000);
-  return !(await hasFaceHead()) || false;
-}, test.limit.slow, { why: 'it waits a second for the fold not to come' });
+  const drawn = await until(function () { return S.chrome.evaluate('!!document.querySelector("#zzPanel .nd-faceable")'); }, 900);
+  return (drawn && !(await hasFaceHead())) || false;
+}, test.limit.quick);
 test.run('The home node makes the relay faceable', 0.2, async function () {
   if (!S.up) return false;
   const sOn = await home(S.N.base, 'spirit.contact.faceable', { key: S.key, faceable: true });
@@ -1091,10 +1093,10 @@ test.run('the other relay\'s row, seated and not owned, is on the stream', 0.2, 
 }, test.limit.slow, { why: 'it joins the other relay and waits for its row' });
 test.run('Nothing of the other relay\'s row reaches this relay\'s detail', 0.2, async function () {
   if (S.before === undefined) return false;
-  await sleep(1000);
+  const heard = await until(function () { return pageHeard([S.Other.relayKey, '"claimed":true']); }, 8000);
   const now = await panelText();
-  return now === S.before || false;
-}, test.limit.slow, { why: 'it waits a second to see nothing paints' });
+  return (heard && now === S.before) || false;
+}, test.limit.slow, { why: 'it waits for the page to hear the other relay\'s row' });
 
 test.run('it has a destroy', 0.2, async function () {
   if (!S.chrome) return false;
@@ -1105,11 +1107,11 @@ test.run('it has a destroy', 0.2, async function () {
 test.run('a later change neither throws nor paints', 0.2, async function () {
   if (S.mark === undefined) return false;
   await home(S.N.base, 'spirit.peer.post', { to: S.key, text: JSON.stringify({ app: 'relay', body: { relayLabel: { label: 'zzNameThree' } } }) });
-  await sleep(1500);
+  const heard = await until(function () { return pageHeard(['zzNameThree']); }, 8000);
   const threw = S.chrome.heard.slice(S.mark).filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
   const now = await panelText();
-  return (!threw.length && now.indexOf('zzNameThree') === -1) || false;
-}, test.limit.slow, { why: 'it posts a label and waits 1.5 s' });
+  return (heard && !threw.length && now.indexOf('zzNameThree') === -1) || false;
+}, test.limit.slow, { why: 'it posts a label and waits for the page to hear it' });
 
 test.run('The face form has a function saying whether it has relays to offer', 0.2, async function () {
   if (!S.chrome) return false;
@@ -1137,9 +1139,9 @@ test.run('With neither relay faceable, Info shows no face form and leaves no emp
   if (!S.Other) return false;
   const pressed = await until(function () { return S.chrome.evaluate('(function () { var e = Array.prototype.slice.call(document.querySelectorAll("*")).filter(function (x) { return x.offsetParent !== null && !x.children.length && x.textContent.trim() === "Info"; })[0]; if (e) e.click(); return !!e; }())'); }, 8000);
   if (!pressed) return false;
-  await sleep(3000);
-  return (!(await tileShown()) && !(await emptyTile())) || false;
-}, test.limit.long, { why: 'it opens Info once drawn and waits 3 s for no form' });
+  const decided = await until(function () { return S.chrome.evaluate('(function () { var b = document.querySelector("[data-info=\\"face\\"]"); return !!b && b.style.display === "none"; }())'); }, 8000);
+  return (decided && !(await tileShown()) && !(await emptyTile())) || false;
+}, test.limit.long, { why: 'it opens Info once drawn and waits for the face form to find no relay' });
 test.run('With one relay faceable, the face form comes with no reload and offers that relay alone', 0.2, async function () {
   if (!S.chrome) return false;
   if (!S.Other) return false;
@@ -1223,11 +1225,10 @@ test.run('Once this node has joined the relay, 😏 goes on', 0.2, async functio
 }, test.limit.long, { why: 'it joins the relay by mail and waits for its row' });
 test.run('it leaves the relay: its row holds no seat', 0.2, async function () {
   if (!S.Far) return false;
-  let left = null;
-  for (let i = 0; i < 8; i++) { left = await home(S.N.base, 'spirit.contact.leave', { key: S.Far.relayKey }); if (left.status < 300 || left.status === 404) break; await sleep(2000); }
+  const left = await home(S.N.base, 'spirit.contact.leave', { key: S.Far.relayKey });
   await until(function () { const r = last(S.Far.relayKey); return !!r && r.claimed === false; }, 8000);
-  return ((last(S.Far.relayKey) || {}).claimed) === false || false;
-}, test.limit.long, { why: 'it leaves the relay, retrying, and waits for its row' });
+  return (left.status < 300 && ((last(S.Far.relayKey) || {}).claimed) === false) || false;
+}, test.limit.slow, { why: 'it leaves the relay and waits for its row' });
 test.run('Leaving the relay takes 😏 away with the seat', 0.2, async function () {
   if (!S.Far) return false;
   await until(function () { return starred(S.Far.relayKey).then(function (x) { return !x; }); }, 5000);
