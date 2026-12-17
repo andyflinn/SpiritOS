@@ -11,8 +11,8 @@ page; what each face must list is read from each `spirit/app/<name>/<name>.json`
   string"*).
 - A pane row: icon, label, and the active cell at its end (*"with the (de)activate buttons at the end of each row"*).
 - A press hands the row and its key to `pick`; `refresh` asks again; `destroy` leaves its host empty.
-- Tiles: only the apps with a face, `element/script.js` (goal/G49.29; goal/G43.20; Andy: *"MAKE SURE aN APP WITHOUT
-  shell:mount NEVER SHOWS A FUCKING TILE!"*).
+- Tiles: only the active apps with a face, `element/script.js` (goal/G49.29; goal/G43.20; Andy: *"MAKE SURE aN APP WITHOUT
+  shell:mount NEVER SHOWS A FUCKING TILE!"*, and *"in :tiles mode, only activated apps will appear."*): a face app switched off has no tile, so the test needs one of each.
 - A dropdown: apps of the tree, icon and label only (no app only runs since goal/G49.32) (*"the appSelector will only show icon and
   label in the list."*).
 - The server filter hidden by default, shown by `servers: true` (goal/G43.18, Q4); the jobs-of-apps toggle stands in every pane.
@@ -21,4 +21,4 @@ Not tried here: the refresh on a forgotten branch (a connect's `forget`, goal/G4
 
 ## What its test must try to break
 
-A tile for an app without a face; something not an app of the tree in a dropdown; the active cell in a dropdown.
+A tile for an app without a face, or for one switched off; something not an app of the tree in a dropdown; the active cell in a dropdown.

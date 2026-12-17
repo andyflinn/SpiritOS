@@ -110,12 +110,13 @@ test.run('refresh asks app.search again', 0.2, async function () {
   return again === true || false;
 }, test.limit.slow, { why: 'it refreshes and waits 800 ms for the ask' });
 
-test.run('as tiles it shows only the apps with a face, element/script.js', 0.2, async function () {
+test.run('as tiles it shows only the active apps with a face, element/script.js', 0.2, async function () {
   if (loaded !== true) return false;
   await make('tiles', '{ face: "tiles" }');
-  const want = keysOf(function (a) { return a.tile; });
+  const active = JSON.parse(await chrome.evaluate('(function () { var r = spirit.app.client.rows() || {}; return JSON.stringify(Object.keys(r).filter(function (k) { return r[k] && r[k].active === true; })); }())'));
+  const want = keysOf(function (a) { return a.tile && active.indexOf(a.key) !== -1; });
   const ok = await until(function () { return shown('tiles').then(function (k) { return JSON.stringify(k) === JSON.stringify(want); }); }, 10000);
-  return (!!ok && want.length < TREE.length) || false;
+  return (!!ok && want.length > 0 && want.length < keysOf(function (a) { return a.tile; }).length) || false;
 }, test.limit.slow, { why: 'it waits for the tiles to show' });
 test.run('as a dropdown it lists apps of the tree', 0.2, async function () {
   if (loaded !== true) return false;

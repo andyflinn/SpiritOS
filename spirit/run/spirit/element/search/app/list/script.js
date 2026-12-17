@@ -42,7 +42,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
           test: function (row, on) { return face === 'tiles' || on || !OWNED.test(String((row && row.key) || '')) ? 1 : 0; } }])
         .concat([{ name: 'tiles', when: function () { return false; }, test: function (row) {
           var held = row && APPS().rows()[row.key];
-          return face !== 'tiles' || !!(held && held.shellMount === true) ? 1 : 0;
+          return face !== 'tiles' || !!(held && held.shellMount === true && held.active === true) ? 1 : 0;
         } }]),
       columns: [{ field: 'icon', label: '' }, { field: 'label', label: 'App', sort: 'text' }].concat(o.face === 'dropdown' ? [] : [{ field: 'active', label: '' }]),
       element: function (row) { return ANSWER['spirit/element/search/app/row/script.js'].create(row); },
