@@ -1354,14 +1354,14 @@ test.run('while the classification never falls, a job that waits speaks at least
   return (at.length >= 3 && widest <= 12000) || false;
 }, test.limit.long, { why: 'it runs publishdata as a process for 25 seconds, nothing ever classified' });
 
-test.run('a node whose key is not the repo owner\'s makes no commit and no push in step 5, says so, and ends 0 with its platform files written', 0.9, async function () {
+test.run('a node whose key is not the repo owner\'s publishes its platform\'s data all the same: it commits and pushes platform files and files no script record', 0.9, async function () {
   if (!WR.ready) return false;
   const was = fs.readFileSync(IDENTITY_FILE, 'utf8');
-  const heads = function () { return git(CLONE, ['rev-parse', 'HEAD']).out + ' ' + git(TMP, ['--git-dir', ORIGIN, 'rev-parse', 'master']).out; };
-  const before = heads();
+  const before = git(TMP, ['--git-dir', ORIGIN, 'rev-parse', 'master']).out;
   fs.writeFileSync(IDENTITY_FILE, JSON.stringify({ publicKey: 'zz-somebody-elses-key' }));
   let run = null;
   try { run = await publish(CLONE, ['45440', '--asks', '2'], STOOD_IN); } finally { fs.writeFileSync(IDENTITY_FILE, was); }
-  const after = heads();
-  return (run.status === 0 && after === before && /no commit and no push/.test(run.out + run.err + JSON.stringify(run.all)) && fs.existsSync(path.join(CLONE, 'platform', PLATFORM, 'README.md'))) || false;
+  const after = git(TMP, ['--git-dir', ORIGIN, 'rev-parse', 'master']).out;
+  const files = after && after !== before ? git(TMP, ['--git-dir', ORIGIN, 'diff', '--name-only', before, after]).out.split('\n').filter(Boolean) : [];
+  return (run.status === 0 && files.length > 0 && files.every(function (f) { return f.indexOf('platform/') === 0; }) && /script records: not filed/.test(run.out + run.err + JSON.stringify(run.all))) || false;
 }, test.limit.slow, { why: 'it runs publishdata and git as processes, its measurement stood in, with a node key that is not the owner\'s' });

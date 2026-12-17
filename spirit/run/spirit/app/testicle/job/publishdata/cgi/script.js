@@ -468,12 +468,6 @@ async function main() {
   let records = { told: { written: 0, left: 0 }, dir: '', files: [] };
   try { records = filedRecords(clone); } catch (e) { say('script records: not filed: ' + ((e && e.message) || e)); }
   if (!records.notOwner) say('script records: ' + records.told.written + ' filed, ' + records.told.left + ' left out, still to be classified' + (records.told.refused ? ', ' + records.told.refused + ' refused: their spec is not a valid doc' : ''));
-  const holder = ownerHolds(clone);
-  if (!holder.ok) {
-    say('no commit and no push: ' + holder.why);
-    saveTimes();
-    end(0, 'publishdata: written, not committed: ' + holder.why);
-  }
   await step(5, 'committing and pushing platform/' + platform + '/');
   const rel = 'platform/' + platform;
   const listRel = path.posix.join(path.posix.dirname(rel), 'README.md');
