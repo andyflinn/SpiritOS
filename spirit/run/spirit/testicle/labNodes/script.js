@@ -162,7 +162,7 @@ process.on('exit', function () { Array.from(held).forEach(release); });
 function noteNode(name, pid) { try { fs.writeFileSync(pidPath(name), String(pid)); } catch (e) {  } }
 function stopNode(name) {
   let pid = ''; try { pid = fs.readFileSync(pidPath(name), 'utf8').trim(); } catch (e) { return; }
-  if (pid && alive(pid)) { try { process.kill(Number(pid)); } catch (e) {  } }
+  if (pid && alive(pid)) spirit.requireScript('spirit/job/run/script.js').endTree(Number(pid));
   try { fs.unlinkSync(pidPath(name)); } catch (e) {  }
 }
 

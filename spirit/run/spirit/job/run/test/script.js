@@ -23,6 +23,22 @@ test.run('spirit/job/run/script.js exists and loads, and holds the function run'
   try { M = SPIRIT.requireScript(SUBJECT); } catch (e) { M = null; }
   return (!!M && typeof M.run === 'function') || false;
 }, test.limit.quick);
+const treeStarts = function () {
+  return new Promise(function (r) {
+    const code = 'const k = require("child_process").spawn(process.execPath, ["-e", "setInterval(function () {}, 1000)"], { detached: true, stdio: "ignore", windowsHide: true }); process.stdout.write(String(k.pid) + "\\n"); setInterval(function () {}, 1000);';
+    const p = require('child_process').spawn(process.execPath, ['-e', code], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
+    let out = '';
+    p.stdout.on('data', function (d) { out += d; if (out.indexOf('\n') !== -1) r({ parent: p.pid, child: Number(out.trim()) }); });
+    p.on('exit', function () { r({ parent: p.pid, child: Number(out.trim()) || 0 }); });
+  });
+};
+test.run('endTree ends a process and a process it started, detached', 0.4, async function () {
+  if (!M || typeof M.endTree !== 'function') return false;
+  const t = await treeStarts();
+  if (!t.child) return false;
+  M.endTree(t.parent);
+  return ((await gone(t.parent, 10000)) && (await gone(t.child, 10000))) || false;
+}, test.limit.slow, { why: 'it starts two processes and waits for both to end' });
 test.run('run answers a handle at once: a pid, kill, write, onLine, onMessage, send, and done, a promise', 0.4, function () {
   if (!M) return false;
   const h = start('setTimeout(function () {}, 300)');
@@ -102,7 +118,11 @@ test.run('limitMs ends the whole tree as kill does', 0.8, async function () {
 test.run('a process that ends while a grandchild of its own still holds its output is done when the process ends, not when the grandchild lets go', 0.9, async function () {
   if (!M) return false;
   const began = Date.now();
-  const h = start("require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 6000)'], { detached: true, stdio: 'inherit' }).unref(); process.exit(0)");
+  let grandchild = 0;
+  const h = start("const k = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 6000)'], { detached: true, stdio: 'inherit' }); k.unref(); process.stdout.write(String(k.pid) + '\\n', function () { process.exit(0); })");
+  h.onLine(function (l) { if (!grandchild) grandchild = Number(l) || 0; });
   const d = await h.done;
-  return (d.exitCode === 0 && d.ended === 'exit' && Date.now() - began < 3000) || false;
+  const ok = (d.exitCode === 0 && d.ended === 'exit' && Date.now() - began < 3000) || false;
+  if (grandchild) M.endTree(grandchild);
+  return ok;
 }, test.limit.slow, { why: 'a grandchild lives six seconds beyond the process it started' });

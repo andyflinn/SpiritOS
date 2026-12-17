@@ -13,6 +13,8 @@ to product rules) or are they tests?!"*), loaded by `spirit.requireScript`, its 
   lab there.
 - **A hand-out:** `handOutSync('node')` answers a node of `POOLS.node` under `NODES`, its tree `<root>/spirit/run`, its lock
   holding this process's pid; `release()` removes the lock.
+- **Stopping a node:** `stopNode(name)` ends the whole process tree of the pid `noteNode(name, pid)` wrote, a process the
+  node started detached included, as its app servers are (goal/G49.70: app servers outlived their node in wsl's labs).
 
 ## The snapshot handed by testicle (goal/G49.70)
 

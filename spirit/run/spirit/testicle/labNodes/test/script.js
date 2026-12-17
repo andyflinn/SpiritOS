@@ -39,6 +39,27 @@ test.run('its copy in a lab node finds the lab that node belongs to', 0.4, funct
   const r = askCopy(H.lab.run);
   return (!!r && r.found === true && r.nested === true && r.lab === LAB.LAB) || false;
 }, test.limit.slow, { why: 'a process of its own loads the lab node\'s spirit object' });
+const treeStarts = function () {
+  return new Promise(function (r) {
+    const code = 'const k = require("child_process").spawn(process.execPath, ["-e", "setInterval(function () {}, 1000)"], { detached: true, stdio: "ignore", windowsHide: true }); process.stdout.write(String(k.pid) + "\\n"); setInterval(function () {}, 1000);';
+    const p = require('child_process').spawn(process.execPath, ['-e', code], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
+    let out = '';
+    p.stdout.on('data', function (d) { out += d; if (out.indexOf('\n') !== -1) r({ parent: p.pid, child: Number(out.trim()) }); });
+    p.on('exit', function () { r({ parent: p.pid, child: Number(out.trim()) || 0 }); });
+  });
+};
+const ended = async function (pid) {
+  const at = Date.now() + 10000;
+  for (;;) { let up = true; try { process.kill(pid, 0); } catch (e) { up = e.code === 'EPERM'; } if (!up) return true; if (Date.now() > at) return false; await new Promise(function (r) { setTimeout(r, 50); }); }
+};
+test.run('stopping a lab node ends its whole process tree: the node noted and a process it started, detached', 0.4, async function () {
+  if (!H.lab) return false;
+  const t = await treeStarts();
+  if (!t.child) return false;
+  LAB.noteNode(H.lab.name, t.parent);
+  LAB.stopNode(H.lab.name);
+  return ((await ended(t.parent)) && (await ended(t.child))) || false;
+}, test.limit.slow, { why: 'it starts two processes and waits for both to end' });
 test.run('release frees the node: its lock is gone', 0.4, function () {
   if (!H.lab) return false;
   H.lab.release();
