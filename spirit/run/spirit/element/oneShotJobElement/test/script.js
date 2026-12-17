@@ -73,7 +73,7 @@ const where = function (name) {
 const typeInto = function (name, key, value) {
   return chrome.evaluate('(function () { var b = document.querySelector("#one-' + name + ' [data-part=\\"field:' + key + '\\"]"); var i = b.tagName === "INPUT" || b.tagName === "TEXTAREA" ? b : b.querySelector("input,textarea"); i.value = ' + JSON.stringify(value) + '; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); return true; }())');
 };
-const ranOut = function () { return until(function () { return chrome.evaluate('spirit.requireScript("spirit/job/script.js").then(function (J) { return !J.client.running("spirit.app.zzone"); })'); }, 8000); };
+const ranOut = function () { return until(function () { return chrome.evaluate('Promise.resolve(spirit.requireScript("spirit/job/script.js")).then(function (J) { return !J.client.running("spirit.app.zzone"); })'); }, 8000); };
 const pressRun = function (name) {
   return chrome.evaluate('(function () { var r = document.querySelector("#one-' + name + ' [data-part=run]"); var b = r.tagName === "BUTTON" ? r : r.querySelector("button"); b.click(); return true; }())');
 };
@@ -84,11 +84,12 @@ test.run('a scratch node comes up with a one-shot job app and a type with a face
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
-  return (await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000)) ? true : false;
+  if (!(await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000))) return false;
+  return (await chrome.evaluate('Promise.resolve(window.spirit.readyPromise).then(function () { return true; }, function () { return false; })')) === true || false;
 }, test.limit.slow, { why: 'it starts a scratch node with apps and opens Chrome' });
 test.run('it loads through spirit.requireScript and hands out create', 0.2, async function () {
   if (!chrome || chrome.error) return false;
-  loaded = await chrome.evaluate('spirit.requireScript("spirit/element/oneShotJobElement/script.js").then(function () { return spirit.element.oneShotJobElement && typeof spirit.element.oneShotJobElement.create === "function" ? "loaded" : "no create"; })');
+  loaded = await chrome.evaluate('Promise.resolve(spirit.requireScript("spirit/element/oneShotJobElement/script.js")).then(function () { return spirit.element.oneShotJobElement && typeof spirit.element.oneShotJobElement.create === "function" ? "loaded" : "no create"; })');
   return loaded === 'loaded' || false;
 }, test.limit.quick);
 

@@ -76,7 +76,8 @@
       try { spec = JSON.parse(String(text)); } catch (e) { spec = null; }
       var asked = spec && spec.request;
       if (typeof asked !== 'string') return asked || {};
-      return Promise.resolve(S.requireScript(asked.replace(/\?$/, ''))).then(function (T) { return (T && T.members) || {}; }, function () { return {}; });
+      var typePath = asked.replace(/\?$/, '');
+      return Promise.resolve(S.requireScript(typePath)).then(function (T) { return (T && T.members) || {}; }, function () { return {}; });
     }).then(function (request) {
       fields = ANSWER['spirit/element/introSpector/script.js'].fieldsOf(request).filter(function (f) { return !/\?$/.test(String(request[f.key])); });
       if (gone) return null;
