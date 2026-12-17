@@ -73,6 +73,7 @@ const where = function (name) {
 const typeInto = function (name, key, value) {
   return chrome.evaluate('(function () { var b = document.querySelector("#one-' + name + ' [data-part=\\"field:' + key + '\\"]"); var i = b.tagName === "INPUT" || b.tagName === "TEXTAREA" ? b : b.querySelector("input,textarea"); i.value = ' + JSON.stringify(value) + '; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); return true; }())');
 };
+const ranOut = function () { return until(function () { return chrome.evaluate('spirit.requireScript("spirit/job/script.js").then(function (J) { return !J.client.running("spirit.app.zzone"); })'); }, 8000); };
 const pressRun = function (name) {
   return chrome.evaluate('(function () { var r = document.querySelector("#one-' + name + ' [data-part=run]"); var b = r.tagName === "BUTTON" ? r : r.querySelector("button"); b.click(); return true; }())');
 };
@@ -151,7 +152,7 @@ test.run('a widgets exception of the call draws that element for its argument, i
 test.run('a value picked in a dropdown face that holds no value of its own reaches the app\'s run: the face is handed pick, and Run sends what it was told', 0.4, async function () {
   if (!drawn) return false;
   await chrome.evaluate('(function () { var o = window.__opts_zzFacePick; if (o && typeof o.pick === "function") o.pick({}, "spirit/relay/processor/script.js"); return true; }())');
-  await new Promise(function (r) { setTimeout(r, 3600); });
+  await ranOut();
   await typeInto('plain', 'word', 'pickedword');
   await pressRun('plain');
   const shown = await until(function () { return look('plain').then(function (l) { return /got pickedword pick=spirit\/relay\/processor\/script\.js/.test(l.status) ? l : null; }); }, 15000);
@@ -161,7 +162,7 @@ test.run('with nothing picked Run sends the field empty, which a job reads as al
   if (!drawn) return false;
   await mount('empty');
   await until(function () { return look('empty').then(function (l) { return l.word && l.word.there; }); }, 10000);
-  await new Promise(function (r) { setTimeout(r, 3600); });
+  await ranOut();
   await typeInto('empty', 'word', 'emptyword');
   await pressRun('empty');
   const shown = await until(function () { return look('empty').then(function (l) { return /got emptyword pick=(|undefined)$/.test(String(l.status).trim()) ? l : null; }); }, 15000);

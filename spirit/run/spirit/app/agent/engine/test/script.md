@@ -58,5 +58,5 @@ Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS
 
 ## No debug of its own (goal/G43.15)
 
-- Its interface declares no `debug` verb, and `api/debug.json` is gone. A `debug {on}` is refused.
+- Its interface declares no `debug` verb, and `api/debug.json` is gone. `debug {on}` is appServer's own, as for any server.
 - appServer's `DEBUG` switches it, as for any server, and no `config.json` is written in its `--state` folder.

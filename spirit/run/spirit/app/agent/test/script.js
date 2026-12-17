@@ -10,7 +10,7 @@ const S = require(path.join(RUN, 'spirit', 'script.js'));
 const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const BASE = '8baa09c3';
-const SELF = /spirit\/app\/agent\/test\/script\.(js|md)$/;
+const SELF = /spirit\/app\/agent\/test\/script\.(js|md|json)$/;
 
 function read(rel) { const f = path.join(RUN, rel); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : ''; }
 

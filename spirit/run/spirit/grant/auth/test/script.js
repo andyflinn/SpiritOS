@@ -509,7 +509,7 @@ test.run('a <name>Bundles.json in an app folder makes no bundle at boot', 0.2, a
   bootTree = { files: { read: {}, list: {} }, desk: { 'chat.add': {}, 'item.get': {} } };
   boot = function () { return createApiAuth({ rootDir: bootRoot, tree: function () { return Promise.resolve(bootTree); } }); };
   ownedBy = async function (a, app) { return ((await call(a, 'bundle', { op: 'search', text: '' })).items || []).map(parsed).filter(function (x) { return x && x.owner === app; }); };
-  settleBoot = async function () { for (let i = 0; i < 50; i++) await new Promise(function (r) { setImmediate(r); }); await new Promise(function (r) { setTimeout(r, 100); }); };
+  settleBoot = async function () { for (let i = 0; i < 50; i++) await new Promise(function (r) { setImmediate(r); }); };
   a1 = boot(); await settleBoot();
   all1 = ((await call(a1, 'bundle', { op: 'search', text: '' })).items || []).map(parsed);
   return (!all1.some(function (x) { return x && (x.owner === 'probe' || x.label === 'Probe agent'); })) ? true : false;
@@ -663,7 +663,6 @@ test.run('a bundle entry naming a verb the server no longer serves is gone after
   if ((await pathsOf(firstStart, 'node', 'Old deskhand')).indexOf('desk.rule.add') === -1) return false;
   const second = start();
   for (let i = 0; i < 50; i++) await new Promise(function (r) { setImmediate(r); });
-  await new Promise(function (r) { setTimeout(r, 200); });
   staleLeft = await pathsOf(second, 'node', 'Old deskhand');
   return (staleLeft.indexOf('desk.rule.add') === -1) ? true : false;
 }, test.limit.slow, { why: 'it boots the auth store twice on a scratch db' });
@@ -677,7 +676,7 @@ const DESK_VERBS = ['chat.add', 'item.get', 'remote', 'listener', 'subscribe', '
 const TESTICLE_VERBS = ['run', 'remote', 'listener', 'subscribe', 'unsubscribe'];
 const ownBundles = async function (a) { return ((await call(a, 'bundle', { op: 'search', text: '' })).items || []).map(parsed).filter(Boolean); };
 const enableRemoteOf = async function (a, server) { return (await ownBundles(a)).filter(function (x) { return x.label === 'enableRemote' && x.owner === server; }); };
-const settle = async function () { for (let i = 0; i < 50; i++) await new Promise(function (r) { setImmediate(r); }); await new Promise(function (r) { setTimeout(r, 200); }); };
+const settle = async function () { for (let i = 0; i < 50; i++) await new Promise(function (r) { setImmediate(r); }); };
 const vtree = function (verbs) { const o = {}; verbs.forEach(function (v) { o[v] = {}; }); return o; };
 test.run('at start the node gives desk, a server, a bundle enableRemote owned by desk', 0.2, async function () {
   if (!createApiAuth) return false;

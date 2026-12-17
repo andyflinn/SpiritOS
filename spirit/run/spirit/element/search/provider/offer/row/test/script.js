@@ -3,7 +3,7 @@
 
 const S = require('../../../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/element/search/provider/offer/row/script.js';
 const API = 'spirit/api/openaichat';
@@ -57,7 +57,7 @@ test.run("Delete arms: one press removes nothing, the second removes the pairing
   await page('zel.destroy(); zbox.remove(); true');
   await mountRow(await call('spirit.provider.offer.get', { id: W.pair }));
   const first = await soon("(function () { var b = window.zhosts && zhosts['delete'].querySelector('button'); if (!b) return false; b.click(); return true; }())");
-  await sleep(500);
+  await soon("!!zhosts['delete'].querySelector('button[data-armed]')");
   const kept = !!(await call('spirit.provider.offer.get', { id: W.pair }));
   await page("(function () { var b = zhosts['delete'].querySelector('button[data-armed]'); if (b) b.click(); })()");
   const gone = !!(await until(async function () { return !(await call('spirit.provider.offer.get', { id: W.pair })); }, 6000));

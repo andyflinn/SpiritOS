@@ -10,6 +10,7 @@ const { providedNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/sc
 const PLANTER = SPIRIT.requireScript('spirit/testicle/planter/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 function readRun(p) { try { return fs.readFileSync(path.join(RUN, p), 'utf8'); } catch (e) { return ''; } }
 function codeOf(p) { return readRun(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); }
 
@@ -131,7 +132,7 @@ test.run('the fs-watcher job hears a file made.txt created in its folder', 0.2, 
     "job = W.start(dir, jobs);",
     "setTimeout(function () { fs.writeFileSync(path.join(dir, 'made.txt'), 'x'); }, 1500);",
     "setTimeout(function () { process.exit(0); }, 12000);",
-  ].join('\n'), path.join(RUN, 'vendoredFolders-jobs-test'));
+  ].join('\n'), tempFolder('spirit/fs/server/test/vendoredFolders-jobs-test'));
   return /^HEARD/.test(jobsOut) ? true : false;
 }, test.limit.slow, { why: 'it runs a watcher child process and waits on it' });
 
@@ -153,7 +154,7 @@ function statusAfter(code, gone) {
     "  setTimeout(function () { const j = jobs.getJob(job.id); console.log('STATUS ' + (j ? j.status : 'none')); process.exit(0); }, 300);",
     "}, 1500);",
     "setTimeout(function () { process.exit(0); }, 12000);",
-  ].join('\n'), path.join(RUN, 'vendoredFolders-gone-test'));
+  ].join('\n'), tempFolder('spirit/fs/server/test/vendoredFolders-gone-test'));
 }
 test.run('an EPERM on a file already gone leaves spirit.fs running', 0.2, function () {
   return statusAfter('EPERM', true) === 'STATUS running' || false;
@@ -272,7 +273,7 @@ test.run("with its manifest changed back to intrinsic false, zzKept's face comes
 
 let rows = null;
 test.run('the watcher runs on a scratch folder holding an old branch, a new branch, a script.js alone and an app, and its rows are read', 0.2, function () {
-  const dir = path.join(RUN, 'fsServer-flags-test');
+  const dir = tempFolder('spirit/fs/server/test/fsServer-flags-test');
   fs.rmSync(dir, { recursive: true, force: true });
   const put = function (rel, text) { const f = path.join(dir, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
   put('spirit/zzOld/api.js', '// x\n'); put('spirit/zzOld/data.js', '// x\n');
@@ -332,7 +333,7 @@ const NEW_APPS = {
   zzBroken: { manifest: '{ "icon": "Z", "label": tr', files: ['element/script.js'] },
 };
 test.run('the watcher runs on a scratch folder holding new-style apps, each with its manifest.json, and their rows are read', 0.2, function () {
-  const dir = path.join(RUN, 'fsServer-newApps-test');
+  const dir = tempFolder('spirit/fs/server/test/fsServer-newApps-test');
   fs.rmSync(dir, { recursive: true, force: true });
   const put = function (rel, text) { const f = path.join(dir, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
   Object.keys(NEW_APPS).forEach(function (n) {

@@ -1251,7 +1251,7 @@ test.run('started as the node starts it, through the launcher with --pipe, its s
   const kid = require('child_process').spawn(process.execPath, [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/testicle/job/publishdata/cgi/script.js', '{}', '--pipe', pipe, '--state', path.join(TMP, 'served'), '--node', JSON.stringify({ name: 'zz', publicKey: 'zz', ownerKey: '' })], { cwd: RUN, env: env, stdio: 'ignore', windowsHide: true });
   const reached = function () { return new Promise(function (done) { const s = require('net').connect(pipe, function () { s.destroy(); done(true); }); s.on('error', function () { done(false); }); }); };
   let up = false;
-  for (let i = 0; i < 50 && !up && kid.exitCode === null; i++) { await new Promise(function (r) { setTimeout(r, 200); }); up = await reached(); }
+  for (let i = 0; i < 200 && !up && kid.exitCode === null; i++) { await new Promise(function (r) { setTimeout(r, 50); }); up = await reached(); }
   const alive = kid.exitCode === null;
   kid.kill();
   return (up && alive) || false;

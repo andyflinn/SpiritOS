@@ -3,6 +3,7 @@ const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const { until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
 const SUBJECT = 'spirit/app/testicle/job/classify/script.js';
 const APP = path.resolve(__dirname, '..');
@@ -47,8 +48,8 @@ test.run('limitMs ends a classifier that hangs: ended limit, the process gone', 
   if (!J) return false;
   const h = start('hang.js', { limitMs: 400 });
   const d = await h.done;
-  await sleep(100);
-  return (d.ended === 'limit' && !alive(h.pid)) || false;
+  const gone = await until(function () { return !alive(h.pid); }, 800);
+  return (d.ended === 'limit' && gone) || false;
 }, test.limit.quick);
 test.run('kill ends a classifier that hangs: ended cancelled, and the processes it started are gone', 0.6, async function () {
   if (!J) return false;
@@ -57,8 +58,8 @@ test.run('kill ends a classifier that hangs: ended cancelled, and the processes 
   for (let i = 0; i < 40 && !child; i++) await sleep(50);
   h.kill();
   const d = await h.done;
-  await sleep(150);
-  return (!!child && d.ended === 'cancelled' && !alive(h.pid) && !alive(child)) || false;
+  const gone = await until(function () { return !alive(h.pid) && !alive(child); }, 800);
+  return (!!child && d.ended === 'cancelled' && gone) || false;
 }, test.limit.quick);
 test.run('a classifier that does not exist ends at once with a non-zero exit code, and never hangs the job', 0.6, async function () {
   if (!J) return false;

@@ -3,7 +3,7 @@
 
 const S = require('../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/element/search/provider/script.js';
 const API = 'spirit/api/openaichat';
@@ -30,6 +30,7 @@ const says = function (n, words) { return soon(async function () { return (await
 const open = function (n) { return soon(function () { return page('!!T.mounts.' + n + ' && T.open(' + JSON.stringify(n) + ')'); }); };
 const press = function (n, words) { return soon(function () { return page('T.press(' + JSON.stringify(n) + ', ' + JSON.stringify(words) + ')'); }); };
 
+const painted = function () { return page('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })'); };
 test.run('a scratch node comes up with two providers and a pairing, and Chrome on its page', 0.2, async function () {
   W.node = await providedNode();
   if (!W.node || !W.node.up) return false;
@@ -56,7 +57,7 @@ test.run('opened, it offers the providers', 0.2, async function () {
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('a pick sets value to the provider\u2019s id and row to its row, with one change', 0.2, async function () {
   await press('a', 'zalpha');
-  await sleep(500);
+  await soon(function () { return page('T.mounts.a.changes > 0'); });
   const got = await page('[T.mounts.a.made.value, (T.mounts.a.made.row || {}).label, T.mounts.a.changes]');
   return (!!got && got[0] === W.alpha && got[1] === 'zalpha' && got[2] === 1) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
@@ -64,7 +65,7 @@ test.run('with ofApi, only the providers serving that api are offered', 0.2, asy
   await mount('b', { ofApi: API });
   await open('b');
   const there = await says('b', 'zalpha');
-  await sleep(500);
+  await painted();
   return (!!there && (await text('b')).indexOf('zbeta') === -1) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('the pane face is the providers\u2019 list with its Add form', 0.2, async function () {

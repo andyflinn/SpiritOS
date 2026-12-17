@@ -71,11 +71,9 @@ test.run('it prints one line on its job\'s log, saying pullorigin: ok', 0.4, asy
   while (Date.now() - t0 < 60000) {
     job = await theJob();
     const j = job && job.app && job.app.job;
-    if (printed(job).length && (!j || j.state !== 'running')) break;
-    await sleep(250);
+    if (printed(job).length && j && j.state !== 'running') break;
+    await sleep(50);
   }
-  await sleep(1500);
-  job = await theJob();
   W.lines = printed(job);
   W.job = job && job.app && job.app.job;
   return (W.lines.length === 1 && /^pullorigin: ok/.test(W.lines[0])) || false;

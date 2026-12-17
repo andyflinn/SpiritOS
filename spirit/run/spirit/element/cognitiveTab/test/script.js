@@ -25,7 +25,7 @@ async function mounted() {
   vm.runInNewContext(SRC, sandbox);
   const container = node('div');
   const made = sandbox.module.exports.create(container);
-  await new Promise(function (r) { setTimeout(r, 100); });
+  for (let i = 0; i < 20; i++) await new Promise(function (r) { setImmediate(r); });
   return { container: container, made: made, panels: panels };
 }
 
@@ -53,7 +53,7 @@ async function gapsOf(text) {
   vm.runInNewContext(SRC, sandbox);
   const container = node('div');
   const made = sandbox.module.exports.gaps(container, { file: 'spirit/zz/test/script.json' });
-  await new Promise(function (r) { setTimeout(r, 150); });
+  for (let i = 0; i < 20; i++) await new Promise(function (r) { setImmediate(r); });
   const said = container.textContent;
   made.destroy();
   return said;

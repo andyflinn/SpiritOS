@@ -136,7 +136,7 @@ const facts = async function (id) { const r = await call('item.get', { id: id },
 const rowsTo = function (key, from) { return W.node.sent.slice(from).filter(function (x) { return x.to === key; }).map(function (x) { return x.row; }); };
 const isEnd = function (r) { return !!r && r.full === true && r.end === true; };
 const pushEnded = function (key, from) { return rowsTo(key, from).some(isEnd); };
-const waitEnd = async function (key, from, ms) { for (let i = 0; i < (ms || 15000) / 100; i++) { if (pushEnded(key, from)) return true; await sleep(100); } return false; };
+const waitEnd = async function (key, from, ms) { for (let i = 0; i < (ms || 15000) / 50; i++) { if (pushEnded(key, from)) return true; await sleep(50); } return false; };
 const memberIds = [GOAL.id].concat(ITEMS);
 const wholeOf = function (rows) { return rows.filter(function (r) { return r && r.verb === 'goal.whole' && r.item; }); };
 const sideOf = function (rows) { return rows.filter(function (r) { return r && typeof r.table === 'string' && !r.verb; }); };
@@ -156,7 +156,7 @@ const startDesk = async function (name, values, sessions) {
   W.pullKids.push(spawn(process.execPath, [server, JSON.stringify(values), '--pipe', p, '--state', st], {
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }) }));
   let on = false;
-  for (let i = 0; i < 60 && !on; i++) { await sleep(150); try { on = listens(await c.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) {  } }
+  for (let i = 0; i < 180 && !on; i++) { await sleep(50); try { on = listens(await c.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) {  } }
   if (!on) return null;
   return function (verb, args, caller) { const q = {}; q[verb] = args; return c.ask({ [ID]: q }, caller).then(function (r) { return (r && r.body) || {}; }, function () { return {}; }); };
 };
@@ -181,7 +181,7 @@ test.run('a desk server starts for this suite', 0.2, async function () {
     env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }),
   });
   let up = false;
-  for (let i = 0; i < 60 && !up; i++) { await sleep(150); try { up = listens(await W.client.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) {  } }
+  for (let i = 0; i < 180 && !up; i++) { await sleep(50); try { up = listens(await W.client.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) {  } }
   if (!up) return false;
   W.up = true;
   await call('subscribe', { branch: ID }, CW);
@@ -203,11 +203,11 @@ test.run('chat.search keeps the lines since a UTC time, and before one', 0.2, as
 }, test.limit.quick);
 
 const chatRowOf = async function (text) {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 80; i++) {
     const page = W.node.pages.filter(function (o) { return o && o.table === 'chat' && o.row && o.row.text === text; })[0];
     const sent = W.node.sent.filter(function (x) { return x.to === CW.key && x.row && x.row.table === 'chat' && x.row.row && x.row.row.text === text; })[0];
     if (page && sent) return { page: page, sent: sent.row };
-    await sleep(100);
+    await sleep(50);
   }
   return { page: null, sent: null };
 };
@@ -277,7 +277,7 @@ test.run('a goal pushed whole sends its seven rows several to a post, not one po
     return rows.filter(function (r) { return r && r.verb === 'goal.whole' && r.item && String(r.item.id).indexOf(OTHER.id) === 0; }).length;
   };
   const mine = function () { return node.posts.slice(before).filter(function (p) { return p.to === CW.key; }); };
-  for (let i = 0; i < 60; i++) { await sleep(100); if (mine().reduce(function (m, p) { return m + wholeRows(p); }, 0) >= OTHER_ITEMS.length + 1) break; }
+  for (let i = 0; i < 120; i++) { await sleep(50); if (mine().reduce(function (m, p) { return m + wholeRows(p); }, 0) >= OTHER_ITEMS.length + 1) break; }
   const pushed = W.pushed = mine();
   const most = pushed.reduce(function (m, p) { return Math.max(m, wholeRows(p)); }, 0);
   const total = pushed.reduce(function (m, p) { return m + wholeRows(p); }, 0);

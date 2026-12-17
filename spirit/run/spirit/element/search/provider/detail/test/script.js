@@ -3,12 +3,12 @@
 const mountOne = function (n, id) { return page('(function () { var d = document.createElement("div"); d.id = ' + JSON.stringify(n) + '; d.setAttribute("data-t", ""); Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (x) { x.style.display = "none"; }); d.style.cssText = "position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto"; document.body.appendChild(d); var m = T.mounts[' + JSON.stringify(n) + '] = { box: d, titles: [], closed: 0 }; return spirit.requireScript(' + JSON.stringify(MODULE) + ').then(function (M) { m.made = M.create(d, { id: ' + JSON.stringify(id) + ', title: function (t) { m.titles.push(t); }, close: function () { m.closed += 1; } }); return true; }); }())'); };
 const inputs = function (n) { return page('T.shown(' + JSON.stringify(n) + ', "input").map(function (i) { return [i.type, i.value, i.placeholder, i.getAttribute("data-secret")]; })'); };
 const type = function (n, was, now) { return page('(function () { var i = T.shown(' + JSON.stringify(n) + ', "input").filter(function (x) { return ' + (was === null ? 'x.getAttribute("data-secret") === "key"' : 'x.value === ' + JSON.stringify(was)) + '; })[0]; if (!i) return false; i.focus(); i.value = ' + JSON.stringify(now) + '; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); i.blur(); return true; }())'); };
-const arm = async function (n, words) { const first = await press(n, words); await sleep(300); await page('(function () { var b = T.shown(' + JSON.stringify(n) + ', "button[data-armed]")[0]; if (b) b.click(); })()'); return first; };
+const arm = async function (n, words) { const first = await press(n, words); await soon(function () { return page('!!T.shown(' + JSON.stringify(n) + ', "button[data-armed]")[0]'); }); await page('(function () { var b = T.shown(' + JSON.stringify(n) + ', "button[data-armed]")[0]; if (b) b.click(); })()'); return first; };
 const held = function (id) { return call('spirit.provider.get', { id: id }); };
 
 const S = require('../../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/element/search/provider/detail/script.js';
 const API = 'spirit/api/openaichat';
@@ -88,7 +88,7 @@ test.run('the key says not set, and a key typed is saved, the field emptied and 
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('removing the key takes two presses', 0.2, async function () {
   await press('a', 'Remove key');
-  await sleep(500);
+  await soon(function () { return page("!!T.shown('a', 'button[data-armed]')[0]"); });
   const still = (((await held(W.alpha)) || {}).secretsSet || []).join();
   await page("(function () { var b = T.shown('a', 'button[data-armed]')[0]; if (b) b.click(); })()");
   const gone = await soon(async function () { return (((await held(W.alpha)) || {}).secretsSet || ['x']).length === 0; });

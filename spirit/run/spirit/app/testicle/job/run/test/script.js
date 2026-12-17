@@ -3,6 +3,7 @@ const LOADER = require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const { until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
 const SUBJECT = 'spirit/app/testicle/job/run/script.js';
 const APP = path.resolve(__dirname, '..');
@@ -46,8 +47,8 @@ test.run('limitMs ends a suite that hangs: ended limit, the process gone', 0.6, 
   if (!J) return false;
   const h = start('hang.js', { limitMs: 400 });
   const d = await h.done;
-  await sleep(100);
-  return (d.ended === 'limit' && !alive(h.pid)) || false;
+  const gone = await until(function () { return !alive(h.pid); }, 800);
+  return (d.ended === 'limit' && gone) || false;
 }, test.limit.quick);
 test.run('kill ends a suite that hangs: ended cancelled, and the processes it started are gone', 0.6, async function () {
   if (!J) return false;
@@ -56,8 +57,8 @@ test.run('kill ends a suite that hangs: ended cancelled, and the processes it st
   for (let i = 0; i < 40 && !child; i++) await sleep(50);
   h.kill();
   const d = await h.done;
-  await sleep(150);
-  return (!!child && d.ended === 'cancelled' && !alive(h.pid) && !alive(child)) || false;
+  const gone = await until(function () { return !alive(h.pid) && !alive(child); }, 800);
+  return (!!child && d.ended === 'cancelled' && gone) || false;
 }, test.limit.quick);
 test.run('a suite that does not exist ends at once with a non-zero exit code, and never hangs the job', 0.6, async function () {
   if (!J) return false;
@@ -70,12 +71,10 @@ test.run('a suite whose starter dies (testicle switched off, its node gone) does
   const starter = require('child_process').spawn(process.execPath, ['-e', holder], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] });
   let pid = 0;
   starter.stdout.on('data', function (d) { const m = /suite (\d+)/.exec(String(d)); if (m) pid = Number(m[1]); });
-  const until = Date.now() + 8000;
-  while (!pid && Date.now() < until) await sleep(100);
+  await until(function () { return pid !== 0; }, 8000);
   if (!pid || !alive(pid)) { try { starter.kill('SIGKILL'); } catch (e) { } return false; }
   starter.kill('SIGKILL');
-  const end = Date.now() + 5000;
-  while (alive(pid) && Date.now() < end) await sleep(200);
+  await until(function () { return !alive(pid); }, 5000);
   const left = alive(pid);
   if (left) { try { process.kill(pid, 'SIGKILL'); } catch (e) { } }
   return !left || false;

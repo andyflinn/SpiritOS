@@ -3,7 +3,7 @@
 
 const S = require('../../../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/element/search/provider/offer/list/script.js';
 const API = 'spirit/api/openaichat';
@@ -30,6 +30,7 @@ const says = function (n, words) { return soon(async function () { return (await
 const open = function (n) { return soon(function () { return page('!!T.mounts.' + n + ' && T.open(' + JSON.stringify(n) + ')'); }); };
 const press = function (n, words) { return soon(function () { return page('T.press(' + JSON.stringify(n) + ', ' + JSON.stringify(words) + ')'); }); };
 
+const painted = function () { return page('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })'); };
 test.run('a scratch node comes up with two providers and a pairing, and Chrome on its page', 0.2, async function () {
   W.node = await providedNode();
   if (!W.node || !W.node.up) return false;
@@ -50,7 +51,7 @@ test.run('as a dropdown it offers the pairings, and a pick is told to pick', 0.2
   await open('a');
   const there = await says('a', 'zpairone');
   await press('a', 'zpairone');
-  await sleep(300);
+  await soon(function () { return page('T.mounts.a.picked.length > 0'); });
   const got = await page('T.mounts.a.picked');
   return (!!there && !!got && got.length === 1 && got[0][0] === 'zpairone' && got[0][1] === W.pair) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
@@ -64,7 +65,7 @@ test.run('with both filters set, the user sees neither', 0.2, async function () 
   await mount('c', { face: 'dropdown', ofApi: API, provider: W.alpha });
   await open('c');
   const there = await says('c', 'zpairone');
-  await sleep(500);
+  await painted();
   const t = await text('c');
   return (!!there && t.indexOf('all apis') === -1 && t.indexOf('all providers') === -1) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
@@ -72,7 +73,7 @@ test.run('with the api set, the user still has the providers', 0.2, async functi
   await mount('d', { face: 'dropdown', ofApi: API });
   await open('d');
   const there = await says('d', 'all providers');
-  await sleep(500);
+  await painted();
   return (!!there && (await text('d')).indexOf('all apis') === -1) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('the mounter\u2019s provider narrows what is offered', 0.2, async function () {
@@ -84,7 +85,7 @@ test.run('the mounter\u2019s provider narrows what is offered', 0.2, async funct
 test.run('in a pane of no one provider there is no Add', 0.2, async function () {
   await mount('f', { face: 'pane', ofApi: API });
   const there = await says('f', 'zpairone');
-  await sleep(500);
+  await painted();
   return (!!there && (await page("T.shown('f', 'button').some(function (b) { return b.textContent.trim() === 'Add'; })")) === false) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('in a pane of one provider an add the node refuses says why', 0.2, async function () {

@@ -7,7 +7,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SUBJECT = 'spirit/app/testicle/turn/script.js';
 
 let U = null;
-const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+const settled = function () { return new Promise(function (r) { setImmediate(r); }); };
 const watch = function (p) { const w = { done: false }; p.then(function (v) { w.done = true; w.value = v; }); return w; };
 
 test.run('spirit/app/testicle/turn/script.js exists and loads, handing out open', 0.2, function () {
@@ -32,10 +32,10 @@ test.run('a classify asked while a run is held waits, and is answered when the r
   const t = U.open();
   const run = await t.take('run');
   const w = watch(t.take('classify'));
-  await sleep(100);
+  await settled();
   const waited = w.done === false;
   run();
-  await sleep(100);
+  await settled();
   return (waited && w.done === true && t.holder() === 'classify') || false;
 }, test.limit.quick);
 test.run('a run asked while a classify is held waits too, and a second run while a run is held waits: one thing at a time', 0.6, async function () {
@@ -43,12 +43,12 @@ test.run('a run asked while a classify is held waits too, and a second run while
   const t = U.open();
   const c = await t.take('classify');
   const a = watch(t.take('run'));
-  await sleep(100);
+  await settled();
   const first = a.done === false;
   c();
-  await sleep(100);
+  await settled();
   const second = watch(t.take('run'));
-  await sleep(100);
+  await settled();
   return (first && a.done === true && second.done === false) || false;
 }, test.limit.quick);
 test.run('with a run and a classify both waiting, the classify goes first when the turn is released', 0.6, async function () {
@@ -58,7 +58,7 @@ test.run('with a run and a classify both waiting, the classify goes first when t
   const order = [];
   const r = t.take('run').then(function (rel) { order.push('run'); rel(); });
   const c = t.take('classify').then(function (rel) { order.push('classify'); rel(); });
-  await sleep(50);
+  await settled();
   hold();
   await Promise.all([r, c]);
   return order.join() === 'classify,run' || false;
@@ -69,7 +69,7 @@ test.run('the waiting of one kind are answered in the order they asked', 0.6, as
   const hold = await t.take('classify');
   const order = [];
   const ps = [1, 2, 3].map(function (n) { return t.take('run').then(function (rel) { order.push(n); rel(); }); });
-  await sleep(50);
+  await settled();
   hold();
   await Promise.all(ps);
   return order.join() === '1,2,3' || false;
@@ -80,10 +80,10 @@ test.run('a release called twice frees the turn once: it never frees the next ho
   const a = await t.take('run');
   const b = watch(t.take('run'));
   a();
-  await sleep(50);
+  await settled();
   a();
   const c = watch(t.take('run'));
-  await sleep(50);
+  await settled();
   return (b.done === true && c.done === false && t.busy() === true) || false;
 }, test.limit.quick);
 test.run('a kind that is neither run nor classify is refused', 0.4, async function () {

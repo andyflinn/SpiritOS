@@ -28,6 +28,7 @@ function run(words, input) {
   if (input !== undefined) kid.stdin.end(input); else kid.stdin.end();
   return H.until(function () { return Promise.resolve(p.ended); }, 120000).then(function () { if (!p.ended) { try { kid.kill(); } catch (e) {  } } return p; });
 }
+const waiting = function () { return H.until(function () { return fs.existsSync(path.join(W.node.run, 'spirit', 'state', 'console', 'wait.pid')) && fs.existsSync(path.join(W.node.run, 'spirit', 'state', 'console', 'since.json')); }, 5000); };
 const go = function (line) { return run(line.split(' ')); };
 const asError = function (out) { const t = String(out).trim(); try { const e = JSON.parse(t); return e !== null && typeof e === 'object' && t === JSON.stringify(e, null, 2); } catch (x) { return false; } };
 const refused = function (p, before) { return p.ended && asError(p.out) && at() === before; };
@@ -267,7 +268,7 @@ const LISTEN = 'call=zzwait.listener by=andy';
 const TIMEOUT_S = 3;
 const waitWith = async function (whileWaiting) {
   const p = run(['wait']);
-  if (whileWaiting) { await H.sleep(1000); whileWaiting(); }
+  if (whileWaiting) { await waiting(); whileWaiting(); }
   return p;
 };
 const timedOut = function (p) { return p.ended && p.code !== 0 && p.code !== 1 && p.code !== null && String(p.out).trim() !== ''; };
@@ -341,7 +342,7 @@ test.run('a bundle whose entries are all by bob does not wake call=zzwait.listen
 test.run('one wait at a time: a second wait while one runs is refused and ends 1', 0.4, async function () {
   if (!up()) return false;
   const first = run(['wait']);
-  await H.sleep(1000);
+  await waiting();
   const second = await go('wait');
   const one = await first;
   return (timedOut(one) && second.ended && second.code === 1 && second.out.indexOf('no-such-command') === -1) || false;
@@ -349,7 +350,7 @@ test.run('one wait at a time: a second wait while one runs is refused and ends 1
 test.run('a wait-row added while a wait runs is still in wait list once that wait has ended', 0.4, async function () {
   if (!up()) return false;
   const first = run(['wait']);
-  await H.sleep(1000);
+  await waiting();
   await go('wait add call=zzwait.later z=1');
   arrive(zz('ping', { x: 3 }));
   const one = await first;

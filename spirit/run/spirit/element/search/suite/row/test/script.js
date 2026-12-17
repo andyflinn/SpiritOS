@@ -65,9 +65,9 @@ test.run('its fields are the run button first, then the suite\'s filename, then 
   const names = s.fields.map(function (f) { return f.name; });
   return JSON.stringify(names) === JSON.stringify(['run', 'suite', 'status']) || false;
 }, test.limit.quick);
-test.run('the suite cell names the suite by the folder it tests, escaped: spirit/<a> for spirit/<a>/test/script.js', 0.2, function () {
+test.run('the suite cell names the suite by the last name of the folder it tests, escaped: <a> for spirit/<a>/test/script.js', 0.2, function () {
   if (!s) return false;
-  return paint('suite', { suite: 'spirit/<a>/test/script.js' }) === 'spirit/&lt;a&gt;' || false;
+  return paint('suite', { suite: 'spirit/<a>/test/script.js' }) === '&lt;a&gt;' || false;
 }, test.limit.quick);
 test.run('the statuses "needs running" and "still red" are shown red, and "green" is shown green', 0.2, function () {
   if (!s) return false;

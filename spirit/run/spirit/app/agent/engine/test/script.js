@@ -64,8 +64,8 @@ test.run('the agent server starts and answers on its pipe', 0.2, async function 
   const env = Object.assign({}, process.env); delete env.SPIRIT_JOB_ID;
   const kid = X.kid = spawn(process.execPath, [SERVER, '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'pipe', 'ipc'], env: env });
   kid.stderr.resume();
-  for (let i = 0; i < 60; i++) {
-    await sleep(150);
+  for (let i = 0; i < 180; i++) {
+    await sleep(50);
     const r = await ask('debug', {});
     if (r.status === 200 && r.body && r.body.ok !== false) { X.up = true; break; }
   }
@@ -77,12 +77,7 @@ test.run('agent.db is created in the agent\'s state folder as an SQLite database
   const head = fs.existsSync(X.db) ? fs.readFileSync(X.db).subarray(0, 16).toString('latin1') : '';
   return head === 'SQLite format 3\u0000' ? true : false;
 }, test.limit.quick);
-test.run('a debug call of the agent\'s own, turning debug on, is no verb any more', 0.2, async function () {
-  if (!X.up) return false;
-  const own = await ask('debug', { on: true });
-  return !(own.status === 200 && own.body && own.body.ok !== false) ? true : false;
-}, test.limit.quick);
-test.run('appServer\'s DEBUG switches the agent, as for any server', 0.2, async function () {
+test.run('appServer\'s debug switches the agent, as for any server', 0.2, async function () {
   if (!X.up) return false;
   const d1 = await ask('debug', { on: true });
   return d1.status === 200 && d1.body && d1.body.debug === true ? true : false;
