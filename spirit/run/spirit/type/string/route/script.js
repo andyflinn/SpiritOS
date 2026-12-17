@@ -3,7 +3,16 @@
   var MAX_BYTES = 260;
   function bytes(s) { return new TextEncoder().encode(s).length; }
   function no(why) { throw new Error(why); }
-  function word() { var S = (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); return S.requireScript('spirit/type/string/word/script.js'); }
+  var WORD_TYPE = null;
+  var wordAsked = root && root.spirit && typeof root.spirit.requireScript === 'function' ? root.spirit.requireScript('spirit/type/string/word/script.js') : null;
+  if (wordAsked && typeof wordAsked.then === 'function') wordAsked.then(function (m) { WORD_TYPE = m; }, function () {  }); else WORD_TYPE = wordAsked;
+  function word() {
+    if (WORD_TYPE && typeof WORD_TYPE.isValid === 'function') return WORD_TYPE;
+    var S = (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);
+    var m = S ? S.requireScript('spirit/type/string/word/script.js') : null;
+    if (m && typeof m.isValid === 'function') { WORD_TYPE = m; return m; }
+    throw new Error('a route needs spirit.type.string.word, not loaded yet');
+  }
   var T = {
     MAX_BYTES: MAX_BYTES,
     defaultValue: function () { return 'spirit'; },

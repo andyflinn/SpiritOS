@@ -74,7 +74,10 @@
     }).then(function (text) {
       var spec = null;
       try { spec = JSON.parse(String(text)); } catch (e) { spec = null; }
-      var request = (spec && spec.request) || {};
+      var asked = spec && spec.request;
+      if (typeof asked !== 'string') return asked || {};
+      return Promise.resolve(S.requireScript(asked.replace(/\?$/, ''))).then(function (T) { return (T && T.members) || {}; }, function () { return {}; });
+    }).then(function (request) {
       fields = ANSWER['spirit/element/introSpector/script.js'].fieldsOf(request).filter(function (f) { return !/\?$/.test(String(request[f.key])); });
       if (gone) return null;
       task = ANSWER['spirit/element/monitor/task/script.js'].create(taskBox, { id: dir.split('/').join('.'), args: args, fields: fieldsBox, button: options && options.button, quiet: options && options.quiet });

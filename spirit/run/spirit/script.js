@@ -144,6 +144,11 @@
   function check(name, spec, args) {
     var a = args === undefined ? {} : args;
     if (!isPlain(a)) return refusal('bad-request', name + ': its arguments are an object');
+    if (typeof spec === 'string') {
+      var mod = typeModule(spec);
+      if (mod && isPlain(mod.members)) return fieldsFault(name, mod.members, a, '', 0);
+      return valueFault(name, spec, a, 'arguments', 0);
+    }
     return fieldsFault(name, spec, a, '', 0);
   }
   check.MAX_DEPTH = 4;
@@ -269,10 +274,12 @@
       var spec = def.verbs[verb];
       var name = fam + '.' + verb;
       if (!spec) return Promise.reject(refusal('no-such-verb', 'the ' + fam + ' branch has no verb ' + verb));
-      var bad = check(name, spec, args);
-      if (bad) return Promise.reject(bad);
-      var send = function () { return ask(name, args || {}); };
-      return Promise.resolve(isSearch(verb) ? serialized(verb, args, send) : send()).then(function (r) {
+      return typesReady([spec, (def.replies || {})[verb]]).then(function () {
+        var bad = check(name, spec, args);
+        if (bad) throw bad;
+        var send = function () { return ask(name, args || {}); };
+        return isSearch(verb) ? serialized(verb, args, send) : send();
+      }).then(function (r) {
         var status = r && r.status;
         if (status >= 200 && status < 300) {
           var got = r.body !== undefined && r.body !== null ? r.body : {};
@@ -298,9 +305,11 @@
       out.verb = function (which) {
         var w = typeof which === 'string' ? which : (which && typeof which.which === 'string' ? which.which : '');
         var args = { branch: fam, which: w };
-        var bad = SPIRIT_VERBS.verb ? check('spirit.verb', SPIRIT_VERBS.verb, args) : null;
-        if (bad) return Promise.reject(bad);
-        return Promise.resolve(ask('spirit.verb', args)).then(function (r) {
+        return typesReady([SPIRIT_VERBS.verb, SPIRIT_REPLIES.verb]).then(function () {
+          var bad = SPIRIT_VERBS.verb ? check('spirit.verb', SPIRIT_VERBS.verb, args) : null;
+          if (bad) throw bad;
+          return ask('spirit.verb', args);
+        }).then(function (r) {
           var status = r && r.status;
           if (status >= 200 && status < 300) {
             var got = r.body !== undefined && r.body !== null ? r.body : {};
@@ -318,6 +327,8 @@
       out[verb] = function (args) {
         var a = args || {};
         return Promise.resolve(requireOne('spirit/server/app/verbs/script.js')).then(function (built) {
+          return typesReady(built.verbs[verb]).then(function () { return built; });
+        }).then(function (built) {
           var bad = check(fam + '.' + verb, built.verbs[verb], a);
           if (bad) throw bad;
           return Promise.resolve(ask(fam + '.' + verb, a)).then(function (r) {
@@ -485,7 +496,7 @@
       var v = String(names[i]);
       var at = dir + '/' + v + '.json';
       var o = parse(read(at));
-      if (!isPlain(o) || !isPlain(o.request)) throw refusal('no-verb-file', at + ' holds no request object');
+      if (!isPlain(o) || !(isPlain(o.request) || typeof o.request === 'string')) throw refusal('no-verb-file', at + ' holds no request');
       table[v] = o.request;
       if (Object.prototype.hasOwnProperty.call(o, 'reply')) replies[v] = o.reply;
     }
@@ -523,6 +534,30 @@
       mod.replies = t.replies;
       return mod;
     });
+  }
+  function typePathsIn(x, out) {
+    if (typeof x === 'string') {
+      var bare = x.charAt(x.length - 1) === '?' ? x.slice(0, -1) : x;
+      if (/^spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js$/.test(bare)) out.push(bare);
+    } else if (Array.isArray(x)) x.forEach(function (y) { typePathsIn(y, out); });
+    else if (isPlain(x)) Object.keys(x).forEach(function (k) { typePathsIn(x[k], out); });
+    return out;
+  }
+  var typesAsked = Object.create(null);
+  function typesReady(x) {
+    if (isNode()) return Promise.resolve();
+    return Promise.all(typePathsIn(x, []).map(function (q) { return typeLoaded(q, []); })).then(function () {});
+  }
+  function typeLoaded(q, chain) {
+    if (chain.indexOf(q) !== -1) return Promise.resolve();
+    if (!typesAsked[q]) {
+      var mine = chain.concat([q]);
+      typesAsked[q] = Promise.resolve().then(function () { return self.requireScript(q); }).then(function (m) {
+        if (!m || !isPlain(m.members)) return null;
+        return Promise.all(typePathsIn(m.members, []).map(function (r) { return typeLoaded(r, mine); }));
+      }, function () { return null; });
+    }
+    return typesAsked[q];
   }
   function nodeFiles() { return nodeLoad('spirit/fs/fileSystem/script.js'); }
   var requiredOnce = Object.create(null);

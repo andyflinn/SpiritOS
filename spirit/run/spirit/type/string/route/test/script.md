@@ -15,3 +15,5 @@ An object of static functions; what every type file holds and keeps (defaultValu
 - 260 bytes pass, 261 throw; 108 bytes pass (the old path limit is not the route limit).
 - MAX_BYTES is 260 and the description says so; defaultValue is valid.
 - A route is judged through the word type: when the type refuses every word, the route throws (the type is called at ask time).
+
+- It asks for spirit.type.string.word when it loads, so on a page it is there before a check (goal/G49.70: asked only inside the check, a page got a promise and every check threw).

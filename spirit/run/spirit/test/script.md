@@ -64,6 +64,11 @@ Every member function checks its arguments and then calls one of the two.
 - **Answers** a promise of the node's reply body.
 - **Before it leaves**, every argument is checked: one the verb does not name refuses `no-such-argument`; a missing
   one, or one breaking its rule, `bad-request`. The node checks everything again.
+- **A request given as one type** (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, *"NO REQUEST GOES
+  ON A WIRE WITHOUT BEING CHECKED THROUGH <branch>/script.js"*): a verb file whose request is a type's path is checked against
+  that type's members, exactly as a list of fields is; a request the check refuses never goes on the wire, the node is asked
+  nothing. On a page the types a call names (its request's and its reply's, and the types their members name) are loaded
+  before the call is checked, at call time, never while a branch loads; a type not loaded would judge nothing.
 - **A refusal from the node** rejects with its code, its own words (its error, else the first line of a plain-text
   answer) and its status.
 - A dotted verb is also there in camel case (`line.write` as `lineWrite`). Each branch has the names its own
@@ -373,7 +378,7 @@ refuses not-found.
   request and a reply naming `branches`; `spirit/verb.json` a request naming `branch` and `which` and a reply naming
   `verbs`. The old tree reader is `spirit.branch()`, among the helpers in node and on a page.
 - Point 5: a peer branch's call goes as a post of kind `'call'`, `{ call: '<branch>.<verb>', args }`.
-- Point 4: in the tracked tree no script outside a test folder quotes the word api as a string; no script or doc names
+- Point 4: in the tracked tree no script outside a test folder quotes the word api as a string, but the offer's own field of that name (a list's `name`/`field`, the offer table, a type's members and default); no script or doc names
   the old tree reader, the relay's api verb or the nested list ask; no doc quotes the word as a string; no element list
   takes the option api with a script path;
   the old search api folder is gone and `search/branch/` holds `list`, `row`, `detail`, `verb`; the relay has no verb
@@ -417,7 +422,7 @@ Andy: *"NO FUCKING GAPS"*, *"only spirit.publish and spirit.subscribe may carry 
 - says both its request and its reply (contact get, net fetch and relay faceCall say no reply today);
 - holds no field of the open payload type (spirit/type/object/payload) unless it is publish or subscribe;
 - publish says id, status, data, logMessage and app, only its data open;
-- subscribe, relay stream, faceEvents, faceFeed and faceAnswer say a reply that is not empty; fs delete, fs save and job delete say an empty one, as they answer nothing;
+- subscribe, relay stream and faceEvents say a reply that is not empty; fs delete, fs save, job delete, relay faceFeed and faceAnswer say an empty one, as they answer nothing (the relay's upload answers {});
 - none of the fifteen files found open today holds the open type any more.
 
 ## Subscribe names its branches (goal/G49.52)

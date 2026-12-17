@@ -368,7 +368,11 @@ function checkedHandler(call, branch, verb, handler) {
       const bad = spirit.checkArgs(call, (branch && branch.verbs && branch.verbs[verb]) || {}, args);
       if (bad) { answered(res, spirit.checkRefusal(bad)); return null; }
       return handler(req, reply === undefined || reply === ANY_TEXT || String(call).indexOf('spirit.api.') === 0 ? res : replyChecked(call, reply, res));
-    }, function () { return handler(req, res); });
+    }, function (e) {
+      if (e && e.statusCode === 413) { answered(res, { status: 413, body: { ok: false, code: 'too-big', error: call + ': its body is too large' } }); return null; }
+      answered(res, spirit.checkRefusal(Object.assign(new Error(call + ': its body is no JSON object'), { code: 'bad-request' })));
+      return null;
+    });
   };
 }
 
@@ -568,6 +572,12 @@ try {
 
 let peerRouter = null;
 
+function requestFields(r) {
+  if (typeof r !== 'string') return r && typeof r === 'object' && !Array.isArray(r) ? r : {};
+  let T = null;
+  try { T = spirit.requireScript(r.replace(/\?$/, '')); } catch (e) { T = null; }
+  return T && T.members && typeof T.members === 'object' ? T.members : {};
+}
 const loopbackVerbs = (function nodeBranches() {
   const answer = Object.create(null);
   const shapes = Object.create(null);
@@ -578,7 +588,7 @@ const loopbackVerbs = (function nodeBranches() {
     Object.keys(declarations || {}).forEach(function (v) {
       const d = declarations[v];
       answer[ns + '.' + v] = d.handler;
-      shapes[ns][v] = { request: d.request, reply: d.reply };
+      shapes[ns][v] = { request: requestFields(d.request), reply: d.reply };
     });
     if (dir) folders[ns] = String(dir);
   }
@@ -687,7 +697,7 @@ function servedTree() {
     table[b].forEach(function (v) {
       const read = function (dir) { try { return JSON.parse(fs.readFileSync(path.join(ROOT_DIR, dir, v + '.json'), 'utf8')); } catch (e) { return null; } };
       const file = read(spirit.slashedPath(b)) || read('spirit/server/app/verbs');
-      out[b][v] = { request: file && file.request && typeof file.request === 'object' ? file.request : {}, reply: (file && file.reply) || {} };
+      out[b][v] = { request: requestFields(file && file.request), reply: (file && file.reply) || {} };
     });
   });
   return out;

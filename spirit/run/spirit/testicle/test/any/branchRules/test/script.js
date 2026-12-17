@@ -179,6 +179,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
   test.run('the rule is run on two scripts in two branches, handed that node as testicle hands one', 0.2, async function () {
     if (!H.base || !COPY.run) return false;
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
+    delete env.SPIRIT_WORLD_ASK;
     H.out = await new Promise(function (resolve) {
       const kid = require('child_process').spawn(process.execPath, [RUNNER()].concat(SCRIPTS), { cwd: COPY.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
       let out = '';
@@ -219,6 +220,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
   test.run('judged against that node, its verbs and its placing are red', 0.4, async function () {
     if (!H.base || !COPY2.run) return false;
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
+    delete env.SPIRIT_WORLD_ASK;
     const out = await new Promise(function (resolve) {
       const kid = require('child_process').spawn(process.execPath, [path.join(COPY2.run, 'spirit', 'testicle', 'run', 'node', 'script.js'), 'spirit/zznewshape/script.js'], { cwd: COPY2.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
       let o = '';
@@ -234,6 +236,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
   const ZZ_DRIFT = ZZ_NEW['script.js'].replace("ping: { word: 'spirit/type/string/word/script.js' }", "ping: { word: 'spirit/type/number/integer/script.js' }");
   const runAlone = function (copyRun) {
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
+    delete env.SPIRIT_WORLD_ASK;
     return new Promise(function (resolve) {
       const kid = require('child_process').spawn(process.execPath, [path.join(copyRun, 'spirit', 'testicle', 'run', 'node', 'script.js'), 'spirit/zznewshape/script.js'], { cwd: copyRun, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
       let o = '';

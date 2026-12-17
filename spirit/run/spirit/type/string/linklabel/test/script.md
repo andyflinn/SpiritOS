@@ -14,3 +14,5 @@ An object of static functions; what every type file holds and keeps (defaultValu
 - The limit is in bytes: 32 two-byte characters pass, 33 throw.
 - MAX_BYTES is 64, the description says so and names the brace; defaultValue is valid.
 - A link label is judged through the label type: when the type refuses every label, it throws (the type is called at ask time).
+
+- It asks for spirit.type.string.label when it loads, so on a page it is there before a check (goal/G49.70: asked only inside the check, a page got a promise and every check threw).

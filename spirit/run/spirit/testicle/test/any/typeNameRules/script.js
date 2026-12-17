@@ -45,7 +45,7 @@ if (!String(ARGS[0] || '')) {
   const requestOf = function (f) {
     let j = null;
     try { j = JSON.parse(rawText(f)); } catch (e) { return null; }
-    return !j || typeof j.request !== 'object' || Array.isArray(j.request) || j.request === null ? null : j.request;
+    return !j || typeof j !== 'object' ? null : SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(SH.run, j.request);
   };
   test.over('every argument of a verb\'s .json names its type file by its full path, spirit/type/<...>/script.js, and that file is there', 0.6, function () {
     const verbs = productJson().filter(function (f) { return requestOf(f) !== null; });

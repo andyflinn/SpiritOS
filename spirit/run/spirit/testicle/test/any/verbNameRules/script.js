@@ -17,7 +17,7 @@ function checks(scriptPath, tools) {
     if (!/\.json$/.test(rel) || /(^|\/)(test|state)\//.test(rel) || VENDORED.holds(rel)) return null;
     let v = null;
     try { v = JSON.parse(fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8')); } catch (e) { return null; }
-    return v && typeof v === 'object' && v.request && typeof v.request === 'object' && !Array.isArray(v.request) ? v.request : null;
+    return v && typeof v === 'object' && !Array.isArray(v) ? SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(RUN, v.request) : null;
   };
   const files = function () {
     if (asked) return requestOf(asked) ? [asked] : [];

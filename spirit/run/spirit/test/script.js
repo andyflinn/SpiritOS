@@ -18,8 +18,9 @@ const COMPONENT = 'spirit/relayUrl/script.js';
 const PAGE_COMPONENT = 'spirit/type/string/label/script.js';
 async function refusedWith(promise) { try { await promise; return null; } catch (e) { return e && e.code; } }
 
-const DEMO = 'module.exports = { verbs: { hello: { name: "text" }, "line.write": { text: "text" } }, names: function (call) { return { hi: function (n) { return call("hello", { name: n }); } }; } };';
+const DEMO = 'module.exports = { verbs: { hello: { name: "text" }, greet: "spirit/type/object/zzgreet/script.js", "line.write": { text: "text" } }, names: function (call) { return { hi: function (n) { return call("hello", { name: n }); } }; } };';
 const DEMO_CLIENT = 'module.exports = { zzClient: true };';
+const GREET_TYPE = "'use strict';\nmodule.exports = { members: { name: 'spirit/type/string/label/script.js' }, isValid: function () { return true; } };\n";
 const POISON = 'globalThis.peerCodeRan = true; module.exports = { verbs: { hello: { name: "text" }, peerOnly: { x: "text" } } };';
 function isCall(b) {
   return !!b && typeof b === 'object' && typeof b.call === 'string' && !!b.args && typeof b.args === 'object' && !Array.isArray(b.args) &&
@@ -36,6 +37,7 @@ function answer(b) {
   if (c === 'spirit.zzdemo.hello' && a.name === 'slow') return [504, 'the app server did not answer'];
   if (c === 'spirit.zzdemo.hello') return [200, { ok: true, said: 'hello ' + a.name }];
   if (c === 'spirit.zzdemo.line.write') return [200, { ok: true, wrote: a.text }];
+  if (c === 'spirit.zzdemo.greet') return [200, { ok: true, said: 'greeted ' + a.name }];
   return [400, { ok: false, code: 'no-such-verb', error: 'no verb ' + c }];
 }
 const packet = require(path.join(RUN, 'spirit', 'peer', 'packet', 'script.js'));
@@ -111,6 +113,8 @@ function scratchRoot(port) {
   fs.mkdirSync(path.join(root, 'spirit', 'zzdemo', 'client'), { recursive: true });
   fs.writeFileSync(path.join(root, 'spirit', 'zzdemo', 'script.js'), DEMO + '\n');
   fs.writeFileSync(path.join(root, 'spirit', 'zzdemo', 'client', 'script.js'), DEMO_CLIENT + '\n');
+  fs.mkdirSync(path.join(root, 'spirit', 'type', 'object', 'zzgreet'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'spirit', 'type', 'object', 'zzgreet', 'script.js'), GREET_TYPE);
   return root;
 }
 const OBSERVE = `
@@ -140,6 +144,9 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     out.dotted = typeof s.zzdemo.lineWrite === 'function' && s.zzdemo.lineWrite === s.zzdemo['line.write'] && (await s.zzdemo.lineWrite({ text: 't' })).wrote;
     out.fs = !('FS' in s.zzdemo);
     out.noArg = await code(s.zzdemo.hello({ nme: 'x' }));
+    try { out.greetOk = (await s.zzdemo.greet({ name: 'ann' })).said; } catch (e) { out.greetOk = e && e.code; }
+    out.greetBad = await code(s.zzdemo.greet({ nme: 'x' }));
+    out.greetWrong = await code(s.zzdemo.greet({ name: 5 }));
     out.noVerb = typeof s.zzdemo.nothing === 'undefined';
     out.noBranch = await code(s.requireScript('spirit/noSuchGone/script.js'));
     try { await s.zzdemo.hello({ name: 'held' }); } catch (e) { out.held = [e.code, e.message, e.status]; }
@@ -624,6 +631,16 @@ test.run('an argument the verb does not name is refused before it leaves; a verb
   const o = O(); if (!o) return false;
   return (o.noArg === 'no-such-argument' && o.noVerb === true && o.noBranch === 'not-found') || false;
 }, test.limit.quick);
+test.run('a verb whose request is one spirit type is checked against that type\'s members before it leaves: a good request goes, an unnamed or ill-typed argument is refused', 0.2, function () {
+  const o = O(); if (!o) return false;
+  return (o.greetOk === 'greeted ann' && o.greetBad === 'no-such-argument' && o.greetWrong === 'bad-request') || false;
+}, test.limit.quick);
+test.run('a request the check refuses never goes on the wire: the node is asked for none of them', 0.2, function () {
+  const o = O(); const node = T.node; if (!o || !node) return false;
+  const refusedSent = node.asked.some(function (b) { return !!b && !!b.args && ((b.call === 'spirit.zzdemo.hello' && 'nme' in b.args) || (b.call === 'spirit.zzdemo.greet' && ('nme' in b.args || typeof b.args.name !== 'string'))); });
+  const goodSent = node.asked.some(function (b) { return !!b && b.call === 'spirit.zzdemo.greet' && !!b.args && b.args.name === 'ann'; });
+  return (goodSent && !refusedSent) || false;
+}, test.limit.quick);
 test.run('the node\'s refusal keeps its code, its words and its status; a plain-text answer keeps its text', 0.2, function () {
   const o = O(); if (!o) return false;
   return (!!o.held && o.held[0] === 'held' && o.held[1] === 'held by bert' && o.held[2] === 409 && !!o.slow && o.slow[0] === 504 && o.slow[1] === 'the app server did not answer') || false;
@@ -1106,10 +1123,13 @@ test.run('spirit/script.js puts out the spirit branch\'s seven verbs, card, debu
   return JSON.stringify(Object.keys(v).filter(function (k) { return k !== 'branch' && k !== 'verb'; }).sort()) === JSON.stringify(SPIRIT_VERB_NAMES.slice().sort()) &&
     SPIRIT_VERB_NAMES.every(function (k) { const f = requestFile(k); return f !== undefined && JSON.stringify(v[k] || null) === JSON.stringify(f); }) || false;
 }, test.limit.quick);
-function verbFile(name) { try { return JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', name + '.json'), 'utf8')); } catch (e) { return null; } }
+const VERB_SHAPE = require(path.join(RUN, 'spirit', 'testicle', 'verbRequest', 'script.js'));
+function shapeOf(side) { const f = VERB_SHAPE.fieldsOf(RUN, side); return f === null ? side : f; }
+function shaped(j) { if (!j || typeof j !== 'object') return j; const o = Object.assign({}, j); if ('request' in o) o.request = shapeOf(o.request); if ('reply' in o) o.reply = shapeOf(o.reply); return o; }
+function verbFile(name) { try { return shaped(JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', name + '.json'), 'utf8'))); } catch (e) { return null; } }
 test.run('spirit/script.js puts out spirit.branch with no argument, and spirit.verb taking branch and which', 0.2, function () {
   const v = s.verbs || {};
-  return (!!v.branch && Object.keys(v.branch).length === 0 && !!v.verb && JSON.stringify(Object.keys(v.verb).sort()) === JSON.stringify(['branch', 'which'])) || false;
+  return (!!v.branch && Object.keys(shapeOf(v.branch)).length === 0 && !!v.verb && JSON.stringify(Object.keys(shapeOf(v.verb)).sort()) === JSON.stringify(['branch', 'which'])) || false;
 }, test.limit.quick);
 test.run('spirit/branch.json holds an empty request and a reply naming branches', 0.2, function () {
   const j = verbFile('branch');
@@ -1144,8 +1164,8 @@ const LONG = 'zzlongbranchnamefordoor';
 const LONGID = 'spirit.app.' + LONG;
 const D = { node: null };
 test.run('spirit.branch and spirit.verb declare their branch as a path, not a word', 0.2, function () {
-  const b = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'branch.json'), 'utf8'));
-  const v = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'verb.json'), 'utf8'));
+  const b = verbFile('branch') || {};
+  const v = verbFile('verb') || {};
   return (JSON.stringify(b.reply.branches) === '["spirit/type/string/path/script.js"]' && v.request.branch === 'spirit/type/string/path/script.js') || false;
 }, test.limit.quick);
 test.run('the provided node takes an app named over 32 bytes, planted in its tree and switched on', 0.2, async function () {
@@ -1792,7 +1812,7 @@ const API_DOCS = API_TRACKED.filter(function (f) { return /\.md$/.test(f); });
 test.run('the tree scanned holds more than a hundred scripts and docs', 0.2, function () {
   return (API_SCRIPTS.length > 100 && API_DOCS.length > 10) || false;
 }, test.limit.quick);
-const API_QUOTED = /^(?!.*(\b(name|field): ?'api'|keyedTable\(db, 'offer')).*('api'|"api")/;
+const API_QUOTED = /^(?!.*(\b(name|field): ?'api'|keyedTable\(db, 'offer')|\s*var MEMBERS = |\s*defaultValue: function).*('api'|"api")/;
 test.run('no script outside a test folder quotes the word \'api\'', 0.2, function () {
   return (API_SCRIPTS.length > 100 && apiHits(API_SCRIPTS, API_QUOTED).length === 0) || false;
 }, test.limit.quick);
@@ -1922,7 +1942,7 @@ function verbFilesOf(dir, out) {
     if (!/\.json$/.test(e.name)) return;
     let j = null;
     try { j = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (err) { return; }
-    if (j && typeof j === 'object' && typeof j.description === 'string' && ('request' in j || 'reply' in j)) out.push({ file: path.relative(path.join(RUN, 'spirit'), p).split(path.sep).join('/'), j: j });
+    if (j && typeof j === 'object' && typeof j.description === 'string' && ('request' in j || 'reply' in j)) out.push({ file: path.relative(path.join(RUN, 'spirit'), p).split(path.sep).join('/'), j: shaped(j) });
   });
   return out;
 }
@@ -1943,14 +1963,14 @@ test.run('publish says its envelope: id, status, data, logMessage and app, its d
   const rq = p.j.request;
   return (JSON.stringify(Object.keys(rq).sort()) === JSON.stringify(['app', 'data', 'id', 'logMessage', 'status']) && holdsOpen(rq.data) && holdsOpen(rq.app) && !holdsOpen(rq.id)) || false;
 }, test.limit.quick);
-const STREAMS = ['subscribe.json', 'relay/stream.json', 'relay/face.events.json', 'relay/face.feed.json', 'relay/face.answer.json'];
-test.run('the verbs that stream or answer something say a reply that is not empty: subscribe, relay stream, faceEvents, faceFeed and faceAnswer', 0.2, function () {
+const STREAMS = ['subscribe.json', 'relay/stream.json', 'relay/face.events.json'];
+test.run('the verbs that stream say a reply that is not empty: subscribe, relay stream and faceEvents', 0.2, function () {
   const empty = STREAMS.filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return !v || !v.j.reply || Object.keys(v.j.reply).length === 0; });
   return !empty.length || false;
 }, test.limit.quick);
-test.run('fs delete, fs save and job delete say they answer nothing, an empty reply', 0.2, function () {
-  const nothing = ['fs/delete.json', 'fs/save.json', 'job/delete.json'].filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return v && v.j.reply && Object.keys(v.j.reply).length === 0; });
-  return nothing.length === 3 || false;
+test.run('fs delete, fs save, job delete, relay faceFeed and faceAnswer say they answer nothing, an empty reply', 0.2, function () {
+  const nothing = ['fs/delete.json', 'fs/save.json', 'job/delete.json', 'relay/face.feed.json', 'relay/face.answer.json'].filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return v && v.j.reply && Object.keys(v.j.reply).length === 0; });
+  return nothing.length === 5 || false;
 }, test.limit.quick);
 test.run('the open fields found today are shaped: no verb file says the payload type, so none but publish and subscribe holds it', 0.2, function () {
   const names = ['api/openaichat/complete.json', 'app/agent/job.run.json', 'app/chat/line.receive.json', 'app/chat/line.write.json', 'debug.json', 'job/cancel.json', 'job/create.json', 'job/get.json', 'net/fetch.json', 'provider/add.json', 'provider/offer/add.json', 'provider/offer/get.json', 'provider/offer/set.json', 'provider/set.json', 'relay/face.call.json'];

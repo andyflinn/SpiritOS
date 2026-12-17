@@ -552,6 +552,41 @@ test.run('readJsonBody answers the body parsed, answers an empty object for an e
   const got = await within(Promise.all([pa, pb, pc]), 1000);
   return (got !== LATE && got[0].verb === 'x' && JSON.stringify(got[1]) === '{}' && got[2] === 'rejected') || false;
 }, test.limit.quick);
+const GATE = { verbs: { say: { text: 'spirit/type/string/label/script.js' }, link: 'spirit/type/object/contactLink/script.js' }, replies: {} };
+async function gated(verb, body) {
+  const seen = { reached: false, status: 0, text: '' };
+  const res = { writeHead: function (s) { seen.status = s; }, end: function (x) { seen.text = String(x || ''); }, setHeader: function () {}, getHeader: function () { return undefined; } };
+  const h = C.checkedHandler('spirit.zzgate.' + verb, GATE, verb, function (req, r) { seen.reached = true; r.writeHead(200); r.end('{}'); });
+  const q = plantedReq({});
+  const done = h(q, res);
+  q.emit('data', Buffer.from(body)); q.emit('end');
+  await within(Promise.resolve(done), 1000);
+  let code = '';
+  try { code = JSON.parse(seen.text).code || ''; } catch (e) { code = ''; }
+  return { reached: seen.reached, status: seen.status, code: code };
+}
+test.run('on the node, a call whose verb does not take one of its arguments never reaches the handler: refused 400 no-such-argument', 0.6, async function () {
+  const g = await gated('say', '{"nme":"x"}');
+  return (!g.reached && g.status === 400 && g.code === 'no-such-argument') || false;
+}, test.limit.quick);
+test.run('on the node, a call with an argument of the wrong type never reaches the handler: refused 400 bad-request', 0.6, async function () {
+  const g = await gated('say', '{"text":5}');
+  return (!g.reached && g.status === 400 && g.code === 'bad-request') || false;
+}, test.limit.quick);
+test.run('on the node, a call whose body is no JSON never reaches the handler: refused 400', 0.6, async function () {
+  const g = await gated('say', '{nope');
+  return (!g.reached && g.status === 400) || false;
+}, test.limit.quick);
+test.run('on the node, a call that fits its verb reaches the handler', 0.4, async function () {
+  const g = await gated('say', '{"text":"hi"}');
+  return (g.reached && g.status === 200) || false;
+}, test.limit.quick);
+test.run('on the node, a verb whose request is one spirit type: a call that fits its members reaches the handler, one with a member it lacks or of the wrong type is refused before it', 0.6, async function () {
+  const good = await gated('link', '{"url":"https://example.com/"}');
+  const extra = await gated('link', '{"url":"https://example.com/","zz":1}');
+  const wrong = await gated('link', '{"url":5}');
+  return (good.reached && !extra.reached && extra.code === 'no-such-argument' && !wrong.reached && wrong.status === 400) || false;
+}, test.limit.quick);
 test.run('readJsonBody reads a body once, and a second caller gets the same promise', 0.2, function () {
   const q = plantedReq({});
   return C.readJsonBody(q) === C.readJsonBody(q) || false;

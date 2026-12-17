@@ -17,3 +17,5 @@ A path is a subtype of spirit.type.string.route: the route whose first word is s
 - Every step is a word: a capital, a digit, a dash, an underscore or 33 letters throws; 32 letters pass.
 - A valid route that does not start with spirit throws.
 - A path is judged through the route type: when the type refuses every route, the path throws (the type is called at ask time).
+
+- It asks for spirit.type.string.route when it loads, so on a page it is there before a check (goal/G49.70: asked only inside the check, a page got a promise and every check threw).

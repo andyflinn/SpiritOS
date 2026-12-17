@@ -221,6 +221,19 @@ words; its node work hands a handler only, answering `{ said: <the word> }`, or 
   reply and refuses the bad one as it arrives.
 - The node and the caller refuse the bad reply with the same code and the same words.
 
+## No verb reaches its handler unchecked (goal/G49.70)
+
+Andy: *"NO FUCKING VERB REACHES ITS HANDLERS IF NOT TYPECHECKED BEFORE, SERVER SIDE, AND REFUSED IF NOT VALID."*
+
+Through `checkedHandler`, on a verb `say` taking `{ text }` and a verb `link` whose request is one type (contactLink):
+
+- an argument the verb does not name is refused `no-such-argument`, and the handler is not called;
+- an argument of the wrong type is refused `bad-request`, and the handler is not called;
+- a body that is no JSON object is refused `bad-request`, and the handler is not called (it reached the handler before);
+- a request that fits reaches the handler;
+- a request whose verb asks one type is checked against that type's members: one that fits reaches the handler, one that does
+  not is refused.
+
 ## --no-debug (Andy, goal/G49.60: "the node may take a start argument", named by the agents)
 
 - A node started with `--no-debug` refuses `spirit.debug` turning debug on (the verb's request and reply as they are: a read still answers `debug: false`), so a lab node stays closed to the old DEBUG door; started without it, debug still turns on when asked. `--help` names the option.
