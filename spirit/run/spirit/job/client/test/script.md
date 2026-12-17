@@ -10,7 +10,7 @@ events (goal/G29.14). Owed since the rule *"every production script has its own 
   on its one row.
 - **Its events**: a job's app object, kept once until it differs; for `spirit.fs` the tree command its change carries
   (goal/G4.25); for a permanent job its data. The last `eventWindow` are kept, the oldest falling off the top.
-- A job with no id keeps nothing. A job the stream deletes goes, and its events with it.
+- A job with no id keeps nothing. A job the stream deletes goes with its events when its ticks stop.
 - Reads: `job(id)`, `jobs()`, `events(id)`, `find(test)` (the first, or null), `watch(fn)`, `watch(id, fn)` (that
   one job; goal/G43.32), `branch` under the node that served it. Another node's jobs are filed under that node.
 
@@ -27,7 +27,7 @@ Andy: *"the node could send a 5 second tick for a job that is alive?"*, then *"t
 - It stays for under five seconds without a tick and goes after them, judged by the page's clock at the read (the test sets the context's `Date`); the five seconds count from the last tick, or from the last row it sent when no tick came.
 - A job's events are kept to eight kilobytes of lines (always the newest line, at most 256 lines): one job changing hundreds of times with a fat row (spirit.app.testicle did, 1.4 KB a change) filled the page's cache and pushed every other row out, running jobs too.
 - A tick is a message `{id, alive: true}` taken like any job message (`takeJob`); it adds and changes no row, and a tick for a job the page does not hold makes none. (The form of the tick is cw's box v52, `{id, alive}`; the test feeds `alive: true`.)
-- A job that told its end and is then deleted goes at once, with its events; a job that comes back after the delete is the row it sends.
+- A job is over when its ticks stop, and by nothing else (Andy): one that told its end and is then deleted is not running, and its row and events go when its ticks stop, like any other; a job that comes back after the delete is the row it sends.
 
 The shape of the keeping (a timer, a stamp read lazily) is the build's; the test judges only what `job` answers at the read.
 

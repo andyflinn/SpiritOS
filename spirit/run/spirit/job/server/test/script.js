@@ -89,7 +89,7 @@ test.run('search with q answers the job it names first', 0.2, async function () 
   return (r.status === 200 && items.length > 0 && items[0].key === last.key) || false;
 }, test.limit.quick);
 test.run('get of an id no job has is refused 404', 0.2, async function () {
-  const r = await ask(NAME + '.get', { key: 'spirit.zzNoSuchJob' });
+  const r = await ask(NAME + '.get', { key: 'spirit.zznosuchjob' });
   return (r.status === 404 && !!r.body && r.body.ok !== true) || false;
 }, test.limit.quick);
 test.run('create of another program is refused 403 not-a-process', 0.8, async function () {
@@ -111,7 +111,7 @@ test.run('create with args that are no JSON list of strings is refused 400', 0.2
   return (r.status === 400 && !!r.body && r.body.ok === false) || false;
 }, test.limit.quick);
 test.run('cancel of an id no job has is refused 404', 0.2, async function () {
-  return ((await ask(NAME + '.cancel', { id: 'spirit.zzNoSuchJob' })).status === 404) || false;
+  return ((await ask(NAME + '.cancel', { id: 'spirit.zznosuchjob' })).status === 404) || false;
 }, test.limit.quick);
 test.run('delete of a job that has not ended is refused 404, and the job stays', 0.2, async function () {
   if (!W.running) return false;
@@ -120,7 +120,7 @@ test.run('delete of a job that has not ended is refused 404, and the job stays',
   return (r.status === 404 && still.status === 200) || false;
 }, test.limit.quick);
 test.run('delete of an id no job has is refused 404', 0.2, async function () {
-  return ((await ask(NAME + '.delete', { id: 'spirit.zzNoSuchJob' })).status === 404) || false;
+  return ((await ask(NAME + '.delete', { id: 'spirit.zznosuchjob' })).status === 404) || false;
 }, test.limit.quick);
 test.run('cancel of a running permanent job answers the job, its status stopped', 0.2, async function () {
   if (!W.running || W.running.kind !== 'permanent') return false;

@@ -7,7 +7,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const APP = path.join(RUN, 'spirit', 'app', 'introSpector');
+const APP = path.join(RUN, 'spirit', 'app', 'introspector');
 
 function json(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\/.*$/gm, ''); } catch (e) { return ''; } }

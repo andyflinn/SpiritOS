@@ -64,7 +64,7 @@ test.run('search narrowed by bundle answers its entries keyed by path, nothing n
   return (r.status === 200 && paths.indexOf(BRANCH) !== -1 && items.every(function (i) { return !/^[0-9]+$/.test(String(i.key)) && !numbered(parsed(i.label)); })) || false;
 }, test.limit.quick);
 test.run('a path this node does not serve is refused no-such-branch', 0.2, async function () {
-  return refusedAs(await ask(NAME + '.add', { owner: OWN, label: ONE, path: 'spirit.zzNoSuchBranch' }), 'no-such-branch') || false;
+  return refusedAs(await ask(NAME + '.add', { owner: OWN, label: ONE, path: 'spirit.zznosuchbranch' }), 'no-such-branch') || false;
 }, test.limit.quick);
 test.run('a number is no argument: an entry asked by a bundle number is refused no-such-argument', 0.2, async function () {
   return refusedAs(await ask(NAME + '.add', { bundle: 1, path: BRANCH }), 'no-such-argument') || false;

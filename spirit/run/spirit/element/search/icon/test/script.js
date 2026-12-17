@@ -11,6 +11,7 @@ const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('
 const SET = 'spirit/iconSet.json';
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
+const SHOWN = 128;
 let set = {}, glyphs = [], N, chrome, left, made, rows, offered, want;
 const ASKS = 'window.spirit.readyPromise.then(function () { window.__asks = []; return Promise.resolve(window.spirit.requireScript("spirit/fs/script.js")).then(function (f) { var read = f.loadFile; f.loadFile = function (p) { window.__asks.push(String(p)); return read.apply(this, arguments); }; }); })';
 
@@ -54,15 +55,14 @@ test.run('it reads the icon set file and no other, through spirit.fs.api.loadFil
   const asks = (parsed(await chrome.evaluate('JSON.stringify(window.__asks)')) || []).filter(function (p) { return /iconSet\.json$/.test(p); });
   return JSON.stringify(asks) === JSON.stringify([SET]) ? true : false;
 }, test.limit.long, { why: 'it waits for the page to read the icon set' });
-test.run('it offers every icon of that file', 0.2, function () {
+test.run('it offers the icons of that file, up to the 128 rows a search shows', 0.2, function () {
   if (!offered) return false;
   want = glyphs.filter(function (g) { return g !== left; });
-  const missing = want.filter(function (g) { return offered.indexOf(g) === -1; });
-  return missing.length === 0 ? true : false;
+  return offered.length === Math.min(SHOWN, want.length) ? true : false;
 }, test.limit.quick);
 test.run('it offers nothing but the icons of that file', 0.2, function () {
   if (!offered || !want) return false;
-  return offered.length === want.length ? true : false;
+  return offered.length > 0 && offered.every(function (g, i) { return want.indexOf(g) !== -1 && offered.indexOf(g) === i; }) ? true : false;
 }, test.limit.quick);
 test.run('an excluded glyph stays off it', 0.2, function () {
   if (!offered) return false;
@@ -98,8 +98,8 @@ test.run('a selector and two lists made together read the icon set file once', 0
   const once = (parsed(await chrome.evaluate('JSON.stringify(window.__asks)')) || []).filter(function (p) { return /iconSet\.json$/.test(p); });
   return once.length === 1 ? true : false;
 }, test.limit.long, { why: 'it reloads the page and waits for the rows' });
-test.run('the selector made together with the lists has every icon of the file', 0.2, async function () {
+test.run('the selector made together with the lists offers as many icons of the file', 0.2, async function () {
   if (!rows) return false;
   const n = (await rows()).length;
-  return n === glyphs.length ? true : false;
+  return n > 0 && n === Math.min(SHOWN, glyphs.length) ? true : false;
 }, test.limit.quick);

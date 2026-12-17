@@ -90,12 +90,12 @@ test.run('add of contact.faceable grants it as any path', 0.8, async function ()
   return (await grantedAndTaken('spirit.contact.faceable')) || false;
 }, test.limit.quick);
 test.run('add of a path no server serves and no grant names is refused 404 unknown-path', 0.2, async function () {
-  return refusedAs(await ask(NAME + '.add', { key: MEMBER, path: 'spirit.zzNoSuchBranch' }), 404, 'unknown-path') || false;
+  return refusedAs(await ask(NAME + '.add', { key: MEMBER, path: 'spirit.zznosuchbranch' }), 404, 'unknown-path') || false;
 }, test.limit.quick);
-test.run('search with no words answers every grant as {ok, items, more}', 0.2, async function () {
+test.run('search with no words answers every grant as {items, more}', 0.2, async function () {
   const r = await ask(NAME + '.search', {});
   const keys = ((r.body && r.body.items) || []).map(function (i) { return i.key; });
-  return (r.status === 200 && r.body.ok === true && typeof r.body.more === 'boolean' && same(keys, [MEMBER + '\n' + W.path])) || false;
+  return (r.status === 200 && typeof r.body.more === 'boolean' && same(keys, [MEMBER + '\n' + W.path])) || false;
 }, test.limit.quick);
 test.run('search by words answers the grant they name, its key the key, a newline and the path, its label {name, key, path}', 0.2, async function () {
   const r = await ask(NAME + '.search', { text: W.declared[0] || 'zz' });

@@ -18,7 +18,7 @@ owner-only are read from `spirit/fs/script.js` and `spirit/contact/script.js`.
   (409 already-granted), a path no server serves and no grant
   names (404 unknown-path). spirit.fs, a verb of it and contact.faceable are granted as any path, held, and deleted again
   (goal/G49.25; Andy: *"the only thing i'd hard-code protect from is ownership change"*, *"they go now"*).
-- **search** (`search.json`): with no words every grant, `{ ok, items, more }`; by words the grant they name, its key the key, a
+- **search** (`search.json`): with no words every grant, `{ items, more }`; by words the grant they name, its key the key, a
   newline and the path, its label `{ name, key, path }` as JSON.
 - **delete** (`delete.json`): `{ revoked: true }`, get then false; a path a known key (the node's own, from its card) does not
   hold is refused 403 not-granted.

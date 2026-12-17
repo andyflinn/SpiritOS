@@ -173,13 +173,13 @@ test.run('its search asks spirit.contact.search with the text trimmed, and answe
   if (!o) return false;
   const got = await o.search({ q: '  an ' }, 'search');
   const s = asked.pop();
-  return s.verb === 'spirit.contact.search' && s.body.q === 'an' && got.status === 200 && got.body.ok === true && got.body.items.length === 1 && got.body.more === true ? true : false;
+  return s.verb === 'spirit.contact.search' && s.body.q === 'an' && got.status === 200 && got.body.items.length === 1 && got.body.more === true ? true : false;
 }, test.limit.quick);
 test.run('an empty answer is an empty list, like any other', 0.2, async function () {
   if (!o) return false;
   searchAnswer = null;
   const empty = await o.search({}, 'search');
-  return empty.body.ok === true && Array.isArray(empty.body.items) && empty.body.items.length === 0 && empty.body.more === false ? true : false;
+  return Array.isArray(empty.body.items) && empty.body.items.length === 0 && empty.body.more === false ? true : false;
 }, test.limit.quick);
 test.run('each row is a contactElement, keyed by the row\'s key', 0.2, function () {
   if (!o) return false;

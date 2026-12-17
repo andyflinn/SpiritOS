@@ -10,9 +10,9 @@ its field and popup are `icon/list.js`'s dropdown. Asked of a real Chrome on a s
 ## Requirements
 
 - It reads `spirit/iconSet.json` through `spirit.required.spirit.fs.api.loadFile`, and nothing else.
-- It offers every icon of that file and nothing else.
+- It offers the icons of that file and nothing else, up to the 128 rows a search shows (Andy, goal/G49.70); typing finds the others.
 - A glyph it was told to exclude stays off it.
-- A selector and two lists made together on a fresh page read the file once, and the selector has all of it.
+- A selector and two lists made together on a fresh page read the file once, and the selector offers as many of it.
 - It draws no list of its own: its popup is the icons list's dropdown.
 - A pick makes its value the glyph picked, with one bubbling `change`.
 

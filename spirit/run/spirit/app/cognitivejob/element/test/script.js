@@ -7,7 +7,7 @@ const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const APP = path.join(RUN, 'spirit', 'app', 'cognitiveJob');
+const APP = path.join(RUN, 'spirit', 'app', 'cognitivejob');
 const FACE = 'spirit/app/cognitivejob/element/script.js';
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); } catch (e) { return ''; } }
