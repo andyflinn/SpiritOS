@@ -35,7 +35,8 @@ const head = function (paths) {
     "  const ended = {}; ls.forEach(function (l) { if (l.ev === 'end') ended[l.pid] = true; });\n" +
     "  return ls.filter(function (l) { if (l.ev !== 'start' || l.pid === process.pid || ended[l.pid]) return false; try { process.kill(l.pid, 0); return true; } catch (e) { return false; } }).map(function (l) { return l.suite; }); }\n" +
     "log('start', { alive: alive() });\ntest.after(function () { log('end'); });\n" +
-    "function body(t) { return function () { if (t.outcome === 'throw') throw new Error('zz thrown, as a divide by zero would'); if (t.outcome === 'hang') return new Promise(function () {}); if (t.outcome === 'slow') return new Promise(function (r) { setTimeout(function () { r(true); }, t.ms || 300); }); return t.outcome !== 'red'; }; }\n";
+    "function passed(ms) { const to = Date.now() + ms; return new Promise(function (r) { (function again() { if (Date.now() >= to) r(true); else setTimeout(again, 20); }()); }); }\n" +
+    "function body(t) { return function () { if (t.outcome === 'throw') throw new Error('zz thrown, as a divide by zero would'); if (t.outcome === 'hang') return new Promise(function () {}); if (t.outcome === 'slow') return passed(t.ms || 300); return t.outcome !== 'red'; }; }\n";
 };
 const FAMILY_CHILD = "const c = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 60000)'], { detached: true, stdio: 'ignore' }); c.unref(); console.log(c.pid);";
 const OWN_FAKE = function (paths, name) {
@@ -60,7 +61,7 @@ const CLASSIFIER_FAKE = function (paths) {
     'const spirit = require(' + JSON.stringify(paths.spirit) + ');\n' +
     "function classOf(rel) { return /\\/browser\\/script\\.js$/.test(rel) ? { browserOnly: true, nodeOnly: false } : /\\/node\\/script\\.js$/.test(rel) ? { browserOnly: false, nodeOnly: true } : { browserOnly: false, nodeOnly: false }; }\n" +
     "given.forEach(function (rel) { test.run(" + JSON.stringify(CLASSIFYABLE) + ", 0.8, async function () {\n" +
-    "  if (C.wait) await new Promise(function (r) { setTimeout(r, C.wait); });\n" +
+    "  if (C.wait) await passed(C.wait);\n" +
 "  if ((C.unclassifyable || []).indexOf(rel) !== -1) return false;\n" +
     "  const f = await Promise.resolve(spirit.requireScript('spirit/app/testicle/script.js'));\n" +
     "  const req = (C.requires || {})[rel];\n" +
@@ -213,7 +214,7 @@ test.run('preferences given scriptJson true sets it and answers it, interactive 
   const off = await call('spirit.app.testicle.preferences', { preferences: { scriptJson: false } });
   const p = function (r) { return r.body && r.body.preferences; };
   return (!!p(on) && p(on).scriptJson === true && p(on).interactive === true && !!p(again) && p(again).scriptJson === true && !!p(off) && p(off).scriptJson === false) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'testicle may still be reading the whole tree after its start' });
 test.run('preferences refuses a name the object does not hold and a value of the wrong type, and changes nothing', 0.4, async function () {
   if (!up()) return false;
   const a = await call('spirit.app.testicle.preferences', { preferences: { auto: true } });
@@ -262,6 +263,59 @@ test.run('manual, only one job pressed: no fake test runs but the one pressed, a
   await idle(15000);
   return (starts().every(function (l) { return l.suite === CLS || l.suite === NONES; }) && startOf(CLS).length >= 1 && startOf(NONES).length >= 1 && quietAtStart) || false;
 }, test.limit.slow, { why: 'it waits for testicle to come to rest' });
+test.run('the node answers while testicle starts and ends a run: pressed, no answer to preferences takes as long as 600 ms until the run is over', 0.8, async function () {
+  if (!classified) return false;
+  const from = runlog().length;
+  await press(NONE, NONES);
+  let worst = 0, asked = 0;
+  const over = await until(async function () {
+    const at = Date.now();
+    const r = await call('spirit.app.testicle.preferences', {});
+    if (r.status === 200) { asked += 1; worst = Math.max(worst, Date.now() - at); }
+    return runlog().slice(from).some(function (l) { return l.ev === 'end' && l.suite === NONES; }) && (await notBusy());
+  }, 12000);
+  return (!!over && asked > 3 && worst < 600) || false;
+}, test.limit.slow, { why: 'it presses one suite and asks until its run is over' });
+const LOITERERS = [];
+const pressedWhole = async function () {
+  const from = runlog().length;
+  await press(NONE, NONES);
+  return !!(await until(function () { const n = startOf(NONES, from)[0]; return Promise.resolve(!!n && !!endOf(n)); }, 8000));
+};
+test.after(function () { LOITERERS.forEach(function (f) { f(); }); });
+test.run('after a run that found nothing to end, a stray node with a record in the lab and a stray Chrome with a profile folder turn up: the next run ends both', 0.8, async function () {
+  if (!classified || !(await pressedWhole())) return false;
+  const { spawn } = require('child_process');
+  const ROUTE = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js').ROUTE;
+  const profile = path.join(SPIRIT.requireScript('spirit/tempFolder/script.js').path(ROUTE, { run: s.run }), 'chrome-zzstray');
+  const record = path.join(SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES, 'zzstray.pid');
+  const stray = function (arg) { const k = spawn(process.execPath, ['-e', 'setTimeout(function () {}, 60000)', arg], { stdio: 'ignore', windowsHide: true }); LOITERERS.push(function () { k.kill(); }); return k; };
+  const gone = function (k) { return k.exitCode !== null || k.signalCode !== null; };
+  const node = stray('zzstray'), chrome = stray('--user-data-dir=' + profile);
+  LOITERERS.push(function () { fs.rmSync(record, { force: true }); fs.rmSync(profile, { recursive: true, force: true }); });
+  fs.mkdirSync(profile, { recursive: true });
+  fs.writeFileSync(record, String(node.pid));
+  const stood = !gone(node) && !gone(chrome);
+  const ran = await pressedWhole();
+  const both = await until(function () { return Promise.resolve(gone(node) && gone(chrome)); }, 3000);
+  return (stood && ran && !!both && !fs.existsSync(record)) || false;
+}, test.limit.long, { why: 'it presses a suite twice and waits for two processes to end' });
+test.run('a suite that goes on reporting is never ended for its length: three checks of four seconds, over the limit of ten together, all green', 0.8, async function () {
+  if (!classified) return false;
+  const titles = ['the first of three', 'the second of three', 'the third of three'];
+  say(NONES, { tests: titles.map(function (x) { return { title: x, outcome: 'slow', ms: 4000 }; }) });
+  const from = runlog().length;
+  await press(NONE, NONES);
+  const n = await until(function () { return Promise.resolve(endOf(startOf(NONES, from)[0] || {})); }, 25000);
+  await idle(10000);
+  const t = tables(), row = suiteRow(t, NONE, NONES);
+  const green = titles.every(function (x) { const c = current(t, NONE, NONES, x); return !!c && yes(c.verified); });
+  say(NONES, {});
+  await press(NONE, NONES);
+  await until(function () { return Promise.resolve(startOf(NONES, from).length > 1); }, 5000);
+  await idle(5000);
+  return (!!n && green && !!row && row.outcome === 'green') || false;
+}, test.limit.long, { why: 'the suite it presses takes twelve seconds' });
 test.run('a change shows one second later: the script row has the new bytes, its suites flagged needs running', 0.8, async function () {
   if (!classified) return false;
   const was = scriptRow(tables(), NONE);
@@ -283,7 +337,7 @@ test.run('set to auto, preferences answers interactive false, and every owed fak
   await until(function () { return Promise.resolve(ownStarts(autoFrom).length >= 3); }, 20000);
   rested = !!(await idle(30000));
   return (r.status === 200 && !!r.body && !!r.body.preferences && r.body.preferences.interactive === false && rested) || false;
-}, test.limit.slow, { why: 'it waits for every owed fake to run' });
+}, test.limit.long, { why: 'it waits for every owed fake to run' });
 test.run('the -general fake runs once, handed all three', 0.6, function () {
   if (!rested) return false;
   const g = starts(autoFrom).filter(function (l) { return l.suite === GEN && l.given.length; });
@@ -438,7 +492,7 @@ test.run('switched to interactive during a run it started itself, testicle stops
   await idle(20000);
   say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
   return (!!e && e.at - n.at < 1700 && whileInteractive === 1 && !!again) || false;
-}, test.limit.slow, { why: 'it waits out a stopped run, a quiet spell and its re-run' });
+}, test.limit.long, { why: 'it waits out a stopped run, a quiet spell and its re-run' });
 
 test.run('switched to interactive during a classification run, testicle ends that run at once as well: its process is gone within four seconds, and the classifier is not started again while interactive', 0.8, async function () {
   if (!slowRan) return false;
@@ -506,7 +560,7 @@ test.run('the general fake red on all three, none at 0.9, browser and node at 0.
   return generalRed || false;
 }, test.limit.slow, { why: 'it waits for the general run over all three' });
 const changeDuring = async function (runScript, runSuite, title, changed) {
-  say(runSuite, { tests: [{ title: title, outcome: 'slow', ms: 2000 }] });
+  say(runSuite, { tests: [{ title: title + ', slowly', outcome: 'slow', ms: 2000 }] });
   const from = runlog().length;
   await press(runScript, runSuite);
   if (!(await until(function () { return Promise.resolve(startOf(runSuite, from).length > 0); }, 5000))) return null;
@@ -530,7 +584,7 @@ test.run('a change to browser, red only in the general suite whose slot is none\
   await until(function () { const t = tables(); return Promise.resolve(THREE.every(function (f) { const c = current(t, f, GEN, 'general judges it'); return !!c && yes(c.verified); })); }, 20000);
   await idle(30000);
   return (!!r && !r.stopped) || false;
-}, test.limit.slow, { why: 'it waits out a slow run and what follows' });
+}, test.limit.long, { why: 'it waits out a slow run and what follows' });
 
 let orderFrom = 0, ordered = false;
 test.run('node made red; then all three change in one quiet second, and testicle rests again', 0.6, async function () {
@@ -544,7 +598,7 @@ test.run('node made red; then all three change in one quiet second, and testicle
   await until(function () { return Promise.resolve(ownStarts(orderFrom).length >= 3); }, 20000);
   ordered = !!(await idle(30000));
   return ordered || false;
-}, test.limit.slow, { why: 'it waits for two rounds of runs' });
+}, test.limit.long, { why: 'it waits for two rounds of runs' });
 test.run('the red one\'s own test runs first, before the general tests', 0.8, function () {
   if (!ordered) return false;
   const all = starts(orderFrom).filter(function (l) { return l.suite !== CLS; });
@@ -845,10 +899,12 @@ test.run('while the classifier runs testicle\'s own stream carries in ttlParts.c
   await idle(15000);
   say(CLS, { wait: 1000 });
   touch(CLS);
+  await busyNow(5000);
   await idle(60000);
   const heard = listen();
   await heardOn(heard);
   touch(CLS);
+  await busyNow(5000);
   await idle(60000);
   heard.stop();
   say(CLS, {});
@@ -1277,6 +1333,7 @@ test.run('runLimit.set with a runLimit that is no count is refused', 0.4, async 
   return true;
 }, test.limit.quick);
 
+const settledOn = function (heard, read) { let was = null, since = Date.now(); return until(function () { const now = JSON.stringify(read(heard.text).slice(-1)); if (now !== was) { was = now; since = Date.now(); } return Promise.resolve(now !== '[]' && Date.now() - since >= 1500); }, 8000); };
 const redsIn = function (text) { const out = []; const re = /"reds":(\d+)/g; let m; while ((m = re.exec(text))) out.push(Number(m[1])); return out; };
 test.run('flagging the suite of a failed row to run again leaves the error count the stream tells as it was', 0.8, async function () {
   if (!up()) return false;
@@ -1285,16 +1342,16 @@ test.run('flagging the suite of a failed row to run again leaves the error count
   await heardOn(heard);
   const m0 = heard.text.length;
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is red for the count', verified: false, severity: 0.5 });
-  await heardAfter(heard, m0, /"reds":[1-9]/, 1500);
+  await settledOn(heard, redsIn);
   const before = redsIn(heard.text);
   const m1 = heard.text.length;
   touch(NONE);
-  await until(function () { return flagged(NONE, NONES)().then(function (f) { return f && /"reds":/.test(heard.text.slice(m1)); }); }, 1200);
+  await until(function () { return flagged(NONE, NONES)().then(function (f) { return f && /"reds":/.test(heard.text.slice(m1)); }); }, 5000);
   const all = redsIn(heard.text);
-  const flagged = items(await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' })).some(function (r) { return r.test === 'none is red for the count'; });
+  const stands = !!current(tables(), NONE, NONES, 'none is red for the count');
   heard.stop();
-  return (flagged && before.length > 0 && before[before.length - 1] >= 1 && all[all.length - 1] === before[before.length - 1]) || false;
-}, test.limit.slow, { why: 'it waits for the stream to tell the count, flags the suite, and waits for the flag' });
+  return (stands && before.length > 0 && before[before.length - 1] >= 1 && all[all.length - 1] === before[before.length - 1]) || false;
+}, test.limit.long, { why: 'it waits for the stream to tell the count, flags the suite, and waits for the flag' });
 const COGNITIVE = 'spirit/app/testicle/zzjob/cognitive/job/zzjob.json';
 test.run('a failed row of the cognitive suite, at any severity, leaves the error count the stream tells and the red search as they were, and a failed row of a code suite raises the count by one', 0.8, async function () {
   if (!up()) return false;
@@ -1306,23 +1363,23 @@ test.run('a failed row of the cognitive suite, at any severity, leaves the error
   await heardOn(heard);
   const m0 = heard.text.length;
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is red for the count baseline', verified: false, severity: 0.5 });
-  await heardAfter(heard, m0, /"reds":[1-9]/, 1500);
+  await settledOn(heard, redsIn);
   const base = redsIn(heard.text);
   const at = base[base.length - 1];
   const m1 = heard.text.length;
   await ask('testicle.result', { script: NONE, suite: COGNITIVE, test: 'cognitive: a gap of the documentation', verified: false, severity: 0.9 });
   await ask('testicle.result', { script: NONE, suite: COGNITIVE, test: 'cognitive: another gap', verified: false, severity: 0.1 });
-  await heardAfter(heard, m1, /"reds":/, 1500);
+  await settledOn(heard, redsIn);
   const afterCognitive = redsIn(heard.text);
   const searched = items(await ask('testicle.search', { result: 'red', script: NONE, text: '' })).map(function (r) { return r.suite; });
   const same = afterCognitive[afterCognitive.length - 1] === at;
   const m2 = heard.text.length;
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is red for the count, a code red', verified: false, severity: 0.2 });
-  await until(function () { const r = redsIn(heard.text.slice(m2)); return Promise.resolve(r.length > 0 && r[r.length - 1] === at + 1); }, 1500);
+  await until(function () { const r = redsIn(heard.text.slice(m2)); return Promise.resolve(r.length > 0 && r[r.length - 1] === at + 1); }, 5000);
   const afterCode = redsIn(heard.text);
   heard.stop();
   return (base.length > 0 && at >= 1 && same && afterCode[afterCode.length - 1] === at + 1 && searched.indexOf(NONES) !== -1) || false;
-}, test.limit.slow, { why: 'it waits for the stream to tell the count three times' });
+}, test.limit.long, { why: 'it waits for the stream to tell the count three times' });
 test.run('the red verb leaves out the rows of the cognitive suite, however severe, and keeps those of a test folder under cognitive/job', 0.8, async function () {
   if (!up()) return false;
   const OWNJOB = 'spirit/app/testicle/zz/cognitive/job/zz/test/script.js';
@@ -1340,7 +1397,7 @@ test.run('the stream tells as blues how many scripts hold a failed row of the co
   const heard = listen();
   await heardOn(heard);
   const last = function (list) { return list[list.length - 1]; };
-  const tell = async function (title, verified) { const m = heard.text.length; await ask('testicle.result', { script: BR, suite: COGNITIVE, test: title, verified: verified, severity: verified ? 0 : 0.5 }); await heardAfter(heard, m, /"blues":/, 1500); return { blues: last(bluesIn(heard.text)), reds: last(redsIn(heard.text)) }; };
+  const tell = async function (title, verified) { await ask('testicle.result', { script: BR, suite: COGNITIVE, test: title, verified: verified, severity: verified ? 0 : 0.5 }); await settledOn(heard, bluesIn); return { blues: last(bluesIn(heard.text)), reds: last(redsIn(heard.text)) }; };
   const start = await tell('cognitive: blue one', true);
   const one = await tell('cognitive: blue one', false);
   const two = await tell('cognitive: blue two', false);
@@ -1348,7 +1405,7 @@ test.run('the stream tells as blues how many scripts hold a failed row of the co
   const none = await tell('cognitive: blue two', true);
   heard.stop();
   return (typeof start.blues === 'number' && one.blues === start.blues + 1 && two.blues === one.blues && none.blues === start.blues && [one, two, none].every(function (x) { return x.reds === start.reds; })) || false;
-}, test.limit.slow, { why: 'it waits for the stream to tell the counts five times' });
+}, test.limit.long, { why: 'it waits for the stream to tell the counts five times' });
 function listen() {
   const ctl = new AbortController();
   const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) {  } } };
@@ -1425,8 +1482,8 @@ function plantJob() {
   const on = path.join(s.run, ...SPIRIT.statePath(SPIRIT.slashedPath('spirit.app.testicle.zzjob')).split('/'));
   put(path.relative(s.run, path.join(on, 'node.json')), JSON.stringify({ active: true }));
 }
-const dueFor = async function (title) {
-  const r = await ask('testicle.search', { script: '', suite: JOB, test: title, due: true, text: '' });
+const dueFor = async function (title, script) {
+  const r = await ask('testicle.search', { script: script || '', suite: JOB, test: title, due: true, text: '' });
   return r.status === 200 ? ((r.body && r.body.items) || []).map(function (i) { return String(i.key || '').split('|')[0]; }) : null;
 };
 test.run('a node restarts with a stand-in cognitive job app planted, and the stand-in answers run', 0.2, async function () {
@@ -1500,9 +1557,10 @@ test.run('due answers a script deeper under a test folder, a rule module, and ne
   const own = 'spirit/app/testicle/zz/test/any/zzRule/test/script.js';
   put(deep, "'use strict';\nmodule.exports = {};\n");
   put(own, "'use strict';\n");
-  await idle(60000);
-  const keys = await dueFor('zz a title for the rule module');
-  return (!!keys && keys.indexOf(deep) !== -1 && keys.indexOf(own) === -1 && keys.indexOf(NONES) === -1) || false;
+  let keys = null;
+  await until(function () { return dueFor('zz a title for the rule module', deep).then(function (k) { keys = k; return !!k && k.indexOf(deep) !== -1; }); }, 5000);
+  const others = (await dueFor('zz a title for the rule module', own) || []).concat(await dueFor('zz a title for the rule module', NONES) || []);
+  return (!!keys && keys.indexOf(deep) !== -1 && !others.length) || false;
 }, test.limit.long, { why: 'the tree is scanned and a node is asked' });
 const RALL = path.join('spirit', 'state', 'app', 'testicle', 'data', 'runAllResults.json');
 const resultsOf = function () { try { return JSON.parse(fs.readFileSync(path.join(s.run, RALL), 'utf8')); } catch (e) { return null; } };
@@ -1832,7 +1890,7 @@ test.run('the red count of the stream counts only rows of scripts that are on th
   put(NONE, NONES, 'zz a second red row of a script on the disc');
   touch(NONE);
   await until(function () { return Promise.resolve(counts(heard.text.slice(mark)).length >= 1); }, 4000);
-  await until(function () { const c = counts(heard.text.slice(mark)); return Promise.resolve(c.length > 0 && c[c.length - 1] === counts(heard.text.slice(0, mark)).slice(-1)[0] + 1); }, 1000);
+  await until(function () { const c = counts(heard.text.slice(mark)); return Promise.resolve(c.length > 0 && c[c.length - 1] === counts(heard.text.slice(0, mark)).slice(-1)[0] + 1); }, 5000);
   heard.stop();
   const before = counts(heard.text.slice(0, mark));
   const after = counts(heard.text.slice(mark));

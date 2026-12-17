@@ -108,10 +108,11 @@ function fileOfOwnTest(suite) { return path.posix.join(path.posix.dirname(path.p
 
 const QUIET_MS = 1000;
 const JOB_LIMIT_MS = 5 * 60 * 1000;
-const GENERAL_SCRIPT_LIMIT_MS = 60 * 1000;
+const SILENT_LIMIT_MS = 60 * 1000;
 const DEBUG_LIMIT_MS = 10000;
 function jobLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : JOB_LIMIT_MS; }
-function generalLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : GENERAL_SCRIPT_LIMIT_MS; }
+function generalLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : SILENT_LIMIT_MS; }
+function silentLimitMs(j) { return WHOLE_LAB.indexOf(j.suite) !== -1 ? jobLimitMs() : generalLimitMs(); }
 function armLimit(j, ms) {
   if (j.timer) clearTimeout(j.timer);
   j.limitMs = ms || (j.batch ? generalLimitMs() : jobLimitMs());
@@ -273,7 +274,33 @@ function batchOf(suite) {
 let waitedFor = '';
 let idle = true;
 const LAB_NODES = spirit.requireScript('spirit/testicle/labNodes/script.js').NODES;
+const pidFolders = [];
+function pidFolder(j) {
+  try {
+    j.pids = spirit.requireScript('spirit/tempFolder/script.js').path('spirit/app/testicle/pids/' + j.mark);
+    fs.mkdirSync(j.pids, { recursive: true });
+    pidFolders.push(j.pids);
+    while (pidFolders.length > 4) fs.rmSync(pidFolders.shift(), { recursive: true, force: true });
+    return { SPIRIT_RUN_PIDS: j.pids };
+  } catch (e) { logError('pidFolder', e); return {}; }
+}
+const PROCESSES = spirit.requireScript('spirit/app/testicle/engine/processes/script.js');
+let sweeping = Promise.resolve();
+let swept = null;
+function slotOf(f) { return f.replace(/\.(lock|pid)$/, ''); }
+function lockOf(records, name) { const l = records.filter(function (r) { return r.f === name + '.lock'; })[0]; return l ? l.pid : 0; }
+function foldersIn(dir) { try { return dir ? fs.readdirSync(dir) : []; } catch (e) { return []; } }
+function nothingNew(records, folders) {
+  return !!swept && folders.every(function (n) { return swept.folders.indexOf(n) !== -1; }) && records.every(function (r) {
+    const lock = lockOf(records, slotOf(r.f));
+    return (lock && alive(lock) && swept.locks[slotOf(r.f)] === lock) || (r.pid && swept.pids.indexOf(r.pid) !== -1 && alive(r.pid));
+  });
+}
 function sweep(when) {
+  sweeping = sweeping.then(function () { return sweepNow(when); }).then(null, function (e) { logError('sweep ' + when, e); });
+  return sweeping;
+}
+function sweepNow(when) {
   const records = [];
   try {
     fs.readdirSync(LAB_NODES).filter(function (f) { return /\.(lock|pid)$/.test(f) && f !== '.lab.lock'; }).forEach(function (f) {
@@ -283,8 +310,20 @@ function sweep(when) {
     });
   } catch (e) {  }
   let profiles = '';
-  try { profiles = spirit.requireScript('spirit/tempFolder/script.js').path('spirit/test/headLessChrome'); } catch (e) { profiles = ''; }
-  const rows = process.platform === 'linux' || !(profiles || records.length) ? null : processRows();
+  try { profiles = spirit.requireScript('spirit/tempFolder/script.js').path(spirit.requireScript('spirit/app/testicle/job/headlessbrowser/script.js').ROUTE); } catch (e) { profiles = ''; }
+  if (process.platform === 'linux') { endLoiterers(when, records, profiles, null); return null; }
+  const folders = foldersIn(profiles);
+  if (when === 'before the run' && nothingNew(records, folders)) return null;
+  swept = null;
+  return PROCESSES.list().then(function (rows) {
+    if (!rows) { logError('sweep ' + when + ': no list of the processes, nothing ended', null); return; }
+    const spared = endLoiterers(when, records, profiles, rows);
+    const locks = Object.create(null);
+    records.forEach(function (r) { if (/\.lock$/.test(r.f) && r.pid && spared(r.pid)) locks[slotOf(r.f)] = r.pid; });
+    swept = { folders: folders, locks: locks, pids: records.map(function (r) { return r.pid; }).filter(function (p) { return p && spared(p); }) };
+  });
+}
+function endLoiterers(when, records, profiles, rows) {
   const chromes = profiles ? chromesOn(profiles, rows) : [];
   const pairs = records.length || chromes.length ? processPairs(rows) : [];
   const mine = world && world.kid && world.kid.pid ? treeOf(world.kid.pid, pairs) : [];
@@ -304,22 +343,18 @@ function sweep(when) {
   let pids = [];
   records.forEach(function (r) {
     if (r.pid && spared(r.pid)) return;
+    let now = '';
+    try { now = fs.readFileSync(r.at, 'utf8').trim(); } catch (e) { return; }
+    if ((Number(now) || 0) !== r.pid) return;
     if (r.pid && pids.indexOf(r.pid) === -1) pids.push(r.pid);
     try { fs.rmSync(r.at, { force: true }); } catch (e) { logError('sweep ' + when + ': ' + r.f, e); }
   });
   chromes.forEach(function (p) { if (!spared(p) && pids.indexOf(p) === -1) pids.push(p); });
   pids = pids.filter(alive);
-  if (!pids.length) return;
+  if (!pids.length) return spared;
   logError('sweep ' + when + ': ending ' + pids.length + ' loitering process(es): ' + pids.join(' '), null);
   pids.forEach(endTree);
-}
-function processRows() {
-  const list = process.platform === 'win32'
-    ? ['powershell', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)" }']]
-    : ['ps', ['-A', '-o', 'pid=,ppid=,args=']];
-  let out = '';
-  try { out = execFileSync(list[0], list[1], { encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1 << 24 }); } catch (e) { return []; }
-  return out.split(/\r?\n/).map(function (l) { const m = /^\s*(\d+)\s+(\d+)\s?(.*)$/.exec(l); return m ? [Number(m[1]), Number(m[2]), m[3] || ''] : null; }).filter(Boolean);
+  return spared;
 }
 function processPairs(rows) {
   let pairs = [];
@@ -329,7 +364,7 @@ function processPairs(rows) {
         try { const st = fs.readFileSync('/proc/' + d + '/stat', 'utf8'); return [Number(d), Number(st.slice(st.lastIndexOf(')') + 2).split(' ')[1])]; } catch (e) { return null; }
       }).filter(Boolean);
     } else {
-      pairs = (rows || processRows()).map(function (r) { return [r[0], r[1]]; });
+      pairs = (rows || []).map(function (r) { return [r.pid, r.parent]; });
     }
   } catch (e) { pairs = []; }
   return pairs;
@@ -356,7 +391,7 @@ function chromesOn(profiles, rows) {
       }).map(Number);
     } catch (e) { return []; }
   }
-  return (rows || processRows()).filter(function (r) { return r[2].toLowerCase().split('/').join(path.sep).indexOf(want) !== -1; }).map(function (r) { return r[0]; });
+  return (rows || []).filter(function (r) { return r.line.toLowerCase().split('/').join(path.sep).indexOf(want) !== -1; }).map(function (r) { return r.pid; });
 }
 function waits(why) {
   if (why === waitedFor) return;
@@ -369,10 +404,9 @@ function nextJob() {
   if (job || quiet) { waits(job ? 'a job runs' : 'the quiet second'); return; }
   if (working || timer || pending.size) { waits(working ? 'a write runs' : timer ? 'a write is due' : pending.size + ' changes pending'); return; }
   const n = chooseJob();
-  if (!n) { waits('nothing chosen'); dropWorld(); if (!idle) { idle = true; wholeRunEnds(); runAllEnds(); sweep('after the run'); } told(); return; }
+  if (!n) { waits('nothing chosen'); dropWorld(); if (!idle) { idle = true; wholeRunEnds(); runAllEnds(); sweep('after the run').then(function () { if (idle) PROCESSES.close(); }); } told(); return; }
   if (idle) wholeRunStarts();
   idle = false;
-  sweep('before the run');
   if (n.classify) logError('runner: classifying ' + n.scripts.length + ' scripts (' + (preferences.get().interactive ? 'interactive' : 'auto') + ')', null);
   const many = !!(n.classify || n.batch);
   const sr = many ? null : scripts.get(n.script);
@@ -416,11 +450,11 @@ function nextJob() {
     if (!j.classify) j.runNames = runNames();
     j.mark = String(process.pid) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     j.launchedAt = Date.now();
-    const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, timesEnv(j), listEnv()));
+    const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, pidFolder(j), timesEnv(j), listEnv()));
     j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: RUN, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: RUN, env: env }));
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
   };
-  held.then(labEnv).then(function (lab) {
+  held.then(function () { return sweep('before the run'); }).then(labEnv).then(function (lab) {
     if (DEBUG) launch(lab);
     else if (WHOLE_LAB.indexOf(j.suite) !== -1) { dropWorld(); launch(lab); }
     else handWorld().then(repairWorld).then(function (w) { if (!w) { j.stopped = true; launch(lab); return; } w.used = true; w.lastSuite = j.suite; launch(Object.assign({}, lab, w.env)); }, function () { launch(lab); });
@@ -503,6 +537,7 @@ function dropWorld() {
   const w = world;
   world = null;
   worldBoot = null;
+  swept = null;
   try { if (w.kid) w.kid.stdin.end(); } catch (e) { logError('runner: ending its node and Chrome', e); }
 }
 const killed = new Map();
@@ -708,24 +743,20 @@ function processesOf(j) {
       } catch (e) { out = []; }
       return resolve(out);
     }
-    const list = process.platform === 'win32'
-      ? ['powershell', ['-NoProfile', '-NonInteractive', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $(([DateTimeOffset]$_.CreationDate).ToUnixTimeMilliseconds())" }']]
-      : ['ps', ['-A', '-o', 'pid=,ppid=']];
-    execFile(list[0], list[1], { windowsHide: true, timeout: 30000, maxBuffer: 1 << 24 }, function (err, stdout) {
-      if (err) return resolve([]);
+    PROCESSES.list().then(function (rows) {
+      if (!rows) return resolve([]);
       const kids = Object.create(null);
       const made = Object.create(null);
-      String(stdout || '').split(/\r?\n/).forEach(function (l) {
-        const m = /^\s*(\d+)\s+(\d+)(?:\s+(\d+))?\s*$/.exec(l);
-        if (!m) return;
-        (kids[m[2]] = kids[m[2]] || []).push(Number(m[1]));
-        if (m[3]) made[m[1]] = Number(m[3]);
+      rows.forEach(function (r) {
+        (kids[r.parent] = kids[r.parent] || []).push(r.pid);
+        if (r.made) made[r.pid] = r.made;
       });
       const from = (Number(j.launchedAt) || 0) - 1000;
       const until = (Number(j.endedAt) || Date.now()) + 1000;
       const fits = function (c, direct) { const t = made[c]; if (t === undefined) return process.platform !== 'win32'; return t >= from && (!direct || t <= until); };
       const out = [];
       (function down(pid, direct) { (kids[pid] || []).forEach(function (c) { if (out.indexOf(c) === -1 && c !== process.pid && fits(String(c), direct)) { out.push(c); down(String(c), false); } }); }(String(j.kid.pid), true));
+      foldersIn(j.pids).map(Number).forEach(function (p) { if (p && p !== process.pid && p !== j.kid.pid && out.indexOf(p) === -1 && made[p] >= from && made[p] <= until) { out.push(p); (kids[p] || []).forEach(function (c) { if (out.indexOf(c) === -1) out.push(c); }); } });
       resolve(out);
     });
   });
@@ -733,6 +764,7 @@ function processesOf(j) {
 function endPids(pids) { pids.forEach(function (p) { try { process.kill(p, 'SIGKILL'); } catch (e) {  } }); }
 const STOP_GRACE_MS = 5000;
 function killTree(j, who) {
+  swept = null;
   processesOf(j).then(function (pids) { askThenEnd(j, pids, who); }, function () { askThenEnd(j, [], who); });
 }
 function askThenEnd(j, pids, who) {
@@ -822,11 +854,12 @@ function stopJob(j, why, later) {
   if (j.whole) delete wholeAt[j.suite];
   else if (later) { if (!j.batch && !j.classify && there(j.suite)) suiteTable.put(j.script, j.suite, hashOf(j.suite), Date.now()); }
   else if (j.batch) front.push({ resume: true, script: '', suite: j.suite, title: '' });
-  else if (!j.classify) front.push({ script: j.script, suite: j.suite, title: j.title || '' });
+  else if (!j.classify && !front.some(function (f) { return f.script === j.script && f.suite === j.suite; })) front.push({ script: j.script, suite: j.suite, title: j.title || '' });
 }
 function press(script, suite, title) {
   for (let i = front.length - 1; i >= 0; i--) if (front[i].script === script && front[i].suite === suite) front.splice(i, 1);
   front.unshift({ script: script, suite: suite, title: title || '' });
+  queue = null;
   if (job && !(job.script === script && job.suite === suite)) stopJob(job, 'a press of ' + suite + ' for ' + script);
   if (!job && !quiet) nextJob();
 }
@@ -1173,6 +1206,23 @@ function kindAverages() {
   return function (suite) { const s = sums[kindOf(suite)]; return s && s.n > 0 ? Math.round(s.ms / s.n) : 0; };
 }
 let ttlParts = null;
+const QUEUE_REST = 20;
+let queue = null;
+function queueNow(auto, mine, fits) {
+  const at = Date.now();
+  if (queue && queue.job === job && queue.auto === auto && at - queue.at < queue.cost * QUEUE_REST) return queue;
+  const average = kindAverages();
+  const q = { job: job, auto: auto, at: at, cost: 0, pending: false, ms: 0 };
+  (auto ? suiteTable.flagged() : front).forEach(function (r) {
+    if (mine(r)) return;
+    const ms = pairMs(r, fits, average);
+    if (ms >= 0) { q.pending = true; q.ms += ms; }
+  });
+  q.at = Date.now();
+  q.cost = q.at - at;
+  queue = q;
+  return q;
+}
 function rawTtl() {
   let left = 0;
   const parts = { job: 0, classify: 0, queued: 0, runAll: !!runAllNow };
@@ -1193,13 +1243,9 @@ function rawTtl() {
     if (owed > 0) { known = true; workPending = true; left += owed * classifyMs; parts.classify = owed * classifyMs; }
   }
   if (!held) {
-    let queued = 0;
-    let pending = false;
-    const average = kindAverages();
-    if (auto) suiteTable.flagged().forEach(function (r) { if (!mine(r)) { const ms = pairMs(r, fits, average); if (ms >= 0) { pending = true; queued += ms; } } });
-    else front.forEach(function (f) { if (!mine(f)) { const ms = pairMs(f, fits, average); if (ms >= 0) { pending = true; queued += ms; } } });
-    if (pending) workPending = true;
-    if (queued > 0) { known = true; left += queued; parts.queued = queued; }
+    const q = queueNow(auto, mine, fits);
+    if (q.pending) workPending = true;
+    if (q.ms > 0) { known = true; left += q.ms; parts.queued = q.ms; }
   }
   return known ? Math.floor(left) : undefined;
 }
@@ -1431,7 +1477,7 @@ function suiteSuccess(a) {
   suiteTable.judge(script, suite, a.success ? 'green' : 'red', Date.now());
   if (ran && job && job.suite === suite) {
     const now = Date.now();
-    suiteTable.ms(script, suite, Math.max(0, now - (job.lastVerdict || job.started || now)));
+    suiteTable.ms(script, suite, Math.max(0, now - (job.lastVerdict || job.launchedAt || job.started || now)));
     job.lastVerdict = now;
     if (job.script === script) job.gotVerdict = true;
   }
@@ -1467,7 +1513,7 @@ function testSet(a) {
   if (!suite || !name) throw refused('bad-request');
   if (!fits(script, suite)) throw refused('not-applicable');
   const severity = Math.max(0, Math.min(1, Number(a.severity) || 0));
-  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; told(); }
+  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; if (!job.batch && job.timer && !job.killed && !job.stopped) armLimit(job, silentLimitMs(job)); told(); }
   const row = scripts.get(script);
   if (!there(script)) throw refused('no-such-file');
   const stale = !row || (there(script) && row.hash !== hashOf(script));

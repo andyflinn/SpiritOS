@@ -111,4 +111,4 @@ async function stop() {
   fs.rmSync(b.profile, { recursive: true, force: true });
 }
 
-module.exports = { ensure, newPage, isUp, stop };
+module.exports = { ensure, newPage, isUp, stop, ROUTE };

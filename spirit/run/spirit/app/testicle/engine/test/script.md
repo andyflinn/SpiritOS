@@ -397,6 +397,18 @@ suite starved on the lab. Set to auto, two planted suites of 25 seconds each run
 throughout. A stray left on a lab node while the first runs is ended before the second goes on. Each suite marks its
 start with a file in the copy's root, since no verb says which suite runs now.
 
+The sweep costs the node nothing it notices (goal/G49.70): the run waits for it, the node does not. Until 2026-12-17 the list of processes was made with the node standing still, about a second on Windows before every run, and over the 1,338 suites then owed more than twenty minutes. Andy then asked: *"you have no method to predict when the sweep is actually necessary?"* Whatever loiters leaves a file, a lab node its record and a headless Chrome its profile folder, so before every run testicle looks at those two folders and lists the processes only when they hold something the last list did not know, or when a run was killed or stopped or the world was given up since. After the last run it always lists. A stray of each kind, put there after a run that found nothing, is ended by the next run; until 2026-12-17 the Chromes were looked for in a folder none had used since 2026-12-13, and none was ever found. A suite is pressed, and until its run is over no answer to preferences takes as long as 600 ms.
+
+A suite is hung when it falls silent, not when it is long (goal/G49.70): from its first recorded check on, a minute without another ends it, as a general run is ended at a script that says nothing for a minute. Until its first check it has five minutes. This suite itself takes over six minutes on Andy's machine and was ended at five on every run, its last checks red unseen. The test hands a suite three checks of four seconds, over debug's limit of ten seconds together: all green.
+
+A suite's time is what its own process took, from its start to its verdict: the sweep, the snapshot and the world before it are not counted, as they once were, which mixed up "fastest first" and the ttl.
+
+The queue's part of the ttl, the time of every suite flagged to run, is worked out when a run starts and after that only as often as it costs a twentieth of testicle's time. It was worked out with every single result: 200 ms for 1,338 suites on Andy's machine, while nothing was sent, so the results of a suite reached his screen in bursts, up to 1.4 s late.
+
+The fakes' slow tests wait in short steps, not on one timer: a test that sleeps on a fixed timer is red by its own title, and a script with that red jumps the queue.
+
+A suite stopped by a press waits in the queue once, however many presses stop it.
+
 A testicle run inside a world, as this suite runs one on the node its runner provides (goal/G49.70), sweeps every loiterer but the lab slot it runs in, found up its own process chain: the world's node and Chrome stand. Before this, its sweep ended the world's Chrome, and the next suite's pages drew nothing. After the runs above, the world's Chrome still answers.
 
 ## A completed run sheds the titles it did not report (goal/G47.4)

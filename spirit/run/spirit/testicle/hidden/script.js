@@ -1,5 +1,7 @@
 'use strict';
 const cp = require('child_process');
+const fs = require('fs');
+const path = require('path');
 
 const plain = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); };
 function hidden(fn, withArgs) {
@@ -16,5 +18,7 @@ function hidden(fn, withArgs) {
 }
 ['spawn', 'spawnSync', 'execFile', 'execFileSync', 'fork'].forEach(function (k) { cp[k] = hidden(cp[k], true); });
 ['exec', 'execSync'].forEach(function (k) { cp[k] = hidden(cp[k], false); });
+
+if (process.env.SPIRIT_RUN_PIDS) { try { fs.writeFileSync(path.join(process.env.SPIRIT_RUN_PIDS, String(process.pid)), ''); } catch (e) {  } }
 
 module.exports = { hidden: hidden };

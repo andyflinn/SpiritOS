@@ -35,3 +35,16 @@ test.run('preloaded with --require, it hides what a script takes out of child_pr
   const r = spawnSync(process.execPath, ['--require=' + path.join(__dirname, '..', 'script.js'), '-e', code], { encoding: 'utf8' });
   return String(r.stdout).trim() === 'true' || false;
 }, test.limit.slow, { why: 'it runs a child process with the module preloaded' });
+
+test.run('handed a folder for process numbers, a process leaves its own there, and so does one whose parent has ended', 0.8, async function () {
+  const fs = require('fs');
+  const dir = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder('spirit/testicle/hidden/test/script/pids');
+  const grand = "require('child_process').spawn(process.execPath, ['-e', ''], { detached: true, stdio: 'ignore' }).unref();";
+  const env = Object.assign({}, process.env, { SPIRIT_RUN_PIDS: dir, NODE_OPTIONS: '--require=' + path.join(__dirname, '..', 'script.js') });
+  const r = spawnSync(process.execPath, ['-e', grand], { encoding: 'utf8', env: env });
+  const until = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').until;
+  const two = await until(function () { return Promise.resolve(fs.readdirSync(dir).length === 2); }, 8000);
+  const left = fs.readdirSync(dir);
+  fs.rmSync(path.dirname(dir), { recursive: true, force: true });
+  return (!!two && left.indexOf(String(r.pid)) !== -1 && left.every(function (n) { return /^\d+$/.test(n); })) || false;
+}, test.limit.slow, { why: 'it starts a process that starts another and ends' });
