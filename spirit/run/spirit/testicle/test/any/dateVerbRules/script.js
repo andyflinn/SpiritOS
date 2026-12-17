@@ -35,12 +35,20 @@ function code(src) {
 const TIMEY = /^(at|time|date|ts|when|until|modified|created|updated|claimed|received|born|seen|expires|stamp)$|(At|Time|Date|Ms|Modified)$/;
 const SPAN = /execution|timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;
 const holdsTime = function (name) { return TIMEY.test(name) && !SPAN.test(name); };
+const membersOf = function (spec) {
+  if (typeof spec !== 'string') return spec;
+  const p = spec.replace(/\?$/, '');
+  if (!/^spirit\/(?:[A-Za-z0-9]+\/)*type\/(?:[A-Za-z0-9]+\/)*script\.js$/.test(p)) return null;
+  try { const T = require(path.join(RUN, p)); return T && T.members && typeof T.members === 'object' ? T.members : null; } catch (e) { return null; }
+};
 function fields() {
   const out = [];
   FILES.filter(function (f) { return /\.json$/.test(f); }).forEach(function (f) {
     let j = null;
     try { j = JSON.parse(read(f)); } catch (e) { return; }
-    if (!j || typeof j !== 'object' || (typeof j.request !== 'object' && typeof j.reply !== 'object')) return;
+    if (!j || typeof j !== 'object' || j.request === undefined) return;
+    j.request = membersOf(j.request); j.reply = membersOf(j.reply);
+    if (typeof j.request !== 'object' && typeof j.reply !== 'object') return;
     ['request', 'reply'].forEach(function (side) {
       (function walkType(o, at) {
         if (!o || typeof o !== 'object') return;

@@ -48,20 +48,20 @@ const standIn = function (answer, plant) {
   fs.writeFileSync(path.join(dir, 'test', 'script.md'), 'spec\n');
   fs.writeFileSync(path.join(dir, 'test', 'script.json'), JSON.stringify({ spec: { title: 'zz' }, cognitive: { job: 'older', gaps: [{ sentence: 'old judgement' }] } }));
   const before = filesUnder(root);
-  const seen = { asked: null, verbs: null, published: [], leftover: null };
+  const heard = { asked: null, verbs: null, published: [], leftover: null };
   const left = path.join(root, 'spirit', 'state', 'app', 'testicle', 'cognitive', 'job', 'gaps', 'facts', 'zzleft.json');
   if (plant) { fs.mkdirSync(path.dirname(left), { recursive: true }); fs.writeFileSync(left, '{}\n'); }
   const spiritStub = {
     requireScript: function (name) {
-      if (name === 'spirit/server/app/script.js') return { serve: function (v) { seen.verbs = v; }, publish: function (m) { seen.published.push(m); }, leave: function () { return Promise.resolve(); } };
+      if (name === 'spirit/server/app/script.js') return { serve: function (v) { heard.verbs = v; }, publish: function (m) { heard.published.push(m); }, leave: function () { return Promise.resolve(); } };
       if (name === 'spirit/app/agent/script.js') return { 'job.run': function (args) {
         const rule = SPIRIT.requireScript('spirit/type/string/file/script.js');
         for (let i = 0; i < args.files.length; i += 1) { try { rule.isValid(args.files[i].file); } catch (e) { return Promise.reject(new Error('files[' + i + '].file must be ' + e.message)); } }
         const files = {};
         args.files.forEach(function (x) { const p = path.isAbsolute(x.file) ? x.file : path.join(root, x.file); files[x.word] = { file: x.file, path: p, exists: fs.existsSync(p), text: fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '' }; });
-        seen.leftover = fs.existsSync(left);
-        seen.asked = { words: args.files.map(function (x) { return x.word; }), files: files };
-        setTimeout(function () { seen.verbs.complain.handler({ script: 'spirit/zzjob/script.js', answer: answer }); }, 50);
+        heard.leftover = fs.existsSync(left);
+        heard.asked = { words: args.files.map(function (x) { return x.word; }), files: files };
+        setTimeout(function () { heard.verbs.complain.handler({ script: 'spirit/zzjob/script.js', answer: answer }); }, 50);
         return Promise.resolve({});
       } };
       if (name === 'spirit/app/testicle/script.js') return { preferences: function () { return Promise.resolve({ preferences: { scriptJson: true } }); }, 'testicle.result': function () { return Promise.resolve({}); }, 'testicle.search': function () { return Promise.resolve({ items: [], more: false }); } };
@@ -81,12 +81,12 @@ const standIn = function (answer, plant) {
   const run = require('vm').compileFunction(fs.readFileSync(source, 'utf8'), ['require', 'module', '__dirname', 'spirit', 'setImmediate'], { filename: source });
   const mod = { exports: {} };
   run(fakeRequire, mod, own, spiritStub, setImmediate);
-  return { base: base, root: root, home: home, dir: dir, before: before, seen: seen, mod: mod };
+  return { base: base, root: root, home: home, dir: dir, before: before, heard: heard, mod: mod };
 };
 const finished = function (w, ms) {
   return new Promise(function (resolve) {
     const t0 = Date.now();
-    const said = function (states) { return w.seen.published.some(function (m) { return m && m.job && states.indexOf(m.job.state) !== -1; }); };
+    const said = function (states) { return w.heard.published.some(function (m) { return m && m.job && states.indexOf(m.job.state) !== -1; }); };
     const look = function () { if (said(['done', 'failed']) && said(['end'])) return resolve(true); if (Date.now() - t0 > ms) return resolve(false); setTimeout(look, 50); };
     look();
   });
@@ -96,7 +96,7 @@ test.run('the job hands the model the facts of the script as a fourth file, its 
   const w = standIn(ANSWER);
   w.mod.exports.run.handler({ script: 'spirit/zzjob/script.js' });
   const done = await finished(w, 15000);
-  const a = w.seen.asked;
+  const a = w.heard.asked;
   const f = a && a.files.facts;
   let ok = !!done && !!a && JSON.stringify(a.words) === JSON.stringify(['script', 'test', 'doc', 'facts']) && !!f && f.exists && !/cognitive/.test(f.text) && /zz spec|"zz"/.test(f.text) && path.relative(w.root, f.path).split(path.sep).slice(0, 2).join('/') === 'spirit/state';
   fs.rmSync(w.base, { recursive: true, force: true });
@@ -126,7 +126,7 @@ test.run('a file left in the facts temp folder by a dead run is gone when the ne
   const w = standIn(ANSWER, true);
   w.mod.exports.run.handler({ script: 'spirit/zzjob/script.js' });
   const done = await finished(w, 15000);
-  const ok = !!done && w.seen.leftover === false;
+  const ok = !!done && w.heard.leftover === false;
   fs.rmSync(w.base, { recursive: true, force: true });
   return ok || false;
 }, test.limit.slow, { why: 'it plants a file where a dead run left one, runs the job with a stand-in agent and looks at the file when the first question is asked' });
