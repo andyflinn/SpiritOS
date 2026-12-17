@@ -161,7 +161,9 @@ async function mountLoad(rel) {
   const node = { base: w.node.base, run: path.join(w.node.root, 'spirit', 'run'), root: w.node.root, shared: true, up: true, debug: true };
   const P = { stage: 'chrome', fail: false, node: node, page: w.page, keep: true, close: function () { return Promise.resolve(); } };
   const done = PR.loadMount(P, w.page, node, rel).then(function () { return true; }, function () { return false; });
-  const got = await Promise.race([done, new Promise(function (r) { setTimeout(function () { r(null); }, MOUNT_MS); })]);
+  let late = null;
+  const got = await Promise.race([done, new Promise(function (r) { late = setTimeout(function () { r(null); }, MOUNT_MS); })]);
+  clearTimeout(late);
   if (got === null || (got && P.debugStatus === 200 && !P.report)) { freshPage(w); return { page: { err: true, hung: true }, P: null }; }
   if (!got || P.debugStatus !== 200) return { page: { err: true, tool: true }, P: null };
   const r = P.report;

@@ -97,6 +97,28 @@ test.run('close of a page ends its context: the browser stays up with the other 
     return (still === 4 && B.isUp() === true) || false;
   } finally { await B.stop(); }
 }, test.limit.slow, WHY);
+test.run('a page left for another lets go of its stream: eight pages in a row each get theirs, and only the last one stays open', 0.9, async function () {
+  if (!B) return false;
+  const until = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').until;
+  const held = new Set();
+  const asked = [];
+  const s = http.createServer(function (q, r) {
+    if (q.url.indexOf('/stream') !== 0) { r.setHeader('content-type', 'text/html'); r.end('<html><body><script>fetch("/stream" + location.search, { method: "POST" });</script></body></html>'); return; }
+    asked.push(q.url);
+    held.add(r);
+    r.on('close', function () { held.delete(r); });
+    r.write('event: snapshot\n\n');
+  });
+  await new Promise(function (r) { s.listen(0, '127.0.0.1', r); });
+  try {
+    const page = await B.newPage();
+    for (let i = 0; i < 8; i++) {
+      await page.send('Page.navigate', { url: 'http://127.0.0.1:' + s.address().port + '/?n=' + i });
+      if (!(await until(function () { return asked.indexOf('/stream?n=' + i) !== -1 && held.size === 1; }, 1500))) return false;
+    }
+    return true;
+  } finally { await B.stop(); s.closeAllConnections(); s.close(); }
+}, test.limit.slow, WHY);
 test.run('after the browser dies, the next ensure starts a new one on a new port', 0.9, async function () {
   if (!B) return false;
   try {
