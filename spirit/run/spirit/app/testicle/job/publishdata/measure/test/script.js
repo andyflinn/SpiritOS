@@ -10,7 +10,15 @@ const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const LAB_NODES = S.requireScript('spirit/testicle/labNodes/script.js').NODES;
 
-const M = { mod: null, got: null, said: [], threw: false };
+const M = { mod: null, got: null, said: [], threw: false, run: null };
+const { until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const STAGE_MS = 28000;
+const saying = function (words) { return M.said.some(function (s) { return s.indexOf(words) !== -1; }); };
+const reaches = async function (words) {
+  if (!M.run) return false;
+  await until(function () { return Promise.resolve(M.threw || saying(words)); }, STAGE_MS);
+  return saying(words) || false;
+};
 
 test.run('it exports measure and rssOf', 0.2, function () {
   try { M.mod = require(FILE); } catch (e) { return false; }
@@ -30,11 +38,31 @@ test.run('rssOf answers 0 for a process that has ended', 0.2, function () {
   return (pid > 0 && M.mod.rssOf(pid) === 0) || false;
 }, test.limit.quick);
 
-test.run('measure answers, run on lab nodes and a lab relay', 0.2, async function () {
+test.run('measure starts with a lab node at rest', 0.2, async function () {
   if (!M.mod) return false;
-  try { M.got = await M.mod.measure(function () { M.said.push(true); }, { divisor: 12 }); } catch (e) { M.threw = true; }
+  M.from = Date.now();
+  M.run = M.mod.measure(function (words) { M.said.push(String(words)); }, { divisor: 12 }).then(function (got) { M.got = got; }, function () { M.threw = true; });
+  return reaches('a lab node at rest');
+}, test.limit.long, { why: 'it starts a lab node' });
+test.run('the node is watched at rest for 20 s at least, before any other lab node is asked for', 0.2, async function () {
+  if (!M.run) return false;
+  await until(function () { return Promise.resolve(M.threw || Date.now() - M.from > 20000); }, STAGE_MS);
+  return (!M.threw && !saying('two lab nodes on a lab relay')) || false;
+}, test.limit.long, { why: 'the rest it measures is 30 s long' });
+test.run('then two lab nodes stand on a lab relay', 0.2, function () { return reaches('two lab nodes on a lab relay'); }, test.limit.long, { why: 'it waits for the rest to end' });
+test.run('round 1 of 7 is measured', 0.2, function () { return reaches('round 1 of 7'); }, test.limit.long, { why: 'it waits for the round before and the lab nodes it needs' });
+test.run('round 2 of 7 is measured', 0.2, function () { return reaches('round 2 of 7'); }, test.limit.long, { why: 'it waits for the round before and the lab nodes it needs' });
+test.run('round 3 of 7 is measured', 0.2, function () { return reaches('round 3 of 7'); }, test.limit.long, { why: 'it waits for the round before and the lab nodes it needs' });
+test.run('round 4 of 7 is measured', 0.2, function () { return reaches('round 4 of 7'); }, test.limit.long, { why: 'it waits for the round before and the lab nodes it needs' });
+test.run('round 5 of 7 is measured', 0.2, function () { return reaches('round 5 of 7'); }, test.limit.long, { why: 'it waits for the round before and the lab nodes it needs' });
+test.run('round 6 of 7 is measured', 0.2, function () { return reaches('round 6 of 7'); }, test.limit.long, { why: 'it waits for the round before and the lab nodes it needs' });
+test.run('round 7 of 7 is measured', 0.2, function () { return reaches('round 7 of 7'); }, test.limit.long, { why: 'it waits for the round before and the lab nodes it needs' });
+test.run('what a member costs is measured, on a lab relay of its own', 0.2, function () { return reaches('what a member costs'); }, test.limit.long, { why: 'it waits for the last round' });
+test.run('measure answers, run on lab nodes and a lab relay', 0.2, async function () {
+  if (!M.run) return false;
+  await until(function () { return Promise.resolve(M.threw || !!M.got); }, STAGE_MS);
   return (!!M.got && !M.threw) || false;
-}, test.limit.long, { why: 'it measures on lab nodes and a lab relay' });
+}, test.limit.long, { why: 'it waits for the last measurement' });
 test.run('a node at rest is measured as a figure in MB, above 0 and below this machine\'s RAM', 0.2, function () {
   if (!M.got) return false;
   const mb = M.got.nodeAtRestMB;

@@ -45,7 +45,7 @@ async function faceOf(N, R) {
   if (!code) return {};
   await home(N.base, 'spirit.contact.join', { key: R.relayKey, email: MAIL, code: code });
   let f = null;
-  for (let i = 0; i < 10; i++) { f = await home(N.base, 'spirit.contact.face', { key: R.relayKey, name: NAME }); if (f.status === 200) break; await sleep(2000); }
+  await until(function () { return home(N.base, 'spirit.contact.face', { key: R.relayKey, name: NAME }).then(function (r) { f = r; return r.status === 200; }); }, 20000);
   if (!f || f.status !== 200) return {};
   await until(function () { return facePost(R, '/spirit', { call: 'spirit.relay.face.state', args: {} }).then(function (s) { return s.status === 200; }); }, 15000);
   const from = R.mailed.length;
@@ -131,8 +131,7 @@ test.run('a scratch node, a scratch relay and Chrome come up', 0.2, async functi
   };
   lacks = async function (word, glyph) {
     await chrome.evaluate(FINDS(word));
-    await sleep(800);
-    return chrome.evaluate('window.__box.innerText').then(function (x) { return String(x).indexOf(glyph) === -1; });
+    return !!(await until(function () { return chrome.evaluate('window.__box.innerText').then(function (x) { return String(x).indexOf(lastOnly) === -1 && String(x).indexOf(glyph) === -1; }); }, 6000));
   };
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node, a relay and Chrome' });
@@ -150,7 +149,7 @@ test.run('it finds the file\'s last icon by its word', 0.2, async function () {
 test.run('it does not find the glyph of the Icons app\'s own file', 0.2, async function () {
   if (one !== 'made') return false;
   return (await lacks('planted', PLANTED)) ? true : false;
-}, test.limit.slow, { why: 'it searches and waits 800 ms' });
+}, test.limit.slow, { why: 'it searches and waits for the rows before to go' });
 test.run('its file is spirit/iconSet.json', 0.2, async function () {
   if (one !== 'made') return false;
   atHome = await seen();
@@ -167,10 +166,9 @@ test.run('the list watches the file\'s row, and the fs tree for a reconnect', 0.
 }, test.limit.quick);
 test.run('the rows stay after the stream connects', 0.2, async function () {
   if (one !== 'made') return false;
-  await chrome.evaluate('window.__sameLoad = true; 1');
-  await sleep(4000);
+  await chrome.evaluate('window.__sameLoad = true; window.__back = 0; new Promise(function (r) { window.spirit.eventStream.subscribe({ onSnapshot: function () { r(1); }, onReconnect: function () { window.__back += 1; } }); })');
   return (await shows(lastWord, lastOnly)) ? true : false;
-}, test.limit.slow, { why: 'it waits 4 s, then for the list to find the word' });
+}, test.limit.slow, { why: 'it waits for the stream, then for the list to find the word' });
 test.run('a second list on the page has them too', 0.2, async function () {
   if (one !== 'made') return false;
   const two = await made();
@@ -186,16 +184,15 @@ test.run('the node goes away and comes back while the page stays open', 0.2, asy
   const port = Number(new URL(N.base).port);
   N.child.kill();
   await until(function () { return Promise.resolve(N.child.exitCode !== null); }, 8000);
-  await sleep(2000);
   N.child = LABH.startNodeOn(N.run, port);
   const back = await until(function () { return home(N.base, 'spirit.card').then(function (r) { return r.status === 200; }, function () { return false; }); }, 30000);
   return !!back ? true : false;
 }, test.limit.slow, { why: 'it kills the node and waits for it to restart' });
 test.run('the rows are still there after the reconnect', 0.2, async function () {
   if (one !== 'made') return false;
-  await sleep(6000);
+  if (!(await until(function () { return chrome.evaluate('window.__back > 0'); }, 20000))) return false;
   return (await shows(lastWord, lastOnly)) ? true : false;
-}, test.limit.long, { why: 'it waits 6 s, then for the list to find the word' });
+}, test.limit.long, { why: 'it waits for the stream to come back, then for the list to find the word' });
 test.run('after the reconnect the file is not read again, since the page kept the set', 0.2, async function () {
   if (one !== 'made') return false;
   const asks = (await seen()).asks;
@@ -232,10 +229,9 @@ test.run('a face with no star reads no set file', 0.8, async function () {
   FACE = 'http://' + NAME + '.' + DOMAIN + ':' + R.port + '/';
   await chrome.send('Network.setCookie', { name: 'spirit_face', value: F.sid, url: FACE, path: '/' });
   await open(FACE);
-  await sleep(2000);
   const got = await chrome.evaluate('Promise.race([window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/fs/script.js"); }).then(function (f) { return f.loadFile(' + JSON.stringify(SET) + '); }).then(function (t) { return typeof t === "string" ? "read" : "none"; }, function () { return "none"; }), new Promise(function (r) { setTimeout(function () { r("none"); }, 10000); })])');
   return got === 'none' ? true : false;
-}, test.limit.slow, { why: 'it opens the face and waits up to 12 s' });
+}, test.limit.slow, { why: 'it opens the face and waits up to 10 s' });
 
 test.run('the star is put on at home', 0.2, async function () {
   if (!FACE) return false;
@@ -245,9 +241,8 @@ test.run('the star is put on at home', 0.2, async function () {
 test.run('a fresh starred face has the set too', 0.2, async function () {
   if (!FACE) return false;
   await open(FACE);
-  await sleep(2000);
   return (await made()) === 'made' && await shows(lastWord, lastOnly) ? true : false;
-}, test.limit.long, { why: 'it opens the face, waits 2 s, then for the rows' });
+}, test.limit.long, { why: 'it opens the face and waits for the rows' });
 test.run('the starred faces get the set through one read of the file', 0.2, async function () {
   if (!FACE) return false;
   const asks = (await seen()).asks;

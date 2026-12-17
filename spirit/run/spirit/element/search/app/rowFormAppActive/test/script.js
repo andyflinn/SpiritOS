@@ -6,7 +6,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
@@ -56,17 +56,16 @@ test.run('create, handed a host and a key, answers an object with destroy', 0.2,
   madeContact = await make('spirit.app.contact');
   return madeContact === true || false;
 }, test.limit.quick);
-test.run('for Contacts, intrinsic, it shows nothing and takes no space', 0.2, async function () {
-  if (loaded !== true) return false;
-  await sleep(2000);
-  const c0 = await view('spirit.app.contact');
-  return c0.text === '' && c0.height === 0 ? true : false;
-}, test.limit.slow, { why: 'it waits 2 s to see nothing drawn' });
-
 test.run('for the Agent, off, it says Activate and the app\'s label', 0.2, async function () {
   if (loaded !== true) return false;
+  await ask('spirit.app.active', { key: 'spirit.app.agent', active: false });
   await make('spirit.app.agent');
   return (await until(function () { return view('spirit.app.agent').then(function (v) { return /Activate/.test(v.text) && !/Deactivate/.test(v.text) && v.text.indexOf('Agent') !== -1; }); }, 10000)) ? true : false;
+}, test.limit.quick);
+test.run('for Contacts, intrinsic, it shows nothing and takes no space, though the Agent\'s, made after it, is drawn', 0.2, async function () {
+  if (loaded !== true) return false;
+  const c0 = await view('spirit.app.contact');
+  return c0.text === '' && c0.height === 0 ? true : false;
 }, test.limit.quick);
 let busyAt = null;
 test.run('pressed, the Agent is active', 0.2, async function () {

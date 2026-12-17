@@ -14,7 +14,7 @@ const { planter } = S.requireScript('spirit/testicle/planter/script.js');
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
 const MODULE = path.join(RUN, 'spirit', 'element', 'search', 'suite', 'list', 'script.js');
-const Z = 'spirit/zzSuiteList/';
+const Z = 'spirit/zzsuitelist/';
 const A = Z + 'alpha.js';
 const B = Z + 'beta.js';
 const C = Z + 'gamma.js';
@@ -170,7 +170,7 @@ test.run('with no script, it lists every suite, each once: the general suite of 
   const shown = keysOf(await view('zzAll'));
   const type = function (w) { return c.evaluate('(function () { var t = document.querySelector("#zzAll input[id$=\\"text\\"]"); if (!t) return false; t.value = ' + JSON.stringify(w) + '; t.dispatchEvent(new Event("input", { bubbles: true })); return true; }())'); };
   const shows = function (want) { return until(function () { return view('zzAll').then(function (v) { const k = keysOf(v); return want.every(function (x) { return k.indexOf(x) !== -1; }); }); }, 15000); };
-  if ((await type('zzSuiteList')) !== true) return false;
+  if ((await type('zzsuitelist')) !== true) return false;
   const own = await shows(['|' + AS, '|' + BS]);
   const k1 = keysOf(await view('zzAll'));
   await type(base(GEN));

@@ -357,7 +357,7 @@ async function faceOf(N, R) {
   if (!joinCode) return {};
   await home(N.base, 'spirit.contact.join', { key: key, email: MAIL, code: joinCode });
   let f = null;
-  for (let i = 0; i < 10; i++) { f = await home(N.base, 'spirit.contact.face', { key: key, name: NAME }); if (f.status === 200) break; await sleep(2000); }
+  await until(function () { return home(N.base, 'spirit.contact.face', { key: key, name: NAME }).then(function (r) { f = r; return r.status === 200; }); }, 20000);
   if (!f || f.status !== 200) return {};
   await until(function () { return page(R, '/spirit', { call: 'spirit.relay.face.state', args: {} }).then(function (s) { return s.status === 200; }); }, 15000);
   const from = R.mailed.length;
@@ -372,7 +372,7 @@ async function faceOf(N, R) {
 async function desktop(chrome, url) {
   await chrome.send('Page.navigate', { url: url });
   await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.eventStream)'); }, 20000);
-  await sleep(DRAWN_MS);
+  await until(function () { return chrome.evaluate('/\\bContacts\\b/.test(document.body.innerText)'); }, DRAWN_MS);
   const text = String(await chrome.evaluate('document.body.innerText'));
   return text.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return /[A-Za-z]/.test(l); });
 }
@@ -418,14 +418,12 @@ test.run('the face\'s desktop is drawn with Contacts on it', 0.2, async function
 const TILE = '(function () { var a = Array.prototype.slice.call(document.querySelectorAll("*")); var e = a.filter(function (x) { return x.offsetParent !== null && !x.children.length && x.textContent.trim() === WORDS; })[0]; if (!e) return false; e.click(); return true; }())';
 test.run('Contacts opens, 📡 Relays is chosen, and the relay\'s row is pressed', 0.2, async function () {
   if (!RF.chrome || RF.chrome.error || !RF.FACE) return false;
-  const press = function (words) { return RF.chrome.evaluate(TILE.replace('WORDS', JSON.stringify(words))); };
+  const press = function (words) { return until(function () { return RF.chrome.evaluate(TILE.replace('WORDS', JSON.stringify(words))); }, DRAWN_MS / 2); };
   const pressedApp = await press('Contacts');
-  await sleep(DRAWN_MS / 2);
   const pressedKind = await press('📡 Relays');
-  await sleep(DRAWN_MS / 4);
   const pressedRow = await press('scratch');
   return pressedApp === true && pressedKind === true && pressedRow === true ? true : false;
-}, test.limit.slow, { why: 'it presses three tiles, waiting 4.5 s to draw' });
+}, test.limit.slow, { why: 'it presses three tiles, each once it is drawn' });
 test.run('the relay\'s panel opens with its folds', 0.2, async function () {
   if (!RF.chrome || RF.chrome.error || !RF.FACE) return false;
   await until(function () { return RF.chrome.evaluate('document.querySelectorAll(".nd-fold").length > 0'); }, 8000);
