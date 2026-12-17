@@ -1,6 +1,6 @@
 # wsl
 
-**Measured Friday, December 11, 2026, 13:35 UTC on WSL Andy VSCode, against `24ce71f24`.**
+**Measured Thursday, December 17, 2026, 15:25 UTC on andy-wsl, against `db194bcf0`.**
 
 | | |
 |---|---|
