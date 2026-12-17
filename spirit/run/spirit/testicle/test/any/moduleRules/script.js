@@ -190,9 +190,12 @@ function oneFile() {
       const lits = (codeOf(fs.readFileSync(full, 'utf8')).match(/require\(\s*['"][^'"]+['"]\s*\)/g) || []).map(function (s) { return /['"]([^'"]+)['"]/.exec(s)[1]; });
       return lits.length > 0 && lits.every(function (p) { return ['child_process', 'fs', 'path'].indexOf(p) !== -1; });
     }, test.limit.quick);
-    test.run('none of its require paths breaks the rule', 0.4, function () { return !moduleRules(full).bad.length; }, test.limit.quick);
-    return;
-  }
+  } else spiritFirst();
+  test.run('none of its require paths breaks the rule', 0.4, function () {
+    return !moduleRules(full).bad.length;
+  }, test.limit.quick);
+}
+function spiritFirst() {
   if (/^spirit\/.+\.js$/.test(rel) && !underTest(rel) && !VENDORED_FOLDERS.holds(rel)) {
     test.run('it starts with \'use strict\', takes spirit first, and loads the tree only through spirit.requireScript', 0.4, function () {
       return !shapeBreaks(rel);
@@ -202,9 +205,6 @@ function oneFile() {
   if (mr.page) test.run('it is page code: node never loads it', 0.4, function () { return moduleRules(full).page || false; }, test.limit.quick);
   else if (mr.spirit) test.run('it sets the global spirit before its first require', 0.4, function () { return !moduleRules(full).early; }, test.limit.quick);
   else test.run('it requires spirit.js first', 0.4, function () { return !moduleRules(full).early; }, test.limit.quick);
-  test.run('none of its require paths breaks the rule', 0.4, function () {
-    return !moduleRules(full).bad.length;
-  }, test.limit.quick);
 }
 
 if (!arg) every();

@@ -91,7 +91,7 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
   const FAM = 'fam' + 'ily';
   const famFree = function (text) { return String(text).replace(new RegExp('(font-|voice-|font)' + FAM, 'gi'), '').replace(new RegExp(FAM + "\\s*:\\s*['\"]ipv[46]['\"]", 'gi'), ''); };
   let famHits = new Set();
-  test.over('no tracked file says fam' + 'ily, in any case, by path or by content: CSS\'s font-' + FAM + ' and node\'s address option apart (this rule\'s own three files and the third-party codeMirror folder apart)', 0.5, function () {
+  test.over('no tracked file says the old word for a branch, in any case, by path or by content: CSS\'s font property and node\'s address option apart (this rule\'s own three files and the third-party codeMirror folder apart)', 0.5, function () {
     famHits = grepped(['-i', '-I', '-F', FAM]);
     return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
   }, function (f) {

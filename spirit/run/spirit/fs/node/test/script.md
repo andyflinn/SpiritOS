@@ -9,8 +9,7 @@ in a process of its own, since the file system is pinned to the run folder it st
   what the node's verb answers, or undefined for a verb it does not answer (`search` among them).
 - `stat`: 200 an fstat `{ size, changed, created }`, or, for a file not there or not served, 200 and the empty object (goal/G49.70: every verb answers a defined type, no loose ok). `load`: 200 `{ path, text }`, or 404 `not-found`
   for a file not there, or no path (goal/G49.63: the owner, `caller` absent or `owner: true`, reads a file never served to a page, and spirit/state/ too; a member, `caller` with a key and no owner mark, is judged as before: refused spirit/state/ and relay-state, everything that is on github being served to him, goal/G49.70).
-- `save` and `delete`: 204 `{}` when done (a delete of a file not there too); 403 `forbidden` for the owner on a path of spirit/state/ alone, and for a member on core, vendored, sidecar, root and spirit/state/ paths (goal/G49.63); 400 `bad-path` for a name the disc will not take (a save onto a folder); 500 `failed` for any other failure
-  (a delete of a folder).
+- `save` and `delete`: 204 `{}` when done (a delete of a file not there too); 403 `forbidden` for the owner on a path of spirit/state/ alone, and for a member on core, vendored, sidecar, root and spirit/state/ paths (goal/G49.63); 400 `bad-path` for a name the disc will not take (a save onto a folder, a delete of one: goal/G49.70, 10279b22c); 500 `failed` for any other failure.
 
 ## What its test must try to break
 

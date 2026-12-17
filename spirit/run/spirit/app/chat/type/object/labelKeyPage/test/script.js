@@ -1,12 +1,12 @@
 'use strict';
 
 
-const LOADER = require('../../../../script.js');
+const LOADER = require('../../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const SUBJECT = 'spirit/type/object/labelKeyPage/script.js';
+const SUBJECT = 'spirit/app/chat/type/object/labelKeyPage/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const MEMBERS = {"items":[{"key":"spirit/type/string/label/script.js","label":"spirit/type/string/json/script.js"}],"more":"spirit/type/boolean/script.js"};
 const FULL = {"items":[],"more":false};
@@ -18,7 +18,7 @@ const full = function () { return JSON.parse(JSON.stringify(FULL)); };
 const with_ = function (k, v) { const r = full(); r[k] = v; return r; };
 const without = function (k) { const r = full(); delete r[k]; return r; };
 
-test.run('spirit/type/object/labelKeyPage/script.js exists and loads', 0.2, function () {
+test.run('spirit/app/chat/type/object/labelKeyPage/script.js exists and loads', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object' && typeof T.isValid === 'function' && typeof T.defaultValue === 'function' && typeof T.ruleDescription === 'function') || false;

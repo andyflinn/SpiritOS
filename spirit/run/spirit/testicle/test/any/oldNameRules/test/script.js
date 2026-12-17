@@ -91,7 +91,7 @@ plant('cmPath', 'spirit/type/string/commit/script.js', STUB);
 plant('cmContent', 'spirit/zzAll/file0/script.js', "'use strict';\nrequire('spirit/type/string/commitSelect/script.js');\n");
 plant('cmDotted', 'spirit/zzAll/file0/script.js', "'use strict';\nconst t = 'spirit.type.string.commit';\n");
 const FW = 'fam' + 'ily';
-const FW_TITLE = 'no tracked file says ' + FW + ', in any case, by path or by content: CSS\'s font-' + FW + ' and node\'s address option apart (this rule\'s own three files and the third-party codeMirror folder apart)';
+const FW_TITLE = 'no tracked file says the old word for a branch, in any case, by path or by content: CSS\'s font property and node\'s address option apart (this rule\'s own three files and the third-party codeMirror folder apart)';
 ['fwKeeps', 'fwPath', 'fwContent', 'fwUpper'].forEach(function (side) {
   for (let i = 0; i < 101; i++) plant(side, 'spirit/zzAll/file' + i + '/script.js', STUB);
   plant(side, 'spirit/zzAll/style/script.js', "'use strict';\nconst css = 'font-" + FW + ": serif; voice-" + FW + ": x';\nconst o = { fontF" + FW.slice(1) + ": 1 };\nconst a = { " + FW + ": 'ipv6' };\nmodule.exports = { css: css, o: o, a: a };\n");

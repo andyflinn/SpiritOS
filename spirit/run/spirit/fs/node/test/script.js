@@ -160,9 +160,9 @@ test.run('delete of a core file answers 204, and the file is gone', 0.2, functio
   const o = W.o; if (!o) return false;
   return (same(o.delCore, { status: 204, body: {} }) && !fs.existsSync(path.join(W.root, 'spirit', 'element', 'icon', 'script.js'))) || false;
 }, test.limit.quick);
-test.run('delete that the disc refuses answers 500 failed', 0.2, function () {
+test.run('delete of a folder answers 400 bad-path, as a save onto one, and the folder stays', 0.2, function () {
   const o = W.o; if (!o) return false;
-  return (same(o.delFolder, { status: 500, body: { code: 'failed' } }) && fs.existsSync(path.join(W.root, 'media', 'zzNode', 'aFolder'))) || false;
+  return (same(o.delFolder, { status: 400, body: { code: 'bad-path' } }) && fs.existsSync(path.join(W.root, 'media', 'zzNode', 'aFolder'))) || false;
 }, test.limit.quick);
 
 test.run('a member saves a file of an open folder and reads it back', 0.2, function () {
