@@ -159,8 +159,8 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   test.run('its model dropdown leaves out a model with a task named', 0.2, async function () {
     const t = function () { return page("(document.getElementById('row') || {}).innerText || ''"); };
     const shown = await until(async function () { return String(await t()).indexOf('m-plain') !== -1; }, 8000);
-    await new Promise(function (r) { setTimeout(r, 500); });
-    return (!!shown && String(await t()).indexOf('m-painter') === -1) || false;
+    const painted = await until(async function () { return String(await t()).indexOf('m-painter') !== -1; }, 500);
+    return (!!shown && !painted) || false;
   }, test.limit.slow, { why: 'the page draws the dropdown' });
 
   const SLIDER = "document.querySelector('#row input[type=range]')";
@@ -219,10 +219,11 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     try { const r = await fetch(R.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
   };
   const rPage = function (code) { return R.chrome.evaluate(code); };
-  const sleep = function (ms) { return PAGE_LOAD.sleep(ms); };
+  const until = function (fn, ms) { return PAGE_LOAD.until(fn, ms); };
   const offered = async function () { return String(await rPage("(function () { var t = document.getElementById('pr').innerText; return (t.match(/gemma-[ab]|other-a/g) || []).sort().join(','); }())")); };
   const open = function () { return rPage("(function () { var b = Array.from(document.querySelectorAll('#pr button')).filter(function (x) { return /Pick a model|gemma|other-a/.test(x.innerText) && /field$/.test(x.id); })[0]; if (b) b.click(); return !!b; }())"); };
   const providerFields = function () { return rPage("Array.from(document.querySelectorAll('#pr button')).filter(function (b) { return /field$/.test(b.id) && /all providers/.test(b.innerText); }).length"); };
+  const shownWords = function (words) { return rPage("(function () { return Array.from(document.querySelectorAll('*')).filter(function (e) { return e.getClientRects().length > 0 && String(e.textContent).trim() === " + JSON.stringify(words) + " && !Array.from(e.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(words) + "; }); }).length; }())"); };
   const pressWords = function (words) { return rPage("(function () { var all = Array.from(document.querySelectorAll('*')).filter(function (e) { return e.getClientRects().length > 0 && String(e.textContent).trim() === " + JSON.stringify(words) + " && !Array.from(e.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(words) + "; }); }); if (all.length) all[all.length - 1].click(); return all.length; }())"); };
   const openFilter = function () { return rPage("(function () { var b = Array.from(document.querySelectorAll('#pr button')).filter(function (x) { return /field$/.test(x.id) && /all providers|Aprov|Bprov/.test(x.innerText); })[0]; if (b) b.click(); return !!b; }())"); };
 
@@ -246,26 +247,28 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await R.chrome.send('Page.navigate', { url: R.node.base + '/' });
     await PAGE_LOAD.until(function () { return rPage('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
     const mounted = await rPage("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/table/persona/row/script.js'); }).then(function (M) { var d = document.createElement('div'); d.id = 'pr'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); M.create(d, " + JSON.stringify(R.persona) + ", false, { look: function (t) { return { icon: '🧠', name: t }; } }); return true; }, function () { return false; })");
-    await sleep(2500);
+    await until(async function () { return !!(await rPage("Array.from(document.querySelectorAll('#pr button')).some(function (x) { return /Pick a model|gemma|other-a/.test(x.innerText) && /field$/.test(x.id); })")); }, 8000);
     return (mounted === true) || false;
   }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
   test.run('the opened Model picker has a provider dropdown, and lists every model', 0.2, async function () {
     await open();
-    await sleep(900);
+    await until(async function () { return await providerFields() === 1 && await offered() === 'gemma-a,gemma-b,other-a'; }, 8000);
     return (await providerFields() === 1 && await offered() === 'gemma-a,gemma-b,other-a') || false;
   }, test.limit.slow, { why: 'a page is driven' });
   test.run('with Bprov picked in it the picker lists only gemma-b', 0.2, async function () {
+    const before = Number(await shownWords('Bprov')) || 0;
     await openFilter();
-    await sleep(600);
+    await until(async function () { return (Number(await shownWords('Bprov')) || 0) > before; }, 5000);
     await pressWords('Bprov');
-    await sleep(1200);
+    await until(async function () { return await offered() === 'gemma-b'; }, 5000);
     return (await offered() === 'gemma-b') || false;
   }, test.limit.slow, { why: 'a page is driven' });
   test.run('with Aprov picked in it the picker lists gemma-a and other-a', 0.2, async function () {
+    const before = Number(await shownWords('Aprov')) || 0;
     await openFilter();
-    await sleep(600);
+    await until(async function () { return (Number(await shownWords('Aprov')) || 0) > before; }, 5000);
     await pressWords('Aprov');
-    await sleep(1200);
+    await until(async function () { return await offered() === 'gemma-a,other-a'; }, 5000);
     return (await offered() === 'gemma-a,other-a') || false;
   }, test.limit.slow, { why: 'a page is driven' });
   test.run('in the opened Model picker a rated model carries 🟢 and an unrated one none (the two of Aprov are listed, gemma-a rated)', 0.2, async function () {
@@ -273,8 +276,8 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     const it = ((found || {}).items || []).filter(function (i) { try { return JSON.parse(i.label).label === 'gemma-a'; } catch (e) { return false; } })[0];
     if (!it) return false;
     await rCall('spirit.app.agent.model.set', { id: it.key, useProbability: 0.9 });
-    await sleep(1500);
     const marked = function (name) { return rPage("(function () { var e = Array.from(document.querySelectorAll('#pr *')).filter(function (x) { return String(x.textContent).trim() === " + JSON.stringify(name) + " && !Array.from(x.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(name) + "; }); })[0]; var row = e ? (e.closest('tr') || e.parentElement) : null; return row ? row.innerText.indexOf('🟢') !== -1 : null; }())"); };
+    await until(async function () { return await marked('gemma-a') === true && await marked('other-a') === false; }, 8000);
     return (await marked('gemma-a') === true && await marked('other-a') === false) || false;
   }, test.limit.slow, { why: 'a page is read' });
 }());

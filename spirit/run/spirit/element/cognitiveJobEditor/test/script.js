@@ -48,7 +48,8 @@ test.run('a scratch node with two planted jobs comes up and its face page opens 
   const put = function (rel, text) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.writeFileSync(path.join(run, rel), text); };
   put(ALPHA, JSON.stringify(ALPHA_JOB, null, 2)); put(BETA, JSON.stringify(BETA_JOB, null, 2));
   put(LEFT_OUT[0], '{}'); put(LEFT_OUT[1], '# not a job\n'); put(LEFT_OUT[2], JSON.stringify({ prompt: 'x' }));
-  await H.sleep(3000);
+  const found = async function () { try { const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.fs.search', args: { q: 'zzJobs' } }) }); const t = await r.text(); return t.indexOf(ALPHA) !== -1 && t.indexOf(BETA) !== -1; } catch (e) { return false; } };
+  await H.until(found, 8000);
   const page = await H.providedPage(chrome);
   if (!page || page.error) { if (page && page.kid) X.page = page; return false; }
   X.page = page;
@@ -107,10 +108,10 @@ test.run('a temperature that is none (7), saved, is refused: the file is as it w
   if (!X.ready) return false;
   const before = JSON.stringify(onDisk(ALPHA));
   if (!(await ev(SET('zzAlpha', 'temperature', 7))) || !(await ev(PRESS_SAVE('zzAlpha')))) return false;
-  await H.sleep(2500);
+  await H.until(function () { return ev('String((' + IN('zzAlpha', '[data-text="status"]') + ' || {}).textContent || "")').then(function (t) { return typeof t === 'string' && /7|temperature|refus|fail|not/i.test(t); }); }, 8000);
   const said = await ev('String((' + IN('zzAlpha', '[data-text="status"]') + ' || {}).textContent || "")');
   return (JSON.stringify(onDisk(ALPHA)) === before && typeof said === 'string' && said.length > 0 && /7|temperature|refus|fail|not/i.test(said)) || false;
-}, test.limit.slow, { why: 'it saves a wrong value and waits 2.5 s' });
+}, test.limit.slow, { why: 'it saves a wrong value and waits for the editor to say it is refused' });
 test.run('what the editor saves holds the members of cognitiveJob only', 0.2, function () {
   const j = onDisk(ALPHA);
   return (!!j && j.temperature === 0.5 && Object.keys(j).every(function (k) { return ['prompt', 'temperature', 'maxTokens'].indexOf(k) !== -1; })) || false;

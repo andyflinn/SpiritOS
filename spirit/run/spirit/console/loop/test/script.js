@@ -35,7 +35,8 @@ async function offers(t, prompt, n) {
   for (let i = 0; i < n; i += 1) {
     const mark = t.out.length;
     t.kid.stdin.write(UP);
-    await H.sleep(700);
+    let last = -1;
+    await H.until(function () { const done = since(t, mark).indexOf(prompt) !== -1 && t.out.length === last; last = t.out.length; return Promise.resolve(done); }, 700);
     const shown = since(t, mark).split('\n').filter(function (l) { return l.indexOf(prompt) !== -1; }).pop();
     if (shown !== undefined) seen.push(shown.slice(shown.lastIndexOf(prompt) + prompt.length).trim());
   }

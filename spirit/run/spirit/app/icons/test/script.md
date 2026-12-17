@@ -15,7 +15,7 @@ A scratch node with Icons switched on, raw calls and a real Chrome on its face p
 
 ## What its test must try to break
 
-- A verb it does not name, an argument it does not name, a glyph that is no text, keywords that are no list, an op, which `icon.search` takes no more: each refused by a run of the app (a new pid), not by the node.
+- A verb it does not name, an argument it does not name, a glyph that is no text, keywords that are no list, an op, which `icon.search` takes no more: each refused. The node knows the valid verbs and arguments from spirit/app/icons/script.js, so no run of the app is needed for it (Andy, goal/G49.70, Q8).
 
 ## Icons in the new format, a cgi app (goal/G49.35)
 

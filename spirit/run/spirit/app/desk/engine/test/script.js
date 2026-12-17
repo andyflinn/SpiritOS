@@ -12,6 +12,7 @@ const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolde
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/desk/test/nodeDesk/' + name + tempAsked); }
 const appClient = SPIRIT.requireScript('spirit/app/adapter/script.js');
+const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, ''); } catch (e) { return ''; } }
 function tracked(dir) { return execSync('git ls-files -- "' + dir + '"', { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean); }
@@ -70,7 +71,7 @@ test.run('a scratch desk answers, and its interface names its verbs, item.get am
   const ask = W.ask = function (body, caller) { return client2.ask(body, caller).then(function (r) { return r || {}; }, function () { return {}; }); };
   let on = false;
   const until = Date.now() + 15000;
-  while (Date.now() < until) { const r = await ask({ [ID]: { 'item.get': { id: 'goal/G0' } } }); const b = r && r.body; if (r.status && r.status !== 503 && !(b && b.code === 'app-not-running')) { on = true; break; } await new Promise(function (r2) { setTimeout(r2, 200); }); }
+  while (Date.now() < until) { const r = await ask({ [ID]: { 'item.get': { id: 'goal/G0' } } }); const b = r && r.body; if (r.status && r.status !== 503 && !(b && b.code === 'app-not-running')) { on = true; break; } await new Promise(function (r2) { setTimeout(r2, 50); }); }
   let own = [];
   try { const at = require.resolve(path.join(DESK, 'script.js')); delete require.cache[at]; const v = require(at).verbs; own = Array.isArray(v) ? v.slice() : []; } catch (e) { own = []; }
   const verbs = W.verbs = on ? own : [];
@@ -90,7 +91,7 @@ test.run('a desk.db holding the old tables claims, agents and files has them dro
   let names = [];
   const until = Date.now() + 15000;
   while (Date.now() < until) {
-    await new Promise(function (r) { setTimeout(r, 300); });
+    await new Promise(function (r) { setTimeout(r, 50); });
     try { const d = new DatabaseSync(path.join(state, 'desk.db'), { readOnly: true }); names = d.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(function (x) { return x.name; }); d.close(); } catch (e) { names = []; }
     if (names.indexOf('items') !== -1) break;
   }
@@ -199,7 +200,7 @@ test.run('chat.add still writes a plain line as it is given, its text untouched'
 
 test.after(async function () {
   try { if (W.kid) W.kid.kill(); } catch (e) {  }
-  await new Promise(function (r) { setTimeout(r, 300); });
+  if (W.kid) await H.until(function () { return W.kid.exitCode !== null || W.kid.signalCode !== null; }, 3000);
   try { fs.rmSync(tempFolder.path('spirit/app/desk/test/nodeDesk'), { recursive: true, force: true }); } catch (e) {  }
 });
 

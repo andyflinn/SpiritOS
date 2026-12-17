@@ -6,34 +6,33 @@ const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/pollutionRules/script.js');
-const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
-const ROUTE = 'spirit/testicle/test/pollutionRules/test/script';
-const ROOT = tempFolder(ROUTE);
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
+const PLANTER = SPIRIT.requireScript('spirit/testicle/planter/script.js');
+const { providedNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 test.run('it hands out appliesTo, its resource node, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'node' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
 
-const { execSync, execFileSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-const REPO = path.resolve(RUN, '..', '..');
-const TREE_ROUTE = 'spirit/testicle/test/pollutionRules/test/tree';
-test.after(function () { try { fs.rmSync(tempFolder.path(TREE_ROUTE), { recursive: true, force: true }); } catch (e) {  } });
+const { execFileSync } = require('child_process');
 const TREE_PLANT = {};
-const LEAKY = 'spirit/zzGlobal/leaky.js';
-const CLEAN = 'spirit/zzGlobal/clean.js';
+const LEAKY = 'spirit/zzglobal/leaky.js';
+const CLEAN = 'spirit/zzglobal/clean.js';
 const GLOBALS = 'loaded in a node, it adds nothing to the global object or to process but spirit';
 TREE_PLANT[LEAKY] = ["'use strict';", "require('../script.js');", 'global.zzLeaked = 1;', 'module.exports = {};', ''].join('\n');
 TREE_PLANT[CLEAN] = ["'use strict';", "require('../script.js');", 'const zzKept = 1;', 'module.exports = { zzKept: zzKept };', ''].join('\n');
-const OWN_TEMP = 'spirit/zzGlobal/ownTemp.js';
+const OWN_TEMP = 'spirit/zzglobal/ownTemp.js';
 const TEMP_CHECK = 'it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js';
 TREE_PLANT[OWN_TEMP] = ["'use strict';", "require('../script.js');", "const os = require('os');", "module.exports = { where: os.tmpdir() };", ''].join('\n');
 
-let root = null, run = null;
-function lineOf(arg, check, env) {
+let node = null, run = null;
+function heldEnv() {
+  const env = Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/pollutionRules', SPIRIT_MOUNT_BASE: node.base, SPIRIT_MOUNT_RUN: run });
+  delete env.SPIRIT_WORLD_ASK;
+  return env;
+}
+function lineOf(arg, check) {
   let out = '';
-  try { out = execFileSync(process.execPath, [path.join(run, 'spirit', 'testicle', 'run', 'node', 'script.js')].concat(arg ? [arg] : []), { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/pollutionRules' }, env || {}) }); } catch (e) { out = String((e && e.stdout) || ''); }
+  try { out = execFileSync(process.execPath, [path.join(run, 'spirit', 'testicle', 'run', 'node', 'script.js')].concat(arg ? [arg] : []), { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'], env: heldEnv() }); } catch (e) { out = String((e && e.stdout) || ''); }
   let script = '';
   let found = null;
   out.split('\n').forEach(function (l) {
@@ -45,35 +44,37 @@ function lineOf(arg, check, env) {
   return found;
 }
 
-test.run('a scratch tree is made of the tracked files and the planted scripts, in a git index of its own', 0.2, function () {
-  root = tempFolder(TREE_ROUTE);
-  execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
-    .filter(function (f) { return fs.existsSync(path.join(REPO, f)); })
-    .forEach(function (f) { const d = path.join(root, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(REPO, f), d); });
-  run = path.join(root, 'spirit', 'run');
-  Object.keys(TREE_PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), TREE_PLANT[f]); });
-  execSync('git init -q && git add -A', { cwd: root, stdio: 'ignore' });
-  const listed = Object.keys(TREE_PLANT).filter(function (f) { return execSync('git ls-files -- ' + JSON.stringify('spirit/run/' + f), { cwd: root, encoding: 'utf8' }).trim() !== ''; });
-  return listed.length === Object.keys(TREE_PLANT).length || false;
-}, test.limit.long, { why: 'it copies every tracked file into a scratch tree' });
+test.after(function () {
+  try { if (node && node.child) node.child.kill(); } catch (e) {  }
+  try { if (node && node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
+});
+function plantAll(at) {
+  Object.keys(TREE_PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(at, f)), { recursive: true }); fs.writeFileSync(path.join(at, f), TREE_PLANT[f]); });
+}
+test.run('the provided node comes up with the three scripts planted in its tree', 0.2, async function () {
+  node = await providedNode({ before: PLANTER.planted(plantAll, test) });
+  if (!node || !node.up || !node.run) return false;
+  run = node.run;
+  return Object.keys(TREE_PLANT).every(function (f) { return fs.existsSync(path.join(run, f)); }) || false;
+}, test.limit.slow, { why: 'it takes the provided node and plants into its tree' });
 
 test.run('a node script that assigns a name onto global is red on the global object check', 0.4, function () {
   if (!run) return false;
-  const l = lineOf(LEAKY, GLOBALS, { SPIRIT_MOUNT_BASE: 'http://127.0.0.1:9', SPIRIT_MOUNT_RUN: run });
+  const l = lineOf(LEAKY, GLOBALS);
   return (!!l && l.red && l.script.indexOf(LEAKY) !== -1) || false;
-}, test.limit.slow, { why: 'it runs the node runner in the scratch tree' });
+}, test.limit.slow, { why: 'it runs the node runner on the provided node' });
 test.run('a node script that hands out its value through module.exports alone is green on the global object check', 0.4, function () {
   if (!run) return false;
-  const l = lineOf(CLEAN, GLOBALS, { SPIRIT_MOUNT_BASE: 'http://127.0.0.1:9', SPIRIT_MOUNT_RUN: run });
+  const l = lineOf(CLEAN, GLOBALS);
   return (!!l && !l.red) || false;
-}, test.limit.slow, { why: 'it runs the node runner in the scratch tree' });
+}, test.limit.slow, { why: 'it runs the node runner on the provided node' });
 test.run('a script that calls the system temp folder directly is red on the temp check', 0.4, function () {
   if (!run) return false;
   const l = lineOf(OWN_TEMP, TEMP_CHECK);
   return (!!l && l.red && l.script.indexOf(OWN_TEMP) !== -1) || false;
-}, test.limit.slow, { why: 'it runs the node runner in the scratch tree' });
+}, test.limit.slow, { why: 'it runs the node runner on the provided node' });
 test.run('a script that builds no temp path is green on the temp check', 0.4, function () {
   if (!run) return false;
   const l = lineOf(CLEAN, TEMP_CHECK);
   return (!!l && !l.red) || false;
-}, test.limit.slow, { why: 'it runs the node runner in the scratch tree' });
+}, test.limit.slow, { why: 'it runs the node runner on the provided node' });

@@ -14,8 +14,6 @@ const IFACE = FRESH ? 'spirit/app/icons/script.js' : 'spirit/app/icons/api.js';
 const COMPANION = FRESH ? 'spirit/app/icons/client/script.js' : 'spirit/app/icons/data.js';
 const ID = 'spirit.app.icons';
 
-function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-
 const W = {};
 test.after(function () {
   const chrome = W.chrome || {}, node = W.node || {};
@@ -68,49 +66,40 @@ test.run('spirit.verb asked for the icons branch answers a list holding every ve
 
 test.run('a call the icons api allows starts a run, and the job names a new pid each time', 0.2, async function () {
   if (!W.up) return false;
+  const p0 = await lastRun();
   const r0 = await call(ID + '.icon.search', { text: '' });
-  await sleep(300);
-  const p1 = await lastRun();
+  let p1 = '';
+  await until(async function () { p1 = await lastRun(); return !!p1 && p1 !== p0; }, 5000);
   const r1 = await call(ID + '.icon.search', { text: '' });
-  await sleep(300);
-  const p2 = await lastRun();
+  let p2 = '';
+  await until(async function () { p2 = await lastRun(); return !!p2 && p2 !== p1; }, 5000);
   return r0.status === 200 && r1.status === 200 && !!p1 && !!p2 && p1 !== p2 ? true : false;
-}, test.limit.slow, { why: 'it calls the node twice, waiting 300 ms each' });
+}, test.limit.slow, { why: 'it calls the node twice, waiting each time for the run in its job stream' });
 const crooked = async function (name, args) {
   if (!W.up || (!/zzNoSuchVerb$/.test(name) && (W.verbs || []).indexOf(name.slice(ID.length + 1)) === -1)) return null;
-  const before = await lastRun();
   const r = await call(name, args);
-  await sleep(400);
-  const after = await lastRun();
-  W.last = { refused: r.status >= 400 && r.status < 500, byRun: !!after && after !== before };
-  return W.last;
+  return { refused: r.status >= 400 && r.status < 500 };
 };
-const byRun = function () { return !W.up ? false : !W.last ? false : W.last.byRun || false; };
 test.run('a verb the icons api does not name is refused', 0.2, async function () {
   const c = await crooked(ID + '.zzNoSuchVerb', {});
   return !c ? false : c.refused || false;
-}, test.limit.slow, { why: 'it calls the node and waits 400 ms for a run' });
-test.run('a verb the icons api does not name is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
+}, test.limit.slow, { why: 'it calls the node' });
 test.run('an argument the icons api does not name is refused', 0.2, async function () {
   const c = await crooked(ID + '.icon.search', { zzExtra: 1 });
   return !c ? false : c.refused || false;
-}, test.limit.slow, { why: 'it calls the node and reads its job stream for a run' });
-test.run('an argument the icons api does not name is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
+}, test.limit.slow, { why: 'it calls the node' });
 test.run('a glyph that is no text is refused', 0.2, async function () {
   const c = await crooked(ID + '.icon.add', { glyph: 5 });
   return !c ? false : c.refused || false;
-}, test.limit.slow, { why: 'it calls the node and reads its job stream for a run' });
-test.run('a glyph that is no text is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
+}, test.limit.slow, { why: 'it calls the node' });
 test.run('keywords that are no list are refused', 0.2, async function () {
   const c = await crooked(ID + '.icon.add', { glyph: 'x', keywords: '"not a list"' });
   return !c ? false : c.refused || false;
-}, test.limit.slow, { why: 'it calls the node and reads its job stream for a run' });
-test.run('keywords that are no list are refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
+}, test.limit.slow, { why: 'it calls the node' });
 test.run('an op, which icon.search takes no more, is refused', 0.2, async function () {
   const c = await crooked(ID + '.icon.search', { op: { nested: true } });
   return !c ? false : c.refused || false;
-}, test.limit.slow, { why: 'it calls the node and reads its job stream for a run' });
-test.run('an op is refused by a run of the app, not by the node', 0.2, byRun, test.limit.quick);
+}, test.limit.slow, { why: 'it calls the node' });
 
 test.run('on a page, spirit.requireScript of its interface answers icon.search as a function', 0.2, async function () {
   if (!W.up) return false;

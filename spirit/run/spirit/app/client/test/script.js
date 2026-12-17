@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const APPS = path.join(RUN, 'spirit', 'app');
 const idOf = function (n) { return 'spirit.app.' + n; };
@@ -16,7 +16,7 @@ test.after(async function () {
   const chrome = W.chrome || {}, node = W.node || {};
   try { if (chrome.sock) chrome.sock.close(); } catch (e) {  }
   try { if (chrome.kid) chrome.kid.kill(); } catch (e) {  }
-  await sleep(300);
+  if (chrome.kid) await until(function () { return chrome.kid.exitCode !== null || chrome.kid.signalCode !== null; }, 2000);
   try { if (chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
 });
 const ask = async function (verb, args) { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) }); try { return { status: r.status, body: JSON.parse(await r.text()) }; } catch (e) { return { status: r.status, body: null }; } };
@@ -79,8 +79,8 @@ test.run('before the job the tiles draw apps', 0.2, async function () {
   await chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "tiles"; document.body.appendChild(c); window.tiles = spirit.element.search.app.create(c, { face: "tiles" }); return true; }())');
   await until(function () { return held().then(function (r) { return !!r[plain.key] && !!r[W.cgi.key]; }); }, 8000);
   await until(function () { return chrome.evaluate('document.querySelectorAll("#tiles *").length > 5'); }, 8000);
-  await sleep(1000);
   const LABELS = JSON.stringify(W.own.map(function (a) { return a.label; }));
+  await until(function () { return chrome.evaluate('(function () { var want = ' + LABELS + '; return Array.prototype.some.call(document.querySelectorAll("#tiles *"), function (e) { return !e.children.length && want.indexOf(String(e.innerText || "").trim()) !== -1; }); }())'); }, 8000);
   await chrome.evaluate('(function () { window.seen = {}; window.drawn = []; var want = window.want = ' + LABELS + ';' +
     ' ' + JSON.stringify([plain.key, W.cgi.key]) + '.forEach(function (k) { window.seen[k] = []; spirit.app.client.watch(k, function (r) { window.seen[k].push(r === undefined ? null : r); }); });' +
     ' function look() { var all = document.querySelectorAll("#tiles *"); for (var i = 0; i < all.length; i++) { var t = String(all[i].innerText || "").trim(); if (!all[i].children.length && want.indexOf(t) !== -1 && window.drawn.indexOf(t) === -1) window.drawn.push(t); } }' +
@@ -102,7 +102,7 @@ test.run('the apps job reached the page, and the app\'s held row now says its ne
   const plain = W.plain, fresh = W.fresh;
   const replaced = await until(function () { return held().then(function (r) { return !!r[plain.key] && r[plain.key].label === fresh; }); }, 10000);
   if (!replaced) return false;
-  await sleep(1500);
+  await until(function () { return W.chrome.evaluate('(function () { var s = (window.seen || {})[' + JSON.stringify(plain.key) + '] || []; return s.some(function (r) { return !!r && r.label === ' + JSON.stringify(fresh) + '; }) && (window.drawn || []).indexOf(' + JSON.stringify(fresh) + ') !== -1; }())'); }, 6000);
   W.seen = JSON.parse(await W.chrome.evaluate('JSON.stringify(window.seen)'));
   return true;
 }, test.limit.slow, { why: 'it waits for the apps job to reach the page' });
@@ -128,7 +128,7 @@ test.run('with no list on the page, a second apps job reached it', 0.2, async fu
   const fresher = W.fresher = W.fresh + ' again';
   const wrote2 = await ask('spirit.app.label', { key: plain.key, label: fresher });
   const replaced2 = await until(function () { return held().then(function (r) { return !!r[plain.key] && r[plain.key].label === fresher; }); }, 10000);
-  await sleep(800);
+  await until(function () { return held().then(function (r) { return sameFields(r[W.cgi.key]); }); }, 4000);
   W.after = await held();
   return wrote2.status === 200 && replaced2 ? true : false;
 }, test.limit.slow, { why: 'it sends a second apps job and waits for it' });

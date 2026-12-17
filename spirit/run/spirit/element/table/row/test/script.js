@@ -456,10 +456,10 @@ async function typeAndLeave(words) {
   const there = await inPage("(function () { var c = (document.querySelector('#zzcode .CodeMirror') || {}).CodeMirror; if (!c) return false; c.focus(); c.setCursor(c.lineCount(), 0); return c.hasFocus(); }())");
   if (!there) return false;
   await B.chrome.send('Input.insertText', { text: words });
-  await PAGE_LOAD.sleep(400);
-  if (!(await inPage("document.querySelector('#zzcode .CodeMirror').CodeMirror.getValue().indexOf(" + JSON.stringify(words) + ") !== -1"))) return false;
+  if (!(await cmHas(words))) return false;
   return inPage("(function () { var i = document.querySelector('#zzcode [id$=\"-label\"]'); if (!i) return false; i.focus(); return document.activeElement === i; }())");
 }
+const cmHas = function (words) { return PAGE_LOAD.until(function () { return inPage("(function () { var c = (document.querySelector('#zzcode .CodeMirror') || {}).CodeMirror; return !!c && c.getValue().indexOf(" + JSON.stringify(words) + ") !== -1; }())"); }, 4000); };
 const holds = function (table, field, id, words) {
   return PAGE_LOAD.until(async function () { const r = await nodeAsk(table + '.get', { id: id }); return !!r && String(r[field] || '').indexOf(words) !== -1; }, 4000);
 };
@@ -486,7 +486,8 @@ async function saved(table) {
 async function said(table) { return (LEFT[table] && !!(await saysSaved())) || false; }
 async function savedAgain(table) {
   if (!LEFT[table]) return false;
-  await PAGE_LOAD.sleep(500);
+  await saysSaved();
+  await cmHas('zzone');
   const again = !!(await typeAndLeave(' zztwo'));
   return (again && !!(await holds(table, table, B[table], 'zztwo'))) || false;
 }
@@ -497,12 +498,12 @@ test.run('a persona\'s text typed and left says Saved.', 0.2, function () { retu
 test.run('a persona\'s text typed and left a second time is saved too', 0.2, function () { return savedAgain('persona'); }, test.limit.slow, HELD);
 test.run('a persona\'s text typed and not yet left is saved when its editor is closed', 0.2, async function () {
   if (!B.persona || !(await editorOf('persona', B.persona))) return false;
-  await PAGE_LOAD.sleep(500);
+  const heldRow = await nodeAsk('persona.get', { id: B.persona });
+  await cmHas(String((heldRow && heldRow.persona) || ''));
   const there = await inPage("(function () { var c = document.querySelector('#zzcode .CodeMirror').CodeMirror; c.focus(); c.setCursor(c.lineCount(), 0); return c.hasFocus(); }())");
   if (!there) return false;
   await B.chrome.send('Input.insertText', { text: ' zzclosed' });
-  await PAGE_LOAD.sleep(400);
-  if (!(await inPage("document.querySelector('#zzcode .CodeMirror').CodeMirror.getValue().indexOf('zzclosed') !== -1"))) return false;
+  if (!(await cmHas(' zzclosed'))) return false;
   await inPage('window.zzrow.destroy(); window.zzrow = null; true');
   return !!(await holds('persona', 'persona', B.persona, 'zzclosed')) || false;
 }, test.limit.slow, HELD);

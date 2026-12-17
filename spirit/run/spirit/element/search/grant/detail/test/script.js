@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 let node, chrome, js, mount, text, press, one;
 
@@ -64,8 +64,8 @@ test.run('it has a Revoke button', 0.2, async function () {
 }, test.limit.quick);
 test.run('one press only arms it: nothing is revoked', 0.2, async function () {
   if (!js) return false;
-  await sleep(300);
-  return (await js('window.__revoked.length')) === 0 ? true : false;
+  const armed = await until(function () { return js('!!document.getElementById("zzOne").querySelector("button[data-armed=true]")'); }, 800);
+  return armed && (await js('window.__revoked.length')) === 0 ? true : false;
 }, test.limit.quick);
 let busyAt = null;
 test.run('the second press revokes that grant, by its ID and its path', 0.2, async function () {

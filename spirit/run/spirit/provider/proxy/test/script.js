@@ -134,8 +134,8 @@ test.run('no queue: the refused one is not sent once the first has ended, and th
   const refused = busy(t.b.id);
   await done(t);
   const n = H.seen;
-  await pause(200);
-  const quiet = H.seen === n && H.held.length === 0;
+  let quiet = true;
+  for (let i = 0; i < 20 && quiet; i += 1) { await pause(10); quiet = H.seen === n && H.held.length === 0; }
   const c = work('OT');
   const reached = await waitFor(function () { return H.seen === n + 1; });
   letGo();

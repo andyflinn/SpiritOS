@@ -7,6 +7,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
+const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = path.join(RUN, 'spirit', 'app', 'testicle', 'job', 'analyze', 'script.js');
 
 const TM = 1000000000000 - 60000, T0 = 1000000000000, T1 = T0 + 60000, T2 = T0 + 120000;
@@ -199,8 +200,9 @@ test.run('started while testicle.db is held by a write for 2 s, it waits and ans
   const kid = require('child_process').spawn(process.execPath, [copy], { cwd: W.root });
   let out = '';
   kid.stdout.on('data', function (d) { out += d; });
-  const ended = new Promise(function (r) { kid.on('close', function (code) { r(code); }); });
-  await new Promise(function (r) { setTimeout(r, 2000); });
+  let closed = false;
+  const ended = new Promise(function (r) { kid.on('close', function (code) { closed = true; r(code); }); });
+  await H.until(function () { return closed; }, 2000);
   db.exec('ROLLBACK');
   db.close();
   const code = await ended;

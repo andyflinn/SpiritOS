@@ -3,7 +3,7 @@
 
 const S = require('../../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/element/search/provider/offer/script.js';
 const API = 'spirit/api/openaichat';
@@ -53,7 +53,7 @@ test.run('create puts its root in the container and answers it, a dropdown with 
 test.run('a pick sets value to the pairing\u2019s id and row to its row, with one change', 0.2, async function () {
   await open('a');
   await press('a', 'zpairone');
-  await sleep(500);
+  await soon(function () { return page('T.mounts.a.made.value === ' + JSON.stringify(W.pair) + ' && T.mounts.a.changes >= 1'); });
   const got = await page('[T.mounts.a.made.value, (T.mounts.a.made.row || {}).label, T.mounts.a.changes]');
   return (!!got && got[0] === W.pair && got[1] === 'zpairone' && got[2] === 1) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });

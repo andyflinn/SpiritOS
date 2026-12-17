@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'app', 'monitor', 'element', 'script.js');
 const JSON_FILE = path.join(RUN, 'spirit', 'app', 'monitor', 'manifest.json');
@@ -107,7 +107,9 @@ test.run('destroy leaves its container empty', 0.2, async function () {
 test.run('after destroy, a later reading paints nothing', 0.2, async function () {
   if (!W.destroyed) return false;
   const quiet = await read();
-  await sleep(6000);
+  await js('(function () { window.__beats = 0; return Promise.resolve(window.spirit.requireScript("spirit/job/script.js")).then(function (b) { window.__offBeats = b.client.watch("spirit", function () { window.__beats++; }); return true; }); })()');
+  const later = await until(function () { return js('window.__beats >= 2'); }, 12000);
+  await js('(function () { if (typeof window.__offBeats === "function") window.__offBeats(); return true; })()');
   const still = await read();
-  return String(still.text) === String(quiet.text) ? true : false;
-}, test.limit.slow, { why: 'it waits 6 s for a later reading' });
+  return later && String(still.text) === String(quiet.text) ? true : false;
+}, test.limit.slow, { why: 'it waits for two later readings of the spirit job' });

@@ -131,10 +131,10 @@ test.run('Shift+Enter is left to the line, which adds the newline', 0.2, functio
 
 {
 const NODE = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = NODE;
+const { providedNode, providedPage, findChrome, until } = NODE;
 const N = { node: null, chrome: null, one: '', other: '', persona: '' };
 
-const STAND = { server: null, port: 0, asked: [], slow: '', lists: { '/v1/models': ['m-one', 'm-two'], '/other/v1/models': ['m-other'] } };
+const STAND = { server: null, port: 0, asked: [], slow: '', late: [], lists: { '/v1/models': ['m-one', 'm-two'], '/other/v1/models': ['m-other'] } };
 const parsedBody = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 function standIn(q, s) {
   let raw = '';
@@ -145,20 +145,22 @@ function standIn(q, s) {
     STAND.asked.push({ url: q.url, body: b });
     if (/completions$/.test(q.url) && Array.isArray(b.messages) && b.messages.length && String(b.messages[b.messages.length - 1].content).indexOf('failline') !== -1) { s.writeHead(500, { 'content-type': 'application/json' }); s.end('{"error":{"message":"planted failure"}}'); return; }
     s.writeHead(200, { 'content-type': 'application/json' });
-    if (STAND.slow === q.url) { const late = setTimeout(function () { s.end(JSON.stringify({ object: 'list', data: [] })); }, 20000); late.unref(); return; }
+    if (STAND.slow === q.url) { STAND.late.push(function () { s.end(JSON.stringify({ object: 'list', data: [] })); }); return; }
     if (STAND.lists[q.url]) { s.end(JSON.stringify({ object: 'list', data: STAND.lists[q.url].map(function (id) { return typeof id === 'string' ? { id: id } : id; }) })); return; }
     const said = Array.isArray(b.messages) && b.messages.length ? String(b.messages[b.messages.length - 1].content) : '';
     const n = STAND.asked.filter(function (x) { return /completions$/.test(x.url); }).length;
     const answer = function () { s.end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: 'replyword' + n }, finish_reason: 'stop' }] })); };
-    if (said.indexOf('stopline') !== -1) { setTimeout(answer, 7000).unref(); return; }
-    if (said.indexOf('slowline') !== -1) setTimeout(answer, 2500); else answer();
+    if (said.indexOf('stopline') !== -1 || said.indexOf('slowline') !== -1) STAND.late.push(answer); else answer();
   });
 }
+
+const letGo = function () { STAND.late.splice(0).forEach(function (f) { f(); }); };
 
 const SYSTEM = 'you are the persona of the red';
 const shownRow = function (i) { let o = {}; try { o = JSON.parse(i.label); } catch (e) { o = {}; } return Object.assign({ id: i.key }, o); };
 test.after(async function () {
   try { if (N.chrome && N.chrome.kid) N.chrome.kid.kill(); } catch (e) {  }
+  try { letGo(); } catch (e) {  }
   try { if (STAND.server) STAND.server.close(); } catch (e) {  }
   try { if (N.node) await N.node.release(); } catch (e) {  }
 });
@@ -172,6 +174,10 @@ async function call(name, args) {
 const page = function (x) { return N.chrome && N.chrome.evaluate ? N.chrome.evaluate(x) : Promise.resolve(undefined); };
 const text = async function () { return String(await page("(document.getElementById('chat') || {}).innerText || ''")); };
 const chats = function () { return STAND.asked.filter(function (x) { return /completions$/.test(x.url); }); };
+const drawnIn = function (id) { return until(function () { return page("!!document.querySelector('#" + id + " input[type=range]')"); }, 5000); };
+const idle = function (id) { return until(function () { return page("(function () { var b = document.querySelector('#" + id + " button[id$=send]'); return !!b && !b.disabled; })()"); }, 8000); };
+const answered = function () { const word = new RegExp('replyword' + chats().length + '(?!\\d)'); return until(async function () { return word.test(await text()); }, 8000); };
+const none = function (gone, ms) { return until(function () { return Promise.resolve(gone()); }, ms); };
 const send = function (line) {
   return page("(function () { var i = document.querySelector('#chat textarea') || document.querySelector('#chat input[type=text]'); if (!i) return false; i.focus(); i.value = '" + line + "'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })); return true; })()");
 };
@@ -198,7 +204,7 @@ test.run('a scratch node with the agent, a persona with a model, and the chat pa
   await N.chrome.send('Page.navigate', { url: N.node.base + '/' });
   await until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
   const drawn = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/chatPane/script.js'); }).then(function (C) { var d = document.createElement('div'); d.id = 'chat'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d); C.create(d, { persona: { id: '" + N.persona + "', label: 'red persona' } }); return true; }, function () { return false; })");
-  await sleep(1500);
+  await drawnIn('chat');
   return (N.persona !== '' && drawn === true) || false;
 }, test.limit.slow, { why: 'a node, the agent server and a browser are started' });
 test.run('a line sent goes to the pairing of the persona\'s model, naming that model', 0.2, async function () {
@@ -233,8 +239,9 @@ test.run('while it waits, the pane names the model it waits for', 0.2, async fun
   await until(async function () { return (await text()).indexOf('replyword2') !== -1; }, 8000);
   await send('slowline');
   await until(function () { return Promise.resolve(chats().length === 3); }, 8000);
-  await sleep(400);
+  await until(async function () { return (await text()).indexOf('Waiting for m-other') !== -1; }, 8000);
   const t = await text();
+  letGo();
   return (chats().length === 3 && t.indexOf('replyword3') === -1 && t.indexOf('m-other') !== -1) || false;
 }, test.limit.slow, { why: 'the stand-in answers late' });
 const OTHER = '/other/v1/models';
@@ -242,7 +249,7 @@ const NOTLOADED = [{ id: 'm-other', loaded: false }, { id: 'm-busy', loaded: tru
 const lastAsk = function (from) { return STAND.asked.slice(from).map(function (x) { return x.url; }); };
 const redrawn = async function () {
   await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/chatPane/script.js'); }).then(function (P) { var old = document.getElementById('chat'); if (old) old.remove(); var d = document.createElement('div'); d.id = 'chat'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d); P.create(d, { persona: { id: '" + N.persona + "', label: 'red persona' } }); return true; })");
-  await sleep(1500);
+  await drawnIn('chat');
 };
 const lines = function (a, line) { return ((a && a.body.messages) || []).filter(function (x) { return x.content === line; }).length; };
 test.run('with the persona\'s model not loaded, a line sent is held back and the pane names the loaded model', 0.2, async function () {
@@ -253,20 +260,20 @@ test.run('with the persona\'s model not loaded, a line sent is held back and the
   const from = STAND.asked.length;
   await send('heldline');
   const named = await until(async function () { return (await text()).indexOf('m-busy') !== -1; }, 8000);
-  await sleep(500);
+  await none(function () { return chats().length !== n; }, 500);
   return (!!named && lastAsk(from).indexOf(OTHER) !== -1 && chats().length === n) || false;
 }, test.limit.slow, { why: 'the provider is asked' });
 test.run('sent again, the line goes, once, to the persona\'s model', 0.2, async function () {
   const n = chats().length;
   await send('heldline');
   await until(function () { return Promise.resolve(chats().length === n + 1); }, 8000);
-  await sleep(500);
+  await none(function () { return chats().length > n + 1; }, 500);
   const a = chats()[n];
   const m = (a && a.body.messages) || [];
   return (chats().length === n + 1 && a.body.model === 'm-other' && m.length > 0 && m[m.length - 1].content === 'heldline' && lines(a, 'heldline') === 1) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('with the persona\'s model loaded, the provider is asked first and the line goes at once', 0.2, async function () {
-  await sleep(500);
+  await answered();
   STAND.lists[OTHER] = [{ id: 'm-other', loaded: true, status: 'loaded' }, { id: 'm-busy', loaded: false }];
   await redrawn();
   const n = chats().length;
@@ -277,7 +284,7 @@ test.run('with the persona\'s model loaded, the provider is asked first and the 
   return (chats().length === n + 1 && urls.indexOf(OTHER) !== -1 && urls.indexOf(OTHER) < urls.indexOf('/other/v1/chat/completions')) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a provider that does not answer which is loaded gets the line within a few seconds, and the pane says it could not check', 0.2, async function () {
-  await sleep(500);
+  await answered();
   STAND.slow = OTHER;
   await redrawn();
   const n = chats().length;
@@ -285,6 +292,7 @@ test.run('a provider that does not answer which is loaded gets the line within a
   const went = await until(function () { return Promise.resolve(chats().length === n + 1); }, 12000);
   const said = await until(async function () { return /(could not|couldn't) check/i.test(await text()); }, 8000);
   STAND.slow = '';
+  letGo();
   STAND.lists[OTHER] = ['m-other'];
   return (!!went && !!said) || false;
 }, test.limit.long, { why: 'it waits out a provider that does not answer' });
@@ -294,7 +302,7 @@ const asksFor = async function (line, url) {
   await send(line);
   await until(function () { return Promise.resolve(chats().length === n + 1); }, 12000);
   await until(async function () { return (await text()).indexOf('replyword' + (n + 1)) !== -1; }, 8000);
-  await sleep(300);
+  await none(function () { return chats().length > n + 1; }, 300);
   return chats().length === n + 1 ? asksIn(from, url) : -1;
 };
 const failed = async function (line) {
@@ -302,11 +310,11 @@ const failed = async function (line) {
   await send(line);
   await until(function () { return Promise.resolve(chats().length === n + 1); }, 12000);
   await until(async function () { return (await text()).indexOf('planted failure') !== -1; }, 8000);
-  await sleep(300);
+  await none(function () { return chats().length > n + 1; }, 300);
   return chats().length === n + 1;
 };
 test.run('after a line it could not check, the next asks again, and the one after goes unasked', 0.2, async function () {
-  await sleep(3500);
+  await answered();
   const again = await asksFor('afterblind', OTHER);
   const quiet = await asksFor('quietone', OTHER);
   return (again === 1 && quiet === 0) || false;
@@ -352,7 +360,7 @@ async function exchanged(line) {
   await send(line);
   await until(function () { return Promise.resolve(chats().length === n + 1); }, 8000);
   await until(async function () { return (await text()).indexOf('replyword' + (n + 1)) !== -1; }, 8000);
-  await sleep(300);
+  await none(function () { return chats().length > n + 1; }, 300);
   return chats().length === n + 1 ? chats()[n] : null;
 }
 async function recheck() {
@@ -360,7 +368,7 @@ async function recheck() {
   await send('failline');
   await until(function () { return Promise.resolve(chats().length === n + 1); }, 8000);
   await until(async function () { return (await text()).indexOf('planted failure') !== -1; }, 8000);
-  await sleep(300);
+  await none(function () { return chats().length > n + 1; }, 300);
 }
 const messagesOf = function (a) { return (a && a.body.messages) || []; };
 const bytesOf = function (m) { return m.reduce(function (n, x) { return n + Buffer.byteLength(String(x.content)); }, 0); };
@@ -383,7 +391,7 @@ test.run('a second pane, with a persona of a model anew, is drawn for the waitin
   const p = await call('spirit.app.agent.persona.add', { icon: '🧙', label: 'second persona', persona: SYSTEM, model: (model || {}).id });
   C.persona = (p || {}).id || '';
   const drawn = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/chatPane/script.js'); }).then(function (P) { var old = document.getElementById('chat'); if (old) old.remove(); var d = document.createElement('div'); d.id = 'chat'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d); P.create(d, { persona: { id: '" + C.persona + "', label: 'second persona' } }); return true; }, function () { return false; })");
-  await sleep(1500);
+  await drawnIn('chat');
   return (C.offer !== '' && C.persona !== '' && drawn === true) || false;
 }, test.limit.slow, { why: 'the node is asked and the pane drawn' });
 test.run('with no size ever shown for the model, nothing is cut', 0.2, async function () {
@@ -425,7 +433,7 @@ test.run('a list that names no size for the model leaves the size it last showed
   const n = chats().length;
   await send(longLine('switch'));
   await until(async function () { return (await text()).indexOf('m-busy') !== -1; }, 8000);
-  await sleep(500);
+  await none(function () { return chats().length !== n; }, 500);
   const held = chats().length === n;
   const m = messagesOf(await exchanged(longLine('switch')));
   return (held && cutTo400(m, longLine('switch'))) || false;
@@ -439,30 +447,30 @@ test.run('when the persona and the line alone do not fit, nothing is sent and th
   const n = chats().length;
   await send(longLine('nofit'));
   const said = await until(async function () { return says(await text()) > was; }, 8000);
-  await sleep(700);
+  await none(function () { return chats().length !== n; }, 700);
   return (!!said && n > 0 && chats().length === n) || false;
 }, test.limit.slow, { why: 'the provider is asked' });
 const WAIT = { first: '', second: '', n: 0 };
+const tempIs = function (t) { return until(async function () { return (await page("Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).then(function (a) { return a['persona.get']({ id: '" + C.persona + "' }); }).then(function (r) { return r.temperature; }, function () { return null; })")) === t; }, 5000); };
 test.run('while it waits, the pane counts the time waited', 0.2, async function () {
   STAND.lists[MODELS] = loadedAt(100000);
-  await sleep(500);
+  await idle('chat');
   WAIT.n = chats().length;
   await send('stopline');
   await until(function () { return Promise.resolve(chats().length === WAIT.n + 1); }, 8000);
-  await sleep(700);
-  WAIT.first = await text();
-  await sleep(2200);
-  WAIT.second = await text();
-  const old = WAIT.first.split('\n');
   const changed = function (from, not) { return from.split('\n').filter(function (l) { return not.indexOf(l) === -1; }).join(' '); };
   const seconds = function (s) { const m = /(\d+):(\d\d)/.exec(s); if (m) return Number(m[1]) * 60 + Number(m[2]); const d = /(\d+(\.\d+)?)\s*s/.exec(s); return d ? Number(d[1]) : NaN; };
+  await until(async function () { return (await text()).indexOf('Waiting for m-other') !== -1; }, 8000);
+  WAIT.first = await text();
+  await until(async function () { WAIT.second = await text(); return seconds(changed(WAIT.second, WAIT.first.split('\n'))) > seconds(changed(WAIT.first, WAIT.second.split('\n'))); }, 5000);
+  const old = WAIT.first.split('\n');
   const later = changed(WAIT.second, old);
   const earlier = changed(WAIT.first, WAIT.second.split('\n'));
   return (chats().length === WAIT.n + 1 && seconds(later) > seconds(earlier) && WAIT.second.indexOf('m-other') !== -1) || false;
 }, test.limit.long, { why: 'the stand-in answers late' });
 test.run('while it waits, the pane offers a Stop button, and Stop gives the line back in the input', 0.2, async function () {
   const pressed = await stopButton(true);
-  await sleep(400);
+  await until(async function () { return (await inputNow()) === 'stopline'; }, 800);
   return (chats().length === WAIT.n + 1 && pressed === true && (await inputNow()) === 'stopline') || false;
 }, test.limit.quick);
 test.run('after Stop the chat takes the next line, which does not carry the stopped one', 0.2, async function () {
@@ -471,25 +479,25 @@ test.run('after Stop the chat takes the next line, which does not carry the stop
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('the late answer to the stopped line is ignored: not shown, and not sent with the next line', 0.2, async function () {
   const late = 'replyword' + (WAIT.n + 1);
-  await sleep(6000);
-  const t = await text();
+  letGo();
   const m = messagesOf(await exchanged('afterlate'));
+  const t = await text();
   return (WAIT.n > 0 && chats().length === WAIT.n + 3 && !new RegExp(late + '(?!\\d)').test(t) && !holds(m, late) && !holds(m, 'stopline')) || false;
 }, test.limit.long, { why: 'the stand-in answers late' });
 test.run('a persona with temperature 0.4, a line sent, asks its model with temperature 0.4', 0.2, async function () {
-  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0.4 }); await sleep(1500);
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0.4 }); await tempIs(0.4);
   const a = await exchanged('warmpersonaline');
   return (!!a && a.body.temperature === 0.4) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a persona with temperature 0, a line sent, asks its model with temperature 0, a value', 0.2, async function () {
-  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0 }); await sleep(1500);
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0 }); await tempIs(0);
   const a = await exchanged('coldpersonaline');
   return (!!a && a.body.temperature === 0) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a persona with temperature -1, a line sent, asks its model with no temperature in the request', 0.2, async function () {
-  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0.9 }); await sleep(1500);
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: 0.9 }); await tempIs(0.9);
   const warm = await exchanged('warmerpersonaline');
-  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: -1 }); await sleep(1500);
+  await call('spirit.app.agent.persona.set', { id: C.persona, temperature: -1 }); await tempIs(-1);
   const held = await call('spirit.app.agent.persona.get', { id: C.persona });
   const a = await exchanged('plainpersonaline');
   return (!!warm && warm.body.temperature === 0.9 && !!held && held.temperature === -1 && !!a && !('temperature' in a.body)) || false;
@@ -529,7 +537,7 @@ test.run('at its first step it is written off, and a send then asks no thinking 
   return (/off/.test(written) && !!a && !('thinking' in a.body) && !('reasoning_effort' in a.body)) || false;
 }, test.limit.slow, { why: 'a line is sent from a page' });
 test.run('moved to its second step it is written on, and the next send asks effort on of that row, which that row takes as reasoning_effort medium', 0.2, async function () {
-  await sleep(300);
+  await idle('chat');
   const written = await moveTo('chat', 1);
   const a = await asking('chat', 'effortonline');
   return (/on/.test(written) && !/off/.test(written) && !!a && a.body.reasoning_effort === 'medium' && !('thinking' in a.body)) || false;
@@ -544,7 +552,7 @@ test.run('a persona on a row whose plugin is anthropic is drawn, with a model of
   const made = model ? await call('spirit.app.agent.persona.add', { icon: '🅰', label: 'ant persona', persona: SYSTEM, model: model.id }) : null;
   TH.ant = (made || {}).id || '';
   const drawn = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/chatPane/script.js'); }).then(function (C) { var d = document.createElement('div'); d.id = 'chat2'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;display:flex;flex-direction:column'; document.body.appendChild(d); C.create(d, { persona: { id: '" + TH.ant + "', label: 'ant persona' } }); return true; }, function () { return false; })");
-  await sleep(1500);
+  await drawnIn('chat2');
   return ((o || {}).id !== undefined && TH.ant !== '' && drawn === true) || false;
 }, test.limit.slow, { why: 'rows are made on the node and a pane is drawn in the browser' });
 test.run('its pane has one slider in its input row, with six steps', 0.2, async function () {

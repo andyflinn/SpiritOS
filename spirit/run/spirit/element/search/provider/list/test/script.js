@@ -3,7 +3,7 @@
 
 const S = require('../../../../../script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/element/search/provider/list/script.js';
 const API = 'spirit/api/openaichat';
@@ -52,7 +52,7 @@ test.run('as a dropdown it offers the providers', 0.2, async function () {
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('a pick is told to pick, with the provider\u2019s row and key', 0.2, async function () {
   await press('a', 'zbeta');
-  await sleep(300);
+  await soon(function () { return page('T.mounts.a.picked.length > 0'); });
   const got = await page('T.mounts.a.picked');
   return (!!got && got.length === 1 && got[0][0] === 'zbeta' && got[0][1] === W.beta) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
@@ -60,8 +60,8 @@ test.run('with ofApi, only the providers serving that api are offered', 0.2, asy
   await mount('b', { face: 'dropdown', ofApi: API });
   await open('b');
   const there = await says('b', 'zalpha');
-  await sleep(500);
-  return (!!there && (await text('b')).indexOf('zbeta') === -1) || false;
+  const leaked = await until(async function () { return (await text('b')).indexOf('zbeta') !== -1; }, 500);
+  return (!!there && !leaked) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('where no provider serves the api it says there are no providers', 0.2, async function () {
   await mount('c', { face: 'dropdown', ofApi: 'spirit/api/none' });

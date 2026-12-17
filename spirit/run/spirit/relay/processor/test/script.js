@@ -245,10 +245,10 @@ test.run('once the old feed is cut, the face\'s stream stays open and the newer 
   F.two.write(JSON.stringify({ event: 'zz-second', data: {} }) + '\n');
   await wait(function () { return face.lines.join('').indexOf('zz-second') !== -1; });
   F.one.destroy();
-  await new Promise(function (r) { setTimeout(r, 1500); });
+  await wait(function () { return face.ended; }, 1500);
   F.two.write(JSON.stringify({ event: 'zz-third', data: {} }) + '\n');
   return (!face.ended && !!(await wait(function () { return face.lines.join('').indexOf('zz-third') !== -1; }))) || false;
-}, test.limit.slow, { why: 'it waits 1.5 s after the old feed is cut' });
+}, test.limit.slow, { why: 'it watches the face stream for 1.5 s after the old feed is cut' });
 
 test.run('the relay ends the face\'s stream: the face sees it end, and retries', 0.2, async function () {
   if (!F.two) return false;
@@ -295,10 +295,10 @@ test.run('two members are on their streams, and one posts to the other, who answ
   if (!posted || !posted.hash) return false;
   const mark = { a: heard.a.length, b: heard.b.length };
   RX.replied = box.routeReply(ids.b.publicKey, posted.hash, 'ok', auth.sign(ids.b.privateKey, auth.receiptMessage(posted.hash, 'ok')));
-  await new Promise(function (r) { setTimeout(r, 300); });
+  await wait(function () { return /event: reply/.test(heard.a.slice(mark.a).join('')); }, 5000);
   RX.after = { A: heard.a.slice(mark.a).join(''), B: heard.b.slice(mark.b).join('') };
   return (!!RX.replied && RX.replied.ok === true && /event: reply/.test(RX.after.A)) || false;
-}, test.limit.slow, { why: 'it routes a post and a reply, then waits 300 ms' });
+}, test.limit.slow, { why: 'it routes a post and a reply, then waits for the reply on the asker\'s stream' });
 test.run('after an exchange the relay sends the asker no route event', 0.2, function () {
   if (!RX.after) return false;
   return !/event: route/.test(RX.after.A) || false;

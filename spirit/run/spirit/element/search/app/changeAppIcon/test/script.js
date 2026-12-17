@@ -5,7 +5,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
@@ -52,9 +52,9 @@ test.run('the rowForm has ✏️, the word Icon, the icon dropdown and a Change 
 test.run('the app\'s icon stays 🤖', 0.2, async function () {
   if (made !== true) return false;
   await chrome.evaluate('(function () { var bs = document.querySelectorAll("#i button"); bs[bs.length - 1].click(); return 1; }())');
-  await sleep(1500);
-  return (await iconOf(AGENT)) === '🤖' ? true : false;
-}, test.limit.slow, { why: 'it presses Change and waits 1.5 s' });
+  const settled = await until(function () { return chrome.evaluate('(function () { var bs = document.querySelectorAll("#i button"); var b = bs[bs.length - 1]; return !!b && !b.disabled && !b.querySelector(".shell-busy"); }())'); }, 10000);
+  return settled && (await iconOf(AGENT)) === '🤖' ? true : false;
+}, test.limit.slow, { why: 'it presses Change and waits for the button to be done with the press' });
 
 test.run('the dropdown opens on the icon set', 0.2, async function () {
   if (made !== true) return false;

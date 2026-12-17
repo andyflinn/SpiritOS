@@ -335,7 +335,6 @@ test.run('a browser opens the page of a scratch node, for the asks below', 0.2, 
   await page.send('Page.navigate', { url: W.node.base + '/' });
   await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
   await page.evaluate('window.spirit.readyPromise.then(function () { return true; })').catch(function () { return false; });
-  await H.sleep(2500);
   return true;
 }, test.limit.slow, { why: 'it starts a scratch node and opens it in Chrome' });
 
