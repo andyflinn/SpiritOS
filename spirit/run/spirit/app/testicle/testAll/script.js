@@ -59,7 +59,7 @@ function world() {
 
 function runOne(r, env) {
   return new Promise(function (resolve) {
-    const kid = spawn(process.execPath, [r.suite].concat(r.files), { cwd: RUN, env: Object.assign({}, process.env, env), stdio: 'ignore', windowsHide: true });
+    const kid = spawn(process.execPath, [r.suite].concat(r.files), { cwd: RUN, env: Object.assign({}, process.env, env, { SPIRIT_NO_TESTICLE: '1' }), stdio: 'ignore', windowsHide: true });
     const t = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, SUITE_LIMIT_MS);
     const end = function (code) { clearTimeout(t); resolve(code === 0); };
     kid.on('error', function () { end(1); });

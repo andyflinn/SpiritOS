@@ -122,7 +122,7 @@ let reportGate = Promise.resolve();
 const reportsLanded = [];
 let reportChain = Promise.resolve();
 const pendingOf = Object.create(null);
-let nowhere = false;
+let nowhere = process.env.SPIRIT_NO_TESTICLE === '1';
 const lostReports = [];
 function unreachable(e) { return !!e && (e.code === 'no-node' || (!!e.cause && e.cause.code === 'ECONNREFUSED')); }
 const reporterOwn = new Set();
