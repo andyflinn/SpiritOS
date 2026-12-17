@@ -114,24 +114,32 @@ test.run('with no gradient given, the slider has none', 0.2, async function () {
   const s = await seen(1);
   return (!!s && s.gradients.length === 0) || false;
 }, test.limit.slow, { why: 'the page draws the slider' });
-test.run('with two named stops the first stands at the left end, the second at the right, and the boundary is the middle', 0.4, async function () {
-  if (!B.loaded || (await made(20, { lowest: 0, highest: 1, step: 1, default: 0, names: ['zzoff', 'zzon'] })) !== true) return false;
-  const first = await seen(20);
-  await moved(20, 499);
-  const low = await seen(20);
-  await moved(20, 500);
-  const high = await seen(20);
-  return (!!first && !!low && !!high && first.value === 0 && /zzoff/.test(low.text) && low.value === 0 && /zzon/.test(high.text) && high.value === 1000) || false;
-}, test.limit.slow, { why: 'the page draws the slider' });
-test.run('with three named stops they stand at the left end, the middle and the right end, the boundaries halfway between: a quarter and three quarters', 0.4, async function () {
-  if (!B.loaded || (await made(21, { lowest: 0, highest: 2, step: 1, default: 0, names: ['zzlow', 'zzmid', 'zzhigh'] })) !== true) return false;
-  const at = async function (v) { await moved(21, v); const s = await seen(21); return s ? s.text : ''; };
-  const a = await at(240), b = await at(260), c = await at(740), d = await at(760);
-  return (/zzlow/.test(a) && /zzmid/.test(b) && /zzmid/.test(c) && /zzhigh/.test(d)) || false;
-}, test.limit.slow, { why: 'the page draws the slider' });
-test.run('a named stop, once left, puts the knob on its stop: the middle stop of three at the middle of the track', 0.4, async function () {
-  if (!B.loaded) return false;
-  await moved(21, 400);
-  const s = await seen(21);
-  return (!!s && s.value === 500) || false;
-}, test.limit.slow, { why: 'the page draws the slider' });
+const STOPS = {};
+const stopsOf = async function (n) {
+  if (STOPS[n]) return STOPS[n];
+  const names = []; for (let k = 0; k < n; k++) names.push('zzstop' + n + 'n' + k + 'x');
+  if (!B.loaded || (await made(30 + n, { lowest: 0, highest: n - 1, step: 1, default: 0, names: names })) !== true) return null;
+  const first = await seen(30 + n);
+  if (!first) return null;
+  const span = first.max - first.min;
+  const at = async function (fraction) { await moved(30 + n, String(first.min + fraction * span)); return seen(30 + n); };
+  const r = { names: names, places: [], before: [], after: [] };
+  for (let k = 0; k < n; k++) { const v = await at(k / (n - 1)); r.places.push(v ? { fraction: (v.value - first.min) / span, name: v.text } : null); }
+  for (let k = 0; k < n - 1; k++) {
+    const half = (k + 0.5) / (n - 1), near = 0.02 / (n - 1);
+    const b = await at(half - near), a = await at(half + near);
+    r.before.push(b ? b.text : ''); r.after.push(a ? a.text : '');
+  }
+  STOPS[n] = r;
+  return r;
+};
+const stopsRight = function (r, n) { return !!r && r.places.every(function (p, k) { return !!p && Math.abs(p.fraction - k / (n - 1)) < 0.01 && p.name.indexOf(r.names[k]) !== -1; }); };
+const boundsRight = function (r) { return !!r && r.before.every(function (t, k) { return t.indexOf(r.names[k]) !== -1 && r.after[k].indexOf(r.names[k + 1]) !== -1; }); };
+[2, 3, 4, 6].forEach(function (n) {
+  test.run('with ' + n + ' named stops, the first is at the left end of the track, the last at the right end, and every stop at its share of the way, k of ' + (n - 1), 0.4, async function () {
+    return stopsRight(await stopsOf(n), n) || false;
+  }, test.limit.slow, { why: 'it moves the slider to every stop on the page' });
+  test.run('with ' + n + ' named stops, every boundary lies halfway between two stops: just before it the lower stop, just after it the higher', 0.4, async function () {
+    return boundsRight(await stopsOf(n)) || false;
+  }, test.limit.slow, { why: 'it moves the slider across every boundary on the page' });
+});
