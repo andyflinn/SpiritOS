@@ -34,6 +34,10 @@ function plan(scripts) {
   return Array.from(bySuite.values());
 }
 
+function needsWorld(r, root) {
+  try { return fs.readFileSync(path.join(root || RUN, r.suite), 'utf8').indexOf(WORLD_TOOL) !== -1; } catch (e) { return true; }
+}
+
 function world() {
   return new Promise(function (resolve) {
     const kid = spawn(process.execPath, [WORLD_TOOL, '--world'], { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
@@ -69,7 +73,7 @@ function runOne(r, env) {
 
 async function main() {
   const runs = plan(process.argv.slice(2).filter(function (a) { return a.indexOf('--') !== 0; }));
-  const w = runs.length ? await world() : { kid: null, env: {} };
+  const w = runs.some(function (r) { return needsWorld(r); }) ? await world() : { kid: null, env: {} };
   let failed = 0;
   try {
     for (const r of runs) {
@@ -85,5 +89,7 @@ async function main() {
   console.log('testAll: ' + runs.length + ' suites, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);
 }
+
+module.exports = { needsWorld: needsWorld };
 
 if (require.main === module) main().catch(function (e) { console.error('testAll: ' + ((e && e.stack) || e)); process.exit(1); });

@@ -37,6 +37,13 @@ test.run('the provided tree is planted with a script whose own suite holds and o
   T.run = n.run;
   return fs.existsSync(path.join(n.run, REDS)) || false;
 }, test.limit.quick);
+test.run('a suite that requires the lab tool gets a world, a suite that does not gets none: the planted two need none, the slider\'s suite needs one', 0.4, function () {
+  let M = null;
+  try { M = require(path.join(RUN, TESTALL)); } catch (e) { M = null; }
+  if (!M || typeof M.needsWorld !== 'function' || !T.run) return false;
+  const planted = [GREENS, REDS].map(function (s) { return M.needsWorld({ suite: s }, T.run); });
+  return (planted.every(function (x) { return x === false; }) && M.needsWorld({ suite: 'spirit/element/slider/test/script.js' }) === true) || false;
+}, test.limit.quick);
 test.run('testAll given both runs them and fails: it exits other than 0, since one is red', 0.8, function () {
   if (!T.run || !fs.existsSync(path.join(T.run, TESTALL))) return false;
   T.both = spawnSync(process.execPath, [TESTALL, GREEN, RED], { cwd: T.run, encoding: 'utf8', timeout: 280000 });
