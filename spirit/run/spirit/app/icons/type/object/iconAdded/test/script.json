@@ -1,0 +1,96 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "0249bc7a4ecab1992082032b0f56f9873fe8d1194de55a1fb899d3ef0cb131e9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500593359,
+      "executionTime": 27732,
+      "tokensIn": 3424,
+      "tokensOut": 1313
+    },
+    "gaps": [
+      {
+        "sentence": "Facts is empty ({}), so no exposed functions or tests are listed; the test list cannot be reconciled with the test file (mismatch)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "Exposed ruleDescription is never tested for its returned text, only that it is a function; the doc gives no description of its output",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The error path when the spirit object is not loaded or checkArgs is missing is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a iconAdded is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Exposed function defaultValue is documented only as passing its own check; its actual returned value is not documented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "Its defaultValue passes its own check."
+      },
+      {
+        "sentence": "The doc does not document that the `members` export exists, nor the dependency on spirit object availability (root.spirit / global spirit)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Tests only check that an Error is thrown, not the message or the cause, so errors may be provoked by the wrong reason (sloppy, undocumented). The throws helper accepts any Error.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Garbage arguments are tested only for null, list, string, number; undefined, boolean, functions, and garbage for members like known are not tested; undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "defaultValue omits the optional member known, so the default is not a full value; the doc does not say so",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return {\"added\":false,\"row\":{\"glyph\":\"?\",\"keywords\":[]}}; }"
+      },
+      {
+        "sentence": "Member refusal tests use only {\"x\":1} as garbage; added tested only with an object, row refusal never checks a row that is an object with the wrong content vs. a wrong type, so sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(with_(\"added\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Doc does not mention the reply is tied to app/icons/icon.add.json and no test verifies that claim",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `app/icons/icon.add.json`."
+      },
+      {
+        "sentence": "The test for a unnamed member uses only one extra key; the doc does not state the test's sloppiness; the default's validity is only checked for passing, not value",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "The doc claims the test checks 'each optional member left out' and each required member; the test check is only one at a time and 'known' is the only optional one; the doc's claim of loading 'as the node loads it' is verified only via requireScript of a loader",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "Doc claims isValid answers true or throws; there is no test that the non-throwing result is strictly true except via valid(), and nothing tests that checkArgs delegation is performed with the name 'iconAdded'",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "which answers true or throws; its members are judged by the one argument check, spirit.checkArgs."
+      }
+    ]
+  }
+}

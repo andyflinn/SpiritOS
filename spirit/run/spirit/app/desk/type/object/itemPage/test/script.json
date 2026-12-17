@@ -1,0 +1,90 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "35d6069ea162d83096e76d223c3fd3d8be4c1f3b64682c0ca7f9b0a5e2321721",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500538039,
+      "executionTime": 28269,
+      "tokensIn": 3244,
+      "tokensOut": 1121
+    },
+    "gaps": [
+      {
+        "sentence": "Spec says the test checks 'each optional member left out', but the type has no optional members and the test has no such case",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The spec does not document the error behaviour when the spirit object or checkArgs is not loaded. The test never provokes this error path",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "a itemPage is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Facts file is empty ({}), so no exposed functions or tests are listed. Facts and the test file cannot be reconciled",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "The 'items' member test only passes an object ({\"x\":1}). It never tests a list with bad rows, such as a wrong key type or a missing label. The element shape is never verified, which is sloppy and not documented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"items\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test never verifies the error message or its content. The throws helper accepts any Error, so unrelated failures such as a missing spirit would pass the 'refused' tests",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "ruleDescription is exposed but is never called by any test. The spec only mentions it in passing and gives no text. The test only checks that it is a function",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"a page of a search of desk items: the rows, and whether more follow\"; }"
+      },
+      {
+        "sentence": "The test for 'more' passes only an object. It never tries other garbage such as a string or a number. The weak test is not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"more\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The spec does not document the exposed 'members' property, nor that it is tested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The test for non-objects covers null, a list, a string and a number, but not undefined, a boolean or a function. The 'garbage argument' coverage is thin and this is not documented. The isValid(undefined) path is not tested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spec lists no test names. The test file's 9 tests are not individually documented, e.g. 'a items its type refuses is refused'",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The spec does not document the 'more' semantics or the key/label semantics of rows. It also does not document that defaultValue returns a fresh object each call",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"items\":[],\"more\":false}; }"
+      },
+      {
+        "sentence": "The tests never make sure that the spirit object is the real one providing checkArgs. The member refusal depends on an external dependency that is not mocked or documented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "var sp = spiritOf();"
+      }
+    ]
+  }
+}

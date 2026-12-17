@@ -1,0 +1,78 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c857346590a40c6a30c74f8ba7b13c7f03fd154331e445d0e52f701faa8bcb6b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500470388,
+      "executionTime": 26248,
+      "tokensIn": 3804,
+      "tokensOut": 958
+    },
+    "gaps": [
+      {
+        "sentence": "Spec says the test leaves out each optional member, but the test only drops the required members checks and checksMore; no optional-member test exists",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The checks element shape is never exercised: the tests only use an empty array and a bad object, so nested members (number, kind, words, test, state, by, created, made, placedBy, placedKey) are never checked and the optional placedBy/placedKey are never tested",
+        "severity": 0.6,
+        "confidence": 0.65,
+        "quote": "with_(\"checks\", {\"x\":1})"
+      },
+      {
+        "sentence": "The path where spirit is not loaded (spirit object or checkArgs missing) throws, but no test provokes it and the spec does not document it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "which is not loaded"
+      },
+      {
+        "sentence": "The 'checks' bad-value test passes a non-array object, so it is sloppy: it doesn't show that an array with bad elements is refused",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "throws(with_(\"checks\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The spec does not document that ruleDescription returns 'the checks of an item', and the test only checks that it is a function, never its value",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "ruleDescription: function () { return \"the checks of an item\"; }"
+      },
+      {
+        "sentence": "The wrong-type test for checks/checksMore uses a single object value only; no test passes garbage such as undefined, NaN, functions, or a string for checksMore",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"checksMore\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The exposed member `members` is not documented as exported and is only compared in a test; the spec lists the members but never says T.members is exposed",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The facts file is empty ({}), so the tests cannot be matched against facts and the exposed functions and tests are not listed",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "The spec's test description does not mention the 'exists and loads' file-existence check or the 'members' identity check in the same terms; the spec says 'checks its members' only loosely",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "it loads the type as the node loads it, checks its members"
+      },
+      {
+        "sentence": "defaultValue is not tested to return a fresh object on each call (it does return a new one), and ruleDescription is not documented beyond naming",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "defaultValue: function () { return {\"checks\":[],\"checksMore\":false}; }"
+      }
+    ]
+  }
+}

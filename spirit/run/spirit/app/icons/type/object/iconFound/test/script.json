@@ -1,0 +1,84 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "07e94b63b273ebf7cb3bd0835ecabe93566deeb0203694e321dc97339a286878",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500668360,
+      "executionTime": 27032,
+      "tokensIn": 3052,
+      "tokensOut": 1005
+    },
+    "gaps": [
+      {
+        "sentence": "Spec says the test checks 'each required member left out', but the test has no required members and no such test exists (only the optional-row test)",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "each required member left out, each optional member left out"
+      },
+      {
+        "sentence": "Facts is empty ({}), so no exposed functions or tests are listed; the test list cannot be reconciled with facts",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "Spec does not document that isValid throws when spirit object/checkArgs is not loaded, and no test provokes this error",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a iconFound is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "ruleDescription is exposed and its text is never checked by any test; only its type is checked, and the spec does not state its return value",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"one icon by its glyph: its row, left out when there is none\"; }"
+      },
+      {
+        "sentence": "Spec does not document the members property T.members exposed by the script",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Garbage argument testing is shallow: undefined, booleans, functions and nested garbage are not passed to isValid; only null, list, string and number are tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The row refusal test uses a single bad value {\"x\":1}; the member-type check is sloppy (no non-object row, null row, etc.) and the sloppiness is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"row\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Test is sloppy: it only checks that an Error is thrown, not that the message is the expected one, so the error paths are not distinguished",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "defaultValue is not documented as returning an empty object, and the test only checks it passes isValid, not its content",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {}; }"
+      },
+      {
+        "sentence": "Spec claims the reply of icon.get.json, which is not verified by any test",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "It is the reply of `app/icons/icon.get.json`."
+      },
+      {
+        "sentence": "The spec's requirement that 'row may be left out' is tested only in the sense that full row is deleted, and the test never checks a value with a row present plus a valid full row against the real type (the FULL row is hard-coded)",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "const FULL = {\"row\":{\"glyph\":\"?\",\"keywords\":[]}};"
+      }
+    ]
+  }
+}

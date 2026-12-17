@@ -1,0 +1,90 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "895de1fbf8f773fdad5b640289eaa5c11ead12a5afbf70632bb0fabe7990c42e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500323786,
+      "executionTime": 26026,
+      "tokensIn": 3183,
+      "tokensOut": 1137
+    },
+    "gaps": [
+      {
+        "sentence": "Spec says the test checks 'each optional member left out', but the type has no optional members and the test has no such case",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "Facts is empty ({}), so it lists no exposed functions or tests and does not match the nine tests in the test file",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "ruleDescription is exposed and its test only checks that it is a function; its output is never verified, and the spec gives no description of what it returns",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"a written chat line: its sequence number and how it went\"; },"
+      },
+      {
+        "sentence": "The spec never documents the error thrown when the spirit object is not loaded, and no test provokes it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a lineWritten is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The spec does not mention the exposed `members` property, even though the script exports it and a test checks it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Member-type refusals are sloppily tested: only one object value {\"x\":1} is used per member. A non-integer seq such as 1.5 or -1, a non-word outcome string, and other garbage are never tried, and the spec does not note this",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"seq\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The tests only check that isValid throws an Error; they never check the error message or which fault was raised, so an error could be thrown for the wrong reason (e.g. missing spirit) and still pass. The spec does not note this",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The spirit lookup fallback and the root/window logic in spiritOf are never tested or documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The test for 'a member it does not name' uses a valid base, so a failing seq/outcome type check could mask it. It does not check that outcome 'word' is a valid value; accepted values are never listed",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "The spec says the 'defaultValue' passes the check but does not document its concrete value; the test never checks the default's content",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"seq\":0,\"outcome\":\"word\"}; }"
+      },
+      {
+        "sentence": "The spec says the reply of line.write.json is this type, but no test verifies this claim",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "It is the reply of `app/chat/line.write.json`."
+      },
+      {
+        "sentence": "The spec claims isValid's members are judged by spirit.checkArgs; no test verifies that checkArgs is what is used, because the spirit object is never mocked",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      }
+    ]
+  }
+}

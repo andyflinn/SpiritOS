@@ -1,0 +1,78 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "84f2564eb6144711245bed96b0dd815622468b5f3bd12a6c0f39226043319116",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500428412,
+      "executionTime": 26008,
+      "tokensIn": 3143,
+      "tokensOut": 1061
+    },
+    "gaps": [
+      {
+        "sentence": "Spec says the test checks 'each optional member left out', but the type has no optional members and the test has no such case",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "Facts is empty ({}), so no exposed functions or tests are listed. It does not match the test file, which has 9 tests",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "The script's isValid depends on spirit.checkArgs. When spirit is not loaded it throws, and the spec never documents this. No test provokes this error path",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a itemBox is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Spec requires ruleDescription() but no test calls it or checks its text, and defaultValue's content is never compared with the documented default {box:'',version:0}",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"an item's box: its text and version\"; }"
+      },
+      {
+        "sentence": "The spec does not document that the spiritOf helper falls back to a global spirit, nor that the type exposes `members`. Only the test covers `members`.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin: only one garbage value per member ({\"x\":1}). null, undefined, arrays, and wrong primitives are not tried for box/version. The spec doesn't mention this weakness",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"box\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Test helper `throws` accepts any Error, so it does not confirm that the right error was raised (e.g. the missing-member or unknown-member fault message). Refusals could come from unrelated errors. This weakness is undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The 'not an object' test checks only null, [], 'x', 7, but not undefined, booleans, or functions. The script's three-way check is only partly exercised",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The 'missing member' test does not verify that the error comes from checkArgs. The spec's claim that members are judged by spirit.checkArgs is not verified directly",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The spec says the test 'loads the type as the node loads it', but the test only checks that isValid, defaultValue and ruleDescription are functions. The test also relies on shared mutable state T, so later tests silently fail if loading fails",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "let T = null;"
+      }
+    ]
+  }
+}

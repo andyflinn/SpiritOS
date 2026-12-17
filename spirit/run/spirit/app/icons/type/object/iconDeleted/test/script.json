@@ -1,0 +1,138 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a5c161dbb019037a86f665694df156d3421f1547ed9bcd6bf3e4e7444bea4a24",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500649916,
+      "executionTime": 18045,
+      "tokensIn": 3295,
+      "tokensOut": 4078
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription is an exposed function that no test calls, and the doc's test section does not mention it.",
+        "severity": 0.7,
+        "confidence": 0.95,
+        "quote": "ruleDescription: function () { return \"an icon removal: whether it was removed, and its glyph\"; }"
+      },
+      {
+        "sentence": "No test passes undefined to isValid, so the garbage-argument case for a missing value is untested.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a iconDeleted is an object\");"
+      },
+      {
+        "sentence": "No test covers the branch where spirit.checkArgs is unavailable, so the 'not loaded' refusal is never provoked and the doc does not mention it.",
+        "severity": 0.55,
+        "confidence": 0.85,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a iconDeleted is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "No test makes checkArgs return a fault, so the propagation of fault.message through no() is never exercised.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so the tests do not verify why a value is refused; the refusal reason is not checked anywhere.",
+        "severity": 0.45,
+        "confidence": 0.75,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc says members are judged by spirit.checkArgs, but no test verifies that checkArgs is called or that its result decides validity.",
+        "severity": 0.45,
+        "confidence": 0.7,
+        "quote": "var fault = sp.checkArgs(\"iconDeleted\", MEMBERS, v);"
+      },
+      {
+        "sentence": "The valid helper converts every exception into false, which hides errors thrown by a valid value and makes the pass tests weak.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "const valid = function (v) { try { return T.isValid(v) === true; } catch (e) { return false; } };"
+      },
+      {
+        "sentence": "The boolean member 'deleted' is only tested with an object value; primitive non-boolean values such as strings, numbers, or null are never tried, so the boolean check is sloppily tested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "test.run('a deleted its type refuses is refused', 0.2, function () {\n  return (!!T && throws(with_(\"deleted\", {\"x\":1}))) || false;"
+      },
+      {
+        "sentence": "The glyph member is only refused with an object value; primitive values such as a number or boolean for the optional glyph are untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "test.run('a glyph its type refuses is refused', 0.2, function () {\n  return (!!T && throws(with_(\"glyph\", {\"x\":1}))) || false;"
+      },
+      {
+        "sentence": "The doc claims the spec is the reply of app/icons/icon.delete.json, but no test or script line verifies that link.",
+        "severity": 0.35,
+        "confidence": 0.6,
+        "quote": "It is the reply of `app/icons/icon.delete.json`."
+      },
+      {
+        "sentence": "The 'exists and loads' test swallows load errors into T = null and returns false silently, so the reason a load failed is never reported.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+      },
+      {
+        "sentence": "The spiritOf fallback to the global spirit variable and root.spirit is reachable but no test exercises either branch, and the doc does not mention it.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The doc does not document the runtime requirement that the global spirit object with checkArgs must be loaded before isValid can succeed.",
+        "severity": 0.3,
+        "confidence": 0.55,
+        "quote": "var sp = spiritOf();"
+      },
+      {
+        "sentence": "The browser loading path (typeof window) is reachable through the module wrapper but is untested and undocumented; the doc only describes node loading.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The doc says each member is 'given a value its type refuses' and implies coverage of all types, but the test only covers two refusals, not a full type set.",
+        "severity": 0.25,
+        "confidence": 0.5,
+        "quote": "test.run('a glyph its type refuses is refused', 0.2"
+      },
+      {
+        "sentence": "The test for a value holding every member uses a single glyph value '?', so the acceptance of other valid glyph strings is untested.",
+        "severity": 0.2,
+        "confidence": 0.45,
+        "quote": "const FULL = {\"deleted\":false,\"glyph\":\"?\"};"
+      },
+      {
+        "sentence": "The test hardcodes MEMBERS a second time instead of checking the script's definition independently, so a drift between the two copies is only caught by one comparison and not documented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "const MEMBERS = {\"deleted\":\"spirit/type/boolean/script.js\",\"glyph\":\"spirit/type/string/glyph/script.js?\"};"
+      },
+      {
+        "sentence": "The test file locates the repository root through a fragile chain of seven '..' segments, which is undocumented and breaks if the layout changes.",
+        "severity": 0.15,
+        "confidence": 0.35,
+        "quote": "const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');"
+      },
+      {
+        "sentence": "defaultValue returns a fresh object literal each call, but no test checks that a caller mutating the returned value does not affect later calls.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"deleted\":false}; },"
+      },
+      {
+        "sentence": "The doc says the type is checked with 'the one argument check' but does not state that a missing or non-object argument is refused before checkArgs runs, leaving the ordering undocumented.",
+        "severity": 0.15,
+        "confidence": 0.3,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a iconDeleted is an object\");"
+      }
+    ]
+  }
+}

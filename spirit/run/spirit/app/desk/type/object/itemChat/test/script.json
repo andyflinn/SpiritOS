@@ -1,0 +1,144 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5e5fddaf0f886942c74033dbf65a0ef9bd61b789145536789754cb0ee2c28660",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500455029,
+      "executionTime": 14266,
+      "tokensIn": 3513,
+      "tokensOut": 3381
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription() is an exposed function that the test file never calls, so its return value is unverified.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "ruleDescription: function () { return \"the chat under an item: its lines, and whether more follow\"; }"
+      },
+      {
+        "sentence": "The doc test description promises each optional member is tested left out, but the type has no optional top-level member and the test only checks chat and chatMore.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "`./script.js`: ... each optional member left out"
+      },
+      {
+        "sentence": "Chat entry members (by, created, text, key, to, q) are never validated: no test gives a chat array with a malformed entry or a missing required entry member.",
+        "severity": 0.8,
+        "confidence": 0.85,
+        "quote": "throws(with_(\"chat\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The valid-case test uses an empty chat array, so a populated chat with valid entries is never shown to pass.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "const FULL = {\"chat\":[],\"chatMore\":false};"
+      },
+      {
+        "sentence": "Garbage argument coverage is thin: undefined, NaN, functions, booleans and nested arrays as the whole value are never passed to isValid.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "return (!!T && throws(null) && throws([]) && throws('x') && throws(7)) || false;"
+      },
+      {
+        "sentence": "The test helper 'valid' and 'throws' swallow errors, so tests pass for any exception, including the spirit-not-loaded error, and the refusal reason is never checked.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The branch where the spirit object is absent (no checkArgs) throws 'not loaded' and is never provoked by any test.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a itemChat is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The test body checks no optional member: the optional fields 'to' and 'q' of a chat entry are never omitted or given values.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "[\"chat\",\"chatMore\"].every(function (k) { return throws(without(k)); })"
+      },
+      {
+        "sentence": "chatMore is only tested with an object refused; strings, numbers, null and other non-boolean values are never given.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "throws(with_(\"chatMore\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The spec says the type is checked by spirit.checkArgs, but no test verifies that checkArgs is called or that its fault message is propagated.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "var fault = sp.checkArgs(\"itemChat\", MEMBERS, v);"
+      },
+      {
+        "sentence": "The spiritOf fallback to the global spirit and to root.spirit is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The spec claims the type is the reply of app/desk/item.chat.json, a claim no test or script line verifies.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "It is the reply of `app/desk/item.chat.json`."
+      },
+      {
+        "sentence": "The spec's test section lists testing each member given a value its type refuses, but chat entry member types are never tested, only the outer chat container.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "throws(with_(\"chat\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The facts file is empty, so it does not list the exposed functions or the tests, and no mismatch between facts and test can be checked.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "The fault.message propagation is untested: if checkArgs returns a fault without a message, the thrown error is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The exposed members object is mutable and shared; nothing documents that T.members can be altered by callers, and no test covers it beyond a JSON equality check.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The member list MEMBERS is duplicated verbatim in the script and the test, so the test checks a copy, not the script's own constant, and the duplication is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const MEMBERS = {\"chat\":[{\"by\":\"spirit/type/string/label/script.js\""
+      },
+      {
+        "sentence": "The defaultValue test only checks that the default passes isValid; it does not check the default's exact content against the spec.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return (!!T && valid(T.defaultValue())) || false;"
+      },
+      {
+        "sentence": "Test for 'exists and loads' returns false silently on load failure, hiding the cause of failure and leaving the load error undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+      },
+      {
+        "sentence": "The test for a value missing its required members only exercises two keys and does not check a value with extra unknown keys alongside valid ones.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('a value missing any of chat, chatMore is refused'"
+      },
+      {
+        "sentence": "The spec says the type's isValid answers true or throws, but the test accepts only strict true and collapses every other result to false, leaving a non-true return unverified.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "return T.isValid(v) === true; } catch (e) { return false; }"
+      }
+    ]
+  }
+}

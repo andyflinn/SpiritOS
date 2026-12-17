@@ -1,0 +1,174 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "77640572836959f09ba00b0f4469471f491a891bbab896fa260127c7e7c54e5e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500306326,
+      "executionTime": 16577,
+      "tokensIn": 3009,
+      "tokensOut": 3737
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription is an exposed function with no test calling it.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "ruleDescription: function () { return \"whether a received chat line was kept\"; }"
+      },
+      {
+        "sentence": "Spec claims the test checks 'each optional member left out', but the script declares no optional members and the test has no such case.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "No test calls isValid with garbage arguments such as undefined, NaN, a function, or a Symbol.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a lineKept is an object\");"
+      },
+      {
+        "sentence": "The error path where spirit.checkArgs is not loaded is never provoked by any test.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "no(\"a lineKept is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The kept member is only tested with an object value; non-boolean primitives such as 1, 'true', null, or undefined are never tested.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "throws(with_(\"kept\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The fault from checkArgs is rethrown via fault.message; no test verifies the propagated message or the error type.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so the test cannot distinguish the intended refusal from unrelated crashes; sloppy testing undocumented.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The spec does not document the return value of ruleDescription.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "ruleDescription()` and `isValid(v)`"
+      },
+      {
+        "sentence": "The spiritOf fallback to the global spirit is reachable and undocumented in the spec.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The valid helper maps every exception to false, hiding the cause of failures in the passing tests.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { return T.isValid(v) === true; } catch (e) { return false; }"
+      },
+      {
+        "sentence": "Spec claims the file is the reply of app/chat/line.receive.json, but neither the test nor the script verifies this relationship.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It is the reply of `app/chat/line.receive.json`."
+      },
+      {
+        "sentence": "Tests depend on a shared mutable T set by the first test; if the load test fails, all later tests silently fail without isolation, and this is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "let T = null;"
+      },
+      {
+        "sentence": "The spirit-not-loaded branch of spiritOf is never exercised by the test, so it is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "typeof spirit !== 'undefined' ? spirit : null"
+      },
+      {
+        "sentence": "The spec says kept must be a boolean, but no test confirms a boolean true value passes, only false from FULL.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const FULL = {\"kept\":false};"
+      },
+      {
+        "sentence": "The members test compares JSON.stringify output, which is key-order sensitive and weaker than a deep equality check.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The test hardcodes MEMBERS and asserts it equals the script's own literal, so the members check is self-referential and cannot detect a shared mistake.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const MEMBERS = {\"kept\":\"spirit/type/boolean/script.js\"};"
+      },
+      {
+        "sentence": "Spec says the members are judged by checkArgs, but no test confirms that checkArgs is actually called with the lineKept name and MEMBERS.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var fault = sp.checkArgs(\"lineKept\", MEMBERS, v);"
+      },
+      {
+        "sentence": "The load test catches all errors from requireScript and sets T to null, hiding load failures; not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+      },
+      {
+        "sentence": "The module's window/globalThis root parameter is an exposed entry point not mentioned in the doc.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The test of a member it does not name only adds one key, so unknown members with object or null values are never tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "Spec claims the test checks each required member left out, but the loop only covers 'kept' and does not test the wording 'any of' for multiple members.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "[\"kept\"].every(function (k) { return throws(without(k)); })"
+      },
+      {
+        "sentence": "The test file path is computed by a fragile chain of seven '..' segments and is not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');"
+      },
+      {
+        "sentence": "The members object is exported and mutable; the spec does not document whether it may be modified or is frozen.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "defaultValue returns a fresh object each call, but no test checks that repeated calls yield independent values.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"kept\":false}; },"
+      },
+      {
+        "sentence": "Spec omits that isValid returns exactly true on success, which the test checks with strict equality and the spec does not state.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return true;"
+      },
+      {
+        "sentence": "The 'no' helper is an internal function that is reachable only through thrown messages; its behavior is undocumented.",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "function no(why) { throw new Error(why); }"
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f512d263420daf664702177fc0c48e4bd8b9572587d85a76d196c0bb49eed222",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500622121,
+      "executionTime": 27173,
+      "tokensIn": 3267,
+      "tokensOut": 1140
+    },
+    "gaps": [
+      {
+        "sentence": "Facts is empty ({}), so no exposed functions or tests are listed; tests cannot be reconciled with facts.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The spec does not document that isValid throws when the spirit object / checkArgs is not loaded, and no test provokes this error path.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "a iconChanged is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The spec does not document exposed ruleDescription's returned text, and the test only checks that it is a function and never calls it.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return \"an icon change: whether it changed, and its row\"; }"
+      },
+      {
+        "sentence": "Refusal tests only check that an Error is thrown, not the message. The spec does not document this looseness. A wrong error would still pass.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "No garbage-argument tests for defaultValue/ruleDescription, and the garbage tests for isValid miss undefined, booleans, functions. The 'changed' type refusal only tests an object, not a string or number. The spec doesn't note this.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spec does not mention the exposed `members` property, only describes members in prose. The test compares it with JSON.stringify, which is order-sensitive.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "T = { members: MEMBERS,"
+      },
+      {
+        "sentence": "The test's spirit object is never verified as loaded or provoked. The row refusal test uses {\"x\":1}, which may be refused for an unknown member rather than for the type check; the error cause is not distinguished.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"row\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The spec claims the reply of icon.set.json, but no test verifies this link. The test also has no check that defaultValue omits row, nor that isValid returns exactly true on the default.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `app/icons/icon.set.json`."
+      },
+      {
+        "sentence": "The test never verifies that spirit.checkArgs is actually what judges the members (the spec claims it); the claim is unverified. The test also doesn't state how the spirit object is set up.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "The spec says the test checks 'each optional member left out', but the test only checks the one optional member row; the 'missing any of changed' test is a one-element loop. The spec test description is loosely worded.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "[\"changed\"].every(function (k)"
+      },
+      {
+        "sentence": "The fallback `typeof spirit !== 'undefined'` branch in spiritOf and the `root &&` guard are not documented or tested individually.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null)"
+      }
+    ]
+  }
+}

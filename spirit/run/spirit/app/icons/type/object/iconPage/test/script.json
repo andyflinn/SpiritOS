@@ -1,0 +1,84 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d07b480c9b2eae086d0644dde8aeb4adfea8093ac1c8236291d4dae880b5acb0",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500696004,
+      "executionTime": 26326,
+      "tokensIn": 3232,
+      "tokensOut": 1057
+    },
+    "gaps": [
+      {
+        "sentence": "Spec says the test checks 'each optional member left out', but the type has no optional members and the test has no such case",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each required member left out, each optional member left out"
+      },
+      {
+        "sentence": "Facts is empty ({}), so it lists no exposed functions or tests; it does not match the test file, which has 9 tests",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "Spec does not document that isValid refuses with specific error messages, or that it throws when spirit/checkArgs is not loaded. The no-spirit branch is untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a iconPage is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The members check is weak: the 'items' test passes only an object, not an array whose elements have the wrong shape or missing key/label. The nested element shape is never verified",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"items\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Tests check only that an Error is thrown, not the error message or the cause. The wrong-type refusals could be provoked by an unrelated error, such as an unloaded spirit, so the sloppiness is undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Non-empty items are never tested as valid. Only the empty default list is accepted, so the happy path for a real icon row is unverified",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const FULL = {\"items\":[],\"more\":false};"
+      },
+      {
+        "sentence": "The ruleDescription return value is never tested for content, only that it is a function, and the spec does not describe its text",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"a page of a search of the icon set: the rows, and whether more follow\"; }"
+      },
+      {
+        "sentence": "No garbage-argument tests such as undefined, NaN, functions, or no argument. Only null, list, string and number are used",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Spec does not document the exposed `members` property, although the test checks it and the script exports it",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The defaultValue returns a fresh object each time; mutation isolation is neither documented nor tested. The root/spiritOf global fallback is also undocumented and untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The spec claims the reply of icon.search.json, but nothing tests it. The claim is unverified by tests",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "It is the reply of `app/icons/icon.search.json`."
+      }
+    ]
+  }
+}

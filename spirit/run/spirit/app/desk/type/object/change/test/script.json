@@ -1,0 +1,102 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "676e53c6d7d5eb407ea553ac9592992d38425d87a407c94ac0129ac2240a0dc6",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500389324,
+      "executionTime": 38183,
+      "tokensIn": 3236,
+      "tokensOut": 1315
+    },
+    "gaps": [
+      {
+        "sentence": "The facts file is empty: it lists no exposed functions, no unique tests and no general tests, so it does not match the eight tests in the test file.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but there are no optional members and no such test exists.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each required member left out, each optional member left out"
+      },
+      {
+        "sentence": "No test checks the text that ruleDescription returns. It is only checked to be a function.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The error raised when the spirit object or checkArgs is missing is never provoked by a test, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "no(\"a change is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The throws helper is sloppy: it accepts any Error, including a crash from a missing spirit object. The tests therefore never confirm that a rejection comes from the intended fault message. This is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc claims the type is the reply of 18 desk verbs. No test verifies any of these.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "It is the reply of `app/desk/chat.add.json`"
+      },
+      {
+        "sentence": "The exported members property is not documented as part of the interface. The doc lists only defaultValue, ruleDescription and isValid as the type's functions, yet the test checks members.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Only one wrong type is tested for change (an object). Other non-integer values such as floats, strings or NaN are never tried. The doc claims 'each member given a value its type refuses' without noting this.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"change\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Garbage arguments are only partly covered. undefined, functions, booleans, and calls with no argument are never passed to isValid, and nothing garbage is passed to defaultValue or ruleDescription.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spiritOf fallback to a global spirit when root.spirit is absent is reachable but neither tested nor documented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "No test checks that defaultValue returns a fresh object on each call, or that it equals {change:0}. The test only checks that it validates.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return {\"change\":0}; },"
+      },
+      {
+        "sentence": "The doc does not say that isValid's error messages pass through checkArgs fault messages, or what those messages are. This is reachable behaviour.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The doc's 'loads the type as the node loads it' is not exactly what happens. The test loads through LOADER.requireScript, and no browser/window path is tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "typeof window !== 'undefined' ? window : globalThis"
+      },
+      {
+        "sentence": "The test titled 'missing any of change' covers only one member, and the requirement about missing members is just a single key check.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "[\"change\"].every"
+      }
+    ]
+  }
+}

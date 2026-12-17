@@ -2050,61 +2050,198 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "cc7c9848f335c808692bb9fac309ecf3c89b4e9da0e177359fae7b49315efe13",
+    "hash": "6e608f2af84cc8f8423c8b0adb49681e990d1e208c0d826e259713f0063c8b9a",
     "head": {
       "job": "gaps",
-      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
-      "provider": "Unsloth Studio",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
       "mode": "answered",
-      "startTime": 1797450896044,
-      "executionTime": 259444,
-      "tokensIn": 83618,
-      "tokensOut": 30647
+      "startTime": 1797500797457,
+      "executionTime": 563778,
+      "tokensIn": 82652,
+      "tokensOut": 27503
     },
     "gaps": [
       {
-        "sentence": "The API documentation for `create` does not mention the `visible` option, which is used in the script.",
-        "severity": 0.4,
+        "sentence": "Doc says published(fn) re-asks and destroy stops listening, but script never reads o.published; test asserts published is never called.",
+        "severity": 0.9,
         "confidence": 1,
+        "quote": "`published(fn)`, when handed, re-asks each time it calls fn."
+      },
+      {
+        "sentence": "Doc claims date sort compares by Date.parse; script uses Number(x)||0, so date strings are not parsed; test only uses numeric timestamps/garbage.",
+        "severity": 0.85,
+        "confidence": 1,
+        "quote": "else if (how === 'date') d = (Number(x) || 0) - (Number(y) || 0);"
+      },
+      {
+        "sentence": "Script watches branch client.watchList(o.verb, received) to add/remove published rows; doc documents no such wiring and instead describes a published option.",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "off = reads.watchList(o.verb, received);"
+      },
+      {
+        "sentence": "Doc says options include server and ask server.verb through spirit.branchPath(server); script never reads o.server and requires o.branch directly.",
+        "severity": 0.75,
+        "confidence": 0.95,
+        "quote": "viaSpirit(o.branch, verb, args)"
+      },
+      {
+        "sentence": "Doc lists rows as a create option and test title says rows function; script never reads o.rows and test actually uses data.",
+        "severity": 0.7,
+        "confidence": 0.95,
+        "quote": "`score`, `rows`, `fold`"
+      },
+      {
+        "sentence": "Doc says it loads on window.spirit.required.search, but test/facts expose window.spirit.element.search; script does not set required.search.",
+        "severity": 0.65,
+        "confidence": 0.95,
+        "quote": "It loads on `window.spirit.required.search`"
+      },
+      {
+        "sentence": "Doc's requireScript list omits spirit/type/string/description/script.js and spirit/limits/script.js, which script requires.",
+        "severity": 0.6,
+        "confidence": 0.95,
+        "quote": "'spirit/type/string/description/script.js' ... 'spirit/limits/script.js'"
+      },
+      {
+        "sentence": "Doc says a pressed tile is the list's pick, contradicting later tile-part rule and script's tiles click return; test confirms tile part's press.",
+        "severity": 0.6,
+        "confidence": 0.95,
+        "quote": "A pressed tile is the list's pick."
+      },
+      {
+        "sentence": "Doc says it reads search.object/listLimiter and nothing else of spirit, but script reads requireScript, readyPromise, callOutcome and eventStream.",
+        "severity": 0.65,
+        "confidence": 0.9,
+        "quote": "and nothing else of the spirit."
+      },
+      {
+        "sentence": "Doc says with data it draws at once, but dropdown starts shut and draw returns until opened; test confirms list not drawn.",
+        "severity": 0.55,
+        "confidence": 0.9,
+        "quote": "if (!live || !open) return;"
+      },
+      {
+        "sentence": "Create options most and order are read by script but absent from doc and untested.",
+        "severity": 0.55,
+        "confidence": 0.9,
+        "quote": "rows = rows.slice(0, Number(o.most) > 0 ? Math.min(ROWS_MAX, Number(o.most)) : ROWS_MAX);"
+      },
+      {
+        "sentence": "order state accepts an order callback, but doc's state list omits it and no test exercises it.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "var own = typeof s.order === 'function' ? function (a, b) { return s.order(a.el ? a.el.row : a.row, b.el ? b.el.row : b.row) || a.at - b.at; } : null;"
+      },
+      {
+        "sentence": "Doc omits that held-down Enter is ignored; test checks it.",
+        "severity": 0.45,
+        "confidence": 0.9,
+        "quote": "if (e.key === 'Enter' && !e.repeat) {"
+      },
+      {
+        "sentence": "Doc omits filter options when, off and choices-as-function, all read by script and untested.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "typeof f.choices === 'function' ? f.choices(cachedRows()) : f.choices"
+      },
+      {
+        "sentence": "bucket is created and seated but never read; doc does not mark this dead code.",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "var bucket = P().createProbabilityBucket(Infinity);"
+      },
+      {
+        "sentence": "Doc lists only arrows/Home/End, but script also handles PageDown/PageUp and tests cover them.",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "if (e.key === 'PageDown') { stop(); move('pagedown'); return true; }"
+      },
+      {
+        "sentence": "Doc omits initial filter values (toggle off, multi all on, plain first), which test exercises.",
+        "severity": 0.45,
+        "confidence": 0.85,
+        "quote": "values[f.name] = f.toggle ? false : f.multi ? startOff() : (Array.isArray(f.choices) && f.choices.length ? f.choices[0].value : '');"
+      },
+      {
+        "sentence": "Doc documents press(key), but no test calls it; tile tests click/Enter instead.",
+        "severity": 0.4,
+        "confidence": 0.85,
+        "quote": "self.press = function (key) { if (key != null && byKey[key]) pressRow(byKey[key]); };"
+      },
+      {
+        "sentence": "Doc lists visible as an option but no test exercises o.visible.",
+        "severity": 0.4,
+        "confidence": 0.85,
         "quote": "if (typeof o.visible === 'function') entries = entries.filter(function (e) { return o.visible(e.row); });"
       },
       {
-        "sentence": "The `matchRanges` function is added to `window.spirit.matchRanges` but is not mentioned in the API section of the documentation.",
-        "severity": 0.5,
-        "confidence": 1,
-        "quote": "window.spirit.matchRanges = matchRanges;"
+        "sentence": "Column options show/width/align/icon are read by script but undocumented and untested.",
+        "severity": 0.35,
+        "confidence": 0.85,
+        "quote": "typeof c.show === 'function' ? c.show(rowNow) : valueOf(entry, c.from || c.field)"
       },
       {
-        "sentence": "The documentation for `create` claims it returns `{ value, row, refresh, redraw, words(), ask(verb, args), sort(field, direction), press(key), destroy }`, but the script's `create` function returns an object where `value` and `row` are part of `self`.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "var self = { value: '', row: null }; ... return self;"
-      },
-      {
-        "sentence": "The documentation states that `matchRanges` is the 'one marking rule', but it doesn't explicitly document its signature or behavior for the user.",
+        "sentence": "Facts lists api and branch both load search/api/verb.js, but actual test checks branch picker/party selector and search/branch/verb.",
         "severity": 0.3,
-        "confidence": 0.9,
-        "quote": "window.spirit.matchRanges = matchRanges;"
+        "confidence": 0.85,
+        "quote": "the branch picker and the party selector both load the one verb filter, search/branch/verb"
       },
       {
-        "sentence": "The documentation states that a dropdown does not ask once by itself when made, but the test `a pane search asks once by itself when it is made` suggests that the creation of a search (which can be a pane or dropdown) triggers a search.",
-        "severity": 0.4,
+        "sentence": "Doc says tests are once search-popup.js/search-bubble.js/search-tiles.js, but actual test file has popupPart/bubblePart/tilesPart inline in script.js.",
+        "severity": 0.35,
         "confidence": 0.8,
-        "quote": "test.run('a pane search asks once by itself when it is made', 0.2, function () {"
+        "quote": "Its test is the popup part of `./script.js` (once `./search-popup.js`)"
       },
       {
-        "sentence": "There is no test for calling `create` with an empty `container`.",
+        "sentence": "Facts still lists publish tests, but test file asserts published is never called.",
         "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "a search takes no update hook from its caller: published: is never called"
+      },
+      {
+        "sentence": "Facts has incorrect duplicate test title with spirit/search/string.js and spirit/search/object.js, not the /script.js paths in test.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "it requires spirit/search/string/script.js, spirit/search/object/script.js and spirit/listLimiter/script.js"
+      },
+      {
+        "sentence": "Facts lists the misses stand last at 0, in arrival order, but test file has no such title.",
+        "severity": 0.25,
+        "confidence": 0.75,
+        "quote": "every row is ranked: a row sharing a letter with the words stands above one sharing none, which takes the lowest place, 0"
+      },
+      {
+        "sentence": "Doc says dropdown opens on press, but test says keys open it and field shows current row; script move calls setOpen(true).",
+        "severity": 0.25,
+        "confidence": 0.75,
+        "quote": "setOpen(true);"
+      },
+      {
+        "sentence": "Doc says press outside shuts dropdown, but omits disconnected target ignored; test checks it.",
+        "severity": 0.2,
         "confidence": 0.7,
-        "quote": "function create(container, options) {"
+        "quote": "if (!open || !e || !e.target || e.target.isConnected === false) return;"
+      },
+      {
+        "sentence": "Doc says no words gives no marks, but test also checks null text; doc omits null text.",
+        "severity": 0.2,
+        "confidence": 0.65,
+        "quote": "var s = String(text == null ? '' : text);"
+      },
+      {
+        "sentence": "Doc says score(row, values), but tests call score with row only; no test verifies values argument.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "typeof s.score === 'function' ? s.score(row, values)"
+      },
+      {
+        "sentence": "Doc intro says lists best without cutting any, but script slices to ROWS_MAX; later 128 section contradicts.",
+        "severity": 0.2,
+        "confidence": 0.55,
+        "quote": "lists the best on top without cutting any."
       }
-    ],
-    "attempt": {
-      "script": "spirit/element/search/script.js",
-      "at": 1797494533037,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "too slow"
-    }
+    ]
   }
 }

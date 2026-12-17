@@ -1932,137 +1932,131 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "3dc6ccef007cde39b53f8f29a6bafc9f2735ff0ae23d347d7a27d5140df548a8",
+    "hash": "40895ed4eb10aada6dcab02f7e268d46737857d4c88411f7ef456fada8e1d492",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797494641932,
-      "executionTime": 39840,
-      "tokensIn": 137538,
-      "tokensOut": 2613
+      "startTime": 1797501369638,
+      "executionTime": 35433,
+      "tokensIn": 139489,
+      "tokensOut": 2495
     },
     "gaps": [
       {
-        "sentence": "Doc says interfaces are loaded from api.js and spirit.branchPath(name); the script uses script.js plus client/script.js and has no branchPath (a test asserts its absence)",
-        "severity": 0.7,
+        "sentence": "The test for 'nothing but isNode()/isBrowser() asks where it runs' is red, so the doc claim is false of the script (typeof window/process/TextDecoder are used elsewhere)",
+        "severity": 0.6,
         "confidence": 0.85,
+        "quote": "function text(bytes) {\n    return new TextDecoder().decode(bytes);"
+      },
+      {
+        "sentence": "The doc describes obsolete api.js-based interfaces and spirit.branchPath, but the script has no api.js or branchPath; interfaces are verbs/script.js with .json verb files",
+        "severity": 0.7,
+        "confidence": 0.8,
         "quote": "an interface: `spirit/app/<name>/api.js` or `spirit/<name>/api.js` (`spirit.branchPath(name)`)"
       },
       {
-        "sentence": "Doc names members tree(), outcome(), check(), rules, error(), debug(), start(), ready, events, but the script exposes branch, callOutcome, checkArgs, ruleNames, logError, debugLog, startPage, readyPromise, eventStream",
-        "severity": 0.6,
-        "confidence": 0.85,
-        "quote": "self.callOutcome = outcome;"
-      },
-      {
-        "sentence": "Doc describes spirit.required.<path> as the place for required scripts; the script places them directly on the spirit object (spirit.relayUrl) and a test asserts they are NOT under spirit.required",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "placeAt(required, p, mod)"
-      },
-      {
-        "sentence": "Doc claims five fetches including two at /spirit; script has additional fetch uses (relayCall, faceCall, get, post, readStream) and the doc's list of 'one post and one get' is imprecise; also doc says on a page, 'update streams' etc. The doc's isAppPath description (<name>.json old format is an app) contradicts the script and tests (old format is no app)",
+        "sentence": "The doc names tree(), start(), ready, error(), check, rules, outcome, events, but the script exposes branch, startPage, readyPromise, logError, checkArgs, ruleNames, callOutcome, eventStream, debugLog",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "a folder <name> holding <name>.json is an app (the old format)"
+        "quote": "### `tree()`"
       },
       {
-        "sentence": "Doc says in node spirit.jobs and spirit.events.publish exist (jobs.start/progress/end); the script has no spirit.jobs and a test asserts no processJob. Only eventStream.publish exists",
+        "sentence": "The doc claims spirit.events.publish, spirit.jobs.start/progress/end/report etc. exist, but the script exposes only eventStream.publish and no spirit.jobs (a test says no processJob on the object)",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "| `spirit.jobs.start(name)` | the job's name | opens it; a start while one is open refuses `job-open` |"
+      },
+      {
+        "sentence": "The doc claims spirit.required.<path> holds every required script, but the script places scripts directly on the spirit object (placeAt(required...) where required.spirit = self) and a test asserts they are NOT under spirit.required",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "self.eventStream.publish = function (obj) { return PROCESS_JOB.publish(obj); };"
+        "quote": "`spirit.required.<path>` ... every script required stands at `spirit.required`"
       },
       {
-        "sentence": "Many exposed members are undocumented: jsonPath's full behaviour aside, verbNamesOf, childPath, checkRefusal, appPath, faceLink, MIME handling, moduleBoxes are not in the doc",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "self.verbNamesOf = function (scriptPath) {"
-      },
-      {
-        "sentence": "Doc states appPath/childPath/checkRefusal/verbNamesOf nowhere; childPath and verbNamesOf and checkRefusal have no test at all",
-        "severity": 0.55,
-        "confidence": 0.7,
-        "quote": "self.childPath = function (dotted, name)"
-      },
-      {
-        "sentence": "The test 'nothing in spirit.js but isNode() and isBrowser() asks where it runs' is red (green:false) and the doc claims no other line asks where it runs; the script has many typeof window/process/TextDecoder checks and isLoopback/isNode use",
+        "sentence": "The doc does not document many exposed functions: jsonPath is only briefly covered, and statePath, dottedPath, slashedPath, childPath, appParts, verbNamesOf, normalizeString, normalizeParagraph, checkRefusal, checkReply, appPath, verbReplies, faceLink, moduleBoxes are missing; checkRefusal and childPath have no test",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "if (typeof console !== 'undefined') console.error('ERROR: ' + str);"
+        "quote": "self.childPath = function (dotted, name) { return String(dotted == null ? '' : dotted) + '.' + String(name == null ? '' : name); };"
       },
       {
-        "sentence": "Doc claims peerPost waits 30 s by default and honours waitMs; script ignores waitMs and uses peerClient.LIFE_MAX_MS; waitMs is never read",
+        "sentence": "Exposed functions childPath, verbNamesOf, checkRefusal, normalizeParagraph and appParts have no direct test and no doc",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "`waitMs`, how long to wait for the answer (30 s by default)"
+        "quote": "self.checkRefusal = function (bad) {"
       },
       {
-        "sentence": "statePath throws TypeError for non-product paths, but no test provokes the throw and the doc does not document it",
+        "sentence": "formatBytes has no guard for garbage: negative, NaN or huge values give wrong/undefined units (sizes[i] undefined); tests only cover 0, 1024, 1536",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "throw new TypeError('statePath: not a product path: '"
-      },
-      {
-        "sentence": "Doc says peerPost in node asks via event.subscribe; script uses spirit.subscribe. Doc also says the how.answer option etc. not documented (answer:true whole-result mode on a page)",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "var whole = !!(how && how.answer === true);"
-      },
-      {
-        "sentence": "Doc says args to check refuse with Error and rules list; the script's rules path/key/url etc. are tested with one good and one bad value only; garbage args (null, arrays, huge strings) to most functions (formatBytes with negatives/strings, escapeHtml with non-strings, statePath invalid paths) are not tested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function formatBytes(bytes, decimals) {"
-      },
-      {
-        "sentence": "formatBytes with negative, NaN or non-number input yields garbage (sizes[i] undefined, 'NaN undefined'); untested and undocumented",
-        "severity": 0.4,
         "confidence": 0.6,
         "quote": "var i = Math.floor(Math.log(bytes) / Math.log(1024));"
       },
       {
-        "sentence": "The sealed face link (SEAL, uploadSave chunking, linkFile streaming, postCall pieces) is untested; doc says 'a login and the sealed link themselves are not run' but the sloppiness is not flagged as a gap and uploadSave is undocumented",
+        "sentence": "The doc does not mention the face link behaviour details (sealed upload pieces, linkDown, onDown, faceLink API), and claims login/sealed link are not run in tests; sealed link code (postCall chunking, uploadSave, openAll) is untested",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "function uploadSave(args) {"
       },
       {
-        "sentence": "Test list in facts does not match test file: facts has 'a page on a scratch node has its stream open', 'a scratch node comes up...' and 'it leaves nothing new in the run folder' titles, while the test file has 'the provided node...' titles; zzDemo vs zzdemo and 'job.run callback.call a verbName' vs route",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "test.run('the provided node, an old-shape folder planted in its tree and desk switched off, has a headless page on it'"
-      },
-      {
-        "sentence": "Doc says tests for the stream reader (readStream) exist 'above' but the 5s silent reset is only tested via a real Chrome; readStream retry/again/stop/lines/any options are not tested directly",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "again: function (ms) { if (stopped) return;"
-      },
-      {
-        "sentence": "Test 'on a page, a script never required has no place' asserts PAGE_COMPONENT IS placed yet is titled as never-required; sloppy check",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "return (!!placeOf(rq.spirit, PAGE_COMPONENT) && !placeOf(rq.spirit, 'spirit/noSuchComponent.js')) || false;"
-      },
-      {
-        "sentence": "Doc claims 'doc says on page requires answer an empty object' for component; script answers the module exports or keptAt placeholder; doc's claim 'with no module box' untrue since injectBoxed uses a module box",
+        "sentence": "The doc says peerPost waitMs defaults to 30 s and honors waitMs, but the script ignores waitMs and uses peerClient.LIFE_MAX_MS; also peerPost doc says it never rejects but the doc-stated 'no-answer after waitMs' is untrue",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "inject(p, '(function (module, exports) {' + src"
+        "quote": "var timer = setTimeout(function () { finish({ ok: false, code: 'no-answer', error: 'no answer within the client\\'s '"
       },
       {
-        "sentence": "Dead code: the 'isHolder' guard, `typeModuleFresh` duplication with typeRule, unused `apiPathOf`-like helpers, DEBUG-related `isLoopback` etc.; `unclock`/`SILENT_MS`; `jsonPathError`; `faceLink.downs`; none marked for removal",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function linkText(bytes) { return new TextDecoder().decode(bytes); }"
+        "sentence": "Doc says in node peerPost reads events via event.subscribe and requires; script uses spirit.subscribe; doc references stale names (spirit.js served at /spirit.js, api.js, seal.js, boot.js paths)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "and the answer read off the node's events (`event.subscribe`, a stream through\n  `post`)"
       },
       {
-        "sentence": "Test about REPEAT/RULE_KEPT wrap the probe in a function assigned (not IIFE) and each test calls it; tests 'spirit.appPath' only a tiny happy path; appPath empty-string result (no app) untested",
+        "sentence": "The doc claims debug(on) is the exposed name and the 'debug' verb; the script exposes debugLog and adds --no-debug argv override undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "DEBUG = on && !(isNode() && process.argv.indexOf('--no-debug') !== -1)"
+      },
+      {
+        "sentence": "Facts test list titles mismatch test file (zzDemo vs zzdemo, 'a scratch node...' vs 'the provided node...', 2.5 s late, fs delete/save/job delete list shorter); 'it leaves nothing new' tests not in file",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "test.run('spirit.peerPost resolves the answer to a delivered post that comes late, past the waitMs its caller handed'"
+      },
+      {
+        "sentence": "Tests of garbage arguments are missing: requireScript with non-string/odd paths, peerPost with garbage peer/body, statePath throws TypeError untested, escapeHtml with non-strings",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throw new TypeError('statePath: not a product path: ' + JSON.stringify(String(productPath)));"
+      },
+      {
+        "sentence": "The 'subscribe names its branches' section of the doc is empty, and doc claims stay unverified",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "## Subscribe names its branches (goal/G49.52)"
+      },
+      {
+        "sentence": "The doc says formatTime has four tests; many more tests exist, and the doc's inclusion of 'garbage' inputs (strings, NaN) is untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (row && row.app === true) return dottedPath(dir);"
+        "quote": "Its tests: `./script.js`, four of them, node and page for the readings and for the dash."
+      },
+      {
+        "sentence": "Dead/unused code: the PROCESS_JOB-dependent eventStream.publish, UPLOAD helpers, apiPathOf, `connects`, isHolder, and unused `spirit.moduleBoxes`; also the `error` helper and `statePath` guard are not flagged for removal",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function apiPathOf(fam) { return pathOf[fam]; }"
+      },
+      {
+        "sentence": "The `spirit.verb` and auto-verbs (debug, listener, remote, subscribe, unsubscribe) bound on branches are only partly tested and undocumented beyond G47.5; a peer's verb that doesn't exist is also untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['debug', 'listener', 'remote', 'subscribe', 'unsubscribe'].forEach(function (verb) {"
+      },
+      {
+        "sentence": "Tests for readStream (silent reset, retry, stop/again, unit throw) are only indirect via Chrome; doc claims 'unit that throws does not end the reading' unverified",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "A unit that throws does not end the reading."
       }
     ]
   }

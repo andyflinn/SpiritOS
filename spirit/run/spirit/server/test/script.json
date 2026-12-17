@@ -1462,149 +1462,131 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "1f9b6b2434a46a2f5fddf17e6fb01d742b54f4c995138c5cc1b447172bb0f640",
+    "hash": "746164a00213f93535182b73cccf2c994b76666f96c17d1d9beffece4a396255",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
-      "provider": "Anthropic",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
       "mode": "answered",
-      "startTime": 1797494685639,
-      "executionTime": 36971,
-      "tokensIn": 96077,
-      "tokensOut": 2397
+      "startTime": 1797501408308,
+      "executionTime": 439409,
+      "tokensIn": 76012,
+      "tokensOut": 11621
     },
     "gaps": [
       {
-        "sentence": "Doc says debugFirst is DEBUG.js's answer, but the script exports no debugFirst (and the test explicitly filters it out of HELPERS). The doc item is untrue about the script.",
+        "sentence": "the doc says the node never serves a branch's server/ folder, but the test asserts spirit/zzloaded/server/script.js is answered 200",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "and never a branch's `server/` folder (doc) vs 'it serves spirit/zzloaded/script.js and its spirit/zzloaded/server/script.js alike' (test)"
+      },
+      {
+        "sentence": "the doc locates the node's part between two banner comments, but neither banner exists in the script; the test slices between function startNode() and function relayPart(",
+        "severity": 0.65,
+        "confidence": 0.9,
+        "quote": "startNode() between its banners \"THE NODE\" and \"THE RELAY\""
+      },
+      {
+        "sentence": "the doc lists debugFirst among the helpers handed out, but the script exports no debugFirst and the helper test drops it",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "`debugFirst` is DEBUG.js's `answer` (goal/G41.19)"
+      },
+      {
+        "sentence": "the doc says the shared HTTP helpers include saying which build this is, then says the product hands out no build stamp",
+        "severity": 0.55,
+        "confidence": 0.9,
+        "quote": "saying which build this is ... no `sendVersion` (doc)"
+      },
+      {
+        "sentence": "three exported helpers (loadFs, loadBranches, serveStatic) are reachable through module.exports and undocumented; loadFs and loadBranches have no test either",
+        "severity": 0.55,
+        "confidence": 0.85,
+        "quote": "loadFs: loadFs, loadBranches: loadBranches, ... serveStatic: serveStatic,"
+      },
+      {
+        "sentence": "the doc never mentions the relay's --ram/--disc options, config.json writing or restart logic, all present in the script",
         "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "const OPTIONS = ['--port', '--email', '--help', '-h', '--ram', '--disc', '--no-debug'];"
+      },
+      {
+        "sentence": "the launcher's refusals (--app with no script, two modes, --app not first) are neither documented nor tested",
+        "severity": 0.4,
         "confidence": 0.8,
-        "quote": "`debugFirst` is DEBUG.js's `answer` (goal/G41.19)."
+        "quote": "if (!script) refuse('--app needs the app\\'s script after it');"
       },
       {
-        "sentence": "Exported checkedHandler (arg check plus reply check on the node) is not named in the doc helper list and has no direct unit test. It is only exercised indirectly via the planted zzReply branch.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "checkedHandler: checkedHandler,"
+        "sentence": "facts and the test disagree on the title of the planted-branch checks",
+        "severity": 0.35,
+        "confidence": 0.8,
+        "quote": "facts: 'it serves spirit/zzloaded/script.js, and never spirit/zzloaded/server/script.js' vs test: '... and its spirit/zzloaded/server/script.js alike'"
       },
       {
-        "sentence": "Exported serveStatic has no direct test or doc entry. Its owner-page, boot-asset and forbidden/404 branches are tested only indirectly through the live node.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "serveStatic: serveStatic,"
-      },
-      {
-        "sentence": "Exported loadFs and loadBranches are undocumented in the helper list and have no direct test.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "loadBranches: loadBranches,"
-      },
-      {
-        "sentence": "The relay part (relayPart, relayDoor, handle, restartPolicy, setServiceCap, config handling, argMB, --ram/--disc) is almost wholly untested and undocumented; only the exit-78 case is tested. The --ram and --disc options are not in the doc.",
-        "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "function relayPart(port, hooks) {"
-      },
-      {
-        "sentence": "Doc claims the helpers include 'saying which build this is', but no such helper exists and the doc itself says no sendVersion.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "saying which build this is, and the first-run defaults"
-      },
-      {
-        "sentence": "The test for serving spirit/zzloaded/server/script.js asserts 200, but the doc says a branch's server/ folder is never served. The test title in facts says 'never'.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "never a branch's\nserver/ folder"
-      },
-      {
-        "sentence": "The host and origin guards are untested: isValidHost, fromAnotherSite, the loopback-only 403 and the cross-site refusal. The 405 handling of non-GET/POST methods and POST to '/' is also untested and undocumented.",
-        "severity": 0.7,
-        "confidence": 0.6,
-        "quote": "Forbidden: a request from another site is refused"
-      },
-      {
-        "sentence": "The launch() argument validation (multiple modes, '--app' not first, '--app' without a script, unknown option) is only partly tested. Only an unknown mode is tested, and the doc does not describe the other refusals (exit 2).",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "refuse('one mode only, not ' + modes.join(' and '));"
-      },
-      {
-        "sentence": "The root verbs (spirit.branch, spirit.verb, card, debug, set.name, set.description, rotate.cipher, subscribe, publish) are undocumented. Most have no test; the set.* and rotate.cipher verbs are untested here.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "'rotate.cipher': { handler: function (rq, rs) {"
-      },
-      {
-        "sentence": "The doc says the node part holds no existsSync, but the test is red (green:false) and startNode uses no existsSync; the doc does not mention the red test. The test also slices on 'function startNode() {', not the doc's banners 'THE NODE'/'THE RELAY'.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "between its banners \"THE NODE\" and \"THE RELAY\""
-      },
-      {
-        "sentence": "The garbage tests (reading verbs, after-batch, acting verbs) are red in facts and the doc claims them as passing requirements without noting this.",
-        "severity": 0.6,
-        "confidence": 0.5,
-        "quote": "the server MUST not CRASH or HANG"
-      },
-      {
-        "sentence": "The loopbackVerbs door (call, door, handlerFor, servedTree, app-served verb routing) and its error paths are reachable through /spirit but undocumented and not directly tested.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "function door(apps, opts) {"
-      },
-      {
-        "sentence": "The /spirit POST path has a body size limit with exemptions (net.fetch, fs.save, fs.load, api.*) and a joinSteps refresh hook; none are documented or tested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "['spirit.net.fetch', 'spirit.fs.save', 'spirit.fs.load'].indexOf(verb) === -1"
-      },
-      {
-        "sentence": "The shutdown path (SIGTERM/SIGINT goodbye) is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "process.on('SIGTERM', function () { goodbye('SIGTERM'); });"
-      },
-      {
-        "sentence": "The tests' relay-branch checks (the 24 verbs list) show names such as 'relay.label', while the doc says relayLabel. The doc is outdated about the names.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "faceFile gone, join and joinConfirm in (Q17)"
-      },
-      {
-        "sentence": "The doc claims stats are reported, but the test gathers 'tookIt'/'mislabelled' and never reports them. The 'says up front how many asks' claim is unverified.",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "the doc says the garbage suite says up front how many asks it will make; the test computes G.asks and never states a count",
+        "severity": 0.45,
+        "confidence": 0.75,
         "quote": "It says up front how many asks it will make."
       },
       {
-        "sentence": "The doc says 64 asks for two or three arguments, about 124 for five and 153 for twelve. No test verifies these counts.",
+        "sentence": "the test for a throwing auth store (zzboom in extra.why) is in the test file but missing from the facts test list",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "64\nasks for two or three arguments, about 124 for five, 153 for twelve."
+        "confidence": 0.75,
+        "quote": "test.run('a verb behind authVerb whose store throws is answered with the thrown message in extra.why ..."
       },
       {
-        "sentence": "The acting-verb garbage test excludes the 'acts=false' flag path in garbageFor: acts is hardcoded false, so the classification is dead and the sloppy testing is undocumented.",
+        "sentence": "the doc says the suite reports how many asks got 200 per branch and which verbs answered 502/503; the test collects tookIt and mislabelled and never prints them",
+        "severity": 0.45,
+        "confidence": 0.7,
+        "quote": "What it reports without judging ... how many asks of garbage were answered 200 by each branch ... the verbs that answer a bad argument 502 or 503"
+      },
+      {
+        "sentence": "facts also names a test title the test file does not hold",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const acts = false;"
+        "confidence": 0.7,
+        "quote": "facts: 'a scratch node comes up for this suite' vs test: 'the provided node answers'"
       },
       {
-        "sentence": "The unreachable fallback in sendFile (the try/catch around readFile) and the relay mode's /face/allowed and face-host serving are only checked by string search.",
+        "sentence": "the node's SIGTERM/SIGINT goodbye (telling streams to come back in 3s) is reachable and undocumented",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "} catch (e) { notFound(); }"
+        "confidence": 0.7,
+        "quote": "told ${told} stream(s) to come back in 3s"
       },
       {
-        "sentence": "Several tests are only run-time stand-ins for source greps and are weak. The doc claims the planted tree serves 'spirit.zzLoaded', but the test uses lowercase zzloaded.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "spirit.zzLoaded (new\nshape) and spirit.zzOld (old shape)"
+        "sentence": "the doc states the no-existsSync/no-readdirSync claim as checked, but facts marks that test green:false",
+        "severity": 0.7,
+        "confidence": 0.65,
+        "quote": "the node's part ... startNode() ... asks the disc for no file and lists no folder: no existsSync, no readdirSync"
       },
       {
-        "sentence": "The ensureFirstRun branch for an identity with no publicKey, and non-Date 'now', are untested. firstDescription's fallback is also untested.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "if (!id || !id.publicKey) return null;"
+        "sentence": "the doc claims each failing verb is its own named check, but the garbage verbs are judged by one test over a broken-map",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Each failing verb and each failing raw request is its own check, named by the door."
+      },
+      {
+        "sentence": "the doc describes the garbage suite's passing criteria as enforced, but facts marks the verbs-that-do-not-act, verbs-that-act and plain-call-after-batch tests green:false",
+        "severity": 0.7,
+        "confidence": 0.6,
+        "quote": "the verbs that do not act took all their garbage, pairs included, without crashing or hanging (green:false)"
+      },
+      {
+        "sentence": "the launcher's help text still points at serveCommon.js, which the doc says is gone; the doc does not flag this stale text",
+        "severity": 0.25,
+        "confidence": 0.6,
+        "quote": "see the startup check in serveCommon.js if that fails."
+      },
+      {
+        "sentence": "no garbage-argument test is aimed at the exported helpers themselves and the doc does not note this",
+        "severity": 0.25,
+        "confidence": 0.5,
+        "quote": "const C = S.requireScript('spirit/server/script.js');"
+      },
+      {
+        "sentence": "facts lists two link/hard-link tests that appear nowhere in the test file",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "'a second name outside spirit/ of spirit/state/identity.json, a hard link, does not serve it'"
       }
     ]
   }

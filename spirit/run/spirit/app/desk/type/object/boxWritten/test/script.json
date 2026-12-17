@@ -1,0 +1,102 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7cece169170afe268486e48ea3ae391e8c62b616bafc02b86f9e51111fe3a156",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500350437,
+      "executionTime": 38012,
+      "tokensIn": 3146,
+      "tokensOut": 1223
+    },
+    "gaps": [
+      {
+        "sentence": "The facts file is empty: it lists no exposed functions, unique tests or general tests, so it cannot be reconciled with the nine tests in the test file.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and no such test exists.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each required member left out, each optional member left out"
+      },
+      {
+        "sentence": "`ruleDescription()` is only checked to be a function. Its returned text is never tested, and the doc does not mention this.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "No test covers the error raised when the spirit object or `checkArgs` is not loaded, and the doc does not mention this error.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "no(\"a boxWritten is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The tests only check that an Error is thrown. They never check the error messages, such as 'a boxWritten is an object', so sloppy error checking goes undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "The doc claims the type is the reply of `app/desk/box.write.json`, but no test verifies this.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "It is the reply of `app/desk/box.write.json`."
+      },
+      {
+        "sentence": "The `members` export is exposed but missing from the doc's list of exported functions. Only its contents are described.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The member-type tests use only an object `{x:1}` as a bad value. Garbage such as a float, a string or NaN is never given for an integer member.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "with_(\"change\", {\"x\":1})"
+      },
+      {
+        "sentence": "`defaultValue` is only checked for validity. Its exact value `{change:0, version:0}` is not tested or documented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return {\"change\":0,\"version\":0};"
+      },
+      {
+        "sentence": "The reachable internal helper `spiritOf` falls back from `root.spirit` to a global `spirit`. This fallback is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The 'not an object' test omits `undefined`, booleans and functions as garbage arguments.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The path `checkArgs` returning a fault object, whose `.message` is then rethrown, is only exercised indirectly and is not documented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "Tests are chained on a shared module-level `T` set by the first test. A load failure makes all later tests fail without saying why, and the doc does not mention this.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "let T = null;"
+      },
+      {
+        "sentence": "The browser branch (`window` as root) is never tested or documented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "typeof window !== 'undefined' ? window : globalThis"
+      }
+    ]
+  }
+}

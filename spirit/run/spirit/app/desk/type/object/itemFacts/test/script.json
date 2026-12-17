@@ -1,0 +1,102 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a048d4c56c0ce8da0573c513005bcd4cae2a862c0a3e136ae514cecfdb304d38",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797500498096,
+      "executionTime": 38811,
+      "tokensIn": 3287,
+      "tokensOut": 1268
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims the test checks 'each optional member left out', but the type has no optional members and no such test exists.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The facts file is empty. It lists no exposed functions and no tests, so it does not match the ten tests in the test file.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The error thrown when the spirit object or checkArgs is not loaded is never provoked by any test, and the doc does not mention this.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "no(\"a itemFacts is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "ruleDescription is only checked for being a function. Its returned text is never tested, and the doc does not state the string it returns.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The doc never mentions that isValid depends on root.spirit or a global spirit being present. This reachable dependency (spiritOf) is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The member-refusal tests use only an object {x:1}. They never probe near-miss values such as a non-json string for item or a float or string for version and change, so the testing is sloppy and this is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "throws(with_(\"version\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper accepts any Error. It does not check that the message comes from checkArgs, so a missing spirit would also make the refusal tests pass. This sloppiness is undocumented.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The members property is exposed and tested, but the doc never says it is exposed as T.members.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The garbage-argument tests skip undefined, booleans and functions. In particular, calling isValid() with no argument is untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc says the reply is that of app/desk/item.get.json, and no test verifies this claim.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "It is the reply of `app/desk/item.get.json`."
+      },
+      {
+        "sentence": "The doc does not document the default value's contents, which are {item:'{}',version:0,change:0}.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return {\"item\":\"{}\",\"version\":0,\"change\":0};"
+      },
+      {
+        "sentence": "No test checks that defaultValue returns a fresh object on each call, or checks its exact value. Only validity is checked.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "valid(T.defaultValue())"
+      },
+      {
+        "sentence": "The doc says the type loads 'as the node loads it', but the test loads it through LOADER.requireScript rather than plain require.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "T = LOADER.requireScript(SUBJECT)"
+      },
+      {
+        "sentence": "The doc does not describe that a checkArgs fault is rethrown with its message.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      }
+    ]
+  }
+}
