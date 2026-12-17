@@ -37,3 +37,11 @@ test.run('a planted script that hands its field to fieldInput.attach with a type
 test.run('a planted script that hands its field a word of its own is red', 0.4, async function () {
   return (await verdict('one', BREAKS, RULE_TITLE)) === false;
 }, test.limit.quick);
+const RELAY_PAGE = plant('one', 'spirit/script.js', '\'use strict\';\nconst field = document.createElement(\'input\');\n');
+test.run('a field the relay serves, in spirit/script.js, is not judged by the rule', 0.4, async function () {
+  return (await verdict('one', RELAY_PAGE, RULE_TITLE)) === null;
+}, test.limit.quick);
+test.run('the same field in any other script is red', 0.4, async function () {
+  const other = plant('one', 'spirit/zzRelayLike/script.js', '\'use strict\';\nconst field = document.createElement(\'input\');\n');
+  return (await verdict('one', other, RULE_TITLE)) === false;
+}, test.limit.quick);
