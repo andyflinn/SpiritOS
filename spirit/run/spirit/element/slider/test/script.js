@@ -46,7 +46,7 @@ test.run('a scratch node comes up, and a Chrome opens its page with the slider l
   B.chrome = await H.providedPage(B.found);
   if (!B.chrome || B.chrome.error) return false;
   await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
-  await H.until(function () { return page('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+  await H.until(function () { return page('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   B.loaded = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('" + ASSUMED.requires + "'); }).then(function (E) { return !!E && typeof E.create === 'function'; }, function () { return false; })");
   return B.loaded === true || false;
 }, test.limit.slow, { why: 'it starts a scratch node and a browser' });
@@ -113,4 +113,24 @@ test.run('with no gradient given, the slider has none', 0.2, async function () {
   if (!B.loaded) return false;
   const s = await seen(1);
   return (!!s && s.gradients.length === 0) || false;
+}, test.limit.slow, { why: 'the page draws the slider' });
+test.run('with two named stops each owns half the track: just below the middle is the first, the middle on is the second', 0.4, async function () {
+  if (!B.loaded || (await made(20, { lowest: 0, highest: 1, step: 1, default: 0, names: ['zzoff', 'zzon'] })) !== true) return false;
+  await moved(20, 499);
+  const low = await seen(20);
+  await moved(20, 500);
+  const high = await seen(20);
+  return (!!low && !!high && /zzoff/.test(low.text) && /zzon/.test(high.text)) || false;
+}, test.limit.slow, { why: 'the page draws the slider' });
+test.run('with three named stops each owns a third: the bands change at a third and at two thirds, not at a quarter and three quarters', 0.4, async function () {
+  if (!B.loaded || (await made(21, { lowest: 0, highest: 2, step: 1, default: 0, names: ['zzlow', 'zzmid', 'zzhigh'] })) !== true) return false;
+  const at = async function (v) { await moved(21, v); const s = await seen(21); return s ? s.text : ''; };
+  const a = await at(300), b = await at(340), c = await at(660), d = await at(700);
+  return (/zzlow/.test(a) && /zzmid/.test(b) && /zzmid/.test(c) && /zzhigh/.test(d)) || false;
+}, test.limit.slow, { why: 'the page draws the slider' });
+test.run('a named stop, once left, puts the knob in the middle of its band', 0.4, async function () {
+  if (!B.loaded) return false;
+  await moved(21, 340);
+  const s = await seen(21);
+  return (!!s && s.value === 500) || false;
 }, test.limit.slow, { why: 'the page draws the slider' });

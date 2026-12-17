@@ -14,6 +14,7 @@ has no gradient."* Asked of a real browser, on a scratch node's page.
 - Moved and left, it shows the number moved to and no longer the text.
 - Reset returns it to its default: to none, showing the text again; to a number, that number.
 - With a gradient of two colours the track runs from the first to the second (tried both ways round); with none given it has none.
+- With named stops every name owns an equal band of the track (Andy, goal/G49.70: "a formula that gives every position a similar snap-range"): of two the band changes at the middle, of three at a third and two thirds; once left, the knob stands in the middle of its band.
 
 ## What the box does not name, assumed in the test's one `ASSUMED` block
 

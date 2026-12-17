@@ -11,9 +11,11 @@
     var fallback = typeof o['default'] === 'number' ? o['default'] : null;
     var value = typeof o.value === 'number' ? o.value : fallback;
     var down = false;
+    var bands = Array.isArray(o.names) && Math.floor(min) === min && Math.floor(max) === max ? max - min + 1 : 0;
+    var FINE = 1000;
     var track = Array.isArray(o.gradient) && o.gradient.length === 2 ? 'background:linear-gradient(to right,' + o.gradient[0] + ',' + o.gradient[1] + ');' : '';
     container.innerHTML = '<span class="agent-slider">' +
-      '<input type="range" id="' + pre + 'range" min="' + min + '" max="' + max + '" step="' + step + '" style="flex:1 1 12em;' + track + '">' +
+      '<input type="range" id="' + pre + 'range" min="' + (bands ? 0 : min) + '" max="' + (bands ? FINE : max) + '" step="' + (bands ? 1 : step) + '" style="flex:1 1 12em;' + track + '">' +
       '<span id="' + pre + 'words" style="min-width:6em"></span>' +
       '<button type="button" id="' + pre + 'reset">Reset</button></span>';
     var range = container.querySelector('#' + pre + 'range');
@@ -24,15 +26,19 @@
     var words = container.querySelector('#' + pre + 'words');
     var reset = container.querySelector('#' + pre + 'reset');
     function shown(v) { return Array.isArray(o.names) && o.names[v] !== undefined ? String(o.names[v]) : String(v); }
+    function bandOf(at) { return min + Math.min(bands - 1, Math.floor(Number(at) / FINE * bands)); }
+    function placeOf(v) { return Math.round((v - min + 0.5) / bands * FINE); }
+    function read() { return bands ? bandOf(range.value) : Number(range.value); }
     function paint() {
-      range.value = String(value === null ? (fallback === null ? min : fallback) : value);
+      var at = value === null ? (fallback === null ? min : fallback) : value;
+      range.value = String(bands ? placeOf(at) : at);
       words.textContent = value === null ? String(o.noneText || '') : shown(value);
     }
     range.addEventListener('pointerdown', function () { down = true; });
-    range.addEventListener('input', function () { value = Number(range.value); words.textContent = shown(value); });
+    range.addEventListener('input', function () { value = read(); words.textContent = shown(value); });
     range.addEventListener('change', function () {
       down = false;
-      value = Number(range.value);
+      value = read();
       paint();
       if (typeof o.change === 'function') o.change(value);
     });
