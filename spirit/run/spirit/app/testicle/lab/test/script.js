@@ -70,7 +70,7 @@ test.run('a hand with every slot held waits, and is answered the slot a give fre
     const s = await waiting;
     return (stillWaiting && s.id === held[2].id && s.state === 'held' && fs.existsSync(path.join(s.folder, 'late.txt'))) || false;
   } finally { await drain(); }
-}, 55000, { why: 'it starts one real node per slot, all at once' });
+}, test.limit.long, { why: 'it starts one real node per slot, all at once' });
 test.run('give and restart of a slot not in the lab are refused no-such-slot', 0.4, async function () {
   if (!M) return false;
   return ((await code(function () { return M.give({ id: 'lab99' }); })) === 'no-such-slot' && (await code(function () { return M.restart({ id: 'lab99' }); })) === 'no-such-slot' && (await code(function () { return M.give({ id: 'elsewhere' }); })) === 'no-such-slot') || false;
