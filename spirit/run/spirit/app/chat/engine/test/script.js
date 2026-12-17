@@ -145,18 +145,26 @@ test.run('chat.read before a line\'s UTC time answers the line before it, and af
   return (before.length === 1 && before[0].seq === 1 && after.length === 1 && after[0].seq === 2) || false;
 }, test.limit.quick);
 
-test.run('past a thousand lines, chat.search finds the newest needle, never the oldest, and says more', 0.6, async function () {
-  if (!X.K) return false;
+const fill = async function (from, to) {
   const write = function (text) { return X.call(ID + '.line.write', { to: X.K, text: text, re: { writer: '', seq: 0 } }); };
-  if ((await write('zz needle oldest')).status !== 200) return false;
-  for (let i = 0; i < 1000; i += 25) {
+  for (let i = from; i < to; i += 25) {
     const batch = [];
     for (let k = i; k < i + 25; k++) batch.push(write('zz filler ' + k));
     if ((await Promise.all(batch)).some(function (r) { return r.status !== 200; })) return false;
   }
-  if ((await write('zz needle newest')).status !== 200) return false;
+  return true;
+};
+test.run('a line with the needle is written, then the first 500 lines after it', 0.2, async function () {
+  if (!X.K) return false;
+  if ((await X.call(ID + '.line.write', { to: X.K, text: 'zz needle oldest', re: { writer: '', seq: 0 } })).status !== 200) return false;
+  X.half = await fill(0, 500);
+  return X.half || false;
+}, test.limit.long, { why: 'it writes 500 lines' });
+test.run('past a thousand lines, chat.search finds the newest needle, never the oldest, and says more', 0.6, async function () {
+  if (!X.half || !(await fill(500, 1000))) return false;
+  if ((await X.call(ID + '.line.write', { to: X.K, text: 'zz needle newest', re: { writer: '', seq: 0 } })).status !== 200) return false;
   const r = await X.call(ID + '.chat.search', { peer: X.K, text: 'needle', who: '' });
   const texts = labels(r.body).map(function (l) { return l.text; });
   return (r.status === 200 && texts.indexOf('zz needle newest') !== -1 && texts.indexOf('zz needle oldest') === -1 && !!r.body && r.body.more === true) || false;
-}, test.limit.long, { why: 'it writes a thousand lines' });
+}, test.limit.long, { why: 'it writes the other 500 lines' });
 

@@ -113,7 +113,7 @@ const none = function () { return iconsProcesses(W.node.root).length === 0; };
 test.run('the process list finds the permanent desk.js running, once', 0.2, async function () {
   if (!W.ready) return false;
   return await until(function () { return Promise.resolve(iconsProcesses(W.node.root, 'desk').length === 1); }, 15000) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits up to 15 s for the desk app server to be running' });
 test.run('switched on and idle, no process runs icons.js', 0.2, function () {
   if (!W.ready) return false;
   return none() || false;

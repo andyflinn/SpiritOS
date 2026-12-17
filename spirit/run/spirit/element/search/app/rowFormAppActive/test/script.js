@@ -44,7 +44,7 @@ test.run('it loads through spirit.requireScript and is placed on the spirit obje
   return loaded === true ? true : false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 const ask = async function (verb, args) { const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) }); return parsed(await r.text()); };
-const activeOf = async function (k) { const got = await ask('spirit.app.search', { q: '' }); const r = ((got && got.items) || []).filter(function (i) { return i.key === k; })[0]; return r ? (parsed(r.label) || {}).active : undefined; };
+const activeOf = async function (k) { const got = await ask('spirit.app.search', { q: k.slice(k.lastIndexOf('.') + 1) }); const r = ((got && got.items) || []).filter(function (i) { return i.key === k; })[0]; return r ? (parsed(r.label) || {}).active : undefined; };
 const tag = function (key) { return key.slice(key.lastIndexOf('.') + 1); };
 const make = function (key) { return chrome.evaluate('(function () { var b = document.createElement("div"); b.id = "a-' + tag(key) + '"; document.body.appendChild(b); window["a_' + tag(key) + '"] = spirit.element.search.app.rowFormAppActive.create(b, { key: ' + JSON.stringify(key) + ' }); return !!window["a_' + tag(key) + '"] && typeof window["a_' + tag(key) + '"].destroy === "function"; }())'); };
 const view = function (key) { return chrome.evaluate('(function () { var b = document.getElementById("a-' + tag(key) + '"); var r = b.getBoundingClientRect(); return { text: String(b.innerText || "").replace(/\\s+/g, " ").trim(), height: r.height }; }())'); };
@@ -72,7 +72,7 @@ test.run('pressed, the Agent is active', 0.2, async function () {
   if (loaded !== true) return false;
   try { busyAt = JSON.parse(await chrome.evaluate('(function () { var b = document.querySelector("#a-agent button"); b.click(); return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return JSON.stringify({ disabled: b.disabled, mark: !!b.querySelector(".shell-busy") }); }); }())')); } catch (e) { busyAt = null; }
   return (await until(function () { return activeOf('spirit.app.agent').then(function (a) { return a === true; }); }, 10000)) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it presses and waits up to 10 s for the node to say active' });
 test.run('pressed, its button stays busy while the node is asked: disabled, with its turning mark', 0.2, function () {
   if (!busyAt) return false;
   return busyAt.disabled === true && busyAt.mark === true ? true : false;
@@ -80,12 +80,12 @@ test.run('pressed, its button stays busy while the node is asked: disabled, with
 test.run('once the Agent is active it says Deactivate', 0.2, async function () {
   if (loaded !== true) return false;
   return (await until(function () { return view('spirit.app.agent').then(function (v) { return /Deactivate/.test(v.text); }); }, 10000)) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it waits up to 10 s for the row to redraw' });
 test.run('pressed again, the Agent is no longer active', 0.2, async function () {
   if (loaded !== true) return false;
   await chrome.evaluate('document.querySelector("#a-agent button").click(); 1');
   return (await until(function () { return activeOf('spirit.app.agent').then(function (a) { return a === false; }); }, 10000)) ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it presses and waits up to 10 s for the node to say inactive' });
 
 test.run('for a new app with a face and a server, off, it says Activate, its manifest\'s label, face and server', 0.2, async function () {
   if (loaded !== true) return false;
