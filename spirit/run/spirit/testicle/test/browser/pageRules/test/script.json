@@ -580,5 +580,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c9f6b88765a2ce135cf3e1e610c248cc2fe70780b367e0125cd7137890ae894c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797495181006,
+      "executionTime": 34493,
+      "tokensIn": 54529,
+      "tokensOut": 1926
+    },
+    "gaps": [
+      {
+        "sentence": "Facts lists tests (one Chrome, no temp folder, no process left, nothing new in run folder, scratch copy) that are absent from the test file; the test file has 'starts no Chrome' and 'provided node' versions instead",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "\"the whole run starts one Chrome\" / \"it leaves no temp folder behind\" / \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Exposed items loadMount, staged and opened are exported but the spec claims it hands out only five items; staged and opened have no test",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "module.exports = { loadMount: loadMount, staged: staged, opened: opened, appliesTo: appliesTo,"
+      },
+      {
+        "sentence": "Most of the per-file rules (maxlength, deaf listeners, spacing, sized boxes, icons, fields limit, write busy-marks, searches, destroy, cycle leak, branch requires, rowPanels) are not exercised by any test with a planted breaker, despite the spec 'must try to break' list",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "#### What its test must try to break"
+      },
+      {
+        "sentence": "Test 'the first test planted' title differs between facts and test file (scratch copy vs provided node's tree), a mismatch",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "a script that never ends is planted, in the provided node's tree"
+      },
+      {
+        "sentence": "The spec says the scratch copy of tracked files on a node of its own; the script/test use a provided node and planted files, so the spec's 'How it runs' is untrue",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "A scratch copy of the tracked files of `spirit/run`, on a node of its own, on a free port."
+      },
+      {
+        "sentence": "Test exists but is not documented as a requirement: the loadMount test (script alone on the mount page, watch script removed after)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "its loadMount loads a script alone on the mount page, counts only that load's errors, and takes its watch script off the page after"
+      },
+      {
+        "sentence": "Spec says the contract hands out `{ appliesTo, resource, own, forbids, checks }`, but the export also has `stage`, loadMount, staged, opened; the contract test checks only five types",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "stage: 1, forbids: FORBIDS_NAMES"
+      },
+      {
+        "sentence": "The contract test only checks types of exports; appliesTo is never called, so it's sloppily tested (appliesTo returns true for any truthy path, never called with garbage)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "typeof RULE.appliesTo === 'function' && RULE.resource === 'browser'"
+      },
+      {
+        "sentence": "No test calls checks, loadMount, or appliesTo with garbage arguments (null, non-existent file, non-page script); handedMissing/handedNoPage branches are untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function handedMissing() { test.run('the file it was handed is there', 0.2, function () { return false; }"
+      },
+      {
+        "sentence": "The own-proof path (OWN_PROOF with child process of joinList test) is documented but not tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const OWN_PROOF = {"
+      },
+      {
+        "sentence": "Spec claims 'Nothing judged is no pass: says not judged on this page' but script silently skips (empty branches) rather than saying so",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (mounted && !P.inputCount) {}"
+      },
+      {
+        "sentence": "Spec says the file-reading rules (code reading, 'use strict', require rule, process folder) are in this file; the script holds none, doc is stale on contents",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "**The general rules of a module** (goal/G40.6; folded in from `spirit-child-generalRules.js`"
+      },
+      {
+        "sentence": "Dead code: unused variables/helpers (t0 in press loop, appliesTo trivial, KILL_LIMIT_MS unused, FORBIDS_NAMES empty, SERVERS leftover, `if (mounted && !P.boxCount) {}` empty branches, WATCH jargon unused W.probe 'searches' wrap `at`) not marked for removal",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const KILL_LIMIT_MS = 20000;"
+      },
+      {
+        "sentence": "Spec says run requires 'sized box <id chain>' per-box checks titled by id chain, script gives one aggregate check without id chain",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "**each box is its own check**, titled `<path>/headlessbrowser.html: sized box <its id chain>`"
+      },
+      {
+        "sentence": "The spec says the WATCH rules judge 'Two reds outside goal' and introSpector deferral, but the script has no such exception code; claims untrue about script",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "**One exception, deferred and still red**"
+      },
+      {
+        "sentence": "Spec says a hung page is reloaded / start of 30s server wait fails the world; the 15s PAGE_MS bound and timeout kill behavior is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const PAGE_MS = 15000;"
+      },
+      {
+        "sentence": "Planted-script tests unrelated to the spec's three planted elements: the spec says the git status test but git status and planted paths checks are undocumented",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "the real tree's git status is as it was before this test began"
+      }
+    ]
   }
 }

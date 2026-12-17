@@ -1006,113 +1006,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b5e42eff6fe2a9f1bb8f8ff1c30ef6e37d4a021ef42320eca5b340e41f933ba0",
+    "hash": "89c5918207595f8759e1e5d04f79a77e82ae80ee6faea9acca7f31b8d307e634",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797452139314,
-      "executionTime": 31205,
-      "tokensIn": 30519,
-      "tokensOut": 1836
+      "startTime": 1797494565807,
+      "executionTime": 34658,
+      "tokensIn": 29681,
+      "tokensOut": 2194
     },
     "gaps": [
       {
-        "sentence": "The spec says the vendored list is exactly three folders, but the script and test list four, including markdownIt.",
+        "sentence": "Doc says the vendored list is exactly three folders; the script and its test have four (markdownIt added)",
         "severity": 0.6,
         "confidence": 0.8,
         "quote": "const VENDORED_FOLDERS = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror', 'spirit/element/markdownIt'];"
       },
       {
-        "sentence": "annotateFace and getAnnotations (sidecar logic) are exposed, untested and undocumented.",
+        "sentence": "Exposed functions loadFile, statFile, deleteFile, loadJsonValue, saveJsonValue, annotateFace, getAnnotations and fsPath have no doc lines",
         "severity": 0.7,
         "confidence": 0.8,
-        "quote": "function annotateFace(filePath, payload) {"
+        "quote": "loadJsonValue: loadJsonValue,\n  saveJsonValue: saveJsonValue,\n  deleteFile: deleteFile,\n  annotateFace: annotateFace,\n  getAnnotations: getAnnotations,"
       },
       {
-        "sentence": "loadJsonValue and saveJsonValue are exposed, untested and undocumented. saveJsonValue ignores the owner, returns a Promise.reject on error but a plain object otherwise, and logs content to the console.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "function saveJsonValue(filePath, value) {"
-      },
-      {
-        "sentence": "The spec claims fileServable only refuses state, relay-state and sidecars, and the test for 'spirit/server/script.js' being served bypasses the spec's older refusal claims. The facts list tests (server folder refusals, DEBUG/garbageArguments, 'leaves nothing new') that are absent from the test file, and the test file has tests absent from facts.",
+        "sentence": "annotateFace, getAnnotations and the sidecar mechanism are not tested in this suite or documented",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "fileServable refuses every file under an app's server/ folder"
+        "quote": "function annotateFace(filePath, payload) {\n  return writeBucket('face', filePath, payload);"
       },
       {
-        "sentence": "Facts list DEBUG/garbageArguments tests that do not exist in the test file (mismatch).",
+        "sentence": "deleteFile has no direct test; only the node's 400 refusal of a folder is checked, and it is undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (fs.statSync(resolved).isDirectory()) return { ok: false, reason: 'bad-path' };"
+      },
+      {
+        "sentence": "loadJsonValue and saveJsonValue are untested and undocumented. saveJsonValue's catch returns a rejected Promise while the other paths return plain objects; loadJsonValue logs noisily and ignores owner",
         "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return Promise.reject(new Error('failed to save JSON value: ' + e.message));"
+      },
+      {
+        "sentence": "The facts list tests absent from the test file (server/ refusals, DEBUG/garbageArguments, hard link, statFile, loadFile link tests) and the test file contains tests absent from facts, so test and facts mismatch",
+        "severity": 0.6,
         "confidence": 0.7,
         "quote": "fileServable refuses spirit/DEBUG/garbageArguments/script.js, in the DEBUG folder, as written"
       },
       {
-        "sentence": "deleteFile has no direct test beyond the HTTP folder refusal, and the spec does not document it.",
+        "sentence": "The doc says vendored folders are exported as a list, but VENDORED_LOADERS, VENDORED_FOLDERS.holds and the freeze are undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "VENDORED_FOLDERS.holds = isVendored;"
+      },
+      {
+        "sentence": "There are no garbage-argument tests (non-string, null, undefined paths) for any function; fsPath with a non-string throws, and loadFileInternal passes null to readFileSync",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "filePath = fsPath(ROOT_DIR, filePath);\n  try {\n    return fs.readFileSync(filePath"
+      },
+      {
+        "sentence": "The owner parameter (owner === true) bypasses restrictions in fileServable, fileWritable, loadFile, saveFile and deleteFile; it is untested and undocumented",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "function deleteFile(filePath, owner) {"
-      },
-      {
-        "sentence": "scanFolder's `all` parameter and its error branch are untested and undocumented.",
-        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "function scanFolder(dirPath, result = [], all = false) {"
+        "quote": "if (owner === true) return true;"
       },
       {
-        "sentence": "fsPath's traversal guard (returning null) is untested, and loadFileInternal crashes in a TypeError caught by try, so it returns null silently. No tests call functions with garbage arguments, such as non-string paths or null.",
+        "sentence": "Error reasons 'bad-path', 'error' and 'file-not-found' in saveFile/deleteFile/writeBucket are not provoked by any test or documented",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (relative.startsWith('..') || path.isAbsolute(relative)) {\n    return null;"
-      },
-      {
-        "sentence": "The owner=true privileged mode is untested and undocumented.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (owner === true) return !NODE_STATE.test(canonical);"
-      },
-      {
-        "sentence": "The saveFile error branches (bad-path, error) and the deleteFile ENOENT ok are not tested or documented.",
-        "severity": 0.4,
         "confidence": 0.6,
         "quote": "return { ok: false, reason: 'bad-path' };"
       },
       {
-        "sentence": "The statFile function and VENDORED_LOADERS are not described in the spec at all (only the tests cover them).",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "const VENDORED_LOADERS = ['spirit/element/codeMirror.js'];"
-      },
-      {
-        "sentence": "The test file uses fs before its const declaration (temporal dead zone) in the first test, so that test would throw or fail.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "fs.existsSync(path.join(RUN, 'spirit', 'fs', 'fileSystem', 'script.js'))"
-      },
-      {
-        "sentence": "The relay-state refusal is documented but never tested directly. A relay-state path is tested only with trailing-dot or space tricks.",
+        "sentence": "The doc claims a read no longer looks for links, but loadFile and statFile have no link-read tests in this test file, and the hard-link nlink check in canonicalPath is undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "canonical.split('/').indexOf('relay-state') !== -1"
+        "quote": "if (st.isFile() && st.nlink > 1) return null;"
       },
       {
-        "sentence": "The spec says vendored folders are 'servable but not writable', but the test only checks files that exist, so it can pass vacuously; the isVendored helper and the VENDORED_FOLDERS.holds property attached to the frozen array are undocumented.",
-        "severity": 0.3,
+        "sentence": "The link test is sloppy: the planted state link test is vacuous if the junction cannot be made, and it covers only saveFile, not deleteFile or owner mode",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "VENDORED_FOLDERS.holds = isVendored;"
+        "quote": "save: F.saveFile(\"zzStateLink/zzWritten.json\", \"{}\") };"
       },
       {
-        "sentence": "The hard-link and symlink tests may pass vacuously if the link cannot be made, and the junction is created on any platform; the spec says only EPERM is accepted.",
+        "sentence": "scanFolder's `all` parameter and the result accumulator are untested and undocumented; the doc covers vendored exclusion only, and the .git exclusion is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const SCAN_EXCLUDED_DIR_NAMES = new Set(['.git']);"
+      },
+      {
+        "sentence": "Doc claims fileServable never touches the disc, but statFile and getAnnotations/scan paths also rely on fileServable; more importantly fileWritable calls canonicalPath, which hits the disc, and that is undocumented",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "LINKED.hardMade === true && LINKED.r.hardServable === false"
+        "quote": "const real = path.relative(REAL_ROOT, realOf(resolved));"
       },
       {
-        "sentence": "There is dead code: SCAN_EXCLUDED_DIR_NAMES is only used in scanFolder, loadFileInternal is used only internally, and the unused `readSidecar` bucket checks plus the unexported statFile docs are missing. The cleanup of preferences/WRITABLE_ROOT_FILES is documented, but the dead isCoreFile coupling to coreFiles is undocumented.",
+        "sentence": "The test file does not require 'fs' until after tests that use it, and the first test uses fs before it is defined; it passes only because of the later const (TDZ risk)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return (fs.existsSync(path.join(RUN, 'spirit', 'fs', 'fileSystem', 'script.js')) && !fs.existsSync(oldPlace)) || false;"
+      },
+      {
+        "sentence": "Doc says 'every file of the tree is served' but the script refuses files in relay-state, sidecars and non-plain paths, and the test for 'new place' is titled differently ('serves' vs facts 'refuses')",
         "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (canonical.split('/').indexOf('relay-state') !== -1 || NODE_STATE.test(canonical)) return false;"
+      },
+      {
+        "sentence": "The tests for 'servable but not writable' pass vacuously when the file doesn't exist, and the doc says nothing about this",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (there && fsm.fileServable(f) && !fsm.fileWritable(f)) ? true : false;"
+      },
+      {
+        "sentence": "Dead code: loadFileInternal's null path, the realOf loop fallback and the unused ROOT_DIR export have no doc marking",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "return spirit.requireScript('spirit/fs/coreFiles/script.js').isCore('spirit/run/' + canonical, path.resolve(ROOT_DIR, '..', '..'));"
+        "quote": "return resolved;\n}\nfunction canonicalPath"
       }
     ]
   }

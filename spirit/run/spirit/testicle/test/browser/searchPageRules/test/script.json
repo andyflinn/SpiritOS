@@ -506,5 +506,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1dc536c4b7626020f4172722bf4b361e1ca7b1f9354732f62e811732400517fa",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797495253949,
+      "executionTime": 43514,
+      "tokensIn": 19632,
+      "tokensOut": 3626
+    },
+    "gaps": [
+      {
+        "sentence": "The nine checks run in the browser (list box size, list scrolls, pinned buttons, long value, detail panel, pinned detail bar, dropdown, pane face, two details). Their green paths and the PAGE logic are never run by the test, and the doc does not say so. Only the no-node red paths are tried.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "CHECKS.push({ stage: 'list', say: function (body) { test.run('the list\\'s box has a stated size"
+      },
+      {
+        "sentence": "The doc does not describe what any of the nine checks or two world tests judge. It only counts them, so most script behaviour is undocumented.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "The first search holds the two world tests and the nine checks, eleven titles in all, each once."
+      },
+      {
+        "sentence": "The facts list three tests (leaves nothing new in run folder, no temp folder, no process left) that the test file does not contain. They are general tests and the doc does not say so, so facts and test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind / it leaves no process behind"
+      },
+      {
+        "sentence": "Every 'red' test uses a missing node or a node with no base. The all-false verdict cannot tell the intended cause from any other failure. Chrome not found, providedPage error, navigation failure and the 60s timeout are never provoked.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!node || !node.base) return { name: name, fail: true, world: true };"
+      },
+      {
+        "sentence": "SCOPE accepts any .js under the search folder (e.g. search/job/helper.js, search/job.js, search.js), not only script.js files. The test only tries script.js paths and a few negatives. The doc says nothing about this wider reach.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const SCOPE = /^spirit\\/element\\/search(\\/(?!test\\/)[^/]+)*(\\/script)?\\.js$/;"
+      },
+      {
+        "sentence": "Checks that skip (no list, no data, no detail, no detail row, no fixed buttons) count as green in redOf. A search without a list or detail passes silently. This leniency is neither tested nor documented.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "if (w && typeof w === 'object' && w.skip) return false;"
+      },
+      {
+        "sentence": "The test never calls appliesTo or checks with garbage arguments (null, undefined, numbers, objects). It never calls checks with an empty path, which returns undefined, or with missing tools. The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const rel = String(scriptPath || '');\n  if (!rel) return;"
+      },
+      {
+        "sentence": "The test for the eleven titles only checks count, uniqueness and length over 10. It does not check the actual titles or their severities, limits or bodies. This sloppiness is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "titles.length === 11 && new Set(titles).size === 11 && titles.every(function (t) { return typeof t === 'string' && t.length > 10; })"
+      },
+      {
+        "sentence": "The test 'the planted repositories are git trees' is not in the doc. The doc also does not mention the setup tests or the leave-nothing-behind general tests.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "test.run('the planted repositories are git trees'"
+      },
+      {
+        "sentence": "SERVERS is declared but never used, so it is dead code. The doc does not mark it for removal.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const SERVERS = { servers: ['spirit.app.testicle', 'spirit.app.grants'] };"
+      },
+      {
+        "sentence": "The 'below the first' test only checks that each job title is among the first search's titles. It does not check order, bodies, or that other searches behave alike.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "job.every(function (t) { return first.indexOf(t) !== -1; })"
+      },
+      {
+        "sentence": "The first search is judged by the alphabetically first search in the git tree (names[0]), and the choice depends on git ls-files. Behaviour when git fails or the run folder is not a repo is untested and undocumented. A missing-name result silently registers nothing.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const name = isSelf ? names[0] || '' : nameOf(rel);"
+      },
+      {
+        "sentence": "Facts list no exposed functions, yet the script exports appliesTo, checks, resource, own and forbids. The doc lists them but not their signatures, and forbids is only tested as an array. Its content ([]) is not verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'browser', own: false, forbids: [], checks: checks };"
+      },
+      {
+        "sentence": "Shared mutable state is not documented or tested. The module-level `test` is reassigned on every checks call, and tools.searchWorld caches and starts a Chrome page per search. Page cleanup is not verified by this test.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const world = tools.searchWorld || (tools.searchWorld = { reports: {} });"
+      },
+      {
+        "sentence": "The doc cites 'goal/G49.60, issue 14' and says the module is a general rule run in the browser. Nothing in the tests verifies either claim.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "goal/G49.60, issue 14."
+      },
+      {
+        "sentence": "The facts show two red general tests (a time limit that is not a named limit, and a test-folder file that does not match a production file). They may touch this script's test, and the doc does not mention them.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "every test gives its time limit, one of the reporter's named limits"
+      }
+    ]
   }
 }

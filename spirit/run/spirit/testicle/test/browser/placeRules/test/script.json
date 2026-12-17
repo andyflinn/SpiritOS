@@ -446,5 +446,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "045e526c40b136df83fe8f5d0bd690b0917cce3df08aaa794c79b027d6487b1f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797495215898,
+      "executionTime": 36962,
+      "tokensIn": 11629,
+      "tokensOut": 2702
+    },
+    "gaps": [
+      {
+        "sentence": "The script registers a rule, 'every element script's module.exports, a factory with a create, stands on the spirit object…'. The spec does not mention it and no test plants an element script to check it. Planted scripts live outside the element path, so isElementScript, E.elementScripts and E.noFactory are never exercised.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.run('every element script\\'s module.exports, a factory with a create, stands on the spirit object under its own path', 0.4"
+      },
+      {
+        "sentence": "The functions pageScript and listed are never called, so they are dead code. The SERVABLE constant is used only by pageScript. The spec does not mark any of them for removal.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function pageScript(file) {"
+      },
+      {
+        "sentence": "The unused listed helper is dead code and the spec does not mark it for removal.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "function listed(bad) { return !bad.length; }"
+      },
+      {
+        "sentence": "The test file has a test, 'given no file, it starts no runner on the page scripts again…', that facts does not list. The facts list instead holds general tests ('leaves nothing new in the run folder', 'no temp folder', 'no process'), so facts and the test file disagree.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "test.run('given no file, it starts no runner on the page scripts again: their own page rules already judge each one'"
+      },
+      {
+        "sentence": "The spec says that handed no node, the module is red and that it starts no node. No test hands it a missing node, so the red outcome and the no-node-start claim are unverified.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (!n || !n.base) return false;"
+      },
+      {
+        "sentence": "Undocumented behaviour: scripts that fail on a page with a Node-only error (LACKS_NODE) are silently skipped as nodeOnly. Scripts named in FACE_SCRIPTS are exempt from the placement rule. No test covers either.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (LACKS_NODE.test(String(r.why || ''))) E.nodeOnly.push(f); continue;"
+      },
+      {
+        "sentence": "The script's 'there are product scripts' test demands more than 100 scripts, and the spec does not say so. The verdict helper in the test reads that test's result but never asserts it. A planted run has one script, so that test would be false there; the result is ignored and the check is sloppy.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return E.req.length > 100 || false;"
+      },
+      {
+        "sentence": "The module's checks run pages in parallel across 4 Chrome pages (PAGES = 4) and kill them afterwards. Neither the spec nor any test covers this parallelism, and the tests do not check cleanup of the pages' profiles.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const PAGES = 4;"
+      },
+      {
+        "sentence": "The 'no runner started' test is weak. The script never uses the runner argument, so the test passes trivially. Errors from the bodies are swallowed, and it only checks that kept.length > 0 and that no file was written.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (kept.length > 0 && started.length === 0) || false;"
+      },
+      {
+        "sentence": "The 'hands out' test only checks types and constants. forbids is checked only as an array, and FORBIDS_NAMES is empty without the spec saying what it forbids. No test calls appliesTo or checks with garbage arguments (null, undefined, numbers, a missing tools object).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Array.isArray(RULE.forbids) && typeof RULE.checks === 'function'"
+      },
+      {
+        "sentence": "The spec says the module turns on the servers it needs, but no test verifies that spirit.app.active is called for spirit.app.agent. A fetch failure is silently swallowed, so the claim is unverified and the error path is not provoked.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "body: JSON.stringify({ call: 'spirit.app.active', args: { key: id, active: true } }) }).then(null, function () {  });"
+      },
+      {
+        "sentence": "The spec requires a git run that lists the scripts, but no test provokes the failure paths. There is no case with no Chrome, a failed page, a page error, or a script that fails to load. The planted-script verdict collapses exceptions into null.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { out[k.title] = (await k.body()) === true; } catch (e) { out[k.title] = null; }"
+      },
+      {
+        "sentence": "The facts list 'exposed' as empty while the script exports appliesTo, resource, own, forbids and checks. The module also takes the optional tools.before hook and tools.run, and the spec does not document these.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'browser', own: false, forbids: FORBIDS_NAMES, checks: checks };"
+      }
+    ]
   }
 }

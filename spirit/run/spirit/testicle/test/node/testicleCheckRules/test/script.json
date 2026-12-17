@@ -483,5 +483,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "343a5df20334239a8197af1034c085e96c51d5b478873299374df091da7af1e7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797495362664,
+      "executionTime": 31275,
+      "tokensIn": 9141,
+      "tokensOut": 1477
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not mention the tests 'it hands out appliesTo, its resource none, own false, its forbids and checks'. The exported interface (resource 'none', own false, forbids [], checks) is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
+      },
+      {
+        "sentence": "Doc says nothing about the three tests 'it leaves nothing new in the run folder', 'no temp folder behind' and 'no process behind' listed in facts, and the test file contains none of them (mismatch between facts and test).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The appliesTo exclusions are undocumented: the doc says only 'as the other two do', while the scope regex also excludes test/ and temp/ folders and non-.js files. The test covering this has no doc line.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const SCOPE = /^spirit\\/app\\/testicle\\/(?!test\\/|temp\\/).+\\.js$/;"
+      },
+      {
+        "sentence": "The test 'the planted repositories are git trees' is not documented, and it only checks setup. If git is missing, everything depends on it.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "test.run('the planted repositories are git trees'"
+      },
+      {
+        "sentence": "Facts list 'it requires spirit.js first' as red (reds:1) for this script, yet the doc does not mention that failing general test. The script's first require is '../../../../script.js', which does not resolve to the spirit script in the run folder.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "require('../../../../script.js');"
+      },
+      {
+        "sentence": "The require check is sloppy: the regex matches any 'require(' text, including in comments or strings, and requireScript. The test never covers this, and the doc does not mention it. Also the `|| false` at the end of the return is dead code.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "|| m[2] === 'spirit/script.js' || false;"
+      },
+      {
+        "sentence": "Doc says the relative path 'to the run folder's spirit/script.js' passes, but the test plants a relative path that is only checked for one specific depth. A wrong relative path (resolving elsewhere) is never tested as red.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const S = require('../../../script.js');"
+      },
+      {
+        "sentence": "No test calls appliesTo or checks with garbage arguments (null, undefined, number, a missing tools object). The script's String(scriptPath || '') handling and the empty-rel early return in checks are untested. Only the '' case for appliesTo is covered.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const rel = String(scriptPath || '');\n  if (!rel) return;"
+      },
+      {
+        "sentence": "The doc mentions only that a syntax error is red. The test also asserts that a runtime throw passes node --check, and that the check is limited to test.limit.quick. These are claims in the test absent from the doc.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "(await verdict('runtime', REL, t)) === true"
+      },
+      {
+        "sentence": "The doc claims a missing file is red, but the test verifies it only for the node --check title. The empty case never checks the require rule on a missing file, which the script treats as a pass (readFileSync throws and returns false only inside the catch). The doc's 'a missing file is red' is not verified for the second title.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "(await verdict('empty', REL, t)) === false"
+      },
+      {
+        "sentence": "The verdict helper swallows errors and returns null, and the stubbed test.over is never exercised. Sloppy test infrastructure is undocumented. Failures from exceptions are conflated with failures of the rule.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The unused declared parameters of the script, 'forbids: []' and 'own: false', are never tested for behavior. The doc does not state what they mean. The script requires only the spirit root, so the long facts requires list is unexplained.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "forbids: []"
+      }
+    ]
   }
 }

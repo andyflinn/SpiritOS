@@ -1,107 +1,107 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "32c62a495b9fa80fe1509a7fb7784be81ac9fcafa683b144f53eef41585ff585",
+    "hash": "02aa8235c95f844b8360944d4c47f6df598a6bdda98abf9092a5486f9b7d9e94",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797456915392,
-      "executionTime": 40467,
-      "tokensIn": 6074,
-      "tokensOut": 2905
+      "startTime": 1797494816927,
+      "executionTime": 37935,
+      "tokensIn": 6373,
+      "tokensOut": 3115
     },
     "gaps": [
       {
-        "sentence": "The doc says the lab tree comes from headLessChrome's `scratchTree`, but the test obtains it with `LAB.providedNode()`.",
+        "sentence": "The spec says the lab tree comes from headLessChrome's `scratchTree`, but the test calls `LAB.providedNode()`.",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "LAB.providedNode().then(function (n) { T.tree = n;"
       },
       {
-        "sentence": "The `measure` iface path (awaiting a promise from an interface script, `placed` computed differently) is never exercised. Every probe passes iface:false and `measure` is never called directly.",
+        "sentence": "The spec does not mention three tests: the exports check, the placeKeys test and the askOf test. It describes only the nine planted-script tests.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "test.run('placeKeys gives the keys under spirit of a script, without a last script'"
+      },
+      {
+        "sentence": "`measure` is exported but never called directly. Only the spawned path is exercised. The `iface:true` branch, the `await at` branch for interface promises and the in-process `write` callback are untested and undocumented.",
         "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (!errText && iface && promise) { try { at = await at; } catch (e) { errText = String(e && e.message || e); } }"
+      },
+      {
+        "sentence": "`probed` always passes `iface:false`. The `placed` rule for interfaces (`place !== undefined`) is never tested, and neither is the `placed:false` case.",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "LOAD.spawned(run, { rel: rel, iface: false })"
       },
       {
-        "sentence": "The `spawned` hang/timeout branch (20s SIGKILL, err:true) and the 'program' fallback branch (no @@ result, program:true) are never provoked by any test, and the doc does not say so.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "const t = setTimeout(function () { hung = true; kid.kill('SIGKILL'); }, 20000);"
-      },
-      {
-        "sentence": "The doc describes only the eight planted scripts. It does not document the three API-level tests: the exports check, the placeKeys test and the askOf test.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "test.run('it hands out askOf, measure, spawned and placeKeys'"
-      },
-      {
-        "sentence": "The askOf test checks only one branch path and one plain script. It never checks an api.js path or a non-branch script.js, and it relies on the real repo tree (RUN) rather than the lab tree. The `/api.js` condition is untested and the weakness is undocumented.",
-        "severity": 0.5,
+        "sentence": "`askOf` is tested only for a branch script and a plain script. The `/api.js` interface case is never tested. The test also depends on real files in the live tree (`spirit/app/desk`) rather than the lab tree the spec describes.",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "LOAD.askOf(RUN, 'spirit/app/desk/script.js').iface === true && LOAD.askOf(RUN, 'spirit/element/busyButton/script.js').iface === false"
       },
       {
-        "sentence": "Nothing calls the functions with garbage arguments (a non-string rel, a missing o, a missing before, a non-function write). The doc is silent on invalid input.",
+        "sentence": "No test passes garbage arguments, such as a missing `o`, a non-string `rel` or a non-object `run`. `String(o.rel)` throws on undefined, and the spec does not document this.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "const rel = String(o.rel);"
       },
       {
-        "sentence": "The wire detection exemptions (undici and viaSpirit stacks, the fetch wrapper) are untested. Only a raw net.connect is tested, never a fetch or a connection made through spirit.",
+        "sentence": "The 20-second hang timeout with SIGKILL, and the fallback facts `err:true` after a hang, are never provoked by any test or documented.",
         "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const t = setTimeout(function () { hung = true; kid.kill('SIGKILL'); }, 20000);"
+      },
+      {
+        "sentence": "`placeKeys` is exported but `measure` duplicates its logic instead of calling it. This is redundant code that is not flagged for removal or merging in the spec.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const keys = rel.replace(/\\.js$/, '').split('/');\n  if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();"
+      },
+      {
+        "sentence": "Wire detection has untested exclusions: connections made through spirit, undici-based connections and `fetch`. Only a raw `net.connect` is tested, and the spec does not document the exclusions.",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "if (!/undici/.test(st) && !viaSpirit(st)) wire += 1;"
       },
       {
-        "sentence": "`measure` patches net.Socket.prototype.connect and globalThis.fetch and never restores them. When called in-process this leaks the patches, and the doc does not mention it.",
+        "sentence": "`measure` patches `net.Socket.prototype.connect` and `globalThis.fetch` and never restores them. A direct in-process call leaks the patches, and this is undocumented and untested.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "N.Socket.prototype.connect = function () { const st = stackNow();"
+        "quote": "N.Socket.prototype.connect = function () {"
       },
       {
-        "sentence": "`placeKeys` duplicates the key-computing logic inside `measure`, which does not call it. The duplication is undocumented and could drift.",
+        "sentence": "The timer and wire tests are sloppy. They only check `> 0` and do not check which timer or connection was reported. The spec does not note this.",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const keys = rel.replace(/\\.js$/, '').split('/');"
-      },
-      {
-        "sentence": "The clean-script check `g.every(n === 'spirit')` passes vacuously when no names are added. It never requires that 'spirit' is present, and it bundles many facts into one test. The sloppiness is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "r.names.g.every(function (n) { return n === 'spirit'; })"
-      },
-      {
-        "sentence": "The weak assertions (`timers > 0`, `wire > 0`, a `placed` check that only covers the clean script) do not verify exact values. The `placed:false` case is never tested.",
-        "severity": 0.35,
         "confidence": 0.4,
         "quote": "return (r.timers > 0) || false;"
       },
       {
-        "sentence": "The doc claims each script is handed to spawned one after the other so a written file isn't seen by another's load. This relies on the queue and a shared tree, and nothing tests the isolation. The cleanup in test.after is also undocumented.",
+        "sentence": "The `runNew` null case (an unreadable run dir) and the `printed` null case are never tested. `facts.names` being null when the child dies early is also untested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "R.queue = R[rel] = (R.queue || Promise.resolve()).then("
+        "quote": "facts.runNew = runBefore && runAfter ? runAfter.filter(function (n) { return runBefore.indexOf(n) === -1; }) : null;"
       },
       {
-        "sentence": "The `errText` 'no spirit' path (spirit failing to load in the child) and the `before` parameter handling are untested and undocumented.",
-        "severity": 0.35,
+        "sentence": "The spec claims every fact is checked on a script made to show it, but `placed` and `err` have no script that shows a failing case. The `p` names check on the ENDS script is also absent.",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "let errText = was.errText || (s ? '' : 'no spirit');"
+        "quote": "Each fact is checked on the script made to show it, and\nthe clean one shows none of them."
       },
       {
-        "sentence": "The `printed` field merges stdout and stderr and is trimmed, so stderr output counts as printed. This is undocumented and untested. The `write` function option is also untested.",
-        "severity": 0.25,
-        "confidence": 0.3,
-        "quote": "kid.stderr.on('data', function (d) { out += d; });"
-      },
-      {
-        "sentence": "The doc says each fact is checked on its own script. The script-throws test checks only errText through names, not the facts.err propagation of the final result, and the promise fact is tested only for iface:false.",
+        "sentence": "The shared `R` cache mixes the `queue` key with rel keys, and `T.planted` is not declared in `T`. A failed plant is never retried. This is sloppy and undocumented.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "return (r.err === true && !!r.names && /zz broken/.test(r.names.errText)) || false;"
+        "quote": "R.queue = R[rel] = (R.queue || Promise.resolve())"
+      },
+      {
+        "sentence": "The spec says scripts are handed over one after another so a written file is not seen by another's load. The ENDS script also exits with code 2, and the spec does not mention how the exit-handler path (`process.once('exit')`) is covered.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "process.once('exit', atExit);"
       }
     ]
   }

@@ -446,5 +446,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "42ddfd9653db55297373ab157c49063aecf16340e04245e8265c26ea0e3eec23",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797495083531,
+      "executionTime": 32259,
+      "tokensIn": 10603,
+      "tokensOut": 1773
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests ('the planted run is a git tree', 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file; the test file has an extra undocumented git-free test instead",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "the planted run is a git tree"
+      },
+      {
+        "sentence": "Test 'it starts no git for the tree: it reads the files it is handed in tools.files' exists in the test file but is not in facts or the doc",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "it starts no git for the tree: it reads the files it is handed in tools.files"
+      },
+      {
+        "sentence": "The six other tests in rule0 (job branch files, event branch files, job face manifest, verb sets of spirit/job and spirit/script.js, no folder named jobs/events) are never tested by the singularRules test and are not documented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.run('the job branch, spirit/job/, holds api.js and data.js'"
+      },
+      {
+        "sentence": "appliesTo is exported but never tested for behavior (spirit/app/ prefix, empty path, spirit/run/ stripping); the doc only says it is handed out",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return !p || p.indexOf('spirit/app/') === 0;"
+      },
+      {
+        "sentence": "The doc says 'On a planted git tree', but the test file plants a plain folder and no git; the claim is untrue about the test",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "On a planted git tree, a product file that calls spirit.job.search keeps"
+      },
+      {
+        "sentence": "The doc does not mention the structural checks rule0 performs (verbsOf verb lists, naming of files, and so on); only the old-name check is documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return verbsOf('spirit/script.js', ['card', 'debug', 'set.name'"
+      },
+      {
+        "sentence": "No test passes garbage arguments to appliesTo or checks (null, non-string path, missing tools)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {"
+      },
+      {
+        "sentence": "The OLD_NAME_CALL regex covers many patterns (events.*, S.jobs, s.events, quoted 'jobs.x'), but only spirit.jobs.search is tested; events and the other patterns are untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const OLD_NAME_CALL = /['\"`](jobs|events)\\.(search|get|create|cancel|delete|subscribe|publish|list|update)\\b|\\bspirit\\.(jobs|events)\\b|\\bS\\.(jobs|events)\\b|\\bs\\.(jobs|events)\\b/;"
+      },
+      {
+        "sentence": "The unforbidden function's branches (script.js of the module's own dir vs files under dir/test/) are only partly tested; the test/ branch and the basename check are not, and the doc does not say so",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "r.indexOf(dir + '/test/') === 0"
+      },
+      {
+        "sentence": "The test for 'it hands out' checks only the types, not the values of forbids (spirit.jobs, spirit.events); the doc does not say so",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "Array.isArray(RULE.forbids)"
+      },
+      {
+        "sentence": "Unused code: the SPIRIT require is never used, nor ARGS; dead code is not marked for removal in the doc",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "const SPIRIT = require('../../../../../script.js');"
+      },
+      {
+        "sentence": "The test for forbids skipping plants a module in a dir with a script.js-less file (only script.js), so the own-file skipping of test files is unverified",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "plant('spirit/testicle/test/zzRule/script.js'"
+      },
+      {
+        "sentence": "The code() helper strips comments with a regex that can mangle strings and URLs; it is undocumented and not tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
+      },
+      {
+        "sentence": "The verdict helper swallows errors and returns null, and the fake T runs judge errors as false, so a thrown error could count as red; the sloppiness is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { v = await judge(f); } catch (e) { v = false; }"
+      },
+      {
+        "sentence": "A file that is under the test/ folder is excluded from the rule scan, and the exclusion is not documented or tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!/\\/test\\//.test(f) && !/\\/(chokidar|readdirp)\\//.test(f)"
+      },
+      {
+        "sentence": "Facts list no exposed functions although the module exports appliesTo and checks, so facts and doc are inconsistent",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"exposed\": []"
+      }
+    ]
   }
 }

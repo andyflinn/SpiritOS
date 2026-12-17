@@ -1,0 +1,126 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "163723d57b260339b0af9c6b124346dffaf154b5f80eba76f891d1c3bc46469d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797493207293,
+      "executionTime": 58813,
+      "tokensIn": 4006,
+      "tokensOut": 2998
+    },
+    "gaps": [
+      {
+        "sentence": "The facts file is empty: it lists no exposed functions and no tests, while the test file holds five tests exercising list() and close().",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The doc says list() answers null when no list could be made, but no test provokes that path (ps failing, PowerShell missing, shell exiting or timing out).",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "It answers null when no list could be made; the engine then ends nothing."
+      },
+      {
+        "sentence": "The 30 s limit is undocumented and untested. On timeout the PowerShell is killed, the kept shell is dropped and the answer is null.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "const late = setTimeout(function () { if (shell === s) shell = null; s.kid.kill(); s.answer(null); }, LIMIT_MS);"
+      },
+      {
+        "sentence": "The timing claims (0.9 to 1.0 s against 0.25 s) are not verified by any test.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "a new PowerShell for every list took 0.9 to 1.0 s on Andy's machine, the kept one 0.25 s"
+      },
+      {
+        "sentence": "The non-Windows path (execFile 'ps', made always 0, 16 MB maxBuffer) is reachable through list() but the doc never describes it.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "execFile('ps', ['-A', '-o', 'pid=,ppid=,args='], { timeout: LIMIT_MS, maxBuffer: 1 << 24 }"
+      },
+      {
+        "sentence": "The doc claims close() ends the kept shell, but on non-Windows there is no shell and close() does nothing. This is undocumented, and the test 'closed, the next list is answered all the same' checks nothing meaningful there.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "const s = shell;\n  if (!s) return;"
+      },
+      {
+        "sentence": "The random end-marker claim is untested: no test lists a process whose command line holds a marker-like word.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "The end of a list is marked with a fresh random word, because the list itself holds the command lines of other processes"
+      },
+      {
+        "sentence": "The claim 'never blocked' is only loosely tested: the test merely requires no pause of 500 ms or more, which is sloppy and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return (!!rowOf(rows, process.pid) && worst < 500) || false;"
+      },
+      {
+        "sentence": "The 'made' field is checked only on Windows, with a 3000 ms tolerance. On other platforms the doc's '0 where the system does not say' is never asserted.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "(process.platform !== 'win32' || Math.abs(me.made - born) < 3000)"
+      },
+      {
+        "sentence": "The fallback branch of close(), which kills the shell when stdin.end throws, is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "try { s.kid.stdin.end(); } catch (e) { s.kid.kill(); }"
+      },
+      {
+        "sentence": "Shell death mid-request (error or exit answering null and dropping the shell) is reachable but neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const over = function () { if (shell === s) shell = null; if (s.answer) s.answer(null); };"
+      },
+      {
+        "sentence": "The command-line check is sloppy: it only requires the substring 'processes', and the line-break merging is verified only on Windows.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "(process.platform !== 'win32' || /second line/.test(mine[0].line))"
+      },
+      {
+        "sentence": "No test calls list() or close() with garbage arguments, and the doc does not say arguments are ignored.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "module.exports = { list: list, close: close };"
+      },
+      {
+        "sentence": "The doc's claims about engine usage (before and after every run, after every suite) are not verified by this test.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "The engine asks for it before and after every run, to end what loiters, and after every suite"
+      },
+      {
+        "sentence": "Internal helpers rowsOf, opened, askShell and askPs are reachable through list() but are not mentioned in the doc. The parsing rules are undocumented, e.g. non-matching lines silently dropped.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return m ? { pid: Number(m[1]), parent: Number(m[2]), made: Number(m[3]), line: m[4] } : null;"
+      },
+      {
+        "sentence": "The second test's title claims 'a process started since the last list is in the next', but the test makes only one list after spawning and never compares two lists.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "a process started since the last list is in the next"
+      },
+      {
+        "sentence": "The rejection handler in list() looks practically dead, since askShell and askPs always resolve. The doc does not mark it for review.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": ".then(null, function () { return null; });"
+      },
+      {
+        "sentence": "The doc says the end of a list is marked with a random word, but omits that stderr is ignored and that PowerShell is started -NoProfile -NonInteractive. These are undocumented and untested details.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "stdio: ['pipe', 'pipe', 'ignore']"
+      }
+    ]
+  }
+}

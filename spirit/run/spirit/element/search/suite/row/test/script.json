@@ -701,89 +701,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c303555167fa5c1b4f46c1297ae09053c7fd448a723b3958a2ed100127aedc16",
+    "hash": "c0458275862a97317be994d8c5713925ae9d44b99ec256ff37543f1e7c6e19d7",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451285473,
-      "executionTime": 29521,
-      "tokensIn": 12898,
-      "tokensOut": 1446
+      "startTime": 1797494534064,
+      "executionTime": 30506,
+      "tokensIn": 12899,
+      "tokensOut": 1522
     },
     "gaps": [
       {
-        "sentence": "The doc says the row stands at spirit.required.spirit.element.search.suite.row, but the test checks spirit.element.search.suite.row and facts expose spirit.element.search.suite.row.create; the script never assigns it to window.spirit at all, only module.exports.",
-        "severity": 0.7,
+        "sentence": "The facts list the suite-cell test with a different title (\"by the folder it tests ... spirit/<a>\") than the test file (\"last name of the folder ... <a>\"), and it is red; the facts and the test file disagree",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "the suite cell names the suite by the last name of the folder it tests, escaped: <a> for spirit/<a>/test/script.js"
+      },
+      {
+        "sentence": "Doc says the row stands at spirit.required.spirit.element.search.suite.row; the test and facts place it at spirit.element.search.suite.row, and the script never assigns any such location itself (only module.exports)",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "It stands at `spirit.required.spirit.element.search.suite.row` with a `create`"
       },
       {
-        "sentence": "The suite-cell test is red. The script names the suite via testicleWords.name(v.suite) and the test expects 'spirit/&lt;a&gt;', so the doc's claim that the suite is named by its folder is not verified or the script is wrong. The red is not documented.",
-        "severity": 0.7,
-        "confidence": 0.6,
-        "quote": "return paint('suite', { suite: 'spirit/<a>/test/script.js' }) === 'spirit/&lt;a&gt;' || false;"
-      },
-      {
-        "sentence": "The doc says only 'the suite, escaped' and does not say the suite cell is the folder name derived via testicleWords.name. The script's naming behaviour is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "esc(ANSWER['spirit/element/testicleWords/script.js'].name(v.suite))"
-      },
-      {
-        "sentence": "Facts list three tests (no new run-folder files, no temp folder, no leftover process) that are absent from the test file and undocumented. Facts and the test file do not match.",
+        "sentence": "Doc does not say how the suite cell is named (last folder name of the tested folder via testicleWords.name), and the test for it is red. This behaviour is undocumented",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "confidence": 0.6,
+        "quote": "then the suite, escaped, then its status."
       },
       {
-        "sentence": "The script has redundant and dead code. It calls keepAnswer for testicle twice, once before S is defined, and the .catch handlers swallow errors. This is not marked for removal.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments (undefined, null, non-object rows, a missing key, a non-string suite). The script's defensive paths `row || {}` and String(r.key || '') are untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "No test calls create with garbage arguments (undefined, null, a row with no key, non-string script); the script's String() coercions and the `row || {}` fallback are never exercised",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "var r = row || {};"
       },
       {
-        "sentence": "The status colour for any other status (e.g. 'running') falls to red in the script, but the doc and test cover only three statuses. This reachable behaviour is undocumented and untested.",
+        "sentence": "The facts list 3 leak tests (no new files in the run folder, no temp folder, no process left behind) that are not in the test file and are not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The test is red (reds: 1) and the doc does not mention the known failure",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "\"reds\": 1"
+      },
+      {
+        "sentence": "An unknown status value is painted red (anything not 'green'); the test only tries the three known statuses and the doc does not mention the fallback",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": "v.status === 'green' ? '#080' : '#c00'"
       },
       {
-        "sentence": "The script never places itself on window.spirit.element...; the 'places itself' test relies on the page loader. The doc's placement claim is unverified by the script, which only sets module.exports.",
+        "sentence": "The script loads testicle twice at the top (a guarded call and an unguarded one) plus Promise.resolve, and keeps results in ANSWER; the first call before `S` is set is redundant, dead-like code the doc does not mark for removal",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "module.exports = { create: create };"
+        "confidence": 0.5,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
       },
       {
-        "sentence": "The error path when busyButton loading fails (the rejection handler, button = null) is untested. Only a refusal from testicle is exercised. The stale-guard `if (button !== made) return` is only loosely tested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (button === made) button = null;"
-      },
-      {
-        "sentence": "The test stubs the row element, busyButton and testicle, so the integration is never verified. The doc admits stand-ins but does not flag that the real mount (called with hosts) is not exercised. The mount stub is a no-op and the click handler is only tested against a fake event.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "create: function (spec) { specs.push(spec); return { spec: spec, mount: function () {} }; }"
-      },
-      {
-        "sentence": "The shared module-level `index` is created once via R.index and shared across rows. This is undocumented and untested for multiple rows.",
-        "severity": 0.2,
-        "confidence": 0.3,
+        "sentence": "The `index` is shared across all rows (module-level cache, R.index called once), which is undocumented and untested; the test only checks indexes is populated by stand-ins and never asserts the sharing",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "index = index || R.index(function () {});"
       },
       {
-        "sentence": "The doc has a 'what its test must try to break' list, but the test does not verify the status colours swap, and does not check that the press does not pick the row beyond the stopPropagation stub.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "the status colours swapped; a press that also picks the row"
+        "sentence": "The case `cell && !r.script` clears innerHTML and the busy-button run behaviour with `String(r.suite || '')` fallback are not tested with a missing suite; the extra `if (button !== made) return` stale-guard branch is only partly tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (button !== made) return;"
+      },
+      {
+        "sentence": "The run field paint returns an empty string and the click handler guard (`e.target.closest`) is only tested for the happy path; clicks outside the button or without a target are untested, and the doc is silent",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (e.target && e.target.closest && e.target.closest('button')) e.stopPropagation();"
+      },
+      {
+        "sentence": "The mount handler with missing hosts or no run cell is untested and undocumented; the redraw adds a click listener on every mount, so listeners accumulate on a cell",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var cell = hosts && hosts.run;"
+      },
+      {
+        "sentence": "Doc says the busy button is used 'exactly as it is' but the test's stand-in only records the label, so it is only sloppily verified (title and className are not checked)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "title: 'run this suite', className: 'suite-run'"
+      },
+      {
+        "sentence": "The test file's required stand-ins hide real dependencies; the doc says the stand-ins are used, but there is no integration test against the real row, busy button or testicle",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "the shared row element and the busy button are stand-ins"
       }
     ]
   }

@@ -485,5 +485,129 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c144bd010ec9965e34a934c093cbb4730d1339914dc95ea6282e992889596f80",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797495329739,
+      "executionTime": 31762,
+      "tokensIn": 14126,
+      "tokensOut": 1746
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says own is true, but the script and test say own is false (it takes the node it is handed)",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "own true (it turns the apps of its scripts on in its copy"
+      },
+      {
+        "sentence": "Doc claims titles like 'the world: the product scripts...' and 'on the node: it loads...' but the script's titles differ ('more than a hundred product scripts are found...', 'on the node, the script loads...')",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "*the world: the product scripts, each required alone on the node and on a page*"
+      },
+      {
+        "sentence": "Facts lists test titles (own true, 'it leaves nothing new in the run folder', 'a copy of the tree with a node of its own', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file; the file's titles differ (mismatch between facts and test)",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "it hands out appliesTo, its resource node, own true, its forbids and checks"
+      },
+      {
+        "sentence": "Doc says it stands at spirit.required.<path>, script title says spirit.<path minus spirit>",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "stands at spirit.required.<its path>"
+      },
+      {
+        "sentence": "Whole-tree checks (more than a hundred scripts, some load, all answer at once, no pollution) are not tested by the test file, and the 200 ms timer / 20s claims aren't verified",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.run('more than a hundred product scripts are found"
+      },
+      {
+        "sentence": "Facts lists 'it leaves no temp folder behind' and 'it leaves no process behind', which the test file does not contain",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The program case (process ends with nothing thrown) passes and is untested by any planted script; whole-tree leaves it unjudged",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (r.program) return true;"
+      },
+      {
+        "sentence": "A script that fails to load (err) is never planted and tested; error path not provoked",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (r.err) return false;"
+      },
+      {
+        "sentence": "No test passes garbage arguments to appliesTo/checks (undefined, non-string scriptPath, missing tools)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const rel = String(scriptPath || '');"
+      },
+      {
+        "sentence": "Doc says each script is required in a process of its own in a copy of the tree, but the script spawns via the loadProbe on the handed node's run tree; the 'copy' language is outdated",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Each script is required in a process of its own, in a copy of the tree"
+      },
+      {
+        "sentence": "Doc claims a 20 s hang is red, and that a failing script fails 'saying why'; script has no 20s timeout and returns false without a reason. Untested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "Still loading after 20 s: a hang, red."
+      },
+      {
+        "sentence": "appliesTo always returns true and ignores its argument; not documented or tested beyond typeof",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "forbids is an always-empty array (dead code), not documented as such",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "Doc says the script turns on apps then waits for verb lists (15 s) and writes environment.json; only the COPY title is tested, not the app activation or environment file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "fs.writeFileSync(env, JSON.stringify({ PORT: Number(new URL(n.base).port) }))"
+      },
+      {
+        "sentence": "Doc's 'What its test must try to break' (live-checkout server, script of several judged under another's name) is not covered by any test",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a script of several judged under another's name."
+      },
+      {
+        "sentence": "Doc says 'testicle hands it no browser-only script' and fabricated-claim about browser-only scripts is unverified by test",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "testicle hands it no browser-only script."
+      },
+      {
+        "sentence": "Test for planted wire/sockets is sloppy: only the planted-script outcome is checked, test relies on swallowed exceptions (v=null) and a body returning anything non-true; exceptions are silently turned to null, not documented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { v = (await k.body()) === true; } catch (e) { v = null; }"
+      },
+      {
+        "sentence": "Doc says the 'no timer alive 200 ms after' and 'every fetch whose caller is neither spirit/script.js nor spirit/client/script.js' details; not verified by tests (only a setInterval and fetch planted)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "leaves no timer alive 200 ms after it answered"
+      }
+    ]
   }
 }

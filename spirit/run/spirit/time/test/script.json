@@ -558,5 +558,141 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "979ea82a8d791159489f8c703b60f7c5740b7ccce661ed574db26eaf88243f3b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797495698540,
+      "executionTime": 50608,
+      "tokensIn": 9211,
+      "tokensOut": 2610
+    },
+    "gaps": [
+      {
+        "sentence": "Exposed function clock(ms) is not documented anywhere in the doc",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "module.exports = { local: local, clock: clock, utc: utc, day: day };"
+      },
+      {
+        "sentence": "Exposed function day(ms) is not documented anywhere in the doc",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "function day(ms) {"
+      },
+      {
+        "sentence": "clock(ms) is exposed but no test calls it, and that missing coverage is not documented",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "function clock(ms) {"
+      },
+      {
+        "sentence": "day(ms) is exposed but no test calls it, and that missing coverage is not documented",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "return WEEKDAYS[d.getUTCDay()] + ', ' + MONTHS[d.getUTCMonth()]"
+      },
+      {
+        "sentence": "The guard that returns '' for invalid input (non-number, NaN, Infinity, out-of-range ms) is reachable through every export but is neither documented nor tested",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "if (!valid(ms)) return '';"
+      },
+      {
+        "sentence": "No test calls any function with garbage arguments (undefined, a string, NaN, Infinity or 9e15)",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "const MS = Date.UTC(2026, 11, 9, 11, 22, 33);"
+      },
+      {
+        "sentence": "The utc test title claims it checks the UTC day, but the code only checks the UTC year; this sloppiness is undocumented",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "s.indexOf(String(D.getUTCFullYear())) !== -1) || false"
+      },
+      {
+        "sentence": "The existence test checks only local and utc, not clock or day, even though all four are exposed",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "typeof T.local === 'function' && typeof T.utc === 'function'"
+      },
+      {
+        "sentence": "The doc says the test must break 'a local() that paints UTC', but the test only rejects a 'T' or a trailing 'Z'; a local() that returns the ' UTC'-suffixed utc() string would still pass",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "!/\\dT\\d/.test(s) && !/Z$/.test(s)"
+      },
+      {
+        "sentence": "'Two moments painted alike' is tested only for local(), never for utc()",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "return (T.local(MS) !== T.local(MS + 36 * 3600 * 1000)) || false;"
+      },
+      {
+        "sentence": "Facts lists three tests that are not in the test file (run folder, temp folder, process)",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The local day check is sloppy: it searches for a single digit such as '9' anywhere in the string, which would also match an hour or minute; this is undocumented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "s.indexOf(String(D.getDate())) !== -1"
+      },
+      {
+        "sentence": "Undocumented inconsistency: day() paints in UTC while clock() paints local time, which clashes with the rule that times are 'always painted as local time'",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) + ' UTC'"
+      },
+      {
+        "sentence": "The doc claims the test breaks 'a utc() that paints local', but no test compares utc output against local fields or runs under a non-UTC timezone",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "Its test must try to break: a local() that paints UTC; a utc() that paints local"
+      },
+      {
+        "sentence": "The doc's purpose claim, that utc() serves 'the docs publishdata writes', is not verified by any test",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "for the docs publishdata writes"
+      },
+      {
+        "sentence": "The statelessness claim is checked only by calling twice in a row with the same input, a weak test, and clock and day are not covered",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "T.local(MS) === T.local(MS) && T.utc(MS) === T.utc(MS)"
+      },
+      {
+        "sentence": "The internal helpers two() and valid() are reachable through every export but are not mentioned in the doc",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "function two(n) { return (n < 10 ? '0' : '') + n; }"
+      },
+      {
+        "sentence": "The concrete output format ('YYYY-MM-DD HH:MM:SS' and the ' UTC' suffix) is undocumented, so dependents cannot rely on it",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "two(d.getUTCSeconds()) + ' UTC'"
+      },
+      {
+        "sentence": "The utc read-back test depends on how Date.parse handles a non-ISO 'YYYY-MM-DD HH:MM:SS UTC' string; whether that parses is engine-dependent, and this fragility is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Date.parse(s) === MS"
+      },
+      {
+        "sentence": "Facts says the script requires many modules, but the script requires nothing",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "\"spirit/error/script.js\","
+      }
+    ]
   }
 }

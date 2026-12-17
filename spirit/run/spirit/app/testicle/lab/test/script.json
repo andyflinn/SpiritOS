@@ -773,5 +773,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "4be5de5c07429b3382f5e0be313d18e9049650e23895519802a50d1ae977380e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797493638081,
+      "executionTime": 28601,
+      "tokensIn": 17367,
+      "tokensOut": 1393
+    },
+    "gaps": [
+      {
+        "sentence": "The 'node-not-up' refusal (node fails to start within 90s, slot is released) is neither documented nor provoked by any test.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "throw refused('node-not-up');"
+      },
+      {
+        "sentence": "Doc says a hand with every slot held waits; the script gives up with 'lab-full' after 10 minutes (WAIT_MAX_MS). That refusal is undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (Date.now() > until) throw refused('lab-full');"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file and undocumented; the facts and the test file disagree.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments (undefined args, a missing id, non-string file contents, a null caller). hand(undefined) would throw a TypeError on a.files, and restart/give(undefined) would throw a TypeError.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "async function hand(a, caller)"
+      },
+      {
+        "sentence": "Doc does not describe the lease mechanics: the holder is derived from caller.pid, by or key, and reap checks it with process.kill(pid, 0). Only pid is tested; by and key are untested, and a missing caller gives an empty holder, which reap treats as dead.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "String((caller && (caller.pid || caller.by || caller.key)) || '')"
+      },
+      {
+        "sentence": "The planting step shells out to git: the worktree is taken from LABNODES.snapshot(), and the git worktree add, remove and prune calls are undocumented. Doc says only 'snapshot of the tree'. Git failures are not provoked by any test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "execFile('git', ['-C', LABNODES.LAB_REPO, 'worktree', 'add', '-q', '--detach', s.folder, sha]"
+      },
+      {
+        "sentence": "The node's config is seeded with spiritHome inside the slot (.spiritHome), and the node is started with --no-debug. The config seeding is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "cfg.spiritHome = path.join(s.folder, '.spiritHome')"
+      },
+      {
+        "sentence": "The 'bad-request' test only checks a '../' path. An absolute path, or a path equal to the folder itself, is not tested, so the path check is thinly covered.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (at !== s.folder && at.indexOf(s.folder + path.sep) !== 0) throw refused('bad-request');"
+      },
+      {
+        "sentence": "The reap test only covers a dead holder and a live holder. Concurrent reap, EPERM handling in alive(), and reap being driven by waiting hands are untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "catch (e) { return e.code === 'EPERM'; }"
+      },
+      {
+        "sentence": "Doc says the lab verbs and the 'small stand-in server' may stay; the script has no stand-in server, so the statement is stale and unverifiable.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "The small stand-in server may stay only where a test uses it."
+      },
+      {
+        "sentence": "The facts list many requires (grant, peer, search, streamBundle, ...) that the script does not use, and the doc does not mention any of them.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"spirit/grant/client/script.js\""
+      },
+      {
+        "sentence": "The slots() copy is shallow and is only tested for state; the exposed 'slots' accessor is undocumented in its returned shape (id, state, holder, port, folder, since).",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "slots: function () { return slots.map(copy); }"
+      }
+    ]
   }
 }

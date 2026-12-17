@@ -622,5 +622,147 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "6b9a4d4be3b7b6b02e3303b765a5d2d17867570103945b94381ef9d6f72180eb",
+    "head": {
+      "job": "gaps",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
+      "mode": "answered",
+      "startTime": 1797495425328,
+      "executionTime": 272445,
+      "tokensIn": 36599,
+      "tokensOut": 11034
+    },
+    "gaps": [
+      {
+        "sentence": "test.feed is an exposed function with no test or no doc line",
+        "severity": 1,
+        "confidence": 1,
+        "quote": "test.feed = function (on) {"
+      },
+      {
+        "sentence": "test.drained is an exposed function with no test or no doc line",
+        "severity": 1,
+        "confidence": 1,
+        "quote": "test.drained = function () {"
+      },
+      {
+        "sentence": "test.hold is an exposed function with no test or no doc line",
+        "severity": 1,
+        "confidence": 1,
+        "quote": "test.hold = function () {"
+      },
+      {
+        "sentence": "test.release is an exposed function with no test or no doc line",
+        "severity": 1,
+        "confidence": 1,
+        "quote": "test.release = function () {"
+      },
+      {
+        "sentence": "test.startTest is an exposed function with no test or no doc line",
+        "severity": 1,
+        "confidence": 1,
+        "quote": "startTest: function (suite) {"
+      },
+      {
+        "sentence": "test.reportSuccessFailureCount is an exposed function with no test or no doc line",
+        "severity": 1,
+        "confidence": 1,
+        "quote": "reportSuccessFailureCount: function () {"
+      },
+      {
+        "sentence": "test.over is an exposed function that is undocumented",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "test.over = function (title, severity, files, judge, limitMs, opts) {"
+      },
+      {
+        "sentence": "test.waits is an exposed function that is undocumented",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "test.waits = function (p) {"
+      },
+      {
+        "sentence": "test.counter is an exposed item that is not documented",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "counter: 0,"
+      },
+      {
+        "sentence": "test.successCount is an exposed item that is not documented",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "successCount: 0,"
+      },
+      {
+        "sentence": "test.failureCount is an exposed item that is not documented",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "failureCount: 0,"
+      },
+      {
+        "sentence": "test.limit is an exposed item that is not documented",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "test.limit = Object.freeze({"
+      },
+      {
+        "sentence": "there is no test calling test.run with a non-function body",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "typeof t.body !== 'function'"
+      },
+      {
+        "sentence": "there is no test calling test.run with a non-string title",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "let t = String(title);"
+      },
+      {
+        "sentence": "there is no test calling test.run with a non-number severity",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "typeof t.severity !== 'number'"
+      },
+      {
+        "sentence": "there is no test calling test.run with a non-number limit",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "const n = Number(ms) || 0;"
+      },
+      {
+        "sentence": "there is no test calling test.run with a non-object opts",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "const own = opts && typeof opts.script === 'string' && opts.script ? opts.script : forScript;"
+      },
+      {
+        "sentence": "the claim that the reporter prints the script as a heading is not verified by a test",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "the reporter prints the script as a heading where it changes"
+      },
+      {
+        "sentence": "the claim that the return value string is printed nowhere is not verified by a test",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "The string is printed nowhere."
+      },
+      {
+        "sentence": "an undocumented function is reachable through the exposed interface",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (titleProblem(title) || typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function')"
+      },
+      {
+        "sentence": "kind() is dead code in the script and is not marked for removal",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "function kind() { return require('../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js'); }"
+      }
+    ]
   }
 }

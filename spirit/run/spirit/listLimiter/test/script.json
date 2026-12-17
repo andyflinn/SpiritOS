@@ -780,107 +780,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c328e1a09e56df31b12a3710d984bbc6e771e34f47f13a7a41355f69f9404b49",
+    "hash": "af24c53cf6f5f4739747ed9af27e6a548e91ea85e27e2bfdc59f094b0d65628b",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453296902,
-      "executionTime": 30310,
-      "tokensIn": 17941,
-      "tokensOut": 1579
+      "startTime": 1797494601617,
+      "executionTime": 31805,
+      "tokensIn": 18959,
+      "tokensOut": 1824
     },
     "gaps": [
       {
-        "sentence": "Doc says a full bucket turns away a lower OR equal probability (false), but the script evicts the oldest of equal probability (the newcomer is seated) and the test confirms it",
-        "severity": 0.6,
+        "sentence": "Doc says that when full, a lower or equal one is turned away (false); the script evicts the oldest of equal probability (a newcomer of equal probability is seated, and the oldest goes), and the test confirms it",
+        "severity": 0.7,
         "confidence": 0.8,
         "quote": "full, a lower or equal one is turned away (`false`)"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, a mismatch",
-        "severity": 0.4,
+        "sentence": "Doc says nothing of seatFor's return value on success (the array of pushed-out objects), though the test relies on it",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "quote": "return seated ? out : false;"
       },
       {
-        "sentence": "Doc does not mention the Infinity capacity mode, in which bytes are not counted (bytes 0) and nothing is evicted; it is used in a test but undocumented",
-        "severity": 0.4,
+        "sentence": "Capacity Infinity is a reachable special mode (no byte accounting, nothing pushed out), undocumented, and only used incidentally in the maxBytes test",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "cap === Infinity ? '' : JSON.stringify(object)"
+        "quote": "cap === Infinity ? Infinity : Math.floor(capacity)"
       },
       {
-        "sentence": "Doc says in a page it stands at spirit.required.spirit.listLimiter, but the page test only checks the runAsPage return value, not that location",
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file and are undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "Doc says the module is loaded in a page at spirit.required.spirit.listLimiter; the test only checks that runAsPage returns createProbabilityBucket and leaves no name behind, never that path",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "it stands at `spirit.required.spirit.listLimiter`, beside what was there"
       },
       {
-        "sentence": "Doc does not mention the return value of seatFor when seated (array of pushed-out objects); only the test 'names the objects it pushed out' covers it",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return seated ? out : false;"
-      },
-      {
-        "sentence": "Objects that JSON.stringify cannot handle (undefined, circular, BigInt, functions) are never tested; circular or BigInt throws in seatFor, and undefined is counted as 'null'; no garbage-argument test and no doc",
+        "sentence": "The size() formula (2 + held + (count-1)) is an undocumented byte-accounting model: the capacity counts the JSON array brackets and commas. The doc just says 'bytes' and tests hard-code magic numbers",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "utf8Bytes(text === undefined ? 'null' : text)"
-      },
-      {
-        "sentence": "The byte size formula (2 + held + (count-1) commas) is undocumented, and only indirectly tested with tight capacities",
-        "severity": 0.3,
         "confidence": 0.5,
         "quote": "function size() { return count ? 2 + held + (count - 1) : 2; }"
       },
       {
-        "sentence": "The serialize ceiling check is not tested with map functions that return garbage or throw; a map that is not a function is silently ignored, undocumented and untested",
-        "severity": 0.3,
+        "sentence": "Garbage arguments are poorly tested: serialize with a non-function map, a non-number or negative maxBytes, seatFor with undefined objects or circular objects (JSON.stringify throws), and unseat with garbage are untested and undocumented",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "var toWire = typeof map === 'function' ? map : function (x) { return x; };"
+        "quote": "var text = cap === Infinity ? '' : JSON.stringify(object);"
       },
       {
-        "sentence": "The queue compaction branch (head > 64) is never exercised by tests",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (q.head > 64 && q.head * 2 > q.items.length) { q.items = q.items.slice(q.head); q.head = 0; }"
-      },
-      {
-        "sentence": "serialize's 'more' after sort of an unscored object is not tested or documented; the held-but-hidden object doesn't set more",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "more: turnedAway > 0 || cut"
-      },
-      {
-        "sentence": "Sloppy tests: many use the weak `|| false` pattern, and the capacity-0 test and the bad-probability test do not check seatFor's false return or that more is set (turnedAway increments are untested)",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (cap === 0) { turnedAway += 1; return false; }"
-      },
-      {
-        "sentence": "Negative, fractional or non-integer capacity (floor) and Infinity capacity handling are undocumented; fractional floor is untested",
+        "sentence": "Test of a capacity of 'no capacity' covers only 0, -3, 'ten', undefined; NaN and fractional capacity (floored to 0) are untested and undocumented",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "Math.floor(capacity)"
       },
       {
-        "sentence": "A single object bigger than the capacity (a newcomer evicting itself) is not tested nor documented; the result is false",
+        "sentence": "The queue compaction (more than 64 empty slots) is never provoked precisely; the unseat test with thousands of objects is only loosely aimed at it and is not documented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (gone === entry) seated = false;"
+        "quote": "q.empty > 64 && q.empty * 2 > q.items.length"
       },
       {
-        "sentence": "The dead check 'if (!scored(all[i].probability)) continue;' skips items with probability -1 after sort, but also a ceiling applied to the mapped rows rather than held bytes; the map is applied before the ceiling and the rows are re-stringified on each iteration (quadratic), with no doc or test",
+        "sentence": "The same object seated twice is untracked: entryOf is overwritten, so unseat removes only the later one; undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "entryOf.set(entry.object, entry);"
+      },
+      {
+        "sentence": "The bytes of objects whose JSON is undefined (functions, undefined) count as 'null'; the behavior is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "utf8Bytes(text === undefined ? 'null' : text)"
+      },
+      {
+        "sentence": "The 4-byte surrogate-pair branch of utf8Bytes is untested (only 2-byte ü/é are used); lone surrogates are also untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(s.charCodeAt(i + 1) & 0xFC00) === 0xDC00) { n += 4; i += 1; }"
+      },
+      {
+        "sentence": "The doc 'more' claim: seatFor of a rejected probability or a zero-capacity bucket also set more (turnedAway), but this is untested; the test for 'a probability that is no number' checks only the items",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof probability !== 'number' || !(probability >= 0 && probability <= 1)) { turnedAway += 1; return false; }"
+      },
+      {
+        "sentence": "The scored() check in serialize and the probability -1 fallback are partly dead: seatFor already rejects bad probabilities, and only sort can produce -1. Not documented",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "utf8Bytes(JSON.stringify(out.concat([row]))) > ceiling"
+        "quote": "if (!scored(all[i].probability)) continue;"
       },
       {
-        "sentence": "The doc's 'Pure, so each test makes its own bucket' and the tests' lack of a test for the sort compare returning an object that throws, or the compare's effect on turnedAway, are unverified",
+        "sentence": "The 'sort' re-score calls compare, which may throw, and the sort does not preserve bytes limits; sort when bucket is Infinity or the effect on `more` are untested and undocumented",
         "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "sort: function (compare) {"
+        "confidence": 0.3,
+        "quote": "refill(table().map(function (x, at) { var p = compare(x.object);"
+      },
+      {
+        "sentence": "The doc says nothing of the serialize `map` being applied before the ceiling is measured, or the byte measure including the array brackets; the serialize output fields (items, bytes, more, truncated) are not listed",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return { items: out, bytes: utf8Bytes(JSON.stringify(out)), more: turnedAway > 0 || cut, truncated: cut };"
       }
     ]
   }

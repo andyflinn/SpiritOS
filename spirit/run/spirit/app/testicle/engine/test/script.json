@@ -1345,161 +1345,35 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "fc9413eda31d885e701ae781de8b25b5ca162b9962cd3353b8204354673f6548",
+    "hash": "6916a474b33c0a2e95adbd733ec635167569ab648c7299a6e61207491e001aa3",
     "head": {
       "job": "gaps",
-      "model": "deepseek-flash",
-      "provider": "deepseek",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797445138605,
-      "executionTime": 315865,
-      "tokensIn": 106423,
-      "tokensOut": 26731
+      "startTime": 1797493298078,
+      "executionTime": 298724,
+      "tokensIn": 116505,
+      "tokensOut": 5780
     },
     "gaps": [
       {
-        "sentence": "The spec says a job past 2 minutes is killed, and elsewhere that JOB_LIMIT_MS is 120 minutes, but the script sets the job limit to 5 minutes.",
-        "severity": 1,
-        "confidence": 1,
-        "quote": "const JOB_LIMIT_MS = 5 * 60 * 1000;"
-      },
-      {
-        "sentence": "The exposed timeLimit verb and its ms/limitMs tests are not documented; the spec never names timeLimit or the ms/limitMs row fields.",
-        "severity": 0.9,
-        "confidence": 1,
-        "quote": "function timeLimit(a) {"
-      },
-      {
-        "sentence": "runLimit.get and runLimit.set are exposed and tested but the spec never names those verbs.",
-        "severity": 0.9,
-        "confidence": 0.9,
-        "quote": "function runLimitSet(a) {"
-      },
-      {
-        "sentence": "script.search is exposed and tested but absent from the spec's verb list and sections.",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "function scriptSearch(a) {"
-      },
-      {
-        "sentence": "The spec lists 'a general test killed at its minute' as gone, but the script still has a 60-second general batch limit and arms jobs with it.",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "const GENERAL_SCRIPT_LIMIT_MS = 60 * 1000;"
-      },
-      {
-        "sentence": "The spec places the general stand-ins at temp/spirit/test/script-sibling-{general,node,browser}.js, while the test plants them under temp/spirit/testicle/run/.",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "temp/spirit/test/script-sibling-{general,node,browser}.js"
-      },
-      {
-        "sentence": "The spec describes a scratch-copy test with JOB_LIMIT_MS at 60 s in place of 120 minutes, but the current test file has no such copy or limit.",
-        "severity": 0.8,
-        "confidence": 0.8,
-        "quote": "a scratch copy whose testicle.js has a run limit of 60 s in place of 120 minutes (the one `JOB_LIMIT_MS` line, changed in the copy alone)"
-      },
-      {
-        "sentence": "The spec says every planted world lives under temp/ of spirit/app/testicle, but the test plants zzjob directly under spirit/app/testicle/zzjob/.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "const ZJ = 'spirit/app/testicle/zzjob/';"
-      },
-      {
-        "sentence": "The run verb's refusal paths are never provoked; every press uses valid script and suite arguments.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "if (!/\\.js$/.test(script) || isSuite(script) || script.indexOf('..') !== -1 || ignored(path.join(RUN, script))) throw refused('not-a-production-script');"
-      },
-      {
-        "sentence": "Facts lists 'in debug mode the tree's own general tests never run' but that title is absent from the test file.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "\"title\": \"in debug mode the tree's own general tests never run: no result under them\""
-      },
-      {
-        "sentence": "The spec calls the Run All description file runAll.json, but the test reads run.all.json.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'run.all.json'), 'utf8')"
-      },
-      {
-        "sentence": "The spec says debug mode lets the classifier judge those under spirit/app/testicle/, but classifiable() allows only spirit/app/testicle/temp/.",
-        "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "function classifiable(name) { return !DEBUG || String(name).indexOf(DEBUG_SCOPE + 'temp/') === 0; }"
-      },
-      {
-        "sentence": "The spec says both browserOnly and nodeOnly true is refused by classify, but no test sends that bad classify request.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "if (a.browserOnly === true && a.nodeOnly === true) throw refused('bad-request');"
-      },
-      {
-        "sentence": "The spec lists bad-title and duplicate-title refusals for testicle.title, but the title-change test only exercises four other codes.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "return (code(a) === 'no-such-test' && code(b) === 'same-title' && code(c) === 'not-found-once' && code(d) === 'suite-has-edits' &&"
-      },
-      {
-        "sentence": "The spec lists 'the lab cleaned before a run' as gone, but the script still calls sweep before every job.",
-        "severity": 0.7,
-        "confidence": 0.6,
-        "quote": "sweep('before the run');"
-      },
-      {
-        "sentence": "The spec describes aCrash.js/bHung.js/cFalse.js scratch tests for red reasons, but the test uses the three fakes and plants none of those files.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "aCrash.js's test throws, bHung.js's never answers within its limit, and cFalse.js's answers false"
-      },
-      {
-        "sentence": "The test file has two publishdata-cancel tests that facts does not list.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "test.run('a publishdata job that holds the labs and is cancelled: testicle clears labsHeld, so its engine starts work again; the mode is left as the job set it'"
-      },
-      {
-        "sentence": "The tests that the testicle table has ms and limitMs, and that ms is kept as best time, are not described in the spec.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "test.run('the testicle table holds the columns ms and limitMs, whole numbers, 0 for every row that had none'"
-      },
-      {
-        "sentence": "CODES and refused are exported helpers not named in the spec.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };"
-      },
-      {
-        "sentence": "The test that testicle.search.json takes due, a boolean that may be left out, is not described in the spec.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "test.run('testicle.search.json takes due, a boolean that may be left out'"
-      },
-      {
-        "sentence": "The spec still has an active classifier-compiles-first section while also listing classifier compiling as gone; this script never compiles a script before starting the classifier job.",
-        "severity": 0.6,
-        "confidence": 0.5,
-        "quote": "## The classifier compiles first (goal/G47.6, box point 3)"
-      },
-      {
-        "sentence": "The exported reds() is neither named nor tested; the spec only describes the red verb.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "reds: reds, hold: hold, refused: refused, CODES: CODES };"
-      },
-      {
-        "sentence": "The test that a flagged failed row remains in testicle.search but holds no pending word is not described in the spec.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "test.run('a failed row whose suite is flagged to run again is still in the red answer of testicle.search, which holds no pending word'"
-      },
-      {
-        "sentence": "CODES exports lab-slot errors no code in this script raises, and the spec does not mark them for removal.",
+        "sentence": "The CODES object is exported but not documented in the spec.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "'no-such-slot': { status: 404, text: 'no such slot in the lab' },"
+        "confidence": 1,
+        "quote": "module.exports = { ..., CODES: CODES };"
+      },
+      {
+        "sentence": "The test 'testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column' is not mentioned in the spec.",
+        "severity": 0.2,
+        "confidence": 0.9,
+        "quote": "test.run('testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column', ...)"
+      },
+      {
+        "sentence": "The claim 'the engine work in that server, the queue, the runner and the database, moves out to engine/script.js' is not verified by a test.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "the engine work in that server, the queue, the runner and the database, moves out to engine/script.js"
       }
     ]
   }

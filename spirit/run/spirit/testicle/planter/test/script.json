@@ -1,101 +1,119 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "873fbe72667a8f15d2d3b9ab23a1f93effb6af32a3c142e236e84cf270ca34c8",
+    "hash": "f72bdbe77c4d961eb920aefa7067a387afaf9c76fae538971e8dd54025f9e928",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797456957118,
-      "executionTime": 30518,
-      "tokensIn": 3778,
-      "tokensOut": 1431
+      "startTime": 1797494855909,
+      "executionTime": 33882,
+      "tokensIn": 8817,
+      "tokensOut": 1816
     },
     "gaps": [
       {
-        "sentence": "The spec says restore runs once; no test calls restore twice, so the idempotence guard (restored flag) is unverified",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "if (restored) return;\n    restored = true;"
-      },
-      {
-        "sentence": "No test passes garbage arguments (undefined/null/non-string run, rel or text) to planter, plant or remove. The script coerces via String(), which the spec never mentions",
+        "sentence": "The `add` function is returned by planter but the spec documents it only in the exported list, with no description or test. No test calls add directly (only via the appendFileSync routing in planted).",
         "severity": 0.5,
         "confidence": 0.6,
+        "quote": "const add = function (rel, text) {"
+      },
+      {
+        "sentence": "The `inside` helper is returned but has no behavior description in the spec and no direct test. It returns null for outside paths, and that is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "inside: function (f) { const abs = path.resolve(String(f));"
+      },
+      {
+        "sentence": "The spec says `planted` leaves outside writes alone, but the rmSync routing in planted differs from during: planted falls back to real rmSync for directories, so a directory removal is not put back. This is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "real.statSync(f).isDirectory()) return real.rmSync.apply(fs, arguments)"
+      },
+      {
+        "sentence": "Nothing tests garbage arguments (undefined run, non-string rel, non-string data, null test). The String(run||'') coercion makes a bad run resolve to cwd, which is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
         "quote": "const root = path.resolve(String(run || ''));"
       },
       {
-        "sentence": "The spec says a path outside the tree is refused but names no error. The test only checks plant, not remove, and not a sibling-prefix path such as root+'x'. It also accepts any thrown error",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "try { p.plant('../escaped.js', 'x'); } catch (e) { refused = true; }"
-      },
-      {
-        "sentence": "The empty-folder rule is only partly tested: restore removes made folders only if empty, and no test covers a made folder holding a foreign file, which should survive",
+        "sentence": "The spec claims restore runs once, but no test calls restore twice or checks the idempotence guard.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (!fs.readdirSync(d).length) fs.rmdirSync(d);"
+        "quote": "if (restored) return;"
       },
       {
-        "sentence": "An empty or undefined run silently resolves to the current working directory, which is dangerous and undocumented and untested",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "path.resolve(String(run || ''))"
-      },
-      {
-        "sentence": "remove swallows errors silently. The spec does not mention this, and no test provokes a failure in remove",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "try { fs.rmSync(abs, { force: true }); } catch (e) {  }"
-      },
-      {
-        "sentence": "restore swallows all errors silently, which is undocumented. No test provokes a restore failure",
+        "sentence": "The spec says a path outside the tree is refused, but the test only checks plant with '../'. It does not test link, hardLink, remove, add or folder, nor absolute paths or sibling prefix paths.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "} catch (e) {  }\n    });"
+        "quote": "throw new Error('planter: ' + rel + ' lies outside ' + root);"
       },
       {
-        "sentence": "The exposed root property is documented but never tested. The returned object's plant return value (the absolute path) is neither documented nor tested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "return { plant: plant, remove: remove, restore: restore, root: root };"
+        "sentence": "`planted` does not route symlinkSync/linkSync, yet its restore list omits them. The spec lists the six, which matches. But its finally block resets only six functions, so it is untested for exceptions thrown by fn, where the finally block must restore fs.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { return fn(run); } finally {"
       },
       {
-        "sentence": "The test.after hook is only exercised with a fake reporter. The real reporter's after, and the case where test is absent or lacks after, are not tested with the real thing; the first test also leans on the exit handler",
+        "sentence": "`planted` and `during` duplicate the routing code, and planted does not use route. This is not documented as a duplication or as slated for removal.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (test && typeof test.after === 'function') test.after(restore);"
+        "quote": "fs.writeFileSync = function (f, data) { const r = rel(f); if (r === null) return real.writeFileSync.apply(fs, arguments); p.plant(r, data); };"
       },
       {
-        "sentence": "The process.on('exit') listener is added per planter and never removed. This leaks listeners and is undocumented and untested. The spec's wording on exit-time restore is only checked through a child process crash",
+        "sentence": "The `leave` option is tested only with one folder. The leave path of nested files, and a leave entry with '/' converted to the path separator, are not tested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "process.on('exit', restore);"
+        "quote": "String(l).split('/').join(path.sep)"
       },
       {
-        "sentence": "Removing a file that did not exist, and restoring a file removed from a missing folder, are untested. The remove-then-restore of a previously absent file is not covered",
+        "sentence": "The spec says restore removes the folders it made only if they are empty, but no test covers a non-empty folder staying. The empty-check branch is untested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "const remove = function (rel) {"
+        "quote": "if (!real.readdirSync(d).length) real.rmdirSync.call(fs, d);"
       },
       {
-        "sentence": "The test is sloppy: the first test bundles many behaviours into one boolean check and returns `|| false`, which hides which part failed. The spec does not mention this",
+        "sentence": "Restore swallows every error silently, so failures to restore are hidden, with no documentation or test.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "} catch (e) {  }"
+      },
+      {
+        "sentence": "The spec says hardLink and link are routed in during (linkSync). Only symlinkSync is tested in during. linkSync routing, and the case where its source is outside the tree or left, are not tested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return (planted && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old'"
+        "quote": "fs.linkSync = function (from, f) { const r = rel(f); const q = rel(from);"
       },
       {
-        "sentence": "The child-process test ignores stdio, spawn failures and the exit status, so it cannot tell whether the crash happened as intended",
+        "sentence": "The spec does not describe the copyFileSync and unlinkSync/rmSync routing for during, and the tests do not exercise them (copyFileSync, unlinkSync, rmSync, appendFileSync under during).",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "spawnSync(process.execPath, ['-e', code], { stdio: 'ignore' });"
+        "quote": "fs.copyFileSync = function (from, to) { const r = rel(to);"
       },
       {
-        "sentence": "Binary content is kept as a Buffer, and plant text types other than strings and buffers are written as is. The spec only speaks of 'text' and does not mention that restoring is byte-exact. It is untested",
-        "severity": 0.2,
+        "sentence": "The test for planted is sloppy: the final `fs.writeFileSync.name !== ''` check is meaningless, since it always passes.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "fs.writeFileSync.name !== ''"
+      },
+      {
+        "sentence": "The spec says the file functions are plain again at the suite's end for during, but the test never covers the process-exit path for during or for planted's test argument. The spec also says planted restores at the suite's end, yet planted's `test` is the only one passed to planter.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "had: fs.existsSync(abs) ? fs.readFileSync(abs) : null"
+        "quote": "process.on('exit', end);"
+      },
+      {
+        "sentence": "The planter test for the symlink file link tolerates EPERM, silently making the test weaker on Windows. This is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "fileLinked = e && e.code === 'EPERM' ? null : false;"
+      },
+      {
+        "sentence": "The fake test object is used, so the real test.after registration is never exercised. The spec says it is registered when the reporter is handed.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "const fake = function () { const afters = [];"
       }
     ]
   }

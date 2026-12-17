@@ -1,95 +1,95 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b042b817ea731c84c2bf76d17637dc970b73ef277da62fd0445a1a7fd0518133",
+    "hash": "bc1a5409f5aa4d6746715cdfe07d4f4338d347fa0acefc683518da5b624cb031",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797456817665,
-      "executionTime": 39862,
-      "tokensIn": 2782,
-      "tokensOut": 2872
+      "startTime": 1797494756480,
+      "executionTime": 29410,
+      "tokensIn": 3613,
+      "tokensOut": 1442
     },
     "gaps": [
       {
-        "sentence": "Only spawn is checked for installation in the preload test. spawnSync, execFile, execFileSync, fork, exec and execSync are never verified as patched on child_process, so the patch loops are largely untested.",
-        "severity": 0.6,
+        "sentence": "No test covers the wrapped functions being actually installed for spawnSync, execFile, execFileSync, fork, exec and execSync on child_process; only spawn is checked via the preload test",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "['spawn', 'spawnSync', 'execFile', 'execFileSync', 'fork'].forEach(function (k) { cp[k] = hidden(cp[k], true); });"
       },
       {
-        "sentence": "The spec claims every child inherits the preload and that testicle sets NODE_OPTIONS=--require=<file> in the engine's suite environment. No test checks the NODE_OPTIONS wiring or inheritance by grandchildren. The preload test uses an explicit --require flag on a single child.",
+        "sentence": "No test calls hidden with garbage arguments (non-function fn, null options, non-object options like a string, arrays in the wrong place)",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "testicle preloads it into every process it starts (`NODE_OPTIONS=--require=<this file>`, in the engine's suite environment)"
-      },
-      {
-        "sentence": "The pass-through behaviours of hidden are undocumented and untested: a non-function fn is returned unchanged, an already wrapped fn is not wrapped again (idempotence), and the __hidden marker is set. The test relies on the __hidden marker, but the spec never mentions it.",
-        "severity": 0.4,
         "confidence": 0.6,
         "quote": "if (typeof fn !== 'function' || fn.__hidden) return fn;"
       },
       {
-        "sentence": "The exec/execSync branch (withArgs=false) is tested only with a callback and no options. Exec with an options object and execSync are untested. The withArgs=true case with a callback after an args array, such as execFile('f', ['a'], cb), is also untested.",
+        "sentence": "Idempotence (__hidden guard against double wrapping) is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "fn.__hidden) return fn;"
+      },
+      {
+        "sentence": "The doc says testicle counts a number only for a process made before its file was written; the script writes only an empty file and no timing or ordering is verified by any test",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "s.f('dir', cb);"
+        "quote": "Windows hands a number out again once its process has ended, so testicle counts a number only for a process made before its file was written."
       },
       {
-        "sentence": "No test passes garbage arguments to hidden or to the wrapped functions, such as non-function fn, string or number options, a non-array args value, or no arguments at all. Error provocation is not tested or documented.",
-        "severity": 0.5,
+        "sentence": "The note() error swallowing (empty catch) and the no-env/no-pid paths are not tested or documented; failed writes are silently ignored",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "const seen = function (withArgs) { const got = []; const f = H.hidden(function () {"
+        "quote": "catch (e) {  }"
       },
       {
-        "sentence": "The facts file is empty ({}). The exposed functions and the tests unique to the script are not listed, so the tests cannot be matched against facts, and the spec has no per-test listing.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "ITS FACTS: {}"
-      },
-      {
-        "sentence": "When the args slot is null or undefined but options follow, e.g. spawn('node', undefined, {cwd:'x'}), the null/undefined args is replaced by {windowsHide:true} and the caller's real options are pushed to the third slot, so they are lost. This contradicts the spec's claim that the options keep everything else the caller gave. No test covers it.",
-        "severity": 0.6,
+        "sentence": "The doc claims a process leaves a file for each process it starts at the moment it starts; the test checks only a grandchild via a detached spawn, not that the pid file is written before the child loads",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "a.splice(at, a[at] === undefined || a[at] === null ? 1 : 0, { windowsHide: true })"
+        "quote": "one for every process it starts, at the moment it starts it"
       },
       {
-        "sentence": "Caller options are copied with Object.assign rather than mutated, but no test checks that the original options object is left untouched. The spec does not document this either.",
-        "severity": 0.3,
+        "sentence": "The case of options being null/undefined with an args array in the exec (withArgs=false) path, and exec with options plus callback, is not tested; also the spawn with a callback and no options (execFile) is untested",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "a[at] = Object.assign({}, a[at], { windowsHide: true })"
+        "quote": "else if (typeof a[at] === 'function' || a[at] === undefined || a[at] === null) a.splice(at, a[at] === undefined || a[at] === null ? 1 : 0, { windowsHide: true });"
       },
       {
-        "sentence": "The null-options case and the explicit-undefined-options case are untested, and the spec does not mention that null is replaced. Only absent options are tested.",
+        "sentence": "The null-options branch (splice removing the null) is reachable but not documented nor tested; null is replaced by the options object",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "a[at] === undefined || a[at] === null ? 1 : 0"
       },
       {
-        "sentence": "The spec never lists the individual tests, and tests such as 'a windowsHide set to false by its caller is left as it is' have no corresponding spec line. The spec also does not mention that loading the module mutates child_process globally as a side effect.",
+        "sentence": "The doc says the process 'leaves its own' file; no test checks the case where SPIRIT_RUN_PIDS is unset (nothing written) or a pid file is empty",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "cp[k] = hidden(cp[k], true)"
+        "quote": "if (!process.env.SPIRIT_RUN_PIDS || !pid) return;"
       },
       {
-        "sentence": "The spec says caller-set windowsHide is respected, but only false is tested. An explicit true, or a key present with value undefined (which gets overwritten), is not tested.",
-        "severity": 0.2,
+        "sentence": "Doc claims testicle preloads via NODE_OPTIONS in the engine's suite environment; this is not verified in this test (it only sets NODE_OPTIONS itself) and relates to other code",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "testicle preloads it into every process it starts (`NODE_OPTIONS=--require=<this file>`"
+      },
+      {
+        "sentence": "Facts file is empty ({}), so there is a mismatch: no exposed functions or tests are listed although the script exports hidden and has 6 tests",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "{}"
+      },
+      {
+        "sentence": "The pid test is sloppy: the timing-dependent wait of 8000ms and the assumption of exactly 2 files make it flaky, and that is not documented; the non-existent claim 'testicle ends it with the suite' is untested here",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "if (a[at].windowsHide === undefined)"
+        "quote": "fs.readdirSync(dir).length === 2"
       },
       {
-        "sentence": "The spec says `hidden` is exported only for its test, but it is a public export whose withArgs parameter semantics (args-array detection, options at index 2) are not documented.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "module.exports = { hidden: hidden };"
-      },
-      {
-        "sentence": "Test 2 uses the spawn pattern with the args array omitted, spawn('node'). The wrapper then puts the options object in the args slot, which relies on Node accepting that form. The test only checks the slot index and does not verify the actual spawn behaviour.",
+        "sentence": "The doc says the options 'keep everything else the caller gave'; the test only checks cwd, not for a frozen or shared object (copy made via Object.assign, not mutation) which is undocumented",
         "severity": 0.2,
         "confidence": 0.2,
-        "quote": "s.f('node');"
+        "quote": "Object.assign({}, a[at], { windowsHide: true })"
       }
     ]
   }

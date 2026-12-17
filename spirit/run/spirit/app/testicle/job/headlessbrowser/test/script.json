@@ -605,5 +605,159 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "81813c397f059f60b621e0e605aa2ff7550a6cb5efb8192dd1439d3e530718eb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797493598104,
+      "executionTime": 38888,
+      "tokensIn": 13982,
+      "tokensOut": 2154
+    },
+    "gaps": [
+      {
+        "sentence": "The exported ROUTE constant is neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "module.exports = { ensure, newPage, isUp, stop, ROUTE };"
+      },
+      {
+        "sentence": "The SPIRIT_CHROME_PORT borrowing path (borrow) is reachable through ensure and tested, but the doc never mentions it.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "const handed = process.env.SPIRIT_CHROME_PORT;"
+      },
+      {
+        "sentence": "The test for a handed Chrome via SPIRIT_CHROME_PORT, where stop leaves it up, is not documented.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own"
+      },
+      {
+        "sentence": "The facts list no unique tests ('tests': []), yet the test file holds 12 tests. This is a mismatch between facts and test.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "\"tests\": []"
+      },
+      {
+        "sentence": "The error 'no Chrome on this machine' is never provoked by a test.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (!chrome) throw new Error('no Chrome on this machine');"
+      },
+      {
+        "sentence": "The timeout error 'Chrome gave no debugging address', with its cleanup path, is never provoked and is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "throw new Error('Chrome gave no debugging address');"
+      },
+      {
+        "sentence": "The borrow error when the handed port gives no version is untested and undocumented; a garbage SPIRIT_CHROME_PORT is never tried.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "answered no version"
+      },
+      {
+        "sentence": "DevTools error replies, the 'did not answer' timeouts and the 'closed the connection' rejections in socketOf are untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "rej(new Error(method + ' did not answer'))"
+      },
+      {
+        "sentence": "No test calls the exposed functions with garbage arguments, for example page.send with a bad method, or the env set to junk.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "send: function (method, params)"
+      },
+      {
+        "sentence": "The doc claim 'with none, the tests are red, not skipped' is not verified by any test.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "Needs a Chrome on the machine; with none, the tests are red, not skipped."
+      },
+      {
+        "sentence": "stop awaiting an in-flight start (the starting branch) is reachable and is neither tested nor documented.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "(starting ? await starting.catch(function () { return null; }) : null)"
+      },
+      {
+        "sentence": "A borrowed browser reports pid 0. This is undocumented, though the doc says ensure answers the {port, pid} of the browser.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "pid: 0, control: null, dead: false, borrowed: true"
+      },
+      {
+        "sentence": "The doc says stop ends 'every process of it', but the test only checks the main pid and the port, not child processes. This sloppy coverage is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return (B.isUp() === false && !alive(b.pid) && !(await listening(b.port)))"
+      },
+      {
+        "sentence": "The doc claims headLessChrome starts no Chrome and every test uses providedPage; neither the script nor the test verifies this.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "every test opens tabs in it through `providedPage`"
+      },
+      {
+        "sentence": "For a borrowed browser, dead is never set, so isUp stays true even after the handed Chrome dies. This is undocumented, and it contradicts 'a browser that died is started again'.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (browser && !browser.dead) return { port: browser.port, pid: browser.pid };"
+      },
+      {
+        "sentence": "The temporary profile folder and its removal (watch.remove, rmSync) are undocumented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "watch: { remove: [profile] }"
+      },
+      {
+        "sentence": "The manifest/intrinsic/no-verb test is undocumented as a test; the doc only states it as a claim.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "the job is intrinsic and internal: its manifest says intrinsic, and it serves no node verb"
+      },
+      {
+        "sentence": "The context-isolation test checks localStorage and cookies only at the page level, and does not check that close disposes the context. The close test never checks that the closed page is unusable.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "await a.close();\n    const still = await evaluate(b, '2 + 2');"
+      },
+      {
+        "sentence": "The facts 'requires' list (grant, peer, streamBundle, etc.) does not match the script's actual requires (job/run, tempFolder, headLessChrome).",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "\"spirit/grant/client/script.js\","
+      },
+      {
+        "sentence": "newPage after the browser died mid-call, and failures of createBrowserContext, are untested.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const ctx = (await b.control.send('Target.createBrowserContext')).browserContextId;"
+      },
+      {
+        "sentence": "The eight-pages stream test is documented only as background, not as a test title. The doc's 'keeps no page it has left' is only weakly tested, via held.size, with one reused page.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "eight pages in a row each get theirs, and only the last one stays open"
+      },
+      {
+        "sentence": "The script is listed as requiredBy headLessChrome while it also requires headLessChrome (findChrome). This circular dependency is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "spirit.requireScript('spirit/testicle/headLessChrome/script.js').findChrome()"
+      },
+      {
+        "sentence": "Failing general tests (red) concern this script ('it requires spirit.js first'), and the doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"reds\": 5"
+      }
+    ]
   }
 }

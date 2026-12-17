@@ -1,155 +1,89 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ce559b731c31e218216b98f747177faeea34d03231d94192084079a818ad77d0",
+    "hash": "a4671bb5cc7f5e2d21de628206d16dcd4a44c787bbdb9ec3882c949c00d4781d",
     "head": {
       "job": "gaps",
-      "model": "claude-haiku-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797445117254,
-      "executionTime": 17797,
+      "startTime": 1797493266682,
+      "executionTime": 27457,
       "tokensIn": 3604,
-      "tokensOut": 3944
+      "tokensOut": 1175
     },
     "gaps": [
       {
-        "sentence": "Spec says no answer within 3 s means not alive, but test 2 uses port 9 where connection is refused immediately, so the 3 s timeout path (capped) is never exercised",
-        "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "fetch(base + '/spirit', ...).then(..., function () { return 0; })"
+        "sentence": "Doc claims apps with a server are turned on, but the test only checks apps > 0; it never verifies testicle is excluded or that each app was actually activated.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "d.name !== 'testicle' && fs.existsSync(path.join(apps, d.name, 'server', 'script.js'))"
       },
       {
-        "sentence": "Spec claims repair answers how many apps it turned on, but script counts apps found, not successful activations; failures from ask are ignored",
-        "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "return { alive: true, apps: apps.length, tabs: tabs };"
+        "sentence": "The 3 s timeout (ASK_MS) is documented, but no test provokes a node that accepts the connection and never answers. The test only uses a refused port.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return capped(sent, ASK_MS, 0);"
       },
       {
-        "sentence": "No test calls repair with garbage arguments such as null, a non-object, a malformed base URL, or a non-string SPIRIT_MOUNT_RUN",
-        "severity": 0.6,
-        "confidence": 0.7,
+        "sentence": "No test calls repair with garbage arguments such as null, a string, or non-string env values. Only {} and a plain env are used.",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "const e = env || {};"
       },
       {
-        "sentence": "Variable W is assigned but never read, leftover sloppy code in the test",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "W.r = r;"
+        "sentence": "The doc says the app activation call (spirit.app.active) is made, but no test verifies the result. Failed activations are silently ignored, which the doc does not mention.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": ".then(function () { return closeTabs(e.SPIRIT_CHROME_PORT); })"
       },
       {
-        "sentence": "Spec says a non-answer means not alive, but script treats any non-200 status as not alive; this distinction is undocumented and untested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (status !== 200) return { alive: false, apps: 0, tabs: 0 };"
-      },
-      {
-        "sentence": "Spec says that with no answer 'nothing else is done', but test 2 never asserts apps and tabs are 0",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return r.alive === false || false;"
-      },
-      {
-        "sentence": "Test 3 only checks r.apps > 0; it never verifies that spirit.app.active was honored for every server app",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "r.alive === true && r.apps > 0 && r.tabs >= 2"
-      },
-      {
-        "sentence": "serverApps swallows readdir errors and returns an empty list; this error path is neither documented nor tested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "try { found = fs.readdirSync(apps, { withFileTypes: true })... } catch (e) { return []; }"
-      },
-      {
-        "sentence": "closeTabs silently returns 0 on every failure (bad JSON, missing webSocketDebuggerUrl, socket error, timeout), making failure indistinguishable from zero contexts; undocumented and untested",
-        "severity": 0.7,
-        "confidence": 0.6,
+        "sentence": "The closeTabs error paths are untested and undocumented: no webSocketDebuggerUrl, websocket error, JSON failure, and the timeout all return 0 silently.",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "sock.onerror = function () { done(0); };"
       },
       {
-        "sentence": "Test 3 silently returns false when the provided world or pages are missing instead of failing by name, contrary to the spec's 'red by name' claim",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (!a || a.error || !b || b.error) return false;"
-      },
-      {
-        "sentence": "Spec says tabs is the count of browser contexts disposed, but test 3 asserts tabs >= 2 as if counting tabs; the threshold assumes two tabs map to two contexts, which is unverified",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "r.tabs >= 2"
-      },
-      {
-        "sentence": "Spec says testicle itself is excepted; script excludes by directory name only, so any app named testicle anywhere is skipped; no test checks the exception",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "d.name !== 'testicle'"
-      },
-      {
-        "sentence": "Empty catch blocks swallow errors silently in closeTabs and in message parsing; not documented",
+        "sentence": "The doc says the default tab stays, but the test only checks that at most 1 page remains (<= 1), so it would also pass if every page were gone. This is sloppy.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "try { sock.close(); } catch (e) {  }"
-      },
-      {
-        "sentence": "Spec says ask has a 3 s timeout that sets not alive, but failed app activations via ask return 0 and are ignored; undocumented",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "return Promise.all(apps.map(function (key) { return ask(base, 'spirit.app.active', { key: key, active: true }); }))"
-      },
-      {
-        "sentence": "Behavior when SPIRIT_MOUNT_RUN is missing or empty (resolving apps relative to cwd) is undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "serverApps(e.SPIRIT_MOUNT_RUN || '')"
-      },
-      {
-        "sentence": "Test 3 is conditional on environment variables and returns false silently, so it can be red for reasons other than the repair; spec 'red by name' is not met",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (!process.env.SPIRIT_MOUNT_BASE || !process.env.SPIRIT_CHROME_PORT) return false;"
-      },
-      {
-        "sentence": "Spec says the default tab stays, but the test only checks page count <= 1 and never verifies the default tab survives",
-        "severity": 0.4,
-        "confidence": 0.4,
         "quote": "list.filter(function (t) { return t.type === 'page'; }).length <= 1"
       },
       {
-        "sentence": "Spec says the engine then starts its world again after no answer; this behavior is not in the script and is not verified by any test",
-        "severity": 0.4,
+        "sentence": "The third test returns false when no world is present; the doc says 'red by name', but the test does not state this. It is also sloppy: the result W.r is stored but never used.",
+        "severity": 0.3,
         "confidence": 0.4,
+        "quote": "const W = {}; ... W.r = r;"
+      },
+      {
+        "sentence": "The doc says 'how many browser contexts it disposed', but the count is the number of context ids found, not the number actually disposed; disposal failures are not checked.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "done(ids.length)"
+      },
+      {
+        "sentence": "The doc says nothing about the missing-Chrome-port path, which skips tab closing and returns tabs 0. The alive case with no port is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!port) return Promise.resolve(0);"
+      },
+      {
+        "sentence": "The doc does not mention that serverApps returns an empty list when the run directory is missing or unreadable (the try/catch swallows the error). No test covers this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "} catch (e) { return []; }"
+      },
+      {
+        "sentence": "The doc says nothing about the non-200 case: a node that answers with an error status is treated as not alive. This is untested; only a refused connection is tested.",
+        "severity": 0.3,
+        "confidence": 0.3,
         "quote": "if (status !== 200) return { alive: false, apps: 0, tabs: 0 };"
       },
       {
-        "sentence": "The spec says disposal of browser contexts keeps the default tab, but the script disposes every returned id without checking which is default; the default-context behavior is unverified",
-        "severity": 0.5,
-        "confidence": 0.4,
-        "quote": "return Promise.all(ids.map(function (id) { return send('Target.disposeBrowserContext', { browserContextId: id }); }))"
-      },
-      {
-        "sentence": "Test 1 passes only an empty object; undefined and null env inputs are not exercised",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const r = await REPAIR.repair({});"
-      },
-      {
-        "sentence": "The spec documents only repair as the exposed item; the internal helpers ask, serverApps and closeTabs and their behaviors are undocumented although they shape repair's results",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function closeTabs(port) {"
-      },
-      {
-        "sentence": "The 'at once' claim for no-world is tested only with a 500 ms bound on a single call; no test covers an env with the base set but the run missing",
+        "sentence": "The facts file is empty, so exposed functions and tests cannot be cross-checked against the doc or the test file.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "Date.now() - t0 < 500"
-      },
-      {
-        "sentence": "Spec lists 'closes the tabs a suite left open' but the script closes browser contexts, which can hold several tabs; the spec's per-tab wording does not match the mechanism and this is untested",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "const ids = (x && x.result && x.result.browserContextIds) || [];"
+        "quote": "{}"
       }
     ]
   }

@@ -478,5 +478,27 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "84c3fafbd393f8d7eebc30549baa32be9ad797bc0d66cadbaa25d9da8f470bcb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797495297982,
+      "executionTime": 31366,
+      "tokensIn": 8627,
+      "tokensOut": 1322
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says there are two titles, but the test file holds five test.run calls. The exports check, the appliesTo scope check and the git-trees check are not documented.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "Its two titles, judged on planted git trees"
+      }
+    ]
   }
 }

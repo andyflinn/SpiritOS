@@ -971,5 +971,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f4b5d72dd78cac3daabb51bf21545352f927a54be1b87eefafb54e57871d032a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797492666018,
+      "executionTime": 31852,
+      "tokensIn": 24311,
+      "tokensOut": 1504
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the preferences get, keep and watch work, but no test calls preferences at all.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "testicleReads.preferences = {"
+      },
+      {
+        "sentence": "Doc claims the monitor's running, ttl, alarm, owed, reds, blues and leaders are set from the stream. No test sends any of them, and the job.data path is also untested.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "if (typeof a.running === 'string') { mon.running = a.running; mon.ttl = ..."
+      },
+      {
+        "sentence": "The doc says rows are shed by weight: suites that are neither red nor green go before red ones, and search rows weigh like script rows. The test does not check this. The weight function and the probability export are untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return row.verified ? 0 : 0.5 + 0.4 * Math.min(1, Math.max(0, Number(row.severity) || 0));"
+      },
+      {
+        "sentence": "Facts list tests with a 1 MB cap (node and page). The test file has 512 KB on a page and 16 MB in node, so facts and test do not match. The doc says 512 KB, which matches the test but not facts.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "on a page, testicle rows past 512 KB are not all kept"
+      },
+      {
+        "sentence": "The deleted change is handled by removing a testicle row. The test only publishes change 'deleted' for a script row, so the V.del path is never exercised, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (k && a.table === 'testicle' && a.change === 'deleted') V.del(a.table + '/' + k);"
+      },
+      {
+        "sentence": "Facts list generic tests such as 'it leaves nothing new in the run folder' and 'it leaves no process behind'. The test file has none of them, so the doc and the test file do not account for them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "No test passes garbage arguments to branch, rows, keep or watch (a non-function callback, null, an object as table). Only a few cases for keep are covered.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "branch: function (table) { return TABLES.indexOf(String(table)) === -1 ? '' : HOME.path(String(table)); }"
+      },
+      {
+        "sentence": "The doc does not mention the exposed rows function, the probability function, or the monitor ttl, alarm and last details. rows is only used indirectly in the tests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "rows: function (table) { return TABLES.indexOf(String(table)) === -1 ? {} : HOME.branch(String(table)); },"
+      },
+      {
+        "sentence": "The doc says the rows are held by their weight when full. The tests verify the shedding, but the doc does not say that the tests feed 1500 rows of 1 KB, which is slow and loose (greenTests < 1350).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "F.greenTests < 1350"
+      },
+      {
+        "sentence": "The doc says a suite row with no keys or an empty suite is handled. The everySuite early returns and the 'neither red nor green' outcome are never tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!suite) return;"
+      },
+      {
+        "sentence": "The doc says suite.watch and the other watches are told fn(key, row). The tests only check the key and ignore the row, so the row argument is not verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "W.T.suite.watch(function (key, row) { heard.push(key); })"
+      },
+      {
+        "sentence": "The doc says a test sets the shown names via testicleWords. The test only checks 'seal' and 'kept.js', and the fallback when WORDS is missing is untested.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "function shown(p) { return WORDS && typeof WORDS.name === 'function' ? WORDS.name(p) : String(p == null ? '' : p); }"
+      },
+      {
+        "sentence": "The doc says the translator also takes a.preferences from the stream, a.table and a.change. The first sentence of the monitor's bullet is split, so the doc text is broken and 'last' is cut mid-sentence.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "`busy` is what the stream last said; `last` is the last row"
+      }
+    ]
   }
 }

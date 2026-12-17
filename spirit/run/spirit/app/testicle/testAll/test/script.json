@@ -609,101 +609,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "bc70b67361baae8365c00e308405decfb1c1aa7550e27dcb0210d4e095e1b3bf",
+    "hash": "3a9297c03c61bc2ffde26ca0885123b11ad11f1fb9574dfaf8cd4c5875b8af7a",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446039455,
-      "executionTime": 30027,
-      "tokensIn": 10961,
-      "tokensOut": 1549
+      "startTime": 1797493753907,
+      "executionTime": 28675,
+      "tokensIn": 10924,
+      "tokensOut": 1621
     },
     "gaps": [
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file, a mismatch",
+        "sentence": "Facts list tests (scratch tree made with no node running; leaves nothing new in run folder; no temp folder; no process behind) that are absent from the test file, which has a different planting test title and only 5 tests",
         "severity": 0.7,
         "confidence": 0.8,
+        "quote": "a scratch tree is made with a script whose own suite holds and one whose own suite fails, and no node running on it"
+      },
+      {
+        "sentence": "Spec says testAll given no scripts runs every suite of the tree; no test covers the no-argument path (plan via testModule spawn)",
+        "severity": 0.7,
+        "confidence": 0.75,
+        "quote": "const out = spawnSync(process.execPath, [TEST_MODULE], { cwd: RUN, encoding: 'utf8'"
+      },
+      {
+        "sentence": "Facts list 'it leaves nothing new in the run folder', 'no temp folder', 'no process behind' tests, not in the test file nor documented; mismatch between facts and test",
+        "severity": 0.6,
+        "confidence": 0.7,
         "quote": "it leaves no process behind"
       },
       {
-        "sentence": "Given no scripts, plan spawns testModule and parses its output; this path is untested (tests only run with explicit scripts) and the spec's 'every suite of the tree' claim is unverified",
+        "sentence": "No test with garbage arguments (nonexistent script, empty/invalid path, flags); zero runs yields exit 0 'testAll: 0 suites, 0 failed', which would falsely pass",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "const out = spawnSync(process.execPath, [TEST_MODULE], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26, windowsHide: true });"
+        "confidence": 0.6,
+        "quote": "process.exit(failed ? 1 : 0);"
       },
       {
-        "sentence": "The spec does not document the 'it leaves nothing new / no temp folder / no process behind' tests that facts list (and general tests cover)",
+        "sentence": "World process (headless Chrome --world) startup, 120s timeout fallback and env passing (SPIRIT_MOUNT_BASE etc.) are untested and undocumented; spec says 'no live node is needed'",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "quote": "const t = setTimeout(function () { say({}); }, WORLD_WAIT_MS);"
       },
       {
-        "sentence": "The spec says it runs with testicle's own selection and runner but the behavior (plan via testModule, world via headLessChrome --world, env mount vars, 10 min suite limit, 120s world wait) is undocumented and untested",
-        "severity": 0.6,
+        "sentence": "Suite timeout (10 minutes kill) and spawn error handling are undocumented and unprovoked by any test",
+        "severity": 0.45,
         "confidence": 0.6,
-        "quote": "const SUITE_LIMIT_MS = 10 * 60 * 1000;\nconst WORLD_WAIT_MS = 120000;"
+        "quote": "const t = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, SUITE_LIMIT_MS);"
       },
       {
-        "sentence": "Script silently drops scripts whose suite file does not exist (filter); an unknown/garbage argument yields 0 suites and exit 0, untested and undocumented",
-        "severity": 0.7,
-        "confidence": 0.6,
+        "sentence": "Spec claims it runs 'given scripts only their own suites'; nothing tests that a script without an existing suite is silently filtered out (no error)",
+        "severity": 0.5,
+        "confidence": 0.55,
         "quote": "}).filter(function (r) { return fs.existsSync(path.join(RUN, r.suite)); });"
       },
       {
-        "sentence": "No test passes garbage arguments (nonexistent script, empty, flags) to testAll",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "T.both = spawnSync(process.execPath, [TESTALL, GREEN, RED]"
-      },
-      {
-        "sentence": "Failure paths not provoked: testModule.js failing throws, world timeout/error fallback to empty env, suite timeout kill, main catch exit 1 all untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "sentence": "A killed or crashing suite is not tested as failure; red test only returns false, error paths (spawn error, testModule failure throwing) unprovoked",
+        "severity": 0.45,
+        "confidence": 0.55,
         "quote": "if (out.status !== 0) throw new Error('testModule.js failed: '"
       },
       {
-        "sentence": "Tests judge only exit status; the printed ✅/❌ lines and the summary 'testAll: N suites, M failed' are neither tested nor documented",
-        "severity": 0.4,
-        "confidence": 0.6,
+        "sentence": "Output format (✅/❌ lines and summary 'testAll: N suites, M failed') is not documented nor tested",
+        "severity": 0.35,
+        "confidence": 0.55,
         "quote": "console.log('testAll: ' + runs.length + ' suites, ' + failed + ' failed');"
       },
       {
-        "sentence": "Spec says 'no live node is needed' and the world is started by testAll; this is only partly verified, and world starting (headless Chrome) is skipped when no runs, untested. The test is also sloppy: an exit non-zero could come from a crash rather than the red suite",
+        "sentence": "Sloppy tests: exit code checks only; they don't verify that the red suite is the one failing nor that green was run; the 'alone' test depends on T.both order and cleanup/put-back by planter is claimed but never verified in the test",
         "severity": 0.5,
         "confidence": 0.5,
         "quote": "return (T.both.status !== null && T.both.status !== 0) || false;"
       },
       {
-        "sentence": "Flags beginning with -- are silently filtered from arguments; undocumented behavior",
+        "sentence": "Spec says 'put back after' planting; the test never explicitly verifies restoration (facts show separate tests not in file)",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "P.plant(REDS, SUITE_HEAD"
+      },
+      {
+        "sentence": "The 'npm test' claim is checked by regex only, not by actually running; doc path 'spirit/run/...' vs test regex ok but loose",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "return /(^|[\\s/])spirit\\/run\\/spirit\\/app\\/testicle\\/testAll\\/script\\.js(\\s|$)/.test(cmd) || false;"
+      },
+      {
+        "sentence": "Script ignores flags starting with '--' and path relativization (rel strips spirit/run/) undocumented; and the shown script's facts require list (spirit/error etc.) and hash/size don't match the script which requires only '../../../script.js' with no exposed items",
         "severity": 0.3,
-        "confidence": 0.5,
+        "confidence": 0.35,
         "quote": "filter(function (a) { return a.indexOf('--') !== 0; })"
       },
       {
-        "sentence": "Facts list requires (error, grant, peer client, server app, etc.) that the script does not use; the script only requires ../../../script.js and node built-ins, a facts/script mismatch",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "require('../../../script.js');"
-      },
-      {
-        "sentence": "Doc claims 'on a fresh checkout / fails when anything is red' for the whole tree but no test verifies the no-argument mode",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "given none, every suite of the tree"
-      },
-      {
-        "sentence": "Spec says 'How is the builder's' leaving implementation unspecified; the 280000ms test timeouts and the 'npm test' regex check are not documented; the npm test test is a loose regex",
-        "severity": 0.2,
+        "sentence": "Facts says general test 'intrinsic app has no element of its own' is red (reds:1) and spec/test does not mention it",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "timeout: 280000"
-      },
-      {
-        "sentence": "Script has an unused helper path: the 'rel' strips spirit/run/ prefixes, and the failing exit-1 on spawn error is untested; the kill on timeout swallows errors",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "try { kid.kill(); } catch (e) {  }"
+        "quote": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/"
       }
     ]
   }

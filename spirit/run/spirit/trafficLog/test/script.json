@@ -623,5 +623,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f42d051830920d9270a257441ef3ba30ceb19847fa03f28ad3e58401579e0620",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797495749851,
+      "executionTime": 32905,
+      "tokensIn": 20552,
+      "tokensOut": 1657
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says `at` is an ISO time, but the script and tests use numeric epoch milliseconds (Number.isInteger(r.at)).",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "`at` an ISO time; `dir` `'in'` or else `'out'`"
+      },
+      {
+        "sentence": "Doc says `since` is an ISO time and a non-text since means from the start; the script takes a finite number and treats anything else as 0.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "`since` (an ISO time) is a position: rows after it, not the one at it; a `since` that is not text means from the start."
+      },
+      {
+        "sentence": "Doc says size is the bytes of the table and its indexes and 0 with no node.db. The test only checks growth, not that indexes are included, and the 'not a database' case only asserts 0.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "The bytes the log's table and its indexes take in node.db"
+      },
+      {
+        "sentence": "Doc claims `limit` that is 'not a number' means 200; the test covers 'many', but garbage arguments for other parameters are barely tested (since as a string, hashes as objects/numbers, opts null).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "none, zero, below zero or not a number means 200; above 500 means 500."
+      },
+      {
+        "sentence": "Doc says the stamp is in ISO form, but the script uses numeric ms; the doc statement that taken marks 'share one time' leaves the numeric stamp unmentioned.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "The marks of one call share one time, later than every row written before them."
+      },
+      {
+        "sentence": "Doc says untaken leaves out arrivals older than a day, but the script has no such filter. It is delegated to nodeStore's tb.untaken(), so the claim is not verifiable from the script. The test covers it only indirectly.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "an arrival older than a day is left out."
+      },
+      {
+        "sentence": "Dead/duplicated code: module-level readAll, takenSet and historyOf duplicate the log's internal logic, and the foldTaken copy is repeated in historyOf. Not marked for cleanup in the doc.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function historyOf(rootDir) {"
+      },
+      {
+        "sentence": "Doc states that a failing append inside note() returns null without throwing, but only the corrupt-db case is tested. An append that throws on a database that exists, and the catch branches of taken(), are not provoked.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try {\n      append(rootDir, row);\n    } catch (e) {\n      return null;\n    }"
+      },
+      {
+        "sentence": "Doc does not mention that taken() returns 0 when the store throws, nor that taken() consumes a stamp (advancing the clock) even when nothing is marked. Neither is tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var at = stamp();\n    var marked = 0;"
+      },
+      {
+        "sentence": "The doc does not mention that the nodeStore may be unavailable (nodeStore.available() false), in which case every reader returns empty. No test provokes it.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!nodeStore.available()) return null;"
+      },
+      {
+        "sentence": "Doc does not say arrivals also reads from the store with a per-hash lookup (N+1) and folds takenAt; the reuse and the double slice with a limit are undocumented. Fine-grained behaviour of the foldTaken in arrivals is only partly tested (arrivals for a row with mark).",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "tb.byHash(row.hash).forEach(function (m) { if (m.mark === 'taken') marks[row.hash] = m.at || true; });"
+      },
+      {
+        "sentence": "The facts list many requires (grant, peer, server, etc.) that the script never uses; the doc does not mention the dependency list, and the script does not load them directly.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"spirit/grant/client/script.js\","
+      },
+      {
+        "sentence": "The doc's 'what its test must try to break' lists a taken row still untaken, but the test only checks untaken after taking 'u2'. The doc also does not mention that the final three general tests (run folder, temp folder, process) belong to the suite.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "A row marked twice, a mark showing as history, a taken row still untaken."
+      },
+      {
+        "sentence": "The doc says the test uses OS temp folder scratch homes; the test uses tempFolder at 'spirit/test/trafficLog' and has an after hook closing stores. This detail is not documented. Also the doc gives no mention of the slow test for 501 arrivals.",
+        "severity": 0.15,
+        "confidence": 0.3,
+        "quote": "on scratch node homes under the OS temp folder"
+      }
+    ]
   }
 }
