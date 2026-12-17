@@ -146,9 +146,15 @@ test.run('with a git lock left in lab\'s repo and no git running, lab still hand
   unplant();
   return (!!r && r !== 'waiting' && !r.error && !!r.name && gone) || false;
 }, test.limit.long, { why: 'a child process asks lab for a tree' });
-test.run('with a git lock left in every personal node\'s repo and no git running, lab still hands one out, and that node\'s lock is gone', 0.4, async function () {
+const heldByOthers = function (n) {
+  if ((process.env.SPIRIT_MOUNT_RUN || '').split(/[\\/]/).indexOf(n) !== -1) return true;
+  let pid = '';
+  try { pid = fs.readFileSync(path.join(LAB_NODES, n + '.lock'), 'utf8').trim(); } catch (e) { return false; }
+  try { process.kill(Number(pid), 0); return true; } catch (e) { return false; }
+};
+test.run('a git lock left in every free personal node\'s repo: lab still hands one out, its lock gone; held nodes are not touched', 0.4, async function () {
   const P = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').POOLS;
-  const names = (P && P.node) || [];
+  const names = ((P && P.node) || []).filter(function (n) { return !heldByOthers(n); });
   const mine = names.filter(function (n) { return plantLock(path.join(LAB_GIT, 'worktrees', n, 'index.lock')); });
   if (!mine.length || mine.length !== names.length) { unplant(); return false; }
   const r = await inChild('const t = H.scratchTree(); console.log("@@" + JSON.stringify({ name: t.name || "" })); setTimeout(function () { process.exit(0); }, 200);', 120000);
