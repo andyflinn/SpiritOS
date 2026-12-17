@@ -77,7 +77,8 @@ const standIn = function (answer, plant) {
   };
   const own = path.join(root, 'spirit', 'app', 'testicle', 'cognitive', 'job', 'gaps', 'cgi');
   const fakeRequire = function (name) { return /script\.js$/.test(name) ? {} : require(name); };
-  const run = new Function('require', 'module', '__dirname', 'spirit', 'setImmediate', fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8'));
+  const source = path.join(__dirname, '..', 'script.js');
+  const run = require('vm').compileFunction(fs.readFileSync(source, 'utf8'), ['require', 'module', '__dirname', 'spirit', 'setImmediate'], { filename: source });
   const mod = { exports: {} };
   run(fakeRequire, mod, own, spiritStub, setImmediate);
   return { base: base, root: root, home: home, dir: dir, before: before, seen: seen, mod: mod };
@@ -85,7 +86,8 @@ const standIn = function (answer, plant) {
 const finished = function (w, ms) {
   return new Promise(function (resolve) {
     const t0 = Date.now();
-    const look = function () { if (w.seen.published.some(function (m) { return m && m.job && (m.job.state === 'done' || m.job.state === 'failed'); })) return setTimeout(resolve, 200, true); if (Date.now() - t0 > ms) return resolve(false); setTimeout(look, 100); };
+    const said = function (states) { return w.seen.published.some(function (m) { return m && m.job && states.indexOf(m.job.state) !== -1; }); };
+    const look = function () { if (said(['done', 'failed']) && said(['end'])) return resolve(true); if (Date.now() - t0 > ms) return resolve(false); setTimeout(look, 50); };
     look();
   });
 };
