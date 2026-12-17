@@ -58,13 +58,14 @@ const TIMED = [
   "const test = " + REPORTER_FROM(2) + ";",
   "const wait = function (ms) { return new Promise(function (r) { setTimeout(function () { r(true); }, ms); }); };",
   "test.run('timed, as long as its best time', 0.2, function () { return wait(100); }, 5000, { why: 'it waits as long as its best time' });",
-  "test.run('timed, well past its best time', 0.2, function () { return wait(400); }, 5000, { why: 'it waits four times its best time' });",
+  "test.run('timed, well past its best time', 0.2, function () { return wait(2400); }, 5000, { why: 'it waits past five times its best time and past 2 s' });",
+  "test.run('timed, four times a longer best time', 0.2, function () { return wait(2400); }, 5000, { why: 'it waits four times its best time' });",
   "test.run('timed, with no time yet', 0.2, function () { return wait(400); }, 5000, { why: 'it has no best time and keeps its fixed number' });",
-  "test.run('timed, past the floor of a tiny best time', 0.2, function () { return wait(250); }, 5000, { why: 'its best time is 5 ms, whose limit is never below 100 ms' });",
-  "test.run('timed, inside the floor of a tiny best time', 0.2, function () { return wait(40); }, 5000, { why: 'its best time is 5 ms, whose limit is never below 100 ms' });",
+  "test.run('timed, past the floor of a tiny best time', 0.2, function () { return wait(2400); }, 5000, { why: 'its best time is 5 ms, whose limit is never below 2 s' });",
+  "test.run('timed, inside the floor of a tiny best time', 0.2, function () { return wait(1500); }, 5000, { why: 'its best time is 5 ms, whose limit is never below 2 s' });",
   "test.run('timed, a best time above its fixed number', 0.2, function () { return wait(1500); }, 1000);",
 ].join('\n');
-const TIMES = { 'timed, as long as its best time': 100, 'timed, well past its best time': 100, 'timed, past the floor of a tiny best time': 5,
+const TIMES = { 'timed, as long as its best time': 100, 'timed, well past its best time': 100, 'timed, four times a longer best time': 600, 'timed, past the floor of a tiny best time': 5,
   'timed, inside the floor of a tiny best time': 5, 'timed, a best time above its fixed number': 4000 };
 const STEPPED = [
   "'use strict';",
@@ -551,16 +552,19 @@ test.run('a suite given its tests best times runs to its end', 0.4, async functi
 test.run('a test that takes as long as its best time passes', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, as long as its best time') === '✅';
 }, test.limit.quick);
-test.run('a test that takes four times its best time is red, as a hang, its limit being 1.5 times the best', 0.4, function () {
+test.run('a test that runs past five times its best time, and past 2 s, is red, as a hang', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, well past its best time') === '❌';
+}, test.limit.quick);
+test.run('a test that takes four times its best time passes, as on a busy machine, its limit being five times the best', 0.6, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, four times a longer best time') === '✅';
 }, test.limit.quick);
 test.run('a test with no best time keeps its fixed number and passes', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, with no time yet') === '✅';
 }, test.limit.quick);
-test.run('a tiny best time never gives a limit below 100 ms: 250 ms is red', 0.4, function () {
+test.run('a tiny best time gives a limit of 2 s: 2400 ms is red', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, past the floor of a tiny best time') === '❌';
 }, test.limit.quick);
-test.run('a tiny best time never gives a limit below 100 ms: 40 ms passes', 0.4, function () {
+test.run('a tiny best time never gives a limit below 2 s: 1500 ms passes', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, inside the floor of a tiny best time') === '✅';
 }, test.limit.quick);
 test.run('a best time above the fixed number never loosens it: 1500 ms past a 1000 ms fixed limit is red', 0.4, function () {

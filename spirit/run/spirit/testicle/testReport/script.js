@@ -280,8 +280,8 @@ function stopAsked() { if (stopping) return; stopping = true; runAfters().then(f
 process.on('SIGTERM', stopAsked);
 process.on('message', function (m) { if (m && m.stop === true) stopAsked(); });
 
-const TIMED_FLOOR_MS = 100;
-const TIMED_FACTOR = 1.5;
+const TIMED_FLOOR_MS = 2000;
+const TIMED_FACTOR = 5;
 let timesHeld = null;
 function bestTimes() {
   if (timesHeld) return timesHeld;
