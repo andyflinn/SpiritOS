@@ -92,11 +92,13 @@ test.run('tests of alpha and beta are set, each in its own suite', 0.2, async fu
   if (!N || !N.up) return false;
   const out = [];
   for (const a of [{ script: A, suite: AS }, { script: B, suite: BS }]) {
-    out.push(await call(N.base, 'spirit.app.testicle.testicle.result', Object.assign({ test: 'a test of ' + a.script, verified: true, severity: 0.2 }, a)));
+    let last = null;
+    await until(function () { return call(N.base, 'spirit.app.testicle.testicle.result', Object.assign({ test: 'a test of ' + a.script, verified: true, severity: 0.2 }, a)).then(function (r) { last = r; return r.status === 200; }); }, 10000);
+    out.push(last || { status: 0 });
   }
   planted = out.every(function (r) { return r.status === 200; });
   return planted || false;
-}, test.limit.slow, { why: 'it sets two test rows on the node' });
+}, test.limit.slow, { why: 'it sets two test rows on the node, once testicle knows the planted files' });
 test.run('the face page has its spirit', 0.2, async function () {
   if (!N || !N.up) return false;
   const where = findChrome();
