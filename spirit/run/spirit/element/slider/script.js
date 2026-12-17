@@ -26,8 +26,8 @@
     var words = container.querySelector('#' + pre + 'words');
     var reset = container.querySelector('#' + pre + 'reset');
     function shown(v) { return Array.isArray(o.names) && o.names[v] !== undefined ? String(o.names[v]) : String(v); }
-    function bandOf(at) { return min + Math.min(bands - 1, Math.floor(Number(at) / FINE * bands)); }
-    function placeOf(v) { return Math.round((v - min + 0.5) / bands * FINE); }
+    function bandOf(at) { return bands < 2 ? min : min + Math.round(Number(at) / FINE * (bands - 1)); }
+    function placeOf(v) { return bands < 2 ? 0 : Math.round((v - min) / (bands - 1) * FINE); }
     function read() { return bands ? bandOf(range.value) : Number(range.value); }
     function paint() {
       var at = value === null ? (fallback === null ? min : fallback) : value;

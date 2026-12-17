@@ -512,7 +512,7 @@ const sliderOf = async function (id) {
   return parsedBody(String(s));
 };
 const moveTo = async function (id, n, of) {
-  const s = await page("(function () { var r = " + rangeOf(id) + "; if (!r) return ''; r.value = String(Math.round((" + n + " + 0.5) / " + of + " * Number(r.max))); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); " +
+  const s = await page("(function () { var r = " + rangeOf(id) + "; if (!r) return ''; r.value = String(Math.round(" + n + " / (" + of + " - 1) * Number(r.max))); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); " +
     "return (r.parentElement.textContent || '').replace(/Reset/, '').replace(/\\s+/g, ' ').trim(); })()");
   return String(s || '');
 };

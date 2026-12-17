@@ -114,23 +114,24 @@ test.run('with no gradient given, the slider has none', 0.2, async function () {
   const s = await seen(1);
   return (!!s && s.gradients.length === 0) || false;
 }, test.limit.slow, { why: 'the page draws the slider' });
-test.run('with two named stops each owns half the track: just below the middle is the first, the middle on is the second', 0.4, async function () {
+test.run('with two named stops the first stands at the left end, the second at the right, and the boundary is the middle', 0.4, async function () {
   if (!B.loaded || (await made(20, { lowest: 0, highest: 1, step: 1, default: 0, names: ['zzoff', 'zzon'] })) !== true) return false;
+  const first = await seen(20);
   await moved(20, 499);
   const low = await seen(20);
   await moved(20, 500);
   const high = await seen(20);
-  return (!!low && !!high && /zzoff/.test(low.text) && /zzon/.test(high.text)) || false;
+  return (!!first && !!low && !!high && first.value === 0 && /zzoff/.test(low.text) && low.value === 0 && /zzon/.test(high.text) && high.value === 1000) || false;
 }, test.limit.slow, { why: 'the page draws the slider' });
-test.run('with three named stops each owns a third: the bands change at a third and at two thirds, not at a quarter and three quarters', 0.4, async function () {
+test.run('with three named stops they stand at the left end, the middle and the right end, the boundaries halfway between: a quarter and three quarters', 0.4, async function () {
   if (!B.loaded || (await made(21, { lowest: 0, highest: 2, step: 1, default: 0, names: ['zzlow', 'zzmid', 'zzhigh'] })) !== true) return false;
   const at = async function (v) { await moved(21, v); const s = await seen(21); return s ? s.text : ''; };
-  const a = await at(300), b = await at(340), c = await at(660), d = await at(700);
+  const a = await at(240), b = await at(260), c = await at(740), d = await at(760);
   return (/zzlow/.test(a) && /zzmid/.test(b) && /zzmid/.test(c) && /zzhigh/.test(d)) || false;
 }, test.limit.slow, { why: 'the page draws the slider' });
-test.run('a named stop, once left, puts the knob in the middle of its band', 0.4, async function () {
+test.run('a named stop, once left, puts the knob on its stop: the middle stop of three at the middle of the track', 0.4, async function () {
   if (!B.loaded) return false;
-  await moved(21, 340);
+  await moved(21, 400);
   const s = await seen(21);
   return (!!s && s.value === 500) || false;
 }, test.limit.slow, { why: 'the page draws the slider' });
