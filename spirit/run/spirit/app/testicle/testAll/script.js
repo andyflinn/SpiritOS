@@ -49,6 +49,7 @@ function world() {
       const env = {};
       if (w && w.base) { env.SPIRIT_MOUNT_BASE = w.base; env.SPIRIT_MOUNT_RUN = w.run; }
       if (w && w.chromePort) env.SPIRIT_CHROME_PORT = w.chromePort;
+      if (w && w.ask) env.SPIRIT_WORLD_ASK = w.ask;
       say(env);
     });
     kid.on('error', function () { say({}); });

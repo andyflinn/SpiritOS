@@ -136,16 +136,28 @@ async function startNode(lab, port) {
   const child = spawn(process.execPath, ['spirit/server/script.js', '--port', String(at)], { cwd: lab.run, stdio: 'ignore' });
   lab.started(child.pid);
   const base = 'http://127.0.0.1:' + at;
-  const up = await until(function () {
-    return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; });
+  let answered = false;
+  await until(function () {
+    if (child.exitCode !== null || child.signalCode !== null) return true;
+    return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { answered = r.status === 200; return answered; });
   }, 60000);
+  const up = answered;
   const debug = up ? await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.debug', args: { debug: { on: true } } }) })
     .then(function (r) { return r.json(); }).then(function (b) { return !!(b && b.debug === true); }, function () { return false; }) : false;
   return { child: child, base: base, port: at, up: up, debug: debug };
 }
 function stopChild(child) { return new Promise(function (r) { if (!child || child.exitCode !== null) return r(); child.once('exit', function () { r(); }); try { child.kill(); } catch (e) { r(); } setTimeout(r, 6000); }); }
 
+let takenNode = null;
+function takeNode() {
+  const at = process.env.SPIRIT_WORLD_ASK;
+  if (!at) return Promise.resolve(true);
+  const mark = process.env.SPIRIT_TESTICLE_RUN || String(process.pid);
+  if (!takenNode) takenNode = fetch(at, { method: 'POST', body: mark }).then(function (r) { return r.json(); }).then(function (a) { return !!(a && a.up); }, function () { return false; });
+  return takenNode;
+}
 async function handed(opts) {
+  const ready = await takeNode();
   const base = process.env.SPIRIT_MOUNT_BASE;
   const run = process.env.SPIRIT_MOUNT_RUN ? path.resolve(process.env.SPIRIT_MOUNT_RUN) : '';
   const post = function (call, args) {
@@ -179,6 +191,7 @@ async function handed(opts) {
     return n.up;
   };
   n.restart = async function () { await n.stop(); return n.start(); };
+  if (!ready) { n.up = false; n.error = 'the world could not hand out its node clean'; return n; }
   if (run && typeof opts.before === 'function') { await opts.before(run); await n.restart(); }
   for (const app of opts.servers || []) {
     await post('spirit.app.active', { key: app, active: true });
@@ -355,7 +368,7 @@ function providedNode(o) {
 function providedPage() {
   const port = process.env.SPIRIT_CHROME_PORT;
   if (!port) return Promise.resolve({ error: 'no browser is provided: SPIRIT_CHROME_PORT names none' });
-  return pageOf(port);
+  return takeNode().then(function (ready) { return ready ? pageOf(port) : { error: 'the world could not hand out its node clean' }; });
 }
 
 function pageSpirit(s, loaded, o) {
@@ -494,14 +507,13 @@ function publisher(node, appId) {
   return { send: send, play: play };
 }
 
-module.exports = { standInOn: standInOn, providedNode: providedNode, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
+module.exports = { standInOn: standInOn, takeNode: takeNode, providedNode: providedNode, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
 
 if (require.main === module && process.argv.indexOf('--world') !== -1) {
   (async function () {
     const both = await Promise.all([scratchNode({}), findChrome() ? browserJob.ensure().then(null, function () { return null; }) : Promise.resolve(null)]);
     const node = both[0], chrome = both[1];
-    const out = { base: node && node.up ? node.base : '', run: node && node.up ? node.run : '', chromePort: chrome && chrome.port ? String(chrome.port) : '' };
-    process.stdout.write('@@WORLD ' + JSON.stringify(out) + '\n');
+    const out = { base: node && node.up ? node.base : '', run: node && node.up ? node.run : '', chromePort: chrome && chrome.port ? String(chrome.port) : '', ask: '' };
     let ended = false;
     const end = async function () {
       if (ended) return;
@@ -526,13 +538,38 @@ if (require.main === module && process.argv.indexOf('--world') !== -1) {
     };
     let heard = '';
     let resetting = Promise.resolve();
+    const REPAIR = SPIRIT.requireScript('spirit/app/testicle/engine/repair/script.js');
+    const env = { SPIRIT_MOUNT_BASE: out.base, SPIRIT_MOUNT_RUN: out.run, SPIRIT_CHROME_PORT: out.chromePort };
+    let holder = '';
+    let clean = true;
+    let up = false;
+    const hand = async function (mark) {
+      if (mark === holder) return up;
+      const after = holder;
+      holder = mark;
+      up = !!out.base && (clean || await reset().then(null, function () { return false; })) && (await REPAIR.repair(env)).alive === true;
+      clean = false;
+      if (!up) process.stdout.write('@@BROKEN ' + JSON.stringify({ run: mark, after: after }) + '\n');
+      return up;
+    };
+    const door = require('http').createServer(function (q, r) {
+      let mark = '';
+      q.on('data', function (d) { mark += String(d); });
+      q.on('end', function () {
+        resetting = resetting.then(function () { return hand(mark); }).then(null, function () { return false; });
+        resetting.then(function (ok) { r.end(JSON.stringify({ up: !!ok })); });
+      });
+    });
+    await new Promise(function (r) { door.listen(0, '127.0.0.1', r); });
+    out.ask = 'http://127.0.0.1:' + door.address().port + '/';
+    process.stdout.write('@@WORLD ' + JSON.stringify(out) + '\n');
     process.stdin.on('data', function (d) {
       heard += String(d);
       let at;
       while ((at = heard.indexOf('\n')) !== -1) {
         const line = heard.slice(0, at).trim();
         heard = heard.slice(at + 1);
-        if (line === 'reset') resetting = resetting.then(reset).then(function (up) { process.stdout.write('@@RESET ' + JSON.stringify({ up: !!up, base: node && node.base }) + '\n'); }, function (e) { process.stdout.write('@@RESET ' + JSON.stringify({ up: false, error: String(e && e.message || e) }) + '\n'); });
+        if (line === 'reset') resetting = resetting.then(reset).then(function (back) { holder = ''; clean = back === true; process.stdout.write('@@RESET ' + JSON.stringify({ up: !!back, base: node && node.base }) + '\n'); }, function (e) { process.stdout.write('@@RESET ' + JSON.stringify({ up: false, error: String(e && e.message || e) }) + '\n'); });
       }
     });
     process.stdin.on('end', end);

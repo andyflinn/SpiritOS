@@ -98,6 +98,7 @@ async function ownScratch() {
 async function handedScratch() {
   const base = process.env.SPIRIT_MOUNT_BASE;
   const run = path.resolve(process.env.SPIRIT_MOUNT_RUN);
+  if (!(await LABH.takeNode())) return { root: path.dirname(path.dirname(run)), base: base, child: null, up: false, handed: true };
   SCRIPTS.forEach(function (rel) {
     const from = path.join(RUN, rel);
     if (!fs.existsSync(from)) return;

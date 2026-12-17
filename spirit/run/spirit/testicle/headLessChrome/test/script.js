@@ -386,6 +386,49 @@ test.run('the world, told reset, starts its node again on the same address with 
     return (!!r && r.up === true && r.base === world.base && answers === 200 && !fs.existsSync(path.join(state, 'zzLeft.json')) && fs.readFileSync(path.join(state, 'identity.json'), 'utf8') === id) || false;
   } finally { try { w.stdin.end(); } catch (e) {  } }
 }, test.limit.long, { why: 'it starts a world, plants state, and resets it' });
+const ASKED = {};
+async function askedWorld() {
+  if (ASKED.said) return ASKED;
+  const path = require('path');
+  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  const w = require('child_process').spawn(process.execPath, [path.join(__dirname, '..', 'script.js'), '--world'], { cwd: path.join(__dirname, '..', '..', '..', '..'), stdio: ['pipe', 'pipe', 'ignore'] });
+  ASKED.kid = w;
+  ASKED.buf = '';
+  w.stdout.on('data', function (d) { ASKED.buf += d; });
+  await H.until(function () { return /@@WORLD (.*)\n/.test(ASKED.buf); }, 60000);
+  ASKED.said = JSON.parse((/@@WORLD (.*)\n/.exec(ASKED.buf) || [])[1] || '{}');
+  ASKED.left = path.join(String(ASKED.said.run || ''), 'spirit', 'state', 'zzLeft.json');
+  ASKED.plant = function () { require('fs').writeFileSync(ASKED.left, '{}'); };
+  ASKED.there = function () { return require('fs').existsSync(ASKED.left); };
+  ASKED.by = function (mark) { return fetch(ASKED.said.ask, { method: 'POST', body: mark }).then(function (r) { return r.json(); }, function () { return {}; }); };
+  return ASKED;
+}
+test.after(function () { if (ASKED.kid) { try { ASKED.kid.stdin.end(); } catch (e) {  } } });
+test.run('the world hands its node out on asking: the first run to ask gets it as it stands, and asking again in that run leaves it alone', 0.7, async function () {
+  const w = await askedWorld();
+  if (!w.said.ask) return false;
+  w.plant();
+  const first = await w.by('run one');
+  const again = await w.by('run one');
+  return first.up === true && again.up === true && w.there();
+}, test.limit.long, { why: 'it starts a world of its own' });
+test.run('the next run to ask gets the node reset: what the run before it left in spirit/state is gone, and the node answers', 0.7, async function () {
+  const w = await askedWorld();
+  if (!w.said.ask || !w.there()) return false;
+  const next = await w.by('run two');
+  const answers = await fetch(w.said.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"call":"spirit.branch","args":{}}' }).then(function (x) { return x.status; }, function () { return 0; });
+  return next.up === true && answers === 200 && !w.there();
+}, test.limit.long, { why: 'it resets the node of a world' });
+test.run('a node that does not come back is said on the world\'s output as one line, with the run that asked and the run before it', 0.7, async function () {
+  const w = await askedWorld();
+  if (!w.said.ask) return false;
+  const fs = require('fs');
+  const file = require('path').join(w.said.run, 'spirit', 'server', 'script.js');
+  fs.writeFileSync(file, 'process.exit(1);\n');
+  const got = await w.by('run three');
+  const said = JSON.parse((/@@BROKEN (.*)\n/.exec(w.buf) || [])[1] || '{}');
+  return got.up === false && said.run === 'run three' && said.after === 'run two';
+}, test.limit.long, { why: 'it waits until a node that cannot start is given up' });
 test.run('standInOn stands an app\'s server in on the provided node and puts the real one back after: its verb answers the fixed answer, then the file is as before and the verb gone', 0.6, async function () {
   const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
   const node = await H.providedNode({});
