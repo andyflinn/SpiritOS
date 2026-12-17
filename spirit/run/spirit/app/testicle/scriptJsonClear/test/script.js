@@ -87,13 +87,15 @@ test.run('a file it cannot clear is told to fail with its path and the error, is
   if (!E) return false;
   if (typeof process.getuid === 'function' && process.getuid() === 0) return false;
   const body = J({ fact: 1 });
-  const dir = treeWith({ 'a/test/script.json': body, 'b/test/script.json': body });
+  const held = J({ spec: 'zz', fact: 1 });
+  const dir = treeWith({ 'a/test/script.json': held, 'b/test/script.json': body });
+  fs.chmodSync(path.join(dir, 'a/test/script.json'), 0o444);
   fs.chmodSync(path.join(dir, 'a/test'), 0o555);
   const failed = [];
   let got = null;
-  try { got = E.open(dir, never, function (f, e) { failed.push([f, e]); }).clear(); } finally { fs.chmodSync(path.join(dir, 'a/test'), 0o755); }
+  try { got = E.open(dir, never, function (f, e) { failed.push([f, e]); }).clear(); } finally { fs.chmodSync(path.join(dir, 'a/test'), 0o755); fs.chmodSync(path.join(dir, 'a/test/script.json'), 0o644); }
   const bad = path.join(dir, 'a/test/script.json');
-  return (failed.length === 1 && failed[0][0] === bad && !!failed[0][1] && failed[0][1] instanceof Error && Array.isArray(got) && got.indexOf(bad) === -1 && got.indexOf(path.join(dir, 'b/test/script.json')) !== -1 && readIn(dir, 'a/test/script.json') === body && readIn(dir, 'b/test/script.json') === null) || false;
+  return (failed.length === 1 && failed[0][0] === bad && !!failed[0][1] && failed[0][1] instanceof Error && Array.isArray(got) && got.indexOf(bad) === -1 && got.indexOf(path.join(dir, 'b/test/script.json')) !== -1 && readIn(dir, 'a/test/script.json') === held && readIn(dir, 'b/test/script.json') === null) || false;
 }, test.limit.quick);
 test.run('clear reads the folder again each time: a file planted after one clear is cleared by the next', 0.6, function () {
   if (!E) return false;
