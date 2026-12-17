@@ -63,7 +63,8 @@
     return Promise.resolve(S.requireScript(file)).then(function (b) {
       var spec = b && b.verbs && typeof b.verbs === 'object' && b.verbs[verb] ? b.verbs[verb] : null;
       if (typeof spec !== 'string') return spec;
-      return Promise.resolve(S.requireScript(spec.replace(/\?$/, ''))).then(function (T) { return T && T.members && typeof T.members === 'object' ? T.members : null; }, function () { return null; });
+      var typePath = spec.replace(/\?$/, '');
+      return Promise.resolve(S.requireScript(typePath)).then(function (T) { return T && T.members && typeof T.members === 'object' ? T.members : null; }, function () { return null; });
     }).then(null, function () { return null; });
   }
   function call(party, fam, verb, args) {

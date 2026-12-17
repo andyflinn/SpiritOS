@@ -15,8 +15,10 @@ function ask(base, call, args) {
 function serverApps(run) {
   const apps = path.join(run, 'spirit', 'app');
   let found = [];
-  try { found = fs.readdirSync(apps, { withFileTypes: true }).filter(function (d) { return d.isDirectory() && d.name !== 'testicle' && fs.existsSync(path.join(apps, d.name, 'server', 'script.js')); }); } catch (e) { return []; }
-  return found.map(function (d) { return spirit.dottedPath('spirit/app/' + d.name); });
+  try { found = fs.readdirSync(apps, { withFileTypes: true }).filter(function (d) { return d.isDirectory() && d.name !== 'testicle'; }); } catch (e) { return []; }
+  return found.map(function (d) { return path.relative(run, path.join(apps, d.name)).split(path.sep).join('/'); })
+    .filter(function (dir) { return fs.existsSync(path.join(run, spirit.appParts(dir).server)); })
+    .map(function (dir) { return spirit.dottedPath(dir); });
 }
 function closeTabs(port) {
   if (!port) return Promise.resolve(0);

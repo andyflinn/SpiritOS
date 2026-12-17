@@ -260,7 +260,8 @@ function startCognitive() {
     if (cognitiveStarted[suite] >= newest[suite]) return;
     cognitiveStarted[suite] = Date.now();
     const app = path.posix.dirname(path.posix.dirname(path.posix.dirname(suite)));
-    Promise.resolve(spirit.requireScript(app + '/script.js')).then(function (branch) { return branch.run({ script: '' }); }).then(null, function (e) { logError('starting the cognitive job ' + app, e); });
+    const branchScript = spirit.appParts(app).script;
+    Promise.resolve(spirit.requireScript(branchScript)).then(function (branch) { return branch.run({ script: '' }); }).then(null, function (e) { logError('starting the cognitive job ' + app, e); });
   });
 }
 function batchOf(suite) {
@@ -851,12 +852,10 @@ function press(script, suite, title) {
 }
 
 function pairs() { return pairsFresh(); }
-const RUNNERS_DIR = 'spirit/testicle/run';
 function runnersNow() {
+  const files = Object.keys(tree.files());
   const at = function (base) {
-    let names = [];
-    try { names = fs.readdirSync(path.join(RUN, ...(base ? base.split('/') : []), ...RUNNERS_DIR.split('/'))); } catch (e) { names = []; }
-    return names.map(function (n) { return (base ? base + '/' : '') + RUNNERS_DIR + '/' + n + '/script.js'; }).filter(function (r) { return there(r) && inScope(r) && !(DEBUG && ownSuite(r)); });
+    return files.filter(function (r) { return RUNNER.test(r) && (base ? r.indexOf(base + '/') === 0 : r.indexOf(STAND_IN + '/') !== 0); }).sort().filter(function (r) { return there(r) && inScope(r) && !(DEBUG && ownSuite(r)); });
   };
   return at('').concat(DEBUG ? at(STAND_IN) : []);
 }

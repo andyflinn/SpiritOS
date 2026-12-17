@@ -80,7 +80,8 @@ function createAppClient(opts) {
     if (!isPlain(request_) || Object.keys(request_).length !== 1) return null;
     const verb = Object.keys(request_)[0];
     let declared = null;
-    try { declared = spirit.requireScript(spirit.appParts(spirit.slashedPath(row.app)).script); } catch (e) { return null; }
+    const branchScript = spirit.appParts(spirit.slashedPath(row.app)).script;
+    try { declared = spirit.requireScript(branchScript); } catch (e) { return null; }
     return Promise.resolve(declared).then(function (b) {
       const rule = b && isPlain(b.verbs) && Object.prototype.hasOwnProperty.call(b.verbs, verb) ? b.verbs[verb] : null;
       if (!isPlain(rule) && typeof rule !== 'string') return null;
