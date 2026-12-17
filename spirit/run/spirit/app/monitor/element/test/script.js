@@ -67,7 +67,7 @@ test.run('a scratch node comes up with a Chrome page on its face', 0.2, async fu
   W.chrome = await providedPage(findChrome());
   if (!W.chrome || W.chrome.error) return false;
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
-  W.page = !!(await until(function () { return W.chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000));
+  W.page = !!(await until(function () { return W.chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000));
   return W.page || false;
 }, test.limit.slow, { why: 'it starts a scratch node and opens a page in Chrome' });
 test.run('monitor.js loads on a page', 0.2, async function () {
