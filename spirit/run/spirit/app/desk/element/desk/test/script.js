@@ -416,7 +416,7 @@ test.run('a goal and two items are put on the scratch desk', 0.2, async function
   await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.requireScript)').then(Boolean); }, H.WAIT);
   const call = caller(page);
   await call('spirit.app.active', { key: ID, active: true });
-  await H.until(function () { return call(ID + '.items.search', { text: '' }).then(function (r) { return r.ok !== false; }); }, 40000);
+  await H.until(function () { return call(ID + '.items.search', { text: '', currentGoalOnly: false, goalsOnly: false, includeClosed: false }).then(function (r) { return r.ok !== false; }); }, 40000);
   const g = await call(ID + '.goal.add', { title: 'Opening goal' });
   await call(ID + '.press.make.current', { id: g.id });
   F2.one = await call(ID + '.item.add', { goal: g.id, title: 'First opened item' });
@@ -481,7 +481,7 @@ test.run('a goal and its item, pressed done, are put on the scratch desk', 0.2, 
   await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.requireScript)').then(Boolean); }, H.WAIT);
   const call = F3.call = caller(page);
   await call('spirit.app.active', { key: ID, active: true });
-  await H.until(function () { return call(ID + '.items.search', { text: '' }).then(function (r) { return r.ok !== false; }); }, 40000);
+  await H.until(function () { return call(ID + '.items.search', { text: '', currentGoalOnly: false, goalsOnly: false, includeClosed: false }).then(function (r) { return r.ok !== false; }); }, 40000);
   const g = await call(ID + '.goal.add', { title: 'Closing goal' });
   await call(ID + '.press.make.current', { id: g.id });
   const it = F3.it = await call(ID + '.item.add', { goal: g.id, title: 'An item to close' });
@@ -503,10 +503,10 @@ test.run('after each Close in the List is pressed once, the item is still done a
   const page = F3.page;
   const n = F3.n = await page.evaluate(CLOSES + '.length');
   for (let i = 0; i < n; i++) await page.evaluate('(function () { var b = ' + CLOSES + '[' + i + ']; if (b) b.click(); return !!b; })()');
-  await new Promise(function (r) { setTimeout(r, 1500); });
+  await H.until(function () { return page.evaluate(CLOSES + '.length > 0 && ' + CLOSES + '.every(function (b) { return b.hasAttribute("data-armed"); })'); }, H.WAIT);
   const after = await state3();
   return after.status === 'done' || false;
-}, test.limit.slow, { why: 'it presses each Close and waits 1.5 s' });
+}, test.limit.slow, { why: 'it presses each Close and waits until each stands armed' });
 test.run('each Close in the List then stands armed, waiting for the second press', 0.2, async function () {
   if (!F3.drawn) return false;
   const armed = JSON.parse(await F3.page.evaluate('JSON.stringify(' + CLOSES + '.map(function (b) { return b.hasAttribute("data-armed"); }))'));
