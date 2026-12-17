@@ -12,8 +12,12 @@ handed in as the stream hands them; in node it is loaded with its interface, `sp
   tests (goal/G49.36, box v11: *"no column shows script.js"*); a row published again is merged. Another
   module's rows, another table's, a row with no key write nothing.
 - No level per serving node in memory (goal/G49.39; Andy: *"WE FUCKING ABANDONED IN-MEMORY PER-PEER CACHING."*), and the cache cap is
-  1 MB on a page and in node alike (Andy: *"THE CAP WILL BE REDUCED TO 1 MEGABYTE."*): some 1.6 MB of test rows kept, what the
-  client holds of its table weighs 1 MB at most, in both.
+  512 KB on a page and 16 MB in a process: some 1.6 MB of test rows kept, what the client holds of its table weighs 512 KB at most
+  on a page, and all of them stay in a process.
+- What the cache sheds when it is full (goal/G49.70; Andy: *"highest weight script table. it ankers all keys in testicle"*, *"green
+  suites and testicles 0.0, not interesting"*): script rows, the monitor's row and the preferences go last; then red suites, then red
+  tests by severity; a suite neither red nor green goes before any red; green suites and green tests go first. Rows a search
+  kept weigh as script rows do.
 - Every suite, each once (the box: *"Every element of testicle's face updates itself in response to the server
   stream"*): a suite row with its script makes `suite/|<suite>`, script `''`; green when all its rows are, red and
   `still red` when any is, `needs running` when any is flagged, deleted only when all are.

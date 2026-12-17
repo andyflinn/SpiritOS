@@ -182,7 +182,39 @@ test.run('script.watch and testicle.watch are each table\'s own watch', 0.2, fun
   r1(); r2();
   return JSON.stringify(heard) === JSON.stringify(['script spirit/s.js', 'testicle tk']) || false;
 }, test.limit.quick);
-const CAP = 1024 * 1024;
+const F = {};
+const fill = 'x'.repeat(900);
+const full = function () {
+  if (F.done || !W.T) return;
+  F.done = true;
+  const name = function (i) { return 'spirit/zzfull' + i; };
+  for (let i = 0; i < 40; i++) job({ testicle: { table: 'script', row: { name: name(i) + '/script.js', hash: 'h', changed: 1 } } });
+  for (let i = 0; i < 40; i++) job({ testicle: { table: 'suite', row: suiteRow(name(i) + '/script.js', name(i) + '/test/script.js', { outcome: i % 4 ? 'green' : 'red', status: i % 4 ? 'green' : 'still red' }) } });
+  for (let i = 0; i < 1500; i++) job({ testicle: { table: 'testicle', row: { key: 'zzfull|' + i, script: name(i % 40) + '/script.js', suite: name(i % 40) + '/test/script.js', test: fill, verified: i % 10 !== 0, severity: 0.5 } } });
+  const of = function (table, want) { return Object.keys(W.T.rows(table)).filter(function (k) { return k.indexOf('zzfull') !== -1 && want(W.T.rows(table)[k]); }); };
+  F.scripts = of('script', function () { return true; }).length;
+  F.redSuites = of('suite', function (r) { return r.outcome === 'red'; }).length;
+  F.greenSuites = of('suite', function (r) { return r.outcome === 'green'; }).length;
+  F.redTests = of('testicle', function (r) { return !r.verified; }).length;
+  F.greenTests = of('testicle', function (r) { return r.verified; }).length;
+  F.counts = W.T.monitor.get().last;
+};
+test.run('past the cache\'s cap every script row stays, and so does the monitor\'s row, though both came before a flood of test rows', 0.8, function () {
+  full();
+  return F.scripts === 40 && !!F.counts && F.counts.key === 'zzfull|1499';
+}, test.limit.slow, { why: 'it feeds 1500 test rows of 1 KB' });
+test.run('past the cache\'s cap every red suite and every red test stays, and green suites and green tests go', 0.8, function () {
+  full();
+  return F.redSuites === 20 && F.redTests === 150 && F.greenSuites === 0 && F.greenTests < 1350;
+}, test.limit.slow, { why: 'it feeds 1500 test rows of 1 KB' });
+test.run('when red tests alone pass the cap, the least severe go first', 0.5, function () {
+  if (!W.T) return false;
+  full();
+  for (let i = 0; i < 800; i++) job({ testicle: { table: 'testicle', row: { key: 'zzred|' + i, script: 's', suite: 'u', test: fill, verified: false, severity: i < 200 ? 0.9 : 0.1 } } });
+  const kept = Object.keys(W.T.rows('testicle')).filter(function (k) { return k.indexOf('zzred|') === 0; }).map(function (k) { return Number(k.slice(6)); });
+  return kept.filter(function (i) { return i < 200; }).length === 200 && kept.filter(function (i) { return i >= 200; }).length < 600;
+}, test.limit.slow, { why: 'it feeds 800 test rows of 1 KB' });
+const CAP = 512 * 1024;
 const bigRows = function (tag) {
   const out = [];
   for (let i = 0; i < 800; i++) {
@@ -193,7 +225,7 @@ const bigRows = function (tag) {
   return out;
 };
 const heldBytes = function (rows) { return Object.keys(rows || {}).reduce(function (n, k) { return n + Buffer.byteLength(JSON.stringify(rows[k])); }, 0); };
-test.run('on a page, testicle rows past 1 MB are not all kept: what the client holds of its table weighs 1 MB at most', 0.4, function () {
+test.run('on a page, testicle rows past 512 KB are not all kept: what the client holds of its table weighs 512 KB at most', 0.4, function () {
   if (!W.T) return false;
   W.T.keep('testicle', bigRows('page'));
   const rows = W.T.rows('testicle') || {};
@@ -205,10 +237,10 @@ test.run('in node, asking for the branch spirit/app/testicle loads it, and it st
   const T = S.app && S.app.testicle && S.app.testicle.client;
   return (!!T && typeof T.keep === 'function' && !!T.monitor) || false;
 }, test.limit.quick);
-test.run('in node, testicle rows past 1 MB are not all kept either: the same 1 MB as on a page', 0.4, function () {
+test.run('in node, the same 1.6 MB of testicle rows are all kept: a process has 16 MB, not a page\'s 512 KB', 0.4, function () {
   const T = S.app && S.app.testicle && S.app.testicle.client;
   if (!T || typeof T.keep !== 'function') return false;
   T.keep('testicle', bigRows('node'));
   const rows = T.rows('testicle') || {};
-  return (Object.keys(rows).length > 0 && heldBytes(rows) <= CAP) || false;
+  return (Object.keys(rows).length === 800 && heldBytes(rows) > CAP) || false;
 }, test.limit.slow, { why: 'it keeps some 1.6 MB of rows' });

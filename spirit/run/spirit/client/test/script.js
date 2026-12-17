@@ -427,6 +427,22 @@ test.run("on a page, a branch's probability decides what goes: past 512 KB its l
   return (kept.length < PAGE_ROWS && high === PAGE_ROWS / 10 && kept.indexOf('0') !== -1) || false;
 }, test.limit.slow, { why: 'it feeds 1400 rows of 1 KB through a page copy' });
 
+test.run("a branch's probability is handed the job and the path of the row it weighs: two rows one job writes are weighed apart", 0.5, async function () {
+  const { P } = pageCopy();
+  await new Promise(function (r) { setTimeout(r, 50); });
+  P.plant('spirit.zzpaths', function () { return { probability: function (job, at) { return job && job.data && String(at).indexOf('spirit.zzpaths/anchors/') === 0 ? 1 : 0; } }; });
+  P.whole.addTranslator({ onJob: function (job, d) {
+    const v = job.app && job.app.into === 'spirit.zzpaths' ? d.viewAt('spirit.zzpaths') : null;
+    if (!v) return;
+    if (job.data.n < 40) v.set('anchors/' + job.data.n, job.data);
+    v.set('rows/' + job.data.n, job.data);
+  } });
+  for (let i = 0; i < PAGE_ROWS; i++) feed(P, 'spirit.zzpaths', 'rows', KB_ROW(i));
+  const v = P.whole.viewAt('spirit.zzpaths');
+  const rows = Object.keys(v.branch('rows') || {});
+  return (Object.keys(v.branch('anchors') || {}).length === 40 && rows.length > 0 && rows.length < PAGE_ROWS && rows.indexOf('0') === -1) || false;
+}, test.limit.slow, { why: 'it feeds 1400 rows of 1 KB through a page copy' });
+
 const fs = require('fs');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..');
@@ -517,7 +533,7 @@ test.run('no file in the repo names a replaced way, neither running uncached nor
   const REPO = path.join(RUN, '..', '..');
   const OLD = [/\buncached\b/i, /['"]deskItems?\//, /['"]deskState\//, /\bD\.data\.(files|contacts|desk)\b/];
   const every = require('child_process').execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(function (f) {
-    return f && /\.(js|md|html|json)$/.test(f) && f !== 'spirit/run/spirit/client/test/script.js' && f !== 'spirit/run/spirit/client/test/script.md';
+    return f && /\.(js|md|html|json)$/.test(f) && f.indexOf('spirit/run/spirit/client/test/script.') !== 0;
   });
   const naming = every.filter(function (f) { let t = ''; try { t = fs.readFileSync(path.join(REPO, f), 'utf8'); } catch (e) { return false; } return OLD.some(function (re) { return re.test(t); }); });
   return !naming.length ? true : false;
@@ -548,7 +564,7 @@ test.run("a scratch node's page in Chrome answers what spirit.client holds", 0.2
   await F.page.send('Page.navigate', { url: F.node.base + '/' });
   await H.until(function () { return F.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
   await F.page.evaluate('window.spirit.readyPromise.then(function () { return true; })').catch(function () { return false; });
-  await H.sleep(2500);
+  await H.until(function () { return F.page.evaluate('!!(window.spirit.client && Object.getOwnPropertyDescriptor(window.spirit.client, "_store"))').then(Boolean); }, H.WAIT);
   const got = await ask('(function () { var S = window.spirit; var names = ' + JSON.stringify(BRANCHES) + '; var paths = ' + JSON.stringify(API_PATHS) + ';' +
     ' return Promise.all(paths.map(function (p) { return Promise.resolve(S.requireScript(p)).then(null, function () { return null; }); })).then(function () {' +
     ' var D = S.client || {}; var out = { first: Object.keys(S), keys: {}, branches: {}, reads: [] };' +

@@ -71,7 +71,7 @@
     if (!S.bucket) { S.bucket = make(cacheMax()); S.seated = 0; }
     var p = 1;
     var weigh = S.reads && typeof S.reads.probability === 'function' ? S.reads.probability : null;
-    if (weigh && JOB) { try { p = Number(weigh(JOB)); } catch (e) { p = 1; } if (!(p >= 0 && p <= 1)) p = 1; }
+    if (weigh && JOB) { try { p = Number(weigh(JOB, path)); } catch (e) { p = 1; } if (!(p >= 0 && p <= 1)) p = 1; }
     var entry = { path: path, p: p, seen: SEEN, job: SEEN ? seenJobs.get(SEEN) : null, toJSON: function () { return [path, value]; } };
     S.last.delete(path);
     S.last.set(path, entry);

@@ -62,8 +62,17 @@
         if (a.preferences && typeof a.preferences === 'object' && !Array.isArray(a.preferences)) V.merge(PREFERENCES, a.preferences);
       },
     });
+    function weight(path) {
+      var suite = HOME.row(path, 'suite');
+      if (suite) { var o = HOME.get('suite/' + suite).outcome; return o === 'red' ? 0.9 : o === 'green' ? 0 : 0.45; }
+      var key = HOME.row(path, 'testicle');
+      if (!key) return 1;
+      var row = HOME.get('testicle/' + key);
+      return row.verified ? 0 : 0.5 + 0.4 * Math.min(1, Math.max(0, Number(row.severity) || 0));
+    }
     var testicleReads = {
       tables: TABLES.slice(),
+      probability: function (job, path) { return weight(path); },
       branch: function (table) { return TABLES.indexOf(String(table)) === -1 ? '' : HOME.path(String(table)); },
       rows: function (table) { return TABLES.indexOf(String(table)) === -1 ? {} : HOME.branch(String(table)); },
       keep: function (table, rows) {
