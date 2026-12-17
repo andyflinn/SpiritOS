@@ -131,7 +131,8 @@ test.run('pressed, Cancel ends the job through job.cancel: the button goes, and 
   const gone = await until(function () { return cancelButton('zznewtask').then(function (c) { return c !== 'shown'; }); }, 15000);
   if (!gone) return false;
   await press('zznewtask');
-  const l = await waitFor('zznewtask', function (x) { return x.line === NEW_TASK.label + ': new halfway' || /already[ -]running/.test(x.text) ? x : null; }, 15000);
+  let l = null;
+  await waitFor('zznewtask', function (x) { if (x.line === NEW_TASK.label + ': new halfway' || /already[ -]running/.test(x.text)) { l = x; return true; } return false; }, 15000);
   return (!!l && l.line === NEW_TASK.label + ': new halfway' && !/already[ -]running/.test(l.text)) || false;
 }, test.limit.long, { why: 'it presses Cancel and runs the job again' });
 const mountWith = function (app) { return chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "task-' + app + '"; document.body.appendChild(c); window["t_' + app + '"] = spirit.element.monitor.task.create(c, { id: "spirit.app.' + app + '", args: function () { return { word: "zzvalue" }; } }); return true; }())'); };
