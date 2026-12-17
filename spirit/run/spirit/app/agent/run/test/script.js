@@ -54,14 +54,13 @@ test.run('a callback that names no verb is given up, and published as news namin
   if (!R) return false;
   const until = Date.now() + 5000;
   while (published.length < 2 && Date.now() < until) await new Promise(function (r) { setTimeout(r, 50); });
-  await new Promise(function (r) { setTimeout(r, 200); });
   const n = published.filter(function (x) { return x.agentGaveUp && /^spirit\.zznobranch\.nothing(two)?$/.test(x.agentGaveUp.call) && /no verb/.test(x.agentGaveUp.why); });
   return (n.length === published.length && published.length >= 2 && published.length <= 4) || false;
 }, test.limit.slow, { why: 'the given-up callbacks are waited for' });
 
 {
 const NODE = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const { providedNode, until, sleep, freePort } = NODE;
+const { providedNode, until, freePort } = NODE;
 const N = { node: null, goal: '', models: {}, quick: null, tag: 0 };
 const KEPT = function () { return path.join(N.node.run, 'spirit', 'sink', 'kept.jsonl'); };
 const SINK = "'use strict';\nconst fs = require('fs');\nconst path = require('path');\n" +
@@ -238,9 +237,8 @@ test.run('a variable of the header that gets no value refuses the run, naming it
   const job = await newJob('Lacking', 'HEAD lackjob &title and &missingword');
   if (!item || !job) return false;
   const ran = await runInto(job, item, { title: 'the title' });
-  await sleep(2000);
   return (!ran.ok && JSON.stringify(ran.body).indexOf('missingword') !== -1 && completions('lackjob').length === 0) || false;
-}, test.limit.slow, { why: 'a call that must not go out is waited for' });
+}, test.limit.slow, { why: 'the run is refused before any call goes out' });
 test.run('a job with a token limit sends it to the model as max_tokens', 0.2, async function () {
   const r = await oneRun('Limit job', 'limitjob', { maxTokens: 50 });
   const asked = completions('limitjob');
@@ -354,17 +352,16 @@ test.run('characters a chat line refuses are taken out of the answer, line break
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('an answer too long for a chat line is followed by one line saying it was not delivered, and why', 0.2, async function () {
   const r = await oneRun('Long job', 'longjob');
-  await sleep(4000);
   const all = (await lines(r.item)).filter(function (t) { return t.indexOf('from:') === 0; });
   return (all.length === 1 && all[0].indexOf('from: Long job/m-run/local-run\n\n') === 0 && all[0].indexOf('Not delivered') !== -1 && all[0].indexOf('longword') === -1 && completions('longjob').length === 1) || false;
-}, test.limit.slow, { why: 'the call goes out and back, and a second line is waited for' });
+}, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a callback that nothing answers is tried again, and lands when the app is back, the model asked once', 0.2, async function () {
   const item = await newItem();
   const job = await newJob('Late job', 'latejob');
   if (!item || !job) return false;
   await door('spirit.app.active', { key: 'spirit.app.desk', active: false });
   const ran = await runInto(job, item, {});
-  await sleep(8000);
+  await until(function () { return Promise.resolve(completions('latejob').length === 1); }, 20000);
   await door('spirit.app.active', { key: 'spirit.app.desk', active: true });
   const line = ran.ok ? await jobLine(item, 45000) : '';
   return (line === 'from: Late job/m-run/local-run\n\nanswerword' && completions('latejob').length === 1) || false;

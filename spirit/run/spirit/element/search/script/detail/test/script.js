@@ -49,10 +49,10 @@ test.run('mounted with no script, the script detail draws its empty box, an empt
   if (!W.ok) return false;
   const m = await ev('window.zz.mount("zzNone", {})');
   if (m !== true) return false;
-  await H.sleep(1500);
+  await ev('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })');
   const r = await ev('({ title: window.zz.title("zzNone"), below: window.zz.below("zzNone"), kids: document.getElementById("zzNone").children.length })');
   return (r && r.title === '' && r.below === '' && r.kids === 1) || false;
-}, test.limit.slow, { why: 'it mounts the detail and waits 1.5 s' });
+}, test.limit.quick);
 test.run('mounted with a production script, the script detail\'s title is the script\'s full path', 0.4, async function () {
   if (!W.ok) return false;
   const m = await ev('window.zz.mount("zzSpirit", { script: "spirit/script.js" })');
@@ -74,20 +74,22 @@ test.run('for a name that is no production script, the error script.get gives sh
   return (!!ok && n === 0) || false;
 }, test.limit.slow, { why: 'it mounts the detail and waits for the error' });
 const LONE = 'spirit/zzDetail/zzLone.js', LONE_OWN = 'spirit/zzDetail/test/zzLone.js';
+const asked = function (call, args) { return fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args }) }).then(function (r) { return { status: r.status }; }, function () { return { status: 0 }; }); };
 const own = function (id) { return ev('(function () { var t = document.querySelector("#' + id + ' .testicle-own-missing"); return t ? { text: t.textContent, color: getComputedStyle(t).color } : null; }())'); };
 test.run('for a script with no own test on disc, the own test\'s name shows in red right under its title', 0.4, async function () {
   if (!W.ok) return false;
   const run = path.join(W.node.root, 'spirit', 'run');
   fs.mkdirSync(path.join(run, 'spirit', 'zzDetail'), { recursive: true });
   fs.writeFileSync(path.join(run, LONE), "'use strict';\n// zzLone, with no own test\n");
-  await H.sleep(3000);
+  const known = await H.until(function () { return asked('spirit.app.testicle.script.get', { script: LONE }).then(function (r) { return r.status === 200; }); }, H.WAIT);
+  if (!known) return false;
   const m = await ev('window.zz.mount("zzLone", { script: "' + LONE + '" })');
   if (m !== true) return false;
   const ok = await H.until(function () { return own('zzLone').then(function (o) { return !!o && o.text === LONE_OWN; }); }, H.WAIT);
   const o = await own('zzLone');
   const next = await ev('(function () { var t = document.querySelector("#zzLone .testicle-title"); return t && t.nextElementSibling ? t.nextElementSibling.className : null; }())');
   return (!!ok && /^rgb\(\s*(2[0-9]{2}|1[5-9][0-9]),\s*0,\s*0\)$/.test(o.color) && next === 'testicle-own-missing') || false;
-}, test.limit.slow, { why: 'it plants a script, waits 3 s, mounts the detail' });
+}, test.limit.slow, { why: 'it plants a script, waits until the node knows it, mounts the detail' });
 test.run('when the script\'s own test is written while the detail is open, the red name goes by itself, with no new mount', 0.4, async function () {
   if (!W.ok) return false;
   if (!((await own('zzLone')) || {}).text) return false;
@@ -99,10 +101,9 @@ test.run('when the script\'s own test is written while the detail is open, the r
 }, test.limit.slow, { why: 'it writes the own test and waits for the repaint' });
 test.run('for a script whose own test is on disc, nothing shows in that place', 0.4, async function () {
   if (!W.ok) return false;
-  await H.sleep(3000);
-  const o = await own('zzSpirit');
-  return (!!o && o.text === '') || false;
-}, test.limit.slow, { why: 'it waits 3 s for the detail to settle' });
+  const ok = await H.until(function () { return own('zzSpirit').then(function (o) { return !!o && o.text === ''; }); }, H.WAIT);
+  return !!ok || false;
+}, test.limit.slow, { why: 'it waits for the own-test place to be drawn' });
 test.run('the script detail\'s box keeps what it holds inside, its overflow not visible', 0.2, async function () {
   if (!W.ok) return false;
   const o = await ev('getComputedStyle(document.querySelector("#zzSpirit .testicle-detail")).overflowY');

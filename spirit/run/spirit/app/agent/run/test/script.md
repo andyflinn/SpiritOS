@@ -9,6 +9,8 @@ It hands out `runs`; job.run.json declares values by the textMap type and callba
 a job with no text is refused; a run answers `{run}` at once, a new one each time; a callback that names no verb is given
 up and published as news of the server's job, naming it.
 
+A callback whose app is not running, or switched off and so not served (`app-not-served`, since an app switched off is served no more), is tried again until the app is back, the model asked once.
+
 A run with `json` true sends `response_format: {type: "json_object"}` to the model, a verb argument the openaichat `complete` declares (Andy, goal/G49.65: *"the veb change in fuck openaichat is approved"*); without it, none is sent.
 
 Not covered: that a refused or a timed-out callback is not repeated.

@@ -174,7 +174,7 @@ function refused(e) {
 function surelyNotArrived(e) {
   if (!e) return false;
   if (e.code === 'no-node' || (e.cause && e.cause.code === 'ECONNREFUSED')) return true;
-  return !!(e.body && e.body.code === 'app-not-running');
+  return !!(e.body && (e.body.code === 'app-not-running' || e.body.code === 'app-not-served'));
 }
 
 function runs(ctx) {
