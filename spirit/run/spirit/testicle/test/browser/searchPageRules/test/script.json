@@ -2,21 +2,23 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/test/browser/searchPageRules/script.js",
-      "hash": "7bcb9301e16b8b4527fefbd922a16fdff8cf58b51a7d62f4908ee8b17704a9e5",
-      "size": 26874
+      "hash": "6f9e3835e954479be9b7109d7c8ed63bed21c29bb4bd220e132a3368984ab3f1",
+      "size": 25545
     },
-    "reds": 2,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [],
     "requires": [
       "spirit/app/testicle/client/script.js",
       "spirit/app/testicle/job/headLessBrowser/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
       "spirit/element/testicleWords/script.js",
       "spirit/fs/fileSystem/script.js",
       "spirit/job/processJob/script.js",
+      "spirit/job/processjob/script.js",
       "spirit/job/run/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
@@ -24,15 +26,21 @@
       "spirit/server/app/verbs/script.js",
       "spirit/tempFolder/script.js",
       "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
       "spirit/testicle/testReport/script.js",
       "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
       "spirit/type/number/integer/script.js",
       "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
       "spirit/type/string/description/script.js",
       "spirit/type/string/file/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
       "spirit/type/string/word/script.js"
     ],
@@ -98,6 +106,11 @@
         "severity": 0.7
       },
       {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -153,8 +166,8 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "size": 10461,
         "tests": [
           {
             "title": "its file is no api.js and no data.js",
@@ -165,11 +178,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -192,82 +200,12 @@
             "severity": 0.5
           },
           {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no column list types a time as text",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "there are scripts to judge",
             "green": true,
             "severity": 0.2
           },
           {
             "title": "no script names the migration of times, its helper of old texts, or its copy",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "toISOString and toUTCString stand only in the doc writers",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no script makes a time text with iso(ms)",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
             "green": true,
             "severity": 0.4
           },
@@ -367,11 +305,6 @@
             "severity": 0.4
           },
           {
-            "title": "every test gives its time limit, one of the reporter's named limits",
-            "green": false,
-            "severity": 0.2
-          },
-          {
             "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
             "green": true,
             "severity": 0.5
@@ -419,11 +352,6 @@
           {
             "title": "its code names no old search part name",
             "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every file in a test folder matches a production file: none is garbage",
-            "green": false,
             "severity": 0.4
           },
           {
@@ -485,13 +413,63 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
           {
             "title": "it loads, so it can be classified",
@@ -502,6 +480,11 @@
             "title": "no folder of its path is named with a digit",
             "green": true,
             "severity": 0.9
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       }

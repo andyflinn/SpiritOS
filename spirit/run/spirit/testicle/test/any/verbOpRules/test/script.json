@@ -2,54 +2,158 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/test/any/verbOpRules/script.js",
-      "hash": "de291ebc4548efa0449e82a66080dbd2851d81336e6eb7b7e876d6790e489f20",
-      "size": 2425
+      "hash": "8e139fc6ce60aa1ef8b4c94a0a9de95901aa70722147e8374ccceeb3ae60e0e8",
+      "size": 2351
     },
     "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [],
     "requires": [
+      "spirit/app/chat/type/object/chatReadAsk/script.js",
+      "spirit/app/chat/type/object/chatSearchAsk/script.js",
+      "spirit/app/chat/type/object/lineReceiveAsk/script.js",
+      "spirit/app/chat/type/object/lineWriteAsk/script.js",
+      "spirit/app/desk/type/object/boxWriteAsk/script.js",
+      "spirit/app/desk/type/object/chatAddAsk/script.js",
+      "spirit/app/desk/type/object/chatReplyAsk/script.js",
+      "spirit/app/desk/type/object/chatSearchAsk/script.js",
+      "spirit/app/desk/type/object/checkAddAsk/script.js",
+      "spirit/app/desk/type/object/checkSetAsk/script.js",
+      "spirit/app/desk/type/object/deskPressAbandonAsk/script.js",
+      "spirit/app/desk/type/object/goalAddAsk/script.js",
+      "spirit/app/desk/type/object/idAsk/script.js",
+      "spirit/app/desk/type/object/itemAddAsk/script.js",
+      "spirit/app/desk/type/object/itemRenameAsk/script.js",
+      "spirit/app/desk/type/object/itemStatusAsk/script.js",
+      "spirit/app/desk/type/object/itemsSearchAsk/script.js",
+      "spirit/app/icons/type/object/glyphAsk/script.js",
+      "spirit/app/icons/type/object/glyphKeywordsAsk/script.js",
       "spirit/app/testicle/client/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
       "spirit/element/testicleWords/script.js",
       "spirit/fs/fileSystem/script.js",
       "spirit/job/processJob/script.js",
+      "spirit/job/processjob/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
       "spirit/script.js",
       "spirit/server/app/verbs/script.js",
       "spirit/tempFolder/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/run/none/script.js",
       "spirit/testicle/testReport/script.js",
+      "spirit/testicle/verbRequest/script.js",
       "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
       "spirit/type/number/integer/script.js",
       "spirit/type/number/probability/script.js",
+      "spirit/type/object/acquireAsk/script.js",
+      "spirit/type/object/activeAsk/script.js",
+      "spirit/type/object/addAsk/script.js",
+      "spirit/type/object/blockAsk/script.js",
+      "spirit/type/object/bundleEntryKey/script.js",
+      "spirit/type/object/bundleKey/script.js",
+      "spirit/type/object/bundleSearchAsk/script.js",
+      "spirit/type/object/cardAsk/script.js",
+      "spirit/type/object/claimAsk/script.js",
+      "spirit/type/object/complainAsk/script.js",
+      "spirit/type/object/completeAsk/script.js",
+      "spirit/type/object/contactAddAsk/script.js",
+      "spirit/type/object/contactLabelAsk/script.js",
+      "spirit/type/object/contactSearchAsk/script.js",
+      "spirit/type/object/createAsk/script.js",
+      "spirit/type/object/debugAsk/script.js",
+      "spirit/type/object/deleteAsk/script.js",
+      "spirit/type/object/exposedSetAsk/script.js",
+      "spirit/type/object/faceAsk/script.js",
+      "spirit/type/object/faceCallAsk/script.js",
+      "spirit/type/object/faceEventsAsk/script.js",
+      "spirit/type/object/faceLoginAsk/script.js",
+      "spirit/type/object/faceableAsk/script.js",
+      "spirit/type/object/fetchAsk/script.js",
+      "spirit/type/object/fsSearchAsk/script.js",
+      "spirit/type/object/gapsRunAsk/script.js",
+      "spirit/type/object/getAsk/script.js",
+      "spirit/type/object/iconAsk/script.js",
+      "spirit/type/object/idAsk/script.js",
+      "spirit/type/object/jobCancelAsk/script.js",
+      "spirit/type/object/jobGetAsk/script.js",
+      "spirit/type/object/jobRunAsk/script.js",
+      "spirit/type/object/joinAsk/script.js",
+      "spirit/type/object/keyPathAsk/script.js",
+      "spirit/type/object/labHandAsk/script.js",
+      "spirit/type/object/labelAsk/script.js",
+      "spirit/type/object/leaveAsk/script.js",
+      "spirit/type/object/listenerAsk/script.js",
+      "spirit/type/object/modelAddAsk/script.js",
+      "spirit/type/object/modelFillAsk/script.js",
+      "spirit/type/object/modelSearchAsk/script.js",
+      "spirit/type/object/modelSetAsk/script.js",
+      "spirit/type/object/modelsAsk/script.js",
+      "spirit/type/object/offerAddAsk/script.js",
+      "spirit/type/object/offerSearchAsk/script.js",
+      "spirit/type/object/pathAsk/script.js",
+      "spirit/type/object/peerbranchsearchRunAsk/script.js",
+      "spirit/type/object/personaAddAsk/script.js",
+      "spirit/type/object/personaSearchAsk/script.js",
+      "spirit/type/object/personaSetAsk/script.js",
+      "spirit/type/object/postAsk/script.js",
+      "spirit/type/object/preferencesAsk/script.js",
+      "spirit/type/object/providerAddAsk/script.js",
+      "spirit/type/object/providerSetAsk/script.js",
+      "spirit/type/object/publicKeyAsk/script.js",
+      "spirit/type/object/publishAsk/script.js",
+      "spirit/type/object/qAsk/script.js",
+      "spirit/type/object/remoteAsk/script.js",
+      "spirit/type/object/replyAsk/script.js",
+      "spirit/type/object/rowId/script.js",
+      "spirit/type/object/runLimit/script.js",
+      "spirit/type/object/saveAsk/script.js",
+      "spirit/type/object/script.js",
+      "spirit/type/object/scriptAsk/script.js",
+      "spirit/type/object/scriptSetAsk/script.js",
+      "spirit/type/object/searchAsk/script.js",
+      "spirit/type/object/setAsk/script.js",
+      "spirit/type/object/setDescriptionAsk/script.js",
+      "spirit/type/object/setNameAsk/script.js",
+      "spirit/type/object/streamAsk/script.js",
+      "spirit/type/object/subscribeAsk/script.js",
+      "spirit/type/object/suiteSearchAsk/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleHoldAsk/script.js",
+      "spirit/type/object/testicleRenameAsk/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/object/testicleRunAsk/script.js",
+      "spirit/type/object/testicleSearchAsk/script.js",
+      "spirit/type/object/testicleTimeLimitAsk/script.js",
+      "spirit/type/object/textAsk/script.js",
+      "spirit/type/object/verbAsk/script.js",
+      "spirit/type/object/verbsDebugAsk/script.js",
+      "spirit/type/string/ID/script.js",
       "spirit/type/string/description/script.js",
       "spirit/type/string/file/script.js",
       "spirit/type/string/file/script/script.js",
       "spirit/type/string/file/script/testicle/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
       "spirit/type/string/word/script.js"
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "2eb7f849c35257bf3efbf2e6d9c2628656e4bb0592b0f04f05b4ccfbad64b2c9",
-      "size": 5001
+      "hash": "84e5bf6a9e7b7c0c2afcbfe7b2e3c1f9eabc54b4932269b08dbce422a2c6499b",
+      "size": 6568
     },
     "tests": [
       {
         "title": "it hands out appliesTo, its resource none, own false, its forbids and checks",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "the planted run is a git tree",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "a planted branch whose verb takes no op keeps the rule",
@@ -92,6 +196,16 @@
         "severity": 0.4
       },
       {
+        "title": "it starts no git for the tree: it reads the files it is handed in tools.files",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -107,12 +221,48 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": []
+        "tests": [
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "size": 10461,
         "tests": [
           {
             "title": "its file is no api.js and no data.js",
@@ -125,11 +275,6 @@
             "severity": 0.4
           },
           {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "it seats every row a search offers its bucket, the words only ranking",
             "green": true,
             "severity": 0.4
@@ -138,11 +283,6 @@
             "title": "no production code reads production code",
             "green": true,
             "severity": 0.5
-          },
-          {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it requires spirit.js first",
@@ -156,11 +296,6 @@
           },
           {
             "title": "its file is named by its word, never by an old search part name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
             "green": true,
             "severity": 0.4
           },
@@ -190,22 +325,12 @@
             "severity": 0.4
           },
           {
-            "title": "no column list types a time as text",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "it names no spirit/run/node_modules",
             "green": true,
             "severity": 0.4
           },
           {
             "title": "its manifest says runArguments exactly when its run.json asks for arguments",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
             "green": true,
             "severity": 0.4
           },
@@ -260,11 +385,6 @@
             "severity": 0.2
           },
           {
-            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "no folder on its path is named by an old part name",
             "green": true,
             "severity": 0.6
@@ -290,11 +410,6 @@
             "severity": 0.81
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "its file is not one of the three old probability files",
             "green": true,
             "severity": 0.4
@@ -308,11 +423,6 @@
             "title": "every title is one plain string, nothing built into it",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "toISOString and toUTCString stand only in the doc writers",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "a test.over is read as a test, its time limit the one after its judge",
@@ -345,11 +455,6 @@
             "severity": 0.5
           },
           {
-            "title": "no script makes a time text with iso(ms)",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every test gives its severity, a number from 0.0 to 1.0",
             "green": true,
             "severity": 0.2
@@ -358,16 +463,6 @@
             "title": "its code reaches no element through spirit.elements",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "no script names the migration of times, its helper of old texts, or its copy",
@@ -380,11 +475,6 @@
             "severity": 0.4
           },
           {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "no suite says one title twice",
             "green": true,
             "severity": 0.2
@@ -393,16 +483,6 @@
             "title": "a title said twice in one suite is found",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "it hands every search the row whole",
@@ -435,21 +515,51 @@
             "severity": 0.4
           },
           {
-            "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
           {
             "title": "it loads, so it can be classified",
@@ -460,6 +570,11 @@
             "title": "no folder of its path is named with a digit",
             "green": true,
             "severity": 0.9
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       }

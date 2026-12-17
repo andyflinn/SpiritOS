@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/oneShotJobElement/script.js",
-      "hash": "2e24c0ef3012193ed902b2bc12420a5168798d83b798588d2ab88926eaaeb2e0",
-      "size": 5064
+      "hash": "4c57acb4915b948efa7f77b0e9fe1ab71f0b146d4d878cd3fe71149bdce78a09",
+      "size": 5334
     },
     "reds": 0,
     "browser": true,
@@ -13,36 +13,71 @@
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headLessBrowser/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
+      "spirit/element/busyButton/script.js",
+      "spirit/element/codeMirror.js",
+      "spirit/element/fieldInput/script.js",
+      "spirit/element/icon/script.js",
+      "spirit/element/introSpector/script.js",
+      "spirit/element/monitor/task/script.js",
+      "spirit/element/row/script.js",
+      "spirit/element/rowForm/script.js",
+      "spirit/element/search/branch/detail/script.js",
+      "spirit/element/search/branch/list/script.js",
+      "spirit/element/search/branch/row/script.js",
+      "spirit/element/search/branch/selector/script.js",
+      "spirit/element/search/branch/verb/script.js",
+      "spirit/element/search/contact/list/script.js",
+      "spirit/element/search/contact/row/script.js",
+      "spirit/element/search/script.js",
       "spirit/element/testicleWords/script.js",
+      "spirit/fs/client/script.js",
       "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
+      "spirit/fs/script.js",
+      "spirit/job/client/script.js",
+      "spirit/job/processjob/script.js",
       "spirit/job/run/script.js",
+      "spirit/job/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
       "spirit/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
       "spirit/server/app/verbs/script.js",
       "spirit/tempFolder/script.js",
       "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
+      "spirit/testicle/planter/script.js",
       "spirit/testicle/testReport/script.js",
       "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
       "spirit/type/number/integer/script.js",
       "spirit/type/number/probability/script.js",
+      "spirit/type/object/fileText/script.js",
+      "spirit/type/object/pathAsk/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
       "spirit/type/string/description/script.js",
       "spirit/type/string/file/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
+      "spirit/type/string/paragraph/script.js",
       "spirit/type/string/word/script.js"
     ],
-    "requiredBy": [],
+    "requiredBy": [
+      "spirit/app/testicle/cognitive/job/gaps/element/script.js",
+      "spirit/app/testicle/element/script.js"
+    ],
     "testFile": {
-      "hash": "28f2cd42c000d8d2d2530c5aa4fb771ff8177096884c9aa2bc040c0455e41510",
-      "size": 15768
+      "hash": "c9f9a550437bfba74f7b87696d3ea6aba40dc2a0c578a116d5aad1c84a83b1d7",
+      "size": 16214
     },
     "tests": [
       {
@@ -54,6 +89,11 @@
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
       },
       {
         "title": "it loads through spirit.requireScript and hands out create",
@@ -91,12 +131,12 @@
         "severity": 0.4
       },
       {
-        "title": "in the row the fields come before the Run button",
+        "title": "the fields are inside the one-row form, the same bubble as the Run button and the status line: one row, not a box above it",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "the fields are inside the one-row form, the same bubble as the Run button and the status line: one row, not a box above it",
+        "title": "in the row the fields come before the Run button",
         "green": true,
         "severity": 0.4
       },
@@ -139,8 +179,8 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
-        "size": 4045,
+        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
+        "size": 4358,
         "tests": [
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -208,11 +248,6 @@
             "severity": 0.4
           },
           {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
-            "green": true,
-            "severity": 0.8
-          },
-          {
             "title": "destroyed, its box is empty",
             "green": true,
             "severity": 0.4
@@ -226,13 +261,18 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -248,11 +288,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -325,11 +360,6 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "a title said twice in one suite is found",
             "green": true,
             "severity": 0.2
@@ -385,16 +415,6 @@
             "severity": 0.6
           },
           {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "every title is one plain string, nothing built into it",
             "green": true,
             "severity": 0.2
@@ -445,11 +465,6 @@
             "severity": 0.4
           },
           {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "it hands every search the row whole",
             "green": true,
             "severity": 0.4
@@ -496,11 +511,6 @@
           },
           {
             "title": "its code names no old search part name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
           },
@@ -555,11 +565,6 @@
             "severity": 0.81
           },
           {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every test gives its time limit, one of the reporter's named limits",
             "green": true,
             "severity": 0.2
@@ -571,11 +576,6 @@
           },
           {
             "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
             "green": true,
             "severity": 0.4
           },
@@ -610,11 +610,6 @@
             "severity": 0.4
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "it finds every test of a planted suite, and none in a comment",
             "green": true,
             "severity": 0.2
@@ -623,23 +618,93 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

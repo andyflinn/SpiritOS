@@ -5,7 +5,7 @@
       "hash": "37fb11caba3d3425c95077ddbf55079fd12c84e97c1e8185b7bb2c748fbbddb2",
       "size": 8225
     },
-    "reds": 3,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -17,6 +17,7 @@
       "spirit.app.testicle.job.publishdata.scriptRecord.writeRecord"
     ],
     "requires": [
+      "spirit/app/testicle/job/publishdata/client/script.js",
       "spirit/error/script.js",
       "spirit/fs/coreFiles/script.js",
       "spirit/grant/client/script.js",
@@ -37,18 +38,405 @@
       "hash": "d9f3ecaed440c0e049f6db66482f55595d3e9b447b8e4d3fb5c6de6b38a2dd94",
       "size": 29696
     },
-    "tests": [],
+    "tests": [
+      {
+        "title": "the module is there and hands out factOf and writeRecord",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf holds scriptFile, reds, browser, node, requires, requiredBy, testFile, tests and generalTests",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: scriptFile names the script, carries the hash testicle holds and its size in bytes",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: reds is the number of its current red tests, whichever suite holds them",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: a script that loads on node only has node true and browser false",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord given a spec with a dead link for a script with no file creates no file",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "writeRecord refuses a file that would hold a root scriptJson does not hold, and the file stays as it was",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeAll: a script whose exposed rows carry another hash than its own, and one with no exposed row, are left out and counted; th",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "specOf is exported: the doc a script.md outlines, its headings the titles and their depth the nesting",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: each general suite carries its hash, its size and its tests in the same form",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeAll: a spec in out that is no valid doc (no segment) is made again from the markdown",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "writeAll: a spec already in out that is a valid doc is kept as it is, not made again from the markdown",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "writeRecord given a spec that is no doc writes nothing",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "writeRecord writes again when a part has changed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "specOf: every paragraph is a paragraph the doc type accepts, none empty",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeAll: a script with no script.md gets an outline in out all the same: the root alone, with its fact",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeAll(dbFile, run, out) answers how many scripts it wrote and how many it left out as still flagged reClassify",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord writes spec, fact and cognitive as the three roots of the script's test json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord given a spec with a dead link writes nothing, and the file stays as it was",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "specOf: a section's segment is the first three words of its heading, letters only, lower case",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeAll: every script of the database that is not deleted and not flagged reClassify has its fact in out, laid out like the run",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: generalTests holds one entry per general suite, never the own one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "specOf: the root segment is the last folder of the script, lower case letters only, and its title the first heading",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord given a bad part for a script with no file creates no file",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a scratch database holds five scripts, each with the exposed rows of its own case",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord given a spec whose links all reach a section of it writes the spec",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "writeAll writes into out only: the run root gets no file for a script it did not have one for",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeAll with a script.md beside a script files its spec in out: specOf of that markdown",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "factOf: a script whose exposed table holds only the empty entry of its hash has exposed []",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "writeRecord given a spec with a dead link deep down, or a relative link, writes nothing",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "factOf: a script that loads in a page only has browser true and node false",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord creates the file for a script that has none, with only the parts given",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord given a fact with one key, exposed, keeps the other keys of the fact already there",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord given a fact only, over a file whose spec holds a dead link, refuses: the whole file is judged",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "factOf: a script that loads in both has both true",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord given a cognitive that is no judgement writes nothing",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "writeAll is there, and a copy of the planted database has v deleted and every script but w cleared of reClassify",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord given only fact leaves the spec and cognitive already there as they are",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: requiredBy lists the scripts that require it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: requires lists what the script requires",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: tests holds the own suite's current tests, each with title, green and severity",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: exposed is the entries of the exposed table for that script, in order, and no other script's",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "specOf: a heading under the first is a section, and a lower heading is a section of the nearest heading above it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord given a fact that is no scriptFact writes nothing: a wrong type of reds and a missing member",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "writeAll run again on the same database writes none: the bytes are the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: a script nothing requires and requiring nothing has both lists empty",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeAll: the fact it files is what factOf gives for the script against the run root",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: a test that is no longer current is left out",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "specOf: two headings with the same segment under one parent get a letter: the first keeps its segment, the next ones get a and b",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeAll: the file of a script it writes holds the entries of the exposed table in fact.exposed",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "writeAll: a deleted script and a script still flagged reClassify get no file in out",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord given a part named gaps writes no gaps root: the old name is no part of the file any more",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "writeRecord writes nothing when the bytes would be the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: a script with no general suite has an empty generalTests",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "specOf: a script.md with no heading, or no script.md at all, still gives an outline: the root alone, its segment the last folder",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "specOf: a title is cut to 64 bytes",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "factOf: testFile carries the hash testicle holds for the script's own test and its size in bytes",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "specOf: the whole outline is a valid spirit.type.object.doc",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "writeRecord given a fact key already there replaces that key and no other",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "a scratch run root holds planted files and a planted testicle.db",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": []
+        "tests": [
+          {
+            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "size": 10461,
         "tests": [
           {
             "title": "the file asked holds the old word for a branch nowhere, in any case",
@@ -56,19 +444,9 @@
             "severity": 0.4
           },
           {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "it seats every row a search offers its bucket, the words only ranking",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "no production code reads production code",
-            "green": false,
-            "severity": 0.5
           },
           {
             "title": "no comment in the script",
@@ -144,11 +522,6 @@
             "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
             "green": true,
             "severity": 0.5
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
@@ -276,11 +649,6 @@
             "severity": 0.2
           },
           {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "it reaches through spirit.element only for elements the tree holds",
             "green": true,
             "severity": 0.4
@@ -289,11 +657,6 @@
             "title": "its code reaches no element through spirit.elements",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "none of its require paths breaks the rule",
@@ -314,11 +677,6 @@
             "title": "it is a script on disc",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
-            "green": false,
-            "severity": 0.4
           },
           {
             "title": "its first plain require is the spirit object, spirit/script.js",
@@ -436,21 +794,6 @@
             "severity": 0.2
           },
           {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every test gives its time limit, one of the reporter's named limits",
             "green": true,
             "severity": 0.2
@@ -469,11 +812,6 @@
             "title": "no suite says one title twice",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "no suite keeps an old way of saying a check",
@@ -531,11 +869,6 @@
             "severity": 0.2
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "it names neither spirit/run/process nor run://process, in code or comment",
             "green": true,
             "severity": 0.4
@@ -579,23 +912,73 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

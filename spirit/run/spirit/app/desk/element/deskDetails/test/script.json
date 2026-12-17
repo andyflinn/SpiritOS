@@ -5,25 +5,43 @@
       "hash": "175d5e8722186d03616305e71015a704f132130918cf716c70ab492c4b864679",
       "size": 36969
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
       "spirit.app.desk.element.deskDetails.create"
     ],
     "requires": [
+      "spirit/app/agent/client/script.js",
+      "spirit/app/agent/script.js",
+      "spirit/app/desk/type/string/box/script.js",
       "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
+      "spirit/element/armingButton/script.js",
+      "spirit/element/busyButton/script.js",
+      "spirit/element/codeMirror.js",
+      "spirit/element/fieldInput/script.js",
+      "spirit/element/icon/script.js",
+      "spirit/element/rowForm/script.js",
+      "spirit/element/search/provider/script.js",
+      "spirit/element/search/script.js",
+      "spirit/element/table/list/script.js",
       "spirit/element/testicleWords/script.js",
+      "spirit/element/workBench/script.js",
       "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
       "spirit/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
       "spirit/server/app/verbs/script.js",
       "spirit/tempFolder/script.js",
       "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
       "spirit/testicle/testReport/script.js",
       "spirit/time/script.js",
@@ -31,22 +49,24 @@
       "spirit/type/number/count/script.js",
       "spirit/type/number/integer/script.js",
       "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
       "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
       "spirit/type/string/file/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
       "spirit/type/string/label/script.js",
-      "spirit/type/string/testResult/script.js",
+      "spirit/type/string/paragraph/script.js",
       "spirit/type/string/word/script.js"
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "949559b9a9da28f689ac92caa271dd4582b6c472bf6100d5c3f7762cf4486e33",
-      "size": 57959
+      "hash": "ce097c854ead28e8f17cf96292f319c6ba9e98bc63caaf6f136a403710125be2",
+      "size": 59272
     },
     "tests": [
       {
@@ -220,11 +240,6 @@
         "severity": 0.2
       },
       {
-        "title": "Chrome opens a scratch node with its DEBUG on, and its page measures the panel opened on an item",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the page does not scroll, and the chat input is on screen",
         "green": true,
         "severity": 0.2
@@ -285,41 +300,6 @@
         "severity": 0.2
       },
       {
-        "title": "there is an item done, and an item in design mode offering Delete",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the detail of \"A done item to close\" offers Close",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with its Close pressed once, the item is still done and nothing is closed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its Close then stands armed, waiting for the second press",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the detail of \"A design item to delete\" offers Delete",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with its Delete pressed once, the item is still there, its status as before and still offering Delete, and nothing is deleted",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its Delete then stands armed, waiting for the second press",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the item detail has no find field over its box",
         "green": true,
         "severity": 0.2
@@ -336,11 +316,6 @@
       },
       {
         "title": "Close on a goal with an item open asks \"are you sure? 1 open\" on the first press and closes on the second",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the item detail shows a Review button",
         "green": true,
         "severity": 0.2
       },
@@ -385,6 +360,71 @@
         "severity": 0.2
       },
       {
+        "title": "the review prompt is a job file of the desk, a cognitiveJob with the title and the box to fill in",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the Review button runs that file, and no job picker is left: no job table is searched",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "Chrome opens the provided node with its DEBUG on, and its page measures the panel opened on an item",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "there is an item done, and an item in design mode offering Delete",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the detail of \"A done item to close\" offers Close",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with its Close pressed once, the item is still done and nothing is closed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the detail of \"A design item to delete\" offers Delete",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its Close then stands armed, waiting for the second press",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with its Delete pressed once, the item is still there, its status as before and still offering Delete, and nothing is deleted",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its Delete then stands armed, waiting for the second press",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a node with agent and desk, the review job file, and an item with a box, its detail open in a real browser",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the item detail shows a Review button",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with Review pressed, the job gets the item's title and box in its header",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "the answer lands as a line in that item's chat, opening from: job/model/provider",
         "green": true,
         "severity": 0.2
@@ -400,22 +440,7 @@
         "severity": 0.2
       },
       {
-        "title": "a node with agent and desk, the review job file, and an item with a box, its detail open in a real browser",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with Review pressed, the job gets the item's title and box in its header",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the review prompt is a job file of the desk, a cognitiveJob with the title and the box to fill in",
-        "green": true,
-        "severity": 0.5
-      },
-      {
-        "title": "the Review button runs that file, and no job picker is left: no job table is searched",
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
         "severity": 0.5
       },
@@ -433,23 +458,28 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
-        "size": 4045,
+        "hash": "276c3769ba0562c324292760d1120ed5f5bdff29568833651b97e73c88fcc9ea",
+        "size": 4358,
         "tests": [
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "destroyed, its box is empty",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
+            "green": true,
+            "severity": 0.4
+          },
           {
             "title": "mounted alone with its app's server on, it loaded its own app's script.js and client/script.js",
             "green": true,
             "severity": 0.8
-          },
-          {
-            "title": "the shared scratch node comes up",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the shared Chrome comes up",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -517,26 +547,21 @@
             "severity": 0.4
           },
           {
-            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "destroyed, its box is empty",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every call it puts on the wire goes through spirit",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -555,11 +580,6 @@
           },
           {
             "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
             "green": true,
             "severity": 0.4
           },
@@ -634,11 +654,6 @@
             "severity": 0.2
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
             "green": true,
             "severity": 0.4
@@ -679,11 +694,6 @@
             "severity": 0.2
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
             "green": true,
             "severity": 0.4
@@ -702,11 +712,6 @@
             "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "no check that loads a Chrome page has the quick limit",
@@ -729,11 +734,6 @@
             "severity": 0.81
           },
           {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "the job branch's face is spirit/app/job/",
             "green": true,
             "severity": 0.4
@@ -750,11 +750,6 @@
           },
           {
             "title": "it names neither spirit/run/process nor run://process, in code or comment",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
           },
@@ -787,11 +782,6 @@
             "title": "it reaches through spirit.element only for elements the tree holds",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "no file or folder is named jobs or events",
@@ -897,11 +887,6 @@
             "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "the module handed has test files of its own, and they are read",
@@ -1054,11 +1039,6 @@
             "severity": 0.5
           },
           {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": false,
-            "severity": 0.4
-          },
-          {
             "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
             "green": true,
             "severity": 0.5
@@ -1067,23 +1047,63 @@
             "title": "no verb file types its owner argument as a word: an owner is a route",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

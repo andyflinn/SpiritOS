@@ -5,7 +5,7 @@
       "hash": "0f1a26c8223b5fd750e539a22b3d7f18da8e6ca6bc7f5383985f001d721e2eaa",
       "size": 125
     },
-    "reds": 1,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -16,6 +16,7 @@
       "spirit.app.chat.server.line.write"
     ],
     "requires": [
+      "spirit/app/chat/client/script.js",
       "spirit/app/chat/engine/script.js",
       "spirit/error/script.js",
       "spirit/fs/coreFiles/script.js",
@@ -32,8 +33,8 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "6f3dbf67956937fc62802e9c857fde542a97d1d9f3600d2e435f3b1c0a0555ac",
-      "size": 8286
+      "hash": "c04fcebe83705ff132ca26c8398050687780c02008710c7dd2a0f6a40c90cf23",
+      "size": 8145
     },
     "tests": [
       {
@@ -122,6 +123,11 @@
         "severity": 0.2
       },
       {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -137,12 +143,83 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": []
+        "tests": [
+          {
+            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -158,11 +235,6 @@
             "title": "no production code reads production code",
             "green": true,
             "severity": 0.5
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
@@ -181,11 +253,6 @@
           },
           {
             "title": "the module handed has test files of its own, and they are read",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
             "green": true,
             "severity": 0.2
           },
@@ -245,11 +312,6 @@
             "severity": 0.4
           },
           {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "its code reaches no element through spirit.elements",
             "green": true,
             "severity": 0.4
@@ -300,11 +362,6 @@
             "severity": 0.7
           },
           {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": false,
-            "severity": 0.4
-          },
-          {
             "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
             "green": true,
             "severity": 0.5
@@ -316,11 +373,6 @@
           },
           {
             "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
             "green": true,
             "severity": 0.4
           },
@@ -455,11 +507,6 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
             "green": true,
             "severity": 0.4
@@ -501,11 +548,6 @@
           },
           {
             "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
             "green": true,
             "severity": 0.4
           },
@@ -600,11 +642,6 @@
             "severity": 0.4
           },
           {
-            "title": "the shared helper hands out no iso: no time is made text through it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a severity that is no number from 0.0 to 1.0 is found",
             "green": true,
             "severity": 0.2
@@ -635,21 +672,46 @@
             "severity": 0.4
           },
           {
-            "title": "there are verb files to judge",
+            "title": "there are scripts to judge",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "there are scripts to judge",
+            "title": "there is a module to judge for its buckets",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
           {
             "title": "it loads, so it can be classified",
@@ -660,6 +722,11 @@
             "title": "no folder of its path is named with a digit",
             "green": true,
             "severity": 0.9
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       }

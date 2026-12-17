@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/search/script.js",
-      "hash": "17f7716fb7fdb8c04f35eeef8db5278bf1eaab96550426b2aa998078e325780a",
-      "size": 37636
+      "hash": "8e267e6eeeccb66c943102ac736fa917c2afbca465e3f5ae01d5a0c0daafe3da",
+      "size": 38756
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
@@ -14,12 +14,14 @@
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headLessBrowser/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
+      "spirit/element/fieldInput/script.js",
+      "spirit/element/icon/script.js",
       "spirit/element/testicleWords/script.js",
       "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
+      "spirit/job/processjob/script.js",
       "spirit/job/run/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
@@ -29,23 +31,96 @@
       "spirit/server/app/verbs/script.js",
       "spirit/tempFolder/script.js",
       "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
       "spirit/testicle/testReport/script.js",
       "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
       "spirit/type/number/integer/script.js",
       "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
       "spirit/type/string/description/script.js",
       "spirit/type/string/file/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
       "spirit/type/string/word/script.js"
     ],
-    "requiredBy": [],
+    "requiredBy": [
+      "spirit/app/agent/element/script.js",
+      "spirit/app/chat/element/script.js",
+      "spirit/app/cognitivejob/element/script.js",
+      "spirit/app/contact/element/script.js",
+      "spirit/app/desk/element/desk/script.js",
+      "spirit/app/desk/element/deskDetails/script.js",
+      "spirit/app/desk/element/script.js",
+      "spirit/app/file/element/script.js",
+      "spirit/app/grants/element/script.js",
+      "spirit/app/icons/element/script.js",
+      "spirit/app/introspector/element/script.js",
+      "spirit/app/job/element/script.js",
+      "spirit/app/join/element/script.js",
+      "spirit/app/media/element/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/element/script.js",
+      "spirit/app/testicle/element/script.js",
+      "spirit/app/text/element/script.js",
+      "spirit/element/bundleEditor/script.js",
+      "spirit/element/chatPane/script.js",
+      "spirit/element/cognitiveJobEditor/script.js",
+      "spirit/element/cognitiveTab/script.js",
+      "spirit/element/introSpector/script.js",
+      "spirit/element/joinList/script.js",
+      "spirit/element/oneShotJobElement/script.js",
+      "spirit/element/script.js",
+      "spirit/element/search/app/changeAppIcon/script.js",
+      "spirit/element/search/app/detail/script.js",
+      "spirit/element/search/app/list/script.js",
+      "spirit/element/search/app/script.js",
+      "spirit/element/search/branch/list/script.js",
+      "spirit/element/search/branch/script.js",
+      "spirit/element/search/branch/selector/script.js",
+      "spirit/element/search/branch/verb/script.js",
+      "spirit/element/search/bundle/detail/script.js",
+      "spirit/element/search/bundle/entry/list/script.js",
+      "spirit/element/search/bundle/entry/script.js",
+      "spirit/element/search/bundle/list/script.js",
+      "spirit/element/search/bundle/script.js",
+      "spirit/element/search/contact/list/script.js",
+      "spirit/element/search/contact/script.js",
+      "spirit/element/search/file/list/script.js",
+      "spirit/element/search/file/script.js",
+      "spirit/element/search/grant/grantsPanel/script.js",
+      "spirit/element/search/grant/list/script.js",
+      "spirit/element/search/grant/script.js",
+      "spirit/element/search/icon/list/script.js",
+      "spirit/element/search/icon/script.js",
+      "spirit/element/search/job/list/script.js",
+      "spirit/element/search/job/script.js",
+      "spirit/element/search/provider/detail/script.js",
+      "spirit/element/search/provider/list/script.js",
+      "spirit/element/search/provider/offer/detail/script.js",
+      "spirit/element/search/provider/offer/list/script.js",
+      "spirit/element/search/provider/offer/script.js",
+      "spirit/element/search/provider/script.js",
+      "spirit/element/search/script/script.js",
+      "spirit/element/search/suite/list/script.js",
+      "spirit/element/search/suite/script.js",
+      "spirit/element/search/testicle/list/script.js",
+      "spirit/element/search/testicle/script.js",
+      "spirit/element/table/list/script.js",
+      "spirit/element/table/model/list/script.js",
+      "spirit/element/table/model/row/script.js",
+      "spirit/element/table/persona/list/script.js",
+      "spirit/element/table/persona/row/script.js",
+      "spirit/element/table/row/script.js"
+    ],
     "testFile": {
-      "hash": "266affa24589c89947fed242cf95859a0c95afd3730694b021f9f6b7cb632075",
-      "size": 132503
+      "hash": "4afea1a155f569b32fb41d8a34e5fc20ecbd76bbebca7741c41477198799385a",
+      "size": 142201
     },
     "tests": [
       {
@@ -100,11 +175,6 @@
       },
       {
         "title": "the best match is on top, an equal one in arrival order",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the misses stand last at 0, in arrival order",
         "green": true,
         "severity": 0.2
       },
@@ -219,11 +289,6 @@
         "severity": 0.2
       },
       {
-        "title": "drawing asks nobody",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "typing re-ranks the rows at once and cuts none",
         "green": true,
         "severity": 0.2
@@ -235,11 +300,6 @@
       },
       {
         "title": "while the field holds words no header is a sort trigger",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the server is asked its verb with the arguments made from the words and the filter values",
         "green": true,
         "severity": 0.2
       },
@@ -434,11 +494,6 @@
         "severity": 0.2
       },
       {
-        "title": "an answer is seated into the branch, not into the list's own cache",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "destroy drops the watch",
         "green": true,
         "severity": 0.2
@@ -500,11 +555,6 @@
       },
       {
         "title": "a press on something drawn away is not elsewhere",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a publish asks the search again",
         "green": true,
         "severity": 0.2
       },
@@ -589,11 +639,6 @@
         "severity": 0.2
       },
       {
-        "title": "a toggle press flips it on, re-ranks and asks",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "None picks nothing",
         "green": true,
         "severity": 0.2
@@ -610,11 +655,6 @@
       },
       {
         "title": "a row's element is made once per key",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it listens for publishes through its published option",
         "green": true,
         "severity": 0.2
       },
@@ -640,16 +680,6 @@
       },
       {
         "title": "in a dropdown's pane, the search row is 🔎, the input, then the search button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it requires spirit/search/string.js, spirit/search/object.js and spirit/listLimiter/script.js",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "api and branch both load the one verb filter, search/api/verb.js",
         "green": true,
         "severity": 0.2
       },
@@ -764,11 +794,6 @@
         "severity": 0.2
       },
       {
-        "title": "destroy stops listening to publishes",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "with nothing chosen the field says the all words again",
         "green": true,
         "severity": 0.2
@@ -825,16 +850,6 @@
       },
       {
         "title": "the selector row starts with 🪣, before its selectors",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a scratch node comes up with its DEBUG on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a Chrome page opens on the scratch node",
         "green": true,
         "severity": 0.2
       },
@@ -904,11 +919,6 @@
         "severity": 0.2
       },
       {
-        "title": "a scratch node and a Chrome page come up for the dropdowns",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "probabilityStringObjectMatch hands out its scan, measureObject",
         "green": true,
         "severity": 0.2
@@ -930,11 +940,6 @@
       },
       {
         "title": "the object match still scores with the scan",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a scratch node and a Chrome page come up for the tiles",
         "green": true,
         "severity": 0.2
       },
@@ -999,111 +1004,6 @@
         "severity": 0.4
       },
       {
-        "title": "a scratch node and a Chrome page come up for the kept rows",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a list of five rows is drawn with a filter, a selector, two sortable columns and a search field, and each row is marked",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a sort by name moves the same five row elements into the order of their names",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a sort the other way moves the same five row elements back, reversed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the rows are sorted by name, a to f",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a new record adds its one row, and the five row elements already drawn stay the same",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the new record's row shows at its place, cat between bob and dan",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the new row is marked",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a changed record repaints its own row with its new text, in the same element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a changed record leaves every other row element the same",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the green filter choice off, the green rows are hidden and the red ones show",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a filter hides rows without taking them out, so the six row elements are the same and the hidden ones are still in the page",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the filter turned back, the same row elements show again in their place",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with y chosen in the selector, only y's rows show and every row element is the same",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the selector unselected, every row shows again in the same row elements",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "typing \"eve\" moves eve's row first, the same element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with words typed, every row element kept is the same",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the words cleared, the same row elements move back to their order",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in all of this the list never redrew, its table being the one first drawn",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in all of this no row element, no table was taken out of the page",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a search on a scratch node's face page, asking through its own search and refreshed as its mounter does, draws its first answer",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "when the node restarts under the search and the stream is back, the search asks once more by itself, nothing typed",
         "green": true,
         "severity": 0.8
@@ -1124,22 +1024,7 @@
         "severity": 0.2
       },
       {
-        "title": "it leaves no temp folder behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
         "title": "it requires spirit/search/string/script.js, spirit/search/object/script.js and spirit/listLimiter/script.js",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "once loaded, with nothing preloaded, it draws and ranks: typing ze puts zed first",
         "green": true,
         "severity": 0.2
       },
@@ -1239,11 +1124,6 @@
         "severity": 0.2
       },
       {
-        "title": "with words nothing fits, the tiles stay and every bar is empty",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "two other tiles stand behind the best",
         "green": true,
         "severity": 0.2
@@ -1295,11 +1175,6 @@
       },
       {
         "title": "the search words stay when the face changes",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the toggle stays, to go back",
         "green": true,
         "severity": 0.2
       },
@@ -1384,11 +1259,6 @@
         "severity": 0.2
       },
       {
-        "title": "the faint matches (zed and quinn share an e, with the key name) stand after the real ones, the better faint one first",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "every row is ranked: a row sharing a letter with the words stands above one sharing none, which takes the lowest place, 0",
         "green": true,
         "severity": 0.2
@@ -1410,11 +1280,6 @@
       },
       {
         "title": "a dropdown search asks nothing by being made",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "drawing itself asks nobody",
         "green": true,
         "severity": 0.2
       },
@@ -1442,13 +1307,208 @@
         "title": "in a dropdown, a row the published list no longer holds leaves the open list",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "a list of five rows is drawn with a filter, a selector, two sortable columns and a search field, and each row is marked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a sort by name moves the same five row elements into the order of their names",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a sort the other way moves the same five row elements back, reversed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the rows are sorted by name, a to f",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a new record adds its one row, and the five row elements already drawn stay the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the new record's row shows at its place, cat between bob and dan",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the new row is marked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a changed record repaints its own row with its new text, in the same element",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a changed record leaves every other row element the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the green filter choice off, the green rows are hidden and the red ones show",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a filter hides rows without taking them out, so the six row elements are the same and the hidden ones are still in the page",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the filter turned back, the same row elements show again in their place",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with y chosen in the selector, only y's rows show and every row element is the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the selector unselected, every row shows again in the same row elements",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "typing \"eve\" moves eve's row first, the same element",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with words typed, every row element kept is the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the words cleared, the same row elements move back to their order",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in all of this the list never redrew, its table being the one first drawn",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in all of this no row element, no table was taken out of the page",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a Chrome page opens on the provided node",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node answers and a Chrome page opens for the dropdowns",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node answers and a Chrome page opens for the tiles",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node answers with its DEBUG on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node answers and a Chrome page opens for the kept rows",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a search on the provided node's face page, asking through its own search and refreshed as its mounter does, draws its first answ",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "once loaded, with nothing preloaded, it draws and ranks: typing ze puts zed first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "drawing itself asks nobody",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a row past the 128, changed while it has no element in the page, shows its new values once the words bring it to the top, and th",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "with the words cleared the first 128 show again, each with its own text, and the row that went back past them has no element in ",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the server is asked its verb with the arguments made from the words and the filter values",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a record that leaves the list takes its row element out of the page with it",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a list of three hundred rows holds 128 row elements in the page, its first 128 in order, all of them shown",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the toggle stays, to go back",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer is seated into the branch, not into the list's own cache",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a toggle press flips it on, re-ranks and asks",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a cell of only pictographs is the icon element of spirit/element/icon/script.js; a cell of words and a pictograph stays text",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
-        "size": 4045,
+        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
+        "size": 4358,
         "tests": [
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -1546,21 +1606,76 @@
             "severity": 0.7
           },
           {
-            "title": "the shared scratch node comes up",
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "there are searches to judge, a scratch node and a Chrome page",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "the shared Chrome comes up",
+            "title": "each search is mounted, planted and opened on a page of its own",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "the list's box has a stated size, from its pane and not from its rows",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "when the list is scrolled, its title and buttons stay at the top",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a planted long value in a row wraps or clips, and nothing shows past the row's edge",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the selector, given the pane face, draws its own list in the pane",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with two details open and one closed, the other still draws in its own panel in a page",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the detail keeps a planted long value inside its panel, and scrolls when taller",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the detail's title bar stays pinned when it scrolls",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the selector's dropdown stays inside the window when opened near the right and bottom edges",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1576,11 +1691,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -1603,17 +1713,7 @@
             "severity": 0.5
           },
           {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
             "green": true,
             "severity": 0.4
           },
@@ -1633,27 +1733,12 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "every verb field that holds a time has the type spirit.type.number.UTC",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
             "green": true,
             "severity": 0.4
           },
@@ -1771,11 +1856,6 @@
             "title": "it names neither spirit/run/process nor run://process, in code or comment",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "each input field it makes is handed to fieldInput.attach with the full path of its field's type file",
@@ -1948,11 +2028,6 @@
             "severity": 0.81
           },
           {
-            "title": "the shared helper hands out no iso: no time is made text through it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "it hands every search the row whole",
             "green": true,
             "severity": 0.4
@@ -1998,11 +2073,6 @@
             "severity": 0.4
           },
           {
-            "title": "every title is one plain string, nothing built into it",
-            "green": false,
-            "severity": 0.2
-          },
-          {
             "title": "a search whose detail is never opened has no detail",
             "green": true,
             "severity": 0.4
@@ -2026,23 +2096,93 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

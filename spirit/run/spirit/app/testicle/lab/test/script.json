@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/lab/script.js",
-      "hash": "b32c04f7308c5db560d6cb95bf20a28c221593d213d8088e7900f43c2be1aef6",
-      "size": 5173
+      "hash": "7c3acc4e17eada21f61b6455407d65f50e34c9baf06cf47b4d1aa65eaa12eed7",
+      "size": 5677
     },
-    "reds": 5,
+    "reds": 6,
     "browser": false,
     "node": true,
     "exposed": [
@@ -16,27 +16,57 @@
       "spirit.app.testicle.lab.slots"
     ],
     "requires": [
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
+      "spirit/element/testicleWords/script.js",
       "spirit/error/script.js",
       "spirit/fs/coreFiles/script.js",
+      "spirit/fs/fileSystem/script.js",
       "spirit/grant/client/script.js",
       "spirit/grant/script.js",
       "spirit/introSpector/script.js",
+      "spirit/job/processjob/script.js",
       "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
       "spirit/peer/client/script.js",
+      "spirit/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
       "spirit/server/app/script.js",
       "spirit/server/app/verbs/script.js",
       "spirit/streamBundle/script.js",
       "spirit/tempFolder/script.js",
-      "spirit/testicle/labNodes/script.js"
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/labNodes/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/lab/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
+      "spirit/app/testicle/pages/script.js",
       "spirit/app/testicle/server/script.js"
     ],
     "testFile": {
-      "hash": "dc4d44228e309a89b38889930e237b7de221064e742bbbfbd761ff5a96b181e7",
-      "size": 12169
+      "hash": "f0cbfa72dcdb55e9cae15f54a98ed41c64bdfcc6b41d33c045536f735e8494f6",
+      "size": 12206
     },
     "tests": [
       {
@@ -50,54 +80,9 @@
         "severity": 0.2
       },
       {
-        "title": "hand answers a held slot of the lab: the caller as holder, a time, the folder holding the planted files",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "each hand answers a slot of its own, and give frees it and empties its folder",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a hand with every slot held waits, and is answered the slot a give frees",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "give and restart of a slot not in the lab are refused no-such-slot",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "restart of a free slot is refused slot-free",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a file whose path leaves the slot folder is refused bad-request and no slot stays held",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "reap takes back the slot of a holder whose process has ended, and leaves a living holder its slot",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a held slot has a node up: a port that answers, and give ends it",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "restart keeps the folder and its files, starts a new process on a new port, and the old port is closed",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "reap ends the node of a slot it takes back",
-        "green": true,
-        "severity": 0.8
       },
       {
         "title": "it leaves nothing new in the run folder",
@@ -105,9 +90,19 @@
         "severity": 0.7
       },
       {
-        "title": "a held slot runs a real spirit node: its port answers the spirit verb spirit.branch",
+        "title": "it leaves no temp folder behind",
         "green": true,
-        "severity": 0.9
+        "severity": 0.7
+      },
+      {
+        "title": "each hand answers a slot of its own, and give frees it and empties its folder",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "reap takes back the slot of a holder whose process has ended, and leaves a living holder its slot",
+        "green": false,
+        "severity": 0.7
       },
       {
         "title": "the planted files are the tree the node runs: the slot holds the checkout tree with the planted files on it, and the checkout it",
@@ -125,6 +120,11 @@
         "severity": 0.9
       },
       {
+        "title": "restart of a free slot is refused slot-free",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "the node of a slot runs without debug mode: asked to turn it on, it does not answer debug true",
         "green": true,
         "severity": 0.9
@@ -135,14 +135,49 @@
         "severity": 0.9
       },
       {
-        "title": "it leaves no temp folder behind",
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
-        "severity": 0.7
+        "severity": 0.5
+      },
+      {
+        "title": "hand answers a held slot of the lab: the caller as holder, a time, the folder holding the planted files",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "reap ends the node of a slot it takes back",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a held slot runs a real spirit node: its port answers the spirit verb spirit.branch",
+        "green": true,
+        "severity": 0.9
       },
       {
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "a hand with every slot held waits, and is answered the slot a give frees",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "a held slot has a node up: a port that answers, and give ends it",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "restart keeps the folder and its files, starts a new process on a new port, and the old port is closed",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "a file whose path leaves the slot folder is refused bad-request and no slot stays held",
+        "green": false,
+        "severity": 0.4
       }
     ],
     "generalTests": [
@@ -215,13 +250,18 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -239,17 +279,7 @@
             "severity": 0.4
           },
           {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "it seats every row a search offers its bucket, the words only ranking",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
             "green": true,
             "severity": 0.4
           },
@@ -274,11 +304,6 @@
             "severity": 0.2
           },
           {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "no script names the migration of times, its helper of old texts, or its copy",
             "green": true,
             "severity": 0.4
@@ -290,11 +315,6 @@
           },
           {
             "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
           },
@@ -324,16 +344,6 @@
             "severity": 0.5
           },
           {
-            "title": "it throws nothing at its top level",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
             "green": true,
             "severity": 0.4
@@ -349,39 +359,9 @@
             "severity": 0.4
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the file asked about is in a sub-folder of spirit/app/ the tree holds",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no file or folder is named jobs or events",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a product script is called <name>/script.js",
             "green": true,
             "severity": 0.81
-          },
-          {
-            "title": "spirit/app/test/ is the app branch's own test folder, the one sub-folder with no manifest",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the app's api.js, or script.js in the new format, is valid",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
@@ -389,18 +369,8 @@
             "severity": 0.2
           },
           {
-            "title": "the app's manifest is there",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
             "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it requires spirit.js first",
-            "green": false,
             "severity": 0.4
           },
           {
@@ -424,11 +394,6 @@
             "severity": 0.2
           },
           {
-            "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
             "green": true,
             "severity": 0.5
@@ -441,11 +406,6 @@
           {
             "title": "there are scripts to judge",
             "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "its first plain require is the spirit object, spirit/script.js",
-            "green": false,
             "severity": 0.2
           },
           {
@@ -469,24 +429,9 @@
             "severity": 0.2
           },
           {
-            "title": "the app's manifest is valid",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "a test.over is read as a test, its time limit the one after its judge",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "no check that loads a Chrome page has the quick limit",
@@ -514,32 +459,12 @@
             "severity": 0.4
           },
           {
-            "title": "it holds no NUL byte, so a page can load it as text",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "every spirit.requireScript of a written path in it names a file that exists",
             "green": true,
             "severity": 0.4
           },
           {
             "title": "it names no shell/js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside card, debug, setName, setDescription, rota",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
             "green": true,
             "severity": 0.4
           },
@@ -559,19 +484,9 @@
             "severity": 0.2
           },
           {
-            "title": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every table column that holds a time is INTEGER",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "every test gives its time limit, one of the reporter's named limits",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/",
@@ -599,19 +514,9 @@
             "severity": 0.2
           },
           {
-            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
-            "green": false,
-            "severity": 0.4
-          },
-          {
             "title": "its code names none of the three old probability files",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone",
@@ -634,16 +539,6 @@
             "severity": 0.2
           },
           {
-            "title": "the job branch's face is spirit/app/job/",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a title said twice in one suite is found",
             "green": true,
             "severity": 0.2
@@ -652,16 +547,6 @@
             "title": "no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the job branch, spirit/job/, holds api.js and data.js",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "every title is one plain string, nothing built into it",
@@ -689,29 +574,14 @@
             "severity": 0.4
           },
           {
-            "title": "node reads it as a script: node --check passes",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "it is a script on disc",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
-            "green": false,
-            "severity": 0.4
-          },
-          {
             "title": "the module handed has test files of its own, and they are read",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "the app's data.js, or client/script.js in the new format, is there",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
@@ -722,11 +592,6 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
-          },
-          {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": false,
-            "severity": 0.4
           },
           {
             "title": "no verb file types its owner argument as a word: an owner is a route",
@@ -752,23 +617,193 @@
             "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it requires spirit.js first",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/app/test/ is the app branch's own test folder, the one sub-folder with no manifest",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked about is in a sub-folder of spirit/app/ the tree holds",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app's manifest is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's manifest is valid",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's api.js, or script.js in the new format, is valid",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's data.js, or client/script.js in the new format, is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no file or folder is named jobs or events",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the job branch, spirit/job/, holds api.js and data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the job branch's face is spirit/app/job/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside card, debug, setName, setDescription, rota",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it holds no NUL byte, so a page can load it as text",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it throws nothing at its top level",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "node reads it as a script: node --check passes",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its first plain require is the spirit object, spirit/script.js",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

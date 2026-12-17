@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/manager/script.js",
-      "hash": "014fd8d526ee2a6d9f22680f95bcaba32263253a7893218dcdf98e8496f6087f",
-      "size": 6090
+      "hash": "7044aac4e4c4a1201217933bca72e326fbfb51c00033a51899e81bd4aef92a1a",
+      "size": 6038
     },
-    "reds": 4,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -13,23 +13,83 @@
     ],
     "requires": [
       "spirit/app/client/script.js",
+      "spirit/app/pullorigin/client/script.js",
+      "spirit/app/pullorigin/engine/script.js",
+      "spirit/app/pullorigin/script.js",
+      "spirit/app/pushorigin/client/script.js",
+      "spirit/app/pushorigin/engine/script.js",
+      "spirit/app/pushorigin/script.js",
       "spirit/app/script.js",
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/job/publishdata/client/script.js",
+      "spirit/app/testicle/job/publishdata/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
+      "spirit/contact/faceHome/script.js",
+      "spirit/element/testicleWords/script.js",
       "spirit/error/script.js",
+      "spirit/fs/chokidar/index.js",
       "spirit/fs/coreFiles/script.js",
+      "spirit/fs/fileSystem/script.js",
+      "spirit/fs/filter/live/script.js",
+      "spirit/fs/server/script.js",
+      "spirit/git/push/script.js",
       "spirit/grant/client/script.js",
       "spirit/grant/script.js",
       "spirit/introSpector/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
       "spirit/peer/client/script.js",
+      "spirit/relayAuth/script.js",
+      "spirit/relayRequest/script.js",
+      "spirit/relayUrl/script.js",
+      "spirit/script.js",
+      "spirit/seal/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
       "spirit/server/app/script.js",
       "spirit/server/app/verbs/script.js",
-      "spirit/streamBundle/script.js"
+      "spirit/server/script.js",
+      "spirit/streamBundle/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/testicle/verbRequest/script.js",
+      "spirit/time/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/activeAsk/script.js",
+      "spirit/type/object/iconAsk/script.js",
+      "spirit/type/object/labelAsk/script.js",
+      "spirit/type/object/manifest/script.js",
+      "spirit/type/object/qAsk/script.js",
+      "spirit/type/object/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/glyph/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/label/script.js",
+      "spirit/type/string/word/script.js"
     ],
-    "requiredBy": [],
+    "requiredBy": [
+      "spirit/script.js"
+    ],
     "testFile": {
-      "hash": "982e2e90bce6a33cf0b3efb8994cfbf36c34f4e6fa4d235e12d2ce6cb9d48ecc",
-      "size": 47049
+      "hash": "5ab9fc318dbc3e11e2dc18fa6962862657cfbff30e8396beae63b9f98bea45f1",
+      "size": 48585
     },
     "tests": [
       {
@@ -81,11 +141,6 @@
         "title": "the same question refuses spirit.contact.faceable, so it can refuse",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "the scratch node comes up",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "the node's api names jobs, so this question can answer",
@@ -228,11 +283,6 @@
         "severity": 0.2
       },
       {
-        "title": "after the first activate node.json holds label, icon and active, nothing else",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a label the node chose first stays, and the rest is copied",
         "green": true,
         "severity": 0.2
@@ -253,11 +303,6 @@
         "severity": 0.2
       },
       {
-        "title": "its row carries intrinsic true",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "app.active on an intrinsic app is refused, by name",
         "green": true,
         "severity": 0.2
@@ -273,37 +318,12 @@
         "severity": 0.2
       },
       {
-        "title": "an intrinsic app with a server of its own is found, its row intrinsic true and its server said",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an intrinsic app with a server is off by default: its row says not active before any press",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "app.active true on an intrinsic app with a server is taken: its row says active and its node.json active true",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "app.active false on an intrinsic app with a server is taken: its row says not active and its node.json active false",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "testicle holds its manifest.json, flat: its icon, its label, intrinsic true and remote false, and nothing else",
         "green": true,
         "severity": 0.4
       },
       {
         "title": "testicle holds no old-format testicle.json: no identity, shell or node in it",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "on the scratch node testicle's row says intrinsic true and not active before any press",
         "green": true,
         "severity": 0.4
       },
@@ -413,22 +433,12 @@
         "severity": 0.2
       },
       {
-        "title": "app.label refuses an empty key",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "app.icon refuses nosuchapp, no app",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "app.icon refuses an empty key",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the node takes app.active for pushOrigin, a cgi app; its row says cgi, with no run and no runOnly",
         "green": true,
         "severity": 0.2
       },
@@ -493,26 +503,6 @@
         "severity": 0.4
       },
       {
-        "title": "pullOrigin's and pushOrigin's work stands in engine/script.js, exporting pullOrigin and pushOrigin",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the push stands in spirit/git/push/script.js, and pushOrigin's engine and publishData's cgi script call it",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "no app requires another: no production file outside pushOrigin names spirit/app/pushOrigin/",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "publishData's work is its cgi/script.js, its agentReadme and measure each <script>/script.js",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "the one-shots' tests moved with their scripts, and none is left under the old names",
         "green": true,
         "severity": 0.4
@@ -543,6 +533,71 @@
         "severity": 0.2
       },
       {
+        "title": "words sharing no letter with it still list it: the words only rank, nothing is cut",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "pullorigin's and pushorigin's work stands in engine/script.js, exporting pullorigin and pushorigin",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the node takes app.active for pushorigin, a cgi app; its row says cgi, with no run and no runOnly",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no app requires another: no production file outside pushorigin names spirit/app/pushorigin/",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the push stands in spirit/git/push/script.js, and pushorigin's engine and publishdata's cgi script call it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "publishdata's work is its cgi/script.js, its agentReadme and measure each <script>/script.js",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its row carries intrinsic true",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "app.label refuses an empty key",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node is up, its apps put back to no press: their node.json kept aside",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the node testicle's row says intrinsic true and not active before any press",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the node takes app.active for pullorigin, a cgi app; its row says cgi, with no run and no runOnly",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "each one-shot holds its manifest.json, its identity of before and nothing else",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "a nested app with a long key is planted and its row comes in the app list",
         "green": true,
         "severity": 0.2
@@ -563,19 +618,29 @@
         "severity": 0.4
       },
       {
-        "title": "words sharing no letter with it still list it: the words only rank, nothing is cut",
+        "title": "an intrinsic app with a server of its own is found, its row intrinsic true and its server said",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the node takes app.active for publishData, a cgi app; its row says cgi, with no run and no runOnly",
-        "green": false,
+        "title": "an intrinsic app with a server is off by default: its row says not active before any press",
+        "green": true,
         "severity": 0.2
       },
       {
-        "title": "each one-shot holds its manifest.json, its identity of before and nothing else",
-        "green": false,
-        "severity": 0.4
+        "title": "app.active true on an intrinsic app with a server is taken: its row says active and its node.json active true",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "app.active false on an intrinsic app with a server is taken: its row says not active and its node.json active false",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "after the first activate node.json holds label, icon and active, nothing else",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
@@ -593,12 +658,53 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": []
+        "tests": [
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -614,11 +720,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -649,11 +750,6 @@
             "title": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "its code names no old search part name",
@@ -687,11 +783,6 @@
           },
           {
             "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
             "green": true,
             "severity": 0.4
           },
@@ -841,11 +932,6 @@
             "severity": 0.4
           },
           {
-            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
-            "green": false,
-            "severity": 0.4
-          },
-          {
             "title": "the app's data.js, or client/script.js in the new format, is there",
             "green": true,
             "severity": 0.4
@@ -896,11 +982,6 @@
             "severity": 0.2
           },
           {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every test gives its time limit, one of the reporter's named limits",
             "green": true,
             "severity": 0.2
@@ -932,11 +1013,6 @@
           },
           {
             "title": "its file is named by its word, never by an old search part name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
           },
@@ -986,11 +1062,6 @@
             "severity": 0.4
           },
           {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "every file in a test folder matches a production file: none is garbage",
             "green": true,
             "severity": 0.4
@@ -1014,11 +1085,6 @@
             "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
@@ -1056,11 +1122,6 @@
             "severity": 0.2
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "a product script is called <name>/script.js",
             "green": true,
             "severity": 0.81
@@ -1079,11 +1140,6 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
-          },
-          {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": false,
-            "severity": 0.4
           },
           {
             "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
@@ -1109,23 +1165,68 @@
             "title": "every hash member of a type is typed spirit.type.string.hex",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

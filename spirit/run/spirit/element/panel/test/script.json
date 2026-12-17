@@ -2,51 +2,43 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/panel/script.js",
-      "hash": "7c07750a30f4c506ae0fe264cfc65282580b55f037c6bd650515b9b6241866db",
-      "size": 8663
+      "hash": "de3365703e4680e5585f9230808374fad3b5565fd1acbefd677ccda1667c0a87",
+      "size": 8653
     },
-    "reds": 14,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
       "spirit.element.panel.create"
     ],
     "requires": [
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headLessBrowser/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
-      "spirit/job/run/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/headLessChrome/script.js",
-      "spirit/testicle/labNodes/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/testResult/script.js",
-      "spirit/type/string/word/script.js"
+      "spirit/element/busyButton/script.js",
+      "spirit/element/icon/script.js",
+      "spirit/element/rowForm/script.js"
     ],
-    "requiredBy": [],
+    "requiredBy": [
+      "spirit/app/contact/element/script.js",
+      "spirit/app/desk/element/desk/script.js",
+      "spirit/app/desk/element/script.js",
+      "spirit/app/file/element/script.js",
+      "spirit/app/icons/element/script.js",
+      "spirit/app/info/element/script.js",
+      "spirit/app/job/element/script.js",
+      "spirit/element/nodeInfo/script.js",
+      "spirit/element/script.js",
+      "spirit/element/search/job/list/script.js",
+      "spirit/element/search/job/script.js",
+      "spirit/element/search/provider/detail/script.js",
+      "spirit/element/search/provider/list/script.js",
+      "spirit/element/search/provider/offer/list/script.js",
+      "spirit/element/search/provider/offer/script.js",
+      "spirit/element/search/provider/script.js",
+      "spirit/element/table/model/list/script.js",
+      "spirit/element/table/persona/row/script.js"
+    ],
     "testFile": {
-      "hash": "6aab402f497ed6a47c63967362da441ecf63ff38ed41ca82b54035de29186a88",
-      "size": 32270
+      "hash": "059175e39fc2ecdabbe00e28f3ccff394bd8176b375e122cd025abb5167aee53",
+      "size": 31386
     },
     "tests": [
       {
@@ -76,11 +68,6 @@
       },
       {
         "title": "no app or element under spirit/ calls navigation.push",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a scratch node comes up",
         "green": true,
         "severity": 0.2
       },
@@ -138,11 +125,6 @@
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "the pane lists the Agent",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "the Agent's detail opens under one bar",
@@ -275,73 +257,88 @@
         "severity": 0.2
       },
       {
+        "title": "the provided node answers, with a notes file planted in its tree",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "the tiles show Files",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "Files opens",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "Files opens over the tiles under one bar, with its icon, its label and ✕",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "the tiles are out of view under Files",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "a file opens over Files, in the same pane",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "the file opens over all of Files, its title bar too: one bar is in view, with an icon, ending in notes.txt",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the list of Files is out of view under the file",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the file's ✕ shows Files again, under its one bar",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "the closed layer is still on the page, out of view",
-        "green": false,
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the list of Files is out of view under the file",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the file's ✕ shows Files again, under its one bar",
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "reopening the file shows what was there: the same layer, not a new one",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "the file's ✕ goes one step back, to Files",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "Files' ✕ goes one more, to the tiles",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "the Files tile opens Files again",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
+        "title": "Files' ✕ goes one more, to the tiles",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
         "title": "Files reopened in the same session shows what was there, with its words kept",
-        "green": false,
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the pane lists the Agent",
+        "green": true,
         "severity": 0.2
       },
       {
@@ -358,8 +355,8 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
-        "size": 4045,
+        "hash": "276c3769ba0562c324292760d1120ed5f5bdff29568833651b97e73c88fcc9ea",
+        "size": 4358,
         "tests": [
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -445,8 +442,8 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -462,11 +459,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -489,17 +481,7 @@
             "severity": 0.5
           },
           {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
             "green": true,
             "severity": 0.4
           },
@@ -519,19 +501,9 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "every verb field that holds a time has the type spirit.type.number.UTC",
@@ -539,22 +511,7 @@
             "severity": 0.4
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "toISOString and toUTCString stand only in the doc writers",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
           },
@@ -827,23 +784,83 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
-          {
-            "title": "it loads, so it can be classified",
-            "green": true,
-            "severity": 0.8
-          },
           {
             "title": "no folder of its path is named with a digit",
             "green": true,
             "severity": 0.9
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
           }
         ]
       }

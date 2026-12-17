@@ -5,7 +5,7 @@
       "hash": "d6d588288c3185c04a303843dc36ac3a923f6dd6dd0f1cd31760211c03447430",
       "size": 20936
     },
-    "reds": 2,
+    "reds": 29,
     "browser": false,
     "node": true,
     "exposed": [
@@ -15,35 +15,332 @@
       "spirit.app.testicle.job.publishdata.measure.rssOf"
     ],
     "requires": [
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/job/publishdata/client/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
+      "spirit/element/testicleWords/script.js",
       "spirit/error/script.js",
       "spirit/fs/coreFiles/script.js",
+      "spirit/fs/fileSystem/script.js",
       "spirit/grant/client/script.js",
       "spirit/grant/script.js",
       "spirit/introSpector/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
       "spirit/peer/client/script.js",
+      "spirit/peer/packet/script.js",
+      "spirit/relayAuth/script.js",
+      "spirit/script.js",
+      "spirit/seal/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
       "spirit/server/app/script.js",
       "spirit/server/app/verbs/script.js",
-      "spirit/streamBundle/script.js"
+      "spirit/streamBundle/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/labNodes/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "8f283eab95ce82b09eb57520fa27424717b65419017b25474015a421a9092332",
-      "size": 8334
+      "hash": "f6a4cd4cb7d051715210df1e8858e8b6fe93daff538d9dac6760ca3badfb16e9",
+      "size": 11150
     },
-    "tests": [],
+    "tests": [
+      {
+        "title": "it exports measure and rssOf",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "rssOf answers this running process's memory, near what node.js says of it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "rssOf answers 0 for a process that has ended",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "handed no divisor, every sender sends 720 / 4 = 180 requests: 180 to its one peer in group 1, 90, 60, 45 and 36 to each peer in ",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "handed no divisor, the 120/720 measurement divides by 4",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the node is watched at rest for 20 s at least, before any other lab node is asked for",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "measure starts with a lab node at rest",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "then two lab nodes stand on a lab relay",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "round 1 of 7 is measured",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "round 2 of 7 is measured",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "round 3 of 7 is measured",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "round 4 of 7 is measured",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "round 5 of 7 is measured",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "what a member costs is measured, on a lab relay of its own",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "measure answers, run on lab nodes and a lab relay",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a node at rest is measured as a figure in MB, above 0 and below this machine's RAM",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay at rest is measured as a figure in bytes, above 0",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "sealing and signing take a share above 0, below the request it is a share of",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a call on its own machine has a median above 0, at most its worst",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a card request through the relay has a median above 0, at most its worst",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "group 1 has a round of one pair, one of two pairs and one of three pairs, all at once on the one relay",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "group 2 has rounds of 3, 4, 5 and 6 nodes, each node sending to every other",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "handed divisor 12, every sender sends 60 requests: 60 to its one peer in group 1, 30, 20, 15 and 12 to each peer in group 2, a r",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the run handed divisor 12 says so in its rounds",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "every round of both groups has its slowest, fastest and average request in ms, slowest at least the average, the average at leas",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "every round of both groups counts its refused posts, a whole number from 0 to its posts",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "every round carries its average queue wait in ms, 0 or more",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "every round carries its average flight in ms, above 0",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "every round's average request is its average wait plus its average flight, within 1 ms",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "every round carries the relay's processor time per request in ms, above 0",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "its answer holds no raw numbers: no list of the iterations",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the say it was handed heard its steps",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "every lab node and relay it took is free again",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "round 6 of 7 is measured",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "round 7 of 7 is measured",
+        "green": true,
+        "severity": 0.2
+      }
+    ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": []
+        "tests": [
+          {
+            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -54,11 +351,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -77,11 +369,6 @@
           },
           {
             "title": "there are scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge",
             "green": true,
             "severity": 0.2
           },
@@ -119,11 +406,6 @@
             "title": "the app's data.js, or client/script.js in the new format, is there",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/",
@@ -271,16 +553,6 @@
             "severity": 0.4
           },
           {
-            "title": "node reads it as a script: node --check passes",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": false,
-            "severity": 0.4
-          },
-          {
             "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
             "green": true,
             "severity": 0.4
@@ -371,16 +643,6 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "no suite says one title twice",
             "green": true,
             "severity": 0.2
@@ -416,19 +678,9 @@
             "severity": 0.5
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a script reaches another only through what spirit.requireScript hands back",
             "green": true,
             "severity": 0.81
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "a quoted string and a plain template are plain titles",
@@ -536,11 +788,6 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "every production script has its own test",
             "green": true,
             "severity": 0.2
@@ -574,23 +821,68 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "node reads it as a script: node --check passes",
+            "green": false,
+            "severity": 0.7
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

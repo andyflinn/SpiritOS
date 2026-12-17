@@ -12,50 +12,79 @@
       "spirit.element.search.testicle.create"
     ],
     "requires": [
+      "spirit/app/client/script.js",
+      "spirit/app/script.js",
       "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headLessBrowser/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
+      "spirit/element/busyButton/script.js",
+      "spirit/element/fieldInput/script.js",
+      "spirit/element/fstat/script.js",
+      "spirit/element/icon/script.js",
+      "spirit/element/row/script.js",
+      "spirit/element/search/file/list/script.js",
+      "spirit/element/search/file/row/script.js",
+      "spirit/element/search/file/script.js",
+      "spirit/element/search/file/tile/script.js",
+      "spirit/element/search/script.js",
+      "spirit/element/search/suite/list/script.js",
+      "spirit/element/search/suite/row/script.js",
+      "spirit/element/search/suite/script.js",
+      "spirit/element/search/testicle/list/script.js",
+      "spirit/element/search/testicle/row/script.js",
       "spirit/element/testicleWords/script.js",
+      "spirit/fs/client/script.js",
       "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
+      "spirit/fs/script.js",
+      "spirit/job/processjob/script.js",
       "spirit/job/run/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
       "spirit/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
       "spirit/server/app/verbs/script.js",
       "spirit/tempFolder/script.js",
       "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
+      "spirit/testicle/planter/script.js",
       "spirit/testicle/testReport/script.js",
+      "spirit/time/script.js",
       "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
       "spirit/type/number/integer/script.js",
       "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
+      "spirit/type/object/suiteSearchAsk/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/object/testicleSearchAsk/script.js",
+      "spirit/type/object/textKeyPage/script.js",
       "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
       "spirit/type/string/file/script.js",
+      "spirit/type/string/file/script/script.js",
+      "spirit/type/string/file/script/testicle/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
       "spirit/type/string/testResult/script.js",
-      "spirit/type/string/word/script.js"
+      "spirit/type/string/word/script.js",
+      "spirit/word/script.js"
     ],
-    "requiredBy": [],
+    "requiredBy": [
+      "spirit/app/testicle/element/script.js"
+    ],
     "testFile": {
-      "hash": "a394992d9567c625f8abeb82ed108b2d86412985152c70c947fed5f59a56c687",
-      "size": 41730
+      "hash": "e8a2da01ccc35125dd3aa5b3a4cc33ec7bec8ce53ff8caef40d48feeb6803ffd",
+      "size": 43237
     },
     "tests": [
       {
         "title": "spirit/element/search/testicle/script.js is there",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a scratch node comes up with testicle on",
         "green": true,
         "severity": 0.2
       },
@@ -95,81 +124,6 @@
         "severity": 0.2
       },
       {
-        "title": "green is pressed on the fresh page, and both filters are on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with both filters on, the reds show first",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with both filters on, one answer shows, far fewer than the 171 tests, and the page asks for no more",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with green off, the failures one answer holds show, and no success",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with red off and green on, the successes one answer holds show, and no failure",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "choosing a script asks the server again, so with alpha chosen and green alone, alpha's quiet pass shows",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the script unselected, alpha's own suite chosen and green alone, alpha's quiet pass shows",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the suite is unselected, and red and green are both on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "typed words show the tests they find: \"quokka\" shows the quiet pass",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "typed words show the tests they find: \"fails\" shows failures",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the words cleared, the reds show first again",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "destroy leaves the fresh search's container empty",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a fresh page opens the search again with no words and no selector",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "when opened with no words and no selector, the reds one answer holds show, and no success",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "when opened, the reds show the most severe first",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "tests of the planted scripts are set on the node",
         "green": true,
         "severity": 0.2
@@ -180,17 +134,17 @@
         "severity": 0.2
       },
       {
-        "title": "green is pressed, and both filters are on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "when opened, it shows the reds, every one of gamma's 2, in its one answer",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "when opened, it shows reds only, the most severe first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "green is pressed, and both filters are on",
         "green": true,
         "severity": 0.2
       },
@@ -210,31 +164,6 @@
         "severity": 0.2
       },
       {
-        "title": "the third column is the title, shown in full",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the fourth column is the script as testicleWords names it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the fifth column is the suite as testicleWords names it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "hovering over a script name shows its full name",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "hovering over a suite name shows its full name",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "typed words show the tests they find, the best match first",
         "green": true,
         "severity": 0.2
@@ -250,7 +179,12 @@
         "severity": 0.2
       },
       {
-        "title": "every one of its five column headers is a sort trigger",
+        "title": "the second column is the severity with two decimals, 0.00 and 1.00 too",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "hovering over a script name shows its full name",
         "green": true,
         "severity": 0.2
       },
@@ -260,7 +194,17 @@
         "severity": 0.2
       },
       {
-        "title": "the second column is the severity with two decimals, 0.00 and 1.00 too",
+        "title": "the third column is the title, shown in full",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the fourth column is the script as testicleWords names it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the fifth column is the suite as testicleWords names it",
         "green": true,
         "severity": 0.2
       },
@@ -270,7 +214,17 @@
         "severity": 0.2
       },
       {
+        "title": "hovering over a suite name shows its full name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "a press on the script header sorts the rows by it, a second press the other way",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every one of its five column headers is a sort trigger",
         "green": true,
         "severity": 0.2
       },
@@ -385,6 +339,91 @@
         "severity": 0.2
       },
       {
+        "title": "a fresh page opens the search again with no words and no selector",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when opened with no words and no selector, the reds one answer holds show, and no success",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when opened, the reds show the most severe first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "green is pressed on the fresh page, and both filters are on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with both filters on, the reds show first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with both filters on, one answer shows, far fewer than the 171 tests, and the page asks for no more",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with green off, the failures one answer holds show, and no success",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with red off and green on, the successes one answer holds show, and no failure",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "choosing a script asks the server again, so with alpha chosen and green alone, alpha's quiet pass shows",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the script unselected, alpha's own suite chosen and green alone, alpha's quiet pass shows",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the suite is unselected, and red and green are both on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "typed words show the tests they find: \"quokka\" shows the quiet pass",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "typed words show the tests they find: \"fails\" shows failures",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the words cleared, the reds show first again",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "destroy leaves the fresh search's container empty",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node comes up again with testicle on and its data set aside",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -398,8 +437,8 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
-        "size": 4045,
+        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
+        "size": 4358,
         "tests": [
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -477,11 +516,6 @@
             "severity": 0.4
           },
           {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
-            "green": true,
-            "severity": 0.8
-          },
-          {
             "title": "destroyed, it lets every subscription it made go",
             "green": true,
             "severity": 0.4
@@ -520,13 +554,78 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "each search is mounted, planted and opened on a page of its own",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the list's box has a stated size, from its pane and not from its rows",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "when the list is scrolled, its title and buttons stay at the top",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a planted long value in a row wraps or clips, and nothing shows past the row's edge",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the detail keeps a planted long value inside its panel, and scrolls when taller",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with two details open and one closed, the other still draws in its own panel in a page",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the selector's dropdown stays inside the window when opened near the right and bottom edges",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the detail's title bar stays pinned when it scrolls",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the selector, given the pane face, draws its own list in the pane",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are searches to judge, a scratch node and a Chrome page",
+            "green": true,
+            "severity": 0.2
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -542,11 +641,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -569,17 +663,7 @@
             "severity": 0.5
           },
           {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
             "green": true,
             "severity": 0.4
           },
@@ -599,19 +683,9 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
@@ -622,16 +696,6 @@
             "title": "every verb field that holds a time has the type spirit.type.number.UTC",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "toISOString and toUTCString stand only in the doc writers",
@@ -725,11 +789,6 @@
           },
           {
             "title": "none of its require paths breaks the rule",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
           },
@@ -982,23 +1041,83 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

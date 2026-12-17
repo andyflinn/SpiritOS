@@ -70,7 +70,7 @@ function platformName() {
   }
   return process.platform;
 }
-var MEMBER_IDLE_BYTES = { ubuntu: 46521, windows: 66330, wsl: 51978 };
+var MEMBER_IDLE_BYTES = { ubuntu: 46521, windows: 53502, wsl: 51978 };
 function ownIdleBytes() {
   return MEMBER_IDLE_BYTES[platformName()] ||
     Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES).map(function (k) { return MEMBER_IDLE_BYTES[k]; }));

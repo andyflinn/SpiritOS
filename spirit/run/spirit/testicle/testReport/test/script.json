@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/testReport/script.js",
-      "hash": "ab972844bde90db5d69d25d469ed1fb8a3576819c9d2b7809a7e6cad7e30afd0",
-      "size": 19118
+      "hash": "dfcde0bf343d00e19f9125a3d90936c59fb912d8a5960b1bd285d64b73565594",
+      "size": 23308
     },
     "reds": 0,
     "browser": false,
@@ -22,27 +22,40 @@
       "spirit.testicle.testReport.reportSuccessFailureCount",
       "spirit.testicle.testReport.run",
       "spirit.testicle.testReport.startTest",
-      "spirit.testicle.testReport.successCount"
+      "spirit.testicle.testReport.successCount",
+      "spirit.testicle.testReport.waits"
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
       "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
       "spirit/element/testicleWords/script.js",
       "spirit/error/script.js",
       "spirit/fs/coreFiles/script.js",
+      "spirit/fs/fileSystem/script.js",
       "spirit/grant/client/script.js",
       "spirit/grant/script.js",
       "spirit/introSpector/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
       "spirit/peer/client/script.js",
+      "spirit/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
       "spirit/server/app/script.js",
       "spirit/server/app/verbs/script.js",
       "spirit/streamBundle/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/hidden/script.js",
       "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
       "spirit/type/number/integer/script.js",
       "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
       "spirit/type/string/description/script.js",
       "spirit/type/string/file/script.js",
       "spirit/type/string/fileContent/script.js",
@@ -52,128 +65,150 @@
       "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
-      "spirit/app/agent/element/script.js",
-      "spirit/app/chat/element/contactLabel/script.js",
-      "spirit/app/chat/element/script.js",
-      "spirit/app/contact/element/script.js",
+      "spirit/api/openaichat/script.js",
+      "spirit/app/agent/engine/script.js",
+      "spirit/app/agent/run/script.js",
+      "spirit/app/agent/script.js",
+      "spirit/app/agent/server/script.js",
+      "spirit/app/chat/engine/script.js",
+      "spirit/app/chat/type/object/chatReadAsk/script.js",
+      "spirit/app/chat/type/object/chatSearchAsk/script.js",
+      "spirit/app/chat/type/object/labelKeyPage/script.js",
+      "spirit/app/chat/type/object/lineKept/script.js",
+      "spirit/app/chat/type/object/lineReceiveAsk/script.js",
+      "spirit/app/chat/type/object/lineWriteAsk/script.js",
+      "spirit/app/chat/type/object/lineWritten/script.js",
+      "spirit/app/client/script.js",
+      "spirit/app/cognitivejob/element/script.js",
       "spirit/app/desk/element/desk/script.js",
       "spirit/app/desk/element/deskDetails/script.js",
-      "spirit/app/desk/element/script.js",
+      "spirit/app/desk/engine/script.js",
+      "spirit/app/desk/script.js",
+      "spirit/app/desk/type/object/boxWriteAsk/script.js",
+      "spirit/app/desk/type/object/boxWritten/script.js",
+      "spirit/app/desk/type/object/change/script.js",
+      "spirit/app/desk/type/object/chatAddAsk/script.js",
+      "spirit/app/desk/type/object/chatReplyAsk/script.js",
+      "spirit/app/desk/type/object/chatSearchAsk/script.js",
+      "spirit/app/desk/type/object/checkAddAsk/script.js",
+      "spirit/app/desk/type/object/checkSetAsk/script.js",
+      "spirit/app/desk/type/object/deskPressAbandonAsk/script.js",
+      "spirit/app/desk/type/object/goalAddAsk/script.js",
+      "spirit/app/desk/type/object/idAsk/script.js",
+      "spirit/app/desk/type/object/itemAddAsk/script.js",
+      "spirit/app/desk/type/object/itemBox/script.js",
+      "spirit/app/desk/type/object/itemChat/script.js",
+      "spirit/app/desk/type/object/itemChecks/script.js",
+      "spirit/app/desk/type/object/itemFacts/script.js",
+      "spirit/app/desk/type/object/itemPage/script.js",
+      "spirit/app/desk/type/object/itemRenameAsk/script.js",
+      "spirit/app/desk/type/object/itemStatusAsk/script.js",
+      "spirit/app/desk/type/object/itemsSearchAsk/script.js",
+      "spirit/app/desk/type/object/newItem/script.js",
       "spirit/app/file/element/script.js",
       "spirit/app/grants/element/script.js",
-      "spirit/app/icons/element/script.js",
-      "spirit/app/info/element/script.js",
+      "spirit/app/icons/cgi/script.js",
+      "spirit/app/icons/engine/script.js",
+      "spirit/app/icons/script.js",
+      "spirit/app/icons/type/object/glyphAsk/script.js",
+      "spirit/app/icons/type/object/glyphKeywordsAsk/script.js",
+      "spirit/app/icons/type/object/iconAdded/script.js",
+      "spirit/app/icons/type/object/iconChanged/script.js",
+      "spirit/app/icons/type/object/iconDeleted/script.js",
+      "spirit/app/icons/type/object/iconFound/script.js",
+      "spirit/app/icons/type/object/iconPage/script.js",
       "spirit/app/introSpector/element/script.js",
-      "spirit/app/job/element/script.js",
-      "spirit/app/join/element/script.js",
-      "spirit/app/media/element/script.js",
+      "spirit/app/introspector/element/script.js",
+      "spirit/app/manager/script.js",
       "spirit/app/monitor/element/script.js",
-      "spirit/app/provider/element/script.js",
-      "spirit/app/starter/element/script.js",
+      "spirit/app/pullorigin/engine/script.js",
+      "spirit/app/pullorigin/script.js",
+      "spirit/app/pushorigin/script.js",
+      "spirit/app/script.js",
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/cgi/script.js",
       "spirit/app/testicle/cognitive/job/gaps/element/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/script.js",
       "spirit/app/testicle/element/script.js",
       "spirit/app/testicle/job/analyze/script.js",
-      "spirit/app/text/element/script.js",
-      "spirit/element/appInstaller/script.js",
-      "spirit/element/bundleEditor/script.js",
-      "spirit/element/changeMyDescription/script.js",
-      "spirit/element/changeMyLabel/script.js",
+      "spirit/app/testicle/job/classify/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/job/publishdata/cgi/script.js",
+      "spirit/app/testicle/job/publishdata/measure/script.js",
+      "spirit/app/testicle/job/publishdata/script.js",
+      "spirit/app/testicle/job/run/script.js",
+      "spirit/app/testicle/lab/script.js",
+      "spirit/app/testicle/pages/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/app/testicle/server/script.js",
+      "spirit/app/testicle/testAll/script.js",
+      "spirit/app/testicle/testicle/script.js",
+      "spirit/bundle/entry/script.js",
+      "spirit/bundle/server/script.js",
+      "spirit/client/script.js",
+      "spirit/console/loop/script.js",
+      "spirit/contact/faceHome/script.js",
+      "spirit/contact/hub/script.js",
+      "spirit/contact/script.js",
+      "spirit/contact/server/script.js",
       "spirit/element/chatPane/script.js",
-      "spirit/element/cognitiveJobEditor/script.js",
-      "spirit/element/faceForm/script.js",
-      "spirit/element/introSpector/script.js",
-      "spirit/element/inviteForm/script.js",
-      "spirit/element/joinForm/script.js",
-      "spirit/element/joinList/script.js",
-      "spirit/element/mdViewer/script.js",
-      "spirit/element/monitor/job/connections/script.js",
       "spirit/element/monitor/job/cpu/script.js",
-      "spirit/element/monitor/job/delay/script.js",
-      "spirit/element/monitor/job/memory/script.js",
-      "spirit/element/monitor/job/running/script.js",
-      "spirit/element/monitor/job/script.js",
-      "spirit/element/monitor/job/uptime/script.js",
-      "spirit/element/monitor/task/script.js",
       "spirit/element/monitor/value/script.js",
-      "spirit/element/nodeInfo/script.js",
       "spirit/element/oneShotJobElement/script.js",
-      "spirit/element/panel/script.js",
-      "spirit/element/rotateKey/script.js",
-      "spirit/element/rowForm/script.js",
       "spirit/element/script.js",
       "spirit/element/search/app/changeAppIcon/script.js",
-      "spirit/element/search/app/changeAppLabel/script.js",
-      "spirit/element/search/app/detail/script.js",
       "spirit/element/search/app/list/script.js",
-      "spirit/element/search/app/row/script.js",
       "spirit/element/search/app/rowFormAppActive/script.js",
-      "spirit/element/search/app/rowFormToggle/script.js",
       "spirit/element/search/app/script.js",
       "spirit/element/search/app/serverDEBUG/script.js",
-      "spirit/element/search/app/tile/script.js",
-      "spirit/element/search/branch/detail/script.js",
-      "spirit/element/search/branch/list/script.js",
-      "spirit/element/search/branch/row/script.js",
-      "spirit/element/search/branch/script.js",
-      "spirit/element/search/branch/selector/script.js",
-      "spirit/element/search/branch/verb/script.js",
-      "spirit/element/search/bundle/detail/script.js",
-      "spirit/element/search/bundle/entry/list/script.js",
-      "spirit/element/search/bundle/entry/row/script.js",
       "spirit/element/search/bundle/list/script.js",
-      "spirit/element/search/bundle/row/script.js",
       "spirit/element/search/contact/detail/script.js",
-      "spirit/element/search/contact/list/script.js",
       "spirit/element/search/contact/row/script.js",
-      "spirit/element/search/contact/script.js",
       "spirit/element/search/file/detail/script.js",
-      "spirit/element/search/file/list/script.js",
-      "spirit/element/search/file/row/script.js",
-      "spirit/element/search/file/script.js",
-      "spirit/element/search/file/tile/script.js",
       "spirit/element/search/grant/detail/script.js",
-      "spirit/element/search/grant/grantsPanel/script.js",
-      "spirit/element/search/grant/list/script.js",
-      "spirit/element/search/grant/row/script.js",
-      "spirit/element/search/grant/script.js",
       "spirit/element/search/icon/list/script.js",
-      "spirit/element/search/icon/row/script.js",
-      "spirit/element/search/icon/script.js",
-      "spirit/element/search/job/detail/script.js",
       "spirit/element/search/job/list/script.js",
-      "spirit/element/search/job/row/script.js",
-      "spirit/element/search/provider/detail/script.js",
       "spirit/element/search/provider/list/script.js",
-      "spirit/element/search/provider/offer/detail/script.js",
       "spirit/element/search/provider/offer/list/script.js",
-      "spirit/element/search/provider/offer/row/script.js",
-      "spirit/element/search/provider/row/script.js",
+      "spirit/element/search/provider/offer/script.js",
       "spirit/element/search/script.js",
       "spirit/element/search/script/detail/script.js",
-      "spirit/element/search/script/row/script.js",
-      "spirit/element/search/script/script.js",
       "spirit/element/search/suite/list/script.js",
-      "spirit/element/search/suite/row/script.js",
       "spirit/element/search/suite/script.js",
       "spirit/element/search/testicle/detail/script.js",
       "spirit/element/search/testicle/list/script.js",
-      "spirit/element/search/testicle/row/script.js",
       "spirit/element/search/testicle/script.js",
+      "spirit/element/slider/script.js",
       "spirit/element/statusBox/script.js",
-      "spirit/element/table/list/script.js",
-      "spirit/element/table/model/list/script.js",
-      "spirit/element/table/model/row/script.js",
-      "spirit/element/table/persona/list/script.js",
       "spirit/element/table/persona/row/script.js",
       "spirit/element/table/row/script.js",
-      "spirit/element/testicleSetting/script.js",
       "spirit/element/testicleWords/script.js",
-      "spirit/element/workBench/script.js",
+      "spirit/fs/node/script.js",
+      "spirit/fs/script.js",
+      "spirit/fs/server/script.js",
+      "spirit/git/push/script.js",
+      "spirit/grant/auth/script.js",
+      "spirit/job/engine/script.js",
+      "spirit/job/run/script.js",
+      "spirit/job/script.js",
+      "spirit/listLimiter/script.js",
+      "spirit/net/script.js",
+      "spirit/peer/post/script.js",
+      "spirit/peer/script.js",
+      "spirit/peer/server/script.js",
+      "spirit/provider/proxy/script.js",
+      "spirit/relay/processor/script.js",
+      "spirit/relay/script.js",
+      "spirit/relayRequest/script.js",
+      "spirit/script.js",
+      "spirit/server/app/script.js",
       "spirit/server/script.js",
-      "spirit/shell/boot/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/pageMount/script.js",
       "spirit/testicle/run/browser/script.js",
       "spirit/testicle/run/node/script.js",
       "spirit/testicle/run/none/script.js",
+      "spirit/testicle/scriptClassify/script.js",
       "spirit/testicle/test/any/branchFileRules/script.js",
       "spirit/testicle/test/any/branchRules/script.js",
       "spirit/testicle/test/any/branchWordRules/script.js",
@@ -190,7 +225,9 @@
       "spirit/testicle/test/any/elementCodeRules/script.js",
       "spirit/testicle/test/any/elementHomeRules/script.js",
       "spirit/testicle/test/any/fullPathRules/script.js",
+      "spirit/testicle/test/any/hashFieldRules/script.js",
       "spirit/testicle/test/any/inputFieldRules/script.js",
+      "spirit/testicle/test/any/jobAliveRules/script.js",
       "spirit/testicle/test/any/labNodeRules/script.js",
       "spirit/testicle/test/any/labRules/script.js",
       "spirit/testicle/test/any/mergeRules/script.js",
@@ -212,7 +249,9 @@
       "spirit/testicle/test/any/typeNameRules/script.js",
       "spirit/testicle/test/any/typeRules/script.js",
       "spirit/testicle/test/any/vendoredRules/script.js",
+      "spirit/testicle/test/any/verbAnswerRules/script.js",
       "spirit/testicle/test/any/verbIdRules/script.js",
+      "spirit/testicle/test/any/verbNameRules/script.js",
       "spirit/testicle/test/any/verbOpRules/script.js",
       "spirit/testicle/test/app/any/appAppRules/script.js",
       "spirit/testicle/test/app/any/appTreeRules/script.js",
@@ -225,11 +264,142 @@
       "spirit/testicle/test/browser/searchPageRules/script.js",
       "spirit/testicle/test/browser/testiclePageRules/script.js",
       "spirit/testicle/test/node/placeRules/script.js",
-      "spirit/testicle/test/node/testicleCheckRules/script.js"
+      "spirit/testicle/test/node/testicleCheckRules/script.js",
+      "spirit/testicle/verbRequest/script.js",
+      "spirit/type/object/acquireAsk/script.js",
+      "spirit/type/object/activeAsk/script.js",
+      "spirit/type/object/addAsk/script.js",
+      "spirit/type/object/allowed/script.js",
+      "spirit/type/object/apiAnswer/script.js",
+      "spirit/type/object/blockAsk/script.js",
+      "spirit/type/object/branchList/script.js",
+      "spirit/type/object/bundleEntryKey/script.js",
+      "spirit/type/object/bundleKey/script.js",
+      "spirit/type/object/bundleSearchAsk/script.js",
+      "spirit/type/object/cardAsk/script.js",
+      "spirit/type/object/claimAsk/script.js",
+      "spirit/type/object/claimedSeat/script.js",
+      "spirit/type/object/complainAsk/script.js",
+      "spirit/type/object/completeAsk/script.js",
+      "spirit/type/object/completion/script.js",
+      "spirit/type/object/contactAcquired/script.js",
+      "spirit/type/object/contactAddAsk/script.js",
+      "spirit/type/object/contactForgotten/script.js",
+      "spirit/type/object/contactKeep/script.js",
+      "spirit/type/object/contactLabel/script.js",
+      "spirit/type/object/contactLabelAsk/script.js",
+      "spirit/type/object/contactSearchAsk/script.js",
+      "spirit/type/object/createAsk/script.js",
+      "spirit/type/object/debugAsk/script.js",
+      "spirit/type/object/deleteAsk/script.js",
+      "spirit/type/object/eventKind/script.js",
+      "spirit/type/object/exposedList/script.js",
+      "spirit/type/object/exposedSetAsk/script.js",
+      "spirit/type/object/faceAsk/script.js",
+      "spirit/type/object/faceCallAsk/script.js",
+      "spirit/type/object/faceEventsAsk/script.js",
+      "spirit/type/object/faceLoginAsk/script.js",
+      "spirit/type/object/faceableAsk/script.js",
+      "spirit/type/object/faceableKey/script.js",
+      "spirit/type/object/fetchAsk/script.js",
+      "spirit/type/object/fileText/script.js",
+      "spirit/type/object/fsSearchAsk/script.js",
+      "spirit/type/object/gapsRunAsk/script.js",
+      "spirit/type/object/getAsk/script.js",
+      "spirit/type/object/grantKey/script.js",
+      "spirit/type/object/heard/script.js",
+      "spirit/type/object/iconAsk/script.js",
+      "spirit/type/object/idAsk/script.js",
+      "spirit/type/object/idKeyPage/script.js",
+      "spirit/type/object/jobCancelAsk/script.js",
+      "spirit/type/object/jobGetAsk/script.js",
+      "spirit/type/object/jobPublished/script.js",
+      "spirit/type/object/jobRunAnswer/script.js",
+      "spirit/type/object/jobRunAsk/script.js",
+      "spirit/type/object/joinAsk/script.js",
+      "spirit/type/object/keyPathAsk/script.js",
+      "spirit/type/object/lab/script.js",
+      "spirit/type/object/labHandAsk/script.js",
+      "spirit/type/object/labSlot/script.js",
+      "spirit/type/object/labelAsk/script.js",
+      "spirit/type/object/leaveAsk/script.js",
+      "spirit/type/object/listenerAsk/script.js",
+      "spirit/type/object/modelAddAsk/script.js",
+      "spirit/type/object/modelFill/script.js",
+      "spirit/type/object/modelFillAsk/script.js",
+      "spirit/type/object/modelRow/script.js",
+      "spirit/type/object/modelSearchAsk/script.js",
+      "spirit/type/object/modelSetAsk/script.js",
+      "spirit/type/object/modelsAsk/script.js",
+      "spirit/type/object/offerAddAsk/script.js",
+      "spirit/type/object/offerRow/script.js",
+      "spirit/type/object/offerSearchAsk/script.js",
+      "spirit/type/object/pathAsk/script.js",
+      "spirit/type/object/peerbranchsearchRunAsk/script.js",
+      "spirit/type/object/personaAddAsk/script.js",
+      "spirit/type/object/personaRow/script.js",
+      "spirit/type/object/personaSearchAsk/script.js",
+      "spirit/type/object/personaSetAsk/script.js",
+      "spirit/type/object/postAsk/script.js",
+      "spirit/type/object/posted/script.js",
+      "spirit/type/object/preferencesAnswer/script.js",
+      "spirit/type/object/preferencesAsk/script.js",
+      "spirit/type/object/providerAddAsk/script.js",
+      "spirit/type/object/providerRow/script.js",
+      "spirit/type/object/providerSetAsk/script.js",
+      "spirit/type/object/publicKeyAsk/script.js",
+      "spirit/type/object/publishAsk/script.js",
+      "spirit/type/object/qAsk/script.js",
+      "spirit/type/object/remoteAsk/script.js",
+      "spirit/type/object/remoteNodes/script.js",
+      "spirit/type/object/replyAsk/script.js",
+      "spirit/type/object/revoked/script.js",
+      "spirit/type/object/rowId/script.js",
+      "spirit/type/object/runAllCancelled/script.js",
+      "spirit/type/object/runLimit/script.js",
+      "spirit/type/object/saveAsk/script.js",
+      "spirit/type/object/scriptAsk/script.js",
+      "spirit/type/object/scriptRow/script.js",
+      "spirit/type/object/scriptSetAsk/script.js",
+      "spirit/type/object/searchAsk/script.js",
+      "spirit/type/object/setAsk/script.js",
+      "spirit/type/object/setDescriptionAsk/script.js",
+      "spirit/type/object/setNameAsk/script.js",
+      "spirit/type/object/started/script.js",
+      "spirit/type/object/streamAsk/script.js",
+      "spirit/type/object/streamKind/script.js",
+      "spirit/type/object/subscribeAsk/script.js",
+      "spirit/type/object/subscribed/script.js",
+      "spirit/type/object/suiteSearchAsk/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testHolder/script.js",
+      "spirit/type/object/testRenamed/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleHoldAsk/script.js",
+      "spirit/type/object/testicleRenameAsk/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/object/testicleRunAsk/script.js",
+      "spirit/type/object/testicleSearchAsk/script.js",
+      "spirit/type/object/testicleTimeLimitAsk/script.js",
+      "spirit/type/object/textAsk/script.js",
+      "spirit/type/object/textKeyPage/script.js",
+      "spirit/type/object/thinking/script.js",
+      "spirit/type/object/unsubscribed/script.js",
+      "spirit/type/object/verbAsk/script.js",
+      "spirit/type/object/verbList/script.js",
+      "spirit/type/object/verbsDebugAsk/script.js",
+      "spirit/type/string/effortName/script.js",
+      "spirit/type/string/file/script/script.js",
+      "spirit/type/string/linklabel/script.js",
+      "spirit/type/string/path/script.js",
+      "spirit/type/string/route/script.js",
+      "spirit/type/string/routeSelect/script.js",
+      "spirit/word/script.js"
     ],
     "testFile": {
-      "hash": "fe6e87e8e1f70a45bff02916c4f508d8dea43078a62eb6ba485c81a23a84cb9b",
-      "size": 39756
+      "hash": "dac4c2384ae8dbf495a3d75a7e076017f29cd424b75d9088d8b2cfa1b1c8294c",
+      "size": 50402
     },
     "tests": [
       {
@@ -288,11 +458,6 @@
         "severity": 0.4
       },
       {
-        "title": "the completion line counts every test, and the exit code says a test failed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a report carries the tested script and the suite, scoped to run://",
         "green": true,
         "severity": 0.2
@@ -339,11 +504,6 @@
       },
       {
         "title": "a suite that says a title twice runs",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a title said twice in a suite runs both times, and the suite reports success false with the reason duplicate",
         "green": true,
         "severity": 0.2
       },
@@ -433,6 +593,91 @@
         "severity": 0.4
       },
       {
+        "title": "a suite reports its success or failure for its script once, through spirit.app.testicle.suite.set",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a general test reports success once per script: the one that held true, the one that failed false",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "every one of the 100 reports reaches the node within a second of its test ending",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the suite's success reaches the node only after every report of its tests",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the report of a test that held carries ms, a whole number of milliseconds of 0 or more",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite given its tests best times runs to its end",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test that takes as long as its best time passes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with no best time keeps its fixed number and passes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a best time above the fixed number never loosens it: 1500 ms past a 1000 ms fixed limit is red",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite whose tests have no time, or a long one, runs to its end",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with no time that takes 3600 ms is red, a hang, as at 2500 ms",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with no time that never answers is red, a hang",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with a best time gets no step: 1500 ms against a best of 100 ms is red",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test inside its fixed limit passes and says nothing of needing more",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a general test with a row that has a suite of its own runs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the next script does not wait for the reports of the one before it: the 50 tests of five scripts end within 2 s though each repo",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "each script's suite.set reaches the node after every result of that script, and once",
+        "green": true,
+        "severity": 0.6
+      },
+      {
         "title": "each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once",
         "green": true,
         "severity": 0.2
@@ -443,12 +688,17 @@
         "severity": 0.4
       },
       {
-        "title": "a suite reports its success or failure for its script once, through spirit.app.testicle.suite.set",
+        "title": "a row run with opts.suite is reported under that suite",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "a general test reports success once per script: the one that held true, the one that failed false",
+        "title": "a row run with no opts.suite is reported under the suite file that ran it, as before",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a red row filed under a suite of its own makes that suite's verdict red, and leaves the verdict of the suite file that ran it gr",
         "green": true,
         "severity": 0.4
       },
@@ -493,59 +743,9 @@
         "severity": 0.2
       },
       {
-        "title": "every one of the 100 reports reaches the node within a second of its test ending",
+        "title": "a title said twice in a suite runs both times, and the suite reports success false with the reason duplicate",
         "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the suite's success reaches the node only after every report of its tests",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the report of a test that held carries ms, a whole number of milliseconds of 0 or more",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a suite given its tests best times runs to its end",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test that takes as long as its best time passes",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test that takes four times its best time is red, as a hang, its limit being 1.5 times the best",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test with no best time keeps its fixed number and passes",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a tiny best time never gives a limit below 100 ms: 250 ms is red",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a tiny best time never gives a limit below 100 ms: 40 ms passes",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a best time above the fixed number never loosens it: 1500 ms past a 1000 ms fixed limit is red",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a suite whose tests have no time, or a long one, runs to its end",
-        "green": true,
-        "severity": 0.4
+        "severity": 0.2
       },
       {
         "title": "a test with no time that takes 1500 ms against its fixed 1000 is red at once: one try, no doubled limit",
@@ -558,39 +758,74 @@
         "severity": 0.4
       },
       {
-        "title": "a test with no time that takes 3600 ms is red, a hang, as at 2500 ms",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test with no time that never answers is red, a hang",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test with a best time gets no step: 1500 ms against a best of 100 ms is red",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test inside its fixed limit passes and says nothing of needing more",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a general test with a row that has a suite of its own runs",
+        "title": "the completion line counts every test, the reporter's own no-sleep row too, and the exit code says a test failed",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a row run with opts.suite is reported under that suite",
+        "title": "a test's result reaches the node before the next test, blocking the process for three seconds, ends",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a planted suite of five scripts, ten quick tests each, runs against a node that takes 90 ms to answer each report, under the bar",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite whose test waits out a timer of 150 ms, whatever its callback, gets the reporter's own test row, no test sleeps on a fix",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a suite that waits only for conditions under limits it clears, and pauses under 100 ms, gets that row green",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a test that runs past five times its best time, and past 2 s, is red, as a hang",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "a row run with no opts.suite is reported under the suite file that ran it, as before",
+        "title": "a test that takes four times its best time passes, as on a busy machine, its limit being five times the best",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a tiny best time gives a limit of 2 s: 2400 ms is red",
         "green": true,
         "severity": 0.4
+      },
+      {
+        "title": "a test written with a long limit keeps half of it, however small its best time: 2700 ms against 6000 passes",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a tiny best time never gives a limit below 2 s: 1500 ms passes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite whose tests wait for the world runs to its end",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "what a test waits for the world is not its own time: 1500 ms of it against a limit of 1000 is green",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "after the world came, the limit counts on: 1400 ms of its own against 1000 is red",
+        "green": true,
+        "severity": 0.6
       },
       {
         "title": "it leaves no temp folder behind",
@@ -606,18 +841,23 @@
     "generalTests": [
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

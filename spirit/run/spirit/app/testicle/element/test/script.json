@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/element/script.js",
-      "hash": "d53ec7c2ec3712baddc2f9e799caf8a011d4669f3619e5dc7c93ea15fa3e4807",
-      "size": 21023
+      "hash": "b283caaa6014123fc962528585587a074f278750b4d3c3c5fbd1560530c9e903",
+      "size": 23654
     },
-    "reds": 58,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
@@ -13,38 +13,109 @@
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/client/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/element/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/job/publishdata/client/script.js",
+      "spirit/app/testicle/job/publishdata/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
+      "spirit/element/armingButton/script.js",
+      "spirit/element/busyButton/script.js",
+      "spirit/element/codeMirror.js",
+      "spirit/element/cognitiveTab/script.js",
+      "spirit/element/fieldInput/script.js",
+      "spirit/element/fstat/script.js",
+      "spirit/element/icon/script.js",
+      "spirit/element/introSpector/script.js",
+      "spirit/element/monitor/task/script.js",
+      "spirit/element/monitor/value/script.js",
+      "spirit/element/oneShotJobElement/script.js",
+      "spirit/element/row/script.js",
+      "spirit/element/rowForm/script.js",
+      "spirit/element/search/app/rowFormToggle/script.js",
+      "spirit/element/search/branch/detail/script.js",
+      "spirit/element/search/branch/list/script.js",
+      "spirit/element/search/branch/row/script.js",
+      "spirit/element/search/branch/selector/script.js",
+      "spirit/element/search/branch/verb/script.js",
+      "spirit/element/search/contact/list/script.js",
+      "spirit/element/search/contact/row/script.js",
+      "spirit/element/search/file/list/script.js",
+      "spirit/element/search/file/row/script.js",
+      "spirit/element/search/file/script.js",
+      "spirit/element/search/file/tile/script.js",
+      "spirit/element/search/script.js",
+      "spirit/element/search/script/detail/script.js",
+      "spirit/element/search/script/row/script.js",
+      "spirit/element/search/script/script.js",
+      "spirit/element/search/suite/list/script.js",
+      "spirit/element/search/suite/row/script.js",
+      "spirit/element/search/suite/script.js",
+      "spirit/element/search/testicle/detail/script.js",
+      "spirit/element/search/testicle/list/script.js",
+      "spirit/element/search/testicle/row/script.js",
+      "spirit/element/search/testicle/script.js",
+      "spirit/element/statusBox/script.js",
+      "spirit/element/tabContainer/script.js",
+      "spirit/element/testicleSetting/script.js",
       "spirit/element/testicleWords/script.js",
+      "spirit/element/workBench/script.js",
+      "spirit/fs/client/script.js",
       "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
+      "spirit/fs/script.js",
+      "spirit/job/client/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
+      "spirit/job/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
       "spirit/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
       "spirit/server/app/verbs/script.js",
       "spirit/tempFolder/script.js",
       "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
+      "spirit/testicle/planter/script.js",
       "spirit/testicle/testReport/script.js",
+      "spirit/time/script.js",
       "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
       "spirit/type/number/integer/script.js",
       "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
+      "spirit/type/object/fileText/script.js",
+      "spirit/type/object/pathAsk/script.js",
+      "spirit/type/object/preferencesAnswer/script.js",
+      "spirit/type/object/preferencesAsk/script.js",
+      "spirit/type/object/suiteSearchAsk/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testiclePreferences/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/object/testicleSearchAsk/script.js",
+      "spirit/type/object/textAsk/script.js",
+      "spirit/type/object/textKeyPage/script.js",
       "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
       "spirit/type/string/file/script.js",
+      "spirit/type/string/file/script/script.js",
+      "spirit/type/string/file/script/testicle/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
+      "spirit/type/string/paragraph/script.js",
       "spirit/type/string/testResult/script.js",
-      "spirit/type/string/word/script.js"
+      "spirit/type/string/word/script.js",
+      "spirit/word/script.js"
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "b100e35c7a41677e449ab2e3d7f9f2a2b042abc56417e0adecc16fa4fdd63e8e",
-      "size": 142457
+      "hash": "91c415dff979a193b3a72f864beaaeee2b3e35503941163f2f0efc88b52d0527",
+      "size": 155383
     },
     "tests": [
       {
@@ -53,62 +124,7 @@
         "severity": 0.2
       },
       {
-        "title": "a scratch node comes up for this suite",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the node's face page opens in Chrome and has its spirit",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it loads through spirit.requireScript and mounts with create(container), answering { destroy }",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the workBench's left strip is drawn",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its right strip holds none",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the leftmost pane shows the file list, its search field there",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the field empty the list draws rows",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the field empty no folder row shows",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the field empty files deep in the tree show, no folder opened",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the field empty each row shows its path",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a planted production script is found by its word",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "every planted production *.js file shows",
         "green": true,
         "severity": 0.2
       },
@@ -123,182 +139,12 @@
         "severity": 0.2
       },
       {
-        "title": "every file it lists is a .js outside any test/ folder",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "shown.js is concerned by its own test and by general tests",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a production file in the left pane is clicked",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a click on a production file opens one tab in the centre, after the testicle search's",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the new tab is the active one",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its tab is closable",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the detail's title row is the full file name",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "below the title the suite search draws rows",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it lists no other suite, and each suite only once",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "below the title it lists every suite that concerns the file",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a second click on the same file opens no second tab: its tab is made active",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a click on another file opens a second tab",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "every script tab is closable",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the testicle search's tab stays first, and not closable",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the active tab shows its own file's detail",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a script with no own test shows that test's name in red, right under its title line",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a script with its own test shows no red name under its title line",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "eta.js's detail lists its suites",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "before its own test is written, eta.js does not list it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "before its own test is written, eta.js shows that test's name in red",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "once its own test is written, the red name goes by itself",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a suite removed from disc shows so in the open detail by itself: the deleted row streamed is drawn",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "eta's own test, written again, is listed again",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "gone.js is listed in the left pane",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "gone.js, once removed, is still there to click",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a tab's close button takes it away",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "below the title line it shows the error script.get gives: no such file",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the removed script's tab shows no suite search",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a monitor row stands above the workbench, a busy icon in it, the sleeper or the walker",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the monitor row's first icon is the mode, 🖖 interactive at the start, ahead of the busy icon",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the face never asks testicle.busy: the icon is what the server streams",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the monitor's icons are recorded from here on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "iota.js's tab is opened and lists its suites",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "every suite row of the script detail has a run button in its first column",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the run button is the busy button, spirit/element/busyButton/script.js, which the suite list loads",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on iota's own suite's run button is answered at once: the button is no longer busy while the suite still runs",
         "green": true,
         "severity": 0.2
       },
@@ -353,9 +199,269 @@
         "severity": 0.2
       },
       {
+        "title": "the suite search is spirit/element/search/suite/script.js, which the face loads",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its file viewer is the script search, spirit/element/search/script/script.js, itself the file list with its production filter",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it draws the script search in its left pane, by create",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node comes up again for this suite, over a testicle state of its own and its plants",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a failed suite run shows failed in the Run All Suites row for five seconds, then the button is back",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "pressing 📖 opens a panel in the left pane with a search field, its rows the test/script.json file of every script and no othe",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "typing spirit/search/string in the 📖 panel finds its test/script.json: a script with no client and no branch of its own is fi",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a script.json pressed in that panel opens a tab 📖 with its folder's dotted path, showing the file in CodeMirror",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the 📖 tab of a script.json fills its pane: the CodeMirror of test/script.json reaches the pane's bottom and right edge",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "in manual, the run panel holds a button Erase All Data beside the runAll form, in the same panel",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "Erase All Data is a rowForm like the Run rows: an icon and the button in one shell-row-form, and no line of words",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the workbench holds a fixed tab with the 🕵 icon and the word status, there at the start, with no close button",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the status tab shows four tiles, Unclassified ⚪, Red 🔴, Blue 🔵 and Need running 🟢 (as the status bar shows it), each ",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the four tiles show the monitor row: unclassified the classifications owed, need running the suites owed, red the reds and blue ",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "with no job running the status tab holds no job row: neither Publish data nor Gaps is named in it",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while the publishdata job runs the status tab holds a row with its label and its latest words as the run panel shows them: step ",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while the gaps job runs the status tab holds a row with its label and its text as the job gives it, the position and the time le",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a row of the status tab is drawn once and kept: an update of another job and a tick of this one redraw nothing, the very same el",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a change of the words of the job writes into the same element: the row is not replaced",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "while the job spirit.app.testicle.cognitive.job.gaps runs with app.job.eta in its row, the status tab shows a tile ETA gaps with",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while the job spirit.app.testicle.job.publishdata runs with app.job.eta in its row, the status tab shows a tile ETA publish with",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while the job spirit.app.testicle.cognitive.job.gaps runs and reports no new row, its tile ETA gaps holds the job's own figure: ",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "while the job spirit.app.testicle.job.publishdata runs and reports no new row, its tile ETA publish holds the job's own figure: ",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the tile ETA gaps of spirit.app.testicle.cognitive.job.gaps lives by the node's ticks of the job and by nothing else: while upda",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the tile ETA publish of spirit.app.testicle.job.publishdata lives by the node's ticks of the job and by nothing else: while upda",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the tile ETA gaps of spirit.app.testicle.cognitive.job.gaps goes within eight seconds when its job reports nothing more, with no",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the tile ETA publish of spirit.app.testicle.job.publishdata goes within eight seconds when its job reports nothing more, with no",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "while the monitor row says a suite run runs and carries ttl, the status tab shows the one tile ETA with ⏳ and the ttl as spiri",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while the monitor row says a classify run runs and carries ttl, the status tab shows the one tile ETA with ⏳ and the ttl as sp",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a new ttl in the monitor row writes the ETA tile again at once",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a monitor row with a run and no ttl gives no ETA tile, and a row with no run takes the tile away",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the status tab shows a tile time/test with the average ms of the 128 test rows most recently tested, it changes with each new te",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a test row with no ms, as a search serves it, leaves time/test the average of the rows that carry one",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while a suite runs, the status tab shows one row Running: with the suite's whole file and the seconds since the suite started, c",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while a rule suite runs on a script, the running row lists the rule suite's whole file and the script's whole file: Running: spi",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while the classifier runs, the status tab shows one row Classifying: with the whole file of the script being classified and the ",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "when the job ends its ETA tile goes",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "testicle holds no element but its face: nothing under element/ but element/script.js and its test",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the script search stands under spirit/element/search/script with its row and its detail, each with its test, and no scriptDetail",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "testicleSetting stands under spirit/element, its test with it, and no settingsPanel folder is left",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "statusBox stands under spirit/element, its test with it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the suite search stands under spirit/element with its list and its row, each with its test",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no production file of the tree names testicle's old element paths or words.js",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the test search stands under spirit/element with its list, its row and its detail, each with its test",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the status words stand under spirit/element, not at the app root, their test with them",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it loads through spirit.requireScript and mounts with create(container), answering { destroy }",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "once the face is mounted, each part stands at spirit.element.<name> with a create",
         "green": true,
         "severity": 0.4
+      },
+      {
+        "title": "the workBench's left strip is drawn",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its left strip holds four icons, the files, the run, the doc and the configuration icon, each once",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its right strip holds none",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the leftmost pane shows the file list, its search field there",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "at the start the centre holds three tabs, the testicle search, 🔵Cognitive and 🕵 status, and none is closable",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "its tab shows the testicle search, spirit/element/search/testicle/script.js, which the face loads",
@@ -363,7 +469,322 @@
         "severity": 0.2
       },
       {
-        "title": "the suite search is spirit/element/search/suite/script.js, which the face loads",
+        "title": "with the field empty no folder row shows",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the Cognitive tab is a file search panel showing test/script.json files and no other file, and none of their gaps",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a click on one opens another tab named 🧠 and the script's folder, active and closable",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the 🧠 folder tab fills its pane: what it shows reaches the pane's bottom and right edge",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "it lists no other suite, and each suite only once",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "below the title the suite search draws rows",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the testicle search's tab stays first, and not closable",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "below the title it lists every suite that concerns the file",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a monitor row stands above the workbench, a busy icon in it, the sleeper or the walker",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the monitor's icons are recorded from here on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "⚙ on the left strip is pressed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it opens a panel in the left pane, titled \"⚙ Configuration\"",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its switches are the app's toggle form: two toggles, interactive and scriptJson, no Save button, no select",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it shows interactive at the start, the default: the toggle on, 🟢",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the panel names the second switch, scriptJson: the words script and json stand in it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in auto the run panel shows no Erase All Data button, and in manual it is back",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "destroy leaves its container empty",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the field empty the list draws rows",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the field empty each row shows its path",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the field empty files deep in the tree show, no folder opened",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a planted production script is found by its word",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every planted production *.js file shows",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every file it lists is a .js outside any test/ folder",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "shown.js is concerned by its own test and by general tests",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a production file in the left pane is clicked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a click on a production file opens one tab in the centre, after the testicle search's",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the new tab is the active one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its header shows the file name without its path",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its tab is closable",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the detail's title row is the full file name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the click made the script's rows, so script.get ran for it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a second click on the same file opens no second tab: its tab is made active",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a click on another file opens a second tab",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the newest tab is the active one, and only it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every script tab is closable",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "that tab holds a table of three columns, one row per gap of the newest run: severity, confidence, and \"quote: <text>\" above \"gap",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the open gap tab follows its file: written anew, the table shows the new gaps by itself",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "severity and confidence show at most two decimal digits",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the severity and confidence columns are narrow and the third fills the rest of the width",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the rows sort by severity at a press of its header, and the other way at the next",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the rows sort by confidence at a press of its header, and the other way at the next",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "above the table, outside it, stands the last run: model, provider, mode, when, how long, tokens in and out, and the job",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the tab shows the gaps of the cognitive object, then it is closed and the tab before it selected again",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a file row of the Cognitive tab holds a narrow column \"> 75%\": the gaps of the latest run with a confidence above 0.75, and no o",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the row follows its file: with one sure gap more the number rises by itself",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a run with no gap that sure shows 0, and a file with no run shows nothing",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the Cognitive tab is the second tab and stays first-class: a script tab opened later does not take its place, and it cannot be c",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the active tab shows its own file's detail",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a script with no own test shows that test's name in red, right under its title line",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a script with its own test shows no red name under its title line",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "eta.js's detail lists its suites",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "before its own test is written, eta.js does not list it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "before its own test is written, eta.js shows that test's name in red",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite written for the file reaches testicle's client on the page, its row kept under script|suite",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite written for the file shows in its open detail, with no click: the detail listens, the server publishes",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "once its own test is written, the red name goes by itself",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite removed from disc shows so in the open detail by itself: the deleted row streamed is drawn",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "eta's own test, written again, is listed again",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "gone.js is listed in the left pane",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "gone.js, once removed, is still there to click",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its tab opens and is the active one, though script.get will refuse",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "below the title line it shows the error script.get gives: no such file",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the removed script's tab shows no suite search",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a tab's close button takes it away",
         "green": true,
         "severity": 0.2
       },
@@ -403,12 +824,7 @@
         "severity": 0.2
       },
       {
-        "title": "a suite written for the file reaches testicle's client on the page, its row kept under script|suite",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a suite written for the file shows in its open detail, with no click: the detail listens, the server publishes",
+        "title": "the monitor row's first icon is the mode, 🖖 interactive at the start, ahead of the busy icon",
         "green": true,
         "severity": 0.2
       },
@@ -418,109 +834,299 @@
         "severity": 0.2
       },
       {
-        "title": "its file viewer is the script search, spirit/element/search/script/script.js, itself the file list with its production filter",
+        "title": "iota.js's tab is opened and lists its suites",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "it draws the script search in its left pane, by create",
+        "title": "every suite row of the script detail has a run button in its first column",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the click made the script's rows, so script.get ran for it",
+        "title": "a press on iota's own suite's run button is answered at once: the button is no longer busy while the suite still runs",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the newest tab is the active one, and only it",
+        "title": "while the suite runs, the permanent testicle search tab shows iota's tests by itself",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the Cognitive tab is the second tab and stays first-class: a script tab opened later does not take its place, and it cannot be c",
+        "title": "while a suite the server started runs, the monitor shows the walker",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "its header shows the file name without its path",
+        "title": "once the server is back to listening, the monitor shows 🛌",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "its tab opens and is the active one, though script.get will refuse",
+        "title": "its words say what it switches: interactive or auto",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the Cognitive tab is a file search panel showing test/script.json files and no other file, and none of their gaps",
+        "title": "one press of the toggle sends it at once: the node's preference interactive is false, nothing else pressed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the stream sets the switch, the toggle drawn off, 🔴",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the monitor row's first icon follows the switch to 🤖 auto",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a set by the verb elsewhere is followed: interactive true shows the toggle on, 🟢, and the monitor 🖖",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "scriptJson is off at the start, the default: the node answers scriptJson false",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "one press of the second toggle sets scriptJson true at the node, and interactive stays as it was",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the script panel: doc.js is clicked, and its tab opens with its title, the full script name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the script panel shows three buttons, Script, Test and Document, above its list of suites",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the script panel shows script last modified, own suite last modified and own md file last modified, each the modified time of it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a press on Test opens one more tab, the active one, named by the own test's full path",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the Test tab shows the own test's text in the CodeMirror element, read only",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a second press on Test, from the script's tab, opens no second tab: the one it opened is made active",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a press on Document opens one more tab, the active one, named by the own md file's full path",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the Document tab shows the md file in the mdViewer element: its heading drawn as a heading",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the Document tab shows the same header info: the three dates",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a press on Script opens one more tab, the active one, showing the script's text in the CodeMirror element, read only",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the original script tab of a script.js is labelled 📜 and the containing folder's name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the test script tab is labelled 🔴 and the containing folder's name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the document tab is labelled 📖 and the containing folder's name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the script source tab is labelled ✏️ and the containing folder's name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the three buttons that open the script, test and document tabs each carry their tab's icon: ✏️ Script, 🔴 Test, 📖 Docum",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the Test tab fills its pane: what it shows reaches the pane's bottom and right edge",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the Document tab fills its pane: what it shows reaches the pane's bottom and right edge",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the Source tab fills its pane: what it shows reaches the pane's bottom and right edge",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the Document tab's markdown is readable: its text, headings and links keep a contrast of at least 4.5 with the ground they stand",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "pressing the run icon opens a panel in the left pane in auto holding three row forms, one to start runAll, one to start the cogn",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the run panel as drawn: the rows Run All Suites, Publish Data and Identify Gaps as buttons, and no dropdown, no select, no field",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the run panel holds a button Publish Data in a row form beside Run All Suites: an icon and the button, and no line of words whil",
         "green": true,
         "severity": 0.8
       },
       {
-        "title": "a click on one opens another tab named 🧠 and the script's folder, active and closable",
+        "title": "one press of Publish data calls the publishdata run verb once, with no arguments, and the page shows no field to fill first",
         "green": true,
         "severity": 0.8
       },
       {
-        "title": "that tab holds a table of three columns, one row per gap of the newest run: severity, confidence, and \"quote: <text>\" above \"gap",
+        "title": "the Publish Data row says failed when the publishdata job fails",
         "green": true,
         "severity": 0.8
       },
       {
-        "title": "the open gap tab follows its file: written anew, the table shows the new gaps by itself",
+        "title": "the Publish data row says cancelled, and no step of 3 of 4, when the publishdata job is cancelled",
         "green": true,
         "severity": 0.8
       },
       {
-        "title": "severity and confidence show at most two decimal digits",
+        "title": "the Publish data row says cancelled when the publishdata job is stopped",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while the publishdata job reports progress, the Publish Data row shows no step and no progress words, only its Cancel",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while the publishdata job runs, its row form offers a Cancel button",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while the publishdata job runs, the row form shows no start button beside its Cancel",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "one press of that Cancel calls spirit.job.cancel once, with the publishdata job's id",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a finished publishdata job shows finished for five seconds, then the row form is as it was before the run",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a cancelled publishdata job shows cancelled for five seconds, then the row form is as it was before the run",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a failed publishdata job shows failed for five seconds, then the row form is as it was before the run",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the Publish data row says finished when the publishdata job completes",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run panel holds the rows Run All Suites, Publish Data, Identify Gaps and Erase All Data in that order, in manual",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no row of the run panel shows a line of words while idle, and no row says Run all, Clear generated info or Gaps",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while the suite run job runs, the Run All Suites row offers only Cancel, with no words",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "one press of that Cancel calls the testicle verb run.all.cancel once with no arguments, and not spirit.job.cancel",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a finished suite run shows finished in the Run All Suites row for five seconds, then the button is back",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a cancelled suite run shows cancelled in the Run All Suites row for five seconds, then the button is back",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the tile ETA gaps stays for the whole run of spirit.app.testicle.cognitive.job.gaps: a dash while the running job has no figure ",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the tile ETA publish stays for the whole run of spirit.app.testicle.job.publishdata: a dash while the running job has no figure ",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "one press of Erase All Data clears nothing: the files are as they were, and the button says it is armed, its words changed",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "the severity and confidence columns are narrow and the third fills the rest of the width",
+        "title": "a second press within the ten seconds clears: the file keeps only its spec root",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "the rows sort by severity at a press of its header, and the other way at the next",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the rows sort by confidence at a press of its header, and the other way at the next",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "above the table, outside it, stands the last run: model, provider, mode, when, how long, tokens in and out, and the job",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a file row of the Cognitive tab holds a narrow column \"> 75%\": the gaps of the latest run with a confidence above 0.75, and no o",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the row follows its file: with one sure gap more the number rises by itself",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a run with no gap that sure shows 0, and a file with no run shows nothing",
+        "title": "the first press disarms after ten seconds: a press after them only arms again and clears nothing",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "its left strip holds four icons, the files, the run, the doc and the configuration icon, each once",
+        "title": "before any test of the suite reports, the suite running alone shows the walker",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "the 🧠 folder tab fills its pane: what it shows reaches the pane's bottom and right edge",
-        "green": true,
-        "severity": 0.6
       },
       {
         "title": "it leaves no temp folder behind",
@@ -531,308 +1137,23 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "the tab shows the gaps of the cognitive object, then it is closed and the tab before it selected again",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "before any test of the suite reports, the suite running alone shows the walker",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "while the suite runs, the permanent testicle search tab shows iota's tests by itself",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "while a suite the server started runs, the monitor shows the walker",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "once the server is back to listening, the monitor shows 🛌",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "a long script name in the status bar leaves the row's height as it was",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "a long name in the status bar is ellipsed, never wrapped",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "its switches are the app's toggle form: two toggles, interactive and scriptJson, no Save button, no select",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "its words say what it switches: interactive or auto",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "it shows interactive at the start, the default: the toggle on, 🟢",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "one press of the toggle sends it at once: the node's preference interactive is false, nothing else pressed",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the stream sets the switch, the toggle drawn off, 🔴",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the monitor row's first icon follows the switch to 🤖 auto",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "scriptJson is off at the start, the default: the node answers scriptJson false",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a set by the verb elsewhere is followed: interactive true shows the toggle on, 🟢, and the monitor 🖖",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "⚙ on the left strip is pressed",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "one press of the second toggle sets scriptJson true at the node, and interactive stays as it was",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the panel names the second switch, scriptJson: the words script and json stand in it",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "it opens a panel in the left pane, titled \"⚙ Configuration\"",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the monitor row's messages are recorded",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "while it classifies, the status bar names the classifier in row 1 and says \"<n> of <total>: <script>\" in row 2, n counting up",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "while it runs a suite, the status bar names the suite in row 1 and its script in row 2",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a branch folder pressed in that panel opens a tab 📖 with its dotted path, showing the folder's test/script.json in CodeMirror",
-        "green": false,
-        "severity": 0.6
-      },
-      {
-        "title": "a press on Document opens one more tab, the active one, named by the own md file's full path",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on Script opens one more tab, the active one, showing the script's text in the CodeMirror element, read only",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on Test opens one more tab, the active one, named by the own test's full path",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a second press on Test, from the script's tab, opens no second tab: the one it opened is made active",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "destroy leaves its container empty",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "no production file of the tree names testicle's old element paths or words.js",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "pressing the run icon opens a panel in the left pane holding two row forms, one to start runAll and one to start the cognitive t",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "pressing 📖 opens a panel in the left pane with a search field, its rows branch folders and no script file",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "statusBox stands under spirit/element, its test with it",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "testicle holds no element but its face: nothing under element/ but element/script.js and its test",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "testicleSetting stands under spirit/element, its test with it, and no settingsPanel folder is left",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the Document tab fills its pane: what it shows reaches the pane's bottom and right edge",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the Document tab shows the md file in the mdViewer element: its heading drawn as a heading",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the Document tab shows the same header info: the three dates",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the Document tab's markdown is readable: its text, headings and links keep a contrast of at least 4.5 with the ground they stand",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the Source tab fills its pane: what it shows reaches the pane's bottom and right edge",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the Test tab fills its pane: what it shows reaches the pane's bottom and right edge",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the Test tab shows the own test's text in the CodeMirror element, read only",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the document tab is labelled 📖 and the containing folder's name",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the gaps of an older run are not in that tab",
-        "green": false,
-        "severity": 0.6
-      },
-      {
-        "title": "the original script tab of a script.js is labelled 📜 and the containing folder's name",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the script panel shows script last modified, own suite last modified and own md file last modified, each the modified time of it",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the script panel shows three buttons, Script, Test and Document, above its list of suites",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the script panel: doc.js is clicked, and its tab opens with its title, the full script name",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the script search stands under spirit/element/search/script with its row and its detail, each with its test, and no scriptDetail",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the script source tab is labelled ✏️ and the containing folder's name",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the status words stand under spirit/element, not at the app root, their test with them",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the suite search stands under spirit/element with its list and its row, each with its test",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the test script tab is labelled 🔴 and the containing folder's name",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the test search stands under spirit/element with its list, its row and its detail, each with its test",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the three buttons that open the script, test and document tabs each carry their tab's icon: ✏️ Script, 🔴 Test, 📖 Docum",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the 📖 tab of a branch folder fills its pane: the CodeMirror of test/script.json reaches the pane's bottom and right edge",
-        "green": false,
-        "severity": 0.6
-      },
-      {
-        "title": "at the start the centre holds three tabs, the testicle search, 🔵Cognitive and 🕵 status, and none is closable",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "at the start the centre holds two tabs, the testicle search and 🔵Cognitive, and neither is closable",
-        "green": false,
-        "severity": 0.2
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
-        "size": 4045,
+        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
+        "size": 4358,
         "tests": [
-          {
-            "title": "mounted alone with its app's server on, it loaded its own app's script.js and client/script.js",
-            "green": true,
-            "severity": 0.8
-          },
           {
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "mounted alone with its app's server on, it loaded its own app's script.js and client/script.js",
+            "green": true,
+            "severity": 0.8
           },
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -860,37 +1181,27 @@
             "severity": 0.4
           },
           {
+            "title": "it says no error on the console",
+            "green": true,
+            "severity": 0.4
+          },
+          {
             "title": "it does not pollute the window namespace: no name of its own lands on the window",
             "green": true,
             "severity": 0.7
           },
           {
-            "title": "every field it draws stops at its limit, typed past it",
+            "title": "the page it is mounted on holds no name on the window but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "every call it puts on the wire goes through spirit",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a change written into what it watches redraws it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "while its writes were out it changed only busy marks, disabled buttons and fine print",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it keeps its height and its width when given far more than it holds",
+            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
             "green": true,
             "severity": 0.4
           },
@@ -900,7 +1211,47 @@
             "severity": 0.4
           },
           {
-            "title": "it says no error on the console",
+            "title": "every call it puts on the wire goes through spirit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "destroyed, it lets every subscription it made go",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its searches are each made with a branch of the store, no rows of their own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "destroyed, its box is empty",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it never grows its box, and the page never scrolls sideways",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "while its writes were out it changed only busy marks, disabled buttons and fine print",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a change written into what it watches redraws it",
             "green": true,
             "severity": 0.4
           },
@@ -915,14 +1266,9 @@
             "severity": 0.4
           },
           {
-            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
+            "title": "it keeps its height and its width when given far more than it holds",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "the page it is mounted on holds no name on the window but spirit",
-            "green": true,
-            "severity": 0.7
           },
           {
             "title": "it sent writes and watches the store's paths for them",
@@ -930,46 +1276,21 @@
             "severity": 0.4
           },
           {
-            "title": "it never grows its box, and the page never scrolls sideways",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its searches are each made with a branch of the store, no rows of their own",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every row its searches draw is a row their branch of the store holds",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "destroyed, its box is empty",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "destroyed, it lets every subscription it made go",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
+            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
             "green": true,
             "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -985,11 +1306,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -1012,17 +1328,7 @@
             "severity": 0.4
           },
           {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "its first plain require is the spirit object, spirit/script.js",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
             "green": true,
             "severity": 0.2
           },
@@ -1077,11 +1383,6 @@
             "severity": 0.5
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every test gives its time limit, one of the reporter's named limits",
             "green": true,
             "severity": 0.2
@@ -1117,16 +1418,6 @@
             "severity": 0.2
           },
           {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "spirit/app/test/ is the app branch's own test folder, the one sub-folder with no manifest",
             "green": true,
             "severity": 0.4
@@ -1155,11 +1446,6 @@
             "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "node reads it as a script: node --check passes",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "there are scripts to judge",
@@ -1307,11 +1593,6 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
             "green": true,
             "severity": 0.5
@@ -1328,11 +1609,6 @@
           },
           {
             "title": "it hands no search a matched() of its own",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
           },
@@ -1365,11 +1641,6 @@
             "title": "a test with no time limit, or a number of its own, is found",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
-            "green": false,
-            "severity": 0.4
           },
           {
             "title": "its code names no old search part name",
@@ -1492,19 +1763,9 @@
             "severity": 0.5
           },
           {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": false,
-            "severity": 0.4
-          },
-          {
             "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
             "green": true,
             "severity": 0.5
-          },
-          {
-            "title": "every title is one plain string, nothing built into it",
-            "green": false,
-            "severity": 0.2
           },
           {
             "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
@@ -1517,31 +1778,81 @@
             "severity": 0.5
           },
           {
-            "title": "it leaves no temp folder behind",
+            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
             "green": true,
-            "severity": 0.7
+            "severity": 0.6
           },
           {
-            "title": "it leaves no process behind",
+            "title": "there is a module to judge for its buckets",
             "green": true,
-            "severity": 0.7
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "node reads it as a script: node --check passes",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

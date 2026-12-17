@@ -9,49 +9,74 @@
     "browser": true,
     "node": false,
     "exposed": [
-      "spirit.element.create"
+      "spirit.element.create",
+      "spirit.element.search"
     ],
     "requires": [
+      "spirit/app/client/script.js",
+      "spirit/app/script.js",
       "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
+      "spirit/element/busyButton/script.js",
+      "spirit/element/fieldInput/script.js",
+      "spirit/element/icon/script.js",
+      "spirit/element/panel/script.js",
+      "spirit/element/row/script.js",
+      "spirit/element/rowForm/script.js",
+      "spirit/element/search/app/list/script.js",
+      "spirit/element/search/app/row/script.js",
+      "spirit/element/search/app/rowFormAppActive/script.js",
+      "spirit/element/search/app/rowFormToggle/script.js",
+      "spirit/element/search/app/script.js",
+      "spirit/element/search/app/tile/script.js",
+      "spirit/element/search/script.js",
       "spirit/element/testicleWords/script.js",
+      "spirit/fs/client/script.js",
       "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
+      "spirit/fs/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
       "spirit/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
       "spirit/server/app/verbs/script.js",
       "spirit/tempFolder/script.js",
       "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
+      "spirit/testicle/planter/script.js",
       "spirit/testicle/testReport/script.js",
       "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
       "spirit/type/number/integer/script.js",
       "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
+      "spirit/type/object/appPage/script.js",
+      "spirit/type/object/appRow/script.js",
+      "spirit/type/object/qAsk/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
       "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
       "spirit/type/string/file/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
-      "spirit/type/string/testResult/script.js",
+      "spirit/type/string/path/script.js",
+      "spirit/type/string/route/script.js",
       "spirit/type/string/word/script.js"
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "fb8d025eb7451f2b81db7b327eda371bef2820e8994b1814c51f7ab29a9f2603",
-      "size": 61238
+      "hash": "676b8643041e6b9e80dafefe2213d8303a6d0183983d984fcbd0e787059252c5",
+      "size": 61074
     },
     "tests": [
-      {
-        "title": "a scratch node comes up with an app of the test's own, and Chrome opens its face page for the selector",
-        "green": true,
-        "severity": 0.2
-      },
       {
         "title": "spirit/app/appTiles.js is gone",
         "green": true,
@@ -68,17 +93,7 @@
         "severity": 0.2
       },
       {
-        "title": "an app made inactive leaves",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the test's apps are planted",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a scratch node comes up",
         "green": true,
         "severity": 0.2
       },
@@ -93,87 +108,12 @@
         "severity": 0.7
       },
       {
-        "title": "it loads through spirit.requireScript and mounts as a pane",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the list shows starter's label",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the list shows its icon",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the row shows icon and label and nothing else",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its row can be pressed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press sets value and row, and says change",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press shows that app's detail",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a change on the disk paints on the page, no reload",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the open detail paints the change as well",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "destroy empties its container",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "spirit.app.appTiles is gone from the page",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the pane lists both test apps, neither of them active",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "each row ends in its one button, which says Activate",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press writes active true to spirit/state/app/hearing/node.json",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the stream brings active to the row without a search being asked",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the button follows and says Deactivate",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a search seated over it does not lose active",
         "green": true,
         "severity": 0.2
       },
@@ -188,42 +128,12 @@
         "severity": 0.2
       },
       {
-        "title": "the panel shows the title bar and three forms",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the title bar shows the app's icon and label",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "its last element is the x",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the first form shows the pencil, the word Icon and a Change button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the selector shows the app's icon",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the second form shows the pencil, the word Label, the box holding the label and a Change button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with Hearing active and mounting a face only, the third form shows 🟢, the words Deactivate Hearing face, and 🔴",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press turns the third form to 🔴, the words Activate Hearing face, and 🟢, and writes active false to node.json",
         "green": true,
         "severity": 0.2
       },
@@ -253,11 +163,6 @@
         "severity": 0.2
       },
       {
-        "title": "the toggle shows tiles, a tile for the active Hearing and none for Starter",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "mounted as tiles from the start, it shows the same tiles",
         "green": true,
         "severity": 0.2
@@ -274,21 +179,6 @@
       },
       {
         "title": "the face page reloads and the app selector loads",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "every app, planted and the tree's, is made active",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "zzmounted is an active row",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the pane is mounted with a toggle, and the toggle is pressed",
         "green": true,
         "severity": 0.2
       },
@@ -319,11 +209,6 @@
       },
       {
         "title": "it lands in spirit/state/app/hearing/node.json",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an app made active appears as a tile without a search being asked",
         "green": true,
         "severity": 0.2
       },
@@ -373,6 +258,211 @@
         "severity": 0.2
       },
       {
+        "title": "Chat, an app with a server, opens with the shared search dropdown in its title bar",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "before any pick the dropdown's field names the server remote answers as current",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "chat's published remote row reaches the remote of the chat branch's reads, naming the same current",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a remote row landing in spirit.client['spirit.app.chat'].remote is what the field then names",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "picking a row of the dropdown sends remote with that row's id",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a switch the node refuses says why in the title bar",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Starter, an app with no server, opens with no dropdown in its title bar",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Testicle, whose manifest refuses client mode, opens with no dropdown in its title bar",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "opening the app asks its server no remote",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "pressing the dropdown asks chat's server remote once, with no argument",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Icons, a cgi app, opens with the same dropdown in its title bar",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the provided node comes up again with an app of the test's own, and Chrome opens its face page for the selector",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node has Chat and Testicle switched on, and Chrome opens its face page",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it loads through spirit.requireScript and mounts as a pane",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the list shows starter's label",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the list shows its icon",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the row shows icon and label and nothing else",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its row can be pressed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a press sets value and row, and says change",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a change on the disk paints on the page, no reload",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "typed words sharing no letter with its label rank it at the lowest place, 0%: the shared list cuts no row",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a press writes active true to spirit/state/app/hearing/node.json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a press shows that app's detail",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with Hearing active and mounting a face only, the third form shows 🟢, the words Deactivate Hearing face, and 🔴",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the open detail paints the change as well",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an app made active appears as a tile without a search being asked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the pane lists both test apps, neither of them active",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the second form shows the pencil, the word Label, the box holding the label and a Change button",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a press turns the third form to 🔴, the words Activate Hearing face, and 🟢, and writes active false to node.json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the panel shows the title bar and three forms",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the selector shows the app's icon",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the toggle shows tiles, a tile for the active Hearing and none for Starter",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the stream brings active to the row without a search being asked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a search seated over it does not lose active",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the first form shows the pencil, the word Icon and a Change button",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "each row ends in its one button, which says Activate",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the button follows and says Deactivate",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every app, planted and the tree's, is made active",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "zzmounted is an active row",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "zzserveronly is an active row",
         "green": true,
         "severity": 0.2
@@ -394,6 +484,11 @@
       },
       {
         "title": "on the tiles from the start, zzcgionly, a cgi app with no face, shows no tile",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the pane is mounted with a toggle, and the toggle is pressed",
         "green": true,
         "severity": 0.2
       },
@@ -443,69 +538,9 @@
         "severity": 0.2
       },
       {
-        "title": "a scratch node comes up with Chat and Testicle switched on, and Chrome opens its face page",
+        "title": "an app made inactive leaves",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "Chat, an app with a server, opens with the shared search dropdown in its title bar",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "before any pick the dropdown's field names the server remote answers as current",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "chat's published remote row reaches the remote of the chat branch's reads, naming the same current",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a remote row landing in spirit.client['spirit.app.chat'].remote is what the field then names",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "picking a row of the dropdown sends remote with that row's id",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a switch the node refuses says why in the title bar",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Starter, an app with no server, opens with no dropdown in its title bar",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Testicle, whose manifest refuses client mode, opens with no dropdown in its title bar",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "typed words sharing no letter with its label rank it at the lowest place, 0%: the shared list cuts no row",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "opening the app asks its server no remote",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "pressing the dropdown asks chat's server remote once, with no argument",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Icons, a cgi app, opens with the same dropdown in its title bar",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "it leaves no temp folder behind",
@@ -521,8 +556,8 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
-        "size": 4045,
+        "hash": "276c3769ba0562c324292760d1120ed5f5bdff29568833651b97e73c88fcc9ea",
+        "size": 4358,
         "tests": [
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -668,13 +703,18 @@
             "title": "it leaves no process behind",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
+            "green": true,
+            "severity": 0.8
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -690,11 +730,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -733,11 +768,6 @@
           },
           {
             "title": "a joined string, a template with ${} and a bare name are built titles",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge",
             "green": true,
             "severity": 0.2
           },
@@ -792,11 +822,6 @@
             "severity": 0.81
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "there are scripts to judge",
             "green": true,
             "severity": 0.2
@@ -808,11 +833,6 @@
           },
           {
             "title": "it requires spirit.js first",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
           },
@@ -842,11 +862,6 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "its code names none of the three old probability files",
             "green": true,
             "severity": 0.4
@@ -873,11 +888,6 @@
           },
           {
             "title": "its code skips no node_modules by its own name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
             "green": true,
             "severity": 0.4
           },
@@ -930,11 +940,6 @@
             "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "a quoted string and a plain template are plain titles",
@@ -1032,11 +1037,6 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "there are suites to judge",
             "green": true,
             "severity": 0.2
@@ -1055,23 +1055,83 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

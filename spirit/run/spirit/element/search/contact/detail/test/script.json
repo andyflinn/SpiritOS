@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/search/contact/detail/script.js",
-      "hash": "dc426d6a4d9bce30f6065510b615c77cad1a8bd9f5856bbaacc7ac9a93d701c6",
-      "size": 48343
+      "hash": "ed3208c57db62588918aab9d665be8a847f9e8b86eeec58731eee5cf15b8e0fd",
+      "size": 48367
     },
     "reds": 0,
     "browser": true,
@@ -13,11 +13,22 @@
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
+      "spirit/contact/ownerBadge/script.js",
+      "spirit/element/armingButton/script.js",
+      "spirit/element/busyButton/script.js",
+      "spirit/element/faceForm/script.js",
+      "spirit/element/fieldInput/script.js",
+      "spirit/element/icon/script.js",
+      "spirit/element/inviteForm/script.js",
+      "spirit/element/joinForm/script.js",
+      "spirit/element/rowForm/script.js",
       "spirit/element/testicleWords/script.js",
       "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
       "spirit/peer/packet/script.js",
@@ -26,27 +37,32 @@
       "spirit/server/app/verbs/script.js",
       "spirit/tempFolder/script.js",
       "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
       "spirit/testicle/testReport/script.js",
+      "spirit/time/script.js",
       "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
+      "spirit/type/number/float/script.js",
       "spirit/type/number/integer/script.js",
       "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
       "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
+      "spirit/type/string/email/script.js",
       "spirit/type/string/file/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
-      "spirit/type/string/testResult/script.js",
       "spirit/type/string/word/script.js"
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "4a9bac51154f9b6b7eb417bb23c1775d90a016c35cac745f39648b292ac59ff8",
-      "size": 83122
+      "hash": "5525f0727bf60ed0d9ee001d3238493d8b3f48e663741cb567f95efa13c38522",
+      "size": 83949
     },
     "tests": [
       {
@@ -455,22 +471,7 @@
         "severity": 0.2
       },
       {
-        "title": "Once the join code is given, the relay's row says it is claimed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The relay's row carries status 200 while the stream is held",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "services are on the row, from the relay's card",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the roll is on the row",
         "green": true,
         "severity": 0.2
       },
@@ -485,47 +486,7 @@
         "severity": 0.2
       },
       {
-        "title": "its heading stands among the others",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The star's fold has the same heading, tile and fold mark as the other folds",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The star's fold uses no fold element of its own",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it arrives shut: its button is not shown",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "pressed, it opens and holds its button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "With no 😏, the relay's detail has no \"A face name\" fold",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The home node makes the relay faceable",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Once the relay is faceable, the \"A face name\" fold comes with no reload",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Opened, the \"A face name\" fold holds the face form's field and its button",
         "green": true,
         "severity": 0.2
       },
@@ -580,27 +541,12 @@
         "severity": 0.2
       },
       {
-        "title": "With one relay faceable, the face form comes with no reload and offers that relay alone",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "The face form followed the row without reading anything",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "With 😏 taken off one, that relay is gone from the dropdown and the other stays",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a third relay comes up",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The home node refuses with a code to make faceable a relay that is listed but holds no seat",
         "green": true,
         "severity": 0.2
       },
@@ -625,37 +571,12 @@
         "severity": 0.2
       },
       {
-        "title": "Once this node has joined the relay, 😏 goes on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it leaves the relay: its row holds no seat",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Leaving the relay takes 😏 away with the seat",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "😏 cannot be put back on a relay this node has left",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "a relay naming this node its owner comes up",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Once the owned relay's report has come, its row says it is owned",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "On a relay this node owns, 😏 goes on",
         "green": true,
         "severity": 0.2
       },
@@ -700,62 +621,12 @@
         "severity": 0.2
       },
       {
-        "title": "Once the relay is back, its row says status 200 and owned",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Once the relay is back, its roll names this node its owner",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay event carries the report",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "no row carries a report",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the owner renames the relay",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it paints the relay's label",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "While shown, the relay's detail paints a new label",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "While hidden, the relay's detail paints a new label all the same",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the row says the new label",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a second relay comes up",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the other relay's row, seated and not owned, is on the stream",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "With both relays faceable, the face form offers both",
         "green": true,
         "severity": 0.2
       },
@@ -780,6 +651,156 @@
         "severity": 0.2
       },
       {
+        "title": "Once the join code is given, the relay's row says it is claimed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The relay's row carries status 200 while the stream is held",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the roll is on the row",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The home node makes the relay faceable",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Once the relay is faceable, the \"A face name\" fold comes with no reload",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Opened, the \"A face name\" fold holds the face form's field and its button",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "While hidden, the relay's detail paints a new label all the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the other relay's row, seated and not owned, is on the stream",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "With one relay faceable, the face form comes with no reload and offers that relay alone",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "With both relays faceable, the face form offers both",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "With 😏 taken off one, that relay is gone from the dropdown and the other stays",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Once the owned relay's report has come, its row says it is owned",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "On a relay this node owns, 😏 goes on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Once the relay is back, its row says status 200 and owned",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Once the relay is back, its roll names this node its owner",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay event carries the report",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the owner renames the relay",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it paints the relay's label",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its heading stands among the others",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The star's fold has the same heading, tile and fold mark as the other folds",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The star's fold uses no fold element of its own",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it arrives shut: its button is not shown",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "pressed, it opens and holds its button",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "While shown, the relay's detail paints a new label",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The home node refuses with a code to make faceable a relay that is listed but holds no seat",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Once this node has joined the relay, 😏 goes on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves the relay: its row holds no seat",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Leaving the relay takes 😏 away with the seat",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the row says the new label",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -793,8 +814,8 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
-        "size": 4045,
+        "hash": "276c3769ba0562c324292760d1120ed5f5bdff29568833651b97e73c88fcc9ea",
+        "size": 4358,
         "tests": [
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -880,13 +901,18 @@
             "title": "the shared Chrome comes up",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "its search keeps the search rules",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "size": 10461,
         "tests": [
           {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
@@ -894,27 +920,7 @@
             "severity": 0.4
           },
           {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "every verb field that holds a time has the type spirit.type.number.UTC",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
           },
@@ -1074,11 +1080,6 @@
             "severity": 0.4
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "commas inside a body or a regular expression do not split its arguments",
             "green": true,
             "severity": 0.2
@@ -1119,17 +1120,7 @@
             "severity": 0.4
           },
           {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "its code names none of the three old probability files",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
             "green": true,
             "severity": 0.4
           },
@@ -1227,11 +1218,6 @@
             "title": "an element finds its parts inside its own container, never by id across the page: no module looks across the page",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "every table column that holds a time is INTEGER",
@@ -1352,23 +1338,83 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
-          {
-            "title": "it loads, so it can be classified",
-            "green": true,
-            "severity": 0.8
-          },
           {
             "title": "no folder of its path is named with a digit",
             "green": true,
             "severity": 0.9
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
           }
         ]
       }

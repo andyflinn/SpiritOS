@@ -5,7 +5,7 @@
       "hash": "555d48e2664687f832e8ca7ef4b7775b11a03a96124c4ff549ea42e8adaefcc7",
       "size": 3997
     },
-    "reds": 35,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
@@ -13,40 +13,61 @@
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headLessBrowser/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
+      "spirit/element/busyButton/script.js",
+      "spirit/element/fieldInput/script.js",
+      "spirit/element/fstat/script.js",
+      "spirit/element/icon/script.js",
+      "spirit/element/panel/script.js",
+      "spirit/element/row/script.js",
+      "spirit/element/rowForm/script.js",
+      "spirit/element/search/file/detail/script.js",
+      "spirit/element/search/file/list/script.js",
+      "spirit/element/search/file/row/script.js",
+      "spirit/element/search/file/script.js",
+      "spirit/element/search/file/tile/script.js",
+      "spirit/element/search/script.js",
       "spirit/element/testicleWords/script.js",
+      "spirit/fs/client/script.js",
       "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
+      "spirit/fs/script.js",
+      "spirit/job/processjob/script.js",
       "spirit/job/run/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
       "spirit/script.js",
+      "spirit/search/object/script.js",
+      "spirit/search/string/script.js",
       "spirit/server/app/verbs/script.js",
       "spirit/tempFolder/script.js",
       "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
       "spirit/testicle/testReport/script.js",
+      "spirit/time/script.js",
       "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
       "spirit/type/number/integer/script.js",
       "spirit/type/number/probability/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
       "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
       "spirit/type/string/file/script.js",
       "spirit/type/string/fileContent/script.js",
       "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
       "spirit/type/string/json/script.js",
-      "spirit/type/string/testResult/script.js",
-      "spirit/type/string/word/script.js"
+      "spirit/type/string/word/script.js",
+      "spirit/word/script.js"
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "9517718ded6780adb9a01bc076f075f7d664808c0f46d3539775871e93072d77",
-      "size": 31437
+      "hash": "30ba5cb26b725079653df290243b56af91605aea1e186e2de0cc4ead87cccbb7",
+      "size": 30870
     },
     "tests": [
       {
@@ -100,17 +121,22 @@
         "severity": 0.2
       },
       {
-        "title": "a scratch node comes up for this suite",
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the provided node is up for this suite, the files planted in its tree",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "a Chrome page opens for this suite",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the page throws no uncaught error, all the way through",
         "green": true,
         "severity": 0.2
       },
@@ -175,6 +201,21 @@
         "severity": 0.2
       },
       {
+        "title": "the list has the toggle",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the toggle turns the rows into tiles",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the toggle turns the tiles back into the pane",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "a folder's press opens nothing over the list",
         "green": true,
         "severity": 0.2
@@ -190,21 +231,6 @@
         "severity": 0.2
       },
       {
-        "title": "the toggle turns the rows into tiles",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the list has the toggle",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the toggle turns the tiles back into the pane",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the tiles show the same icons as the pane",
         "green": true,
         "severity": 0.2
@@ -215,54 +241,194 @@
         "severity": 0.2
       },
       {
-        "title": "it leaves no temp folder behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "in contents both files holding the word are found, ranked above the files it misses",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the file with two matches ranks above the one with one",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the text opens with the words marked",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "what is marked is the word searched",
-        "green": false,
-        "severity": 0.2
-      },
-      {
         "title": "pic.png opens in the media viewer, as an img",
-        "green": false,
-        "severity": 0.7
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "pic.png has one bar, 🌇 Media Viewer: pic.png, with the file's own icon",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "pic.png shows its whole self, the file picker too, and no text",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "pic.png is shown apart from fstat, its name only in the bar and no facts",
-        "green": false,
-        "severity": 0.7
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "clip.mp4 opens in the media viewer, as a video",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "song.mp3 shows its whole self, the file picker too, and no text",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the 2400 by 1600 picture pic.png is opened and drawn",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "clip.mp4 has one bar, 📹 Media Viewer: clip.mp4, with the file's own icon",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "clip.mp4 shows its whole self, the file picker too, and no text",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "clip.mp4 is shown apart from fstat, its name only in the bar and no facts",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "song.mp3 opens in the media viewer, as an audio",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "song.mp3 has one bar, 🔊 Media Viewer: song.mp3, with the file's own icon",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "song.mp3 is shown apart from fstat, its name only in the bar and no facts",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane 300 by 200 the picture stays inside it both ways, under its bar, still in view",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane 300 by 200 it is shrunk, not cropped",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane 1200 by 300 the picture stays inside it both ways, under its bar, still in view",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane 1200 by 300 it is shrunk, not cropped",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane 300 by 900 the picture stays inside it both ways, under its bar, still in view",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane 300 by 900 it is shrunk, not cropped",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "notes.txt opens in text, no media",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "notes.txt is named only in the bar, with no title line and no facts",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Save sits in a bubble of the kind rowForm uses",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the Save row is inline and folds: in a pane 120px wide nothing of it goes past its edge",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "blob.zzq opens in fstat, its facts shown",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "blob.zzq is shown under one bar in view, ending in its name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "blob.zzq shows in fstat alone, with no text and no media",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "fstat has no name line: blob.zzq is named once, in the bar",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the facts read top down as MIME type, size, changed and created",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "fstat shows no annotations",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "fstat has no Open with in it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the page throws no uncaught error, all the way through",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in contents both files holding the word are found, ranked above the files it misses",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the file with two matches ranks above the one with one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the text opens with the words marked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "what is marked is the word searched",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the opened text covers all of Files, with one bar in view reading ✏️ Text Editor: notes.txt",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the list is out of view while the file is over it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the opened text shows its whole self, the file picker too, also when launched from Files",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "its ✕ shows the list again",
@@ -275,172 +441,22 @@
         "severity": 0.2
       },
       {
-        "title": "the list is out of view while the file is over it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it leaves nothing new in the run folder",
+        "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
       },
       {
-        "title": "the opened text shows its whole self, the file picker too, also when launched from Files",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the opened text covers all of Files, with one bar in view reading ✏️ Text Editor: notes.txt",
+        "title": "it leaves no process behind",
         "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "clip.mp4 opens in the media viewer, as a video",
-        "green": false,
         "severity": 0.7
-      },
-      {
-        "title": "clip.mp4 has one bar, 📹 Media Viewer: clip.mp4, with the file's own icon",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "clip.mp4 shows its whole self, the file picker too, and no text",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "clip.mp4 is shown apart from fstat, its name only in the bar and no facts",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "song.mp3 opens in the media viewer, as an audio",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "song.mp3 has one bar, 🔊 Media Viewer: song.mp3, with the file's own icon",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "song.mp3 shows its whole self, the file picker too, and no text",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "song.mp3 is shown apart from fstat, its name only in the bar and no facts",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "in a pane 1200 by 300 it is shrunk, not cropped",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "in a pane 300 by 900 the picture stays inside it both ways, under its bar, still in view",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the 2400 by 1600 picture pic.png is opened and drawn",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "in a pane 300 by 200 the picture stays inside it both ways, under its bar, still in view",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "in a pane 300 by 200 it is shrunk, not cropped",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "in a pane 1200 by 300 the picture stays inside it both ways, under its bar, still in view",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "in a pane 300 by 900 it is shrunk, not cropped",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "notes.txt opens in text, no media",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "notes.txt is named only in the bar, with no title line and no facts",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "Save sits in a bubble of the kind rowForm uses",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the Save row is inline and folds: in a pane 120px wide nothing of it goes past its edge",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "blob.zzq is shown under one bar in view, ending in its name",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "blob.zzq shows in fstat alone, with no text and no media",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "fstat has no name line: blob.zzq is named once, in the bar",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "blob.zzq opens in fstat, its facts shown",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the facts read top down as MIME type, size, changed and created",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "fstat shows no annotations",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "fstat has no Open with in it",
-        "green": false,
-        "severity": 0.2
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
-        "size": 4045,
+        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
+        "size": 4358,
         "tests": [
-          {
-            "title": "the shared scratch node comes up",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the shared Chrome comes up",
-            "green": true,
-            "severity": 0.2
-          },
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
             "green": true,
@@ -490,11 +506,6 @@
             "title": "a change written into what it watches redraws it",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
-            "green": true,
-            "severity": 0.8
           },
           {
             "title": "it never grows its box, and the page never scrolls sideways",
@@ -552,21 +563,36 @@
             "severity": 0.4
           },
           {
+            "title": "every pictograph it draws lies inside the icon element",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
             "title": "every row its searches draw is a row their branch of the store holds",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "every pictograph it draws lies inside the icon element",
+            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
             "green": true,
-            "severity": 0.4
+            "severity": 0.8
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -627,11 +653,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -709,11 +730,6 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "the file asked about is in a sub-folder of spirit/app/ the tree holds",
             "green": true,
             "severity": 0.2
@@ -742,11 +758,6 @@
             "title": "it takes no api from what it is handed",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "no script names the migration of times, its helper of old texts, or its copy",
@@ -794,16 +805,6 @@
             "severity": 0.2
           },
           {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "the app's manifest is there",
             "green": true,
             "severity": 0.4
@@ -817,11 +818,6 @@
             "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
@@ -852,11 +848,6 @@
             "title": "every production script has its own test",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "no production code reads production code",
@@ -902,11 +893,6 @@
             "title": "spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside card, debug, setName, setDescription, rota",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "every suite says its tests through test.run",
@@ -1067,23 +1053,58 @@
             "title": "every folder on the way down to a verb file is a word, a to z",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
-          {
-            "title": "it loads, so it can be classified",
-            "green": true,
-            "severity": 0.8
-          },
           {
             "title": "no folder of its path is named with a digit",
             "green": true,
             "severity": 0.9
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
           }
         ]
       }

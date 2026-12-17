@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/type/object/doc/script.js",
-      "hash": "13a6704e39792cdc557012c8846593ed10975b4a4bf07d106b63d93c258b0570",
-      "size": 3234
+      "hash": "60db34c37a034c8164e37096fd9d8c7c87ea902c010b1676cb61181a6a4456bc",
+      "size": 3267
     },
     "reds": 0,
     "browser": true,
@@ -28,6 +28,7 @@
       "spirit/streamBundle/script.js"
     ],
     "requiredBy": [
+      "spirit/testicle/test/app/browser/mountRules/script.js",
       "spirit/testicle/test/browser/pageRules/script.js"
     ],
     "testFile": {
@@ -37,11 +38,6 @@
     "tests": [
       {
         "title": "spirit/type/object/doc/script.js exists and loads",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a doc with a title and a paragraph passes, with or without detail",
         "green": true,
         "severity": 0.2
       },
@@ -56,19 +52,154 @@
         "severity": 0.2
       },
       {
-        "title": "a missing title, a missing paragraph, a member it does not hold and a detail that is no list are refused",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "what is no object is refused: null, a list, a string",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "its members are segment, title, paragraph and detail: the segment by the word type, the title by the label type",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its defaultValue is a valid doc and holds a segment",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a doc with a segment, a title and a paragraph passes, with or without detail",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a missing segment, title or paragraph, a member it does not hold and a detail that is no list are refused",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a section deep in detail with no segment is refused: both the root and every section hold a segment",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a segment that is no word is refused, at the root and deep down: capitals, a digit, a dash, a dot, 33 letters, empty, a number",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "what is no object is refused: null, a list, a string, a number",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "two sub-docs in one detail list with the same segment are refused, at the root and deep down",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the same segment in two different detail lists is fine: only siblings must differ",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a link {link:doc.intro:the intro} to a section of the document passes, in the root and in a section",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a link without text {link:doc.intro} passes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a link to a deep section and a link from a deep section to another branch pass",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a link to the root is the root segment alone: {link:doc} passes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a text may hold a colon: {link:doc.intro:see: this} passes, the route ends at the first colon",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a link that does not start with the root segment is refused, a relative one too",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a brace that does not open a link is plain text: {not a link} and a lone } pass",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a link in a paragraph that is not valid as a paragraph is refused: 2049 bytes of text around a good link",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a link to a section that is not there is refused: a dead link cannot exist",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the doc is judged from its root: a link inside a deep section reaches a section of another branch of the same document",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a link text is a link label: 64 bytes pass, 65 bytes, an invisible character and an opening brace are refused",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the first closing brace ends the tag, so a tag follows another: {link:doc.intro:a}{link:doc.body:b} passes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a link whose route is no route is refused: capitals, a slash, a space, an empty route, a doubled dot",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "several links in one paragraph pass, and one refused among them refuses the paragraph",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a link tag that is not closed is refused: {link:doc.intro and {link:doc.intro:text",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a sub-doc is judged only as part of its document: it passes with its link in the whole and is refused on its own",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the type holds no member that judges a sub-doc: its keys are members, defaultValue, ruleDescription and isValid",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "isValid recurses through a private function: on a doc of three levels it is asked once",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a link with an empty text {link:doc.intro:} is refused",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
       },
       {
         "title": "it leaves no temp folder behind",
@@ -84,8 +215,8 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
-        "size": 4045,
+        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
+        "size": 4358,
         "tests": [
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -126,6 +257,11 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
@@ -173,13 +309,18 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -195,11 +336,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -252,19 +388,9 @@
             "severity": 0.2
           },
           {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a joined string, a template with ${} and a bare name are built titles",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "no column list types a time as text",
@@ -337,11 +463,6 @@
             "severity": 0.4
           },
           {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "a title said twice in one suite is found",
             "green": true,
             "severity": 0.2
@@ -350,21 +471,6 @@
             "title": "a severity that is no number from 0.0 to 1.0 is found",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "for every type file, ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
@@ -477,11 +583,6 @@
             "severity": 0.4
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "for every type file, isValid answers true for its own defaultValue()",
             "green": true,
             "severity": 0.4
@@ -510,11 +611,6 @@
             "title": "its manifest says runArguments exactly when its run.json asks for arguments",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "its code skips no node_modules by its own name",
@@ -570,23 +666,93 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "for every type file, ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a type under spirit/type/ is not used by one non-intrinsic branch alone, in its verb files, its code or its types: such a type s",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

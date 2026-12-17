@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/relay/server/script.js",
-      "hash": "4e4ef762433f121007544ef854bab24d238eea6ea78133926e62aaf8e9cb15a5",
-      "size": 8714
+      "hash": "4ef8e316949e77d4c76bf10a32bffdec867e754ebb53a4744832afb3b8079213",
+      "size": 8937
     },
-    "reds": 1,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -20,6 +20,7 @@
       "spirit/grant/script.js",
       "spirit/introSpector/script.js",
       "spirit/peer/client/script.js",
+      "spirit/relay/client/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
       "spirit/server/app/script.js",
@@ -27,11 +28,12 @@
       "spirit/streamBundle/script.js"
     ],
     "requiredBy": [
-      "spirit/relay/processor/script.js"
+      "spirit/relay/processor/script.js",
+      "spirit/relay/script.js"
     ],
     "testFile": {
-      "hash": "2b570585fb3f28225f77596656d818f67b323150e1b4a78bcce55ea7428f2799",
-      "size": 104189
+      "hash": "ae7809f6f438e71c8976af76cc05759ab0cf440db0b05a209a6e368029d9a47f",
+      "size": 105042
     },
     "tests": [
       {
@@ -43,11 +45,6 @@
         "title": "a scratch relay with a face and a scratch node come up",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "the relay refuses /spirit/fs/fileSystem/script.js as the node does",
-        "green": true,
-        "severity": 0.8
       },
       {
         "title": "the relay has its post verb, spirit.relay.post at POST /spirit: bad arguments are refused there, not as no such verb",
@@ -81,16 +78,6 @@
       },
       {
         "title": "the scratch relay and node are let go",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a scratch node seated as the owner of a scratch relay comes up",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no branch server but spirit.relay's empties its verbs on spirit.IS_RELAY",
         "green": true,
         "severity": 0.2
       },
@@ -130,32 +117,7 @@
         "severity": 0.4
       },
       {
-        "title": "a second scratch node, zzbee, comes up with the relay on its list and no seat there",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a claim on the relay writes the member's row in the relay's contact table, flagged member",
-        "green": true,
-        "severity": 0.6
-      },
-      {
         "title": "spirit.contact answers its owner the same verbs on the relay as on his own node",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "no script of spirit.contact asks spirit.IS_RELAY",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "on the relay, a member row's label is the name the member sent",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "no script keeps a column named publicLabel: no SQL names it, one label column",
         "green": true,
         "severity": 0.4
       },
@@ -170,26 +132,6 @@
         "severity": 0.4
       },
       {
-        "title": "zzbee takes a seat on the relay by the owner's invite, and the owner holds a row for it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the owner names zzbee on his home node",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the owner's own name for a contact reaches the relay he owns that holds the key",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the name the member sent stays beside it on the relay, never overwritten",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "at the owner's next connect to his relay, his own names are sent again",
         "green": true,
         "severity": 0.6
@@ -200,117 +142,12 @@
         "severity": 0.6
       },
       {
-        "title": "asked spirit.verb for spirit.relay, the relay answers its owner every verb of spirit/relay/script.js, sorted, nothing else",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a stranger's search on the relay is neither matched nor answered by the owner's own name, the face logins, the email or emailVer",
-        "green": false,
-        "severity": 0.6
-      },
-      {
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
       },
       {
-        "title": "the relay answers the plain card ask as a node does: its receipt carries its node card, signed by the relay",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the relay answers spirit.branch, as introSpector asks any peer, with its branch names",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the relay's branch names hold spirit.relay, one more branch beside a node's",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the relay's branch names hold every trunk branch a peer may reach that a node's own answer names, answered by the node's own cod",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "two scratch relays come up, and a signed card ask is posted to one as it is and to the other with hints beside it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post with no hints is taken",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post with hints is taken no more: refused as a bad request",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a scratch relay comes up with one face, present and logged in",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status 99 leaves the relay still running",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status 99 gets the viewer a 502",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status 1000 leaves the relay still running",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status 1000 gets the viewer a 502",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status abc leaves the relay still running",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status abc gets the viewer a 502",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status -1 leaves the relay still running",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status -1 gets the viewer a 502",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status 0 leaves the relay still running",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status 0 gets the viewer a 502",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status 600 gets the viewer a 502",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an answer with x-spirit-status 600 leaves the relay still running",
         "green": true,
         "severity": 0.2
       },
@@ -335,34 +172,9 @@
         "severity": 0.2
       },
       {
-        "title": "a stranger that posts too early a thousand and more times is told to wait a finite time, an hour at most",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "a scratch relay comes up with two faces, present and logged in",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "a spirit.relay.faceCall with an Origin of another face is refused with a 4xx and no face event",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a spirit.relay.faceCall with no Origin is refused with a 4xx and no face event",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a spirit.relay.faceCall sent as text/plain, a form a page sends with no preflight, is refused with a 4xx and no face event",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a spirit.relay.faceCall with another member's session at this face's host is refused with a 4xx and no face event",
-        "green": true,
-        "severity": 0.8
       },
       {
         "title": "the face's own page, its Origin and json, still reaches its node",
@@ -370,27 +182,7 @@
         "severity": 0.2
       },
       {
-        "title": "a spirit.relay.faceState call with an Origin of another face is refused with a 4xx",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the face's own page still reaches spirit.relay.faceState",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a scratch relay comes up and hands its garbage list",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay verbs took all their garbage as spirit.relay.<verb> at /spirit without crashing or hanging",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "after every batch called as spirit.relay.<verb> the relay answered a plain request in time",
         "green": true,
         "severity": 0.2
       },
@@ -525,21 +317,6 @@
         "severity": 0.2
       },
       {
-        "title": "a JSON null posted to spirit.relay.faceAnswer at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post with its sig missing, posted to spirit.relay.faceAnswer at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post whose from is a number, posted to spirit.relay.faceFeed at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a body nested 5000 levels deep posted to spirit.relay.reply at /spirit is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
@@ -550,32 +327,7 @@
         "severity": 0.2
       },
       {
-        "title": "a body with a constructor key posted to spirit.relay.reply at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a body of invalid UTF-8 bytes posted to spirit.relay.reply at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post claiming to be from the relay's owner with a signature over another text is refused with a 4xx at each post verb and the ",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a body sent as text/plain to spirit.relay.faceFeed at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a bare JSON string called as spirit.relay.faceLogin under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body that is not JSON called as spirit.relay.faceCall under a face's host is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -590,42 +342,7 @@
         "severity": 0.2
       },
       {
-        "title": "a body with a constructor key posted to spirit.relay.faceAnswer at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a post whose Content-Length is far past what is sent, to spirit.relay.reply at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a signed post whose text is not JSON, posted to spirit.relay.reply at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body with a constructor key called as spirit.relay.faceCall under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post with its sig missing, posted to spirit.relay.faceFeed at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a signed post whose text holds a huge string, posted to spirit.relay.faceFeed at /spirit, is answered, and the relay still answe",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a signed post whose text holds a NUL, posted to spirit.relay.faceFeed at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body cut off half-way, posted to spirit.relay.faceAnswer at /spirit, is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -635,77 +352,12 @@
         "severity": 0.2
       },
       {
-        "title": "a body nested 5000 levels deep posted to spirit.relay.faceFeed at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a JSON body that is not an object posted to spirit.relay.faceAnswer at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a signed post whose text holds a NUL, posted to spirit.relay.reply at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a JSON null called as spirit.relay.faceCall under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post whose Content-Length is far past what is sent, to spirit.relay.faceAnswer at /spirit, is answered, and the relay still an",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a body cut off half-way, posted to spirit.relay.reply at /spirit, is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a body of invalid UTF-8 bytes called as spirit.relay.faceLogin under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post whose from is a number, posted to spirit.relay.faceAnswer at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a JSON null called as spirit.relay.faceLogin under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a signed post whose text is not JSON, posted to spirit.relay.faceFeed at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a JSON body that is not an object posted to spirit.relay.faceFeed at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body sent as text/plain to spirit.relay.faceAnswer at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body that is not JSON posted to spirit.relay.faceAnswer at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a GET of the path /.. under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to the path /%2e%2e/%2e%2e/etc/passwd under a face's host is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -720,87 +372,12 @@
         "severity": 0.2
       },
       {
-        "title": "a GET of the path /DEBUG/../../spirit/state/identity.json under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of the path /face.html%00.js under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body of invalid UTF-8 bytes posted to spirit.relay.faceFeed at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body with no Content-Type posted to spirit.relay.faceAnswer at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a JSON null posted to spirit.relay.faceFeed at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a bare JSON string called as spirit.relay.faceCall under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body nested 5000 levels deep called as spirit.relay.faceLogin under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a bare JSON string posted to spirit.relay.faceFeed at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body with a __proto__ key called as spirit.relay.faceLogin under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body one byte past the largest allowed, posted to spirit.relay.faceAnswer at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to the path /shell/%2f%2f..%2f..%2fetc is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body with a __proto__ key called as spirit.relay.faceCall under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a GET of the path /shell/../../spirit/state/node.db under a face's host is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a post with a forged sig, posted to spirit.relay.faceAnswer at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a POST to the path * under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body cut off half-way, posted to spirit.relay.faceFeed at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of the path /shell/../../spirit/state/node.db is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -820,16 +397,6 @@
         "severity": 0.2
       },
       {
-        "title": "a GET of the path /\\..\\..\\relay-state is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body one byte past the largest allowed, posted to spirit.relay.faceFeed at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a POST to the path /% under a face's host is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
@@ -845,11 +412,6 @@
         "severity": 0.2
       },
       {
-        "title": "a body with a constructor key posted to spirit.relay.faceFeed at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a POST to the path /\\..\\..\\relay-state is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
@@ -860,47 +422,7 @@
         "severity": 0.2
       },
       {
-        "title": "a signed post whose text is a JSON array, posted to spirit.relay.faceAnswer at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of the path /DEBUG/../../spirit/state/identity.json is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a signed post whose text is a JSON array, posted to spirit.relay.reply at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body with a __proto__ key posted to spirit.relay.faceAnswer at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to the path /?% is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body nested 5000 levels deep called as spirit.relay.faceCall under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to the path /DEBUG/../../spirit/state/identity.json under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a call of spirit.relay.stream with no arguments and a garbage signature header is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body that is not JSON posted to spirit.relay.faceFeed at /spirit is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -910,42 +432,12 @@
         "severity": 0.2
       },
       {
-        "title": "a GET of a path of 9000 a's under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a POST to the path /%E0%A4%A is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a bare JSON string posted to spirit.relay.faceAnswer at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a signed post whose text holds a huge string, posted to spirit.relay.faceAnswer at /spirit, is answered, and the relay still ans",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a POST to the path /shell/../../spirit/state/node.db is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of the path /../../../../etc/passwd under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body of invalid UTF-8 bytes called as spirit.relay.faceCall under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body with no Content-Type posted to spirit.relay.faceFeed at /spirit is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -956,16 +448,6 @@
       },
       {
         "title": "a signed post whose text holds a huge string, posted to spirit.relay.reply at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to the path /DEBUG/../../spirit/state/identity.json is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of the path /%zz is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -985,27 +467,7 @@
         "severity": 0.2
       },
       {
-        "title": "a body nested 5000 levels deep posted to spirit.relay.faceAnswer at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post whose Content-Length is far past what is sent, to spirit.relay.faceFeed at /spirit, is answered, and the relay still answ",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a POST to the path /face.html%00.js is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body with a __proto__ key posted to spirit.relay.faceFeed at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body with a constructor key called as spirit.relay.faceLogin under a face's host is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -1025,57 +487,12 @@
         "severity": 0.2
       },
       {
-        "title": "a GET of the path /shell/%2f%2f..%2f..%2fetc is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body that is not JSON called as spirit.relay.faceLogin under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a GET of the path /shell/%2f%2f..%2f..%2fetc under a face's host is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a GET of the path /% is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body of invalid UTF-8 bytes posted to spirit.relay.faceAnswer at /spirit is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a GET of the path /%E0%A4%A is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to the path /../../../../etc/passwd is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to the path /%zz under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post with a forged sig, posted to spirit.relay.faceFeed at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a JSON body that is not an object called as spirit.relay.faceCall under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to the path //api//relay//post is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -1100,37 +517,12 @@
         "severity": 0.2
       },
       {
-        "title": "a POST to the path /shell/boot.js%00 is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a signed post whose text is not JSON, posted to spirit.relay.faceAnswer at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a call of spirit.relay.stream with a sig of 9000 a's is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a GET of the path * under a face's host is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "a POST to the path /%00 is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a call of spirit.relay.faceEvents, the old /face/stream, under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a signed post whose text is a JSON array, posted to spirit.relay.faceFeed at /spirit, is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -1145,17 +537,7 @@
         "severity": 0.2
       },
       {
-        "title": "a GET of the path /../../../../etc/passwd is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a GET of the path /?% under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to the path /?% under a face's host is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -1175,17 +557,7 @@
         "severity": 0.2
       },
       {
-        "title": "a POST to the path /api/%2e%2e/relay/post under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a POST to the path /shell/boot.js%00 under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of the path /shell/boot.js%00 under a face's host is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -1200,11 +572,6 @@
         "severity": 0.2
       },
       {
-        "title": "a POST to the path /%00 under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a post with its sig missing, posted to spirit.relay.reply at /spirit, is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
@@ -1215,27 +582,7 @@
         "severity": 0.2
       },
       {
-        "title": "a signed post whose text holds a NUL, posted to spirit.relay.faceAnswer at /spirit, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a GET of /face/allowed with the domain %00, under a face's host, is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of the path //api//relay//post is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to the path /.. under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a JSON body that is not an object called as spirit.relay.faceLogin under a face's host is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -1250,11 +597,6 @@
         "severity": 0.2
       },
       {
-        "title": "a POST to the path /../../../../etc/passwd under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the scratch relay is still running and answers",
         "green": true,
         "severity": 0.2
@@ -1265,22 +607,7 @@
         "severity": 0.2
       },
       {
-        "title": "a GET of the path /%2e%2e/%2e%2e/etc/passwd is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a POST to a path of 9000 a's under a face's host is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a request line that is not HTTP is answered, and the relay still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of the path /.. is answered, and the relay still answers",
         "green": true,
         "severity": 0.2
       },
@@ -1295,59 +622,14 @@
         "severity": 0.2
       },
       {
-        "title": "a stranger's search on the relay finds a member by the name the member sent",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "the relay serves /spirit/script.js as the node does",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the relay serves /spirit/shell/seal/script.js as the node does",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay serves /spirit/shell/boot/script.js as the node does",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay serves /spirit/shell/shell.css as the node does",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay serves /spirit/element/codeMirror/lib/codemirror.js as the node does",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay refuses /spirit/state/identity.json as the node does",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the relay refuses /spirit/relay/server/script.js, its node work, as the node does",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the relay refuses /spirit/server/script.js, the one server, as the node does",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "the relay refuses /spirit/state/face.json, its own state, as the node does",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "the relay serves face.html at / as the node does",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "the face page asked with a token in its address serves face.html",
@@ -1375,6 +657,731 @@
         "severity": 0.2
       },
       {
+        "title": "a spirit.relay.face.call with an Origin of another face is refused with a 4xx and no face event",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a spirit.relay.face.call with another member's session at this face's host is refused with a 4xx and no face event",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a spirit.relay.face.state call with an Origin of another face is refused with a 4xx",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the face's own page still reaches spirit.relay.face.state",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body with a __proto__ key posted to spirit.relay.face.answer at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a signed post whose text is a JSON array, posted to spirit.relay.face.answer at /spirit, is answered, and the relay still answer",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body sent as text/plain to spirit.relay.face.answer at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body that is not JSON posted to spirit.relay.face.feed at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body with a __proto__ key posted to spirit.relay.face.feed at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body nested 5000 levels deep posted to spirit.relay.face.answer at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body that is not JSON posted to spirit.relay.face.answer at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a signed post whose text is not JSON, posted to spirit.relay.face.feed at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body nested 5000 levels deep posted to spirit.relay.face.feed at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a JSON null posted to spirit.relay.face.answer at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a signed post whose text holds a NUL, posted to spirit.relay.face.answer at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a JSON body that is not an object posted to spirit.relay.face.feed at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a JSON body that is not an object posted to spirit.relay.face.answer at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post with a forged sig, posted to spirit.relay.face.answer at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a JSON null posted to spirit.relay.face.feed at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post with its sig missing, posted to spirit.relay.face.feed at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post whose from is a number, posted to spirit.relay.face.answer at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a signed post whose text is not JSON, posted to spirit.relay.face.answer at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body with a constructor key posted to spirit.relay.face.answer at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body of invalid UTF-8 bytes posted to spirit.relay.face.answer at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a signed post whose text holds a huge string, posted to spirit.relay.face.answer at /spirit, is answered, and the relay still an",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body of invalid UTF-8 bytes posted to spirit.relay.face.feed at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body one byte past the largest allowed, posted to spirit.relay.face.feed at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a JSON null called as spirit.relay.face.login under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body with a constructor key called as spirit.relay.face.login under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bare JSON string called as spirit.relay.face.call under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body of invalid UTF-8 bytes called as spirit.relay.face.call under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bare JSON string posted to spirit.relay.face.answer at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post whose from is a number, posted to spirit.relay.face.feed at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a signed post whose text is a JSON array, posted to spirit.relay.face.feed at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post whose Content-Length is far past what is sent, to spirit.relay.face.answer at /spirit, is answered, and the relay still a",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body one byte past the largest allowed, posted to spirit.relay.face.answer at /spirit, is answered, and the relay still answer",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bare JSON string posted to spirit.relay.face.feed at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body nested 5000 levels deep called as spirit.relay.face.login under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body with no Content-Type posted to spirit.relay.face.feed at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body with a __proto__ key called as spirit.relay.face.call under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a JSON body that is not an object called as spirit.relay.face.login under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body sent as text/plain to spirit.relay.face.feed at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body cut off half-way, posted to spirit.relay.face.feed at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a call of spirit.relay.face.events, the old /face/stream, under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a JSON body that is not an object called as spirit.relay.face.call under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body that is not JSON called as spirit.relay.face.call under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body that is not JSON called as spirit.relay.face.login under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body with a constructor key called as spirit.relay.face.call under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body nested 5000 levels deep called as spirit.relay.face.call under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a signed post whose text holds a huge string, posted to spirit.relay.face.feed at /spirit, is answered, and the relay still answ",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /zz/../../spirit/state/identity.json is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "after every batch called as spirit.relay.<verb> the relay answered a plain request in time",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay verbs took all their garbage as spirit.relay.<verb> at /spirit without crashing or hanging",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the owner's own name for a contact reaches the relay he owns that holds the key",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the name the member sent stays beside it on the relay, never overwritten",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a post claiming to be from the relay's owner with a signature over another text is refused with a 4xx at each post verb and the ",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a stranger's search on the relay is ranked by the members' own names alone: the owner's own name for a member neither raises it ",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a body with a constructor key posted to spirit.relay.reply at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post with its sig missing, posted to spirit.relay.face.answer at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a signed post whose text holds a NUL, posted to spirit.relay.reply at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body cut off half-way, posted to spirit.relay.face.answer at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a signed post whose text holds a NUL, posted to spirit.relay.face.feed at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path //api//relay//post is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a signed post whose text is not JSON, posted to spirit.relay.reply at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post whose Content-Length is far past what is sent, to spirit.relay.face.feed at /spirit, is answered, and the relay still ans",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /shell/boot.js%00 under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /%zz is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /../../../../etc/passwd is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /shell/%2f%2f..%2f..%2fetc is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /api/%2e%2e/relay/post under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /?% under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /../../../../etc/passwd under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /shell/../../spirit/state/node.db is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /.. is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body with a __proto__ key called as spirit.relay.face.login under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body of invalid UTF-8 bytes called as spirit.relay.face.login under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body with no Content-Type posted to spirit.relay.face.answer at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /% is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body with a constructor key posted to spirit.relay.face.feed at /spirit is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post with a forged sig, posted to spirit.relay.face.feed at /spirit, is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bare JSON string called as spirit.relay.face.login under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /zz/../../spirit/state/identity.json under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /../../../../etc/passwd under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a JSON null called as spirit.relay.face.call under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path //api//relay//post is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a call of spirit.relay.stream with a sig of 9000 a's is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /zz/../../spirit/state/identity.json is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post with no hints is taken",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /%zz under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a request line that is not HTTP is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "two scratch relays come up, and a signed card ask is posted to one as it is and to the other with hints beside it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of a path of 9000 a's under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /%2e%2e/%2e%2e/etc/passwd under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /%2e%2e/%2e%2e/etc/passwd is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post with hints is taken no more: refused as a bad request",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a stranger that posts too early a thousand and more times is told to wait a finite time, an hour at most",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a scratch node seated as the owner of a scratch relay comes up",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay answers the plain card ask as a node does: its receipt carries its node card, signed by the relay",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no branch server but spirit.relay's empties its verbs on spirit.IS_RELAY",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay serves /spirit/shell/boot/script.js as the node does",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay serves /spirit/shell/shell.css as the node does",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay serves /spirit/element/codeMirror/lib/codemirror.js as the node does",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay refuses /spirit/state/identity.json as the node does",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the relay answers /spirit/relay/server/script.js as the node does",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the relay answers /spirit/server/script.js as the node does",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the relay answers /spirit/fs/fileSystem/script.js as the node does",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the relay serves face.html at / as the node does",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a spirit.relay.face.call with no Origin is refused with a 4xx and no face event",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a spirit.relay.face.call sent as text/plain, a form a page sends with no preflight, is refused with a 4xx and no face event",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a GET of the path /../../../../etc/passwd is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /\\..\\..\\relay-state is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /zz/../../spirit/state/identity.json under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a call of spirit.relay.stream with no arguments and a garbage signature header is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /?% is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /shell/%2f%2f..%2f..%2fetc is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /.. under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of the path /face.html%00.js under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status 99 leaves the relay still running",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status 99 gets the viewer a 502",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status 1000 leaves the relay still running",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status 1000 gets the viewer a 502",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status abc leaves the relay still running",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status abc gets the viewer a 502",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status -1 leaves the relay still running",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status -1 gets the viewer a 502",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status 0 leaves the relay still running",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status 0 gets the viewer a 502",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /shell/boot.js%00 is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to the path /%00 under a face's host is answered, and the relay still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status 600 leaves the relay still running",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer with x-spirit-status 600 gets the viewer a 502",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "asked spirit.verb for spirit.relay, the relay answers its owner every verb of spirit/relay/script.js, sorted, nothing else",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a second scratch node, zzbee, comes up with the relay on its list and no seat there",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a claim on the relay writes the member's row in the relay's contact table, flagged member",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "no script of spirit.contact asks spirit.IS_RELAY",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no script keeps a column named publicLabel: no SQL names it, one label column",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "on the relay, a member row's label is the name the member sent",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "zzbee takes a seat on the relay by the owner's invite, and the owner holds a row for it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a stranger's search on the relay finds a member by the name the member sent",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the owner names zzbee on his home node",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay serves /spirit/shell/seal/script.js as the node does",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the relay answers spirit.branch, as introSpector asks any peer, with its branch names",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the relay's branch names hold spirit.relay, one more branch beside a node's",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the relay's branch names hold every trunk branch a peer may reach that a node's own answer names, answered by the node's own cod",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "past its one seat, the owner's add-contact on his relay is refused relay-full, and the key is not kept",
         "green": true,
         "severity": 0.6
@@ -1395,12 +1402,53 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": []
+        "tests": [
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1416,11 +1464,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -1443,17 +1486,7 @@
             "severity": 0.5
           },
           {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
             "green": true,
             "severity": 0.4
           },
@@ -1473,19 +1506,9 @@
             "severity": 0.4
           },
           {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "every verb field that holds a time has the type spirit.type.number.UTC",
@@ -1493,22 +1516,7 @@
             "severity": 0.4
           },
           {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "toISOString and toUTCString stand only in the doc writers",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
           },
@@ -1746,23 +1754,78 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }

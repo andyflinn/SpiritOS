@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/client/script.js",
-      "hash": "409a00fac1c2b46e0b44e46e1953a6bb871f2b717bcd99a8b715a1addf592cd7",
-      "size": 6352
+      "hash": "24532d306af22845650278832d234c83956faff39a5bc40ed8f34bfce089d0ee",
+      "size": 6834
     },
-    "reds": 2,
+    "reds": 1,
     "browser": true,
     "node": true,
     "exposed": [
@@ -13,6 +13,7 @@
       "spirit.app.testicle.client.keep",
       "spirit.app.testicle.client.monitor",
       "spirit.app.testicle.client.preferences",
+      "spirit.app.testicle.client.probability",
       "spirit.app.testicle.client.rows",
       "spirit.app.testicle.client.script",
       "spirit.app.testicle.client.suite",
@@ -20,120 +21,167 @@
       "spirit.app.testicle.client.testicle"
     ],
     "requires": [
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
       "spirit/element/testicleWords/script.js",
       "spirit/error/script.js",
       "spirit/fs/coreFiles/script.js",
+      "spirit/fs/fileSystem/script.js",
       "spirit/grant/client/script.js",
       "spirit/grant/script.js",
       "spirit/introSpector/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
       "spirit/peer/client/script.js",
+      "spirit/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
       "spirit/server/app/script.js",
       "spirit/server/app/verbs/script.js",
-      "spirit/streamBundle/script.js"
+      "spirit/streamBundle/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
-      "spirit/app/agent/element/script.js",
-      "spirit/app/chat/element/contactLabel/script.js",
-      "spirit/app/chat/element/script.js",
-      "spirit/app/contact/element/script.js",
+      "spirit/api/openaichat/script.js",
+      "spirit/app/agent/engine/script.js",
+      "spirit/app/agent/run/script.js",
+      "spirit/app/agent/script.js",
+      "spirit/app/agent/server/script.js",
+      "spirit/app/chat/engine/script.js",
+      "spirit/app/chat/type/object/chatReadAsk/script.js",
+      "spirit/app/chat/type/object/chatSearchAsk/script.js",
+      "spirit/app/chat/type/object/labelKeyPage/script.js",
+      "spirit/app/chat/type/object/lineKept/script.js",
+      "spirit/app/chat/type/object/lineReceiveAsk/script.js",
+      "spirit/app/chat/type/object/lineWriteAsk/script.js",
+      "spirit/app/chat/type/object/lineWritten/script.js",
+      "spirit/app/client/script.js",
+      "spirit/app/cognitivejob/element/script.js",
       "spirit/app/desk/element/desk/script.js",
       "spirit/app/desk/element/deskDetails/script.js",
-      "spirit/app/desk/element/script.js",
+      "spirit/app/desk/engine/script.js",
+      "spirit/app/desk/script.js",
+      "spirit/app/desk/type/object/boxWriteAsk/script.js",
+      "spirit/app/desk/type/object/boxWritten/script.js",
+      "spirit/app/desk/type/object/change/script.js",
+      "spirit/app/desk/type/object/chatAddAsk/script.js",
+      "spirit/app/desk/type/object/chatReplyAsk/script.js",
+      "spirit/app/desk/type/object/chatSearchAsk/script.js",
+      "spirit/app/desk/type/object/checkAddAsk/script.js",
+      "spirit/app/desk/type/object/checkSetAsk/script.js",
+      "spirit/app/desk/type/object/deskPressAbandonAsk/script.js",
+      "spirit/app/desk/type/object/goalAddAsk/script.js",
+      "spirit/app/desk/type/object/idAsk/script.js",
+      "spirit/app/desk/type/object/itemAddAsk/script.js",
+      "spirit/app/desk/type/object/itemBox/script.js",
+      "spirit/app/desk/type/object/itemChat/script.js",
+      "spirit/app/desk/type/object/itemChecks/script.js",
+      "spirit/app/desk/type/object/itemFacts/script.js",
+      "spirit/app/desk/type/object/itemPage/script.js",
+      "spirit/app/desk/type/object/itemRenameAsk/script.js",
+      "spirit/app/desk/type/object/itemStatusAsk/script.js",
+      "spirit/app/desk/type/object/itemsSearchAsk/script.js",
+      "spirit/app/desk/type/object/newItem/script.js",
       "spirit/app/file/element/script.js",
       "spirit/app/grants/element/script.js",
-      "spirit/app/icons/element/script.js",
-      "spirit/app/info/element/script.js",
+      "spirit/app/icons/cgi/script.js",
+      "spirit/app/icons/engine/script.js",
+      "spirit/app/icons/script.js",
+      "spirit/app/icons/type/object/glyphAsk/script.js",
+      "spirit/app/icons/type/object/glyphKeywordsAsk/script.js",
+      "spirit/app/icons/type/object/iconAdded/script.js",
+      "spirit/app/icons/type/object/iconChanged/script.js",
+      "spirit/app/icons/type/object/iconDeleted/script.js",
+      "spirit/app/icons/type/object/iconFound/script.js",
+      "spirit/app/icons/type/object/iconPage/script.js",
       "spirit/app/introSpector/element/script.js",
-      "spirit/app/job/element/script.js",
-      "spirit/app/join/element/script.js",
-      "spirit/app/media/element/script.js",
+      "spirit/app/introspector/element/script.js",
+      "spirit/app/manager/script.js",
       "spirit/app/monitor/element/script.js",
-      "spirit/app/provider/element/script.js",
-      "spirit/app/starter/element/script.js",
+      "spirit/app/pullorigin/engine/script.js",
+      "spirit/app/pullorigin/script.js",
+      "spirit/app/pushorigin/script.js",
+      "spirit/app/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/cgi/script.js",
       "spirit/app/testicle/cognitive/job/gaps/element/script.js",
+      "spirit/app/testicle/cognitive/job/gaps/script.js",
+      "spirit/app/testicle/dependency/script.js",
       "spirit/app/testicle/element/script.js",
+      "spirit/app/testicle/engine/script.js",
+      "spirit/app/testicle/exposed/script.js",
       "spirit/app/testicle/job/analyze/script.js",
+      "spirit/app/testicle/job/classify/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/job/publishdata/cgi/script.js",
+      "spirit/app/testicle/job/publishdata/measure/script.js",
+      "spirit/app/testicle/job/publishdata/script.js",
+      "spirit/app/testicle/job/run/script.js",
+      "spirit/app/testicle/lab/script.js",
+      "spirit/app/testicle/pages/script.js",
+      "spirit/app/testicle/preferences/script.js",
+      "spirit/app/testicle/rowsServed/script.js",
+      "spirit/app/testicle/runAllResults/script.js",
+      "spirit/app/testicle/runLimit/script.js",
       "spirit/app/testicle/script.js",
-      "spirit/app/text/element/script.js",
-      "spirit/element/appInstaller/script.js",
-      "spirit/element/bundleEditor/script.js",
-      "spirit/element/changeMyDescription/script.js",
-      "spirit/element/changeMyLabel/script.js",
+      "spirit/app/testicle/script/script.js",
+      "spirit/app/testicle/scriptJsonClear/script.js",
+      "spirit/app/testicle/server/script.js",
+      "spirit/app/testicle/suite/script.js",
+      "spirit/app/testicle/testAll/script.js",
+      "spirit/app/testicle/testicle/script.js",
+      "spirit/app/testicle/titleRename/script.js",
+      "spirit/app/testicle/turn/script.js",
+      "spirit/bundle/entry/script.js",
+      "spirit/bundle/server/script.js",
+      "spirit/client/script.js",
+      "spirit/console/loop/script.js",
+      "spirit/contact/faceHome/script.js",
+      "spirit/contact/hub/script.js",
+      "spirit/contact/script.js",
+      "spirit/contact/server/script.js",
       "spirit/element/chatPane/script.js",
-      "spirit/element/cognitiveJobEditor/script.js",
-      "spirit/element/faceForm/script.js",
-      "spirit/element/introSpector/script.js",
-      "spirit/element/inviteForm/script.js",
-      "spirit/element/joinForm/script.js",
-      "spirit/element/joinList/script.js",
-      "spirit/element/mdViewer/script.js",
-      "spirit/element/monitor/job/connections/script.js",
       "spirit/element/monitor/job/cpu/script.js",
-      "spirit/element/monitor/job/delay/script.js",
-      "spirit/element/monitor/job/memory/script.js",
-      "spirit/element/monitor/job/running/script.js",
-      "spirit/element/monitor/job/script.js",
-      "spirit/element/monitor/job/uptime/script.js",
-      "spirit/element/monitor/task/script.js",
       "spirit/element/monitor/value/script.js",
-      "spirit/element/nodeInfo/script.js",
       "spirit/element/oneShotJobElement/script.js",
-      "spirit/element/panel/script.js",
-      "spirit/element/rotateKey/script.js",
-      "spirit/element/rowForm/script.js",
       "spirit/element/script.js",
       "spirit/element/search/app/changeAppIcon/script.js",
-      "spirit/element/search/app/changeAppLabel/script.js",
-      "spirit/element/search/app/detail/script.js",
       "spirit/element/search/app/list/script.js",
-      "spirit/element/search/app/row/script.js",
       "spirit/element/search/app/rowFormAppActive/script.js",
-      "spirit/element/search/app/rowFormToggle/script.js",
       "spirit/element/search/app/script.js",
       "spirit/element/search/app/serverDEBUG/script.js",
-      "spirit/element/search/app/tile/script.js",
-      "spirit/element/search/branch/detail/script.js",
-      "spirit/element/search/branch/list/script.js",
-      "spirit/element/search/branch/row/script.js",
-      "spirit/element/search/branch/script.js",
-      "spirit/element/search/branch/selector/script.js",
-      "spirit/element/search/branch/verb/script.js",
-      "spirit/element/search/bundle/detail/script.js",
-      "spirit/element/search/bundle/entry/list/script.js",
-      "spirit/element/search/bundle/entry/row/script.js",
       "spirit/element/search/bundle/list/script.js",
-      "spirit/element/search/bundle/row/script.js",
       "spirit/element/search/contact/detail/script.js",
-      "spirit/element/search/contact/list/script.js",
       "spirit/element/search/contact/row/script.js",
-      "spirit/element/search/contact/script.js",
       "spirit/element/search/file/detail/script.js",
-      "spirit/element/search/file/list/script.js",
-      "spirit/element/search/file/row/script.js",
-      "spirit/element/search/file/script.js",
-      "spirit/element/search/file/tile/script.js",
       "spirit/element/search/grant/detail/script.js",
-      "spirit/element/search/grant/grantsPanel/script.js",
-      "spirit/element/search/grant/list/script.js",
-      "spirit/element/search/grant/row/script.js",
-      "spirit/element/search/grant/script.js",
       "spirit/element/search/icon/list/script.js",
-      "spirit/element/search/icon/row/script.js",
-      "spirit/element/search/icon/script.js",
-      "spirit/element/search/job/detail/script.js",
       "spirit/element/search/job/list/script.js",
-      "spirit/element/search/job/row/script.js",
-      "spirit/element/search/provider/detail/script.js",
       "spirit/element/search/provider/list/script.js",
-      "spirit/element/search/provider/offer/detail/script.js",
       "spirit/element/search/provider/offer/list/script.js",
-      "spirit/element/search/provider/offer/row/script.js",
-      "spirit/element/search/provider/row/script.js",
+      "spirit/element/search/provider/offer/script.js",
       "spirit/element/search/script.js",
       "spirit/element/search/script/detail/script.js",
-      "spirit/element/search/script/row/script.js",
       "spirit/element/search/script/script.js",
       "spirit/element/search/suite/list/script.js",
       "spirit/element/search/suite/row/script.js",
@@ -142,21 +190,38 @@
       "spirit/element/search/testicle/list/script.js",
       "spirit/element/search/testicle/row/script.js",
       "spirit/element/search/testicle/script.js",
+      "spirit/element/slider/script.js",
       "spirit/element/statusBox/script.js",
-      "spirit/element/table/list/script.js",
-      "spirit/element/table/model/list/script.js",
-      "spirit/element/table/model/row/script.js",
-      "spirit/element/table/persona/list/script.js",
       "spirit/element/table/persona/row/script.js",
       "spirit/element/table/row/script.js",
       "spirit/element/testicleSetting/script.js",
       "spirit/element/testicleWords/script.js",
-      "spirit/element/workBench/script.js",
+      "spirit/fs/node/script.js",
+      "spirit/fs/script.js",
+      "spirit/fs/server/script.js",
+      "spirit/git/push/script.js",
+      "spirit/grant/auth/script.js",
+      "spirit/job/engine/script.js",
+      "spirit/job/run/script.js",
+      "spirit/job/script.js",
+      "spirit/listLimiter/script.js",
+      "spirit/net/script.js",
+      "spirit/peer/post/script.js",
+      "spirit/peer/script.js",
+      "spirit/peer/server/script.js",
+      "spirit/provider/proxy/script.js",
+      "spirit/relay/processor/script.js",
+      "spirit/relay/script.js",
+      "spirit/relayRequest/script.js",
+      "spirit/script.js",
+      "spirit/server/app/script.js",
       "spirit/server/script.js",
-      "spirit/shell/boot/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/pageMount/script.js",
       "spirit/testicle/run/browser/script.js",
       "spirit/testicle/run/node/script.js",
       "spirit/testicle/run/none/script.js",
+      "spirit/testicle/scriptClassify/script.js",
       "spirit/testicle/test/any/branchFileRules/script.js",
       "spirit/testicle/test/any/branchRules/script.js",
       "spirit/testicle/test/any/branchWordRules/script.js",
@@ -173,7 +238,9 @@
       "spirit/testicle/test/any/elementCodeRules/script.js",
       "spirit/testicle/test/any/elementHomeRules/script.js",
       "spirit/testicle/test/any/fullPathRules/script.js",
+      "spirit/testicle/test/any/hashFieldRules/script.js",
       "spirit/testicle/test/any/inputFieldRules/script.js",
+      "spirit/testicle/test/any/jobAliveRules/script.js",
       "spirit/testicle/test/any/labNodeRules/script.js",
       "spirit/testicle/test/any/labRules/script.js",
       "spirit/testicle/test/any/mergeRules/script.js",
@@ -195,7 +262,9 @@
       "spirit/testicle/test/any/typeNameRules/script.js",
       "spirit/testicle/test/any/typeRules/script.js",
       "spirit/testicle/test/any/vendoredRules/script.js",
+      "spirit/testicle/test/any/verbAnswerRules/script.js",
       "spirit/testicle/test/any/verbIdRules/script.js",
+      "spirit/testicle/test/any/verbNameRules/script.js",
       "spirit/testicle/test/any/verbOpRules/script.js",
       "spirit/testicle/test/app/any/appAppRules/script.js",
       "spirit/testicle/test/app/any/appTreeRules/script.js",
@@ -209,11 +278,142 @@
       "spirit/testicle/test/browser/testiclePageRules/script.js",
       "spirit/testicle/test/node/placeRules/script.js",
       "spirit/testicle/test/node/testicleCheckRules/script.js",
-      "spirit/testicle/testReport/script.js"
+      "spirit/testicle/testReport/script.js",
+      "spirit/testicle/verbRequest/script.js",
+      "spirit/type/object/acquireAsk/script.js",
+      "spirit/type/object/activeAsk/script.js",
+      "spirit/type/object/addAsk/script.js",
+      "spirit/type/object/allowed/script.js",
+      "spirit/type/object/apiAnswer/script.js",
+      "spirit/type/object/blockAsk/script.js",
+      "spirit/type/object/branchList/script.js",
+      "spirit/type/object/bundleEntryKey/script.js",
+      "spirit/type/object/bundleKey/script.js",
+      "spirit/type/object/bundleSearchAsk/script.js",
+      "spirit/type/object/cardAsk/script.js",
+      "spirit/type/object/claimAsk/script.js",
+      "spirit/type/object/claimedSeat/script.js",
+      "spirit/type/object/complainAsk/script.js",
+      "spirit/type/object/completeAsk/script.js",
+      "spirit/type/object/completion/script.js",
+      "spirit/type/object/contactAcquired/script.js",
+      "spirit/type/object/contactAddAsk/script.js",
+      "spirit/type/object/contactForgotten/script.js",
+      "spirit/type/object/contactKeep/script.js",
+      "spirit/type/object/contactLabel/script.js",
+      "spirit/type/object/contactLabelAsk/script.js",
+      "spirit/type/object/contactSearchAsk/script.js",
+      "spirit/type/object/createAsk/script.js",
+      "spirit/type/object/debugAsk/script.js",
+      "spirit/type/object/deleteAsk/script.js",
+      "spirit/type/object/eventKind/script.js",
+      "spirit/type/object/exposedList/script.js",
+      "spirit/type/object/exposedSetAsk/script.js",
+      "spirit/type/object/faceAsk/script.js",
+      "spirit/type/object/faceCallAsk/script.js",
+      "spirit/type/object/faceEventsAsk/script.js",
+      "spirit/type/object/faceLoginAsk/script.js",
+      "spirit/type/object/faceableAsk/script.js",
+      "spirit/type/object/faceableKey/script.js",
+      "spirit/type/object/fetchAsk/script.js",
+      "spirit/type/object/fileText/script.js",
+      "spirit/type/object/fsSearchAsk/script.js",
+      "spirit/type/object/gapsRunAsk/script.js",
+      "spirit/type/object/getAsk/script.js",
+      "spirit/type/object/grantKey/script.js",
+      "spirit/type/object/heard/script.js",
+      "spirit/type/object/iconAsk/script.js",
+      "spirit/type/object/idAsk/script.js",
+      "spirit/type/object/idKeyPage/script.js",
+      "spirit/type/object/jobCancelAsk/script.js",
+      "spirit/type/object/jobGetAsk/script.js",
+      "spirit/type/object/jobPublished/script.js",
+      "spirit/type/object/jobRunAnswer/script.js",
+      "spirit/type/object/jobRunAsk/script.js",
+      "spirit/type/object/joinAsk/script.js",
+      "spirit/type/object/keyPathAsk/script.js",
+      "spirit/type/object/lab/script.js",
+      "spirit/type/object/labHandAsk/script.js",
+      "spirit/type/object/labSlot/script.js",
+      "spirit/type/object/labelAsk/script.js",
+      "spirit/type/object/leaveAsk/script.js",
+      "spirit/type/object/listenerAsk/script.js",
+      "spirit/type/object/modelAddAsk/script.js",
+      "spirit/type/object/modelFill/script.js",
+      "spirit/type/object/modelFillAsk/script.js",
+      "spirit/type/object/modelRow/script.js",
+      "spirit/type/object/modelSearchAsk/script.js",
+      "spirit/type/object/modelSetAsk/script.js",
+      "spirit/type/object/modelsAsk/script.js",
+      "spirit/type/object/offerAddAsk/script.js",
+      "spirit/type/object/offerRow/script.js",
+      "spirit/type/object/offerSearchAsk/script.js",
+      "spirit/type/object/pathAsk/script.js",
+      "spirit/type/object/peerbranchsearchRunAsk/script.js",
+      "spirit/type/object/personaAddAsk/script.js",
+      "spirit/type/object/personaRow/script.js",
+      "spirit/type/object/personaSearchAsk/script.js",
+      "spirit/type/object/personaSetAsk/script.js",
+      "spirit/type/object/postAsk/script.js",
+      "spirit/type/object/posted/script.js",
+      "spirit/type/object/preferencesAnswer/script.js",
+      "spirit/type/object/preferencesAsk/script.js",
+      "spirit/type/object/providerAddAsk/script.js",
+      "spirit/type/object/providerRow/script.js",
+      "spirit/type/object/providerSetAsk/script.js",
+      "spirit/type/object/publicKeyAsk/script.js",
+      "spirit/type/object/publishAsk/script.js",
+      "spirit/type/object/qAsk/script.js",
+      "spirit/type/object/remoteAsk/script.js",
+      "spirit/type/object/remoteNodes/script.js",
+      "spirit/type/object/replyAsk/script.js",
+      "spirit/type/object/revoked/script.js",
+      "spirit/type/object/rowId/script.js",
+      "spirit/type/object/runAllCancelled/script.js",
+      "spirit/type/object/runLimit/script.js",
+      "spirit/type/object/saveAsk/script.js",
+      "spirit/type/object/scriptAsk/script.js",
+      "spirit/type/object/scriptRow/script.js",
+      "spirit/type/object/scriptSetAsk/script.js",
+      "spirit/type/object/searchAsk/script.js",
+      "spirit/type/object/setAsk/script.js",
+      "spirit/type/object/setDescriptionAsk/script.js",
+      "spirit/type/object/setNameAsk/script.js",
+      "spirit/type/object/started/script.js",
+      "spirit/type/object/streamAsk/script.js",
+      "spirit/type/object/streamKind/script.js",
+      "spirit/type/object/subscribeAsk/script.js",
+      "spirit/type/object/subscribed/script.js",
+      "spirit/type/object/suiteSearchAsk/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testHolder/script.js",
+      "spirit/type/object/testRenamed/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleHoldAsk/script.js",
+      "spirit/type/object/testicleRenameAsk/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/object/testicleRunAsk/script.js",
+      "spirit/type/object/testicleSearchAsk/script.js",
+      "spirit/type/object/testicleTimeLimitAsk/script.js",
+      "spirit/type/object/textAsk/script.js",
+      "spirit/type/object/textKeyPage/script.js",
+      "spirit/type/object/thinking/script.js",
+      "spirit/type/object/unsubscribed/script.js",
+      "spirit/type/object/verbAsk/script.js",
+      "spirit/type/object/verbList/script.js",
+      "spirit/type/object/verbsDebugAsk/script.js",
+      "spirit/type/string/effortName/script.js",
+      "spirit/type/string/file/script/script.js",
+      "spirit/type/string/linklabel/script.js",
+      "spirit/type/string/path/script.js",
+      "spirit/type/string/route/script.js",
+      "spirit/type/string/routeSelect/script.js",
+      "spirit/word/script.js"
     ],
     "testFile": {
-      "hash": "c46082d1fe60703f076a4d3ea1d0a72fda49a462767ebd3b7388a00a9e3fa892",
-      "size": 13069
+      "hash": "61de5fa79e07e62ced7f115cb59f38db6f1657c02eaf3ea8c1355d56be5eda34",
+      "size": 15748
     },
     "tests": [
       {
@@ -337,12 +537,32 @@
         "severity": 0.2
       },
       {
-        "title": "in node, testicle rows past 1 MB are not all kept either: the same 1 MB as on a page",
+        "title": "past the cache's cap every script row stays, and so does the monitor's row, though both came before a flood of test rows",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "past the cache's cap every red suite and every red test stays, and green suites and green tests go",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "when red tests alone pass the cap, the least severe go first",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "on a page, testicle rows past 1 MB are not all kept: what the client holds of its table weighs 1 MB at most",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "on a page, testicle rows past 1 MB are not all kept: what the client holds of its table weighs 1 MB at most",
+        "title": "in node, the same 1.6 MB of testicle rows are all kept: a process has 16 MB, not a page's 1 MB",
         "green": true,
         "severity": 0.4
       },
@@ -360,9 +580,19 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "77feeb992f31a295bed03128f80860da174fb286f785e4aaf02b0cd71dc93a6e",
-        "size": 4045,
+        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
+        "size": 4358,
         "tests": [
+          {
+            "title": "mounted alone with its app's server on, it loaded its own app's script.js and client/script.js",
+            "green": false,
+            "severity": 0.8
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
           {
             "title": "with no element installed, nothing it runs throws",
             "green": true,
@@ -384,6 +614,11 @@
             "severity": 0.7
           },
           {
+            "title": "with no element installed, the page it is loaded on holds no name on the window but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
             "green": true,
             "severity": 0.2
@@ -392,21 +627,6 @@
             "title": "the node answers its DEBUG page for it",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "with no element installed, the page it is loaded on holds no name on the window but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "the shared scratch node comes up",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the shared Chrome comes up",
-            "green": true,
-            "severity": 0.2
           }
         ]
       },
@@ -414,12 +634,83 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": []
+        "tests": [
+          {
+            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "314fdea21dbc7b765d8d1b2728650aa44e78af8c1e3a1007304cbf0e322aea7b",
-        "size": 8174,
+        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "size": 10461,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -435,11 +726,6 @@
             "title": "the file asked holds the old word for a branch nowhere, in any case",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there is a module to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
@@ -458,11 +744,6 @@
           },
           {
             "title": "the job branch's face is spirit/app/job/",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shared helper hands out no iso: no time is made text through it",
             "green": true,
             "severity": 0.4
           },
@@ -508,11 +789,6 @@
           },
           {
             "title": "it finds every test of a planted suite, and none in a comment",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out utc",
             "green": true,
             "severity": 0.2
           },
@@ -582,16 +858,6 @@
             "severity": 0.4
           },
           {
-            "title": "there are production scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
             "green": true,
             "severity": 0.4
@@ -600,11 +866,6 @@
             "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "the one shared painter, spirit/time/script.js, is there, handing out local",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/",
@@ -677,11 +938,6 @@
             "severity": 0.4
           },
           {
-            "title": "every old TEXT time column has its INTEGER: created, received, refusedMs, born",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "no check that loads a Chrome page has the quick limit",
             "green": true,
             "severity": 0.4
@@ -720,11 +976,6 @@
             "title": "its code names no old search part name",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "there are verb files to judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
@@ -779,11 +1030,6 @@
           {
             "title": "the job branch, spirit/job/, holds api.js and data.js",
             "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
-            "green": false,
             "severity": 0.4
           },
           {
@@ -942,31 +1188,71 @@
             "severity": 0.5
           },
           {
-            "title": "the console offers at spirit.app.<name> its api.js verbs, and remote and DEBUG when it has a server",
-            "green": false,
-            "severity": 0.4
-          },
-          {
             "title": "no verb file types its owner argument as a word: an owner is a route",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "e033bdb62891c0dfecd30ad8641f6065de2a297ed638343b0bb42ce02dc0a82b",
-        "size": 15343,
+        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
+        "size": 16961,
         "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
           {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no folder of its path is named with a digit",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.9
+            "severity": 0.5
           }
         ]
       }
