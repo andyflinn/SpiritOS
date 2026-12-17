@@ -167,22 +167,26 @@ test.run('face-open starts the stream', 0.2, function () {
 }, test.limit.quick);
 
 test.run('a quiet face stream carries a beat each second: no gap of more than 1.5 s in 4 s', 0.8, async function () {
-  const w = starredWorld();
-  try { w.home.open(MINE, ''); } catch (e) { return false; }
-  const u = w.uploads[FEED];
-  if (!u) return false;
-  await settle();
-  const times = [];
-  const write = u.write;
-  u.write = function (c) { times.push(Date.now()); return write.call(u, c); };
-  const t0 = Date.now();
-  await sleep(4000);
-  try { w.home.close(MINE); } catch (e) {  }
-  const marks = [t0].concat(times).concat([t0 + 4000]);
-  let worst = 0;
-  for (let i = 1; i < marks.length; i++) worst = Math.max(worst, marks[i] - marks[i - 1]);
-  return worst <= 1500 || false;
-}, test.limit.slow, { why: 'it listens to the face stream for 4 seconds' });
+  const clock = require('node:test').mock.timers;
+  clock.enable({ apis: ['setInterval', 'Date'], now: Date.now() });
+  try {
+    const w = starredWorld();
+    try { w.home.open(MINE, ''); } catch (e) { return false; }
+    const u = w.uploads[FEED];
+    if (!u) return false;
+    await settle();
+    const times = [];
+    const write = u.write;
+    u.write = function (c) { times.push(Date.now()); return write.call(u, c); };
+    const t0 = Date.now();
+    for (let i = 0; i < 40; i++) clock.tick(100);
+    try { w.home.close(MINE); } catch (e) {  }
+    const marks = [t0].concat(times).concat([t0 + 4000]);
+    let worst = 0;
+    for (let i = 1; i < marks.length; i++) worst = Math.max(worst, marks[i] - marks[i - 1]);
+    return worst <= 1500 || false;
+  } finally { clock.reset(); }
+}, test.limit.quick);
 
 const allBranches = function () {
   const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
@@ -241,9 +245,9 @@ const jobEvents = [
   ['a grant', 'job-updated', { id: 'spirit.auth', kind: 'permanent', status: 'running', log: [], data: { table: 'grant', row: { id: 3 }, gone: true } }],
   ['a job deleted', 'job-deleted', 'spirit.app.zz'],
   ['a running job of a process', 'job-updated', { id: 'spirit.app.zz', kind: 'process', status: 'running', module: 'spirit.app.zz', log: [{ timestamp: 1, message: 'job created' }], data: { command: 'node', progress: 0 } }],
-  ['a running job of no module', 'job-updated', { id: 'spirit.app.zzOther', kind: 'process', status: 'running', log: [], data: {} }],
-  ['a job of an id nobody has listed', 'job-updated', { id: 'spirit.zzNeverSeen', kind: 'zzKind', status: 'running', log: [], data: {} }],
-  ['a server\'s job as a whole', 'job-updated', { id: 'spirit.app.zzServer', kind: 'server', status: 'running', module: 'spirit.app.zzServer', log: [{ timestamp: 1, message: 'job created' }], data: { pid: 1 } }],
+  ['a running job of no module', 'job-updated', { id: 'spirit.app.zzother', kind: 'process', status: 'running', log: [], data: {} }],
+  ['a job of an id nobody has listed', 'job-updated', { id: 'spirit.zzneverseen', kind: 'zzkind', status: 'running', log: [], data: {} }],
+  ['a server\'s job as a whole', 'job-updated', { id: 'spirit.app.zzserver', kind: 'server', status: 'running', module: 'spirit.app.zzserver', log: [{ timestamp: 1, message: 'job created' }], data: { pid: 1 } }],
   ['the join steps', 'job-updated', { id: 'spirit', kind: 'permanent', status: 'running', log: [], data: { join: { steps: ['zz'] } } }],
   ['a relay event of the monitor, a post', 'relay-event', { kind: 'post', relay: STARRED, from: 'zz' }],
   ['a relay event of the monitor, a reply', 'relay-event', { kind: 'reply', relay: STARRED, from: 'zz' }],
@@ -324,8 +328,8 @@ function onOpening(id) {
 }
 test.run('when starred, the job spirit.auth is there on opening', 0.2, onOpening('spirit.auth'), test.limit.quick);
 test.run('when starred, the job spirit.app.zz is there on opening', 0.2, onOpening('spirit.app.zz'), test.limit.quick);
-test.run('when starred, the job spirit.app.zzOther is there on opening', 0.2, onOpening('spirit.app.zzOther'), test.limit.quick);
-test.run('when starred, the job spirit.zzNeverSeen is there on opening', 0.2, onOpening('spirit.zzNeverSeen'), test.limit.quick);
+test.run('when starred, the job spirit.app.zzother is there on opening', 0.2, onOpening('spirit.app.zzother'), test.limit.quick);
+test.run('when starred, the job spirit.zzneverseen is there on opening', 0.2, onOpening('spirit.zzneverseen'), test.limit.quick);
 test.run('when starred, the job spirit is there on opening', 0.2, onOpening('spirit'), test.limit.quick);
 
 test.run('while the sink is busy only one event is written, and the rest wait for it', 0.2, async function () {
@@ -387,7 +391,6 @@ test.run('when starred, a sealed peer.post to that relay carrying a face name re
 }, test.limit.quick);
 
 
-const WAIT_MS = 1500;
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
 async function home(base, verb, args) {
@@ -431,7 +434,7 @@ async function setFace(N, R, name) {
   while (Date.now() < end) {
     const f = await home(N.base, 'spirit.contact.face', { key: R.relayKey, name: name });
     if (f.status === 200) return true;
-    await sleep(250);
+    await sleep(50);
   }
   return false;
 }
@@ -458,9 +461,9 @@ function letGo(r) {
   S.relays = S.relays.filter(function (x) { return x !== r; });
 }
 const NOBODY = 'MCowBQYDK2VwAyEA' + 'zzStarNobodyzzStarNobodyzzStarNobodyzzStarNob'.slice(0, 43) + '=';
-const OWNER = { call: 'owner.command', args: { to: NOBODY, command: 'zzNothing' } };
-const SAVED = 'spirit/app/zzStar/saved.txt';
-const JOB = { call: 'spirit.app.zzStar.run', args: {} };
+const OWNER = { call: 'owner.command', args: { to: NOBODY, command: 'zznothing' } };
+const SAVED = 'spirit/app/zzstar/saved.txt';
+const JOB = { call: 'spirit.app.zzstar.run', args: {} };
 function plantCgi(run, name, work) {
   const dir = path.join(run, 'spirit', 'app', name);
   fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
@@ -506,10 +509,10 @@ test.run('the node says its key', 0.2, async function () {
   S.me = card.body && card.body.publicKey;
   if (!S.me) return false;
   S.mark = path.join(S.marks, 'ran');
-  plantCgi(run, 'zzStar', "require('fs').writeFileSync(" + JSON.stringify(S.mark) + ", 'ran'); setTimeout(function () { process.exit(0); }, 50);");
+  plantCgi(run, 'zzstar', "require('fs').appendFileSync(" + JSON.stringify(S.mark) + ", 'ran'); setTimeout(function () { process.exit(0); }, 50);");
   S.savedAt = path.join(run, SAVED);
-  await until(function () { return home(N.base, 'spirit.app.search', { q: 'zzStar' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzStar'; }); }); }, 30000);
-  const on = await home(N.base, 'spirit.app.active', { key: 'spirit.app.zzStar', active: true });
+  await until(function () { return home(N.base, 'spirit.app.search', { q: 'zzstar' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzstar'; }); }); }, 30000);
+  const on = await home(N.base, 'spirit.app.active', { key: 'spirit.app.zzstar', active: true });
   return on.status === 200 || false;
 }, test.limit.slow, { why: 'it starts a scratch node and asks its card' });
 
@@ -564,9 +567,10 @@ test.run('spirit.job.create of /bin/sh is still refused, starred or not', 0.8, a
   if (!loggedIn()) return false;
   const shMark = path.join(S.marks, 'sh');
   const sh = await face({ call: 'spirit.job.create', args: { command: '/bin/sh', args: JSON.stringify(['-c', 'echo x > ' + shMark]) } });
-  await sleep(WAIT_MS);
-  return (sh.status >= 400 && sh.status < 500 && !fs.existsSync(shMark)) || false;
-}, test.limit.slow, { why: 'it waits 1.5 s to see no job ran' });
+  fs.rmSync(S.mark, { force: true });
+  await until(async function () { if (!fs.existsSync(S.mark)) await face(JOB); return fs.existsSync(S.mark); }, 5000);
+  return (fs.existsSync(S.mark) && sh.status >= 400 && sh.status < 500 && !fs.existsSync(shMark)) || false;
+}, test.limit.slow, { why: 'it runs an app after the refused job, and waits for that run' });
 test.run('spirit.contact.faceable from the face is refused even here, and the star stays', 0.8, async function () {
   if (!loggedIn()) return false;
   const self = await face({ call: 'spirit.contact.faceable', args: { key: S.R.relayKey, faceable: false } });
@@ -600,7 +604,7 @@ const hears = function (word) { return S.got.some(function (l) { return l.indexO
 const heardEvent = function (kind, id) { return S.got.some(function (l) { const v = parsed(l); return !!v && v.event === kind && (kind === 'job-deleted' ? v.data === id : !!v.data && v.data.id === id); }); };
 const streamUp = function () { return !!(S.LS && S.LS.sid && S.got); };
 const runOne = async function () {
-  const id = 'spirit.app.zzStream';
+  const id = 'spirit.app.zzstream';
   const on = await home(S.N.base, 'spirit.app.active', { key: id, active: true });
   if (on.status !== 200) return {};
   await until(function () { return home(S.N.base, 'spirit.job.get', { key: id }).then(function (a) { return !!(a.body && a.body.job); }); }, 8000);
@@ -630,8 +634,8 @@ test.run('the star is put on at home', 0.2, async function () {
 }, test.limit.quick);
 test.run('the stream opens and carries the node\'s file tree', 0.2, async function () {
   if (!S.LS || !S.LS.sid) return false;
-  plantCgi(S.run, 'zzStream', "Promise.resolve(JOB.fail('zzStream failed on purpose')).then(function () { process.exit(4); }, function () { process.exit(4); });");
-  await until(function () { return home(S.N.base, 'spirit.app.search', { q: 'zzStream' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzStream'; }); }); }, 30000);
+  plantCgi(S.run, 'zzstream', "Promise.resolve(JOB.fail('zzstream failed on purpose')).then(function () { process.exit(4); }, function () { process.exit(4); });");
+  await until(function () { return home(S.N.base, 'spirit.app.search', { q: 'zzstream' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzstream'; }); }); }, 30000);
   S.got = [];
   let heldStream = '';
   const opening = JSON.stringify({ call: 'spirit.relay.face.events', args: {} });
@@ -655,9 +659,9 @@ test.run('when starred, the running job reaches the face', 0.2, async function (
 }, test.limit.quick);
 test.run('when starred, the bundle reaches the face', 0.2, async function () {
   if (!streamUp()) return false;
-  const b1 = await bundle('zzAfter');
-  await until(function () { return hears('zzAfter'); }, 5000);
-  return (b1.status < 300 && hears('zzAfter')) || false;
+  const b1 = await bundle('zzafter');
+  await until(function () { return hears('zzafter'); }, 5000);
+  return (b1.status < 300 && hears('zzafter')) || false;
 }, test.limit.quick);
 test.run('when starred, a first contact appears at home', 0.2, async function () {
   if (!streamUp()) return false;
@@ -748,7 +752,6 @@ test.run('a third relay is joined and no face is asked for', 0.2, async function
 test.run('the relay has made a face this node never asked for, and logged in to it', 0.2, async function () {
   if (!S.D || S.ok3 !== true) return false;
   S.D.setFace(S.me, 'forged', MAIL);
-  await sleep(300);
   S.L3 = await logIn(S.D, 'forged');
   return !!S.L3.sid || false;
 }, test.limit.slow, { why: 'it waits and logs in to the forged face' });
@@ -768,9 +771,13 @@ test.run('a star does not open it, because with no face of mine nothing opens', 
 }, test.limit.quick);
 test.run('no job ran through any of this', 0.8, async function () {
   if (!S.mark) return false;
-  await sleep(WAIT_MS);
-  return !fs.existsSync(S.mark) || false;
-}, test.limit.slow, { why: 'it waits 1.5 s to see no job ran' });
+  if (fs.existsSync(S.mark)) return false;
+  await home(S.N.base, JOB.call, JOB.args);
+  await until(function () { return fs.existsSync(S.mark); }, 5000);
+  let ran = '';
+  try { ran = fs.readFileSync(S.mark, 'utf8'); } catch (e) { return false; }
+  return ran === 'ran' || false;
+}, test.limit.slow, { why: 'it runs an app after the refused job, and waits for that run' });
 
 
 const DOMAIN = 'localhost';
@@ -805,14 +812,14 @@ const linesOf = function (text) { return String(text).split('\n').map(function (
 async function desktop(chrome, url, ready) {
   await chrome.send('Page.navigate', { url: url });
   await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.eventStream)'); }, 20000);
-  if (!ready) { await sleep(DRAWN_MS); return linesOf(await chrome.evaluate('document.body.innerText')); }
+  const enough = ready || function (now) { return now.length > 0; };
   const end = Date.now() + DRAWN_MS;
   let last = null; let since = Date.now();
   for (;;) {
     const now = linesOf(await chrome.evaluate('document.body.innerText'));
     if (JSON.stringify(now) !== JSON.stringify(last)) { last = now; since = Date.now(); }
-    if (Date.now() >= end || (ready(now) && Date.now() - since >= 1000)) return now;
-    await sleep(100);
+    if (Date.now() >= end || (enough(now) && Date.now() - since >= 1000)) return now;
+    await sleep(50);
   }
 }
 const OWN = ['Spirit', 'Your home node'];
@@ -876,15 +883,16 @@ test.run('every app on the home desktop is on the starred face', 0.2, async func
 test.run('the tile of an app it shows is there to press', 0.2, async function () {
   if (!browsing()) return false;
   A.pageErrors = A.chrome.heard.length;
+  A.unpressed = await A.chrome.evaluate('document.body.innerText');
   A.opened = await A.chrome.evaluate('(function () { var all = Array.prototype.slice.call(document.querySelectorAll("*")); var hit = all.filter(function (e) { return e.children.length === 0 && e.textContent.trim() === "Text Editor"; })[0]; if (!hit) return false; hit.click(); return true; }())');
   return A.opened === true || false;
 }, test.limit.quick);
 test.run('pressing that tile throws nothing in the page', 0.2, async function () {
   if (!browsing()) return false;
-  await sleep(DRAWN_MS / 2);
+  await until(function () { return A.chrome.evaluate('document.body.innerText').then(function (x) { return x !== A.unpressed; }); }, DRAWN_MS / 2);
   const threw = A.chrome.heard.slice(A.pageErrors || 0).filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
   return (A.opened === true && !threw.length) || false;
-}, test.limit.slow, { why: 'it waits 3 s for the pressed tile to draw' });
+}, test.limit.slow, { why: 'it waits up to 3 s for the pressed tile to draw' });
 
 test.run('the star is taken off at home', 0.2, async function () {
   if (!browsing()) return false;

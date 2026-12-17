@@ -467,7 +467,7 @@ test.run('a plain GET does not hand it over', 0.8, async function () {
   return (got.status !== 200 && gotText.indexOf('active') === -1) || false;
 }, test.limit.quick);
 
-const ONE_SHOTS = ['publishdata', 'pushorigin'];
+const ONE_SHOTS = ['pullorigin', 'pushorigin'];
 async function takesActive(key) {
   if (noNode()) return false;
   const r = await ask(W.node.base, 'spirit.app.active', { key: idOf(key), active: true });
@@ -475,7 +475,7 @@ async function takesActive(key) {
   const o = row ? (parsed(row.label) || {}) : {};
   return (r.status < 400 && o.active === true && o.cgi === true && !('run' in o) && !('runOnly' in o)) || false;
 }
-test.run('the node takes app.active for publishdata, a cgi app; its row says cgi, with no run and no runOnly', 0.2, function () { return takesActive(ONE_SHOTS[0]); }, test.limit.quick);
+test.run('the node takes app.active for pullorigin, a cgi app; its row says cgi, with no run and no runOnly', 0.2, function () { return takesActive(ONE_SHOTS[0]); }, test.limit.quick);
 test.run('the node takes app.active for pushorigin, a cgi app; its row says cgi, with no run and no runOnly', 0.2, function () { return takesActive(ONE_SHOTS[1]); }, test.limit.quick);
 
 
@@ -484,7 +484,7 @@ const SHELL_ONLY = {
   file: { icon: '📁', label: 'Files', intrinsic: true },
   grants: { icon: '🔒', label: 'Grants', intrinsic: true },
   info: { icon: 'ℹ️', label: 'Info', intrinsic: true },
-  introSpector: { icon: '👓', label: 'introSpector', intrinsic: true },
+  introspector: { icon: '👓', label: 'introSpector', intrinsic: true },
   job: { icon: '📋', label: 'Job Monitor', intrinsic: true },
   media: { icon: '🎬', label: 'Media Viewer', intrinsic: false },
   monitor: { icon: '🦻', label: 'Monitor', intrinsic: true },
@@ -538,7 +538,7 @@ test.run("no production file of the tree names a shell-only app's old element.js
 }, test.limit.slow, { why: 'it reads every file of the tree' });
 
 const CGI3 = {
-  publishdata: { icon: '📝', label: 'Publish Data', intrinsic: false },
+  publishdata: { icon: '📝', label: 'Publish Data', intrinsic: true },
   pushorigin: { icon: '🚜', label: 'Push Origin', intrinsic: false },
   pullorigin: { icon: '🧲', label: 'Pull Origin', intrinsic: false },
 };
@@ -641,10 +641,10 @@ test.run('a cgi app whose manifest does not say runArguments keeps its tile, she
   return (!!r && r.cgi === true && r.shellMount === true) || false;
 }, test.limit.quick);
 
-const NESTED_KEY = 'spirit.app.zzgroup.zzjob.zzLongNamedNestedJobApp';
+const NESTED_KEY = 'spirit.app.zzgroup.zzjob.zzlongnamednestedjobapp';
 test.run('a nested app with a long key is planted and its row comes in the app list', 0.2, async function () {
   if (noNode()) return false;
-  const dir = scratchApp('zzgroup', 'zzjob', 'zzLongNamedNestedJobApp');
+  const dir = scratchApp('zzgroup', 'zzjob', 'zzlongnamednestedjobapp');
   ['cgi/script.js', 'script.js', 'client/script.js'].forEach(function (p) {
     const f = path.join(dir, ...p.split('/'));
     fs.mkdirSync(path.dirname(f), { recursive: true });
