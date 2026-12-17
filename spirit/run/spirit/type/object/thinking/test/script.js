@@ -26,12 +26,17 @@ test.run('each member is left out or given: {}, {effort}, {budget} and {effort, 
   if (!T) return false;
   return (fault({}) === null && fault({ effort: 'high' }) === null && fault({ budget: 2000 }) === null && fault({ effort: 'high', budget: 2000 }) === null) || false;
 }, test.limit.quick);
-test.run('an effort that is no word and a budget that is no whole number are refused, naming them', 0.4, function () {
+test.run('an effort named in camel case passes: extraHigh, the Anthropic plugin\'s, as off and on, the proxy\'s', 0.6, function () {
+  if (!T) return false;
+  return (fault({ effort: 'extraHigh' }) === null && fault({ effort: 'off' }) === null && fault({ effort: 'on' }) === null) || false;
+}, test.limit.quick);
+test.run('an effort that is no effort name and a budget that is no whole number are refused, naming them', 0.4, function () {
   if (!T) return false;
   const e = fault({ effort: 1 });
+  const d = fault({ effort: 'extra-high' });
   const b = fault({ budget: 'a lot' });
   const f = fault({ budget: 1.5 });
-  return (!!e && e.code === 'bad-request' && /v\.effort/.test(e.message) && !!b && b.code === 'bad-request' && /v\.budget/.test(b.message) && !!f && f.code === 'bad-request') || false;
+  return (!!e && e.code === 'bad-request' && /v\.effort/.test(e.message) && !!d && d.code === 'bad-request' && !!b && b.code === 'bad-request' && /v\.budget/.test(b.message) && !!f && f.code === 'bad-request') || false;
 }, test.limit.quick);
 test.run('a member the type does not name is refused', 0.4, function () {
   if (!T) return false;

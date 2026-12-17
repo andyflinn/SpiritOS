@@ -1,7 +1,7 @@
 'use strict';
 (function (root) {
   var T = {
-    members: {"effort": "spirit/type/string/word/script.js?", "budget": "spirit/type/number/integer/script.js?"},
+    members: {"effort": "spirit/type/string/effortName/script.js?", "budget": "spirit/type/number/integer/script.js?"},
     defaultValue: function () { return {}; },
     ruleDescription: function () { return 'a thinking: an effort, a name of the provider\'s list, and a budget, a whole number of tokens; each may be left out'; },
     isValid: function (v) {
