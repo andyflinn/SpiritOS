@@ -1,5 +1,5 @@
 {
   "description": "Brings the clone this app stands in to origin's master, its own changes kept and pushed; it takes nothing (a repo path is only its engine's command-line argument). Answers {started} at once and works on; what it did goes out on the pullorigin app's job. A run asked while one goes is refused, already-running.",
-  "request": {},
+  "request": "spirit/type/object/script.js",
   "reply": "spirit/type/object/started/script.js"
 }

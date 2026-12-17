@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const VR = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 require(path.join(RUN, 'spirit', 'script.js'));
 const spirit = globalThis.spirit;
@@ -27,7 +28,7 @@ function loadMounts() {
     check: function (name, branch, verbs) { out.checked[name] = { branch: branch, verbs: verbs }; return verbs; },
     mount: function (name, dir, verbs) {
       const table = {};
-      Object.keys(verbs || {}).forEach(function (v) { const r = verbs[v] && verbs[v].request; table[v] = isPlain(r) ? Object.keys(r) : null; });
+      Object.keys(verbs || {}).forEach(function (v) { const r = verbs[v] && VR.shapeOf(RUN, verbs[v].request); table[v] = isPlain(r) ? Object.keys(r) : null; });
       out.mounted[name] = table;
     },
   }).then(function (names) { out.names = names; return out; }).finally(function () { if (watcher && typeof watcher._stop === 'function') watcher._stop(); });
@@ -52,8 +53,8 @@ function takenFromScript(name) {
   if (CHECKED_VERBS.some(function (s) { return src.indexOf(s) === -1; })) return false;
   if (!W.names.length) return false;
   const off = W.names.filter(function (v) {
-    const own = c.verbs[v] && c.verbs[v].request;
-    if (!c.verbs[v] || !c.branch.verbs || JSON.stringify(c.branch.verbs[v]) !== JSON.stringify(W.verbs[v])) return true;
+    const own = c.verbs[v] && VR.shapeOf(RUN, c.verbs[v].request);
+    if (!c.verbs[v] || !c.branch.verbs || JSON.stringify(VR.shapeOf(RUN, c.branch.verbs[v])) !== JSON.stringify(W.verbs[v])) return true;
     return own !== undefined && JSON.stringify(Object.keys(own).sort()) !== JSON.stringify(Object.keys(W.verbs[v]).sort());
   });
   return off.length === 0 || false;
@@ -78,9 +79,10 @@ test.run('it lists its verbs by name, and spirit.requireScript hands it with eac
   if (!W.names.length || !W.names.every(function (n) { return typeof n === 'string'; })) return false;
   let b = null; try { b = await LOADER.requireScript('spirit/job/script.js'); } catch (e) { return false; }
   if (!b || !isPlain(b.verbs)) return false;
-  W.verbs = b.verbs;
+  W.verbs = {};
+  Object.keys(b.verbs).forEach(function (v) { W.verbs[v] = VR.shapeOf(RUN, b.verbs[v]); });
   if (JSON.stringify(Object.keys(W.verbs).sort()) !== JSON.stringify(W.names.slice().sort())) return false;
-  return W.names.every(function (v) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'job', v + '.json'), 'utf8')); } catch (e) { return false; } return !!j && JSON.stringify(j.request) === JSON.stringify(W.verbs[v]); }) || false;
+  return W.names.every(function (v) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'job', v + '.json'), 'utf8')); } catch (e) { return false; } return !!j && JSON.stringify(VR.shapeOf(RUN, j.request)) === JSON.stringify(W.verbs[v]); }) || false;
 }, test.limit.quick);
 test.run('it asks for its companion data.js, spirit/job/client/script.js, and for nothing else', 0.2, function () {
   if (!W.asked) return false;
@@ -129,7 +131,7 @@ test.run('search\'s q is optional', 0.2, function () {
 }, test.limit.quick);
 test.run('get, cancel and delete name the job, never by an empty name', 0.2, function () {
   if (!W.api) return false;
-  const ok = passes('get', { key: 'spirit.fs' }) && passes('cancel', { id: 'spirit.j1' }) && passes('delete', { id: 'spirit.j1' });
+  const ok = passes('get', { key: 'spirit.fs' }) && passes('cancel', { id: 'spirit.zzjob' }) && passes('delete', { id: 'spirit.zzjob' });
   const no = refusedAs('get', { key: '' }) === 'bad-request' && refusedAs('cancel', { id: '' }) === 'bad-request' && refusedAs('delete', {}) === 'bad-request';
   return (ok && no) || false;
 }, test.limit.quick);

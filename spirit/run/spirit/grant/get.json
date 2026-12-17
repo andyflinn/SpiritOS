@@ -1,8 +1,5 @@
 {
   "description": "Whether a member's key is granted one api path (a branch, or a branch and its verb): {allowed}.",
-  "request": {
-    "key": "spirit/type/string/IDNew/script.js",
-    "path": "spirit/type/string/path/script.js"
-  },
+  "request": "spirit/type/object/keyPathAsk/script.js",
   "reply": "spirit/type/object/allowed/script.js"
 }

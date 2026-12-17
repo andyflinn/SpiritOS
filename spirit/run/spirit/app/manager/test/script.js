@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
+const VR = SPIRIT.requireScript('spirit/testicle/verbRequest/script.js');
 const { providedNode, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { faceRefuses } = SPIRIT.requireScript('spirit/contact/faceHome/script.js');
 
@@ -38,7 +39,7 @@ test.run('spirit/app/AGENTS.md is there, as in every core branch', 0.2, function
 test.run('spirit/app/client/script.js is there, as in every core branch', 0.2, function () { return fs.existsSync(path.join(FOLDER, 'client', 'script.js')) || false; }, test.limit.quick);
 test.run('spirit/app/search.json is there, as in every core branch', 0.2, function () { return fs.existsSync(path.join(FOLDER, 'search.json')) || false; }, test.limit.quick);
 
-const appVerbs = function () { return Promise.resolve(SPIRIT.requireScript('spirit/app/script.js')).then(function (b) { return (b && b.verbs) || null; }, function () { return null; }); };
+const appVerbs = function () { return Promise.resolve(SPIRIT.requireScript('spirit/app/script.js')).then(function (b) { if (!b || !b.verbs) return null; const out = {}; Object.keys(b.verbs).forEach(function (v) { out[v] = VR.shapeOf(RUN, b.verbs[v]); }); return out; }, function () { return null; }); };
 test.run("search, active, icon and label are the branch's verbs, and app.shell is gone", 0.2, async function () {
   const verbs = W.verbs = await appVerbs();
   return (!!verbs && Object.keys(verbs).sort().join() === 'active,icon,label,search') || false;
@@ -569,7 +570,7 @@ test.run("each one-shot's script.js declares the one verb run, taking nothing", 
     let m = null; try { const at = require.resolve(appFile(n, 'script.js')); delete require.cache[at]; m = require(at); } catch (e) { return false; }
     const listed = m && JSON.stringify(m.verbs);
     let b = null; try { b = await SPIRIT.requireScript('spirit/app/' + whereOf(n) + '/script.js'); } catch (e) { b = null; }
-    if (!(listed === '["run"]' && !!b && JSON.stringify(Object.keys(b.verbs || {})) === '["run"]' && JSON.stringify(b.verbs.run) === '{}')) ok = false;
+    if (!(listed === '["run"]' && !!b && JSON.stringify(Object.keys(b.verbs || {})) === '["run"]' && JSON.stringify(VR.shapeOf(RUN, b.verbs.run)) === '{}')) ok = false;
   }
   return ok || false;
 }, test.limit.quick);
@@ -577,7 +578,7 @@ test.run('each one-shot has its run.json, describing run, taking nothing, and it
   return C3.every(function (n) {
     const j = jsonAt(appFile(n, 'run.json'));
     let a = ''; try { a = fs.readFileSync(appFile(n, 'AGENTS.md'), 'utf8'); } catch (e) { a = ''; }
-    return !!j && typeof j.description === 'string' && !!j.description && JSON.stringify(j.request || {}) === '{}' && a.trim().length > 0;
+    return !!j && typeof j.description === 'string' && !!j.description && JSON.stringify(VR.shapeOf(RUN, j.request || {})) === '{}' && a.trim().length > 0;
   }) || false;
 }, test.limit.quick);
 test.run("each one-shot's client/script.js keeps nothing: a branch with no reads", 0.4, function () {

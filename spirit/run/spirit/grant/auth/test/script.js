@@ -34,7 +34,8 @@ const BUNDLE = path.join(RUN, 'spirit', 'bundle');
 const ENTRY = path.join(RUN, 'spirit', 'bundle', 'entry');
 const FOUR = 'add,delete,get,search';
 const argsOf = function (v) { return Object.keys(v || {}).sort().join(','); };
-const declared = async function (dir) { try { return ((await SPIRIT.requireScript(path.relative(RUN, dir).split(path.sep).join('/') + '/script.js')) || {}).verbs || {}; } catch (er) { return {}; } };
+const verbRequest = SPIRIT.requireScript('spirit/testicle/verbRequest/script.js');
+const declared = async function (dir) { try { const v = ((await SPIRIT.requireScript(path.relative(RUN, dir).split(path.sep).join('/') + '/script.js')) || {}).verbs || {}; const o = {}; Object.keys(v).forEach(function (k) { o[k] = verbRequest.shapeOf(RUN, v[k]); }); return o; } catch (er) { return {}; } };
 const optional = function (t) { return typeof t === 'string' && /\?$/.test(t); };
 const numeric = function (t) { return typeof t === 'string' && /spirit\/type\/number\//.test(t); };
 test.run('spirit/bundle/script.js declares search, get, add and delete: get and delete by owner and label, add by a label and an optional owner, no number', 0.2, async function () {
@@ -55,7 +56,7 @@ test.run('spirit/bundle/entry/script.js declares search, get, add and delete: an
 
 const describes = function (dir, verbs) {
   return FOUR.split(',').every(function (v) {
-    const d = readJson(path.join(dir, v + '.json'));
+    const d = verbRequest.shaped(RUN, readJson(path.join(dir, v + '.json')));
     return !!(d && typeof d.description === 'string' && d.description && d.request && argsOf(d.request) === argsOf(verbs[v]));
   });
 };
@@ -68,7 +69,7 @@ test.run('spirit/bundle/entry/<verb>.json describes each verb and its request', 
 }, test.limit.quick);
 
 test.run('spirit/bundle/add.json names the owner in its request and description, and the bundle branch offers no set and no rename verb', 0.2, async function () {
-  const bj = readJson(path.join(BUNDLE, 'add.json'));
+  const bj = verbRequest.shaped(RUN, readJson(path.join(BUNDLE, 'add.json')));
   return (bj && bj.request && 'owner' in bj.request && /owner/.test(String(bj.description || '')) && !('set' in b) && !('rename' in b) &&
     !fs.existsSync(path.join(BUNDLE, 'set.json')) && !fs.existsSync(path.join(BUNDLE, 'rename.json'))) ? true : false;
 }, test.limit.quick);

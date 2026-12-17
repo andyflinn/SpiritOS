@@ -1,5 +1,5 @@
 {
   "description": "The face browser's login on this relay is dropped.",
-  "request": {},
+  "request": "spirit/type/object/script.js",
   "reply": "spirit/type/object/faceState/script.js"
 }

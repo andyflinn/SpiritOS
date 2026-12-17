@@ -83,7 +83,7 @@ function createAppClient(opts) {
     try { declared = spirit.requireScript(spirit.appParts(spirit.slashedPath(row.app)).script); } catch (e) { return null; }
     return Promise.resolve(declared).then(function (b) {
       const rule = b && isPlain(b.verbs) && Object.prototype.hasOwnProperty.call(b.verbs, verb) ? b.verbs[verb] : null;
-      if (!isPlain(rule)) return null;
+      if (!isPlain(rule) && typeof rule !== 'string') return null;
       const bad = spirit.checkArgs(row.app + '.' + verb, rule, request_[verb]);
       return bad ? spirit.checkRefusal(bad) : null;
     }, function () { return null; });

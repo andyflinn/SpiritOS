@@ -16,4 +16,16 @@ function fieldsOf(run, request) {
   return request && typeof request === 'object' && !Array.isArray(request) ? request : null;
 }
 
-module.exports = { fieldsOf: fieldsOf, membersOf: membersOf };
+function shapeOf(run, side) {
+  const f = fieldsOf(run, side);
+  return f === null ? side : f;
+}
+function shaped(run, j) {
+  if (!j || typeof j !== 'object' || Array.isArray(j)) return j;
+  const o = Object.assign({}, j);
+  if ('request' in o) o.request = shapeOf(run, o.request);
+  if ('reply' in o) o.reply = shapeOf(run, o.reply);
+  return o;
+}
+
+module.exports = { fieldsOf: fieldsOf, membersOf: membersOf, shapeOf: shapeOf, shaped: shaped };

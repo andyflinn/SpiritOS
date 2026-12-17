@@ -2,14 +2,18 @@
 
 
 const LOADER = require('../../script.js');
+const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const VR = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
+const RUN = path.resolve(__dirname, '..', '..', '..');
 const { scratchRelay, scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/relay/script.js';
 const WORK = 'spirit/relay/server/script.js';
 
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
 const ruleOf = function (r) { return String(r).replace(/\?$/, ''); };
-const required = function (args) { return Object.keys(args || {}).filter(function (a) { return !/\?$/.test(String(args[a])); }); };
+const fieldsOf = function (side) { return VR.shapeOf(RUN, side) || {}; };
+const required = function (side) { const args = fieldsOf(side); return Object.keys(args).filter(function (a) { return !/\?$/.test(String(args[a])); }); };
 async function ask(base, call, args) {
   try {
     const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
@@ -43,7 +47,7 @@ test.run('requiring it brings its client, at spirit.relay.client', 0.2, function
 test.run('every argument of every verb is a spirit.type rule: its script answers isValid, and takes its own default value', 0.2, function () {
   const verbs = (W.branch && W.branch.verbs) || {};
   const rules = [];
-  Object.keys(verbs).forEach(function (v) { Object.keys(verbs[v] || {}).forEach(function (a) { rules.push(ruleOf(verbs[v][a])); }); });
+  Object.keys(verbs).forEach(function (v) { const args = fieldsOf(verbs[v]); Object.keys(args).forEach(function (a) { rules.push(ruleOf(args[a])); }); });
   if (!rules.length) return false;
   return rules.every(function (r) {
     if (!/^spirit\/type\/.+\/script\.js$/.test(r)) return false;

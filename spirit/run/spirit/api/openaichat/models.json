@@ -1,7 +1,5 @@
 {
   "description": "The models a pairing's provider has (goal/G49.48): {offer?}. offer names a pairing of this api, none is the default. Answered {status, body, finished}: the provider's status, its list as it sends it, as text, whether it finished whole. api-inactive when the api has no pairing.",
-  "request": {
-    "offer": "spirit/type/string/IDNewSelect/script.js?"
-  },
+  "request": "spirit/type/object/modelsAsk/script.js",
   "reply": "spirit/type/object/apiAnswer/script.js"
 }

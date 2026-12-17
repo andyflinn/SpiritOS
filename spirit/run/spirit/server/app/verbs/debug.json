@@ -1,7 +1,5 @@
 {
   "description": "Reads the server's debug output switch; with on, sets it. Every app server has it.",
-  "request": {
-    "on": "spirit/type/boolean/script.js?"
-  },
+  "request": "spirit/type/object/verbsDebugAsk/script.js",
   "reply": "spirit/type/object/debugState/script.js"
 }

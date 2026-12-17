@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
+const VR = S.requireScript('spirit/testicle/verbRequest/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 require(path.join(RUN, 'spirit', 'script.js'));
 const spirit = globalThis.spirit;
@@ -38,9 +39,10 @@ test.run('every argument rule is one of spirit.js\'s standard rules, a trailing 
   if (!W.names.length) return false;
   const bad = [];
   W.names.forEach(function (v) {
-    if (!isPlain(W.verbs[v])) { bad.push(v); return; }
-    Object.keys(W.verbs[v]).forEach(function (arg) {
-      const raw = String(W.verbs[v][arg]);
+    const shape = VR.shapeOf(RUN, W.verbs[v]);
+    if (!isPlain(shape)) { bad.push(v); return; }
+    Object.keys(shape).forEach(function (arg) {
+      const raw = String(shape[arg]);
       const rule = raw.charAt(raw.length - 1) === '?' ? raw.slice(0, -1) : raw;
       if ((spirit.ruleNames.indexOf(rule) === -1 && !/^spirit\/type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(rule))) bad.push(v);
     });
@@ -65,8 +67,8 @@ test.run('each verb is one the node mounts for the app branch, spirit.app, with 
   const sameKeys = JSON.stringify(Object.keys(c.verbs).sort()) === JSON.stringify(W.names.slice().sort());
   const wrong = W.names.filter(function (v) {
     if (JSON.stringify(c.branch.verbs[v]) !== JSON.stringify(W.verbs[v])) return true;
-    const own = c.verbs[v] && c.verbs[v].request;
-    return own !== undefined && JSON.stringify(Object.keys(own).sort()) !== JSON.stringify(Object.keys(W.verbs[v]).sort());
+    const own = c.verbs[v] && VR.shapeOf(RUN, c.verbs[v].request);
+    return own !== undefined && JSON.stringify(Object.keys(own).sort()) !== JSON.stringify(Object.keys(VR.shapeOf(RUN, W.verbs[v])).sort());
   });
   return W.names.length > 0 && sameKeys && wrong.length === 0 ? true : false;
 }, test.limit.slow, { why: 'it boots the branches of the tree as the one server does' });

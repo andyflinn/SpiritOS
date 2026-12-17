@@ -131,7 +131,8 @@ const ACTIONS = ['persona.add', 'persona.set', 'persona.delete', 'persona.get', 
 const V = { verbs: {} };
 test.run('the agent\'s interface declares a verb for each action of model, persona and job, and no provider and no grant', 0.2, function () {
   const fam = X.branch;
-  const verbs = V.verbs = (fam && fam.verbs) || {};
+  const VR = require(path.join(RUN, 'spirit', 'testicle', 'verbRequest', 'script.js'));
+  const verbs = V.verbs = Object.keys((fam && fam.verbs) || {}).reduce(function (o, v) { o[v] = VR.shapeOf(RUN, fam.verbs[v]); return o; }, {});
   return ACTIONS.every(function (v) { return verbs[v] && typeof verbs[v] === 'object'; }) && !Object.keys(verbs).some(function (v) { return /^(grant|provider)\b/.test(v); }) ? true : false;
 }, test.limit.quick);
 test.run('persona.add takes a model, a key the call may leave out, and no provider; there is no job.add, no job.set, no job.delete, no job.get and no job.search', 0.2, function () {

@@ -7,6 +7,9 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '../../../..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
+const VERB_SHAPE = S.requireScript('spirit/testicle/verbRequest/script.js');
+function shapeOf(side) { return VERB_SHAPE.shapeOf(RUN, side); }
+function shaped(j) { return VERB_SHAPE.shaped(RUN, j); }
 const FILE = fs.existsSync(path.join(__dirname, '..', 'script.js')) ? path.join(__dirname, '..', 'script.js') : path.join(__dirname, '..', 'api.js');
 require(path.join(RUN, 'spirit', 'script.js'));
 const spirit = globalThis.spirit;
@@ -26,7 +29,7 @@ test.run('the desk\'s api.js loads', 0.2, async function () {
   W.keys = Object.keys(W.api);
   let b = null;
   try { b = await S.requireScript('spirit/app/desk/script.js'); } catch (e) { return false; }
-  W.verbs = (b && b.verbs) || {};
+  W.verbs = Object.keys((b && b.verbs) || {}).reduce(function (o, v) { o[v] = shapeOf(b.verbs[v]); return o; }, {});
   return true;
 }, test.limit.quick);
 
@@ -101,7 +104,7 @@ test.run('check.add takes empty words and an empty test', 0.2, function () {
 }, test.limit.quick);
 const PRESSES = ['press.go', 'press.go.all', 'press.done', 'press.reopen', 'press.close', 'press.bring.back', 'press.abandon',
   'press.start.design', 'press.end.design', 'press.design.complete', 'press.make.current'];
-const verbFile = function (v) { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', v + '.json'), 'utf8')); } catch (e) { return null; } };
+const verbFile = function (v) { try { return shaped(JSON.parse(fs.readFileSync(path.join(__dirname, '..', v + '.json'), 'utf8'))); } catch (e) { return null; } };
 test.run('the eleven press verbs are listed, each a verb of its own', 0.8, function () {
   if (!W.api) return false;
   return PRESSES.every(function (v) { return W.names.indexOf(v) !== -1; }) || false;
@@ -162,7 +165,7 @@ test.run('chat.add takes a pasted block: two lines, a runner emoji with its join
 }, test.limit.quick);
 
 const DESK_OF_FILE = path.dirname(FILE);
-const jsonOf = function (name) { try { return JSON.parse(fs.readFileSync(path.join(DESK_OF_FILE, name), 'utf8')); } catch (e) { return null; } };
+const jsonOf = function (name) { try { return shaped(JSON.parse(fs.readFileSync(path.join(DESK_OF_FILE, name), 'utf8'))); } catch (e) { return null; } };
 const HEAD = { job: 'Box review', model: 'm-rev', provider: 'local-rev', mode: 'answered', startTime: Date.UTC(2026, 11, 6, 4, 0, 0), executionTime: 1200, tokensIn: 40, tokensOut: 7 };
 const replyWith = function (over, drop) {
   const head = Object.assign({}, HEAD, over || {});

@@ -1,12 +1,5 @@
 {
   "description": "Search an item's chat lines ranked by text, filtered by by, since and before, UTC times in milliseconds since 1970 (0 for no limit); scope items on a goal searches its items' chats too, each line naming its item; more when cut.",
-  "request": {
-    "id": "spirit/app/desk/type/string/deskId/script.js",
-    "text": "spirit/type/string/descriptionSelect/script.js",
-    "by": "spirit/app/desk/type/string/wordSelect/script.js",
-    "since": "spirit/type/number/UTC/script.js",
-    "before": "spirit/type/number/UTC/script.js",
-    "scope": "spirit/app/desk/type/string/chatScope/script.js"
-  },
+  "request": "spirit/app/desk/type/object/chatSearchAsk/script.js",
   "reply": "spirit/type/object/labelKeyPage/script.js"
 }

@@ -3,6 +3,8 @@
 
 const LOADER = require('../../../script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const verbRequest = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
+const RUN = require('path').resolve(__dirname, '..', '..', '..', '..');
 const { scratchNode, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/peer/server/script.js';
 const BRANCH = 'spirit/peer/script.js';
@@ -225,8 +227,9 @@ test.run('spirit/peer/script.js\'s post declares no via, nor does post.json\'s r
   try { branch = await Promise.resolve(LOADER.requireScript(BRANCH)); } catch (e) { branch = null; }
   let file = null;
   try { file = JSON.parse(require('fs').readFileSync(require('path').resolve(__dirname, '..', '..', 'post.json'), 'utf8')); } catch (e) { file = null; }
-  const post = branch && branch.verbs && branch.verbs.post;
-  return (!!post && !!file && !!file.request && !('via' in post) && !('via' in file.request) && 'to' in post && 'to' in file.request) || false;
+  const post = branch && branch.verbs ? verbRequest.fieldsOf(RUN, branch.verbs.post) : null;
+  const request = file ? verbRequest.fieldsOf(RUN, file.request) : null;
+  return (!!post && !!file && !!request && !('via' in post) && !('via' in request) && 'to' in post && 'to' in request) || false;
 }, test.limit.quick);
 test.run('a post to a key A cannot seal to is refused, and its answer holds no hash', 0.2, async function () {
   const stranger = auth.generateIdentity('zzStranger').publicKey;

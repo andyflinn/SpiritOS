@@ -1,7 +1,5 @@
 {
   "description": "Deletes a provider; refused provider-in-use while a pairing row names it. Answers {id}.",
-  "request": {
-    "id": "spirit/type/string/IDNew/script.js"
-  },
+  "request": "spirit/type/object/rowId/script.js",
   "reply": "spirit/type/object/rowId/script.js"
 }

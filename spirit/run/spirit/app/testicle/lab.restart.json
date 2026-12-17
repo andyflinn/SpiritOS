@@ -1,7 +1,5 @@
 {
   "description": "Restart the node of a held slot: id, the slot. Refuses a slot that is not in the lab (no-such-slot) and one that is free (slot-free). Answers the slot.",
-  "request": {
-    "id": "spirit/type/string/word/script.js"
-  },
+  "request": "spirit/type/object/idAsk/script.js",
   "reply": "spirit/type/object/labSlot/script.js"
 }

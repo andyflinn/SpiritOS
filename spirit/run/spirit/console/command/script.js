@@ -135,8 +135,8 @@ function verbsAt(p) {
   });
 }
 function usageOf(verb, request) {
-  return [verb].concat(Object.keys(request || {}).map(function (k) {
-    const rule = typeof request[k] === 'string' ? request[k] : JSON.stringify(request[k]);
+  return [verb].concat(Object.keys(rulesOf(request)).map(function (k) {
+    const rule = typeof rulesOf(request)[k] === 'string' ? rulesOf(request)[k] : JSON.stringify(rulesOf(request)[k]);
     const one = k + '=<' + rule.replace(/\?$/, '') + '>';
     return /\?$/.test(rule) ? '[' + one + ']' : one;
   })).join(' ');
@@ -190,9 +190,15 @@ function valueOf(rule, text) {
   if (kind === 'object') { try { return JSON.parse(text); } catch (e) { return text; } }
   return text;
 }
+function rulesOf(spec) {
+  if (typeof spec !== 'string') return spec || {};
+  let T = null;
+  try { T = spirit.requireScript(spec.replace(/\?$/, '')); } catch (e) { T = null; }
+  return T && T.members && typeof T.members === 'object' && !Array.isArray(T.members) ? T.members : {};
+}
 function verbCommand(s, verbs, words, line) {
   const verb = words[0];
-  const rules = verbs[verb] || {};
+  const rules = rulesOf(verbs[verb]);
   const args = {};
   for (let i = 1; i < words.length; i++) {
     const eq = words[i].indexOf('=');

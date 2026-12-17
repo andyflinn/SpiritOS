@@ -1,7 +1,5 @@
 {
   "description": "Fills the model list from the model lists of that provider, or of all that serve the chat api when none is named. Answers {added, removed, failed}: two numbers of models, and a text for each provider that did not answer, saying why; provider-failed when none answered, or the provider named serves no chat api.",
-  "request": {
-    "provider": "spirit/type/string/IDNew/script.js?"
-  },
+  "request": "spirit/type/object/modelFillAsk/script.js",
   "reply": "spirit/type/object/modelFill/script.js"
 }

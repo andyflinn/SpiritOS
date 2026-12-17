@@ -73,3 +73,5 @@ wsl's three, and Andy: *"cw, fix the console. push it"*; then cw's own fix of th
   `spirit.app.pullorigin`, a cgi app with no server (goal/G49.31).
 
 All four were red on command.js before the fixes (0cb8dbfb~1).
+
+- A verb whose request is one type (goal/G49.70) takes as arguments that type's members: the console reads the type's members for the names it accepts and for its usage line.

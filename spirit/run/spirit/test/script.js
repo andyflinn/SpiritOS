@@ -1124,8 +1124,8 @@ test.run('spirit/script.js puts out the spirit branch\'s seven verbs, card, debu
     SPIRIT_VERB_NAMES.every(function (k) { const f = requestFile(k); return f !== undefined && JSON.stringify(v[k] || null) === JSON.stringify(f); }) || false;
 }, test.limit.quick);
 const VERB_SHAPE = require(path.join(RUN, 'spirit', 'testicle', 'verbRequest', 'script.js'));
-function shapeOf(side) { const f = VERB_SHAPE.fieldsOf(RUN, side); return f === null ? side : f; }
-function shaped(j) { if (!j || typeof j !== 'object') return j; const o = Object.assign({}, j); if ('request' in o) o.request = shapeOf(o.request); if ('reply' in o) o.reply = shapeOf(o.reply); return o; }
+function shapeOf(side) { return VERB_SHAPE.shapeOf(RUN, side); }
+function shaped(j) { return VERB_SHAPE.shaped(RUN, j); }
 function verbFile(name) { try { return shaped(JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', name + '.json'), 'utf8'))); } catch (e) { return null; } }
 test.run('spirit/script.js puts out spirit.branch with no argument, and spirit.verb taking branch and which', 0.2, function () {
   const v = s.verbs || {};

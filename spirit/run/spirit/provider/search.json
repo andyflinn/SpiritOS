@@ -1,7 +1,5 @@
 {
   "description": "The providers ranked by the words (text) over each row as get serves it: {items, more}.",
-  "request": {
-    "text": "spirit/type/string/descriptionSelect/script.js?"
-  },
+  "request": "spirit/type/object/textAsk/script.js",
   "reply": "spirit/type/object/idKeyPage/script.js"
 }

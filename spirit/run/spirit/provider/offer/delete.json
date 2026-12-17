@@ -1,7 +1,5 @@
 {
   "description": "Deletes a pairing; an api's default row is refused default-needed while the api has other rows. Answers {id}.",
-  "request": {
-    "id": "spirit/type/string/IDNew/script.js"
-  },
+  "request": "spirit/type/object/rowId/script.js",
   "reply": "spirit/type/object/rowId/script.js"
 }

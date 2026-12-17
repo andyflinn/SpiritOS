@@ -1,12 +1,5 @@
 {
   "description": "Changes the fields it names on one row of the agent's persona table, keeping the rest. Answers {id}; no-such-row when the table does not hold it.",
-  "request": {
-    "id": "spirit/type/string/IDNew/script.js",
-    "icon": "spirit/type/string/glyph/script.js?",
-    "label": "spirit/type/string/label/script.js?",
-    "persona": "spirit/type/string/fileContent/script.js?",
-    "model": "spirit/type/string/IDNew/script.js?",
-    "temperature": "spirit/type/number/temperature/script.js?"
-  },
+  "request": "spirit/type/object/personaSetAsk/script.js",
   "reply": "spirit/type/object/rowId/script.js"
 }

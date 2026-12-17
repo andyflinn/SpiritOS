@@ -1,8 +1,5 @@
 {
   "description": "Changes an icon's keywords. {changed, row}; changed false and no row when the set does not hold it. A change is published to every open page.",
-  "request": {
-    "glyph": "spirit/type/string/glyph/script.js",
-    "keywords": "spirit/type/string/json/script.js?"
-  },
+  "request": "spirit/app/icons/type/object/glyphKeywordsAsk/script.js",
   "reply": "spirit/app/icons/type/object/iconChanged/script.js"
 }

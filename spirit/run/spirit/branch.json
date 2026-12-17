@@ -1,5 +1,5 @@
 {
   "description": "The branches this caller may reach at this door, sorted: every branch holding a verb its grants reach (the owner: every active branch). Answered to every known caller with no grant of its own; the gate cuts the answer, never refuses the question.",
-  "request": {},
+  "request": "spirit/type/object/script.js",
   "reply": "spirit/type/object/branchList/script.js"
 }

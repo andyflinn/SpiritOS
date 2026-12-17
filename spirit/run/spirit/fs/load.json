@@ -1,7 +1,5 @@
 {
   "description": "The text of one file the node will serve, by its path under the run folder (an app's code is the file named after its folder under shell), as {path, text}; 404 when there is no such file or it is not served.",
-  "request": {
-    "path": "spirit/type/string/file/script.js"
-  },
+  "request": "spirit/type/object/pathAsk/script.js",
   "reply": "spirit/type/object/fileText/script.js"
 }

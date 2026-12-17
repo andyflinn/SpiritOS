@@ -1,9 +1,5 @@
 {
   "description": "Add an item to a goal (blocks: what it blocks, empty for the goal); answers its id. Only on Andy's word.",
-  "request": {
-    "goal": "spirit/app/desk/type/string/deskId/script.js",
-    "title": "spirit/type/string/label/script.js",
-    "blocks": "spirit/app/desk/type/string/deskIdSelect/script.js?"
-  },
+  "request": "spirit/app/desk/type/object/itemAddAsk/script.js",
   "reply": "spirit/app/desk/type/object/newItem/script.js"
 }

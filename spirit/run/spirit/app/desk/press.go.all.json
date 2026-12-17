@@ -1,7 +1,5 @@
 {
   "description": "Andy's Go on every item of a goal at once: his alone. Refused not-offered when the item does not offer it now. Answers {change}.",
-  "request": {
-    "id": "spirit/app/desk/type/string/deskIdSelect/script.js"
-  },
+  "request": "spirit/app/desk/type/object/deskPressAbandonAsk/script.js",
   "reply": "spirit/app/desk/type/object/change/script.js"
 }

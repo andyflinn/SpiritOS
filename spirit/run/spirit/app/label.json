@@ -1,9 +1,6 @@
 {
   "description": "Sets the label this node shows for an app in its app folder, in spirit/state/<key>/node.json, over what <key>.json says. A key that is no app is refused. It answers no rows: the node publishes them on its 'apps' job.",
-  "request": {
-    "key": "spirit/type/string/path/script.js",
-    "label": "spirit/type/string/labelSelect/script.js"
-  },
+  "request": "spirit/type/object/labelAsk/script.js",
   "reply": "spirit/type/object/script.js",
   "parameters": "key is the app's id, a spirit path (spirit.app.<name>), label its new label; an empty label goes back to <key>.json's, which node.json then holds: node.json always holds a valid label, never an empty one."
 }

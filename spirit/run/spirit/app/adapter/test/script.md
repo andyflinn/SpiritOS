@@ -65,3 +65,5 @@ Andy: *"even a cgi may publish multiple event when responding to a request, the 
 - A call that is not `run` is not closed by the node at its answer: its process leaves by itself.
 - One that does not leave is closed by the node after its limit, and the app answers the next call.
 - A run in progress has no limit.
+
+- The early check of a one-shot's request also runs when the verb's request is one type's path (goal/G49.70), checked against that type's members.

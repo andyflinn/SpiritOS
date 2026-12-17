@@ -1,9 +1,5 @@
 {
   "description": "This node's debug flag: {debug: {}} reads it and {debug: {on}} sets it; both answer {debug}, the state that resulted. Kept in memory only, so it is off at every start. A node started with --no-debug never turns it on: it answers debug false.",
-  "request": {
-    "debug": {
-      "on": "spirit/type/boolean/script.js?"
-    }
-  },
+  "request": "spirit/type/object/debugAsk/script.js",
   "reply": "spirit/type/object/debugState/script.js"
 }

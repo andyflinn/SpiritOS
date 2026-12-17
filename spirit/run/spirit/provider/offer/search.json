@@ -1,9 +1,5 @@
 {
   "description": "The pairings ranked by the words (text), narrowed by an api and a provider: {items, more}.",
-  "request": {
-    "text": "spirit/type/string/descriptionSelect/script.js?",
-    "api": "spirit/type/string/fileSelect/script.js?",
-    "provider": "spirit/type/string/IDNew/script.js?"
-  },
+  "request": "spirit/type/object/offerSearchAsk/script.js",
   "reply": "spirit/type/object/idKeyPage/script.js"
 }

@@ -8,6 +8,7 @@ const { DatabaseSync } = require('node:sqlite');
 const RUN = path.resolve(__dirname, '../../../../..');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
+const VR = SPIRIT.requireScript('spirit/testicle/verbRequest/script.js');
 const { until, sleep } = LABH;
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -1520,7 +1521,7 @@ test.run('a node restarts with a stand-in cognitive job app planted, and the sta
 }, test.limit.slow, { why: 'it restarts the provided node' });
 test.run('testicle.search.json takes due, a boolean that may be left out', 0.4, function () {
   let j = null;
-  try { j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'testicle.search.json'), 'utf8')); } catch (e) { return false; }
+  try { j = VR.shaped(RUN, JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'testicle.search.json'), 'utf8'))); } catch (e) { return false; }
   return j.request.due === 'spirit/type/boolean/script.js?';
 }, test.limit.quick);
 test.run('testicle.search with due, a blank script, a suite and a test title answers the scripts never judged under that title', 0.8, async function () {
@@ -1650,7 +1651,7 @@ test.run('runAll asked while a run goes on ends that run\'s process, and the who
 }, test.limit.long, { why: 'it starts a slow run, asks for runAll in the middle and waits for the end' });
 test.run('run.all.cancel.json sits beside run.all.json in testicle\'s folder, names a description and takes no argument', 0.4, function () {
   try {
-    const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'run.all.cancel.json'), 'utf8'));
+    const d = VR.shaped(RUN, JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'run.all.cancel.json'), 'utf8')));
     return (typeof d.description === 'string' && d.description.length > 0 && JSON.stringify(d.request || {}) === '{}') || false;
   } catch (e) { return false; }
 }, test.limit.quick);
@@ -1992,7 +1993,7 @@ test.run('a write to a script\'s test json, <folder>/test/<name>.json, is no cha
 }, test.limit.long, { why: 'it plants the runners, writes a test json, waits, then changes a script and waits for the runs' });
 test.run('script.json.clear.json sits beside runAll.json in testicle\'s folder, names a description and takes no argument', 0.4, function () {
   try {
-    const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.json.clear.json'), 'utf8'));
+    const d = VR.shaped(RUN, JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.json.clear.json'), 'utf8')));
     return (typeof d.description === 'string' && d.description.length > 0 && JSON.stringify(d.request || {}) === '{}') || false;
   } catch (e) { return false; }
 }, test.limit.quick);
@@ -2071,7 +2072,7 @@ const sha = function (rel) { try { return require('crypto').createHash('sha256')
 const scriptArg = function (rel) { return { name: rel, hash: sha(rel), size: fs.statSync(abs(rel)).size }; };
 const ZEXP = T + 'zzExposed/script.js';
 test.run('exposed.set.json and exposed.get.json sit beside runAll.json: set takes script and exposed, get takes script and answers script, exposed and stale', 0.6, function () {
-  const read = function (n) { try { return JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', n), 'utf8')); } catch (e) { return null; } };
+  const read = function (n) { try { return VR.shaped(RUN, JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', n), 'utf8'))); } catch (e) { return null; } };
   const set = read('exposed.set.json'), get = read('exposed.get.json');
   let m = null; try { m = require(path.join(RUN, 'spirit', 'app', 'testicle', 'script.js')); } catch (e) { m = null; }
   const keys = function (o) { return JSON.stringify(Object.keys((o && o.request) || {}).sort()); };

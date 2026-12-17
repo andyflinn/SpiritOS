@@ -19,7 +19,7 @@ const OLDFIELD = 'documentationJudged';
 const STATE = 'test/script.json';
 const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
 const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
-const json = function (rel) { try { return JSON.parse(read(rel)); } catch (e) { return null; } };
+const json = function (rel) { try { return SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').shaped(RUN, JSON.parse(read(rel))); } catch (e) { return null; } };
 const hashOf = function (script, run) { try { return SPIRIT.requireScript(DIR + '/judgedHash/script.js').judgedHash(script, run); } catch (e) { return null; } };
 
 test.run('its folder is a cgi app and a branch: cgi/script.js, script.js, client/script.js, manifest.json and the element beside them, no server', 0.4, function () {
@@ -135,7 +135,9 @@ const plant = function (run) {
   plantAt(run, path.join(picky, 'script.js'), "'use strict';\nmodule.exports = { defaultValue: function () { return ''; }, ruleDescription: function () { return 'a script, not the refused one'; }, isValid: function (v) { if (typeof v !== 'string' || !/\\.js$/.test(v) || v.indexOf('/refused/') !== -1) throw new Error('this path is refused'); return true; } };\n");
   const verb = path.join(run, 'spirit', 'app', 'testicle', 'cognitive', 'job', 'gaps', 'complain.json');
   const said = JSON.parse(fs.readFileSync(verb, 'utf8'));
-  said.request.script = 'spirit/type/string/zzPicky/script.js';
+  const asked = Object.assign({}, SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(run, said.request), { script: 'spirit/type/string/zzPicky/script.js' });
+  plantAt(run, path.join(run, 'spirit', 'type', 'object', 'zzPickyAsk', 'script.js'), "'use strict';\n(function (root) {\n  var MEMBERS = " + JSON.stringify(asked) + ";\n  module.exports = { members: MEMBERS, defaultValue: function () { return {}; }, ruleDescription: function () { return 'a complain asking for a picky script'; }, isValid: function (v) { var f = root.spirit.checkArgs('zzPickyAsk', MEMBERS, v); if (f) throw new Error(f.message); return true; } };\n}(typeof window !== 'undefined' ? window : globalThis));\n");
+  said.request = 'spirit/type/object/zzPickyAsk/script.js';
   plantAt(run, verb, JSON.stringify(said, null, 2) + '\n');
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle', 'data');
   plantAt(run, path.join(on, 'preferences.json'), JSON.stringify({ debug: true, scriptJson: true }));

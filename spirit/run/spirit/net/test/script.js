@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const VR = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 require(path.join(RUN, 'spirit', 'script.js'));
 const spirit = globalThis.spirit;
@@ -27,7 +28,7 @@ function loadMounts() {
     check: function (name, branch, verbs) { out.checked[name] = { branch: branch, verbs: verbs }; return verbs; },
     mount: function (name, dir, verbs) {
       const table = {};
-      Object.keys(verbs || {}).forEach(function (v) { const r = verbs[v] && verbs[v].request; table[v] = isPlain(r) ? Object.keys(r) : null; });
+      Object.keys(verbs || {}).forEach(function (v) { const r = verbs[v] && VR.shapeOf(RUN, verbs[v].request); table[v] = isPlain(r) ? Object.keys(r) : null; });
       out.mounted[name] = table;
     },
   }).then(function (names) { out.names = names; return out; }).finally(function () { if (watcher && typeof watcher._stop === 'function') watcher._stop(); });
@@ -59,9 +60,10 @@ test.run('it lists its verbs by name, and spirit.requireScript hands it with eac
   if (!W.names.length || !W.names.every(function (n) { return typeof n === 'string'; })) return false;
   let b = null; try { b = await LOADER.requireScript('spirit/net/script.js'); } catch (e) { return false; }
   if (!b || !isPlain(b.verbs)) return false;
-  W.verbs = b.verbs;
+  W.verbs = {};
+  Object.keys(b.verbs).forEach(function (v) { W.verbs[v] = VR.shapeOf(RUN, b.verbs[v]); });
   if (JSON.stringify(Object.keys(W.verbs).sort()) !== JSON.stringify(W.names.slice().sort())) return false;
-  return W.names.every(function (v) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'net', v + '.json'), 'utf8')); } catch (e) { return false; } return !!j && JSON.stringify(j.request) === JSON.stringify(W.verbs[v]); }) || false;
+  return W.names.every(function (v) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'net', v + '.json'), 'utf8')); } catch (e) { return false; } return !!j && JSON.stringify(VR.shapeOf(RUN, j.request)) === JSON.stringify(W.verbs[v]); }) || false;
 }, test.limit.quick);
 test.run('it asks for its companion data.js, spirit/net/client/script.js, and for nothing else', 0.2, function () {
   if (!W.asked) return false;

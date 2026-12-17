@@ -1,5 +1,5 @@
 {
   "description": "What this node tells strangers about itself: a card, {name, description, publicKey, descriptionMax}. The key exists from the node's first boot, before it listens.",
-  "request": {},
+  "request": "spirit/type/object/script.js",
   "reply": "spirit/type/object/card/script.js"
 }

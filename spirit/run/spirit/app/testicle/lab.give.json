@@ -1,7 +1,5 @@
 {
   "description": "Give a slot back: id, the slot. Its node goes, its folder is emptied, the slot is free. Refuses a slot that is not in the lab (no-such-slot). Answers the slot.",
-  "request": {
-    "id": "spirit/type/string/word/script.js"
-  },
+  "request": "spirit/type/object/idAsk/script.js",
   "reply": "spirit/type/object/labSlot/script.js"
 }

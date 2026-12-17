@@ -1,8 +1,5 @@
 {
   "description": "One bundle by its owner and label: {owner, label}; no-such-bundle when the table does not hold it.",
-  "request": {
-    "owner": "spirit/type/string/route/script.js",
-    "label": "spirit/type/string/label/script.js"
-  },
+  "request": "spirit/type/object/bundleKey/script.js",
   "reply": "spirit/type/object/bundleKey/script.js"
 }

@@ -555,7 +555,7 @@
       typesAsked[q] = Promise.resolve().then(function () { return self.requireScript(q); }).then(function (m) {
         if (!m || !isPlain(m.members)) return null;
         return Promise.all(typePathsIn(m.members, []).map(function (r) { return typeLoaded(r, mine); }));
-      }, function () { return null; });
+      }, function () { delete typesAsked[q]; return null; });
     }
     return typesAsked[q];
   }

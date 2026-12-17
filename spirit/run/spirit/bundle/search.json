@@ -1,8 +1,5 @@
 {
   "description": "The node's bundles ranked by the words (text) over their labels, an owner narrowing it to that owner's bundles: {items, more}.",
-  "request": {
-    "text": "spirit/type/string/descriptionSelect/script.js?",
-    "owner": "spirit/type/string/route/script.js?"
-  },
+  "request": "spirit/type/object/bundleSearchAsk/script.js",
   "reply": "spirit/type/object/textKeyPage/script.js"
 }

@@ -55,8 +55,8 @@ test.run('the reply is a CodeMirror view', 0.2, async function () {
 }, test.limit.quick);
 test.run('self\'s branches are this node\'s, spirit.job among them', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
-  tree = JSON.parse(await chrome.evaluate('(function () { var s = ' + SEL + '; return JSON.stringify((s && (s.tree || (s.branches && s.branches.tree))) || null); }())') || 'null');
-  return (Array.isArray(tree) && tree.indexOf('spirit.job') !== -1) ? true : false;
+  const read = function () { return chrome.evaluate('(function () { var s = ' + SEL + '; return JSON.stringify((s && (s.tree || (s.branches && s.branches.tree))) || null); }())').then(function (t) { tree = JSON.parse(t || 'null'); return Array.isArray(tree) && tree.indexOf('spirit.job') !== -1; }); };
+  return (await until(read, 10000)) ? true : false;
 }, test.limit.quick);
 test.run('once a branch is chosen, the form says choose a verb', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
@@ -92,7 +92,7 @@ test.run('this node has a verb with a JSON field', 0.2, async function () {
     let verbs = {};
     try { verbs = ((await Promise.resolve(LOADER.requireScript(LOADER.slashedPath(f) + '/script.js'))) || {}).verbs || {}; } catch (e) { verbs = {}; }
     for (const v of Object.keys(verbs)) {
-      const req = verbs[v];
+      const req = LOADER.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(RUN, verbs[v]);
       if (!req || typeof req !== 'object') continue;
       const k = Object.keys(req).filter(function (x) { return /^spirit\/type\/string\/json\/script\.js\??$/.test(String(req[x])); })[0];
       if (k) { jsonCase = { branch: f, verb: v, key: k }; break; }
@@ -102,7 +102,7 @@ test.run('this node has a verb with a JSON field', 0.2, async function () {
   return (!!jsonCase) ? true : false;
 }, test.limit.quick);
 test.run('the reply says the JSON field is not JSON, and nothing is called', 0.2, async function () {
-  if (!node || !node.up || !chrome || chrome.error) return false;
+  if (!node || !node.up || !chrome || chrome.error || !jsonCase) return false;
   await pick(jsonCase.branch, jsonCase.verb);
   await until(function () { return chrome.evaluate('!!document.getElementById("is-f-' + jsonCase.key + '") || Array.prototype.some.call(document.querySelectorAll("#box textarea"), function (t) { return t.getClientRects().length; })'); }, 5000);
   await chrome.evaluate('(function () { var t = Array.prototype.filter.call(document.querySelectorAll("#box textarea"), function (x) { return x.getClientRects().length; })[0]; if (t) { t.value = "{not json"; t.dispatchEvent(new Event("input", { bubbles: true })); } var b = Array.prototype.filter.call(document.querySelectorAll("#box button"), function (x) { return String(x.textContent).trim() === "call"; })[0]; if (b) b.click(); return !!t && !!b; }())');

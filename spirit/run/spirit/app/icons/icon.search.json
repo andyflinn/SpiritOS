@@ -1,7 +1,5 @@
 {
   "description": "Searches the icon set, the glyph each row's key and its keywords what it is found by; text '' for every icon. {items: [{key: the glyph, label: {glyph, keywords} as json}], more}.",
-  "request": {
-    "text": "spirit/type/string/descriptionSelect/script.js?"
-  },
+  "request": "spirit/type/object/textAsk/script.js",
   "reply": "spirit/app/icons/type/object/iconPage/script.js"
 }

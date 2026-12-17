@@ -1,12 +1,5 @@
 {
   "description": "Adds a row to the agent's model table, with its own key set: a model is one model of one pairing of the chat api. Answers {id}.",
-  "request": {
-    "icon": "spirit/type/string/glyph/script.js?",
-    "label": "spirit/type/string/description/script.js?",
-    "offer": "spirit/type/string/IDNew/script.js?",
-    "capabilities": "spirit/type/string/json/script.js?",
-    "task": "spirit/type/string/descriptionSelect/script.js?",
-    "useProbability": "spirit/type/number/probability/script.js?"
-  },
+  "request": "spirit/type/object/modelAddAsk/script.js",
   "reply": "spirit/type/object/rowId/script.js"
 }

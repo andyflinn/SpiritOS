@@ -26,7 +26,8 @@ async function ask(base, call, args) {
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
 
 let iface = null;
-const filed = function () { const out = {}; ['add', 'delete', 'get', 'search'].forEach(function (v) { const d = readJson(path.join(FOLDER, v + '.json')); if (d) out[v] = d.request; }); return out; };
+const verbRequest = SPIRIT.requireScript('spirit/testicle/verbRequest/script.js');
+const filed = function () { const out = {}; ['add', 'delete', 'get', 'search'].forEach(function (v) { const d = verbRequest.shaped(RUN, readJson(path.join(FOLDER, v + '.json'))); if (d) out[v] = d.request; }); return out; };
 test.run('spirit/bundle/entry/script.js is there and loads', 0.2, function () {
   if (!fs.existsSync(SUBJECT)) return false;
   try { iface = require(SUBJECT); } catch (e) { iface = null; }
@@ -52,7 +53,7 @@ test.run('no verb takes a number, nor an argument named id', 0.2, function () {
 }, test.limit.quick);
 test.run('each verb the script names has its document beside it, with a description and a request', 0.2, function () {
   const names = (iface && Array.isArray(iface.verbs)) ? iface.verbs : [];
-  return (names.length === 4 && names.every(function (v) { const d = readJson(path.join(FOLDER, v + '.json')); return !!d && typeof d.description === 'string' && d.description !== '' && !!d.request && typeof d.request === 'object'; })) || false;
+  return (names.length === 4 && names.every(function (v) { const d = verbRequest.shaped(RUN, readJson(path.join(FOLDER, v + '.json'))); return !!d && typeof d.description === 'string' && d.description !== '' && !!d.request && typeof d.request === 'object'; })) || false;
 }, test.limit.quick);
 test.run('the branch holds its AGENTS.md and its client, client/script.js', 0.2, function () {
   return (fs.existsSync(path.join(FOLDER, 'AGENTS.md')) && fs.existsSync(path.join(FOLDER, 'client', 'script.js'))) || false;
