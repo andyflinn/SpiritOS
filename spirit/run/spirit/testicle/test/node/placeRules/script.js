@@ -34,10 +34,12 @@ function checks(scriptPath, tools) {
       const apps = (E.given.length ? E.given : tools.files().all.filter(function (f) { return f.indexOf('spirit/app/') === 0; }))
         .map(function (f) { return (/^spirit\/app\/([^/]+)\//.exec(f) || [])[1]; }).filter(function (x, i, all) { return x && all.indexOf(x) === i && fs.existsSync(path.join(E.run, 'spirit', 'app', x, 'manifest.json')); });
       const post = function (call, args) { return fetch(n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) }).then(function (r) { return r.json().then(function (x) { return { status: r.status, body: x }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; }); };
-      for (const name of apps.map(function (x) { return SPIRIT.dottedPath('spirit/app/' + x); })) {
+      await Promise.all(apps.map(async function (x) {
+        const name = SPIRIT.dottedPath('spirit/app/' + x);
         await post('spirit.app.active', { key: name, active: true });
+        if (!fs.existsSync(path.join(E.run, 'spirit', 'app', x, 'script.js'))) return;
         await until(function () { return post('spirit.verb', { branch: name, which: '' }).then(function (r) { return !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 15000);
-      }
+      }));
       const env = path.join(E.run, 'spirit', 'state', 'environment.json');
       if (!fs.existsSync(env)) { fs.mkdirSync(path.dirname(env), { recursive: true }); fs.writeFileSync(env, JSON.stringify({ PORT: Number(new URL(n.base).port) })); }
       return fs.existsSync(path.join(E.run, 'spirit/script.js')) || false;
@@ -52,8 +54,14 @@ function checks(scriptPath, tools) {
     test.run('some of the product scripts load on the node', 0.2, async function () {
       if (!E.run || !E.req) return false;
       E.nodeLoaded = []; E.nodeBad = []; E.wrote = []; E.printed = []; E.timed = []; E.wired = [];
-      for (const f of E.req) {
-        const r = await requireOnNode(RUN, E.run, f);
+      const facts = new Array(E.req.length);
+      let next = 0;
+      await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(async function () {
+        while (next < E.req.length) { const i = next++; facts[i] = await requireOnNode(RUN, E.run, E.req[i]); }
+      }));
+      for (let i = 0; i < E.req.length; i++) {
+        const f = E.req[i];
+        const r = facts[i];
         if (r.runNew && r.runNew.length) E.wrote.push(f);
         if (r.err) continue;
         if (r.program) continue;

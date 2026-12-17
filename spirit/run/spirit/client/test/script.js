@@ -546,13 +546,14 @@ test.run('no client takes the node\'s stream itself: spirit/client/script.js tak
   const takers = clients.filter(function (f) { return !!/\bevent\.subscribe\(|\bev\.subscribe\(/.test(cacheCode(path.join(RUN, f))); });
   return !takers.length ? true : false;
 }, test.limit.quick);
+const REPLACED_TITLE = 'no file in the repo names a replaced way, neither running uncached nor the two-level desk branches';
 test.run('no file in the repo names a replaced way, neither running uncached nor the two-level desk branches', 0.2, function () {
   const REPO = path.join(RUN, '..', '..');
   const OLD = [/\buncached\b/i, /['"]deskItems?\//, /['"]deskState\//, /\bD\.data\.(files|contacts|desk)\b/];
   const every = require('child_process').execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(function (f) {
     return f && /\.(js|md|html|json)$/.test(f) && f.indexOf('spirit/run/spirit/client/test/script.') !== 0;
   });
-  const naming = every.filter(function (f) { let t = ''; try { t = fs.readFileSync(path.join(REPO, f), 'utf8'); } catch (e) { return false; } return OLD.some(function (re) { return re.test(t); }); });
+  const naming = every.filter(function (f) { let t = ''; try { t = fs.readFileSync(path.join(REPO, f), 'utf8').split(REPLACED_TITLE).join(''); } catch (e) { return false; } return OLD.some(function (re) { return re.test(t); }); });
   return !naming.length ? true : false;
 }, test.limit.quick);
 

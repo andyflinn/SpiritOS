@@ -36,7 +36,7 @@ goes through its view, `viewAt('spirit.zzprobe')`, and a path is `<branch path>/
 - **One code**: `spirit.js` brings `spirit/client/script.js` to a page and appServer requires the same file; appServer takes a
   branch's cache from its own `client/script.js`; the desk's client fed the same rows in node and in a page's window holds the
   same tables in its own store; appServer alone writes a cache file; no client takes the node's stream itself; no file names a
-  replaced way.
+  replaced way. A file that quotes this test's title, as a published test state does, is judged with that title taken out.
 - **On a page in Chrome**: no `<name>Data` on the first level of `spirit`; `spirit.client` holds its helpers and the spirit
   branch's own reads (its store's reads) and nothing else, no branch by name, every helper with a capital; the app rows stand
   at the app branch's own path, `spirit.app/<table>`, no node in it; the app and files clients answer their reads.
