@@ -27,6 +27,14 @@ async function measure(o, write, before) {
   N.Socket.prototype.connect = function () { const st = stackNow(); if (!/undici/.test(st) && !viaSpirit(st)) wire += 1; return C.apply(this, arguments); };
   const F = globalThis.fetch;
   if (typeof F === 'function') globalThis.fetch = function () { if (!viaSpirit(stackNow())) wire += 1; return F.apply(this, arguments); };
+  const tellNames = function (put) {
+    const fresh = function (o, had) { return Object.getOwnPropertyNames(o).filter(function (k) { return had.indexOf(k) === -1; }); };
+    const names = { errText: errText, g: fresh(globalThis, g0), p: fresh(process, p0) };
+    put('\n@@names' + JSON.stringify(names) + '\n');
+    return names;
+  };
+  const atExit = function () { tellNames(typeof write === 'function' ? write : function (t) { require('fs').writeSync(1, t); }); };
+  process.once('exit', atExit);
   say('\n@@start\n');
   let at = null; let promise = false;
   try {
@@ -34,14 +42,13 @@ async function measure(o, write, before) {
     at = s.requireScript(rel);
     promise = !!(at && typeof at.then === 'function');
   } catch (e) { errText = String(e && e.message || e); }
-  const g = Object.getOwnPropertyNames(globalThis).filter(function (k) { return g0.indexOf(k) === -1; });
-  const p = Object.getOwnPropertyNames(process).filter(function (k) { return p0.indexOf(k) === -1; });
-  say('\n@@names' + JSON.stringify({ errText: errText, g: g, p: p }) + '\n');
+  process.removeListener('exit', atExit);
+  const names = tellNames(say);
   if (!errText && iface && promise) { try { at = await at; } catch (e) { errText = String(e && e.message || e); } }
   await new Promise(function (r) { setTimeout(r, 200); });
   const place = keys.slice(1).reduce(function (x, k) { return x == null ? undefined : x[k]; }, s || {});
   const facts = {
-    err: !!errText, errText: errText, g: g, p: p,
+    err: !!errText, errText: errText, g: names.g, p: names.p,
     promise: iface ? false : promise,
     placed: iface ? place !== undefined : place !== undefined && place === at,
     timers: timers() - timersBefore, wire: wire

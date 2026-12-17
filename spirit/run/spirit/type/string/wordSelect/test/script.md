@@ -9,4 +9,4 @@ every <type>Select.js keeps beside its sibling, is judged by `spirit/testicle/te
 
 ## What its test judges
 
-It exists and loads; isValid answers true for "", "get", "item.files.add", "a".repeat(32); isValid throws an error for "a".repeat(33), "two words", 5, null.
+It exists and loads; isValid answers true for "", "get", "a".repeat(32); isValid throws an error for "a".repeat(33), "two words", "item.files.add", 5, null.

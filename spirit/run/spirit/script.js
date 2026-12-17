@@ -783,7 +783,7 @@
   var VERSION = '0.0.1';
   var DEFAULT_SPIRIT_PORT = 65432;
   var DEBUG = false;
-  function debug(on) { if (typeof on === 'boolean') DEBUG = on && !(typeof process !== 'undefined' && process.argv && process.argv.indexOf('--no-debug') !== -1); return DEBUG; }
+  function debug(on) { if (typeof on === 'boolean') DEBUG = on && !(isNode() && process.argv.indexOf('--no-debug') !== -1); return DEBUG; }
 
   var B26_DIGITS = 'zabcdefghijklmnopqrstuvwxy';
   var B26_LIMIT = Math.floor(Number.MAX_SAFE_INTEGER / 26);

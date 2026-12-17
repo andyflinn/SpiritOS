@@ -15,5 +15,6 @@ their facts from it, so a script is measured one way only; the classifier's node
 - `spawned(run, ask)`: `measure` in a node of its own in `run`, its text handed with `-e` behind a prelude that takes the
   names and loads `run`'s `spirit/script.js`, killed after 20 s. Answers its
   facts with `names`, `printed` (what the load wrote between `@@start` and its facts) and `runNew` (entries new beside
-  `spirit/` in `run`); a load that never told its facts is `{ program: true }`, a hung one `{ err: true }`.
+  `spirit/` in `run`); a load that never told its facts is `{ program: true }`, its `names` told as its
+  process ended when the script ends the process itself (an app server started without its state folder), a hung one `{ err: true }`.
 - `placeKeys(rel)`: the keys under `spirit` a script stands at.

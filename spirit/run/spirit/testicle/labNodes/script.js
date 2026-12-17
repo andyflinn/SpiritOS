@@ -144,7 +144,7 @@ async function take(kind, skip) {
     if (name) return name;
     selfStarved(kind, pool);
     if (Date.now() > until) throw new Error('no free lab ' + kind + ' within ' + TAKE_WAIT_MS + ' ms: ' + pool.map(function (n) { let pid = ''; try { pid = fs.readFileSync(lockPath(n), 'utf8').trim(); } catch (e) { pid = ''; } return n + ' held by ' + (pid || 'nobody'); }).join(', '));
-    await sleep(250);
+    await sleep(50);
   }
 }
 function selfStarved(kind, pool) {
