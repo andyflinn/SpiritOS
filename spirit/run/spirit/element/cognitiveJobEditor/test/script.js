@@ -65,6 +65,16 @@ test.run('mounted with no file, it shows the file picker, a search field, above 
   if (!X.ready) return false;
   return (await H.until(function () { return ev('!!' + IN('zzNone', 'input[id$=text]')).then(Boolean); }, H.WAIT)) || false;
 }, test.limit.slow, { why: 'it waits for the picker to be drawn' });
+test.run('Save pressed with no job open saves nothing and says no job is open', 0.2, async function () {
+  if (!X.ready) return false;
+  if (!(await ev(PRESS_SAVE('zzNone')))) return false;
+  const said = await H.until(function () { return ev('String((' + IN('zzNone', '[data-text="status"]') + ' || {}).textContent || "")').then(function (t) { return /no job is open/.test(String(t)); }); }, 5000);
+  return !!said || false;
+}, test.limit.slow, { why: 'it presses Save and waits for the editor to say why it saved nothing' });
+test.run('with no job open its temperature and maxTokens fields are disabled', 0.2, async function () {
+  if (!X.ready) return false;
+  return (await ev('(function () { var t = ' + IN('zzNone', '[data-text="temperature"]') + ', m = ' + IN('zzNone', '[data-text="maxTokens"]') + '; return !!t && !!m && t.disabled === true && m.disabled === true; }())')) === true || false;
+}, test.limit.slow, { why: 'it reads the fields in the page' });
 test.run('the picker lists the planted jobs, by their paths, and no folder', 0.2, async function () {
   if (!X.ready) return false;
   await ev('(function () { var i = ' + IN('zzNone', 'input[id$=text]') + '; i.value = "zzJobs"; i.dispatchEvent(new Event("input", { bubbles: true })); return true; }())');
@@ -85,10 +95,10 @@ test.run('mounted with a job\'s path, its prompt shows in an editable CodeMirror
   const r = await ev(CM('zzAlpha'));
   return (!!ok && !!r && r.readOnly === false) || false;
 }, test.limit.slow, { why: 'it mounts the editor and waits for the job to load' });
-test.run('its temperature and its maxTokens show in their own fields, with the job\'s values', 0.2, async function () {
+test.run('its temperature and its maxTokens show in their own fields, with the job\'s values, the fields enabled', 0.2, async function () {
   if (!X.ready) return false;
-  const v = await ev('({ t: ' + IN('zzAlpha', '[data-text="temperature"]') + ' ? ' + IN('zzAlpha', '[data-text="temperature"]') + '.value : null, m: ' + IN('zzAlpha', '[data-text="maxTokens"]') + ' ? ' + IN('zzAlpha', '[data-text="maxTokens"]') + '.value : null })');
-  return (!!v && Number(v.t) === ALPHA_JOB.temperature && Number(v.m) === ALPHA_JOB.maxTokens) || false;
+  const v = await ev('({ t: ' + IN('zzAlpha', '[data-text="temperature"]') + ' ? ' + IN('zzAlpha', '[data-text="temperature"]') + '.value : null, m: ' + IN('zzAlpha', '[data-text="maxTokens"]') + ' ? ' + IN('zzAlpha', '[data-text="maxTokens"]') + '.value : null, on: !!' + IN('zzAlpha', '[data-text="temperature"]') + ' && !' + IN('zzAlpha', '[data-text="temperature"]') + '.disabled && !' + IN('zzAlpha', '[data-text="maxTokens"]') + '.disabled })');
+  return (!!v && Number(v.t) === ALPHA_JOB.temperature && Number(v.m) === ALPHA_JOB.maxTokens && v.on === true) || false;
 }, test.limit.quick);
 test.run('a changed temperature, saved, lands in the file, and the prompt and maxTokens stay as they were', 0.2, async function () {
   if (!X.ready) return false;

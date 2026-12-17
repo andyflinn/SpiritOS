@@ -11,6 +11,8 @@ existing option accept a function that says yes to any app's cognitive/job/<name
 - A job opened shows its prompt in an editable CodeMirror and its temperature and maxTokens in fields of their own.
 - Save writes the prompt, temperature and maxTokens as edited, only members of spirit.type.object.cognitiveJob; a value the type refuses
   (a temperature of 7) is refused, the file is as it was, and the editor says so.
+- With no job open, the temperature and maxTokens fields are disabled: there is nothing to set them on, and a value typed there would be wiped by the job opened next; a job loaded enables them.
+- Save pressed with no job open saves nothing and says *not saved: no job is open*: a press that does nothing must say why (the form rules fault a silent one).
 - Its parts are found by `data-text` as the text app's are: `temperature`, `maxTokens`, `save` (the button) and `status` (the line below). These
   names are this test's guess for the box to confirm.
 - Its test must try to break: a picker listing notes.json or a folder; a prompt shown read only; a field that saves a string; a save that lets a

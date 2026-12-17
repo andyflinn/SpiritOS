@@ -10,7 +10,7 @@ const PER_PANEL = 8;
 const SEND_WORDS = '^(add|send|ask|save|create|post|log ?in|join|invite|claim|redeem|accept|connect|rename|change|set|apply|ok|go)\\b';
 
 const PAGE = "(function () { if (window.zzF) return true; var Z = window.zzF = { calls: [], n: 0 };" +
-  " var f = window.fetch; window.fetch = function (u, o) { var c = { body: String((o && o.body) || '') }; if (c.body) Z.calls.push(c); return f.apply(this, arguments); };" +
+  " var f = window.fetch; window.fetch = function (u, o) { var c = { body: String((o && o.body) || '') }; if (!c.body) return f.apply(this, arguments); Z.calls.push(c); var asked = null; try { asked = JSON.parse(c.body); } catch (e) { asked = null; } if (!asked || typeof asked.call !== 'string') return f.apply(this, arguments); var a = asked.args || {}; return Promise.resolve(new Response(JSON.stringify(a), { status: 200, headers: { 'content-type': 'application/json' } })); };" +
   " Z.seen = function (e) { return !!e && e.isConnected && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };" +
   " Z.root = function () { return document.getElementById('zzapp'); };" +
   " Z.id = function (e) { if (!e.zzId) { e.zzId = ++Z.n; Z.orig = Z.orig || {}; Z.orig[e.zzId] = e.CodeMirror ? e.CodeMirror.getValue() : String(e.value || ''); } Z.held = Z.held || {}; Z.held[e.zzId] = e; return e.zzId; };" +

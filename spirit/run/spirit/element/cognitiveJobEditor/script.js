@@ -72,6 +72,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
       labelM.appendChild(inputM);
       fields.appendChild(labelM);
       inputs.maxTokens = inputM;
+      inputT.disabled = inputM.disabled = true;
       box.appendChild(fields);
       var status = document.createElement('div');
       status.className = 'job-manifest-note';
@@ -90,6 +91,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
         status.textContent = '';
         inputs.temperature.value = '';
         inputs.maxTokens.value = '';
+        inputs.temperature.disabled = inputs.maxTokens.disabled = true;
         current = path;
         off = keptRows('spirit/fs/script.js') ? keptRows('spirit/fs/script.js').watch(path, function (r) {
           if (!r || gone || current !== path) return;
@@ -104,6 +106,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
           if (!job || typeof job !== 'object' || Array.isArray(job)) { status.textContent = 'not loaded: not a job'; return null; }
           if (job.temperature !== undefined) inputs.temperature.value = String(job.temperature);
           if (job.maxTokens !== undefined) inputs.maxTokens.value = String(job.maxTokens);
+          inputs.temperature.disabled = inputs.maxTokens.disabled = false;
           return ANSWER['spirit/element/codeMirror.js'].create(place, { mode: 'edit', text: typeof job.prompt === 'string' ? job.prompt : '', path: 'prompt.txt' });
         }).then(function (v) { if (v && current === path && !gone) { view = v; status.textContent = 'loaded'; } }, function (e) {
           status.textContent = 'not loaded: ' + ((e && e.message) || e);
@@ -111,7 +114,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
       }
 
       press = function () {
-        if (!current || !view) return null;
+        if (!current || !view) { status.textContent = 'not saved: no job is open'; return null; }
         var job = { prompt: view.value() };
         var t = member(inputs.temperature.value), m = member(inputs.maxTokens.value);
         if (t !== undefined) job.temperature = t;

@@ -46,6 +46,10 @@ test.run('a field saved through the page\'s one door, spirit\'s transport, is an
   const f = await walked("window.fetch = function () { return new Promise(function () {}); }; var i = input(root); i.onchange = function () { var v = i.value; i.value = ''; self.transport.ask('zz.set', { v: v }).then(function (r) { window.zzAnswered = !!r && r.status === 200; }); };");
   return (!!f && f.saved === 1 && none(f) && (await W.page.evaluate('window.zzAnswered === true'))) || false;
 }, test.limit.slow, SLOW);
+test.run('a field saved through fetch, a call posted to the node, is answered by the rules\' stand-in at once with what it was given, and nothing leaves the page', 0.2, async function () {
+  const f = await walked("window.zzNet = false; window.fetch = function () { window.zzNet = true; return new Promise(function () {}); }; var i = input(root); i.onchange = function () { var v = i.value; i.value = ''; fetch('/spirit', { method: 'POST', body: JSON.stringify({ call: 'zz.set', args: { v: v } }) }).then(function (r) { return r.json(); }).then(function (b) { window.zzAnswered = !!b && b.v === v; }); };");
+  return (!!f && f.saved === 1 && none(f) && (await W.page.evaluate('window.zzAnswered === true && window.zzNet === false'))) || false;
+}, test.limit.slow, SLOW);
 test.run('a field that sends nothing when left, with no button to send it, is faulted', 0.2, async function () {
   const f = await walked("input(root);");
   return (!!f && f.fields === 1 && f.lost.length === 1) || false;
