@@ -44,6 +44,7 @@ function fakeNode() {
   const streams = [];
   const hashes = {};
   let posted = 0;
+  let handLate = null;
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });
@@ -69,7 +70,7 @@ function fakeNode() {
         (hashes[to] = hashes[to] || []).push(hash);
         if (to === 'peerDrop' && hashes[to].length === 1) {
           streams.splice(0).forEach(function (st) { try { st.res.end(); } catch (e) {  } });
-          setTimeout(function () { res.writeHead(202, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ hash: hash })); }, 300);
+          setTimeout(function () { res.writeHead(202, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ hash: hash })); }, 50);
           return;
         }
         res.writeHead(202, { 'Content-Type': 'application/json' });
@@ -77,7 +78,8 @@ function fakeNode() {
         const tell = function (ev) { streams.forEach(function (st) { st.res.write('event: spirit.peer\ndata: ' + JSON.stringify(Object.assign({ hash: hash, queue: 'https://relay.example', count: 1 }, ev)) + '\n\n'); }); };
         tell({ status: 'accepted' });
         setTimeout(function () { tell({ status: 'try', try: 1 }); }, 5);
-        if (to === 'peerHold') { setTimeout(function () { tell({ status: 'expired' }); }, 2000); return; }
+        if (to === 'peerHold') return;
+        if (to === 'peerOther') (hashes.peerHold || []).forEach(function (h) { tell({ hash: h, status: 'expired' }); });
         if (to === 'peerEarly') {
           const early = packet.encode('call', { said: 'answered by ' + to, to: hash }, { re: hash });
           setTimeout(function () { streams.forEach(function (st) { st.res.write('event: packet\ndata: ' + JSON.stringify({ from: to, text: early.text }) + '\n\n'); }); }, 8);
@@ -85,7 +87,10 @@ function fakeNode() {
         }
         setTimeout(function () { tell({ status: 'delivered' }); }, 10);
         const reply = packet.encode('call', { said: 'answered by ' + to, to: hash }, { re: hash });
-        setTimeout(function () { streams.forEach(function (st) { st.res.write('event: packet\ndata: ' + JSON.stringify({ from: to, text: reply.text }) + '\n\n'); }); }, to === 'peerLate' ? 2510 : 40);
+        const hand = function () { setTimeout(function () { streams.forEach(function (st) { st.res.write('event: packet\ndata: ' + JSON.stringify({ from: to, text: reply.text }) + '\n\n'); }); }, 40); };
+        if (to === 'peerLate' && hashes[to].length === 1) { handLate = hand; return; }
+        if (to === 'peerLate' && handLate) handLate();
+        hand();
         return;
       }
       if (b.call === 'spirit.publish') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true })); return; }
@@ -128,17 +133,11 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     const two = await Promise.all([fams[0].hello({ name: 'bert' }), fams[1].hello({ name: 'carl' })]);
     out.two = two.map(function (r) { return r.said; });
     out.bound = fams[0] === fams[1] && fams[0] === s.zzdemo && typeof s.zzdemo.hello === 'function';
-    // ONE PLACE FOR A BRANCH (goal/G49.6; Andy, of G40.6 beside G43.32/G49.5: "AND WHICH FUCKING RULING DO YOU THINK
-    // APPLIES??????", the later: "spirit.requireScript() places the loaded script at the exact same path"): its verbs stand at
-    // spirit.<branch-path>.api (goal/G49.23: on the spirit object itself, no spirit.required), the require answers that, and
-    // nothing of it stands on spirit.<branch> itself: spirit.zzdemo is its folder's place, holding no verb of it.
-    // goal/G49.38: the old shape's spirit.<branch>.api went; the branch stands at its folder's own place, spirit.zzdemo, its client under it.
     const viaFolder = await s.requireScript('spirit/zzdemo');
     const placed = s.zzdemo;
     out.onePlace = !!placed && typeof placed.hello === 'function' && fams[0] === placed && viaFolder === placed && !('api' in placed) && !!placed.client && placed.client.zzClient === true;
     out.hi = (await s.zzdemo.hi('dave')).said;
     out.dotted = typeof s.zzdemo.lineWrite === 'function' && s.zzdemo.lineWrite === s.zzdemo['line.write'] && (await s.zzdemo.lineWrite({ text: 't' })).wrote;
-    // No FS set on a branch (goal/G43.20): its files are spirit.fs's, by the path its id names.
     out.fs = !('FS' in s.zzdemo);
     out.noArg = await code(s.zzdemo.hello({ nme: 'x' }));
     out.noVerb = typeof s.zzdemo.nothing === 'undefined';
@@ -149,11 +148,9 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     out.viaRequire = (await s.requireScript('spirit/zzdemo/script.js')) === s.zzdemo;
     out.outcome = [await s.callOutcome(s.zzdemo.hello({ name: 'eve' })), await s.callOutcome(s.zzdemo.hello({ nme: 1 })), await s.callOutcome(s.zzdemo.hello({ name: 'held' })), await s.callOutcome(Promise.reject(new Error()))]
       .map(function (o) { return [o.status, o.body && (o.body.said || o.body.code)]; });
-    // This process's job, published by spirit.publish with its own id, the one path.
     out.publish = s.eventStream.publish({ x: 1 });
     out.tooBig = s.eventStream.publish({ big: 'y'.repeat(30000) });
     out.noProcessJob = !('processJob' in s);
-    // The node's events, subscribed: the snapshot, then an update; unsubscribed, nothing more.
     out.heard = await new Promise(function (r) {
       const heard = [];
       const off = s.eventStream.subscribe({
@@ -163,8 +160,6 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
       });
       setTimeout(function () { r(heard); }, 2000);
     });
-    await new Promise(function (r) { setTimeout(r, 100); });
-    await new Promise(function (r) { setTimeout(r, 400); });
     out.afterTick = await new Promise(function (r) {
       const keep = s.eventStream.subscribe({ onUpdate: function (job) {
         if (!job || job.alive !== true) return;
@@ -175,16 +170,14 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
       } });
       setTimeout(function () { r('timeout'); }, 4000);
     });
-    // The peer's answer, through the node's event stream.
-    // A call to a peer is a post of kind 'call' carrying { call, args }, the envelope a node's own door takes (goal/G49.45, box v11,
-    // point 5; Andy: "this, "rides in a post of kind 'api' ({ branch: { verb: args } }," is a pretty dumb duplication.....").
     const zz = function (n) { return { call: 'spirit.zzdemo.hello', args: { name: 'zz' + n } }; };
     out.peerAnswer = await s.peerPost('peerKey9', 'call', { call: 'spirit.zzdemo.hello', args: { name: 'p' } }, { waitMs: 3000 });
-    // goal/G49.28, box v11: one open post per peer, and no timer on a delivered post's answer. peerLate's answer comes 2.5 s
-    // after delivery, past the waitMs a caller of before asked; peerHold's post stays open until it expires at 2 s.
-    const late = s.peerPost('peerLate', 'call', zz(1), { waitMs: 1000 });
+    const follower = require(process.argv[2] + '/spirit/peer/client/script.js');
+    const told = function (to, state) { return new Promise(function (r) { const off = follower.watch(to, function (x) { if (x === state) { off(); r(); } }); }); };
+    const ready = [told('peerLate', 'closed'), told('peerHold', 'open')];
+    const late = s.peerPost('peerLate', 'call', zz(1), { waitMs: 20 });
     const hold = s.peerPost('peerHold', 'call', zz(3), { waitMs: 2500 });
-    await new Promise(function (r) { setTimeout(r, 300); });
+    await Promise.all(ready);
     const lateAgain = s.peerPost('peerLate', 'call', zz(2), { waitMs: 1000 });
     const t1 = Date.now();
     out.holdAgain = await s.peerPost('peerHold', 'call', zz(4), { waitMs: 1500 });
@@ -193,14 +186,12 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     out.late = await late;
     out.lateAgain = await lateAgain;
     out.hold = await hold;
-    // A post ends at its caller once its answer is in, whatever the stream told: the next to that peer goes.
     out.early = await s.peerPost('peerEarly', 'call', zz(6));
     out.earlyAgain = await s.peerPost('peerEarly', 'call', zz(7));
-    // The stream gone before the 202: the post ends at its caller, and the next to that peer goes.
+    const dropped = told('peerDrop', 'closed');
     out.drop = await s.peerPost('peerDrop', 'call', zz(8));
-    await new Promise(function (r) { setTimeout(r, 500); });
+    await dropped;
     out.dropAgain = await s.peerPost('peerDrop', 'call', zz(9));
-    // Anything posted that is not a call of one of zzdemo's verbs counts as asking the peer for more (its interface, its verbs).
     let asks = 0;
     const isZzCall = function (body) { return !!body && typeof body.call === 'string' && body.call.indexOf('spirit.zzdemo.') === 0; };
     s.peerPost = function (peer, app, body, how) {
@@ -212,20 +203,15 @@ async function code(p) { try { await p; return null; } catch (e) { return e && e
     out.peer = [both[0] === both[1], asks, (await both[0].hello({ name: 'x' })).said, s.zzdemo !== both[0]];
     out.peerRan = globalThis.peerCodeRan === true;
     out.peerOwn = typeof both[0].hello === 'function' && typeof both[0].peerOnly === 'undefined';
-    // THE STREAM'S AUTO-VERBS ON EVERY BRANCH (goal/G47.5; Andy: "both: \"publisher\" and \"listener\" belong in
-    // spirit/server/app/script.js", "they're both auto-verbs. MUST BE."): zzdemo's script.js names none, yet its branch has listener,
-    // subscribe and unsubscribe, as it has remote, and a call of listener goes to the peer as zzdemo.listener.
     out.peerAuto = ['listener', 'subscribe', 'unsubscribe', 'remote'].filter(function (v) { return typeof both[0][v] === 'function'; });
-    // A peer branch's call goes as a post of kind 'call', { call: '<branch>.<verb>', args } (goal/G49.45, point 5).
     let posted = null;
     let postedKind = null;
     s.peerPost = function (peer, app, body) { posted = body; postedKind = app; return Promise.resolve({ heard: true }); };
-    try { await both[0].listener({ json: '[]' }); } catch (e) { /* judged by what was posted */ }
+    try { await both[0].listener({ json: '[]' }); } catch (e) {  }
     out.peerListener = !!(postedKind === 'call' && posted && posted.call === 'spirit.zzdemo.listener' && posted.args && posted.args.json === '[]');
-    // goal/G49.2 (Andy: "assert the \"branch\"", "yes on the two verbs"): subscribe takes {branch, run?, since?}, and goes out so.
     posted = null;
     postedKind = null;
-    try { await both[0].subscribe({ branch: 'spirit.zzdemo', since: 3 }); } catch (e) { /* judged by what was posted */ }
+    try { await both[0].subscribe({ branch: 'spirit.zzdemo', since: 3 }); } catch (e) {  }
     out.peerSubscribe = !!(postedKind === 'call' && posted && posted.call === 'spirit.zzdemo.subscribe' && posted.args && posted.args.branch === 'spirit.zzdemo' && posted.args.since === 3);
   }
   process.stdout.write(JSON.stringify(out));
@@ -687,7 +673,7 @@ test.run('spirit.peerPost makes one post of spirit.peer.post and reads the answe
   const viaStream = node.streams.some(function (st) { return st.reader === 'server'; });
   return (!!o.peerAnswer && o.peerAnswer.said === 'answered by peerKey9' && viaStream && node.asked.some(function (b) { return b.call === 'spirit.peer.post' && b.args && b.args.to === 'peerKey9'; })) || false;
 }, test.limit.quick);
-test.run('spirit.peerPost resolves the answer to a delivered post that comes 2.5 s late, past the waitMs its caller handed', 0.2, function () {
+test.run('spirit.peerPost resolves the answer to a delivered post that comes late, past the waitMs its caller handed', 0.2, function () {
   const o = O(); if (!o) return false;
   return (!!o.late && o.late.said === 'answered by peerLate') || false;
 }, test.limit.quick);
@@ -1291,7 +1277,7 @@ test.run('on a real page, the Desk element opens on the page that loaded before 
   const mark = L.page.heard.length;
   const drawn = await L.page.evaluate("(function () { var d = document.createElement('div'); document.body.appendChild(d);" +
     " return Promise.resolve(window.spirit.requireScript('spirit/app/desk/element/script.js')).then(function (el) { el.create(d, {});" +
-    " return new Promise(function (r) { var t0 = Date.now(); (function look() { var n = d.querySelectorAll('*').length; if ((n > 0 && d.innerText.trim()) || Date.now() - t0 > 8000) r(JSON.stringify({ text: d.innerText, nodes: n })); else setTimeout(look, 200); })(); }); }," +
+    " return new Promise(function (r) { var t0 = Date.now(); (function look() { var n = d.querySelectorAll('*').length; if ((n > 0 && d.innerText.trim()) || Date.now() - t0 > 8000) r(JSON.stringify({ text: d.innerText, nodes: n })); else setTimeout(look, 50); })(); }); }," +
     " function () { return JSON.stringify({ refused: true }); }); })()");
   let got = {};
   try { got = JSON.parse(drawn); } catch (e) { got = { refused: String(drawn) !== '' }; }
