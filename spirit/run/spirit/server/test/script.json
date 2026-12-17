@@ -1659,6 +1659,13 @@
         "confidence": 0.45,
         "quote": "'a second name outside spirit/ of spirit/state/identity.json, a hard link, does not serve it'"
       }
-    ]
+    ],
+    "attempt": {
+      "script": "spirit/server/script.js",
+      "at": 1797531927733,
+      "state": "failed",
+      "by": "the job, reading the answer of the model",
+      "why": "a gap has no confidence from 0 to 1"
+    }
   }
 }

@@ -705,173 +705,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "91973ae5d9f3b610ebe19669c9287a055ef509a73f9a0e8b0deff5ecfbbd048c",
+    "hash": "251b308dff55d6884c3dfc6e0921bc44a2b6e73c68d52afac4ecbb9e349f983f",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447162863,
-      "executionTime": 55268,
-      "tokensIn": 16397,
-      "tokensOut": 2531
+      "startTime": 1797530937959,
+      "executionTime": 29899,
+      "tokensIn": 17632,
+      "tokensOut": 1508
     },
     "gaps": [
       {
-        "sentence": "The load failure paths are untested and undocumented. A missing file, invalid json, a non-object job and a rejected load each produce their own status message, and no test provokes any of them.",
+        "sentence": "The script's error paths (no such file, not json, not a job, load failure, save failed, changed on disk, saved) are not provoked by any test and are not documented",
         "severity": 0.6,
-        "confidence": 0.9,
+        "confidence": 0.7,
         "quote": "status.textContent = 'not loaded: not json'"
       },
       {
-        "sentence": "The save failure path is untested and undocumented: a saveFile that answers ok:false, or that rejects, sets 'save failed'.",
+        "sentence": "No test calls create with garbage arguments (null container, non-string path, missing file path, nonexistent path, non-object opts)",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "status.textContent = 'save failed: ' + (r.reason || '')"
+        "confidence": 0.7,
+        "quote": "if (o.path) edit(String(o.path));"
       },
       {
-        "sentence": "The beta test title claims 'shows its two fields empty', but the test never reads the field values.",
+        "sentence": "The watch behaviour (status 'changed on disk' / 'saved' via the fs branch watch) is undocumented and untested",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "a job with a prompt alone shows its two fields empty"
-      },
-      {
-        "sentence": "The doc promises the test tries 'a field that saves a string', but no test types non-numeric text into temperature or maxTokens. member() would keep such text as a string and hand it to checkArgs, and that path is never exercised.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "a field that saves a string"
-      },
-      {
-        "sentence": "The fs watch behaviour is undocumented and is not tested by the specific suite: the status line shows 'changed on disk' or 'saved'.",
-        "severity": 0.5,
-        "confidence": 0.8,
+        "confidence": 0.6,
         "quote": "status.textContent = saving ? 'saved' : 'changed on disk';"
       },
       {
-        "sentence": "The fallback shown when parts fail to load is undocumented and untested.",
+        "sentence": "Doc lists data-text names but omits 'view' and the status messages 'loaded', 'saving…', and the member() parsing of fields (empty field omits the member, numeric text becomes number) are undocumented; clearing a field is untested",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "box.textContent = 'The job editor could not be loaded.';"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments, such as a null container or a non-string or nonexistent path.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "container.innerHTML = '';"
-      },
-      {
-        "sentence": "Picking a job from the picker is never tested. The pick callback, which calls edit(key) for file rows, is reachable but uncovered and undocumented.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "pick: function (r, key) { if (r && r.kind === 'file') edit(key); }"
-      },
-      {
-        "sentence": "The refusal test is sloppy and this is undocumented. Its regex /7|temperature|refus|fail|not/ would match many unrelated statuses, including 'not loaded', and the test does not check for 'not saved'.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "/7|temperature|refus|fail|not/i.test(said)"
-      },
-      {
-        "sentence": "The 'shows the file picker ... above its editor' test only checks that a search input exists. It does not verify the order or that an editor is present.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "return ev('!!' + IN('zzNone', 'input[id$=text]')).then(Boolean);"
-      },
-      {
-        "sentence": "Facts list three tests not in the test file: 'it leaves nothing new in the run folder', 'no temp folder', 'no process'. Neither the test file nor the doc contains them.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "Two general tests are red and undocumented: inputs lack a maxlength, and fields do not stop at their limit. The script sets no maxLength.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "inputT.size = 8;"
-      },
-      {
-        "sentence": "Saving does not preserve unknown members of the job: any extra key is dropped on save. This is not documented as a deliberate loss of data.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "var job = { prompt: view.value() };"
-      },
-      {
-        "sentence": "Clearing a field removes that member from the file entirely. This is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "if (t !== undefined) job.temperature = t;"
-      },
-      {
-        "sentence": "The save button does nothing when no file is open or no view is loaded. This is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "if (!current || !view) return null;"
-      },
-      {
-        "sentence": "The doc does not mention the 'loaded' and 'saving…' status messages, and no test asserts them.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "status.textContent = 'saving…';"
-      },
-      {
-        "sentence": "The 'and no folder' test only checks keys against the job regex. It does not truly check for folder rows, and this sloppiness is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "k.every(function (x) { return /\\/cognitive\\/job\\/[^/]+\\.json$/.test(x); })"
-      },
-      {
-        "sentence": "Facts list the prompt test before the temperature test, but the test file runs them in the opposite order. This is a mismatch in ordering.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "a changed temperature, saved, lands in the file"
-      },
-      {
-        "sentence": "The doc says its parts' names are 'this test's guess for the box to confirm'. It also lists `status` but omits the `view` data-text, which the script sets.",
-        "severity": 0.2,
         "confidence": 0.6,
         "quote": "place.setAttribute('data-text', 'view');"
       },
       {
-        "sentence": "KEPT_BRANCHES runs its typeof window guard, but the very next line uses window unguarded. The guard is inconsistent and effectively dead.",
-        "severity": 0.3,
+        "sentence": "Test 'a temperature that is none (7)' accepts a loose regex (/7|temperature|refus|fail|not/) so any status including 'not' passes; sloppy and undocumented",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "if (typeof window !== 'undefined' && window.spirit"
+        "quote": "/7|temperature|refus|fail|not/i.test(said)"
       },
       {
-        "sentence": "The temperature and count type scripts are required twice, once in a standalone block and once in TYPES. This is redundant dead code that is not marked for removal.",
-        "severity": 0.2,
+        "sentence": "Doc: the test 'Save pressed with no job open', 'fields disabled' and 'prompt shows editable' are in the test file but facts list omits several titles (no job open save, disabled fields); mismatch between facts and test",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "Promise.resolve(window.spirit.requireScript('spirit/type/number/temperature/script.js')).catch(function () {});"
+        "quote": "Save pressed with no job open saves nothing and says no job is open"
       },
       {
-        "sentence": "The fileContent type is loaded but never used. This is dead code that is not documented.",
-        "severity": 0.2,
+        "sentence": "The load failure message 'The job editor could not be loaded.' and the picker accept/pick behaviour (picking a row opens the job, ignores folders) are untested: no test picks a row from the picker",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "'spirit/type/string/fileContent/script.js'"
+        "quote": "pick: function (r, key) { if (r && r.kind === 'file') edit(key); },"
       },
       {
-        "sentence": "A job whose prompt is not a string opens with an empty prompt, and saving it rewrites the prompt. This is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "text: typeof job.prompt === 'string' ? job.prompt : ''"
-      },
-      {
-        "sentence": "The test 'what the editor saves holds the members of cognitiveJob only' never checks X.ready. It also depends on the state left by earlier tests.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "test.run('what the editor saves holds the members of cognitiveJob only', 0.2, function () {"
-      },
-      {
-        "sentence": "The doc's facts list of requires does not match the script's actual dependencies: rowForm, fieldInput, search/file, codeMirror, fs and cognitiveJob type are missing, and temperature is absent.",
-        "severity": 0.3,
+        "sentence": "Doc says test must try to break a field that saves a string; the test only checks numeric temperature 0.5 and 1, never that maxTokens is saved as a number, and maxTokens is never edited",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "'spirit/type/number/temperature/script.js'"
+        "quote": "a field that saves a string"
       },
       {
-        "sentence": "The destroy test only covers the zzAlpha instance and checks innerHTML. The destroy of zzNone, which unsubscribes the watcher and destroys the picker, is untested by the specific suite.",
+        "sentence": "The doc claims fields enabled when a job loads and a typed value wiped by the next job; the 'wipe' behaviour on opening another job (edit() resets fields) has no test",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a value typed there would be wiped by the job opened next"
+      },
+      {
+        "sentence": "Doc says test tries a picker listing a folder; the test only checks keys match the job regex, not that no folder rows exist (and only rows after typing zzJobs)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "The picker lists the jobs by their paths, flat, no folder"
+      },
+      {
+        "sentence": "The 'save drops the member it did not edit' claim is only partly tested; the test for the prompt-edit keeps temperature but not maxTokens; clearing a field to remove a member is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (t !== undefined) job.temperature = t;"
+      },
+      {
+        "sentence": "Doc says the status says 'not saved: no job is open' but test only matches /no job is open/; the 'with no path it shows the picker' is checked only by an input existing, not 'above its editor'",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (await H.until(function () { return ev('!!' + IN('zzNone', 'input[id$=text]'))"
+      },
+      {
+        "sentence": "Doc says data-text names are a guess awaiting confirmation; the unconfirmed state is stale, and the 'exists' test is trivial",
         "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "window.e_zzAlpha.destroy();"
+        "confidence": 0.3,
+        "quote": "These\n  names are this test's guess for the box to confirm."
+      },
+      {
+        "sentence": "The first-listed doc claim that the file search gains nothing/accept with flat on is not verified by a test of flat; and the test never destroys zzNone or zzBeta, and destroy test only checks container empty, not subscription release",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "flat: true,"
       }
     ]
   }

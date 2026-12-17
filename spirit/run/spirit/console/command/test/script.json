@@ -1,113 +1,143 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "25d33bb2e53e5aae1a08a63886fcdbe9ed827e7f338e63121015d18bc0f3f7cf",
+    "hash": "cff9a24992faf71c0083be7c37ade92488d0ac2f96e8992418eed20ec3203303",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797520164024,
-      "executionTime": 30839,
-      "tokensIn": 22539,
-      "tokensOut": 1799
+      "startTime": 1797530904140,
+      "executionTime": 32958,
+      "tokensIn": 22549,
+      "tokensOut": 2189
     },
     "gaps": [
       {
-        "sentence": "Spec says a verb at spirit.nodeFacts, the test uses the spirit root and spirit.app.desk; spec claims tests at spirit.nodeFacts and spirit.auth (bundle op=get/add, unknown id) are not in the test file",
+        "sentence": "Spec says verb at the root is a JSON error, but the test and script list the root's verbs",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "at spirit.auth `bundle op=get id=<n>` finds the bundle `bundle op=add` made, and an unknown id is the node's refusal as a JSON\nerror"
+        "confidence": 0.8,
+        "quote": "`verb` at the root a JSON error; at spirit.nodeFacts the names its api.js gives"
       },
       {
-        "sentence": "Spec says `verb` at the root is a JSON error; the script and test list the spirit root's verbs (the test expects a list)",
+        "sentence": "Spec describes tests at spirit.auth (bundle op=get/add, unknown id) that do not exist in the test file",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "`verb` at the root a JSON error; at spirit.nodeFacts the names its api.js gives, sorted"
+        "confidence": 0.8,
+        "quote": "at\nspirit.auth `bundle op=get id=<n>` finds the bundle `bundle op=add` made"
       },
       {
-        "sentence": "Error codes (open-quote, bad-argument, no-such-argument, no-such-command, no-branch, already-there, no-such-wait, already-waiting) are mostly not provoked by tests",
+        "sentence": "Facts is empty ({}), so no exposed functions or tests are listed; the facts file cannot be matched against the test file",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "refused(s, 'open-quote', 'a quote is left open: '"
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
       },
       {
-        "sentence": "No test calls with garbage arguments: an unterminated quote, a non-name=value word, an unknown argument, a bad wait timeout, unknown wait subcommands",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "if (eq < 1) return Promise.resolve(refused(s, 'bad-argument', 'not name=value: ' + words[i]));"
-      },
-      {
-        "sentence": "Facts is empty, so the tests and exposed functions cannot be matched to it; the exports state, verbsAt, relative, ROOT, HISTORY_MAX are mostly undocumented",
+        "sentence": "Exported verbsAt is only documented in passing, and the exported run, state, relative, ROOT and HISTORY_MAX are never documented as exports",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "module.exports = { run: run, state: state, verbsAt: verbsAt, relative: relative, ROOT: ROOT, HISTORY_MAX: HISTORY_MAX };"
       },
       {
-        "sentence": "The spec says the state is {path} and history only; the script also stores waits, timeout and the since.json pointer, undocumented",
+        "sentence": "Spec says wait ends with the first wait starting at the newest row, but the script's shed note and since pointer file (since.json) are undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (oldest && Number(oldest.at) > s.since) notes.push({ shed: true, since: s.since, oldest: oldest.at });"
+      },
+      {
+        "sentence": "The pointer file since.json, its retries on EBUSY/EPERM, and the printed() callback are only partly tested and not documented",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "const POINTER = path.join(RUN, 'spirit', 'state', 'console', 'since.json');"
       },
       {
-        "sentence": "`wait timeout` validation is untested apart from the valid value, and is undocumented",
-        "severity": 0.4,
+        "sentence": "The error codes at-the-root, no-such-path, no-branch, bad-argument, no-such-argument, open-quote, already-there, no-such-wait and already-waiting are not individually checked by tests (refused() only checks JSON shape) and are undocumented",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "wait timeout <seconds>, a whole number above 0"
+        "quote": "return refused(s, 'no-such-argument', verb + ' has no argument ' + name);"
       },
       {
-        "sentence": "Shed notice (a note when the oldest row is newer than since) is undocumented and untested",
-        "severity": 0.4,
+        "sentence": "No test passes garbage arguments, such as an unknown argument name, a non-name=value word, an open quote or invalid wait timeout values",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "notes.push({ shed: true, since: s.since, oldest: oldest.at });"
+        "quote": "return refused(s, 'bad-argument', 'not name=value: ' + words[i]);"
       },
       {
-        "sentence": "The auto verbs remote/debug, the served() logic and the searchApp fallback are not documented in detail and are only partly tested (the non-node fallback is untested)",
+        "sentence": "Spec describes state as only path and history, but the script also stores waits and timeout",
         "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "JSON.stringify({ path: s.path, history: s.history.slice(-HISTORY_MAX), waits: s.waits || [],"
+      },
+      {
+        "sentence": "Spec refers to spirit.nodeFacts, but the tests use the spirit root and spirit.app.desk",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "at spirit.nodeFacts `card` shows the node's own card answer"
+      },
+      {
+        "sentence": "Spec documents the active key=icons test, but the test uses key=spirit.app.icons",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "`active key=icons active=true`"
+      },
+      {
+        "sentence": "The cgi/auto-verb, served() fallback via app.searchApp (non-node path) is untested and undocumented",
+        "severity": 0.5,
         "confidence": 0.5,
         "quote": "return spirit.app.searchApp({ q: m[1] });"
       },
       {
-        "sentence": "Wait lock (wait.pid) and stale-lock handling are undocumented; only the live case is tested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "function liveLock() {"
-      },
-      {
-        "sentence": "The type-members feature (G49.70, rulesOf) is documented but no test verifies it directly; the usage built from type members is only checked for the id=",
+        "sentence": "Wait locking (wait.pid, live pid check, stale lock) is undocumented, and stale locks are not tested",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "A verb whose request is one type (goal/G49.70) takes as arguments that type's members"
+        "quote": "const WAIT_LOCK = path.join(RUN, 'spirit', 'state', 'console', 'wait.pid');"
       },
       {
-        "sentence": "Spec says the history is logged 'as if typed from the root prompt', but the script logs the relative path plus the line; the 'path <<' log is 'path <<' and the wait line is logged with the path",
+        "sentence": "wait timeout argument validation and the wait timeout command are untested beyond happy path, and the persisted timeout is undocumented in the state description",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "wait timeout <seconds>, a whole number above 0"
+      },
+      {
+        "sentence": "Type-member usage (G49.70) is documented, but no test verifies usage built from type members or rulesOf",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "takes as arguments that type's members"
+      },
+      {
+        "sentence": "Wait matching of nested fields (dotted filter), string/object filter comparisons and the WAIT_READ_MAX 500 batching are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function fieldOf(o, name) { return String(name).split('.').reduce("
+      },
+      {
+        "sentence": "Spec's claim that history is logged as if typed from root conflicts with the script, which logs the relative path as prefix; path <<  logs 'path <<'",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "s.history.push(s.path !== ROOT ? relative(s.path) + ' ' + l : l);"
       },
       {
-        "sentence": "The unused ESC_* behaviour, ESC handling of a backslash and the pointer-write retry (EBUSY) are undocumented; the unwritable-state test only partly covers them. The apiFiles loop over a single file is effectively dead code",
-        "severity": 0.3,
+        "sentence": "Spec says verbs where there is no api.js give an error, and the script's apiFiles reads app.script, so 'api.js' is stale; the test also loads api.js in verbsOf, which is inconsistent with the script",
+        "severity": 0.4,
         "confidence": 0.4,
         "quote": "function apiFiles(p) { return [spirit.appParts(dirOf(p)).script]; }"
       },
       {
-        "sentence": "Spec says `active key=icons`, the test uses key=spirit.app.icons; the verb list for the 'wait' command at a branch is not documented. The test says 'at spirit.app'",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "`active key=icons active=true` answers the empty object"
+        "sentence": "Dead code: apiAt loops over a single-element file list, and the functions mapping branch is a leftover; the fallback to the last file is never needed",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const file = (at && at._spiritPath) || apiFiles(s.path)[apiFiles(s.path).length - 1];"
       },
       {
-        "sentence": "The history test is sloppy: it checks only the length and the last two entries, and 'after 300 more lines' is not checked in order",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "h[h.length - 2] === 'path app'"
+        "sentence": "Tests are sloppy: they depend on prior test state, with sequential shared state and 'return false' when not up, so they fail silently on a missing node; this is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!up() || at() !== '') return false;"
       },
       {
-        "sentence": "The test fetches the state history through a generic search for any string array rather than the history key; the test relies on guesses and is not documented",
+        "sentence": "Spec's 'All four were red before the fixes' lists five items; the claim is unverifiable by the tests",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "const k = Object.keys(s).find(function (key) { return key !== 'path' && Array.isArray(s[key])"
+        "quote": "All four were red on command.js before the fixes (0cb8dbfb~1)."
       }
     ]
   }

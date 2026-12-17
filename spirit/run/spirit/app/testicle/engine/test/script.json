@@ -1585,35 +1585,35 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "6916a474b33c0a2e95adbd733ec635167569ab648c7299a6e61207491e001aa3",
+    "hash": "f9ebbade2c7cae3e64a67d21e70639d5fa975a398e1498954290af552bcb6cc3",
     "head": {
       "job": "gaps",
       "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
       "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797493298078,
-      "executionTime": 298724,
-      "tokensIn": 116505,
-      "tokensOut": 5780
+      "startTime": 1797530158931,
+      "executionTime": 276469,
+      "tokensIn": 119221,
+      "tokensOut": 3685
     },
     "gaps": [
       {
-        "sentence": "The CODES object is exported but not documented in the spec.",
-        "severity": 0.3,
+        "sentence": "the function 'processes' is in facts as an exposed function but it is not in the script's module.exports",
+        "severity": 0.9,
         "confidence": 1,
-        "quote": "module.exports = { ..., CODES: CODES };"
+        "quote": "exposed: [ ..., \"spirit.app.testicle.engine.processes\", ... ]"
       },
       {
-        "sentence": "The test 'testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column' is not mentioned in the spec.",
-        "severity": 0.2,
-        "confidence": 0.9,
-        "quote": "test.run('testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column', ...)"
+        "sentence": "the function 'refused' is exported but not documented in the spec",
+        "severity": 0.7,
+        "confidence": 1,
+        "quote": "module.exports = { ..., refused: refused, ... };"
       },
       {
-        "sentence": "The claim 'the engine work in that server, the queue, the runner and the database, moves out to engine/script.js' is not verified by a test.",
+        "sentence": "there is no test calling script functions with garbage arguments",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "the engine work in that server, the queue, the runner and the database, moves out to engine/script.js"
+        "confidence": 0.9,
+        "quote": "test.run('preferences refuses a name the object does not hold and a value of the wrong type, and changes nothing', ...)"
       }
     ]
   }

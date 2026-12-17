@@ -545,101 +545,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "f3bb0517de1d10dc9aae6305d872090d9f7d0e38c55409f40f40c1877f0e5335",
+    "hash": "a1b645b78a788a2eb086bbeeb0258389d3ae011e169d3b78f09a7fa596bd97a6",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453061358,
-      "executionTime": 30035,
-      "tokensIn": 7720,
-      "tokensOut": 1431
+      "startTime": 1797531526813,
+      "executionTime": 28870,
+      "tokensIn": 12369,
+      "tokensOut": 1246
     },
     "gaps": [
       {
-        "sentence": "The doc claims a contact that is away is not asked, but no test has an away contact; CONTACTS has no `present:false` label",
-        "severity": 0.8,
+        "sentence": "Doc says a contact that is away is not asked and must be tested; no test plants an away contact (label JSON with present false), so the away() filter is unverified",
+        "severity": 0.6,
         "confidence": 0.8,
-        "quote": "const CONTACTS = [SILENT, OPEN, OWNERONLY, NOGRANT];"
+        "quote": "!away(p)"
       },
       {
-        "sentence": "The doc says a search that finds nothing new publishes nothing, but no test runs a second search with an unchanged list to check that nothing is published",
-        "severity": 0.8,
+        "sentence": "Doc says a search that finds nothing new publishes nothing; no test runs twice with an unchanged list, so the changed check is untested",
+        "severity": 0.6,
         "confidence": 0.8,
         "quote": "if (!kept.changed) return null;"
       },
       {
-        "sentence": "Facts lists no tests for the script (testFile empty, tests []), yet the test file contains nine tests; facts and test file disagree",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "\"testFile\": {\"hash\": \"\", \"size\": 0}, \"tests\": []"
-      },
-      {
-        "sentence": "The doc does not mention the 5-second search timeout, which the test exercises",
+        "sentence": "No test calls run with garbage arguments (missing or non-string targetBranch, null args, non-object). String(args.targetBranch) turns undefined into 'undefined'",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "const SEARCH_MS = 5000;"
+        "quote": "setImmediate(function () { work(String(args.targetBranch)); });"
       },
       {
-        "sentence": "The doc does not mention that remote.json is written atomically by rename, which the test checks",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "fs.renameSync(file + '.' + process.pid + '.tmp', file);"
-      },
-      {
-        "sentence": "The doc does not mention that the chosen `current` is preserved or that the node itself is prepended to the published items",
+        "sentence": "Spec does not mention remote.json being written (rename, kept current choice, replacing known list) nor that the owner is included first in the published items",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.6,
         "quote": "const items = [{ key: me, label: String(facts.name || '') }].concat(known);"
       },
       {
-        "sentence": "The doc does not say that a contact answering owner-only counts as serving, or that 200 does",
+        "sentence": "Errors in work (search failure, file write failure) are swallowed with console.log; no test provokes them and the doc does not mention them",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "r.status === 200 || String((r.body && r.body.code) || '') === 'owner-only'"
+        "confidence": 0.6,
+        "quote": "console.log('peerbranchsearch: ' + ((e && e.message) || e))"
       },
       {
-        "sentence": "No test passes garbage arguments: missing, non-string or malformed targetBranch, or a malformed contact label",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "work(String(args.targetBranch))"
-      },
-      {
-        "sentence": "The doc does not mention that the job leaves by itself after the work, nor that errors are only logged",
+        "sentence": "Name resolution (myLabel/name/publicLabel/person.name) is undocumented and the tests give only a name field, so the label-JSON branches are untested",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "console.log('peerbranchsearch: ' + ((e && e.message) || e)); })\n    .then(function () { appServer.leave(0); });"
+        "quote": "named.myLabel || named.name || named.publicLabel"
       },
       {
-        "sentence": "The tests never provoke the error path (a failing search or publish) or the unparseable-label path in rowOf",
+        "sentence": "Spec does not document that the search is capped at 5 seconds and that slow or silent contacts are dropped. Only a test covers it",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "try { return typeof person.label === 'string' ? JSON.parse(person.label) : null; } catch (e) { return null; }"
+        "confidence": 0.5,
+        "quote": "const SEARCH_MS = 5000;"
       },
       {
-        "sentence": "The owner-only refusal test only checks status 403, not the `owner-only` code or the refusal reason named in the doc. The owner-only test is also sloppy: a peer's missing run could pass if the list is unchanged",
+        "sentence": "Spec says the job asks 'every contact not away' but the script also skips the node itself and contacts without a key. Undocumented and untested: SELF is not in the test contacts",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "o.answer.status === 403 && JSON.stringify(keys(o)) === JSON.stringify([OLD])"
+        "confidence": 0.5,
+        "quote": "p.key !== me"
       },
       {
-        "sentence": "The publish test is loose: it matches substrings in the reported text rather than checking the list structure, and the fake publishTo path is only observed through processJob.report",
+        "sentence": "Only the owner-only refusal is tested through a status code; the test does not check the refusal code or the extra 'why'. Refusal test checks only 403 and that the list stays",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "t.indexOf('\"remote\"') !== -1 && t.indexOf(OPEN) !== -1"
+        "quote": "o.answer.status === 403"
       },
       {
-        "sentence": "The `--state` argument defaults STATE_HOME to '' and the path logic in keep is not documented or tested for a missing argument",
+        "sentence": "Spec says nothing about the --state argument and STATE_HOME. Without it the path resolves to an empty-string base, which is untested",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "const STATE_HOME = stateAt === -1 ? '' : path.dirname(path.resolve(String(process.argv[stateAt + 1] || '')));"
       },
       {
-        "sentence": "Facts lists many requires (grant, peer client, search, streamBundle) that the script does not use, which suggests stale facts or hidden dependencies; the script itself requires only the app server and contact scripts",
-        "severity": 0.2,
+        "sentence": "Test facts list tests (no temp folder, no process left, nothing new in run folder) that are not in the test file, and the spec documents none of the tests. The test file mismatches facts",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The job leaves via appServer.leave(0) after each run. This is undocumented, and the tests' 'not-granted' contact path is only loosely checked",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "const contacts = spirit.requireScript('spirit/contact/script.js');"
+        "quote": "appServer.leave(0);"
+      },
+      {
+        "sentence": "Facts list requires (contact/client, grant, peer/client, etc.) that the script does not use. Spec silent on them",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "require('../../../script.js');"
       }
     ]
   }

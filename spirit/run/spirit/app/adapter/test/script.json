@@ -736,125 +736,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "76eed4378d53d33986c0dbd7cb00849f685ebeb99af6c2c0e547c8db71d6d969",
+    "hash": "ee1c858a47beaabb742f95c2a76774a5320d17b029d6d91fad3a611e9ec365d3",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797519107870,
-      "executionTime": 32096,
-      "tokensIn": 22030,
-      "tokensOut": 2044
+      "startTime": 1797530093781,
+      "executionTime": 32810,
+      "tokensIn": 22043,
+      "tokensOut": 1860
     },
     "gaps": [
       {
-        "sentence": "The spec says the door is in spirit/state/<name>/ and is judged in appServerMount.md. The script puts it in the temp folder via tempFolder.doorPath, and the Windows pipe name is never tested.",
+        "sentence": "The ask() input validation (bad-request, app-not-served) is untested with garbage arguments and not documented",
         "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "return spirit.requireScript('spirit/tempFolder/script.js').doorPath(rootDir, d);"
+        "confidence": 0.7,
+        "quote": "if (!isPlain(body) || Object.keys(body).length !== 1) return Promise.resolve(error('bad-request'"
       },
       {
-        "sentence": "Windows pipe name branch of pipePathFor is untested (tests only pass 'linux') and undocumented in detail",
+        "sentence": "register, registerOneShot name validation, reserved-name refusal (node branch) are untested and undocumented",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.7,
+        "quote": "refused, the name is a node branch"
+      },
+      {
+        "sentence": "The spec says Windows gets its own pipe name, but there is no test of the win32 branch of pipePathFor (sha256 tag pipe name)",
+        "severity": 0.5,
+        "confidence": 0.7,
         "quote": "return '\\\\\\\\.\\\\pipe\\\\spirit-' + tag + '-app-' + spirit.dottedPath(d);"
       },
       {
-        "sentence": "Exposed STATUS table is not documented and never tested; the script falls back on it only when errors.byCode misses",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const STATUS = {"
-      },
-      {
-        "sentence": "Exposed constants DOOR_WAIT_MS and ANSWER_MAX are not documented. DOOR_WAIT_MS is not tested, and the 12 s wait is never provoked.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const DOOR_WAIT_MS = 12000;"
-      },
-      {
-        "sentence": "The refusal paths app-not-served, bad-request, app-did-not-answer, app-request-too-large and app-answer-too-large are not provoked by the tests; the spec admits the relay refusal is untested",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "Not tested here yet: the same answer asked through the relay is refused `app-answer-too-large`."
-      },
-      {
-        "sentence": "ask() validation (not exactly one key, invalid app name, non-object body) is never tested with garbage arguments, and the doc does not mention it",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "one app as {app: {verb: {args}}}"
-      },
-      {
-        "sentence": "register, registerOneShot (reserved names refused, invalid names, missing start function) and apps() are untested and undocumented; the test only calls register with a valid name",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (taken.indexOf(n) !== -1) { log('server process: ' + n + ' refused, the name is a node branch'); return false; }"
-      },
-      {
-        "sentence": "The spec says a run in progress has no limit, but no test checks that a long run is never closed by the node (the run lasts only 4 s, shorter than LEAVE_MS)",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "A run in progress has no limit."
-      },
-      {
-        "sentence": "The 'not JSON' answer path (handler-failed) and the background kind pass-through are untested and undocumented",
+        "sentence": "Exposed constants DOOR_WAIT_MS and STATUS are not tested directly nor documented in the spec",
         "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.6,
+        "quote": "DOOR_WAIT_MS: DOOR_WAIT_MS,\n  ANSWER_MAX: ANSWER_MAX,\n  STATUS: STATUS,"
+      },
+      {
+        "sentence": "Spec says the door lives in spirit/state/<name>/ but the script puts it via tempFolder.doorPath in the temp folder; the test confirms temp folder, so the spec is untrue",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "A server of spirit/app/ has its door in spirit/state/<name>/"
+      },
+      {
+        "sentence": "Error mapping (callerHeaders, refused codes, non-JSON answer -> handler-failed, app-not-running when pipe fails) is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "return error('handler-failed', { app: row.app, why: 'not JSON' });"
       },
       {
-        "sentence": "The caller headers (X-Spirit-Owner, Loopback, Caller, Label) are not documented and are only tested indirectly through the owner big answer, so key/label forwarding is untested",
+        "sentence": "Caller headers (X-Spirit-Owner, Loopback, Caller, Label) forwarding is undocumented and untested directly",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "if (typeof caller.key === 'string' && caller.key) h['X-Spirit-Caller'] = caller.key;"
+        "confidence": 0.6,
+        "quote": "if (caller.owner === true) h['X-Spirit-Owner'] = '1';"
       },
       {
-        "sentence": "The facts list tests missing from the test file (scratch node, nothing new in the run folder, no temp folder, no process left behind), and the title 'the scratch node and its zzbig server come up' differs from the title in the file",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "the scratch node and its zzbig server come up"
+        "sentence": "Facts list tests ('the scratch node and its zzbig server come up', 'it leaves nothing new in the run folder', 'no temp folder', 'no process') that differ from the test file titles (e.g. 'the provided node, started again...'); mismatch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "the provided node, started again with zzbig and zzcgi planted in its tree, comes up with its zzbig server"
       },
       {
-        "sentence": "Several tests in the test file are not documented: the door-path tests (107 chars, same path, in temp folder), the script.md test, and the 'icons's interface names its verbs' test. The spec covers none of them.",
+        "sentence": "Spec's 107-character limit and temp-folder door tests are not described in the spec requirement; tests are undocumented",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "on Linux an app's door path is at most 107 characters, however deep the checkout stands"
       },
       {
-        "sentence": "The spec says 'a second run refused' is not described, and the 'already-running' refusal is undocumented; the test only checks status>=400, which is sloppy",
+        "sentence": "The spec claims relay-refused app-answer-too-large is not tested; the bounded answer for non-loopback callers is never verified (sloppy)",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "return (r.status >= 400 && C.second.ms < 2000 && !(r.body && r.body.started)) || false;"
+        "quote": "Not tested here yet: the same answer asked through the relay is refused `app-answer-too-large`."
       },
       {
-        "sentence": "The test that the adapter loads no app code is a regex over its own source, so it is weak; yet the script itself calls spirit.requireScript on the app script in refusedAhead, which contradicts the doc claim that no app code is loaded",
+        "sentence": "The serve(false) test only covers a permanent row; one-shot off and ask returning app-not-served after switch-off are not tested; serve of unknown name untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "row.off = on === false;"
+      },
+      {
+        "sentence": "The spec's early check of verb request as a type's path is claimed but has no test; refusedAhead non-matching paths untested",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "declared = spirit.requireScript(spirit.appParts(spirit.slashedPath(row.app)).script);"
-      },
-      {
-        "sentence": "The early refusal (refusedAhead) is sloppily tested: a non-matching or unreadable script is silently skipped, and the one-key rule and the spec's 'type path' clause have no test",
-        "severity": 0.4,
-        "confidence": 0.4,
         "quote": "The early check of a one-shot's request also runs when the verb's request is one type's path"
       },
       {
-        "sentence": "The job-engine hook serve(name, on) is only tested through a register/serve round trip; serve on an unknown name and serve(on true) are not tested. 'one-shot' serve behaviour is documented only for permanent apps.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "serve: function (name, on) {"
+        "sentence": "Test 'appClient.js loads no api.js' is a weak regex check over source, sloppy and the spec names appClient.js while the file is adapter/script.js; and the script itself requires scripts via requireScript(branchScript) in refusedAhead (loads app code in the node)",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "declared = spirit.requireScript(branchScript);"
       },
       {
-        "sentence": "The start failure paths (start throws or returns null) and the child kill after refusal are not tested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "try { child = row.start(row.pipe); } catch (e) { return Promise.resolve(error('app-not-running', { app: row.app })); }"
+        "sentence": "Queue/runOnce failure paths (start throwing, null child, kill on no answer) are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { child = row.start(row.pipe); } catch (e) { return Promise.resolve(error('app-not-running'"
       },
       {
-        "sentence": "Dead or duplicated code: knock and runOnce repeat the same answer-conversion logic, and the job field is set but never used",
+        "sentence": "Spec says a run in progress has no limit, yet no test verifies the absence of the kill timer for a detached run beyond a short duration; the LEAVE_MS/NEXT_WAITS_MS constants are undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const LEAVE_MS = 30000;\nconst NEXT_WAITS_MS = 3000;"
+      },
+      {
+        "sentence": "Duplicate logic: knock and runOnce duplicate the answer-parsing code; 'job' field on rows is never used (dead)",
         "severity": 0.2,
-        "confidence": 0.3,
+        "confidence": 0.4,
         "quote": "table[n] = { app: n, pipe: String(pipe), job: null };"
+      },
+      {
+        "sentence": "apps(), served(), servers() accessors are only partly tested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "apps: function () { return Object.keys(table); },"
       }
     ]
   }

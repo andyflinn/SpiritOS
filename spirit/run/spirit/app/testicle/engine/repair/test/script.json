@@ -1,89 +1,95 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "a4671bb5cc7f5e2d21de628206d16dcd4a44c787bbdb9ec3882c949c00d4781d",
+    "hash": "8434d67202e4f249f4688a57944dddd62941bd02ee6156d53cb1ba5a68e6015a",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797493266682,
-      "executionTime": 27457,
-      "tokensIn": 3604,
-      "tokensOut": 1175
+      "startTime": 1797530127587,
+      "executionTime": 27388,
+      "tokensIn": 10849,
+      "tokensOut": 1387
     },
     "gaps": [
       {
-        "sentence": "Doc claims apps with a server are turned on, but the test only checks apps > 0; it never verifies testicle is excluded or that each app was actually activated.",
+        "sentence": "The doc says apps are turned on with testicle itself excepted; no test verifies the exclusion, and the third test only checks apps > 0.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "d.name !== 'testicle' && fs.existsSync(path.join(apps, d.name, 'server', 'script.js'))"
+        "quote": "d.name !== 'testicle'"
       },
       {
-        "sentence": "The 3 s timeout (ASK_MS) is documented, but no test provokes a node that accepts the connection and never answers. The test only uses a refused port.",
+        "sentence": "The 3 s timeout (ASK_MS) is documented but not tested. The test uses a refused port, which fails at once, not a node that hangs without answering.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "return capped(sent, ASK_MS, 0);"
       },
       {
-        "sentence": "No test calls repair with garbage arguments such as null, a string, or non-string env values. Only {} and a plain env are used.",
-        "severity": 0.4,
+        "sentence": "No test calls repair with garbage arguments (null, a string, a non-string base, a bad port). Only {} and an unreachable base are tested.",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "const e = env || {};"
       },
       {
-        "sentence": "The doc says the app activation call (spirit.app.active) is made, but no test verifies the result. Failed activations are silently ignored, which the doc does not mention.",
+        "sentence": "The closeTabs error paths (no webSocketDebuggerUrl, onerror, getBrowserContexts failure, timeout) are never tested. Neither is the missing-port case where tabs is 0 and the node is alive.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": ".then(function () { return closeTabs(e.SPIRIT_CHROME_PORT); })"
-      },
-      {
-        "sentence": "The closeTabs error paths are untested and undocumented: no webSocketDebuggerUrl, websocket error, JSON failure, and the timeout all return 0 silently.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.6,
         "quote": "sock.onerror = function () { done(0); };"
       },
       {
-        "sentence": "The doc says the default tab stays, but the test only checks that at most 1 page remains (<= 1), so it would also pass if every page were gone. This is sloppy.",
+        "sentence": "Facts list 'requires' (testicleWords, error, grant, peer client, streamBundle, etc.) that the script never requires; it only requires spirit/script.js, fs and path. Facts and script mismatch.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const spirit = require('../../../../script.js');"
+      },
+      {
+        "sentence": "Facts list tests ('no test sleeps on a fixed timer', 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file; mismatch between facts and test.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "test.run('handed no world, repair answers it is not alive, at once, and touches nothing'"
+      },
+      {
+        "sentence": "The doc says the default tab stays. The test checks only <=1 page, which is weak. It does not verify that the default tab survives, nor the exact count of disposed contexts.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "list.filter(function (t) { return t.type === 'page'; }).length <= 1"
       },
       {
-        "sentence": "The third test returns false when no world is present; the doc says 'red by name', but the test does not state this. It is also sloppy: the result W.r is stored but never used.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const W = {}; ... W.r = r;"
-      },
-      {
-        "sentence": "The doc says 'how many browser contexts it disposed', but the count is the number of context ids found, not the number actually disposed; disposal failures are not checked.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "done(ids.length)"
-      },
-      {
-        "sentence": "The doc says nothing about the missing-Chrome-port path, which skips tab closing and returns tabs 0. The alive case with no port is untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!port) return Promise.resolve(0);"
-      },
-      {
-        "sentence": "The doc does not mention that serverApps returns an empty list when the run directory is missing or unreadable (the try/catch swallows the error). No test covers this.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "} catch (e) { return []; }"
-      },
-      {
-        "sentence": "The doc says nothing about the non-200 case: a node that answers with an error status is treated as not alive. This is untested; only a refused connection is tested.",
-        "severity": 0.3,
-        "confidence": 0.3,
+        "sentence": "A non-200 status from spirit.branch is the not-alive branch, and it is never provoked. The test only gets a network error (status 0).",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "if (status !== 200) return { alive: false, apps: 0, tabs: 0 };"
       },
       {
-        "sentence": "The facts file is empty, so exposed functions and tests cannot be cross-checked against the doc or the test file.",
+        "sentence": "The serverApps behavior is not tested directly: the swallowed readdir error, the server-file filter, and the dotted-key conversion. With SPIRIT_MOUNT_RUN '' no apps are found in any test. The doc is silent on how the apps are chosen.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "catch (e) { return []; }"
+      },
+      {
+        "sentence": "The third test, when run without the world, returns false and is 'red by name'. It is environment-dependent and sloppy, and its results are stored in W.r but never used.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "W.r = r;"
+      },
+      {
+        "sentence": "The doc says the engine then starts its world again on not-alive; repair only returns the object and does nothing like that, so the claim is unverified by the script or test.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "the engine then starts its world again"
+      },
+      {
+        "sentence": "The doc does not mention that the results of the ask calls to spirit.app.active are ignored. A failed activation is still counted in apps.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return Promise.all(apps.map(function (key) { return ask(base, 'spirit.app.active', { key: key, active: true }); }))"
+      },
+      {
+        "sentence": "The doc does not mention that the script uses the global fetch and WebSocket (needs Node 22+), or that env defaults apply.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "{}"
+        "quote": "const sock = new WebSocket(v.webSocketDebuggerUrl);"
       }
     ]
   },

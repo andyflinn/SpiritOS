@@ -878,119 +878,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "847c4113beb9c10dd8f00f46c304c702eaa74fccb6d2f6e9cd65795418e3f547",
+    "hash": "72527117163b9fc5e7a89f191cf2918b40558c96b9a511a617ae0c486f960932",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797449209095,
-      "executionTime": 42233,
-      "tokensIn": 12905,
-      "tokensOut": 3164
+      "startTime": 1797530999440,
+      "executionTime": 32580,
+      "tokensIn": 15215,
+      "tokensOut": 1965
     },
     "gaps": [
       {
-        "sentence": "The pane-mode tabs feature (options.tabs, options.tabLabel, openTab, and the detail script spirit/element/search/bundle/detail/script.js) is reachable through create. It is neither documented nor tested.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "if (isPane && options.tabs && row) openTab(row);"
-      },
-      {
-        "sentence": "destroy() is exposed on the root and has side effects: it sets the gone flag, destroys the list, and removes the root from its parent. It is neither documented nor tested, including destroy before the list has loaded.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "root.destroy = function () {\n      gone = true;"
-      },
-      {
-        "sentence": "The options className, all, empty and owner pass-through, and the pane-only placeholder suppression, are reachable through create. The doc does not mention className, all or empty, and no test covers them.",
+        "sentence": "Doc says it registers spirit.required.search.bundle.create, but the script and facts expose spirit.element.search.bundle.create; the doc path is wrong",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "all: isPane ? undefined : options.all,\n        columns: options.columns,\n        owner: options.owner,\n        empty: options.empty,"
-      },
-      {
-        "sentence": "No test calls the script with garbage arguments, such as a null container, undefined options, a row without an owner, or a non-function tabLabel. create(null) would throw at appendChild.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "module.exports = { create: function (container, options) { var root = createBundleSelector(options); container.appendChild(root); return root; } };"
-      },
-      {
-        "sentence": "The doc says the selector registers spirit.required.search.bundle, but the test checks spirit.element.search.bundle, and the script only does module.exports. The doc names the wrong registration path.",
-        "severity": 0.6,
         "confidence": 0.6,
         "quote": "It registers `spirit.required.search.bundle.create(container, options)`"
       },
       {
-        "sentence": "The pick fallback key, owner + newline + label, is used when no key is passed. Every test passes the key explicitly, so the doc'd value format is never verified through the script's own composition.",
+        "sentence": "Doc does not document the options.tabs, tabLabel, className, all, empty options or the root.destroy method, all reachable through create",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "root.destroy = function () {"
+      },
+      {
+        "sentence": "destroy() is exposed, with its gone flag, list destroy and removal from the parent, but is neither tested in this suite nor documented in the spec",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "String(key || (String(row.owner) + '\\n' + String(row.label)))"
+        "quote": "gone = true;\n      if (made) made.destroy();"
       },
       {
-        "sentence": "Error paths are swallowed or unhandled and are neither tested nor documented. A failed detail load is silently ignored by the empty rejection handler. A failed list load leaves an unhandled rejection, and the openTab promise chain has no catch.",
+        "sentence": "Tab opening in the pane face (tabLabel, italic header, closable, mount, gone closing the tab) is only partly documented and only partly tested: only the tab name is checked, not the label, italic flag, mount or gone callback",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  })"
+        "confidence": 0.55,
+        "quote": "tabs.add({ name: name, label: String(header.label || ''), italic: header.italic === true, closable: true, mount: function (box) {"
       },
       {
-        "sentence": "The facts list tests that are absent from the test file: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. The facts and the test file disagree.",
-        "severity": 0.4,
+        "sentence": "No test passes garbage arguments, such as a missing container, null options or a row without an owner or label. create(undefined) would throw at container.appendChild.",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "quote": "module.exports = { create: function (container, options) { var root = createBundleSelector(options); container.appendChild(root); return root; } };"
       },
       {
-        "sentence": "The doc claims a pane fills the box, so the list's size is its pane's. The script adds the fill class and overflow hidden, but no test in this file verifies the pane class, the fill class or the overflow. Only the generic browser tests touch them, and the doc cites a separate test file.",
+        "sentence": "The options.all and options.empty pass-through to the list is not documented or tested; the dropdown-only handling of all is also unmentioned",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "all: isPane ? undefined : options.all,"
+      },
+      {
+        "sentence": "The pick fallback key (owner\\nlabel computed when no key is given) is untested, as the tests always pass a key. A pick with a null row and no key is also untested.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "(isPane ? 'bundle-selector-face-pane fill' : 'bundle-selector-face-dropdown')"
-      },
-      {
-        "sentence": "The doc says a pick is announced with one bubbling change. The test only checks the last event's type and bubbles flag, not that exactly one was dispatched, so 'one' is unverified.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const e = root.events[root.events.length - 1];"
-      },
-      {
-        "sentence": "The facts list requires such as spirit/error, spirit/grant and spirit/streamBundle that the script never requires. It only uses spirit.requireScript for the list and detail scripts. The facts do not match the script.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "\"requires\": [\n      \"spirit/error/script.js\","
-      },
-      {
-        "sentence": "Dead or unreachable code: the ternary guarding window.spirit.requireScript is pointless, because keepAnswer calls it unconditionally. The non-promise branch in keepAnswer can never serve openTab, which calls .then on the result. The doc does not mark either for removal.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "Promise.resolve(window.spirit.requireScript ? keepAnswer('spirit/element/search/bundle/list/script.js') : null)"
-      },
-      {
-        "sentence": "The pane test checks only face and columns. It does not check that the placeholder is empty for a pane, and the test's stub element has no real DOM behaviour. The test is sloppy and the doc does not say so.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "pane && pane.face === 'pane' && JSON.stringify(pane.columns) === '[\"label\",\"edit\",\"delete\"]' && !pane.editable"
-      },
-      {
-        "sentence": "The tests depend on shared mutable state and on execution order. Later tests use the `list`, `root` and `box` set by earlier ones, and the 'no owner' test relies on lists[0]. A failure early on cascades, and the doc does not mention it.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "let SRC, code, lists, required, E, made, box, root, list;"
-      },
-      {
-        "sentence": "The doc says refresh() asks again, but the script does nothing if the list has not loaded yet (made is null). That case is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "root.refresh = function () { if (made) made.refresh(); };"
-      },
-      {
-        "sentence": "The doc says a clear picks nothing, but the script still dispatches a change event on clear and sets row to null. The test does not check that the clear fires a change, and the doc is silent on it.",
-        "severity": 0.2,
-        "confidence": 0.3,
+        "confidence": 0.45,
         "quote": "root.value = row ? String(key || (String(row.owner) + '\\n' + String(row.label))) : '';"
       },
       {
-        "sentence": "The doc references spirit/element/test/search-child-browser.js and goal numbers as verification. These claims are not verified by this test file.",
-        "severity": 0.2,
+        "sentence": "Doc says editable is no option, but the script never filters or strips editable; the test only passes because the stand-in list is handed no editable. The claim is not enforced and is only weakly verified.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "`editable` is no option (goal/G41.26: the label is shown only)."
+      },
+      {
+        "sentence": "The doc does not mention the root's className option or the overflow hidden style. The test only checks the bundle-selector class, not the pane or dropdown face classes or the fill class.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(options.className ? ' ' + options.className : '');"
+      },
+      {
+        "sentence": "Tab opening when the detail is not yet loaded (the Promise.resolve(keepAnswer(...)).then(add) path) is never exercised. The test only covers the already-loaded path, and the doc's late-open failure mode is untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "Promise.resolve(keepAnswer('spirit/element/search/bundle/detail/script.js')).then(add);"
+      },
+      {
+        "sentence": "The facts list tests (e.g. 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, so facts and the test file do not match. The test file has 'mounted for no app server' etc. that the doc does not list as tests.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('it leaves nothing new in the run folder'"
+      },
+      {
+        "sentence": "The default placeholder 'choose a bundle…' is untested: the test passes the placeholder explicitly. The doc does not mention the default.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "options.placeholder || 'choose a bundle…'"
+      },
+      {
+        "sentence": "The doc says the pane is the list itself, filling its box, but the test only checks the face passed to the list, not that the box is filled. The same goes for the placeholder: it is blanked for the pane and this is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "placeholder: isPane ? '' : (options.placeholder || 'choose a bundle…'),"
+      },
+      {
+        "sentence": "The ANSWER cache and keepAnswer swallow rejections silently (empty rejection handler), and a failed list load is neither tested nor documented. If the requireScript of the list fails, made stays null silently.",
+        "severity": 0.35,
+        "confidence": 0.35,
+        "quote": "function () {  }); else ANSWER[p] = a;"
+      },
+      {
+        "sentence": "The guard window.spirit.requireScript ? ... : null leaves a dead branch: with no requireScript, keepAnswer isn't called and the later ANSWER[...].create would throw. The path is unreachable or buggy and undocumented.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "(`spirit/element/test/search-child-browser.js`)"
+        "quote": "Promise.resolve(window.spirit.requireScript ? keepAnswer('spirit/element/search/bundle/list/script.js') : null)"
+      },
+      {
+        "sentence": "The doc's claim that the owner is handed to the list 'which lists that server's bundles alone' is verified only against a stub, not against any real filtering.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "which lists that server's bundles alone"
+      },
+      {
+        "sentence": "The doc says the selector 'requires' only the list, but facts list many requires (bundle client, grant, peer, etc.) that are not in the script; the facts and doc are inconsistent about dependencies.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "\"requires\": ["
       }
     ]
   }
