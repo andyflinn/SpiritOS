@@ -23,16 +23,19 @@
       root.dispatchEvent(new Event('change', { bubbles: true }));
       if (isPane && options.tabs && row) openTab(row);
     }
+    if (isPane && options.tabs) keepAnswer('spirit/element/search/bundle/detail/script.js');
     function openTab(row) {
       var tabs = options.tabs;
       var name = 'bundle-' + String(row.owner) + '-' + String(row.label);
-      keepAnswer('spirit/element/search/bundle/detail/script.js').then(function () {
+      if (ANSWER['spirit/element/search/bundle/detail/script.js']) return add();
+      Promise.resolve(keepAnswer('spirit/element/search/bundle/detail/script.js')).then(add);
+      function add() {
         var said = typeof options.tabLabel === 'function' ? options.tabLabel(row) : String(row.label || '');
         var header = said && typeof said === 'object' ? said : { label: String(said || '') };
         tabs.add({ name: name, label: String(header.label || ''), italic: header.italic === true, closable: true, mount: function (box) {
           return ANSWER['spirit/element/search/bundle/detail/script.js'].create(box, { owner: String(row.owner || 'node'), label: String(row.label || ''), gone: function () { tabs.close(name); } });
         } });
-      });
+      }
     }
     var gone = false;
     Promise.resolve(window.spirit.requireScript ? keepAnswer('spirit/element/search/bundle/list/script.js') : null).then(function () {

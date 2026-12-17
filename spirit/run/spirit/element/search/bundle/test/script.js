@@ -41,6 +41,7 @@ test.run('the selector runs on a bare window', 0.2, async function () {
       const l = { host: host, o: o, refreshed: 0, refresh: function () { l.refreshed += 1; }, destroy: function () {} };
       lists.push(l); return { list: l, refresh: l.refresh, destroy: l.destroy };
     } }; },
+    'spirit/element/search/bundle/detail/script.js': function () { return { create: function () { return { destroy: function () {} }; } }; },
   };
   global.Event = function (type, o) { this.type = type; this.bubbles = !!(o && o.bubbles); };
   global.document = { createElement: element, addEventListener: function () {}, removeEventListener: function () {} };
@@ -120,6 +121,15 @@ test.run('a clear picks nothing, its value empty again', 0.2, function () {
   if (!list) return false;
   list.o.pick(null, '');
   return root.value === '' && root.row === null ? true : false;
+}, test.limit.quick);
+test.run('a pane with tabs loads its detail when it is made, and a row pressed then opens its tab at once, in the same turn', 0.2, async function () {
+  if (!list) return false;
+  const added = [];
+  const before = required.filter(function (r) { return r === 'spirit/element/search/bundle/detail/script.js'; }).length;
+  made.create(element('div'), { face: 'pane', tabs: { add: function (t) { added.push(t.name); }, close: function () {} } }); await settle();
+  const loaded = required.filter(function (r) { return r === 'spirit/element/search/bundle/detail/script.js'; }).length > before;
+  lists[lists.length - 1].o.pick({ owner: 'node', label: 'Reader' }, 'node\nReader');
+  return (loaded && added.length === 1 && added[0] === 'bundle-node-Reader') || false;
 }, test.limit.quick);
 test.run('refresh asks its list again', 0.2, function () {
   if (!list) return false;

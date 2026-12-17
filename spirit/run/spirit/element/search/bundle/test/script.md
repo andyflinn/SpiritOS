@@ -29,3 +29,4 @@ selecting bundle rows."*
 - A pick that leaves `.value` a number, or `.row` without the bundle.
 - A pane that loses the editor's columns.
 - An owner not handed to the list, or one handed when none was asked.
+- A pane with tabs loads its detail (`spirit/element/search/bundle/detail/script.js`) when it is made, so a row pressed opens its tab at once, in the same turn: loaded on the first press, the tab opened late and hid a tab beside it that was being typed in (the agent element's form rules caught it).
