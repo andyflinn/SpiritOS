@@ -21,6 +21,7 @@ const C = Z + 'gamma.js';
 const AS = Z + 'test/alpha.js';
 const BS = Z + 'test/beta.js';
 const CS = Z + 'test/gamma.js';
+const D = Z + 'delta.js';
 const PLANT = {};
 [A, B, C].forEach(function (f) { PLANT[f] = '\'use strict\';\n// ' + f + '\n'; });
 [AS, BS, CS].forEach(function (f) { PLANT[f] = '\'use strict\';\n// the test of ' + f + '\n'; });
@@ -180,15 +181,16 @@ test.run('with no script, it lists every suite, each once: the general suite of 
   return (shown.length > 0 && new Set(shown).size === shown.length && !!own && new Set(k1).size === k1.length && !!gen && gens.length === 1) || false;
 }, test.limit.slow, { why: 'it mounts a second list and waits for its rows' });
 
-test.run('a script with no suite row yet says no suite concerns it', 0.2, async function () {
+test.run('a script no suite row concerns, delta, never planted, says no suite concerns it', 0.2, async function () {
   if (notMounted()) return false;
-  const m = await mount('zzGamma', { script: C });
+  const m = await mount('zzDelta', { script: D });
   if (m !== 'made') return false;
-  const ok = await until(function () { return view('zzGamma').then(function (v) { return !!v && /No suite concerns this file\./.test(v.text); }); }, 10000);
+  const ok = await until(function () { return view('zzDelta').then(function (v) { return !!v && /No suite concerns this file\./.test(v.text) && !keysOf(v).length; }); }, 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it mounts a list and waits for its words' });
 test.run('a suite row written for the script shows by itself', 0.2, async function () {
   if (notMounted()) return false;
+  if ((await mount('zzGamma', { script: C })) !== 'made') return false;
   const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: C, suite: CS, test: 'gamma runs', verified: true, severity: 0.2 });
   if (r.status !== 200) return false;
   const ok = await until(function () { return view('zzGamma').then(function (v) { return keysOf(v).indexOf(C + '|' + CS) !== -1; }); }, 10000);

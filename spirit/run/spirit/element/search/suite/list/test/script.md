@@ -15,7 +15,7 @@ in a real Chrome.
 - A row pressed is handed to `pick`.
 - With no script, every suite, each once (*"with the script selector blank (all scripts), the suite selector lists every
   suite, each once"*).
-- A script with no suite row says *No suite concerns this file.*; a suite row written for it shows by itself.
+- A script no suite row concerns says *No suite concerns this file.*: delta, never planted, since testicle classifies a planted script and may give it a general suite row at once; a suite row written for gamma shows by itself.
 - A drawn row follows its suite row (box v143, *"subscribe to the data they display"*): a success reported, it shows
   *green* by itself; a failure after it, *still red*, the row drawn once.
 - As a dropdown, its placeholder shows in the field.
