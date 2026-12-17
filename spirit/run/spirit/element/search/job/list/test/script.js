@@ -40,7 +40,7 @@ function plant(run) {
   plantCgi(run, 'zzsleep', 'setTimeout(function () {}, 60000);');
 }
 
-let node, chrome, call, made, rows, text, rowOf, t0, press, dotted;
+let node, chrome, call, made, rows, text, rowOf, t0, press;
 
 test.after(function () {
   try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) {  }
@@ -141,16 +141,19 @@ test.run('all lists them all again', 0.2, async function () {
   return (await until(function () { return rows().then(function (r) { return r.some(function (t) { return t.indexOf('zzfail') !== -1; }) && r.some(function (t) { return t.indexOf('spirit.fs') !== -1; }); }); }, 5000)) ? true : false;
 }, test.limit.slow, { why: 'it waits for the filter to repaint the rows' });
 
+const HEARD = '(function () { return Promise.resolve(window.spirit.requireScript("spirit/job/script.js")).then(function (J) { var dot = window.zzDot = { heardSleep: false, right: 0, wrong: [], last: "" }; J.client.watch(function (id) { if (id) dot.last = id; if (id === "spirit.app.zzsleep") dot.heardSleep = true; }); function judge() { var keys = Array.prototype.map.call(document.querySelectorAll("#box [data-key]"), function (r) { return r.querySelector(".job-latest") ? r.getAttribute("data-key") : ""; }).filter(Boolean); if (keys.length > 1 || (keys.length === 1 && keys[0] !== dot.last)) dot.wrong.push(dot.last + " " + keys.join(",")); else if (keys.length === 1) dot.right += 1; } new MutationObserver(judge).observe(document.getElementById("box"), { childList: true, subtree: true }); return true; }); }())';
 test.run('zzsleep is switched on', 0.2, async function () {
   if (!call) return false;
+  if (made === 'made') await chrome.evaluate(HEARD);
   const on = await call('spirit.app.active', { key: 'spirit.app.zzsleep', active: true });
   return on.status === 200 ? true : false;
 }, test.limit.slow, { why: 'it asks the node to switch an app on' });
-test.run('the one dot is on zzsleep, the job that changed last', 0.2, async function () {
+test.run('the one dot is always on the job that changed last, as the page heard it, while zzsleep is switched on', 0.2, async function () {
   if (made !== 'made') return false;
-  dotted = function () { return chrome.evaluate('Array.prototype.map.call(document.querySelectorAll("#box tr, #box .list-row"), function (r) { return r.innerHTML.indexOf("●") !== -1 ? String(r.innerText || "") : ""; }).filter(Boolean)'); };
-  return (await until(function () { return dotted().then(function (d) { return d.length === 1 && d[0].indexOf('zzsleep') !== -1; }); }, 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the dot to move to zzsleep' });
+  const saw = await until(function () { return chrome.evaluate('!!(window.zzDot && window.zzDot.heardSleep && window.zzDot.right > 0)'); }, 10000);
+  const wrong = await chrome.evaluate('window.zzDot ? window.zzDot.wrong.length : -1');
+  return (saw && wrong === 0) || false;
+}, test.limit.slow, { why: 'it waits for zzsleep to change on the node' });
 test.run('a job cancelled on the node repaints its row, no reload', 0.2, async function () {
   if (made !== 'made') return false;
   await call('spirit.job.cancel', { id: 'spirit.app.zzsleep' });
