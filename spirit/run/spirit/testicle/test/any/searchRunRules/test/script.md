@@ -11,3 +11,4 @@ goal/G49.61, box v10 (Andy, 2026-12-09: *"every fucking search must return the f
 ## What its test must try to break
 
 A search that drops rows for words while the rule counts only the no-words answer; a refusal read as a judged search.
+- A search verb is a verb file whose reply type has `items` and `more` and whose request type has `text` or `q`, both read through their types (goal/G49.70: every request and every reply is one spirit type); the planted verbs name real types, `textAsk` and `grantPage`.

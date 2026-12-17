@@ -13,7 +13,7 @@ const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
 
-const verb = function (name) { return plant('spirit/zz/' + name + '.search.json', JSON.stringify({ description: 'planted', request: { text: 'spirit/type/string/descriptionSelect/script.js?' }, reply: { items: [], more: 'spirit/type/boolean/script.js' } })); };
+const verb = function (name) { return plant('spirit/zz/' + name + '.search.json', JSON.stringify({ description: 'planted', request: 'spirit/type/object/textAsk/script.js', reply: 'spirit/type/object/grantPage/script.js' })); };
 verb('keeps'); verb('drops'); verb('empty');
 const ROWS = [{ key: 'a', label: '{}' }, { key: 'b', label: '{}' }, { key: 'c', label: '{}' }];
 function stub(which, plain) {

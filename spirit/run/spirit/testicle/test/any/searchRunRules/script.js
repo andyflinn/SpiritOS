@@ -75,7 +75,8 @@ function searchVerbs() {
       if (!/\.json$/.test(d.name) || /^(manifest|run|package)\.json$/.test(d.name)) return;
       let j = null;
       try { j = JSON.parse(fs.readFileSync(path.join(RUN, rel), 'utf8')); } catch (e) { return; }
-      const reply = j && j.reply; const request = j && typeof j === 'object' ? SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(j.request) : null;
+      const SHAPE = SPIRIT.requireScript('spirit/testicle/verbRequest/script.js');
+      const reply = j && typeof j === 'object' ? SHAPE.fieldsOf(j.reply) : null; const request = j && typeof j === 'object' ? SHAPE.fieldsOf(j.request) : null;
       if (!reply || typeof reply !== 'object' || !('items' in reply) || !('more' in reply) || !request || typeof request !== 'object') return;
       const key = 'text' in request ? 'text' : ('q' in request ? 'q' : '');
       if (key) out.push({ call: rel.replace(/\.json$/, '').split('/').join('.'), key: key });
