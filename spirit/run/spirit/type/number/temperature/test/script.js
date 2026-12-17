@@ -35,3 +35,7 @@ test.run('its rule description says a number from 0 to 2, or -1', 0.4, function 
   const d = String(T.ruleDescription());
   return (/0/.test(d) && /2/.test(d) && /-1/.test(d)) || false;
 }, test.limit.quick);
+test.run('MAX_BYTES, the most bytes a typed temperature takes, is 8: -1, 0.25 and 1.234567 written out fit it, 1.2345678 does not', 0.4, function () {
+  if (!T || T.MAX_BYTES !== 8) return false;
+  return (['-1', '0.25', '1.234567'].every(function (v) { return Buffer.byteLength(v) <= T.MAX_BYTES; }) && Buffer.byteLength('1.2345678') > T.MAX_BYTES) || false;
+}, test.limit.quick);

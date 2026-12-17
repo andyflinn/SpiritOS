@@ -11,4 +11,4 @@ An object of static functions; what every type file holds and keeps (defaultValu
 
 It exists and loads; isValid answers true for -1, 0, 0.3, 1, 2; isValid throws an
 error for 3, 2.1, -0.5, -2, NaN, Infinity, '0.3', null; its default is -1 and valid;
-its rule description names 0, 2 and -1.
+its rule description names 0, 2 and -1; MAX_BYTES is 8, the most bytes a temperature typed into a field takes (enough for -1 and 1.234567), so every field of a temperature has a maxlength, as the page rules ask.

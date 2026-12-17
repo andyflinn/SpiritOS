@@ -2,6 +2,7 @@
 (function (root) {
   function no(why) { throw new Error(why); }
   var T = {
+    MAX_BYTES: 8,
     defaultValue: function () { return -1; },
     ruleDescription: function () { return 'a temperature: 0 to 2, or -1 for none'; },
     isValid: function (v) {
