@@ -100,7 +100,7 @@ async function open(rel, tools) {
   OPENED.push(page);
   drawing = P;
   if (page.error) { P.fail = true; return P; }
-  await loadMount(P, page, node, rel, test.limit.quick);
+  await loadMount(P, page, node, rel, tools.test.limit.quick);
   if (P.hung) { try { page.kid.kill(); } catch (e) {  } P.fail = true; return P; }
   return staged(P);
 }
