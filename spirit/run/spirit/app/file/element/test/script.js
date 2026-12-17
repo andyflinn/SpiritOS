@@ -142,7 +142,7 @@ test.run('the provided node is up for this suite, the files planted in its tree'
   const N = await providedNode({ before: plant });
   W.N = N;
   return N.up && !!W.planted ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it plants files in the provided tree and restarts the provided node over them' });
 test.run('a Chrome page opens for this suite', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
   const where = findChrome();
