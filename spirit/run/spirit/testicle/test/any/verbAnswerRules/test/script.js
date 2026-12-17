@@ -13,27 +13,30 @@ function module_() { try { return SPIRIT.requireScript('spirit/testicle/test/any
 
 const CARD = plantText('spirit/type/object/zzcard/script.js', "'use strict';\nmodule.exports = {};\n");
 const EMPTY = plantText('spirit/type/object/script.js', "'use strict';\nmodule.exports = {};\n");
-const verb = function (reply) { const v = { description: 'a verb', request: {} }; if (reply !== undefined) v.reply = reply; return v; };
+const verb = function (reply, request) { const v = { description: 'a verb', request: request === undefined ? {} : request }; if (reply !== undefined) v.reply = reply; return v; };
 plantText('spirit/zzgood/script.js', "'use strict';\n");
-const TYPED = plant('spirit/zzgood/card.json', verb(CARD));
-const NOTHING = plant('spirit/zzgood/ping.json', verb(EMPTY));
+const TYPED = plant('spirit/zzgood/card.json', verb(CARD, CARD));
+const NOTHING = plant('spirit/zzgood/ping.json', verb(EMPTY, EMPTY));
 plantText('spirit/zzbad/script.js', "'use strict';\n");
 const FIELDS = plant('spirit/zzbad/card.json', verb({ ok: 'spirit/type/boolean/script.js', name: 'spirit/type/string/label/script.js' }));
 const MISSING = plant('spirit/zzbad/gone.json', verb('spirit/type/object/zzgone/script.js'));
 const NONE = plant('spirit/zzbad/none.json', verb());
 const ELSEWHERE = plant('spirit/zzbad/other.json', verb('spirit/zz/notatype/script.js'));
+const ASKGONE = plant('spirit/zzbad/ask.json', verb(CARD, 'spirit/type/object/zzgoneask/script.js'));
+const ASKOUT = plant('spirit/zzbad/askout.json', verb(CARD, 'spirit/zz/notatype/script.js'));
 plant('spirit/zzgood/rows.json', { rows: [] });
 plant('spirit/zzgood/test/card.json', verb({ ok: 'spirit/type/boolean/script.js' }));
 
 const TITLE = 'every verb file answers one defined type: its reply is the path of a spirit/type script that is there, never a list of fields';
-async function verdict(scriptPath) {
+const ASKS = 'every verb file asks one defined type: its request is the path of a spirit/type script that is there, never a list of fields';
+async function verdict(scriptPath, title) {
   const RULE = module_();
   if (!RULE) return null;
   const kept = [];
   const T = { limit: test.limit, run: function () {  }, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); } };
   const tools = { test: T, run: PLANT, spirit: SPIRIT, node: { node: null }, files: function () { return SPIRIT.requireScript('spirit/testicle/run/none/script.js').filesOf(PLANT); } };
   RULE.checks(scriptPath, tools);
-  const one = kept.filter(function (t) { return t.title === TITLE; })[0];
+  const one = kept.filter(function (t) { return t.title === (title || TITLE); })[0];
   if (!one) return null;
   const list = typeof one.files === 'function' ? await one.files() : one.files;
   if (!Array.isArray(list)) return { judged: null, failing: null };
@@ -60,5 +63,13 @@ test.run('handed a script whose verbs answer a list of fields, a type that is no
 }, test.limit.quick);
 test.run('in the whole-tree run it judges every verb file of the file list it is handed, a test folder and a file that is no verb left out, and is red on the bad ones alone', 0.6, async function () {
   const v = await verdict('');
-  return (!!v && JSON.stringify(v.judged) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE, TYPED, NOTHING].sort()) && JSON.stringify(v.failing) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE].sort())) || false;
+  return (!!v && JSON.stringify(v.judged) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE, ASKGONE, ASKOUT, TYPED, NOTHING].sort()) && JSON.stringify(v.failing) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE].sort())) || false;
+}, test.limit.quick);
+test.run('handed a script whose verbs each ask one type that is there, the empty object included, it is green on the request rule', 0.6, async function () {
+  const v = await verdict('spirit/zzgood/script.js', ASKS);
+  return (!!v && JSON.stringify(v.judged) === JSON.stringify([TYPED, NOTHING]) && v.failing.length === 0) || false;
+}, test.limit.quick);
+test.run('handed a script whose verbs ask a list of fields, a type that is not there or a path outside spirit/type, it is red on the request rule on each of them', 0.6, async function () {
+  const v = await verdict('spirit/zzbad/script.js', ASKS);
+  return (!!v && JSON.stringify(v.failing) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE, ASKGONE, ASKOUT].sort())) || false;
 }, test.limit.quick);
