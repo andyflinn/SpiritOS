@@ -84,8 +84,10 @@ function unforbidden(rel, text) {
     ALL.forEach(function (rel) { const T = load(rel); if (T && T.members) scan(T.members, rel.indexOf('spirit/type/') === 0 ? { branch: 'spirit', intrinsic: true } : (branchTypeOwner(rel) || { branch: 'spirit', intrinsic: true })); });
     return usersOf;
   };
-  test.over('a type under a branch\'s own type/ folder belongs to a branch that is not intrinsic: the types of an intrinsic branch stand under spirit/type/', 0.6, function () { const own = TARGETS.filter(function (rel) { return !!branchTypeOwner(rel); }); return own.length ? own : null; }, function (rel) { return branchTypeOwner(rel).intrinsic === false; }, test.limit.quick);
-  test.over('a type under spirit/type/ is not used by one non-intrinsic branch alone, in its verb files, its code or its types: such a type stands in that branch\'s own type/ folder', 0.6, function () { const top = TARGETS.filter(function (rel) { return rel.indexOf('spirit/type/') === 0; }); return top.length ? top : null; }, function (rel) {
+  const OWN_TYPES = TARGETS.filter(function (rel) { return !!branchTypeOwner(rel); });
+  const TOP_TYPES = TARGETS.filter(function (rel) { return rel.indexOf('spirit/type/') === 0; });
+  if (OWN_TYPES.length) test.over('a type under a branch\'s own type/ folder belongs to a branch that is not intrinsic: the types of an intrinsic branch stand under spirit/type/', 0.6, function () { return OWN_TYPES; }, function (rel) { return branchTypeOwner(rel).intrinsic === false; }, test.limit.quick);
+  if (TOP_TYPES.length) test.over('a type under spirit/type/ is not used by one non-intrinsic branch alone, in its verb files, its code or its types: such a type stands in that branch\'s own type/ folder', 0.6, function () { return TOP_TYPES; }, function (rel) {
     const u = users()[rel] || [];
     if (!u.length) return true;
     const branches = u.map(function (x) { return x.intrinsic ? '' : x.branch; });

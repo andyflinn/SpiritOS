@@ -41,6 +41,11 @@ plant('spirit/app/zzout/thing.get.json', JSON.stringify({ description: 'a verb',
 plant('spirit/zzcore/do.json', JSON.stringify({ description: 'a verb', request: { b: SHARED }, reply: {} }));
 const OWN_TITLE = 'a type under a branch\'s own type/ folder belongs to a branch that is not intrinsic: the types of an intrinsic branch stand under spirit/type/';
 const TOP_TITLE = 'a type under spirit/type/ is not used by one non-intrinsic branch alone, in its verb files, its code or its types: such a type stands in that branch\'s own type/ folder';
+test.run('judged alone, a type stands under one placement check only: an app\'s own type under the own-folder check, a spirit/type type under the spirit/type check, so neither stands red with nothing to judge', 0.6, function () {
+  const titles = function (rel) { const kept = []; RULE.checks(rel, { test: { limit: test.limit, run: function () {}, over: function (t) { kept.push(t); } }, run: PLANT, spirit: LOADER, node: { node: null }, forbids: {} }); return kept; };
+  const own = titles(OUT_OWN), top = titles(SHARED);
+  return (own.indexOf(OWN_TITLE) !== -1 && own.indexOf(TOP_TITLE) === -1 && top.indexOf(TOP_TITLE) !== -1 && top.indexOf(OWN_TITLE) === -1) || false;
+}, test.limit.quick);
 test.run('a type in the own type/ folder of an intrinsic app is red: an intrinsic branch keeps its types under spirit/type/', 0.6, async function () {
   return (await verdict(IN_OWN, OWN_TITLE)) === false;
 }, test.limit.quick);
