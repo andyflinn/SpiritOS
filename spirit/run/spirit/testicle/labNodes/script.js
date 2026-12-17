@@ -281,4 +281,4 @@ function seatMembers(run, rows) {
   (rows || []).forEach(function (r) { store.members.put({ publicKey: r.publicKey, publicLabel: r.publicLabel || '', claimedAt: at }); });
   return (rows || []).length;
 }
-module.exports = { handOut: handOut, handOutSync: handOutSync, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };
+module.exports = { reset: reset, handOut: handOut, handOutSync: handOutSync, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };

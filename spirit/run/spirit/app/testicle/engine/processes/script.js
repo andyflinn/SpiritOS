@@ -1,18 +1,15 @@
 'use strict';
+require('../../../../script.js');
 const { spawn, execFile } = require('child_process');
 const { randomUUID } = require('crypto');
 
 const LIMIT_MS = 30000;
-const ask = function (end) { return 'foreach ($p in ([wmisearcher]"select ProcessId,ParentProcessId,CreationDate,CommandLine from Win32_Process").Get()) { [Console]::WriteLine("" + $p["ProcessId"] + " " + $p["ParentProcessId"] + " " + $(if ($p["CreationDate"]) { $p["CreationDate"] } else { "-" }) + " " + ("" + $p["CommandLine"]).Replace("`r", " ").Replace("`n", " ")) }; [Console]::WriteLine("' + end + '")\n'; };
+const ask = function (end) { return 'foreach ($p in ([wmisearcher]"select ProcessId,ParentProcessId,CreationDate,CommandLine from Win32_Process").Get()) { [Console]::WriteLine("" + $p["ProcessId"] + " " + $p["ParentProcessId"] + " " + $(if ($p["CreationDate"]) { ([DateTimeOffset][Management.ManagementDateTimeConverter]::ToDateTime($p["CreationDate"])).ToUnixTimeMilliseconds() } else { 0 }) + " " + ("" + $p["CommandLine"]).Replace("`r", " ").Replace("`n", " ")) }; [Console]::WriteLine("' + end + '")\n'; };
 
-function madeAt(s) {
-  const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)\.(\d{3})\d*([+-]\d+)$/.exec(s);
-  return m ? Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6], m[7]) - Number(m[8]) * 60000 : 0;
-}
 function rowsOf(text) {
   return text.split(/\r?\n/).map(function (l) {
-    const m = /^(\d+) (\d+) (-|\d{14}\.\d+[+-]\d+) ?(.*)$/.exec(l);
-    return m ? { pid: Number(m[1]), parent: Number(m[2]), made: madeAt(m[3]), line: m[4] } : null;
+    const m = /^(\d+) (\d+) (\d+) ?(.*)$/.exec(l);
+    return m ? { pid: Number(m[1]), parent: Number(m[2]), made: Number(m[3]), line: m[4] } : null;
   }).filter(Boolean);
 }
 

@@ -407,6 +407,10 @@ The queue's part of the ttl, the time of every suite flagged to run, is worked o
 
 The fakes' slow tests wait in short steps, not on one timer: a test that sleeps on a fixed timer is red by its own title, and a script with that red jumps the queue.
 
+A test's best time holds only for the script and the suite it was measured on. Kept past a change of either, it cut checks that had since become real work: four checks of the lab that start a node were held to the 2 ms of the day their stand-in started none. A limit set by hand stays.
+
+This suite clears the generated notes of the whole tree it is given, so it keeps every test/script.json before and puts them back after: left out of the shared world, they made three checks of the next suite red.
+
 A suite stopped by a press waits in the queue once, however many presses stop it.
 
 A testicle run inside a world, as this suite runs one on the node its runner provides (goal/G49.70), sweeps every loiterer but the lab slot it runs in, found up its own process chain: the world's node and Chrome stand. Before this, its sweep ended the world's Chrome, and the next suite's pages drew nothing. After the runs above, the world's Chrome still answers.
@@ -569,8 +573,8 @@ Andy, 2026-12-16: the lab nodes are updated once per run. Testicle takes the lab
 
 - What the state stream says runs (running) carries started, the time the job began, for the classifier as for a suite, so the status tab counts the classifier's seconds too (goal/G49.70, Andy: *"i didn't say: drop the seconds."*).
 
-- Before each suite on the world node (goal/G49.70, Andy: *"the risk of using the common, provided node is: all following tests might fail if the node is not repaired for every suite"*, *"and extra tabs are cleared before every suite"*): testicle asks the node a plain question, and starts it again if it does not answer within 3 s; turns on every app with a server; and disposes every browser context a suite left in the one Chrome, so each suite finds the default tab alone.
+- Before a suite that asks for the world node, and no other (goal/G49.70, Andy: *"the risk of using the common, provided node is: all following tests might fail if the node is not repaired for every suite"*, *"and extra tabs are cleared before every suite"*): the world asks its node a plain question; turns on every app with a server; and disposes every browser context a suite left in the one Chrome, so each suite finds the default tab alone.
 
 - Every process testicle starts gets NODE_OPTIONS=--require=spirit/testicle/hidden/script.js, so every child of a suite, and their children, start with their window hidden (goal/G49.70, Andy: *"i have consol windows popping up all over my screen!"*).
 
-- Before every suite but the first on a world, testicle tells the world reset and waits for its answer (at most 60 s), then repairs it; a reset or repair that fails starts no new world: testicle logs which suite left the world broken, holds the labs (labsHeld), and runs nothing until that is fixed (Andy: *"if a reset fails no new world is created, then we fucking fix the problem."*; goal/G49.70, Andy: *"after a suite most of spirit.state (except the key pairs) must be cleared"*).
+- The node is reset only for a suite that uses it, and only if another suite had it since the last reset (Andy: *"a suite also knows if it needs a clean node or not"*, *"you're acting like a disease requires you to kill each patient thoroughly, including funeral, and life-insurance payout."*): 335 of 491 suites never ask, and the reset took 2.1 s before each. testicle hands every run the world's address for asking (SPIRIT_WORLD_ASK); the first provided node or page of a run asks there. A reset or repair that fails starts no new world: the world says @@BROKEN, testicle logs which suite left the world broken, holds the labs (labsHeld), and runs nothing until that is fixed (Andy: *"if a reset fails no new world is created, then we fucking fix the problem."*; goal/G49.70, Andy: *"after a suite most of spirit.state (except the key pairs) must be cleared"*).

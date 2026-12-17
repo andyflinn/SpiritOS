@@ -8,7 +8,7 @@ const TEMP = spirit.requireScript('spirit/tempFolder/script.js');
 const JOB = spirit.requireScript('spirit/job/run/script.js');
 const LABNODES = spirit.requireScript('spirit/testicle/labNodes/script.js');
 const net = require('net');
-const { execFileSync } = require('child_process');
+const { execFile, execFileSync } = require('child_process');
 const NODE_UP_MS = 90000;
 const WAIT_MS = 200;
 const WAIT_MAX_MS = 600000;
@@ -57,6 +57,11 @@ function slotOf(id) {
   return s;
 }
 function gitLab(args) { return execFileSync('git', ['-C', LABNODES.LAB_REPO].concat(args), { windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 }).trim(); }
+function addTree(s, sha) {
+  return new Promise(function (resolve, reject) {
+    execFile('git', ['-C', LABNODES.LAB_REPO, 'worktree', 'add', '-q', '--detach', s.folder, sha], { windowsHide: true, encoding: 'utf8', timeout: 120000 }, function (e) { if (e) reject(e); else resolve(); });
+  });
+}
 function dropTree(s) {
   try { gitLab(['worktree', 'remove', '--force', '--force', s.folder]); } catch (e) { }
   fs.rmSync(s.folder, { recursive: true, force: true });
@@ -71,7 +76,7 @@ async function plant(s, files) {
   const sha = await LABNODES.snapshot();
   dropTree(s);
   fs.mkdirSync(path.dirname(s.folder), { recursive: true });
-  gitLab(['worktree', 'add', '-q', '--detach', s.folder, sha]);
+  await addTree(s, sha);
   names.forEach(function (rel) {
     const at = path.resolve(s.folder, rel);
     fs.mkdirSync(path.dirname(at), { recursive: true });

@@ -60,8 +60,9 @@ test.run('each hand answers a slot of its own, and give frees it and empties its
 test.run('a hand with every slot held waits, and is answered the slot a give frees', 0.8, async function () {
   if (!M) return false;
   try {
-    const held = [];
-    for (let i = 0; i < L.MAX_LAB_NODES; i++) held.push(await M.hand({ files: {} }, { pid: process.pid }));
+    const asked = [];
+    for (let i = 0; i < L.MAX_LAB_NODES; i++) asked.push(M.hand({ files: {} }, { pid: process.pid }));
+    const held = await Promise.all(asked);
     let answered = null;
     const waiting = M.hand({ files: { 'late.txt': 'x' } }, { pid: process.pid }).then(function (s) { answered = s; return s; });
     const stillWaiting = !(await until(function () { return answered !== null; }, 600));
@@ -69,7 +70,7 @@ test.run('a hand with every slot held waits, and is answered the slot a give fre
     const s = await waiting;
     return (stillWaiting && s.id === held[2].id && s.state === 'held' && fs.existsSync(path.join(s.folder, 'late.txt'))) || false;
   } finally { await drain(); }
-}, test.limit.long, { why: 'it starts one real node per slot, about five seconds each' });
+}, 55000, { why: 'it starts one real node per slot, all at once' });
 test.run('give and restart of a slot not in the lab are refused no-such-slot', 0.4, async function () {
   if (!M) return false;
   return ((await code(function () { return M.give({ id: 'lab99' }); })) === 'no-such-slot' && (await code(function () { return M.restart({ id: 'lab99' }); })) === 'no-such-slot' && (await code(function () { return M.give({ id: 'elsewhere' }); })) === 'no-such-slot') || false;

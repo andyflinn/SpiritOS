@@ -168,13 +168,13 @@ test.run('topTest answers {suite, test, n} of the title that is red in the most 
   add(f, A, G1, 'common', { verified: 0 }); add(f, B, G1, 'common', { verified: 0 }); add(f, A, AT, 'own', { verified: 0 }); add(f, A, AT, 'own2', { verified: 0 });
   return (none && json(f.x.topTest()) === json({ suite: G1, test: 'common', n: 2 }) && json(f.x.topScript()) === json({ script: A, n: 3 })) || false;
 }, test.limit.quick);
-test.run('timed answers {script, test, ms, limitMs} of the current rows of a suite that have a measured time or a limit', 0.4, function () {
+test.run('timed answers {script, test, ms, limitMs, judged, suiteHash} of the current rows of a suite that have a measured time or a limit', 0.4, function () {
   if (!E) return false;
   const f = fresh();
   add(f, A, G1, 'timed', { ms: 5 }); add(f, B, G1, 'limited', { limitMs: 100 }); add(f, A, G1, 'plain'); add(f, A, AT, 'other suite', { ms: 9 });
   const gone = add(f, A, G1, 'retired', { ms: 3 }); f.x.retire(gone);
   const t = f.x.timed(G1).map(function (r) { return r.test; }).sort();
-  return (json(t) === json(['limited', 'timed']) && Object.keys(f.x.timed(G1)[0]).sort().join() === 'limitMs,ms,script,test') || false;
+  return (json(t) === json(['limited', 'timed']) && Object.keys(f.x.timed(G1)[0]).sort().join() === 'judged,limitMs,ms,script,suiteHash,test') || false;
 }, test.limit.quick);
 test.run('classifiedBy answers the scripts, once each, that hold a current row of a suite whose suiteHash is not the one given; redScriptsOf answers the scripts, once each, that hold a current red of a suite', 0.6, function () {
   if (!E) return false;

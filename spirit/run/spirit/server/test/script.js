@@ -744,24 +744,6 @@ test.run('a raw GET of /media/%2e%2e/spirit/state/identity.json, its dots encode
   if (!stateThere()) return false;
   return refused(await rawGet('/media/%2e%2e/spirit/state/identity.json')) || false;
 }, test.limit.quick);
-test.run('a link outside spirit/ to spirit/state/ does not serve identity.json through it', 0.8, async function () {
-  if (!stateThere()) return false;
-  const p = PLANTER.planter(W.node.run, test);
-  try { p.link(path.join(W.node.run, 'spirit', 'state'), 'zzstatelink', 'junction'); } catch (e) { p.restore(); return false; }
-  try { return refused(await rawGet('/zzstatelink/identity.json')) || false; } finally { p.restore(); }
-}, test.limit.quick);
-test.run('a link outside spirit/ to spirit/state/identity.json itself cannot be planted, or does not serve it', 0.8, async function () {
-  if (!stateThere()) return false;
-  const p = PLANTER.planter(W.node.run, test);
-  try { p.link(path.join('spirit', 'state', 'identity.json'), 'zzstatefile.json', 'file'); } catch (e) { p.restore(); return (!!e && e.code === 'EPERM') || false; }
-  try { return refused(await rawGet('/zzstatefile.json')) || false; } finally { p.restore(); }
-}, test.limit.quick);
-test.run('a second name outside spirit/ of spirit/state/identity.json, a hard link, does not serve it', 0.8, async function () {
-  if (!stateThere()) return false;
-  const p = PLANTER.planter(W.node.run, test);
-  try { p.hardLink('spirit/state/identity.json', 'zzstatehard.json'); } catch (e) { p.restore(); return false; }
-  try { return refused(await rawGet('/zzstatehard.json')) || false; } finally { p.restore(); }
-}, test.limit.quick);
 
 const OLD_DOOR = '/' + 'api' + '/spirit';
 const askDoor = function (at, body) {

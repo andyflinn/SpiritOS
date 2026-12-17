@@ -449,6 +449,8 @@ function nextJob() {
     if (j.killed || j.stopped) { end(); return; }
     if (!j.classify) j.runNames = runNames();
     j.mark = String(process.pid) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    ranAs.push({ mark: j.mark, suite: j.suite });
+    while (ranAs.length > 200) ranAs.shift();
     j.launchedAt = Date.now();
     const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, pidFolder(j), timesEnv(j), listEnv()));
     j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: RUN, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: RUN, env: env }));
@@ -457,7 +459,7 @@ function nextJob() {
   held.then(function () { return sweep('before the run'); }).then(labEnv).then(function (lab) {
     if (DEBUG) launch(lab);
     else if (WHOLE_LAB.indexOf(j.suite) !== -1) { dropWorld(); launch(lab); }
-    else handWorld().then(repairWorld).then(function (w) { if (!w) { j.stopped = true; launch(lab); return; } w.used = true; w.lastSuite = j.suite; launch(Object.assign({}, lab, w.env)); }, function () { launch(lab); });
+    else handWorld().then(function (w) { launch(Object.assign({}, lab, w.env)); }, function () { launch(lab); });
   });
   armLimit(j, jobLimitMs());
 }
@@ -487,12 +489,15 @@ function handWorld() {
       let said = false;
       const say = function (env) { if (said) return; said = true; world = { kid: kid, env: env, since: since }; resolve(world); if (worldDrop) { worldDrop = false; dropWorld(); } };
       kid.handle.onLine(function (line) {
+        const b = /^@@BROKEN (.*)$/.exec(line);
+        if (b) { worldBroken(b[1]); return; }
         const m = /^@@WORLD (.*)$/.exec(line);
         if (!m || said) return;
         let w = null; try { w = JSON.parse(m[1]); } catch (e) { w = null; }
         const env = {};
         if (w && w.base) { env.SPIRIT_MOUNT_BASE = w.base; env.SPIRIT_MOUNT_RUN = w.run; }
         if (w && w.chromePort) env.SPIRIT_CHROME_PORT = w.chromePort;
+        if (w && w.ask) env.SPIRIT_WORLD_ASK = w.ask;
         say(env);
       });
       kid.on('exit', function () { if (world && world.kid === kid) { world = null; worldBoot = null; } say({}); });
@@ -500,36 +505,14 @@ function handWorld() {
   }
   return worldBoot;
 }
-const REPAIR = spirit.requireScript('spirit/app/testicle/engine/repair/script.js');
-const RESET_MS = 60000;
-function resetWorld(w) {
-  if (!w.kid || !w.kid.stdin || !w.kid.handle) return Promise.resolve(true);
-  return new Promise(function (resolve) {
-    let done = false;
-    const finish = function (up) { if (done) return; done = true; resolve(up); };
-    w.kid.handle.onLine(function (line) {
-      if (done || !/^@@RESET /.test(line)) return;
-      let r = null;
-      try { r = JSON.parse(line.slice(8)); } catch (e) { r = null; }
-      finish(!!(r && r.up));
-    });
-    try { w.kid.stdin.write('reset\n'); } catch (e) { finish(false); }
-    const late = setTimeout(function () { finish(false); }, RESET_MS);
-    if (late.unref) late.unref();
-  });
-}
-function repairWorld(w) {
-  if (!w || !w.env || !w.env.SPIRIT_MOUNT_BASE) return w;
-  return resetWorld(w).then(function (up) {
-    if (up) return REPAIR.repair(w.env);
-    return { alive: false };
-  }).then(function (r) {
-    if (r.alive) return w;
-    logError('runner: the world is broken after ' + (w.lastSuite || 'the first suite') + ' (its node did not come back from the reset or the repair); testicle holds the labs until that is fixed', null);
-    const held = preferences.set({ labsHeld: true });
-    appServer.publish({ testicle: { preferences: held.preferences, busy: busyNow() } });
-    return null;
-  });
+const ranAs = [];
+function worldBroken(text) {
+  let at = {};
+  try { at = JSON.parse(text) || {}; } catch (e) { at = {}; }
+  const left = ranAs.filter(function (r) { return r.mark === at.after; })[0];
+  logError('runner: the world is broken after ' + (left ? left.suite : 'no suite, at its start') + ' (its node did not come back from the reset or the repair); testicle holds the labs until that is fixed', null);
+  dropWorld();
+  setPreferences({ preferences: { labsHeld: true } });
 }
 let worldDrop = false;
 function dropWorld() {
@@ -709,7 +692,8 @@ function timesEnv(j) {
   const limits = Object.create(null);
   testTable.timed(j.suite).forEach(function (r) {
     if (scripts.indexOf(r.script) === -1) return;
-    if (Number(r.ms) > 0) times[r.test] = Math.max(Number(times[r.test]) || 0, Number(r.ms));
+    const same = r.suiteHash === j.suiteHash && r.judged === (j.batch ? j.hashes[r.script] : j.scriptHash);
+    if (same && Number(r.ms) > 0) times[r.test] = Math.max(Number(times[r.test]) || 0, Number(r.ms));
     if (Number(r.limitMs) > 0) limits[r.test] = Math.max(Number(limits[r.test]) || 0, Number(r.limitMs));
   });
   if (!Object.keys(times).length && !Object.keys(limits).length) return {};
@@ -756,7 +740,8 @@ function processesOf(j) {
       const fits = function (c, direct) { const t = made[c]; if (t === undefined) return process.platform !== 'win32'; return t >= from && (!direct || t <= until); };
       const out = [];
       (function down(pid, direct) { (kids[pid] || []).forEach(function (c) { if (out.indexOf(c) === -1 && c !== process.pid && fits(String(c), direct)) { out.push(c); down(String(c), false); } }); }(String(j.kid.pid), true));
-      foldersIn(j.pids).map(Number).forEach(function (p) { if (p && p !== process.pid && p !== j.kid.pid && out.indexOf(p) === -1 && made[p] >= from && made[p] <= until) { out.push(p); (kids[p] || []).forEach(function (c) { if (out.indexOf(c) === -1) out.push(c); }); } });
+      const noted = function (p) { try { return fs.statSync(path.join(j.pids, String(p))).mtimeMs; } catch (e) { return 0; } };
+      foldersIn(j.pids).map(Number).forEach(function (p) { if (p && p !== process.pid && p !== j.kid.pid && out.indexOf(p) === -1 && made[p] >= from && made[p] <= until && made[p] <= noted(p) + 1000) { out.push(p); (kids[p] || []).forEach(function (c) { if (out.indexOf(c) === -1) out.push(c); }); } });
       resolve(out);
     });
   });
@@ -800,7 +785,7 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
   const now = Date.now();
   const was = testTable.current(script, suite, name);
   const same = !!was && !!was.verified === !!verified;
-  const had = was && !(ownHash && was.testHash && was.testHash !== ownHash) ? Number(was.ms) || 0 : 0;
+  const had = was && was.judged === scriptHash && was.suiteHash === suiteHash && !(ownHash && was.testHash && was.testHash !== ownHash) ? Number(was.ms) || 0 : 0;
   const took = Math.floor(Number(runMs)) || 0;
   const ms = verified && took > 0 ? (had > 0 ? Math.min(had, took) : took) : had;
   const limitMs = was ? Number(was.limitMs) || 0 : 0;

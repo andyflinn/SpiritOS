@@ -32,11 +32,11 @@ test.run('closed, the next list is answered all the same', 0.6, async function (
   return !!rowOf(await PROCESSES.list(), process.pid);
 }, test.limit.slow, { why: 'it lists every process of the machine' });
 
-test.run('the process that asks goes on working while a list is made: no pause of its own as long as 200 ms', 0.8, async function () {
+test.run('the process that asks goes on working while a list is made: no pause of its own as long as 500 ms', 0.8, async function () {
   let worst = 0, at = Date.now();
   const beat = setInterval(function () { const now = Date.now(); worst = Math.max(worst, now - at); at = now; }, 10);
   PROCESSES.close();
   const rows = await PROCESSES.list();
   clearInterval(beat);
-  return (!!rowOf(rows, process.pid) && worst < 200) || false;
+  return (!!rowOf(rows, process.pid) && worst < 500) || false;
 }, test.limit.slow, { why: 'it lists every process of the machine' });

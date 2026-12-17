@@ -253,6 +253,8 @@ test.over = function (title, severity, files, judge, limitMs, opts) {
   start();
   wake();
 };
+const WAIT_MAX_MS = 50000;
+test.waits = function (p) { const t = current; const w = Promise.resolve(p); if (t && !t.done && t.waits) t.waits(w); return w; };
 test.after = function (fn) { afters.push(fn); start(); };
 
 let current = null;
@@ -312,7 +314,7 @@ function limitOf(t) {
   const fixed = Number(t.limit) > 0 ? Number(t.limit) : test.limit.quick;
   const best = Number(bestTimes()[t.title]);
   if (!(best > 0)) return fixed;
-  return Math.min(fixed, Math.max(TIMED_FLOOR_MS, Math.ceil(best * TIMED_FACTOR)));
+  return Math.min(fixed, Math.max(TIMED_FLOOR_MS, Math.ceil(best * TIMED_FACTOR), Math.ceil(fixed / 2)));
 }
 
 function one(t) {
@@ -322,8 +324,22 @@ function one(t) {
     const limit = limitOf(t);
     const unsaid = Number(t.limit) > test.limit.quick && !t.why;
     const hung = function () { settle(t, { pass: false, crash: true, hung: true }); };
-    const timer = ownTimeout(hung, limit);
-    const began = Date.now();
+    let timer = ownTimeout(hung, limit);
+    let began = Date.now();
+    let waits = 0;
+    let since = 0;
+    const on = function () {
+      waits -= 1;
+      if (waits > 0 || t.done) return;
+      began += Date.now() - since;
+      timer = ownTimeout(hung, Math.max(0, limit - (Date.now() - began)));
+    };
+    t.waits = function (p) {
+      if (waits === 0) { since = Date.now(); clearTimeout(timer); }
+      waits += 1;
+      const late = ownTimeout(hung, WAIT_MAX_MS);
+      p.then(function () { clearTimeout(late); on(); }, function () { clearTimeout(late); on(); });
+    };
     const late = function () { return Date.now() - began > limit; };
     let answered;
     try { answered = Promise.resolve(t.body()); } catch (e) { answered = Promise.reject(e); }

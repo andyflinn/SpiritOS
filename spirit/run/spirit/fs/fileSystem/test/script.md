@@ -39,12 +39,8 @@ tree's `spirit/state/`. Nothing is written into the checkout.
 
 ### Requirements
 
-- Through a link outside `spirit/` to `spirit/state/` (a junction, which a plain Windows user may make): fileServable refuses,
-  loadFile and statFile answer null, saveFile answers `ok: false` and writes nothing into `spirit/state/`.
-- A link outside `spirit/` to a file in `spirit/state/`: fileServable refuses, loadFile answers null. Where such a link cannot
-  be made because the system refuses it (EPERM, a plain Windows user), no one running as the node's user can plant one, and
-  that refusal passes; any other failure to make it is red.
-- A second name of a file in `spirit/state/`, a hard link: fileServable refuses, loadFile and statFile answer null.
+- Through a link outside `spirit/` to `spirit/state/` (a junction, which a plain Windows user may make) saveFile answers `ok: false` and writes nothing into `spirit/state/`.
+- A read no longer looks for links or second names (Andy, 2026-12-17: *"i don't think sym links should be allowed in SpiritOS, it's too complicated. and doesn't work the same on different platforms."*): no verb of the node can make one.
 
 ## Everything on github is served, state is not (goal/G49.70)
 
@@ -54,4 +50,5 @@ Andy, 2026-12-15: *"fileServable MUST be adjusted to serve anything that can als
 
 - Every file of the tree is served to a browser, `spirit/server/` and every `server/` folder included, so a page can show a server's `test/script.json`.
 - `spirit/state/`, `relay-state`, and a sidecar's own path stay refused.
+- `fileServable` answers from the path alone and never touches the disc (Andy, 2026-12-17: *"fileServable is not allowed to touch disc. it can derive an answer from the input string easily."*, *"i don't think sym links should be allowed in SpiritOS"*). It is asked for every file row of every page that opens: the two trips to the disc per row held the node still for half a second per page on Windows.
 - The tricks on a served name stay refused: an 8.3 short name, a trailing dot, `::$DATA` (wsl's red holds the tracked server files served; the tests that said a server folder is refused are gone).

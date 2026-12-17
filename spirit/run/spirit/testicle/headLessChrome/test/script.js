@@ -104,8 +104,8 @@ test.run('lab holds six personal nodes, personal1 to personal6, and its two rela
   let P = null; try { P = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').POOLS; } catch (e) { return false; }
   return (!!P && JSON.stringify(P.node) === JSON.stringify(PERSONAL) && JSON.stringify(P.relay) === JSON.stringify(['relay1', 'relay2'])) || false;
 }, test.limit.quick);
-function inChild(code, ms) {
-  const kid = spawn(process.execPath, ['-e', 'const H = require(' + JSON.stringify(HELPER) + ');' + code], { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'] });
+function inChild(code, ms, env) {
+  const kid = spawn(process.execPath, ['-e', 'const H = require(' + JSON.stringify(HELPER) + ');' + code], { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, env || {}) });
   let out = '';
   kid.stdout.on('data', function (d) { out += d; });
   return within(new Promise(function (r) { kid.on('close', function () { const m = /@@(.*)/.exec(out); try { r(m ? JSON.parse(m[1]) : { error: true }); } catch (e) { r({ error: true }); } }); }), ms);
@@ -141,7 +141,7 @@ test.after(unplant);
 test.run('with a git lock left in lab\'s repo and no git running, lab still hands out a node, and the lock is gone', 0.4, async function () {
   const at = path.join(LAB_GIT, 'index.lock');
   if (!plantLock(at)) { unplant(); return false; }
-  const r = await inChild('const t = H.scratchTree(); console.log("@@" + JSON.stringify({ name: t.name || "" })); setTimeout(function () { process.exit(0); }, 200);', 120000);
+  const r = await inChild('const t = H.scratchTree(); console.log("@@" + JSON.stringify({ name: t.name || "" })); setTimeout(function () { process.exit(0); }, 200);', 120000, { SPIRIT_LAB_SHA: '', SPIRIT_LAB_HEAD: '' });
   const gone = !fs.existsSync(at);
   unplant();
   return (!!r && r !== 'waiting' && !r.error && !!r.name && gone) || false;
@@ -263,9 +263,9 @@ const callApp = function (verb, args) {
 test.after(function () { try { if (PUB.node) return PUB.node.release(); } catch (e) {  } });
 test.run('standIn stands an app\'s server in on a scratch node: its verb answers the fixed answer given', 0.4, async function () {
   PUB.H = require(HELPER);
-  PUB.node = await PUB.H.scratchNode({ servers: ['spirit.app.testicle'], before: function (run) { PUB.H.standIn(run, 'spirit.app.testicle', { preferences: { interactive: false } }); } });
+  PUB.node = await PUB.H.scratchNode({ servers: ['spirit.app.testicle'], before: function (run) { PUB.H.standIn(run, 'spirit.app.testicle', { preferences: { preferences: { interactive: false, scriptJson: false, labsHeld: false } } }); } });
   if (!PUB.node || !PUB.node.up) return false;
-  const ok = await PUB.H.until(function () { return callApp('spirit.app.testicle.preferences', {}).then(function (p) { const v = p && (p.body || p); return !!v && v.interactive === false; }); }, 30000);
+  const ok = await PUB.H.until(function () { return callApp('spirit.app.testicle.preferences', {}).then(function (p) { const v = p && (p.body || p); return !!v && !!v.preferences && v.preferences.interactive === false; }); }, 30000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it starts a scratch node with a stood-in server' });
 test.run('publisher plays its steps through spirit.publish: each lands on the app\'s job, in order, before the next is sent', 0.4, async function () {
@@ -419,16 +419,33 @@ test.run('the next run to ask gets the node reset: what the run before it left i
   const answers = await fetch(w.said.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"call":"spirit.branch","args":{}}' }).then(function (x) { return x.status; }, function () { return 0; });
   return next.up === true && answers === 200 && !w.there();
 }, test.limit.long, { why: 'it resets the node of a world' });
+test.run('what the run before did to the files of the tree is undone too: a source file it overwrote is as it was, a file and a folder it left are gone, and the key pair stays', 0.9, async function () {
+  const w = await askedWorld();
+  if (!w.said.ask) return false;
+  const fs = require('fs');
+  const at = function (rel) { return require('path').join(w.said.run, rel); };
+  const FILE = 'spirit/type/string/file/script.js';
+  const was = fs.readFileSync(at(FILE), 'utf8');
+  const key = fs.readFileSync(at('spirit/state/identity.json'), 'utf8');
+  await w.by('run that writes');
+  fs.writeFileSync(at(FILE), 'x'.repeat(1000));
+  fs.writeFileSync(at('zzleft.txt'), 'x');
+  fs.mkdirSync(at('spirit/zzleft/deep'), { recursive: true });
+  const next = await w.by('run two again');
+  return (next.up === true && fs.readFileSync(at(FILE), 'utf8') === was && !fs.existsSync(at('zzleft.txt')) && !fs.existsSync(at('spirit/zzleft')) && fs.readFileSync(at('spirit/state/identity.json'), 'utf8') === key) || false;
+}, test.limit.long, { why: 'it resets the node of a world twice' });
 test.run('a node that does not come back is said on the world\'s output as one line, with the run that asked and the run before it', 0.7, async function () {
   const w = await askedWorld();
   if (!w.said.ask) return false;
   const fs = require('fs');
-  const file = require('path').join(w.said.run, 'spirit', 'server', 'script.js');
-  fs.writeFileSync(file, 'process.exit(1);\n');
-  const got = await w.by('run three');
+  const file = require('path').join(w.said.run, '..', '..', '.git');
+  const was = fs.readFileSync(file);
+  fs.writeFileSync(file, 'z'.repeat(was.length), { flag: 'r+' });
+  let got = {};
+  try { got = await w.by('run three'); } finally { fs.writeFileSync(file, was, { flag: 'r+' }); }
   const said = JSON.parse((/@@BROKEN (.*)\n/.exec(w.buf) || [])[1] || '{}');
-  return got.up === false && said.run === 'run three' && said.after === 'run two';
-}, test.limit.long, { why: 'it waits until a node that cannot start is given up' });
+  return got.up === false && said.run === 'run three' && said.after === 'run two again';
+}, test.limit.long, { why: 'it waits until a node whose tree cannot be put back is given up' });
 test.run('standInOn stands an app\'s server in on the provided node and puts the real one back after: its verb answers the fixed answer, then the file is as before and the verb gone', 0.6, async function () {
   const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
   const node = await H.providedNode({});

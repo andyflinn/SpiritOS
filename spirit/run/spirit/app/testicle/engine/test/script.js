@@ -331,7 +331,7 @@ let autoFrom = 0, rested = false;
 test.run('set to auto, preferences answers interactive false, and every owed fake runs until testicle rests', 0.8, async function () {
   if (!classified) return false;
   say(BRS, { tests: [{ title: 'browser answers', outcome: 'red' }] });
-  say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
+  say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 1200 }] });
   autoFrom = runlog().length;
   const r = await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   await until(function () { return Promise.resolve(ownStarts(autoFrom).length >= 3); }, 20000);
@@ -755,6 +755,22 @@ test.run('a suite run again after its tests were timed is handed SPIRIT_TEST_TIM
   runlog().filter(function (l) { return l.ev === 'start'; }).forEach(function (l) { if (seen[l.suite] && l.timed) again = true; seen[l.suite] = true; });
   return again || false;
 }, test.limit.quick);
+
+test.run('a best time holds for the script it was measured on: run again unchanged a suite is handed its times, and once its script changed it is handed none', 0.8, async function () {
+  if (!rested) return false;
+  const timedNow = async function (start) {
+    const from = runlog().length;
+    await start();
+    if (!(await until(function () { const n = startOf(NDS, from)[0]; return Promise.resolve(!!n && !!endOf(n)); }, 10000))) return null;
+    await idle(10000);
+    return startOf(NDS, from)[0].timed;
+  };
+  await idle(15000);
+  await timedNow(function () { return press(ND, NDS); });
+  const again = await timedNow(function () { return press(ND, NDS); });
+  const changed = await timedNow(function () { touch(ND); });
+  return again === true && changed === false;
+}, test.limit.long, { why: 'it waits for three runs' });
 
 const LITTER = 'it leaves nothing new in the run folder', STRAY = 'it leaves no temp folder behind';
 const dropTemp = function (suite) {
@@ -1985,8 +2001,21 @@ test.run('testicle declares scriptJson.clear among its verbs, beside runAll', 0.
 const CLEARED = T + 'test/script.json', CLEAREDBR = T + 'browser/test/script.json';
 const planted = function (rel) { try { return JSON.parse(fs.readFileSync(abs(rel), 'utf8')); } catch (e) { return undefined; } };
 let cleared = null;
+let notesKept = false;
+const keepNotes = function () {
+  if (notesKept) return;
+  notesKept = true;
+  (function walk(rel) {
+    fs.readdirSync(abs(rel), { withFileTypes: true }).forEach(function (d) {
+      const at = path.posix.join(rel, d.name);
+      if (d.isDirectory()) { if (d.name !== 'state' && d.name !== 'node_modules') walk(at); }
+      else if (d.name === 'script.json' && path.posix.basename(rel) === 'test') P.plant(at, fs.readFileSync(abs(at)));
+    });
+  }('spirit'));
+};
 test.run('scriptJson.clear keeps the spec root of every test/script.json and drops all else it holds, fact, cognitive and an old gaps root; a file with no spec root is deleted', 0.8, async function () {
   if (!up()) return false;
+  keepNotes();
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
   put(CLEARED, JSON.stringify({ spec: { segment: 'zz', title: 'zz spec', paragraph: 'kept' }, fact: { exposed: ['spirit.fs.loadFile'] }, cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'h', head: {}, gaps: [] }, gaps: { documentationJudged: { hash: 'old' } }, other: 'zz' }));

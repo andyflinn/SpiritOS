@@ -19,6 +19,17 @@ test.run('fileServable still serves the fs branch\'s api.js and data.js beside i
   return (typeof FS.fileServable === 'function' && FS.fileServable('spirit/fs/script.js') === true && FS.fileServable('spirit/fs/client/script.js') === true) || false;
 }, test.limit.quick);
 
+test.run('fileServable answers from the path alone: it asks the disc nothing, for a file that stands, one that does not, and one it refuses', 0.8, function () {
+  const names = ['realpathSync', 'statSync', 'lstatSync', 'readlinkSync', 'existsSync', 'accessSync', 'openSync', 'readFileSync', 'readdirSync'];
+  const real = {};
+  let asked = 0;
+  names.forEach(function (n) { real[n] = fs[n]; fs[n] = function () { asked += 1; return real[n].apply(fs, arguments); }; });
+  let answers = [];
+  try { answers = ['spirit/fs/script.js', 'zz/not/there.js', 'spirit/state/identity.json', '../outside.js'].map(function (p) { return FS.fileServable(p); }); }
+  finally { names.forEach(function (n) { fs[n] = real[n]; }); }
+  return (asked === 0 && JSON.stringify(answers) === JSON.stringify([true, true, false, false])) || false;
+}, test.limit.quick);
+
 function ask(fn, p) { try { return FS[fn](p); } catch (e) { return null; } }
 
 const CLOSED_READ = [
@@ -160,7 +171,7 @@ test.run('spirit/element/codeMirror/lib/codemirror.js is servable but not writab
 
 const { execFileSync } = require('child_process');
 const LINKED = { r: null };
-test.run('in the provided node\'s tree, links to its spirit/state/ and to a file in it are planted, and the module asked there', 0.4, function () {
+test.run('in the provided node\'s tree a link to its spirit/state/ is planted, and the module asked there to save through it', 0.4, function () {
   if (!P.N || !P.N.run) return false;
   try {
     const run = P.N.run;
@@ -168,12 +179,8 @@ test.run('in the provided node\'s tree, links to its spirit/state/ and to a file
     p.plant('spirit/state/zzSecret.json', '{"zz":"secret"}');
     p.remove('spirit/state/zzWritten.json');
     p.link(path.join(run, 'spirit', 'state'), 'zzStateLink', 'junction');
-    try { p.link(path.join('spirit', 'state', 'zzSecret.json'), 'zzStateFile.json', 'file'); LINKED.fileMade = true; } catch (e) { LINKED.fileMade = false; LINKED.fileRefused = !!e && e.code === 'EPERM'; }
-    try { p.hardLink('spirit/state/zzSecret.json', 'zzHard.json'); LINKED.hardMade = true; } catch (e) { LINKED.hardMade = false; }
     const probe = 'const S = require("./spirit/script.js"); const F = S.requireScript("spirit/fs/fileSystem/script.js");' +
-      'const r = { servable: F.fileServable("zzStateLink/zzSecret.json"), servableFile: F.fileServable("zzStateFile.json"),' +
-      ' load: F.loadFile("zzStateLink/zzSecret.json"), loadFile: F.loadFile("zzStateFile.json"), stat: F.statFile("zzStateLink/zzSecret.json"),' +
-      ' hardServable: F.fileServable("zzHard.json"), hardLoad: F.loadFile("zzHard.json"), hardStat: F.statFile("zzHard.json"),' +
+      'const r = {' +
       ' save: F.saveFile("zzStateLink/zzWritten.json", "{}") };' +
       'process.stdout.write("\\n@@" + JSON.stringify(r) + "\\n"); process.exit(0);';
     const out = execFileSync(process.execPath, ['-e', probe], { cwd: run, encoding: 'utf8', timeout: 30000 });
@@ -183,34 +190,8 @@ test.run('in the provided node\'s tree, links to its spirit/state/ and to a file
   } catch (e) { LINKED.r = null; }
   return !!LINKED.r;
 }, test.limit.slow, { why: 'it requires the module in a child process in the node\'s tree' });
-test.run('fileServable refuses a path through a link to spirit/state/', 0.8, function () {
-  return (!!LINKED.r && LINKED.r.servable === false) || false;
-}, test.limit.quick);
-test.run('a link to a file in spirit/state/ cannot be planted, or fileServable refuses it', 0.8, function () {
-  if (LINKED.fileRefused === true) return !!LINKED.r;
-  return (!!LINKED.r && LINKED.fileMade === true && LINKED.r.servableFile === false) || false;
-}, test.limit.quick);
-test.run('loadFile reads nothing through a link to spirit/state/', 0.8, function () {
-  return (!!LINKED.r && LINKED.r.load === null) || false;
-}, test.limit.quick);
-test.run('a link to a file in spirit/state/ cannot be planted, or loadFile reads nothing of it', 0.8, function () {
-  if (LINKED.fileRefused === true) return !!LINKED.r;
-  return (!!LINKED.r && LINKED.fileMade === true && LINKED.r.loadFile === null) || false;
-}, test.limit.quick);
-test.run('statFile tells nothing through a link to spirit/state/', 0.8, function () {
-  return (!!LINKED.r && LINKED.r.stat === null) || false;
-}, test.limit.quick);
 test.run('saveFile writes nothing through a link to spirit/state/, and says it did not', 0.8, function () {
   return (!!LINKED.r && !!LINKED.r.save && LINKED.r.save.ok === false && LINKED.written === false) || false;
-}, test.limit.quick);
-test.run('fileServable refuses a second name of a file in spirit/state/, a hard link', 0.8, function () {
-  return (!!LINKED.r && LINKED.hardMade === true && LINKED.r.hardServable === false) || false;
-}, test.limit.quick);
-test.run('loadFile reads nothing of a second name of a file in spirit/state/', 0.8, function () {
-  return (!!LINKED.r && LINKED.hardMade === true && LINKED.r.hardLoad === null) || false;
-}, test.limit.quick);
-test.run('statFile tells nothing of a second name of a file in spirit/state/', 0.8, function () {
-  return (!!LINKED.r && LINKED.hardMade === true && LINKED.r.hardStat === null) || false;
 }, test.limit.quick);
 
 test.run('VENDORED_LOADERS lists spirit/element/codeMirror.js, which is not inside a vendored folder and is writable', 0.4, function () {

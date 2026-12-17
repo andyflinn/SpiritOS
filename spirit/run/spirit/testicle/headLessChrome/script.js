@@ -162,7 +162,8 @@ function takeNode() {
   if (!at) return Promise.resolve(true);
   const mark = process.env.SPIRIT_TESTICLE_RUN || String(process.pid);
   if (!takenNode) takenNode = fetch(at, { method: 'POST', body: mark }).then(function (r) { return r.json(); }).then(function (a) { return !!(a && a.up); }, function () { return false; });
-  return takenNode;
+  const reporter = require.cache[path.join(RUN, 'spirit', 'testicle', 'testReport', 'script.js')];
+  return reporter && reporter.exports && typeof reporter.exports.waits === 'function' ? reporter.exports.waits(takenNode) : takenNode;
 }
 async function handed(opts) {
   const ready = await takeNode();
@@ -220,7 +221,7 @@ async function scratchNode(o) {
     fs.writeFileSync(path.join(dir, 'node.json'), JSON.stringify({ active: true }));
   });
   if (typeof opts.before === 'function') await opts.before(run);
-  const n = { root: lab.root, run: run, name: lab.name, base: '', port: opts.port || 0, child: null, up: false, debug: false };
+  const n = { root: lab.root, run: run, name: lab.name, sha: lab.sha, base: '', port: opts.port || 0, child: null, up: false, debug: false };
   n.start = async function () {
     const s = await startNode(lab, n.port);
     Object.assign(n, s);
@@ -539,9 +540,11 @@ if (require.main === module && process.argv.indexOf('--world') !== -1) {
       const quiet = await until(function () { return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"call":"spirit.branch","args":{}}' }).then(function () { return false; }, function () { return true; }); }, 10000);
       if (!quiet) return false;
       const state = path.join(node.run, 'spirit', 'state');
-      let names = [];
-      try { names = fs.readdirSync(state); } catch (e) { names = []; }
-      names.filter(function (n) { return KEEP.indexOf(n) === -1; }).forEach(function (n) { try { fs.rmSync(path.join(state, n), { recursive: true, force: true }); } catch (e) {  } });
+      const kept = KEEP.map(function (n) { try { return fs.readFileSync(path.join(state, n)); } catch (e) { return null; } });
+      await LAB.get().reset(node.name, node.sha);
+      try { fs.rmSync(state, { recursive: true, force: true }); } catch (e) {  }
+      fs.mkdirSync(state, { recursive: true });
+      KEEP.forEach(function (n, i) { if (kept[i] !== null) fs.writeFileSync(path.join(state, n), kept[i]); });
       return node.start();
     };
     let heard = '';

@@ -79,15 +79,19 @@ function canonicalPath(filePath) {
 
 const ALIAS_SEGMENT = /~\d|:|[. ]$/;
 const NODE_STATE = /(^|\/)spirit\/state(\/|$)/;
-function gatePath(filePath) {
-  const canonical = canonicalPath(filePath);
+function plainPath(canonical) {
   if (canonical === null) return null;
   if (canonical.split('/').some(function (s) { return ALIAS_SEGMENT.test(s); })) return null;
   return canonical.toLowerCase();
 }
 
+function writtenPath(filePath) {
+  const resolved = typeof filePath === 'string' ? fsPath(ROOT_DIR, filePath) : null;
+  return resolved ? path.relative(ROOT_DIR, resolved).replace(/\\/g, '/') : null;
+}
+
 function fileWritable(filePath, owner) {
-  const canonical = gatePath(filePath);
+  const canonical = plainPath(canonicalPath(filePath));
   if (canonical === null) return false;
   if (owner === true) return !NODE_STATE.test(canonical);
   if (canonical.endsWith(SIDECAR_SUFFIX)) return false;
@@ -99,7 +103,7 @@ function fileWritable(filePath, owner) {
 }
 
 function fileServable(filePath, owner) {
-  const canonical = gatePath(filePath);
+  const canonical = plainPath(writtenPath(filePath));
   if (canonical === null) return false;
   if (owner === true) return true;
   if (canonical.endsWith(SIDECAR_SUFFIX)) return false;
