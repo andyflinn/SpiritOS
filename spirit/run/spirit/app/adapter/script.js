@@ -187,9 +187,9 @@ function createAppClient(opts) {
     serve: function (name, on) {
       const n = String(name || '');
       const row = Object.prototype.hasOwnProperty.call(table, n) ? table[n] : null;
-      if (!row || !row.oneShot) return false;
+      if (!row) return false;
       row.off = on === false;
-      log((row.off ? 'not served: ' : 'one-shot app: ') + n);
+      log((row.off ? 'not served: ' : row.oneShot ? 'one-shot app: ' : 'server process: ') + n);
       return true;
     },
   };

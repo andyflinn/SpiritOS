@@ -400,7 +400,7 @@ function installJobs(port) {
     const live = !!now && !TERMINAL_STATUSES.has(now.status);
     const want = appServes(rootDir, dir);
     if (want && !live) startAppServer(rootDir, serverHost.client, dir);
-    else if (!want && live) { cancelJob(job.id); nodeServers.delete(dir); }
+    else if (!want && live) { cancelJob(job.id); nodeServers.delete(dir); if (typeof serverHost.client.serve === 'function') serverHost.client.serve(idOf(dir), false); }
   }
 
   function startStatsJob(options) {

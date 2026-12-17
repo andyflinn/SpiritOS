@@ -58,6 +58,14 @@ const alive = function (pid) { try { process.kill(Number(pid), 0); return true; 
 const LONGAPP = 'spirit/app/testicle/cognitive/job/gaps';
 const DEEP = '/' + 'zzDeepFolder/'.repeat(25) + 'spirit/run';
 const doorOf = function (root, dir) { return SPIRIT.requireScript('spirit/app/adapter/script.js').pipePathFor(root, dir, 'linux'); };
+test.run('a permanent app switched off is served no more, and registered again it is served', 0.6, function () {
+  const C = SPIRIT.requireScript('spirit/app/adapter/script.js').createAppClient({});
+  const n = 'spirit.app.zzoff';
+  const taken = C.register(n, path.join(os.tmpdir(), 'zzoff.sock'));
+  const off = C.serve(n, false) && C.served().indexOf(n) === -1 && C.servers().indexOf(n) === -1;
+  const back = C.register(n, path.join(os.tmpdir(), 'zzoff.sock')) && C.served().indexOf(n) !== -1 && C.servers().indexOf(n) !== -1;
+  return (taken && off && back) || false;
+}, test.limit.quick);
 test.run('on Linux an app\'s door path is at most 107 characters, however deep the checkout stands', 0.4, function () {
   const a = doorOf(DEEP, LONGAPP);
   const b = doorOf('/zzRoot', LONGAPP);

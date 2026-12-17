@@ -67,3 +67,7 @@ Andy: *"even a cgi may publish multiple event when responding to a request, the 
 - A run in progress has no limit.
 
 - The early check of a one-shot's request also runs when the verb's request is one type's path (goal/G49.70), checked against that type's members.
+
+### A permanent app switched off is served no more (goal/G49.70)
+
+- `serve(name, false)` takes any registered app out of `served()` and `servers()`, a permanent one as a one-shot one; the job engine calls it when an app switched off has its server stopped, so `spirit.branch` and `spirit.verb` name the app no more. Registering it again, when it is switched on, serves it again.

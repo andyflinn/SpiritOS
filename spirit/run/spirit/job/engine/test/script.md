@@ -119,6 +119,7 @@ Never a live node.
 
 After each, the layout holds (every app's folder only `node.json`, `cache/`, `data/`, `door.sock`; no `run:/relay-state`):
 - an app server switched off and on again (the first the tree's manifests give, none named);
+  its server stopped, the node's app client is told it is served no more (goal/G49.70), and spirit.branch leaves it out;
 - the node killed (SIGKILL) and started again on the same tree, every app server starting again;
 - `app.active` with names of no app (`..`, `../..`, `relay-state`, `process`, `../relay-state`, `zzserve/../../x`, `.`,
   empty, `con`, `zzserve/`, `a b`, `__proto__`): every one refused, and no folder appears at the run root;
