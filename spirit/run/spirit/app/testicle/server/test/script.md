@@ -10,7 +10,7 @@ nothing by itself.
 ## Requirements
 
 - It serves script.get, script.search, script.set, suite.search, suite.set, testicle.search, testicle.result, testicle.rename,
-  testicle.hold, run, busy, preferences, subscribe and unsubscribe; none is refused as a verb it has not.
+  testicle.hold, run, run.red, busy, preferences, subscribe and unsubscribe; none is refused as a verb it has not.
 - An op among a verb's arguments is refused at the door.
 - script.search (goal/G49.58, box v54) reads testicle's script table: with no words it answers a payload of rows, more a boolean; its items are keyed by the script path, the label the row without hash and without deleted; the full path of a
   script the file cache lacks (testicle's own server, spirit/app/testicle/server/script.js, inside the node's scope) or of a servable one is listed first.

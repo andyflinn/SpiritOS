@@ -1650,6 +1650,29 @@ test.run('runAll asked while a run goes on ends that run\'s process, and the who
   await idle(60000);
   return (!!on && !!ended && !!again) || false;
 }, test.limit.long, { why: 'it starts a slow run, asks for runAll in the middle and waits for the end' });
+test.run('run.red runs again a pair that holds a red row, though nothing changed, and starts no suite that held no red row (Andy: "runRed")', 0.8, async function () {
+  if (!up()) return false;
+  say(NONES, { tests: [{ title: 'none is red for run red', outcome: 'red' }] });
+  await idle(30000);
+  await press(NONE, NONES);
+  await idle(30000);
+  let redSuites = [];
+  try { const d = db(); redSuites = d.prepare('SELECT DISTINCT suite FROM testicle WHERE current = 1 AND verified = 0').all().map(function (x) { return x.suite; }); d.close(); } catch (e) { redSuites = []; }
+  const from = runlog().length;
+  const r = await ask('run.red', {});
+  const ran = await until(function () { return Promise.resolve(starts(from).some(function (l) { return l.suite === NONES; })); }, 60000);
+  await idle(60000);
+  const others = starts(from).filter(function (l) { return redSuites.indexOf(l.suite) === -1; });
+  say(NONES, { tests: [{ title: 'none takes longest', outcome: 'slow', ms: 600 }] });
+  return (r.status === 200 && !!ran && others.length === 0) || false;
+}, test.limit.long, { why: 'it turns one own suite red, asks for run red and waits for the end' });
+test.run('run.red.json sits beside run.all.json in testicle\'s folder, names a description, takes no argument and answers started', 0.4, function () {
+  try {
+    const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'run.red.json'), 'utf8'));
+    const all = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'run.all.json'), 'utf8'));
+    return (typeof d.description === 'string' && d.description.length > 0 && d.request === all.request && d.reply === all.reply) || false;
+  } catch (e) { return false; }
+}, test.limit.quick);
 test.run('run.all.cancel.json sits beside run.all.json in testicle\'s folder, names a description and takes no argument', 0.4, function () {
   try {
     const d = VR.shaped(JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'run.all.cancel.json'), 'utf8')));

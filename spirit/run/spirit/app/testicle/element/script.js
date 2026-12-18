@@ -179,7 +179,7 @@
     }
     function makeRun(box) {
       box.className = 'fill';
-      box.innerHTML = '<div data-run="all"></div><div data-run="publish"></div><div data-run="gaps"></div><div data-run="clear"></div>';
+      box.innerHTML = '<div data-run="all"></div><div data-run="red"></div><div data-run="publish"></div><div data-run="gaps"></div><div data-run="clear"></div>';
       var T = ANSWER['spirit/app/testicle/script.js'];
       var jobsNow = ANSWER['spirit/job/script.js'] && ANSWER['spirit/job/script.js'].client;
       var bound = [];
@@ -234,6 +234,9 @@
       bindJobRow(box.querySelector('[data-run="all"]'), '🏃‍♂️', 'Run All Suites', 'spirit.app.testicle.job.run',
         function () { return T['run.all']({}); },
         function () { return typeof T['run.all.cancel'] === 'function' ? T['run.all.cancel']({}) : undefined; }, true);
+      var redRow = ANSWER['spirit/element/rowForm/script.js'].create(box.querySelector('[data-run="red"]'), { icon: '🔴', button: 'Run Red', press: function () {
+        return Promise.resolve(T['run.red']({})).then(function () { redRow.span.textContent = 'started'; }, function () { redRow.span.textContent = 'failed'; });
+      } });
       bindJobRow(box.querySelector('[data-run="publish"]'), '📝', 'Publish Data', 'spirit.app.testicle.job.publishdata',
         function () { return ANSWER['spirit/app/testicle/job/publishdata/script.js'].run({}); },
         function () { return ANSWER['spirit/job/script.js'].cancel({ id: 'spirit.app.testicle.job.publishdata' }); });

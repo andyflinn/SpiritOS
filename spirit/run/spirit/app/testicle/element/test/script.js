@@ -1017,26 +1017,26 @@ async function openRunPanel() {
   if (((await T('leftForms()')) || 0) > 0) return true;
   return !!(await T('pressIcon("🏃‍♂️")'));
 }
-test.run('pressing the run icon opens a panel in the left pane in auto holding three row forms, one to start runAll, one to start the cognitive tests and one to publish data', 0.4, async function () {
+test.run('pressing the run icon opens a panel in the left pane in auto holding four row forms, one to start runAll, one to run the red pairs again, one to start the cognitive tests and one to publish data', 0.4, async function () {
   if (!face()) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: false } });
   if (!(await openRunPanel())) return false;
-  return !!(await waitFor('leftForms() === 3', 10000)) || false;
+  return !!(await waitFor('leftForms() === 4', 10000)) || false;
 }, test.limit.slow, { why: 'it presses the icon and waits for the panel' });
-test.run('the run panel as drawn: the rows Run All Suites, Publish Data and Identify Gaps as buttons, and no dropdown, no select, no field to choose a job or a script (Andy: "A BUTTON TO RUN A SPECIFIC JOB")', 0.9, async function () {
+test.run('the run panel as drawn: the rows Run All Suites, Run Red, Publish Data and Identify Gaps as buttons, and no dropdown, no select, no field to choose a job or a script (Andy: "A BUTTON TO RUN A SPECIFIC JOB")', 0.9, async function () {
   if (!face()) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: false } });
   if (!(await openRunPanel())) return false;
-  if (!(await waitFor('leftForms() === 3', 10000))) return false;
+  if (!(await waitFor('leftForms() === 4', 10000))) return false;
   const r = await c.evaluate('(function () { var l = window.__t.left(); if (!l) return null; var seen = function (e) { return e.getClientRects().length > 0; }; var q = function (sel) { return Array.prototype.slice.call(l.querySelectorAll(sel)).filter(seen); }; var words = q("button").map(function (b) { return String(b.innerText || b.textContent || "").trim(); }); return { fields: q("select, input, textarea, [role=combobox], [role=listbox], [class*=dropdown], [class*=search]").length, words: words, text: String(l.innerText || "") }; }())');
-  return (!!r && r.fields === 0 && r.words.indexOf('Run All Suites') !== -1 && r.words.indexOf('Publish Data') !== -1 && r.words.indexOf('Identify Gaps') !== -1 && r.text.indexOf('Doc staleness') === -1 && r.text.indexOf('choose a script') === -1) || false;
+  return (!!r && r.fields === 0 && r.words.indexOf('Run All Suites') !== -1 && r.words.indexOf('Run Red') !== -1 && r.words.indexOf('Publish Data') !== -1 && r.words.indexOf('Identify Gaps') !== -1 && r.text.indexOf('Doc staleness') === -1 && r.text.indexOf('choose a script') === -1) || false;
 }, test.limit.slow, { why: 'it presses the icon and reads the panel' });
 const PUBBTN = '(function () { var l = window.__t.left(); if (!l) return null; var seen = function (e) { return !!e && e.getClientRects().length > 0; }; var bs = Array.prototype.slice.call(l.querySelectorAll("button")).filter(seen); var b = bs.filter(function (x) { return /publish/i.test(String(x.innerText || x.textContent || "")); })[0]; if (!b) return null; window.__zzPub = b; return String(b.innerText || b.textContent || "").trim(); }())';
 test.run('the run panel holds a button Publish Data in a row form beside Run All Suites: an icon and the button, and no line of words while idle', 0.8, async function () {
   if (!face()) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: false } });
   if (!(await openRunPanel())) return false;
-  if (!(await waitFor('leftForms() === 3', 10000))) return false;
+  if (!(await waitFor('leftForms() === 4', 10000))) return false;
   const ok = await until(function () { return c.evaluate(PUBBTN).then(function (r) { return !!r; }); }, 10000);
   if (!ok) return false;
   const r = await c.evaluate('(function () { var b = window.__zzPub; if (!b || !b.isConnected) return null; var f = b.closest(".shell-row-form"); if (!f) return { form: false }; var span = f.querySelector(".shell-row-form-span"); var l = window.__t.left(); return { form: true, words: String((span && span.textContent) || "").trim().length, icon: !!f.querySelector(".shell-icon, [class*=icon]"), name: String(b.innerText || b.textContent || "").trim() }; }())');
@@ -1162,24 +1162,24 @@ async function startedRun() {
   if (!(await until(function () { return runRow().then(function (r) { return !!r; }); }, 10000))) return false;
   return await feedPub(runningRun()) || false;
 }
-test.run('the run panel holds the rows Run All Suites, Publish Data, Identify Gaps and Erase All Data in that order, in manual', 0.8, async function () {
+test.run('the run panel holds the rows Run All Suites, Run Red, Publish Data, Identify Gaps and Erase All Data in that order, in manual', 0.8, async function () {
   if (!face()) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
   if (!(await openRunPanel())) return false;
-  if (!(await waitFor('leftForms() >= 4', 10000))) return false;
+  if (!(await waitFor('leftForms() >= 5', 10000))) return false;
   const words = await c.evaluate('(function () { var l = window.__t.left(); var seen = function (e) { return e.getClientRects().length > 0; }; return Array.prototype.slice.call(l.querySelectorAll("button")).filter(seen).map(function (b) { return String(b.innerText || b.textContent || "").trim(); }); }())');
-  const at = ['Run All Suites', 'Publish Data', 'Identify Gaps', 'Erase All Data'].map(function (w) { return (words || []).indexOf(w); });
+  const at = ['Run All Suites', 'Run Red', 'Publish Data', 'Identify Gaps', 'Erase All Data'].map(function (w) { return (words || []).indexOf(w); });
   return (at.every(function (n) { return n !== -1; }) && at.every(function (n, i) { return i === 0 || n > at[i - 1]; })) || false;
 }, test.limit.slow, { why: 'it presses the icon and reads the panel' });
 test.run('no row of the run panel shows a line of words while idle, and no row says Run all, Clear generated info or Gaps', 0.8, async function () {
   if (!face()) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
   if (!(await openRunPanel())) return false;
-  if (!(await waitFor('leftForms() >= 4', 10000))) return false;
-  const READ = '(function () { var l = window.__t.left(); var names = ["Run All Suites", "Publish Data", "Identify Gaps", "Erase All Data"]; var forms = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (f) { return Array.prototype.slice.call(f.querySelectorAll("button")).some(function (b) { return names.indexOf(String(b.innerText || b.textContent || "").trim()) !== -1; }); }); return { rows: forms.length, spans: forms.map(function (f) { var x = f.querySelector(".shell-row-form-span"); return String((x && x.textContent) || "").trim(); }), text: String(l.innerText || "") }; }())';
-  await until(function () { return c.evaluate(READ).then(function (r) { return !!r && r.rows >= 4 && r.spans.every(function (t) { return t === ''; }); }); }, 10000);
+  if (!(await waitFor('leftForms() >= 5', 10000))) return false;
+  const READ = '(function () { var l = window.__t.left(); var names = ["Run All Suites", "Run Red", "Publish Data", "Identify Gaps", "Erase All Data"]; var forms = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (f) { return Array.prototype.slice.call(f.querySelectorAll("button")).some(function (b) { return names.indexOf(String(b.innerText || b.textContent || "").trim()) !== -1; }); }); return { rows: forms.length, spans: forms.map(function (f) { var x = f.querySelector(".shell-row-form-span"); return String((x && x.textContent) || "").trim(); }), text: String(l.innerText || "") }; }())';
+  await until(function () { return c.evaluate(READ).then(function (r) { return !!r && r.rows >= 5 && r.spans.every(function (t) { return t === ''; }); }); }, 10000);
   const r = await c.evaluate(READ);
-  return (!!r && r.rows >= 4 && r.spans.every(function (t) { return t === ''; }) && !/Run all\b|Clear generated info|Every suite|Measures this platform|Wipes what/.test(r.text)) || false;
+  return (!!r && r.rows >= 5 && r.spans.every(function (t) { return t === ''; }) && !/Run all\b|Clear generated info|Every suite|Measures this platform|Wipes what/.test(r.text)) || false;
 }, test.limit.slow, { why: 'it presses the icon and reads the panel' });
 test.run('while the suite run job runs, the Run All Suites row offers only Cancel, with no words', 0.8, async function () {
   if (!(await startedRun())) return false;
@@ -1269,7 +1269,7 @@ test.run('in manual, the run panel holds a button Erase All Data beside the runA
   if (!face()) return false;
   await call(N.base, 'spirit.app.testicle.preferences', { preferences: { interactive: true } });
   if (!(await openRunPanel())) return false;
-  runPanel = !!(await waitFor('leftForms() === 4', 10000));
+  runPanel = !!(await waitFor('leftForms() === 5', 10000));
   if (!runPanel) return false;
   const ok = await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return !!r; }); }, 10000);
   return !!ok || false;

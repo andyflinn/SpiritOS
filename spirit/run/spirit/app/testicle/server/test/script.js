@@ -39,7 +39,7 @@ const itemsOf = function (r) {
 const SCRIPT = 'spirit/app/testicle/job/analyze/script.js';
 const SUITE = 'spirit/app/testicle/job/analyze/test/script.js';
 const TITLE = 'zz a result the server test sets';
-const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
+const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.red', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
 const W = { node: null, on: '', P: null, base: '', up: false, none: null };
 const ask = function (verb, args) { return call(W.base, 'spirit.app.testicle.' + verb, args || {}); };
 test.after(async function () {

@@ -46,6 +46,10 @@ appServer.serve(module.exports = {
     accepts: anObject,
     handler: function () { return engine.runAll(); },
   },
+  'run.red': {
+    accepts: anObject,
+    handler: function () { return engine.runRed(); },
+  },
   'run.all.cancel': {
     accepts: anObject,
     handler: function () { return engine.runAllCancel(); },

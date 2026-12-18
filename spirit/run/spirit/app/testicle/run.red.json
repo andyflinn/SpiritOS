@@ -1,0 +1,5 @@
+{
+  "description": "Put every script and suite pair that holds a red current test row now at the front of testicle's queue, and only those (Andy, goal/G49.73: \"What's really needed on top of that is: runRed\"): each is marked as needing to run, then they run, whether or not anything changed; a general suite runs only for the scripts it holds red, and a whole-tree run with a red row is owed again. The suites run.all leaves out stay out. The job running now is not stopped. Answered at once with {started: true}, not waiting for the run. Its counts go into no runAllResults row.",
+  "request": "spirit/type/object/script.js",
+  "reply": "spirit/type/object/started/script.js"
+}

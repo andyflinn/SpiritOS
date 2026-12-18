@@ -1307,9 +1307,9 @@ function clearScriptJson() {
   scriptJsonClear.clear();
   return {};
 }
+function runnable(r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); }
 function startRunAll() {
   const now = Date.now();
-  const runnable = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
   const rows = suiteTable.live().filter(runnable);
   const held = Object.create(null);
   rows.forEach(function (r) { held[r.script + '|' + r.suite] = true; });
@@ -1335,6 +1335,27 @@ function runAllCancel() {
   front.length = 0;
   if (job && !job.classify) stopJob(job, 'run.all.cancel', true);
   return { cancelled: true };
+}
+function runRed() {
+  const now = Date.now();
+  const seen = Object.create(null);
+  const rows = [];
+  const queued = [];
+  testTable.reds().forEach(function (r) {
+    const key = r.script + '|' + r.suite;
+    if (seen[key]) return;
+    seen[key] = true;
+    if (r.script === r.suite && WHOLE_RUNNERS.indexOf(r.suite) !== -1) { delete wholeAt[r.suite]; queued.push({ whole: true, script: r.suite, suite: r.suite, title: '' }); return; }
+    if (runnable(r)) { rows.push({ script: r.script, suite: r.suite }); queued.push({ script: r.script, suite: r.suite, title: '' }); }
+  });
+  rows.forEach(function (r) {
+    suiteTable.put(r.script, r.suite, hashOf(r.suite), now);
+    tell('suite', serve.suite(suiteTable.get(r.script, r.suite)), 'updated');
+  });
+  queued.forEach(function (q) { if (!front.some(function (f) { return f.script === q.script && f.suite === q.suite; })) front.push(q); });
+  tellTtl();
+  if (!job && !quiet) nextJob();
+  return { started: true };
 }
 var runAllAsked = 0;
 var ending = 0;
@@ -1612,5 +1633,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, runAllCancel: runAllCancel, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { runRed: runRed, exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, runAllCancel: runAllCancel, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };
