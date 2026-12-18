@@ -24,7 +24,7 @@ if [ -n "$missing" ]; then
 fi
 case "$id" in
   freebsd) node=$(command -v node) ;;
-  *) node="$here/node/node-v24.24.0-linux-x64/bin/node" ;;
+  *) node="$(ls -d "$here"/node/node-v*-linux-x64 2>/dev/null | sort -V | tail -1)/bin/node" ;;
 esac
 if [ ! -x "$node" ]; then
   echo "No Node to start the node with."
