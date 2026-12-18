@@ -371,7 +371,7 @@ const COG_STATE = COG_DIR + 'test/script.json';
 const cogGap = function (sentence, severity, confidence, quote) { return { sentence: sentence, severity: severity, confidence: confidence, quote: quote }; };
 const cogRows = async function () { const x = await T('shown()'); return (x && x.rows) || []; };
 let cogWas = '', cogTab = null;
-test.run('the Cognitive tab is a file search panel showing test/script.json files and no other file, and none of their gaps', 0.8, async function () {
+test.run('the Cognitive tab is a file search panel showing scripts\' records, test/<name>.json, and no other file, and none of their gaps', 0.8, async function () {
   if (!face()) return false;
   P.plant(COG_DIR + 'script.js', "'use strict';\nmodule.exports = {};\n");
   P.plant(COG_DIR + 'test/script.js', "'use strict';\n");
@@ -383,7 +383,7 @@ test.run('the Cognitive tab is a file search panel showing test/script.json file
   const found = await until(async function () { return (await cogRows()).some(function (r) { return r.key === COG_STATE; }); }, 15000);
   const keys = (await cogRows()).map(function (r) { return r.key; });
   const text = String(((await T('shown()')) || {}).text || '');
-  return (!!found && keys.every(function (k) { return !/\.(js|md)$/.test(k); }) && keys.every(function (k) { return !/\.json$/.test(k) || /(^|\/)test\/script\.json$/.test(k); }) && text.indexOf('cogtab gap') === -1) || false;
+  return (!!found && keys.every(function (k) { return !/\.(js|md)$/.test(k); }) && keys.every(function (k) { return !/\.json$/.test(k) || /(^|\/)test\/[^/]+\.json$/.test(k); }) && text.indexOf('cogtab gap') === -1) || false;
 }, test.limit.slow, { why: 'it plants a judged script and waits for the file panel to list it' });
 test.run('a click on one opens another tab named \u{1F9E0} and the script\'s folder, active and closable', 0.8, async function () {
   if (!face()) return false;
@@ -1220,12 +1220,12 @@ test.run('a cancelled suite run shows cancelled in the Run All Suites row for fi
 test.run('a failed suite run shows failed in the Run All Suites row for five seconds, then the button is back', 0.8, function () {
   return runEndsAfterFive({ id: RUNJOB, status: 'failed', updatedAt: Date.now() + 30, error: 'zzbroke', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzbroke' } } }, 'failed');
 }, test.limit.slow, { why: 'it waits out the five seconds' });
-test.run('pressing 📖 opens a panel in the left pane with a search field, its rows the test/script.json file of every script and no other file', 0.4, async function () {
+test.run('pressing 📖 opens a left-pane panel with a search field, its rows every script\'s record, test/<name>.json, no other file', 0.4, async function () {
   if (!face()) return false;
   if (!(await T('pressIcon("📖")'))) return false;
   if (!(await waitFor('inLeft("input[id$=text]") > 0 && leftKeys().length > 0', 15000))) return false;
   const keys = (await T('leftKeys()')) || [];
-  return (keys.length > 0 && keys.every(function (k) { return /\/test\/script\.json$/.test(k); })) || false;
+  return (keys.length > 0 && keys.every(function (k) { return /\/test\/[^/]+\.json$/.test(k); })) || false;
 }, test.limit.slow, { why: 'it presses the icon and waits for the folder list' });
 test.run('typing spirit/search/string in the 📖 panel finds its test/script.json: a script with no client and no branch of its own is findable', 0.8, async function () {
   if (!face()) return false;

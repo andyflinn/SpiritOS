@@ -18,7 +18,7 @@
   var parts = Promise.all(['spirit/element/workBench/script.js', 'spirit/element/search/app/rowFormToggle/script.js', 'spirit/element/search/script/script.js', 'spirit/element/tabContainer/script.js',
     'spirit/element/search/suite/script.js', 'spirit/element/search/testicle/script.js', 'spirit/element/search/testicle/detail/script.js',
     'spirit/app/testicle/script.js',
-    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js', 'spirit/element/monitor/value/script.js'].map(function (p) { return keepAnswer(p); }));
+    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js', 'spirit/element/monitor/value/script.js', 'spirit/path/script.js'].map(function (p) { return keepAnswer(p); }));
   parts.catch(function () {});
 
 
@@ -45,7 +45,7 @@
         } }, { name: 'run', icon: '🏃‍♂️', title: 'Run', mount: function (box) { running = makeRun(box); } },
         { name: 'documentation', icon: '📖', title: '📖 Documentation', mount: function (box) {
           box.className = 'fill';
-          docs = ANSWER['spirit/element/search/file/script.js'].create(box, { face: 'pane', flat: true, accept: function (row) { return !!row && /\/test\/script\.json$/.test(String(row.path || row.key || '')); }, placeholder: 'choose a script…', empty: 'No script matches.', pick: function (row, key) { if (key) openDoc(String(key)); } });
+          docs = ANSWER['spirit/element/search/file/script.js'].create(box, { face: 'pane', flat: true, accept: function (row) { return !!row && ANSWER['spirit/path/script.js'].isTestState(String(row.path || row.key || '')); }, placeholder: 'choose a script…', empty: 'No script matches.', pick: function (row, key) { if (key) openDoc(String(key)); } });
         } }, { name: 'configuration', icon: '⚙', title: '⚙ Configuration', mount: function (box) { config = ANSWER['spirit/element/testicleSetting/script.js'].create(box); } }],
         right: [],
       });
@@ -145,7 +145,7 @@
         if (!r.suite) return null;
         var suite = String(r.suite);
         var script = String(r.script || '');
-        var own = !!script && suite.indexOf(script.slice(0, script.lastIndexOf('/') + 1) + 'test/') === 0;
+        var own = !!script && suite === ANSWER['spirit/path/script.js'].ownTestOf(script);
         return { text: 'Running: ' + suite + (script && !own ? ' on ' + script : ''), started: Number(r.started) || null };
       }
       function paintNow() {
@@ -257,10 +257,11 @@
       var stopWatching = prefs.watch(drawClear);
       return { destroy: function () { bound.forEach(function (f) { f(); }); if (typeof stopWatching === 'function') stopWatching(); if (gaps && typeof gaps.destroy === 'function') gaps.destroy(); gaps = null; box.innerHTML = ''; } };
     }
-    function openDoc(folder) {
-      if (gone || !tabs || !folder) return;
-      var dir = String(folder).replace(/\/test\/script\.json$/, '').replace(/\/+$/, '');
-      tabs.add({ name: dir + '|documentation', label: '📖 ' + window.spirit.dottedPath(dir), closable: true, mount: function (box) {
+    function openDoc(record) {
+      if (gone || !tabs || !record) return;
+      var script = ANSWER['spirit/path/script.js'].fileOfOwnRecord(String(record));
+      var dir = script.slice(0, script.lastIndexOf('/'));
+      tabs.add({ name: String(record) + '|documentation', label: '📖 ' + window.spirit.dottedPath(dir), closable: true, mount: function (box) {
         box.className = 'fill';
         var place = document.createElement('div');
         place.className = 'text-view fill';
@@ -268,10 +269,10 @@
         var made = null;
         var off = false;
         Promise.all([window.spirit.requireScript('spirit/fs/script.js'), window.spirit.requireScript('spirit/element/codeMirror.js')]).then(function (m) {
-          return Promise.resolve(m[0].loadFile(dir + '/test/script.json')).then(function (text) {
+          return Promise.resolve(m[0].loadFile(String(record))).then(function (text) {
             if (off) return null;
             if (text === null) { place.textContent = 'no such file'; return null; }
-            return m[1].create(place, { mode: 'read', text: text, path: dir + '/test/script.json' }).then(function (c) { made = c; });
+            return m[1].create(place, { mode: 'read', text: text, path: String(record) }).then(function (c) { made = c; });
           });
         }).then(null, function (e) { if (!off) box.textContent = String((e && e.message) || e || 'the file could not be shown'); });
         return { destroy: function () { off = true; if (made && typeof made.destroy === 'function') made.destroy(); made = null; box.innerHTML = ''; } };
@@ -279,7 +280,8 @@
     }
     function openGaps(file) {
       if (gone || !tabs || !file) return;
-      var dir = file.replace(/\/test\/script\.json$/, '');
+      var script = ANSWER['spirit/path/script.js'].fileOfOwnRecord(file);
+      var dir = script.slice(0, script.lastIndexOf('/'));
       tabs.add({ name: file, label: '🧠 ' + dir.slice(dir.lastIndexOf('/') + 1), closable: true, mount: function (box) {
         box.className = 'fill';
         return ANSWER['spirit/element/cognitiveTab/script.js'].gaps(box, { file: file });
@@ -287,8 +289,7 @@
     }
     function openFile(file, kind) {
       if (gone || !tabs || !file) return;
-      var dir = file.slice(0, file.lastIndexOf('/') + 1), base = file.slice(file.lastIndexOf('/') + 1);
-      var path = kind === 'test' ? dir + 'test/' + base : kind === 'document' ? dir + 'test/' + base.replace(/.js$/, '') + '.md' : file;
+      var path = kind === 'test' ? ANSWER['spirit/path/script.js'].ownTestOf(file) : kind === 'document' ? ANSWER['spirit/path/script.js'].ownDocOf(file) : file;
       var name = kind === 'script' ? file + '|source' : path;
       var MARK = { test: '🔴', document: '📖', script: '✏️' };
       var W = ANSWER['spirit/element/testicleWords/script.js'];

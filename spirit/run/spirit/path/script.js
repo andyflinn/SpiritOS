@@ -40,6 +40,10 @@
     var s = segments(p);
     return s.slice(0, -1).concat(['test', s[s.length - 1].replace(/\.js$/, '') + '.json']).join('/');
   }
+  function fileOfOwnRecord(p) {
+    var s = segments(p);
+    return s.slice(0, -2).concat([s[s.length - 1].replace(/\.json$/, '') + '.js']).join('/');
+  }
   function runnerKind(p) { var m = RUNNER.exec(slashed(p)); return m ? m[1] : ''; }
   function isRunner(p) { return runnerKind(p) !== ''; }
   function isTool(p) { return TOOLS.indexOf(slashed(p)) !== -1; }
@@ -79,6 +83,7 @@
     fileOfOwnTest: fileOfOwnTest,
     ownDocOf: ownDocOf,
     ownRecordOf: ownRecordOf,
+    fileOfOwnRecord: fileOfOwnRecord,
     runnerKind: runnerKind,
     isRunner: isRunner,
     isTool: isTool,

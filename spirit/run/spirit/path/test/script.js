@@ -35,9 +35,10 @@ test.run('ownTestOf and fileOfOwnTest turn a script into its own test and back',
   return P.ownTestOf('spirit/word/script.js') === 'spirit/word/test/script.js' && P.fileOfOwnTest('spirit/word/test/script.js') === 'spirit/word/script.js'
     && P.ownTestOf('spirit/a/b.js') === 'spirit/a/test/b.js' && P.fileOfOwnTest(P.ownTestOf('spirit/a/b.js')) === 'spirit/a/b.js' || false;
 }, test.limit.quick);
-test.run('ownDocOf and ownRecordOf name a script\'s own spec and record beside its own test, whatever the script is called', 0.8, function () {
+test.run('ownDocOf and ownRecordOf name a script\'s own spec and record, whatever it is called, and fileOfOwnRecord turns the record back', 0.8, function () {
   return P.ownDocOf('spirit/word/script.js') === 'spirit/word/test/script.md' && P.ownRecordOf('spirit/word/script.js') === 'spirit/word/test/script.json'
-    && P.ownDocOf('spirit/element/codeMirror.js') === 'spirit/element/test/codeMirror.md' && P.ownRecordOf('spirit/element/codeMirror.js') === 'spirit/element/test/codeMirror.json' || false;
+    && P.ownDocOf('spirit/element/codeMirror.js') === 'spirit/element/test/codeMirror.md' && P.ownRecordOf('spirit/element/codeMirror.js') === 'spirit/element/test/codeMirror.json'
+    && P.fileOfOwnRecord('spirit/element/test/codeMirror.json') === 'spirit/element/codeMirror.js' && P.fileOfOwnRecord(P.ownRecordOf('spirit/word/script.js')) === 'spirit/word/script.js' || false;
 }, test.limit.quick);
 test.run('runnerKind and isRunner: the runners none, node and browser, also as a stand-in under testicle temp; nothing else', 0.8, function () {
   return P.runnerKind('spirit/testicle/run/node/script.js') === 'node' && P.runnerKind('spirit/app/testicle/temp/spirit/testicle/run/browser/script.js') === 'browser'

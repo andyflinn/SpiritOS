@@ -1,6 +1,7 @@
 'use strict';
 (function () {
   var PANEL = 'spirit/element/search/file/script.js';
+  var PATHS = 'spirit/path/script.js';
   var FS = 'spirit/fs/script.js';
   var TIME = 'spirit/time/script.js';
   var FILE_ROW = 'spirit/element/search/file/row/script.js';
@@ -17,7 +18,7 @@
     return Promise.all(paths.map(keepAnswer)).then(function (all) { paths.forEach(function (p, i) { ANSWER[p] = all[i]; }); });
   }
 
-  function isState(row) { return /(^|\/)test\/script\.json$/.test(String((row && (row.path || row.key)) || '')); }
+  function isState(row) { return ANSWER[PATHS].isTestState(String((row && (row.path || row.key)) || '')); }
 
   function sureOf(text) {
     var run = newestRun(text);
@@ -78,7 +79,7 @@
     box.style.cssText = 'overflow:hidden';
     container.appendChild(box);
 
-    loaded([PANEL, FS, FILE_ROW]).then(function () {
+    loaded([PANEL, FS, FILE_ROW, PATHS]).then(function () {
       if (gone) return;
       panel = ANSWER[PANEL].create(box, {
         face: 'pane',

@@ -16,15 +16,14 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/search/suite/script.js', 'spirit/app/testicle/script.js'].map(function (p) { return S.requireScript(p); }));
   parts.catch(function () {});
+  var paths = Promise.resolve(S.requireScript('spirit/path/script.js'));
+  paths.catch(function () {});
 
-  function filesOf(file) {
-    var dir = file.slice(0, file.lastIndexOf('/') + 1);
-    var base = file.slice(file.lastIndexOf('/') + 1);
-    return { script: file, test: dir + 'test/' + base, md: dir + 'test/' + base.replace(/\.js$/, '') + '.md' };
+  function filesOf(P, file) {
+    return { script: file, test: P.ownTestOf(file), md: P.ownDocOf(file) };
   }
   function drawDates(box, file) {
-    var f = filesOf(file);
-    var lines = [['script last modified', f.script], ['own suite last modified', f.test], ['own md file last modified', f.md]];
+    var lines = [['script last modified', 'script'], ['own suite last modified', 'test'], ['own md file last modified', 'md']];
     box.innerHTML = '';
     var cells = lines.map(function (l) {
       var line = document.createElement('div');
@@ -37,25 +36,27 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       box.appendChild(line);
       return value;
     });
-    Promise.all([window.spirit.requireScript('spirit/fs/script.js'), window.spirit.requireScript('spirit/time/script.js')]).then(function (m) {
+    Promise.all([window.spirit.requireScript('spirit/fs/script.js'), window.spirit.requireScript('spirit/time/script.js'), paths]).then(function (m) {
+      var f = filesOf(m[2], file);
       lines.forEach(function (l, i) {
-        Promise.resolve(m[0].statFile(l[1])).then(function (st) { cells[i].textContent = st && typeof st.changed === 'number' ? m[1].local(st.changed) : ''; }, function () {  });
+        Promise.resolve(m[0].statFile(f[l[1]])).then(function (st) { cells[i].textContent = st && typeof st.changed === 'number' ? m[1].local(st.changed) : ''; }, function () {  });
       });
     }, function () {  });
   }
   function view(container, options) {
     var file = String((options && options.script) || '');
     var kind = String((options && options.kind) || 'script');
-    var f = filesOf(file);
-    var shown = kind === 'test' ? f.test : kind === 'document' ? f.md : f.script;
+    var shown = '';
     var gone = false;
     var made = null;
     container.innerHTML = '<div class="testicle-detail fill" style="overflow:hidden"><div class="testicle-title"></div><div class="testicle-dates"></div>' +
       '<div class="testicle-file-body text-view fill" style="overflow:hidden"></div></div>';
-    container.querySelector('.testicle-title').textContent = shown;
     drawDates(container.querySelector('.testicle-dates'), file);
     var body = container.querySelector('.testicle-file-body');
-    Promise.all([window.spirit.requireScript('spirit/fs/script.js')]).then(function (m) {
+    Promise.all([window.spirit.requireScript('spirit/fs/script.js'), paths]).then(function (m) {
+      var f = filesOf(m[1], file);
+      shown = kind === 'test' ? f.test : kind === 'document' ? f.md : f.script;
+      if (!gone) container.querySelector('.testicle-title').textContent = shown;
       return m[0].loadFile(shown);
     }).then(function (text) {
       if (gone) return null;
@@ -97,11 +98,12 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
     var below = container.querySelector('.testicle-below');
     var ownLine = container.querySelector('.testicle-own-missing');
     if (file) {
-      var own = file.slice(0, file.lastIndexOf('/') + 1) + 'test/' + file.slice(file.lastIndexOf('/') + 1);
       var loaded = false;
+      var own = '';
+      paths.then(function (P) { own = P.ownTestOf(file); drawOwn(); }, function () {  });
       var drawOwn = function () {
         var T = keptRows('spirit/app/testicle/script.js');
-        if (gone || !T || !loaded) return;
+        if (gone || !T || !loaded || !own) return;
         var rows = T.rows('suite') || {};
         var has = Object.keys(rows).some(function (k) { var r = rows[k]; return r && r.script === file && r.suite === own && !r.deleted; });
         ownLine.textContent = has ? '' : own;
