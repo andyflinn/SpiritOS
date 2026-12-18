@@ -1587,175 +1587,54 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0eab1bdce4c7b525578ebbfbd24636a3e3ca289cb7fa2ffa0b5d4ae6d2bf7ed9",
+    "hash": "cc12fc5f970b700e9b1c431d0dd74952ca02d4b18d0ae3cb062f8cf7ac249995",
     "head": {
       "job": "gaps",
-      "model": "deepseek-flash",
-      "provider": "deepseek",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797530439632,
-      "executionTime": 464000,
-      "tokensIn": 69946,
-      "tokensOut": 18965
+      "startTime": 1797617202497,
+      "executionTime": 392477,
+      "tokensIn": 72255,
+      "tokensOut": 12448
     },
     "gaps": [
       {
-        "sentence": "doc says the measurement rounds come under step 3 of 4, but script and test use step 4 of 5.",
-        "severity": 0.7,
-        "confidence": 0.98,
-        "quote": "the rounds come under step 3 of 4, measuring"
+        "sentence": "there is no test calling the script with non-numeric arguments for the port to verify it exits with code 2",
+        "severity": 0.2,
+        "confidence": 1,
+        "quote": "const port = /^\\d+$/.test(String(argv[0] || '')) ? Number(argv[0]) : ..."
       },
       {
-        "sentence": "doc says the planted database holds three failed cognitive rows, but the test plants two.",
+        "sentence": "the function 'spirit.app.testicle.job.publishdata.cgi.run' is listed as exposed in facts but is only available if the script is run in '--pipe' mode",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "\"exposed\": [\"spirit.app.testicle.job.publishdata.cgi.run\"]"
+      },
+      {
+        "sentence": "the 'run' function exported via module.exports is an exported item that is not documented in the spec",
         "severity": 0.5,
-        "confidence": 0.98,
-        "quote": "The planted database holds three failed rows of a cognitive suite"
+        "confidence": 0.85,
+        "quote": "module.exports = { run: { handler: function () {"
       },
       {
-        "sentence": "doc says without --out the output folder is <clone>/platform/<platform>/, but the script writes to a temp folder first.",
-        "severity": 0.8,
-        "confidence": 0.97,
-        "quote": "const out = outArg ? path.resolve(outArg) : tempOut;"
-      },
-      {
-        "sentence": "doc says the asks are busy and preferences only, but script and test also ask run.all.cancel.",
-        "severity": 0.7,
-        "confidence": 0.97,
-        "quote": "its asks are busy and preferences only"
-      },
-      {
-        "sentence": "doc says the commit uses git commit --only, but the script builds it with read-tree/update-index/write-tree/commit-tree in a temporary index.",
-        "severity": 0.7,
-        "confidence": 0.96,
-        "quote": "const made = git(['commit-tree', tree, '-p', base, '-m', message], clone);"
-      },
-      {
-        "sentence": "doc says times.write happens only at the end of a finished full run, but the script also writes in saveSoFar as steps finish.",
-        "severity": 0.8,
-        "confidence": 0.95,
-        "quote": "times.write({ ms: (before && before.ms) || Math.max(1, Date.now() - startedAt), steps: steps, perFile: (before && before.perFile) || 0 });"
-      },
-      {
-        "sentence": "The exposed run.handler is neither documented in detail nor exercised by any test.",
-        "severity": 0.9,
-        "confidence": 0.9,
-        "quote": "run: { handler: function () { setImmediate(work); return { started: true }; } }"
-      },
-      {
-        "sentence": "--divide is an exposed CLI option but is undocumented and untested.",
+        "sentence": "the claim 'A look publishes the first four [steps]' in the doc file is not actually verified by the test because the test relies on a directory mismatch error to avoid reaching step 5",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "const divide = Number(flag('--divide')) > 0 ? Number(flag('--divide')) : 0;"
-      },
-      {
-        "sentence": "facts lists tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind' that are absent from the test file.",
-        "severity": 0.9,
-        "confidence": 0.85,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "doc claims deskClient.js names no publishdata, but no test checks that claim.",
-        "severity": 0.6,
-        "confidence": 0.85,
-        "quote": "No agent starts it: `deskClient.js` names no publishdata."
-      },
-      {
-        "sentence": "The test 'below generalTests.md's table, each heading has a line of fine print' is not documented.",
-        "severity": 0.4,
-        "confidence": 0.85,
-        "quote": "below generalTests.md's table, each heading has a line of fine print saying what it means"
-      },
-      {
-        "sentence": "doc says the eta tests come last in the file, but later tests follow them.",
-        "severity": 0.3,
-        "confidence": 0.85,
-        "quote": "they come last in the file, after the whole run has written its own"
-      },
-      {
-        "sentence": "doc says the test puts the real limits file back if changed, but no such restore code is present.",
-        "severity": 0.4,
         "confidence": 0.8,
-        "quote": "If a run changed the real file, the test puts it back after."
+        "quote": "A look publishes the first four [steps]"
       },
       {
-        "sentence": "Tests that a stopped run leaves the working tree, platform files and HEAD unchanged are not documented.",
-        "severity": 0.5,
+        "sentence": "the script is sloppily implemented as it executes 'await step(5, ...)' even when 'packetsOnly' is true, violating the requirement that a look only publishes the first four steps",
+        "severity": 0.7,
         "confidence": 0.75,
-        "quote": "a run that stops leaves the clone working tree as it was, untracked files and their bytes included"
+        "quote": "if (packetsOnly || outArg) end(0, 'publishdata: published platform/' + platform + '/');"
       },
       {
-        "sentence": "closeRun's --pipe branch using J.log/J.end is not tested or documented; the pipe test only checks the server answers.",
-        "severity": 0.5,
-        "confidence": 0.75,
-        "quote": "if (argv.indexOf('--pipe') !== -1) return Promise.resolve(J.log(text)).then(function () { return J.end(code ? new Error(text) : { text: text }); });"
-      },
-      {
-        "sentence": "Tests for measuring throwing at once, in a timer, and by an unhandled rejection are not documented.",
-        "severity": 0.4,
-        "confidence": 0.75,
-        "quote": "a throw at once in the measuring ends the job failed with its message"
-      },
-      {
-        "sentence": "The test that a never-answering measurement fails the job naming the last progress line is not documented.",
-        "severity": 0.4,
+        "sentence": "the test 'a look publishes the steps it takes, and not the commit' passes only because of a path mismatch in the test setup (PLANTED_DB includes 'run/' but the script's TESTICLE_DB does not), which causes step 5 to be skipped",
+        "severity": 0.8,
         "confidence": 0.7,
-        "quote": "a run whose measuring never answers ends its job failed, the error naming the last line the run said"
-      },
-      {
-        "sentence": "ownerHolds branches for missing owner.json or missing identity key are not provoked by tests and not documented.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "return { ok: false, why: 'origin master has no spirit/repo/owner.json with a key' };"
-      },
-      {
-        "sentence": "No test calls the script or exposed run handler with garbage arguments such as a non-numeric port.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "if (!Number.isInteger(port) || port <= 0)"
-      },
-      {
-        "sentence": "doc claims a progress refused by the node never stops a step when started by hand, but no test exercises that.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "Started by hand, with no job, a progress the node refuses never stops a step."
-      },
-      {
-        "sentence": "doc says --asks defaults to 20, but no test uses the default.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "`--asks`, 20 by default"
-      },
-      {
-        "sentence": "ask's NODE_WAIT_MS timeout and non-200/rejection result paths are not tested or documented.",
-        "severity": 0.4,
-        "confidence": 0.65,
-        "quote": "const late = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, NODE_WAIT_MS); });"
-      },
-      {
-        "sentence": "Tests for a clean clone behind origin and fast-forwarding the other clone's file are not documented.",
-        "severity": 0.4,
-        "confidence": 0.65,
-        "quote": "a clean clone, behind origin by another clone commit outside platform/, publishes and exits 0"
-      },
-      {
-        "sentence": "doc says testState.md holds no table of the suites, but no test verifies that.",
-        "severity": 0.3,
-        "confidence": 0.65,
-        "quote": "`testState.md` holds the reds and no table of the suites"
-      },
-      {
-        "sentence": "memberCostText's failure when MEMBER_IDLE_BYTES is absent is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (!at) return null;"
+        "quote": "return (pr.length >= 4 && ... && steps.indexOf(5) === -1)"
       }
-    ],
-    "attempt": {
-      "script": "spirit/app/testicle/job/publishdata/cgi/script.js",
-      "at": 1797609957393,
-      "state": "failed",
-      "by": "the job",
-      "why": "no answer came back in 615 seconds"
-    }
+    ]
   }
 }
