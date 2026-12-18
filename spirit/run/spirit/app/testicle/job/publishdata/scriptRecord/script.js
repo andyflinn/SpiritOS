@@ -2,6 +2,7 @@
 require('../../../../../script.js');
 const fs = require('fs');
 const path = require('path');
+const PATH = spirit.requireScript('spirit/path/script.js');
 
 const LABEL_MAX = 64;
 const NOTHING = 'nothing written yet';
@@ -58,7 +59,7 @@ function spelledOtherwise(run, script) {
 
 function specFor(run, script) {
   let md = '';
-  try { md = fs.readFileSync(path.join(run, path.posix.join(path.posix.dirname(script), 'test', path.posix.basename(script, '.js') + '.md')), 'utf8'); } catch (e) { md = ''; }
+  try { md = fs.readFileSync(path.join(run, PATH.ownDocOf(script)), 'utf8'); } catch (e) { md = ''; }
   const doc = specOf(md, script);
   try { spirit.requireScript('spirit/type/object/doc/script.js').isValid(doc); } catch (e) { return null; }
   return doc;
@@ -70,11 +71,8 @@ function standsAsWritten(run, name) { return fs.existsSync(path.join(run, name))
 function sizeOf(run, file) {
   try { return fs.statSync(path.join(run, file)).size; } catch (e) { return 0; }
 }
-function ownTestOf(script) {
-  return path.posix.join(path.posix.dirname(script), 'test', path.posix.basename(script));
-}
 function recordFile(run, script) {
-  return path.join(run, path.posix.dirname(script), 'test', path.posix.basename(script, '.js') + '.json');
+  return path.join(run, PATH.ownRecordOf(script));
 }
 function testsOf(rows) {
   return rows.map(function (r) { return { title: r.test, green: r.verified === 1, severity: r.severity }; });
@@ -89,7 +87,7 @@ function exposedStale(db, script, hash) {
 
 function factOf(db, script, run) {
   const row = db.prepare('SELECT hash, browserOnly, nodeOnly FROM script WHERE name = ?').get(script) || { hash: '', browserOnly: 0, nodeOnly: 0 };
-  const own = ownTestOf(script);
+  const own = PATH.ownTestOf(script);
   const current = db.prepare('SELECT suite, test, verified, severity FROM testicle WHERE script = ? AND current = 1 AND ' + NOT_COGNITIVE + ' ORDER BY id').all(script);
   const hashes = {};
   db.prepare('SELECT suite, hash FROM suite WHERE script = ? AND deleted = 0').all(script).forEach(function (s) { hashes[s.suite] = s.hash; });

@@ -4,6 +4,7 @@ require('../../../script.js');
 
 const path = require('path');
 const fs = require('fs');
+const PATH = spirit.requireScript('spirit/path/script.js');
 const { spawn, spawnSync } = require('child_process');
 
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
@@ -18,7 +19,7 @@ function rel(p) { return posix(path.isAbsolute(p) ? path.relative(RUN, p) : p).r
 function plan(scripts) {
   if (scripts.length) {
     return scripts.map(rel).map(function (s) {
-      return { suite: path.posix.join(path.posix.dirname(s), 'test', path.posix.basename(s)), files: [] };
+      return { suite: PATH.ownTestOf(s), files: [] };
     }).filter(function (r) { return fs.existsSync(path.join(RUN, r.suite)); });
   }
   const out = spawnSync(process.execPath, [TEST_MODULE], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26, windowsHide: true });

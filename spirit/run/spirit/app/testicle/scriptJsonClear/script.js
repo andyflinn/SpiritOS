@@ -2,6 +2,7 @@
 require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
+const PATH = spirit.requireScript('spirit/path/script.js');
 
 function open(root, skip, fail) {
   function clearOne(file) {
@@ -22,7 +23,7 @@ function open(root, skip, fail) {
           const full = path.join(dir, d.name);
           if (d.isDirectory()) {
             if (!skip(d.name, full)) walk(full);
-          } else if (d.name === 'script.json' && path.basename(dir) === 'test') {
+          } else if (PATH.isTestState(path.relative(root, full))) {
             try { clearOne(full); cleared.push(full); } catch (e) { fail(full, e); }
           }
         });

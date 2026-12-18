@@ -44,6 +44,13 @@ test.run('a test/script.json with a spec root is written back as exactly the spe
   E.open(dir, never, function () {}).clear();
   return readIn(dir, 'a/test/script.json') === J({ spec: spec }) || false;
 }, test.limit.quick);
+test.run('the record of a script not called script.js, test/codeMirror.json beside codeMirror.js, is cleared the same way', 0.8, function () {
+  if (!E) return false;
+  const spec = { title: 'a loader spec' };
+  const dir = treeWith({ 'a/test/codeMirror.json': J({ spec: spec, fact: { exposed: ['x'] } }) });
+  E.open(dir, never, function () {}).clear();
+  return readIn(dir, 'a/test/codeMirror.json') === J({ spec: spec }) || false;
+}, test.limit.quick);
 test.run('a test/script.json with no spec root is deleted: no spec, a list, a number, text, an empty file, not JSON', 0.8, function () {
   if (!E) return false;
   const dir = treeWith({
@@ -57,12 +64,12 @@ test.run('a test/script.json with no spec root is deleted: no spec, a list, a nu
   E.open(dir, never, function () {}).clear();
   return ['a', 'b', 'c', 'd', 'e', 'f'].every(function (x) { return readIn(dir, x + '/test/script.json') === null; }) || false;
 }, test.limit.quick);
-test.run('only a file named script.json in a folder named test is touched: another name there, and script.json in any other folder, stay as they are', 0.8, function () {
+test.run('only a record, a .json right in a folder named test, is touched: script.json in any other folder, and a .json.bak, stay as they are', 0.8, function () {
   if (!E) return false;
   const body = J({ fact: { exposed: ['x'] } });
   const dir = treeWith({ 'a/test/other.json': body, 'a/script.json': body, 'a/tests/script.json': body, 'test/script.json.bak': body, 'a/test/script.json': body });
   E.open(dir, never, function () {}).clear();
-  return (readIn(dir, 'a/test/other.json') === body && readIn(dir, 'a/script.json') === body && readIn(dir, 'a/tests/script.json') === body && readIn(dir, 'test/script.json.bak') === body && readIn(dir, 'a/test/script.json') === null) || false;
+  return (readIn(dir, 'a/test/other.json') === null && readIn(dir, 'a/script.json') === body && readIn(dir, 'a/tests/script.json') === body && readIn(dir, 'test/script.json.bak') === body && readIn(dir, 'a/test/script.json') === null) || false;
 }, test.limit.quick);
 test.run('it goes down through every folder, the root\'s own test folder included, and answers the files it cleared', 0.8, function () {
   if (!E) return false;
