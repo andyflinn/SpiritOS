@@ -1630,35 +1630,47 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "f9ebbade2c7cae3e64a67d21e70639d5fa975a398e1498954290af552bcb6cc3",
+    "hash": "7aafb2a815b7cbb48760ac9a0cc5c06956e485a2f36bb29fac45335f086d43d0",
     "head": {
       "job": "gaps",
       "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
       "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797530158931,
-      "executionTime": 276469,
-      "tokensIn": 119221,
-      "tokensOut": 3685
+      "startTime": 1797609064771,
+      "executionTime": 234410,
+      "tokensIn": 120995,
+      "tokensOut": 2152
     },
     "gaps": [
       {
-        "sentence": "the function 'processes' is in facts as an exposed function but it is not in the script's module.exports",
+        "sentence": "the script exports testSet, but the test file calls testicle.result",
         "severity": 0.9,
         "confidence": 1,
-        "quote": "exposed: [ ..., \"spirit.app.testicle.engine.processes\", ... ]"
+        "quote": "ask('testicle.result', { script: ND, suite: NDS, test: 'node answers', verified: false, severity: 0.5, ms: 5 })"
       },
       {
-        "sentence": "the function 'refused' is exported but not documented in the spec",
+        "sentence": "the function runRed is exported but not documented in the doc file",
         "severity": 0.7,
-        "confidence": 1,
-        "quote": "module.exports = { ..., refused: refused, ... };"
+        "confidence": 0.9,
+        "quote": "module.exports = { runRed: runRed, ...}"
       },
       {
-        "sentence": "there is no test calling script functions with garbage arguments",
-        "severity": 0.5,
+        "sentence": "the function reds is exported but not documented in the doc file",
+        "severity": 0.6,
         "confidence": 0.9,
-        "quote": "test.run('preferences refuses a name the object does not hold and a value of the wrong type, and changes nothing', ...)"
+        "quote": "module.exports = { ..., reds: reds, ...}"
+      },
+      {
+        "sentence": "the function refused is an exported utility but is not documented as part of the public API",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "module.exports = { ..., refused: refused, ...}"
+      },
+      {
+        "sentence": "the function CODES is an exported utility but is not documented as part of the public API",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "module.exports = { ..., CODES: CODES };"
       }
     ]
   }

@@ -1860,155 +1860,59 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "294594fe0fed98f8a029a240fd6aacbdaf1bd30a60c848a2ecaae8b45b637854",
+    "hash": "9bf35c4b47bcb85603ea71e190d090689ea06ad27fdb4d0b0e52e0d60602ae1b",
     "head": {
       "job": "gaps",
-      "model": "deepseek-flash",
-      "provider": "deepseek",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797492704484,
-      "executionTime": 502116,
-      "tokensIn": 77319,
-      "tokensOut": 16269
+      "startTime": 1797608725930,
+      "executionTime": 335380,
+      "tokensIn": 85224,
+      "tokensOut": 8557
     },
     "gaps": [
       {
-        "sentence": "The doc says the workBench's left strip holds two icons, 📁 then ⚙; the script builds four left tools: files, run, documentation and configuration.",
-        "severity": 0.95,
-        "confidence": 0.95,
-        "quote": "A workBench whose left strip holds two icons, 📁 then ⚙ (goal/G47.1, box v79, 2: *\"the second icon below the existing one\"*), and whose right strip holds none."
+        "sentence": "the doc says spirit.required but the script is spirit/app/testicle/element/script.js",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "spirit.required.spirit.app.testicle.element.create(container, options)"
       },
       {
-        "sentence": "The doc says the centre holds the testicle search's tab alone; the script mounts three non-closable tabs: testicle search, cognitive and status.",
-        "severity": 0.9,
-        "confidence": 0.95,
-        "quote": "Its leftmost pane shows the file list; the centre holds the testicle search's tab alone (below)."
-      },
-      {
-        "sentence": "The script makes the same Promise.resolve(requireScript('spirit/app/testicle/script.js')) call twice, dead duplicated lines the doc does not mark for removal.",
-        "severity": 0.3,
-        "confidence": 0.95,
+        "sentence": "the script contains a duplicate Promise.resolve block",
+        "severity": 0.4,
+        "confidence": 1,
         "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});"
       },
       {
-        "sentence": "Doc claims the job ETA tile counts down with the clock (114–117 s four seconds after 120 s); the script never counts down, it shows the job's own eta figure or the last string.",
-        "severity": 0.85,
+        "sentence": "no test calls create with null",
+        "severity": 0.7,
         "confidence": 0.9,
-        "quote": "var s = typeof eta === 'number' && isFinite(eta) && eta >= 0 ? window.spirit.formatTime(eta) : x.last || '–';"
+        "quote": "E.create(b, {})"
       },
       {
-        "sentence": "Doc says the ETA tiles are not tested yet; the test file tests them at length (etaShown, etaHeld, etaWholeRun, etaByTicks, etaGoesQuiet, ttlShown...).",
-        "severity": 0.82,
-        "confidence": 0.9,
-        "quote": "Not tested yet, because the box names no way for the page to receive an ETA message: the ETA tiles"
-      },
-      {
-        "sentence": "Doc names the face's left file list as spirit/element/search/file/script.js; the script draws the left list with spirit/element/search/script/script.js (search/file is used only for the documentation panel).",
-        "severity": 0.75,
-        "confidence": 0.9,
-        "quote": "the existing file list\n  (`spirit/element/search/file/script.js`), and makes no list of its own."
-      },
-      {
-        "sentence": "Doc says testicle's face calls no verbs in this round; the script calls testicle preferences, run.all, run.all.cancel and script.json.clear.",
-        "severity": 0.72,
-        "confidence": 0.85,
-        "quote": "testicle's face calls no verbs in this round: it shows a file pane in the leftmost workBench pane, and nothing else"
-      },
-      {
-        "sentence": "facts lists the run panel test as holding two row forms; the test file's test says three row forms (runAll, cognitive, publishdata).",
+        "sentence": "the doc says create accepts options but the script signature does not",
         "severity": 0.6,
-        "confidence": 0.85,
-        "quote": "pressing the run icon opens a panel in the left pane in auto holding three row forms, one to start runAll, one to start the cognitive tests and one to publish data"
+        "confidence": 0.9,
+        "quote": "function create(container)"
       },
       {
-        "sentence": "facts lists a test that the start centre holds two tabs and neither is closable; the test file's test asserts three tabs (search, cognitive, status).",
-        "severity": 0.58,
-        "confidence": 0.85,
-        "quote": "at the start the centre holds three tabs, the testicle search, 🔵Cognitive and 🕵 status, and none is closable"
-      },
-      {
-        "sentence": "facts titles the scratch-node test 'a scratch node comes up for this suite'; the test file calls it 'the provided node comes up again for this suite, over a testicle state of its own and its plants'.",
-        "severity": 0.55,
-        "confidence": 0.85,
-        "quote": "the provided node comes up again for this suite, over a testicle state of its own and its plants"
-      },
-      {
-        "sentence": "The script preloads many paths twice (initial keepAnswer calls and the parts Promise.all), redundant unreferenced-by-doc code.",
-        "severity": 0.28,
-        "confidence": 0.85,
-        "quote": "'spirit/element/tabContainer/script.js' (keepAnswer call and parts list)"
-      },
-      {
-        "sentence": "Doc describes the ⚙ Configuration panel as having one switch; the configuration the script mounts (and the doc's own later section) has two toggles, interactive and scriptJson.",
-        "severity": 0.68,
+        "sentence": "no test calls create with garbage arguments like a string",
+        "severity": 0.6,
         "confidence": 0.8,
-        "quote": "one switch, the toggle form the app list uses (rowFormToggle), on interactive, off auto"
+        "quote": "E.create(b, {})"
       },
       {
-        "sentence": "Doc's break-test list still assumes a two-icon strip; the test asserts four icons on the left strip.",
-        "severity": 0.65,
-        "confidence": 0.8,
-        "quote": "A second icon on the strip, or a right strip."
-      },
-      {
-        "sentence": "A test asserts the left strip holds four icons, but the doc documents only two icons, so that test is not documented.",
-        "severity": 0.48,
-        "confidence": 0.8,
-        "quote": "its left strip holds four icons, the files, the run, the doc and the configuration icon, each once"
-      },
-      {
-        "sentence": "facts lists 'pressing 📖 ... its rows branch folders and no script file'; the test file tests that its rows are the test/script.json of every script.",
-        "severity": 0.35,
-        "confidence": 0.8,
-        "quote": "pressing 📖 opens a panel in the left pane with a search field, its rows the test/script.json file of every script and no other file"
-      },
-      {
-        "sentence": "Doc documents create(container, options); the script's create accepts only the container and ignores any options.",
-        "severity": 0.4,
-        "confidence": 0.75,
-        "quote": "function create(container) {"
-      },
-      {
-        "sentence": "facts lists the test 'the gaps of an older run are not in that tab'; that title does not exist in the test file.",
-        "severity": 0.38,
-        "confidence": 0.75,
-        "quote": "the gaps of an older run are not in that tab"
-      },
-      {
-        "sentence": "Doc says the script/test/document tabs are each named by the file's full path; the script names the source tab file + '|source'.",
-        "severity": 0.45,
-        "confidence": 0.7,
-        "quote": "var name = kind === 'script' ? file + '|source' : path;"
-      },
-      {
-        "sentence": "Doc names ETA tests and ETA classify tiles from ttl; the script draws one tile labelled 'ETA' for both.",
+        "sentence": "no test provokes the catch block in nowRunning by passing malformed JSON to m.running",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "eta.tile = V.create(grid, { icon: '⏳', label: 'ETA' });"
+        "confidence": 0.8,
+        "quote": "try { r = m && typeof m.running === 'string' && m.running ? JSON.parse(m.running) : null; } catch (e) { r = null; }"
       },
       {
-        "sentence": "Doc says a first press of Run All Suites arms it and a second starts it; no test verifies that arming for Run All (only Erase All Data's arming is tested).",
-        "severity": 0.5,
-        "confidence": 0.65,
-        "quote": "The first press of Run All Suites arms it (\"Run All Suites? Press again\"), a second within 10 s starts the run"
-      },
-      {
-        "sentence": "The load-failure branch 'testicle could not be loaded.' is neither provoked by a test nor documented.",
-        "severity": 0.22,
-        "confidence": 0.6,
-        "quote": "container.textContent = 'testicle could not be loaded.';"
-      },
-      {
-        "sentence": "Doc says the face is mounted in Chrome on /face.html; the test navigates to N.base + '/'.",
-        "severity": 0.25,
-        "confidence": 0.5,
-        "quote": "the face mounted in a real Chrome on `/face.html`"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments (null, undefined, non-element); the tests always mount create on a real div.",
+        "sentence": "the doc refers to the file viewer in the singular but there are two distinct views",
         "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "window.__made = E.create(b, {});"
+        "confidence": 0.7,
+        "quote": "The file viewer is the existing file list with a filter for production *.js files: no new list."
       }
     ]
   }

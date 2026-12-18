@@ -1595,107 +1595,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "131b777120be927c13f6797a7cdb1aa5b90a1964c6d6ad73b0458811bf05ce2d",
+    "hash": "c1a162c9caf41c56cd53a326986828e7edd88504d9ebe862ecc81a21bc02d502",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797445874011,
-      "executionTime": 32768,
-      "tokensIn": 26081,
-      "tokensOut": 2013
+      "startTime": 1797610025229,
+      "executionTime": 34675,
+      "tokensIn": 33110,
+      "tokensOut": 1988
     },
     "gaps": [
       {
-        "sentence": "The script lists verbs the spec never names: script.search, testicle.time.limit, run.limit.get, run.limit.set, run.all, run.all.cancel, script.json.clear, exposed.set, exposed.get. The spec's verb list omits them.",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "'script.search', ... 'testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'run.all.cancel', 'script.json.clear', 'exposed.set', 'exposed.get'"
-      },
-      {
-        "sentence": "The spec says the old verb `red` is left nowhere, but the script still lists 'red' as a verb. The test names red in both its VERBS list and its OLD list, so it contradicts itself.",
-        "severity": 0.8,
-        "confidence": 0.8,
-        "quote": "'red', 'run', 'run.all'"
-      },
-      {
-        "sentence": "No test covers the verbs run.all, run.all.cancel, run.limit.get, run.limit.set, testicle.time.limit, script.json.clear, exposed.get, exposed.set or red beyond their names. Their arguments, rules and json are unchecked and undocumented.",
+        "sentence": "Doc lists the verbs but omits many exposed verbs: run.all, run.red, run.all.cancel, run.limit.get/set, testicle.time.limit, script.search, script.json.clear, exposed.set/get, red are not described",
         "severity": 0.7,
         "confidence": 0.8,
-        "quote": "'testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all'"
+        "quote": "'script.search', ... 'testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'run.red', 'run.all.cancel', 'script.json.clear', 'exposed.set', 'exposed.get'"
       },
       {
-        "sentence": "script.search has a SHAPES entry and is a table verb, but no test declares or passes script.search. Its json shape and its arguments are never exercised.",
+        "sentence": "Verbs script.search, testicle.time.limit, run.limit.get/set, red, run.all, run.red, run.all.cancel, script.json.clear, exposed.get/set have no test in the unique test file and no doc",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', ..."
+      },
+      {
+        "sentence": "No test passes garbage arguments (wrong types, null, undefined) to most verbs; only a few refusals are checked, and run.all, run.red, exposed.*, run.limit.*, time.limit, script.json.clear have no argument test at all",
         "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "refusedAs('busy', { now: true }) === 'no-such-argument'"
+      },
+      {
+        "sentence": "script.search has a SHAPES entry but no test for its json declaration (test only lists get, set, suite.*, testicle.*); doc names no script.search",
+        "severity": 0.5,
         "confidence": 0.7,
         "quote": "'script.search': ['text?', 'items more'],"
       },
       {
-        "sentence": "The test for the exact verb list omits script.search, run.all.cancel and testicle.time.limit from its title, and VERBS lacks run.all.cancel. The script lists run.all.cancel, so the 'exactly' comparison would fail or the test list is inconsistent, and the spec does not document it.",
-        "severity": 0.7,
+        "sentence": "Doc says 'red' is an old verb that is left no more, but the script still lists 'red' as a verb, and the test's VERBS includes 'red' while OLD also lists red (inconsistent)",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences']);"
+        "quote": "None of the old verbs is left: `script`, `suite`, `testicle`, `red`, `hold`"
       },
       {
-        "sentence": "Facts list tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind' that are not in the test file. They come from the general harness and are undocumented, a facts/test mismatch.",
+        "sentence": "Doc says the verbs are only the eight table verbs plus run, busy and preferences, but the script names 25 verbs including lab verbs; the doc's list is contradictory/incomplete",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "quote": "and the app's own `run`, `busy` and `preferences`."
       },
       {
-        "sentence": "The spec does not document the camelCase aliases, debug, listener, remote, subscribe, unsubscribe and verb exposed on spirit.app.testicle. These are reachable but not covered by the doc or the tests.",
+        "sentence": "Tests verify only that arguments pass checkArgs; the actual verbs' behavior (answers, replies) is never exercised; sloppy and undocumented",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "spirit.app.testicle.labGive / runAllCancel / scriptJsonClear / debug / listener / remote"
+        "quote": "const passes = function (verb, args) { return !!W.verbs[verb] && spirit.checkArgs('testicle.' + verb, W.verbs[verb], args) === null; };"
       },
       {
-        "sentence": "Tests judge arguments only on the happy path. Garbage calls are tried for just a few verbs, such as busy, preferences and run. No test passes garbage types to the table verbs, such as wrong types for script or severity.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "passes('script.get', { script: KEY.script })"
-      },
-      {
-        "sentence": "The spec says the verbs are only table verbs, run, busy and preferences, and that nine table verbs exist. The test title says 'nine table verbs', but SHAPES has 9 entries including script.search that the spec omits. This is a spec/test mismatch.",
-        "severity": 0.5,
+        "sentence": "Many tests return false silently or pass trivially when W.verbs missing (refusedAs returns null); the 'no op' check accepts either of two codes, sloppy and undocumented",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "names exactly the nine table verbs"
+        "quote": "refusedAs(v, { op: 'search' }) === 'no-such-argument' || refusedAs(v, { op: 'search' }) === 'bad-request'"
       },
       {
-        "sentence": "The test for the testicle verbs only checks that checkArgs accepts valid input. It never checks refusals, for example a missing required field or a bad severity, so the tests are shallow and the spec does not say so.",
-        "severity": 0.5,
+        "sentence": "Doc mentions the test moves to test/script.js and refers to api.js; stale historical wording. Also 'subscribe'/'unsubscribe' claim is not verified by any test in this file",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "passes('testicle.result', { script: KEY.script, suite: KEY.suite, test: KEY.test, verified: true, severity: 0.2, testHash: 'a1b2c3' })"
+        "quote": "`subscribe` and\n  `unsubscribe` are the app server's, described in `spirit/server/app/verbs` (goal/G49.68)."
       },
       {
-        "sentence": "The spec says run takes `testicle?`, and the test passes `testicle` but does not check that a wrong type is refused. The test for run's missing suite only checks one refusal.",
+        "sentence": "Exposed items (client, debug, listener, remote, subscribe, unsubscribe, verb, replies, camelCase aliases such as scriptGet, runAll) are not documented or tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "spirit.app.testicle.runAllCancel"
+      },
+      {
+        "sentence": "Tests in facts ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'no temp folder', 'no process') are not in the test file and not documented (come from general runner)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The test titled 'names exactly the nine table verbs' is stale/misdescribed (eight listed in doc, SHAPES has nine) and doc does not describe the exact-names test or the extra verbs",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "refusedAs('run', { script: 'spirit/seal/script.js' }) === 'bad-request'"
+        "quote": "script.js names exactly the nine table verbs, lab.hand, lab.restart and lab.give"
       },
       {
-        "sentence": "The spec says the test must show `preferences { preferences? }`. The test checks only that preferences with a bad type is refused (`!== ''`), a loose check. The spec does not mention it.",
+        "sentence": "Doc claims lab verbs are typed 'as the lab type holds them' but the test checks only id/state/port/since types, not holder, folder; and doc says reply members 'id, state, holder, port, folder, since' while ownership/grant behavior is untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "refusedAs('preferences', { preferences: { interactive: 'no' } }) !== ''"
+        "quote": "j.reply.port === 'spirit/type/number/count/script.js' && j.reply.since === 'spirit/type/number/UTC/script.js'"
       },
       {
-        "sentence": "The spec claims intrinsic for jobs gaps and publishdata, and the test only requires that manifests exist for those three names. The test skips 'test' folders and node_modules, which the spec does not document.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (e.name !== 'test' && e.name !== 'node_modules') walk"
-      },
-      {
-        "sentence": "The git-based test for old paths silently returns false on a git failure and skips test/ files. The spec claim 'no production file names an old path' is only loosely verified.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "filter(function (x) { return /\\.(js|json|html|md)$/.test(x) && !/(^|\\/)test\\//.test(x)"
-      },
-      {
-        "sentence": "The spec's header says 'api.js before goal/G49.36', and the spec describes lab verbs as owner-only, but no test checks owner-only access or the lab rules. The spec delegates this to the lab module without any proof here.",
-        "severity": 0.3,
+        "sentence": "Tests for the file moves, git tree scanning and manifests (intrinsic) are documented only loosely; the 'no production file names old path' test is slow and conditioned on git, not documented",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "Owner only until granted, and the lease, the wait when the lab is full"
+        "quote": "execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard']"
+      },
+      {
+        "sentence": "Test stating 'run takes script, suite, testicle' passes key 'testicle' while doc says `testicle?`; run.all/run.red args unverified",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "testicle: 'a title'"
       }
     ]
   }

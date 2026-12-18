@@ -983,5 +983,183 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "2d2a8794bd6c951d0c05636a2f106b4d57dad26c27b3e871a4c1633e0dce1fe1",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797609957489,
+      "executionTime": 66602,
+      "tokensIn": 31125,
+      "tokensOut": 3867
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says factOf never builds exposed, but the script builds it from the exposed table and the tests check it.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "exposed is written by the classifier, never built here"
+      },
+      {
+        "sentence": "The doc says writeRecord writes a gaps root. The script and tests write cognitive, and a part named gaps is dropped.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "It writes spec, fact and gaps as the three roots of the script's test json"
+      },
+      {
+        "sentence": "The doc says foreign roots are kept, but scriptJson validation refuses them and a test proves the refusal.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "It leaves any other root of the file as it is."
+      },
+      {
+        "sentence": "left also counts scripts that are spelled otherwise and scripts with stale or missing exposed rows. The test expects left === 2 for the exposed cases.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "`left` counts the flagged ones"
+      },
+      {
+        "sentence": "The exported mergeText is undocumented and never called directly by any test.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "mergeText: mergeText"
+      },
+      {
+        "sentence": "The exported recordFile is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "recordFile: recordFile }"
+      },
+      {
+        "sentence": "The refused counter that writeAll returns on a throwing write is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "told.refused = (told.refused || 0) + 1"
+      },
+      {
+        "sentence": "The doc names only two functions, but the module exports six: specOf, factOf, writeRecord, writeAll, mergeText and recordFile.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "cw names the module and its two functions"
+      },
+      {
+        "sentence": "writeAll skipping a script spelled otherwise on disc (case rename) is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (spelledOtherwise(run, row.name)) { told.left += 1; return; }"
+      },
+      {
+        "sentence": "writeAll skipping scripts whose exposed hash is stale is tested but missing from the writeAll doc section.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (exposedStale(db, row.name, own ? own.hash : '')) { told.left += 1; return; }"
+      },
+      {
+        "sentence": "The exposed tests (entries in order, the empty entry giving []) are undocumented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "factOf: exposed is the entries of the exposed table for that script, in order"
+      },
+      {
+        "sentence": "The NOT_COGNITIVE filter, which excludes cognitive job json suites, is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "const NOT_COGNITIVE = \"NOT (suite LIKE '%.json'"
+      },
+      {
+        "sentence": "Undocumented and untested: general suites with a hash but no current tests are still listed with empty tests, and .json suites are skipped.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "Object.keys(hashes).filter(function (s) { return s !== own && !seen[s] && s.slice(-5) !== '.json'; })"
+      },
+      {
+        "sentence": "No test calls the exports with garbage arguments, such as a null db, a non-string script, a missing dbFile or a null parts object.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const given = parts && typeof parts === 'object' ? parts : {};"
+      },
+      {
+        "sentence": "Several specOf behaviours are undocumented and untested: headings inside code fences are ignored, parentheticals are stripped from segments, backticks are removed, segments are capped at 30/32 letters, and 'part'/'untitled' are used as fallbacks.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (/^```/.test(line)) { fenced = !fenced; return; }"
+      },
+      {
+        "sentence": "Facts lists own tests that are absent from the test file: 'it leaves no temp folder behind', 'it leaves no process behind', 'it leaves nothing new in the run folder' and 'no test sleeps on a fixed timer'.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The title-cut test is sloppy: it only checks <= 64 bytes and length > 40, not the exact cut or multibyte handling, and this is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "Buffer.byteLength(last.title) <= 64 && last.title.length > 40"
+      },
+      {
+        "sentence": "The atomic tmp-file-and-rename write and the directory creation are undocumented. A failed write leaving a stray tmp file is untested.",
+        "severity": 0.2,
+        "confidence": 0.7,
+        "quote": "const tmp = file + '.' + process.pid + '.tmp';"
+      },
+      {
+        "sentence": "The module-presence test checks only factOf and writeRecord, not all six exports.",
+        "severity": 0.2,
+        "confidence": 0.7,
+        "quote": "typeof W0.mod.factOf === 'function' && typeof W0.mod.writeRecord === 'function'"
+      },
+      {
+        "sentence": "The fallback of an unparsable or non-object existing file to {} is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "if (held === null || typeof held !== 'object' || Array.isArray(held)) held = {};"
+      },
+      {
+        "sentence": "The default row for a script missing from the script table (empty hash, both browser and node true) is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "|| { hash: '', browserOnly: 0, nodeOnly: 0 }"
+      },
+      {
+        "sentence": "mergeText ignores the return value of isValid, so a false answer would still write. This contradicts the doc's claim of refusal 'whether a throw or an answer'.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "spirit.requireScript('spirit/type/object/scriptJson/script.js').isValid(held);"
+      },
+      {
+        "sentence": "Facts truncates test titles, so they do not match the test file exactly.",
+        "severity": 0.1,
+        "confidence": 0.6,
+        "quote": "are left out and counted; th"
+      },
+      {
+        "sentence": "Redundant code: the root segment recomputes the folder name that is already held in folder.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "segment: letters(path.posix.basename(path.posix.dirname(String(script)))).slice(0, 32)"
+      },
+      {
+        "sentence": "specFor ignores a false return from isValid. Only a throw makes it return null, so an invalid outline could still be used as specMake.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { spirit.requireScript('spirit/type/object/doc/script.js').isValid(doc); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The doc quotes gaps:{} as a root, which contradicts the later rule that the root is cognitive.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "gaps:{} what the file currently holds, moved one key deeper"
+      },
+      {
+        "sentence": "The setup tests (scratch run root, the database copy, the five-script exposed database) are undocumented as tests.",
+        "severity": 0.1,
+        "confidence": 0.4,
+        "quote": "a scratch database holds five scripts, each with the exposed rows of its own case"
+      }
+    ]
   }
 }

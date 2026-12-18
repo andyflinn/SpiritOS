@@ -474,167 +474,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "fc168ff7cf85f8f714e01abf859d82bd81ee702cabd94aee1a1a255dd1407fbc",
+    "hash": "9d4aef9ed4273df494a5ac415698884af7158f478fc4e4bc77d3aa4bcfd3d509",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797539622348,
-      "executionTime": 63618,
-      "tokensIn": 14199,
-      "tokensOut": 3717
+      "startTime": 1797610162808,
+      "executionTime": 31566,
+      "tokensIn": 14296,
+      "tokensOut": 1732
     },
     "gaps": [
       {
-        "sentence": "The tree-wide check against placing elements on spirit.element(s) by hand is undocumented and untested.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "test.over('no product script puts an element on spirit.element or spirit.elements by hand'"
-      },
-      {
-        "sentence": "The tree-wide check that no product script reads or writes .elements is undocumented and untested.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "test.over('no product script reads or writes the old spirit.elements"
-      },
-      {
-        "sentence": "The tree-wide check that no code reaches an element through spirit.elements is undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.9,
+        "sentence": "Spec says only the 'names no shell/js' check is verified at module level; the many other checks (spirit.elements, stray spirit.element, placed-by-hand, old .elements read, no-code-names shell/js over tree) are never exercised by this test with planted breaking/keeping scripts, and the doc does not mention them",
+        "severity": 0.7,
+        "confidence": 0.7,
         "quote": "test.over('no code reaches an element through spirit.elements'"
       },
       {
-        "sentence": "The stray spirit.element reach check (strayElementReaches) is undocumented and untested.",
+        "sentence": "The oneFile checks 'its code reaches no element through spirit.elements' and 'it reaches through spirit.element only for elements the tree holds' are not tested with planted scripts nor documented; only 'it names no shell/js' is",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "test.over('no code reaches through spirit.element for an element the tree does not hold'"
-      },
-      {
-        "sentence": "Facts list no exposed items, but the script exports five members.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
-      },
-      {
-        "sentence": "Facts list tests as unique to this script that the test file does not hold: run-folder, temp-folder, process and timer checks.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "\"title\": \"it leaves no process behind\""
-      },
-      {
-        "sentence": "appliesTo always returns true. The doc does not say so, and the test only checks that it is a function.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "function appliesTo(scriptPath) {\n  return true;"
-      },
-      {
-        "sentence": "The file-count gate (more than 100 files) is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "return E.elementFiles.length > 100 || false;"
-      },
-      {
-        "sentence": "The single-file checks on spirit.elements and on spirit.element reach are neither in the doc nor in the unique tests.",
-        "severity": 0.5,
-        "confidence": 0.8,
+        "confidence": 0.7,
         "quote": "test.run('its code reaches no element through spirit.elements', 0.4"
       },
       {
-        "sentence": "The doc's claims about quotesTitles/titlesOut and the 'four published files' are not verified by any test.",
+        "sentence": "The test helper stubs forbids as {} and quotesTitles path; the doc claim about titlesOut/quotesTitles, forbids blanking and old element path blanking is never verified by any test",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "judges a file that quotes test titles, a script record or one of the four published files"
-      },
-      {
-        "sentence": "Forbidden-name blanking (unforbidden) is never exercised: the test always passes forbids: {}.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} }"
-      },
-      {
-        "sentence": "The test helper plantRepo is defined but never used, so path resolution through REPO goes untested.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }"
-      },
-      {
-        "sentence": "No test calls checks with garbage, such as a nonexistent path or missing tools. A missing file silently registers no checks, which is undocumented.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "else if (full) oneFile();"
-      },
-      {
-        "sentence": "The content of the forbids list is neither documented nor tested; the test only checks that it is an array. The 'spirit\\\\.elements' entry is odd.",
-        "severity": 0.4,
         "confidence": 0.7,
+        "quote": "with every title of the rule modules and their tests taken out by `titlesOut`"
+      },
+      {
+        "sentence": "Doc does not document the every() checks about hand-placed elements on spirit.element(s) and reading the old spirit.elements, nor are they tested",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "no product script puts an element on spirit.element or spirit.elements by hand"
+      },
+      {
+        "sentence": "Doc does not mention the stray spirit.element reach check (strayElementReaches) nor the 'no code reaches through spirit.element for an element the tree does not hold' rule",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no code reaches through spirit.element for an element the tree does not hold"
+      },
+      {
+        "sentence": "Doc claim that a rule module's forbidden names are blanked in its own test folder (unforbidden) is untested; the test passes forbids: {}",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "forbids: {}"
+      },
+      {
+        "sentence": "Test for exports only checks types (Array.isArray forbids, function checks), not the content of forbids; forbids list (including the 'spirit\\\\.elements' entry) is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "const FORBIDS_NAMES = ['shell/js', 'shell/node_modules', 'spirit.elements', 'ui.elements', 'spirit\\\\.elements'];"
       },
       {
-        "sentence": "The doc says users are scripts whose code names the path. The script matches the raw text, comments included.",
+        "sentence": "Verdict helper returns null on missing title or exception and tests only compare with ===true/false, so errors are not distinguished; no garbage-argument tests (undefined, non-string paths, nonexistent file, bad manifest JSON)",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "return scripts.filter(function (r) { return r !== el && texts[r].indexOf(el) !== -1; })"
+        "confidence": 0.5,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
       },
       {
-        "sentence": "Dead branch: codeLinesMatching is always called with bare=true, so the codeOf branch never runs. The doc does not mark it for removal.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": ": codeOf(src, false).split('\\n');"
-      },
-      {
-        "sentence": "An unreadable file silently passes (returns []); this error path is not provoked by tests or documented.",
+        "sentence": "Malformed manifest.json is silently treated as non-intrinsic (m=null) and unreadable files give empty text; this error path is not provoked by tests nor documented",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "try { src = unforbidden(rel, readSource(rel)); } catch (e) { return []; }"
-      },
-      {
-        "sentence": "The shell/js test only covers a comment mention. The other OLD_ELEMENT_PATH forms (shell/node_modules, 'shell','js') are untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "const OLD_ELEMENT_PATH = /\\bshell\\/js\\b|\\bshell\\/node_modules\\b|['\"]shell['\"]\\s*,\\s*['\"]js['\"]/;"
-      },
-      {
-        "sentence": "Repo-relative and absolute path resolution of scriptPath is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)])"
-      },
-      {
-        "sentence": "The tree-wide checks rely on git ls-files. The planted test tree is not a git repo, so they cannot be tested there. This sloppiness is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' })"
-      },
-      {
-        "sentence": "The walk in placed() skips test, state, dot and vendored folders; undocumented.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.'"
-      },
-      {
-        "sentence": "A shared element with no users is green; undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (!u.length) return true;"
-      },
-      {
-        "sentence": "An unparsable manifest counts as non-intrinsic; undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.6,
+        "confidence": 0.5,
         "quote": "try { m = JSON.parse(fs.readFileSync(path.join(RUN, dir, 'manifest.json'), 'utf8')); } catch (e) { m = null; }"
       },
       {
-        "sentence": "A single-key spirit.element reach is accepted when spirit/element/script.js exists; undocumented special case.",
-        "severity": 0.2,
+        "sentence": "Doc says a core folder with no manifest is intrinsic and users standing in no branch; the no-manifest/default 'spirit' intrinsic case and a shared element with no users (returns true) are untested",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "let found = keys.length === 1 && fs.existsSync(path.join(RUN, 'spirit/element/script.js'));"
+        "quote": "return { branch: 'spirit', intrinsic: true };"
       },
       {
-        "sentence": "Facts 'requires' lists many scripts the module never requires directly, which does not match the script.",
-        "severity": 0.2,
+        "sentence": "Shared-element rule with no users returns true silently (unused element passes); undocumented and untested",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "\"spirit/server/app/verbs/script.js\","
+        "quote": "if (!u.length) return true;"
+      },
+      {
+        "sentence": "Test of 'names no shell/js' only plants a comment case, not code or string forms, nor the 'shell','js' array form; doc says every form is covered",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "every form of the old element path in this rule's own files"
+      },
+      {
+        "sentence": "appliesTo always returns true and its argument is unused; undocumented and untested beyond typeof",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "Facts list generic tests (no sleep, leaves no temp folder, no process) in test file's results not in the test source, a mismatch between facts and test file; also undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Dead/unused code: the 'floor' helper and `gitIn`/`REPO`/`ARGS` partially, and `unforbidden` references OLD_ELEMENT_PATH before definition; not marked for removal",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "const OLD_ELEMENT_HOME = /\\b(?:spirit|ui)\\s*\\.\\s*elements\\b/;"
       }
     ]
   }

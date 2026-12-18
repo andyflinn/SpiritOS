@@ -845,5 +845,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "05974684fe59f277d07b1ae0bac1c6583892f8387e3a4f9adb3df0e03e3cfd28",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797609300784,
+      "executionTime": 35753,
+      "tokensIn": 22730,
+      "tokensOut": 1818
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says write also writes out/summary.json, reads capacity.json and returns the summary or null. The script writes only README.md and returns nothing.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "writes `out/README.md`, and `out/summary.json` when there is a summary, from `out/capacity.json` and the files there; machine defaults to `machineOf()`. Answers the summary, or null."
+      },
+      {
+        "sentence": "The doc signature is write(out, agent, machine?). The script takes (out, platform, facts) with facts.summary, facts.details, facts.at and facts.commit.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "function write(out, platform, facts) {"
+      },
+      {
+        "sentence": "The doc says summaryOf returns 8 fields and members come from limits.allowanceFor. The script returns extra fields (idleMembers, memberIdleBytes, memberBusyBytes) and uses membersFor with idle bytes.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "members: members, idleMembers: relay.idleMembersFor(RAM_MB, rest, idleBytes) || 0,"
+      },
+      {
+        "sentence": "The doc does not mention nodeLabel, dayOf and fine, which are exported. None of them is tested directly.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "nodeLabel: nodeLabel, dayOf: dayOf, fine: fine"
+      },
+      {
+        "sentence": "Facts list `writeList` as exposed, but the script exports no writeList. Neither the doc nor the tests mention it.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "module.exports = { nodeLabel: nodeLabel, dayOf: dayOf, fine: fine, write: write, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };"
+      },
+      {
+        "sentence": "The doc says the members figure is limits.allowanceFor(512, ...). A later section says membersFor. This is contradictory, and the script uses membersFor.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Members are\n  `limits.allowanceFor(512, relayAtRestRss in MB)`"
+      },
+      {
+        "sentence": "The doc says write produces a title, then Machine Description, then Summary in three bullets, then Measurements. The script writes The Machine, Summary with many bullets, rounds, Cognitive and Details. The doc does not describe the Cognitive or Issues sections, and the Details links are neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function cognitiveOf(cognitive) {"
+      },
+      {
+        "sentence": "The ceilingOf output, the issuesOf output and the cognitive section are untested and undocumented. The ceiling bullet's wording is stated not to be judged, but nothing covers the case of a missing relay value.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function issuesOf(issues) {"
+      },
+      {
+        "sentence": "There is no test with garbage arguments, such as non-string platforms in listOf, a null facts argument, or non-numeric round values. Only summaryOf gets some bad input.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function listOf(platforms) {"
+      },
+      {
+        "sentence": "The doc says the machine tests judge only a few fields. The machineOf test does not check cpu, LTS or release. The doc lists LTS, but the test does not verify it.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "lts: String((process.release && process.release.lts) || '')"
+      },
+      {
+        "sentence": "The listOf doc says the title and links; the test covers dedup and filtering of the invalid names '' and 'README.md'. The doc does not say that invalid names are dropped (the regex filter).",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "/^[a-z0-9][a-z0-9._-]*$/.test(p)"
+      },
+      {
+        "sentence": "The doc says spiritNodes are counted by the process list. The test only checks that the count is a non-negative integer, so the detection is sloppily tested. The Windows path via powershell is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "spawnSync('powershell', ['-NoProfile', '-Command'"
+      },
+      {
+        "sentence": "The doc says 1000/2.5 = 400 is the figure of the 6-node round. The test only checks that some bullet contains the figure. The test is weak, and the ceilingOf empty case is unchecked.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!x || !(Number(x.relay) > 0)) return [];"
+      },
+      {
+        "sentence": "The doc claims the write test does not check the summary.json. Nothing tests the Summary lines for the node at rest, the loop and the card request.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'- A SpiritOS node at rest uses ' + n(s.nodeAtRestMB) + ' MB of RAM.',"
+      },
+      {
+        "sentence": "Several test titles (e.g. the 1000/ms Summary title) differ from the facts, which truncates it ('roun'). Facts also list generic tests ('it leaves no process behind') that are absent in the test file.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('the Summary names the requests a second one relay carries on a full core, 1000 / its processor ms per request of the 6-node round'"
+      }
+    ]
   }
 }

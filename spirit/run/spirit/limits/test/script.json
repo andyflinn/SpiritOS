@@ -1,16 +1,16 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "fbd6eede141dc7e33e88af5578a1e837a5a1a6f967f63ebf9d391055e6bed911",
+    "hash": "686e0cdcb3c2e2b3e0c4837f692bdbacaa0d7a83855c5e77eafc0211a06ba551",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797563565900,
-      "executionTime": 28484,
-      "tokensIn": 9075,
-      "tokensOut": 1616
+      "startTime": 1797610132099,
+      "executionTime": 29936,
+      "tokensIn": 12109,
+      "tokensOut": 1517
     },
     "gaps": [
       {
@@ -20,94 +20,94 @@
         "quote": "`SEAL_ENVELOPE` 185"
       },
       {
-        "sentence": "The doc claims spirit.type.object.lab refuses a list of more slots than MAX_LAB_NODES; the test only checks it is an integer >= 1",
+        "sentence": "No test calls any function with garbage arguments (null, objects, NaN, negative caps, non-string platform), so malformed input is untested and undocumented",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "`spirit.type.object.lab` refuses a list of more slots than this number."
+        "confidence": 0.6,
+        "quote": "function boundedGet(answer, maxBytes)"
       },
       {
-        "sentence": "membersFor/idleMembersFor optional third parameter idleBytes is not documented and not tested",
+        "sentence": "Facts file is empty ({}), so there is no mapping of exposed functions to tests and facts do not match the tests in the test file",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "function membersFor(ramLimitMB, atRestMB, idleBytes)"
+        "confidence": 0.6,
+        "quote": "ITS FACTS:\n{}"
       },
       {
-        "sentence": "No tests with garbage arguments (NaN, objects, negative, strings) for fitsWrapped, membersFor, boundedGet maxBytes",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "var cap = typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX;"
+        "sentence": "SEAT_STREAMS is exported but never documented, and has no direct test",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var SEAT_STREAMS = 3;"
       },
       {
-        "sentence": "The fallback in ownIdleBytes (max of platforms when the platform is unknown) is untested and undocumented; the test only uses its own platform",
+        "sentence": "ownIdleBytes is exported but undocumented and not directly tested; the largest-figure fallback for an unknown platform is not tested",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.6,
         "quote": "Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES)"
       },
       {
-        "sentence": "platformName, ownIdleBytes and SEAT_STREAMS are exported but not documented (platformName only mentioned indirectly)",
+        "sentence": "Doc claims 'a platform with no figure yet counting with the largest' but no test verifies the fallback",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "platformName: platformName,\n  ownIdleBytes: ownIdleBytes,"
+        "quote": "a platform with no figure yet counting with the largest"
       },
       {
-        "sentence": "SEAT_STREAMS is exported and drives the 3x backlog in membersFor, but it is neither documented as a name nor tested directly",
+        "sentence": "The membersFor/idleMembersFor idleBytes third parameter is undocumented and untested",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "SEAT_STREAMS: SEAT_STREAMS,"
+        "quote": "function membersFor(ramLimitMB, atRestMB, idleBytes)"
       },
       {
-        "sentence": "The MAX_LAB_NODES test is sloppy (weak integer check, no value check), and the value 8 is not documented",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "Number.isInteger(L.MAX_LAB_NODES) && L.MAX_LAB_NODES >= 1"
-      },
-      {
-        "sentence": "Test of MEMBER_IDLE_BYTES only checks positive integers; the doc says values are measured, but they are unverified; platformName itself is untested and the test duplicates its logic",
+        "sentence": "Test for MAX_LAB_NODES only checks integer >= 1; the doc claim that spirit.type.object.lab refuses more slots is not verified here",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "function ownPlatform() {"
+        "quote": "`spirit.type.object.lab` refuses a list of more slots than this number."
       },
       {
-        "sentence": "The wsl and non-linux/non-node platform branches of platformName are not tested, and the browser path returns ''",
+        "sentence": "boundedGet's invalid cap fallback (zero, negative, non-number, fractional) is untested and undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "return /microsoft/i.test(v + ' ' + nodeOs.release()) ? 'wsl' : 'ubuntu';"
+        "quote": "typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX"
       },
       {
-        "sentence": "fitsWrapped's coercion of falsy or missing from/to/sig arguments to empty strings is untested and undocumented",
+        "sentence": "Undocumented loading side effect: module requires ../script.js and sets up fs/os, and browser export branch is untested and undocumented",
         "severity": 0.3,
-        "confidence": 0.5,
+        "confidence": 0.4,
+        "quote": "require('../script.js');"
+      },
+      {
+        "sentence": "fitsWrapped/fitsWrappedReply tests do not exercise multibyte, nullish arguments or the String(x||'') coercion; doc silent",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "String(from || '')"
       },
       {
-        "sentence": "Doc says the 'no cap' case but does not document the fallback for an invalid cap (0, negative, non-number); also it is untested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "maxBytes > 0 ? Math.floor(maxBytes)"
-      },
-      {
-        "sentence": "The module's load-time side effect (require('../script.js'), loading fs and os) is undocumented; in the browser branch nodeFs is null",
+        "sentence": "The ARM handling for non-linux platforms and the 'arm' regex are documented only loosely; the platformName non-node empty string return is undocumented and untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "require('../script.js');\n  nodeFs = require('fs');"
+        "quote": "if (typeof process === 'undefined' || !process.versions || !process.versions.node) return '';"
       },
       {
-        "sentence": "The doc says membersFor takes (ramMB, atRestMB); the boundedGet 413 test is also not described for the mixed UTF-8 multibyte measurement (unescape/encodeURIComponent)",
+        "sentence": "Doc claims WIRE_OVERHEAD is measured but no test measures it; only checks the literal value, and it is unused in script",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "unescape(encodeURIComponent(JSON.stringify(answer))).length"
+        "quote": "var WIRE_OVERHEAD = 246;"
       },
       {
-        "sentence": "Facts is empty, so the tests unique to the script and the exposed functions are not listed; test and facts do not match",
+        "sentence": "memberCostText error paths (non-numeric bytes, unparseable entries, CRLF line) are untested and undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "ITS FACTS: {}"
+        "quote": "by[platform] = Math.round(Number(bytes));"
       },
       {
-        "sentence": "The doc says the CACHE_MAX_NODE 'never below 4 MB' and the test checks this only as a tautology of the constant",
+        "sentence": "The MEMBER_IDLE_BYTES doc says nothing on values; test only checks positive integers (sloppy), and the real figures are not checked",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "L.CACHE_MAX_NODE >= 4 * 1024 * 1024"
+        "quote": "Number.isInteger(m[p]) && m[p] > 0"
+      },
+      {
+        "sentence": "boundedGet measures bytes with unescape(encodeURIComponent()) (deprecated); the doc does not mention it, and unserializable/undefined answers would throw or misbehave",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "unescape(encodeURIComponent(JSON.stringify(answer))).length"
       }
     ]
   }

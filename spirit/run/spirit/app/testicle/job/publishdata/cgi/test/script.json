@@ -1749,6 +1749,13 @@
         "confidence": 0.6,
         "quote": "if (!at) return null;"
       }
-    ]
+    ],
+    "attempt": {
+      "script": "spirit/app/testicle/job/publishdata/cgi/script.js",
+      "at": 1797609957393,
+      "state": "failed",
+      "by": "the job",
+      "why": "no answer came back in 615 seconds"
+    }
   }
 }
