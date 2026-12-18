@@ -63,3 +63,10 @@ Andy: *"i'm missing the move of tests into the classifier, elimination of unnece
 - Each script is classified as soon as its own load on the node is done (goal/G49.70, Andy: *"yes shorten the classify"*): the node loads still run eight at a time ahead of the classifying, but the first script no longer waits for every handed script to load. The test hands one quick script and one that holds the node load until its limit (3 s), asleep (Atomics.wait), not spinning; the quick one must be told its class less than 2.5 s after the slow load began, where waiting for every load took at least 3 s (wsl measured 650 ms on the fix). Nine slow scripts made the classify run outlast its time limit, so it never said Test completed.
 
 - One headless Chrome and one node, started before classifying, and nothing the classifier runs starts another (goal/G49.70, Andy: *"before classifying, make sure one headless browser runs, make sure a node runs with every app enabled, then run the classifier"*; *"a fucking element-test fucking starting a fucking node?????"*). Its test classifies two app elements, desk and contact, and watches every process the classifier's run starts: one Chrome (one user data folder) and one node (spirit/server/script.js without --app; the app servers that node starts are its own) are seen. Red with the form rules of before 20b133f0c, which started a node per app element (three seen). That node with every app on is not checked here: the classifier leaves testicle's server off on its node, which waits on Andy.
+
+## Leaving its lab tree as found (goal/G49.74)
+
+Andy: *"my checkouts must be left alone by their testicle runs."* Every file the suite writes into its lab tree goes
+through the planter (`spirit/testicle/planter`): its copies of the classifier, the planted scripts, the kept record and
+`spirit/state/environment.json`. At its end `spirit/zzclassify/` is gone and every other file it wrote is back as it was,
+or gone if it was not there; the last check asserts it.

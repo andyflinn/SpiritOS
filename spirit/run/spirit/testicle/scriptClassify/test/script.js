@@ -8,6 +8,7 @@ const http = require('http');
 const { spawn } = require('child_process');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const planter = SPIRIT.requireScript('spirit/testicle/planter/script.js').planter;
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 
 const SUBJECT = 'spirit/testicle/scriptClassify/script.js';
@@ -92,9 +93,16 @@ function classify(run, scripts) {
   });
 }
 
-const W = { node: null, tree: null, ran: null };
+const W = { node: null, tree: null, ran: null, plants: null, before: null };
+const OWN_FOLDER = 'spirit/zzclassify';
+const takeAway = function () {
+  if (!W.tree) return;
+  try { fs.rmSync(path.join(W.tree.run, OWN_FOLDER), { recursive: true, force: true }); } catch (e) {  }
+  if (W.plants) W.plants.restore();
+};
 test.after(function () {
   try { if (W.node) W.node.close(); } catch (e) {  }
+  takeAway();
   try { if (W.tree) LABH.freeTree(W.tree); } catch (e) {  }
 });
 const setsOf = function (rel) { return ((W.node && W.node.set) || []).filter(function (s) { return s && s.script === rel; }); };
@@ -113,12 +121,12 @@ test.run('a stand-in node and a lab tree holding the classifier and the planted 
   W.node = await standInNode();
   W.tree = LABH.scratchTree();
   const run = W.tree.run;
-  OWN.forEach(function (rel) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.copyFileSync(path.join(RUN, rel), path.join(run, rel)); });
-  Object.keys(PLANTED).forEach(function (rel) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.writeFileSync(path.join(run, rel), PLANTED[rel]); });
-  fs.mkdirSync(path.dirname(recordOf(run, NODE)), { recursive: true });
-  fs.writeFileSync(recordOf(run, NODE), JSON.stringify({ spec: { title: 'kept' } }));
-  fs.mkdirSync(path.join(run, 'spirit', 'state'), { recursive: true });
-  fs.writeFileSync(path.join(run, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: W.node.port }));
+  W.before = OWN.concat(['spirit/state/environment.json']).map(function (rel) { const at = path.join(run, rel); return { rel: rel, had: fs.existsSync(at) ? fs.readFileSync(at) : null }; });
+  W.plants = planter(run);
+  OWN.forEach(function (rel) { W.plants.plant(rel, fs.readFileSync(path.join(RUN, rel))); });
+  Object.keys(PLANTED).forEach(function (rel) { W.plants.plant(rel, PLANTED[rel]); });
+  W.plants.plant(path.relative(run, recordOf(run, NODE)), JSON.stringify({ spec: { title: 'kept' } }));
+  W.plants.plant('spirit/state/environment.json', JSON.stringify({ PORT: W.node.port }));
   return (W.node.port > 0 && HANDED.concat([UNHANDED]).every(function (rel) { return fs.existsSync(path.join(run, rel)); })) || false;
 }, test.limit.slow, { why: 'it resets a lab tree and starts a stand-in node' });
 
@@ -296,3 +304,11 @@ test.run('the classifier starts one headless Chrome and one node before it class
   const r = await classifyWatched(W.tree.run, APP_ELEMENTS, test.limit.long - 5000);
   return (r.chromes === 1 && r.nodes === 1) || false;
 }, test.limit.long, { why: 'it classifies two app elements and watches every process the classifier starts' });
+test.run('the suite leaves its lab tree as it found it: no spirit/zzclassify left, and every file it wrote outside it back as it was, or gone if it was not there', 0.4, function () {
+  if (!W.tree || !W.plants || !W.before) return false;
+  const run = W.tree.run;
+  takeAway();
+  W.plants = null;
+  const same = W.before.every(function (b) { const at = path.join(run, b.rel); const now = fs.existsSync(at) ? fs.readFileSync(at) : null; return b.had === null ? now === null : !!now && now.equals(b.had); });
+  return (!fs.existsSync(path.join(run, OWN_FOLDER)) && same) || false;
+}, test.limit.quick);
