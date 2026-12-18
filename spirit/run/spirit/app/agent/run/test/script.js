@@ -61,6 +61,7 @@ test.run('a callback that names no verb is given up, and published as news namin
 {
 const NODE = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const { providedNode, until, freePort } = NODE;
+const { planter } = S.requireScript('spirit/testicle/planter/script.js');
 const N = { node: null, goal: '', models: {}, quick: null, tag: 0 };
 const KEPT = function () { return path.join(N.node.run, 'spirit', 'sink', 'kept.jsonl'); };
 const SINK = "'use strict';\nconst fs = require('fs');\nconst path = require('path');\n" +
@@ -414,8 +415,8 @@ test.run('job.run.json declares files as a list of the agentJobFile type', 0.5, 
   return (Array.isArray(files) && files.length === 1 && String(files[0]).indexOf('spirit/type/object/agentJobFile/script.js') === 0) || false;
 }, test.limit.quick);
 test.run('a file named in files is put in for its @word, and a value for its &word, in the one message the model is asked', 0.5, async function () {
-  fs.mkdirSync(path.join(N.node.run, 'spirit', 'zz'), { recursive: true });
-  fs.writeFileSync(path.join(N.node.run, 'spirit', 'zz', 'docs.md'), 'DOCSFILEBODY');
+  N.planted = N.planted || planter(N.node.run, test);
+  N.planted.plant('spirit/zz/docs.md', 'DOCSFILEBODY');
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Files job', 'filesjob Is @docs true of &code', { values: { code: 'CODEVALUE' }, files: [{ word: 'docs', file: 'spirit/zz/docs.md' }] });
   const asked = completions('filesjob');
@@ -423,8 +424,8 @@ test.run('a file named in files is put in for its @word, and a value for its &wo
   return (!!k && asked.length === 1 && m.length === 1 && m[0].content === 'filesjob Is DOCSFILEBODY true of CODEVALUE') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a .js file named in files is put in without its comments: whole-line, trailing and block gone, the code and a // inside a string kept', 0.5, async function () {
-  fs.mkdirSync(path.join(N.node.run, 'spirit', 'zz'), { recursive: true });
-  fs.writeFileSync(path.join(N.node.run, 'spirit', 'zz', 'code.js'), "// WHOLELINEGONE\nvar a = 'http://kept.example'; // TRAILINGGONE\n/* BLOCKGONE\n still BLOCKGONE */\nvar b = 1;\n");
+  N.planted = N.planted || planter(N.node.run, test);
+  N.planted.plant('spirit/zz/code.js', "// WHOLELINEGONE\nvar a = 'http://kept.example'; // TRAILINGGONE\n/* BLOCKGONE\n still BLOCKGONE */\nvar b = 1;\n");
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Js job', 'jsjob @code', { files: [{ word: 'code', file: 'spirit/zz/code.js' }] });
   const asked = completions('jsjob');
@@ -432,6 +433,11 @@ test.run('a .js file named in files is put in without its comments: whole-line, 
   const said = m.length === 1 ? String(m[0].content) : '';
   return (!!k && !!said && said.indexOf("var a = 'http://kept.example';") !== -1 && said.indexOf('var b = 1;') !== -1 && !/WHOLELINEGONE|TRAILINGGONE|BLOCKGONE/.test(said)) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
+test.run('the files planted for those two jobs are taken away again, and no spirit/zz is left in the node\'s run folder', 0.5, function () {
+  if (!N.planted) return false;
+  N.planted.restore();
+  return !fs.existsSync(path.join(N.node.run, 'spirit', 'zz')) || false;
+}, test.limit.quick);
 test.run('an answer that fits makes one request of the model, the cap is not asked', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Fits job', 'fitsjob');
