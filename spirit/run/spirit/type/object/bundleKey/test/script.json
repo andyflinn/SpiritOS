@@ -678,5 +678,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "22a8ad42d5cdede6b968e294b739281a443055a2aceaf25ea47f05301a1405ab",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541299310,
+      "executionTime": 27831,
+      "tokensIn": 10275,
+      "tokensOut": 1243
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members (owner and label are both required) and the test file has no such test.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "isValid depends on spirit.checkArgs being loaded (root.spirit or global spirit). The error thrown when it is missing is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "a bundleKey is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Tests only check that isValid throws an Error. They never check the error message or fault.message passthrough, so a wrong error would pass. This sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "There is no test with garbage arguments such as undefined, booleans, functions, or objects with a prototype. Only null, [], 'x' and 7 are tried. undefined is not tried by this test and is not documented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not document the ruleDescription value, and no test checks ruleDescription's output. The test only checks that it is a function.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"a bundleKey is a bundle named by its owner and label\"; }"
+      },
+      {
+        "sentence": "The doc does not mention the exposed `members` item as a property of the script (it only lists the members in prose). The test title says 'under the one name members', but the doc does not state that.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its members: `owner` \"spirit/type/string/route/script.js\"; `label` \"spirit/type/string/label/script.js\"."
+      },
+      {
+        "sentence": "The member tests only give an object ({x:1}) for owner and label. Valid-looking but rule-violating strings (a bad route or label) are never tried, so the delegation to the member types is weakly verified. The doc does not note this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"owner\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc says the type is the reply of bundle/add, delete and get, but no test verifies this. The claim is unverified.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "It is the reply of `bundle/add.json`, `bundle/delete.json`, `bundle/get.json`."
+      },
+      {
+        "sentence": "The test for the 'not an object' rule bundles four cases into one test, and the doc does not say the array case is handled separately in the script. The Array.isArray branch is exercised only inside this combined test.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a bundleKey is an object\");"
+      },
+      {
+        "sentence": "The doc does not document that defaultValue is {owner:'spirit',label:'new'}. The test only checks that it validates, not its content.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"owner\":\"spirit\",\"label\":\"new\"}; }"
+      },
+      {
+        "sentence": "The doc says unknown members are refused 'by spirit.checkArgs', but the test uses only one unknown key (a number value), which is weak.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      }
+    ]
   }
 }

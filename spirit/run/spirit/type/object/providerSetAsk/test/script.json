@@ -712,5 +712,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "59e09fcec3b9387616943489ea0102cb052e4dd62801cd89ce8c0a974eb4f8ab",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544244580,
+      "executionTime": 29385,
+      "tokensIn": 11560,
+      "tokensOut": 1410
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid throws when the spirit object or spirit.checkArgs is not loaded; this error branch is never provoked by any test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a providerSetAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc says each member that some value breaks is tested, but every member is tested with the same {\"x\":1} object, and none with a value of a plausible but wrong type (a number, an invalid URL, an unknown plugin word). The id check is sloppy: the id is never tested with a malformed string, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test for the required id refuses a missing id, but the doc does not say that the error must be provoked specifically, and the throws helper accepts any Error. A refusal for the wrong reason would pass, so errors are not properly provoked.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The garbage-argument test covers only null, [], 'x' and 7. It omits undefined, booleans, functions and a missing argument, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc says ruleDescription exists but does not state its text, and no test checks its return value (only that it is a function; the general tests check its length). The text 'what spirit.provider.set asks for' is unverified here.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return \"what spirit.provider.set asks for\";"
+      },
+      {
+        "sentence": "The doc does not mention spiritOf's fallback lookup (root.spirit or global spirit), which makes the result depend on the environment. No test checks this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The doc claims the members are judged by spirit.checkArgs, but the test never loads or mocks spirit.checkArgs. It relies on the environment, and nothing verifies that checkArgs is what does the judging.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "The doc does not state what the defaultValue is (an id only), and no test checks its content. The test only checks that it passes isValid.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"id\":\"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=\"}; }"
+      },
+      {
+        "sentence": "The test file lists tests that facts also show, such as the sleep and run-folder tests, and these do not appear in the test file or the doc. The test file and facts do not match.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "The doc does not describe the general tests (leaves nothing in the run folder, no temp folder, no process) that the facts list for this script.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The doc does not mention the exposed item `members` as a property apart from the member list, and the test only compares it by JSON. A mutation of the shared MEMBERS object by a caller is not guarded against and is not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc says 'a value holding every member' is tested, but the FULL fixture has an empty plugin string, an icon of '?' and an unrealistic url, so the happy path is weakly exercised.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "\"plugin\":\"\",\"secrets\":{}"
+      }
+    ]
   }
 }

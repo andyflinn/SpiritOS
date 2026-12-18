@@ -1,0 +1,90 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e35c608b482cd1072a3551d68069a3830c35c37abda1ea8eca1cf090cf7f309e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546724173,
+      "executionTime": 29309,
+      "tokensIn": 4005,
+      "tokensOut": 1368
+    },
+    "gaps": [
+      {
+        "sentence": "Doc claims the path asks for the route type when it loads (G49.70, promise handling), but no test verifies the load-time request or the promise/async branch.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It asks for spirit.type.string.route when it loads, so on a page it is there before a check"
+      },
+      {
+        "sentence": "The route() lazy fallback and the 'not loaded yet' error are reachable but not documented and not tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throw new Error('a path needs spirit.type.string.route, not loaded yet');"
+      },
+      {
+        "sentence": "Doc does not mention the exposed defaultValue returning 'spirit'; it is never tested in this test file (deferred to typeRules) and is not documented in specifics.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return 'spirit'; }"
+      },
+      {
+        "sentence": "The promise branch (routeAsked.then) is reachable, undocumented in detail, and untested; the rejection handler silently swallows errors.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "routeAsked.then(function (m) { ROUTE_TYPE = m; }, function () {  })"
+      },
+      {
+        "sentence": "Garbage argument testing is minimal: only 5 and null are tried; undefined, objects, arrays, booleans, and non-ASCII/multibyte strings are not tested, and this is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['app.desk', 'spirit/app', '', 'spirit..app', 'spirit.app.', 5, null].every(throws)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so tests do not verify the specific error message; error provocation is not precisely checked and doc does not mention it. Errors like 'starts with spirit' are not distinguished from route errors.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The byte limit check is effectively dead code or untested for multibyte: route already limits to ASCII lowercase words, so bytes() with TextEncoder is redundant and unreachable, undocumented as removable.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (bytes(v) > MAX_BYTES) no('a path is at most ' + MAX_BYTES + ' bytes');"
+      },
+      {
+        "sentence": "Doc says 'when the type refuses every route' but the test only stubs route.isValid on the module; the doc claim 'called at ask time' is only weakly verified; the test mutates shared module state, sloppy and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "route.isValid = function () { throw new Error('refused'); };"
+      },
+      {
+        "sentence": "The doc does not mention that 'spiritual' or 'spirit' prefixes (e.g. 'spiritx.a') are rejected; the startsWith check branch is only tested via 'app.desk'.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "v !== 'spirit' && v.indexOf('spirit.') !== 0"
+      },
+      {
+        "sentence": "Facts file is empty ({}), so there is no mismatch checking between the listed tests and the test file; exposed functions are not listed.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "Doc says 'MAX_BYTES' and ruleDescription tested, but the test's 260 check only matches /260/ in the description, loosely; the exact description text is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a path: spirit, then folders joined by dots, at most 260 bytes"
+      },
+      {
+        "sentence": "The doc says the 108 test shows 'the old limit of 107 is replaced', but the test only checks 108 is valid, which is redundant with 260; weakly tests the claim.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a path of 108 bytes is valid, the old limit of 107 is replaced"
+      }
+    ]
+  }
+}

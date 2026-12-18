@@ -693,5 +693,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9178cd02caaccbb4b79afaa9fdf64f090be4885c4036573e6bd9abb30b3984cc",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544046859,
+      "executionTime": 28941,
+      "tokensIn": 11063,
+      "tokensOut": 1290
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not mention that members are exposed as `members`, even though facts list it as an exposed item and a test checks it; the requirements only mention the three functions",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "It is a type script.js: `defaultValue()`, `ruleDescription()` and `isValid(v)`"
+      },
+      {
+        "sentence": "ruleDescription is exposed and its text is not documented; no unique test checks its output (only a general test checks its length)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.peer.post asks for\"; }"
+      },
+      {
+        "sentence": "The error path when spirit.checkArgs is not loaded is reachable, undocumented and never provoked by a test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a postAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "Per-member type refusal tests use a single value, an object {x:1}, for every member; no test of garbage such as undefined, numbers, or a non-ID string; not documented",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "throws(with_(\"to\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The fallback default ID ('MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=') is a hard-coded branch in defaultValue that is not documented and not tested; the test only runs where the ID type loads",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return ID_TYPE ? ID_TYPE.defaultValue() : 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';"
+      },
+      {
+        "sentence": "Refusal tests only check that some Error is thrown, not the message or which member was at fault; sloppy and not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Facts list four tests (no fixed timer sleep, leaves nothing in run folder, no temp folder, no process left) that are absent from the test file and from the doc, so facts and test do not match",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Non-object test omits undefined, boolean and function; the unique test only covers null, list, string, number",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The ID type and the module loading logic (async requireScript promise handling, lazy re-require) is reachable but undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (idAsked && typeof idAsked.then === 'function') idAsked.then(function (m) { ID_TYPE = m; }"
+      },
+      {
+        "sentence": "The doc does not say how optional members present but undefined or wrong are handled, and no test checks a valid patienceMs/kind (e.g. a non-zero integer, a bad word) beyond one value; the integer value 0 and 'word' are the only valid ones",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "\"patienceMs\": 0, \"kind\": \"word\""
+      },
+      {
+        "sentence": "The doc claims members are judged by spirit.checkArgs, but no test verifies that checkArgs is what does the judging (only outcomes)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The doc's list of tests does not cover the 'exists and loads' and 'members' tests individually; the test description is only a summary",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it, checks its members, its default"
+      }
+    ]
   }
 }

@@ -686,5 +686,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "05c8827ad1fa5128ac908e8a4ec7b5cf04fac9dc7193dc7c2b617ebbcd6b81a2",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541990377,
+      "executionTime": 29292,
+      "tokensIn": 10414,
+      "tokensOut": 1345
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid throws when spirit object or checkArgs is not loaded; no test provokes this error branch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a createAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "ruleDescription is exposed but its returned text is never tested by the type's own test and the doc gives no text for it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return \"what spirit.job.create asks for\";"
+      },
+      {
+        "sentence": "The test never calls isValid with garbage such as undefined, NaN, functions, or deeply odd values; only null, list, string, number",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Test for invalid member values uses only an object {x:1}; no wrong primitives (number, empty string, invalid JSON string, non-word type) are tried, so member type refusal is sloppily tested and the sloppiness is undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"command\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Mismatch: facts list tests ('no test sleeps on a fixed timer', 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, and the doc's Its test section ignores them",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "The test for the unknown member only checks that some error is thrown, not that the fault message is correct; throws accepts any Error, so a wrong error could pass",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc claim that the members are judged by spirit.checkArgs is not verified by a test; the test never stubs or checks checkArgs use",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "Doc does not list the test about members being held under the name `members`, and does not mention the facts' common tests (no timer, leaves nothing in run folder, no temp folder, no process left); facts list tests absent from the test file",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc does not say that the spiritOf lookup falls back to a global spirit, a reachable path from the exported interface that is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The doc does not document the exposed `members` property (only mentions members inline), nor that it is exposed as T.members; ok but the doc says nothing of its shape being exported for verbs",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Test 'a value missing any of command' only iterates over one member; the title wording is a template artifact and the 'a args' title is grammatically sloppy; the doc does not flag this",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "[\"command\"].every(function (k) { return throws(without(k)); })"
+      },
+      {
+        "sentence": "Doc does not state defaultValue's concrete value, and the test only checks it validates, not that it contains command",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return {\"command\":\"not described yet\"};"
+      },
+      {
+        "sentence": "Doc states the test checks each member 'that some value breaks', but the test does not verify optional members with valid alternate values or members being null/undefined",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "and each member that some value breaks given such a value"
+      }
+    ]
   }
 }

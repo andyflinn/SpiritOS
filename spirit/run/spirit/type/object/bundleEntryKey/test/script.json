@@ -685,5 +685,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "26cf844e047774033a1485ed04afd4962927383a694467b714f6714a6acdee7f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541269560,
+      "executionTime": 28735,
+      "tokensIn": 10538,
+      "tokensOut": 1267
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "Doc claims isValid is judged by spirit.checkArgs, but the script throws when spirit is not loaded, and no test provokes this error. The undocumented error path is never exercised.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a bundleEntryKey is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Doc claims defaultValue and ruleDescription behavior but no test checks that ruleDescription returns the specified string. It is only checked for being a function.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"an entry of a bundle: its owner, label and path\"; }"
+      },
+      {
+        "sentence": "Doc does not list or mention the exposed `members` property, which is exposed and tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its members: `owner` \"spirit/type/string/route/script.js\""
+      },
+      {
+        "sentence": "Doc does not document the dependency on root.spirit or a global spirit, nor the fallback in spiritOf, which is not tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "Member-type tests only pass an object {x:1}. No test with garbage values such as null, numbers, or arrays for the members, nor an undefined or missing argument. Garbage-argument testing is sloppy and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"owner\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test for non-objects does not cover undefined, boolean, or function. The doc does not note this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Doc does not state that the thrown messages come from spirit.checkArgs or that a non-object throws 'a bundleEntryKey is an object'. Tests only check that an Error is thrown, not its message, so the errors are not properly provoked.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no(\"a bundleEntryKey is an object\")"
+      },
+      {
+        "sentence": "The doc does not describe the concrete defaultValue content, and no test checks it beyond passing isValid.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"owner\":\"spirit\",\"label\":\"new\",\"path\":\"spirit\"}; }"
+      },
+      {
+        "sentence": "Doc states the type is the reply of the bundle/entry verbs, which no test in this suite verifies.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `bundle/entry/add.json`, `bundle/entry/delete.json`, `bundle/entry/get.json`."
+      },
+      {
+        "sentence": "The doc does not mention the generic tests (no timer sleeps, leaves nothing in run folder, no temp folder, no process left) that the facts list as unique to this suite and that are absent from the test file shown.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The test file shows no test that a valid member value passes by its own member type beyond the default. The values are fixed, and the 'a member it does not name' test only checks a numeric extra value.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      }
+    ]
   }
 }

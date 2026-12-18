@@ -711,5 +711,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "fe996ef83a087f3278d4ab734585d6c9fcaa5dbe39f3574a49d0dd6808d53613",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544214817,
+      "executionTime": 28741,
+      "tokensIn": 11709,
+      "tokensOut": 1190
+    },
+    "gaps": [
+      {
+        "sentence": "Doc claims the test checks 'each optional member left out', but the type has no optional members and the test has no such check; the claim is untrue about the test file.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "isValid throws when spirit is not loaded ('a providerRow is checked by the spirit object, which is not loaded'). No test provokes this error and the doc does not mention it.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "a providerRow is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Doc says the test checks the default, but ruleDescription is never tested for its output; it is only checked to exist as a function. The doc does not mention this.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The type-refusal tests use only {\"x\":1} as garbage. They do not use null, numbers, wrong-typed arrays, or valid-looking but wrong values, so they are sloppy. Whether the refusal comes from the intended check or from something else is not verified, and the doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so a test passes even when the error is unrelated to the member under test. The refusals are not shown to come from the provoked cause, and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc does not document the error messages. 'a providerRow is an object' and fault.message are thrown but not tested or documented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "no(\"a providerRow is an object\")"
+      },
+      {
+        "sentence": "The doc does not mention the actual default value, and no test pins its content. The default id is a hard-coded key and the url is 127.0.0.1:45440, and neither is documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"url\":\"http://127.0.0.1:45440\""
+      },
+      {
+        "sentence": "The doc does not describe the spiritOf fallback, which reads root.spirit or a global spirit. This is an untested and undocumented path. The test never exercises the absence of spirit or a missing checkArgs.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The test for 'what is no object' leaves out undefined, booleans and functions, and also objects of other classes. The doc says 'what is no object is refused' without noting these limits.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not document the generic tests that apply to the script (leaves nothing in the run folder, no process left behind, no timer sleeps), even though they are listed in facts.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc says members are 'judged by spirit.checkArgs', but no test verifies the delegation. The tests only observe the throwing. The doc also leaves out the browser support noted in facts.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      }
+    ]
   }
 }

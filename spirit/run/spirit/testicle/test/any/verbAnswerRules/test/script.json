@@ -1,101 +1,101 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ebc39434bd78b9eba0b984318c3725275c0e15df7df16f178de25e94a6d7e757",
+    "hash": "b401f016855657ea00664a023b0eb0f77bb8540e52d8bd41695611a5b9277f80",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797495007655,
-      "executionTime": 40466,
-      "tokensIn": 5304,
-      "tokensOut": 3029
+      "startTime": 1797540064985,
+      "executionTime": 49252,
+      "tokensIn": 10693,
+      "tokensOut": 3790
     },
     "gaps": [
       {
-        "sentence": "The spec says the bad verbs 'ask a list of fields', but the planted bad verbs all use the default request `{}`. Only ASKGONE and ASKOUT set a request, so the request rule is never shown to reject a real list of fields.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "request === undefined ? {} : request"
-      },
-      {
-        "sentence": "The spec does not mention the test that checks the exports (appliesTo, resource 'none', own false, forbids, checks).",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it hands out appliesTo, its resource none, own false, its forbids and checks"
-      },
-      {
-        "sentence": "The spec does not describe the appliesTo test (whole tree, a script with verb files beside it, a script with none). That test also depends on the real tree (spirit/fs, busyButton), not the planted one, and this is undocumented.",
+        "sentence": "The doc says zzbad holds four verbs, but the test plants six there: FIELDS, MISSING, NONE, ELSEWHERE, ASKGONE and ASKOUT. The extra two are described only later, in the request-rule paragraph.",
         "severity": 0.5,
         "confidence": 0.6,
+        "quote": "a folder `spirit/zzbad/`\nwhose four verbs answer a list of fields, a type that is not there, a path outside `spirit/type/` and nothing"
+      },
+      {
+        "sentence": "The doc does not describe the tests of the module's interface. These are 'it hands out appliesTo, its resource none, own false...' and 'it applies to the whole tree and to a script with verb files beside it...'. appliesTo, resource, own, forbids and checks are all undocumented in the spec.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "test.run('it hands out appliesTo, its resource none, own false, its forbids and checks'"
+      },
+      {
+        "sentence": "appliesTo is tested only against the real spirit tree (spirit/fs/script.js, busyButton), not the planted one. The test depends on what happens to be in the production tree and the doc never says so. Other inputs, such as a non-spirit path, are never tried.",
+        "severity": 0.5,
+        "confidence": 0.5,
         "quote": "RULE.appliesTo('spirit/fs/script.js') === true && RULE.appliesTo('spirit/element/busyButton/script.js') === false"
       },
       {
-        "sentence": "The facts file is empty, so the exposed functions and the unique and general tests are not listed. The tests cannot be matched to the facts.",
+        "sentence": "The doc says a path with no type/ folder stays red. The test only plants nonexistent paths ('spirit/zz/notatype/script.js'), so it never tests an existing script outside any type folder. The 'stays red' claim is not truly verified.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "{}"
+        "quote": "A path with no type/ folder on it stays red."
       },
       {
-        "sentence": "The doc says nothing about appliesTo, resource, own, forbids or the other exported items. appliesTo reads the real HOME tree, while checks reads the run tree, and this is undocumented.",
+        "sentence": "The branch case is tested only on the reply rule. The request rule for a branch-local type (APPVERB request) is never run, and the script accepts branch types in the request. The test title and doc say 'spirit/type script' / 'outside spirit/type/', which contradicts that.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
+        "quote": "const v = await verdict('spirit/app/zzapp/script.js');"
       },
       {
-        "sentence": "Several verbIn exclusions have no test: invalid JSON, a JSON array, a `state/` folder, VENDORED folders, a request that is a string versus an object, and an array request. Only a test folder and a non-verb rows.json are planted, and the spec does not flag this thin coverage.",
+        "sentence": "The script has no tests with garbage arguments. checks and appliesTo are never given null, a number or an object. Malformed JSON, JSON arrays and non-object content are never planted. The only non-verb planted is {rows:[]}. The doc does not mention this.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "/(^|\\/)(test|state)\\//.test(rel) || VENDORED.holds(rel)"
+        "quote": "plant('spirit/zzgood/rows.json', { rows: [] });"
       },
       {
-        "sentence": "No test calls appliesTo or checks with garbage arguments (null, numbers, objects, missing tools). The tests also do not say so.",
-        "severity": 0.4,
+        "sentence": "verbIn skips state/ folders and VENDORED folders, and treats a file with no or empty request as no verb. Only the test/ exclusion is planted. The state/, vendored and missing-request exclusions are untested and undocumented. A verb with no request escapes both rules silently.",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "const p = String(scriptPath || '');"
+        "quote": "/(^|\\/)(test|state)\\//.test(rel) || VENDORED.holds(rel)) return null;"
       },
       {
-        "sentence": "The path normalisation in checks (path.sep conversion, a leading './', a 'spirit/run/' prefix) is never exercised, and the files() null return for an empty list is never provoked. Neither is documented.",
+        "sentence": "The ask-rule title says the request must be a 'spirit/type script', but the script's TYPE regex also accepts branch type folders (spirit/.../type/.../script.js). The title and doc misdescribe the script.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": ".split(path.sep).join('/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
+        "confidence": 0.4,
+        "quote": "its request is the path of a spirit/type script that is there, never a list of fields"
       },
       {
-        "sentence": "The test stub ignores the severity and limit passed to test.over, so the 0.6 severity and the quick limit registered by the script are never verified. This is undocumented sloppiness.",
+        "sentence": "The test replaces test.over with a stub that ignores severity and limit. The doc and tests do not verify that the rules register with severity 0.6 and test.limit.quick, nor that the two titles exist in the real runner.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); }"
       },
       {
-        "sentence": "The whole-tree and request tests rely on the real spirit/testicle/run/none filesOf and on the module loader. This dependency is not documented, and module_() swallows load errors so a failure shows up only as a false result.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "SPIRIT.requireScript('spirit/testicle/run/none/script.js').filesOf(PLANT)"
+        "sentence": "The path normalisation in checks (the spirit/run/ prefix, a './' prefix, path.sep) is untested and undocumented. The script's 'asked' branch and the files() null-return when no verb file exists (a null file list) are never exercised.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
       },
       {
-        "sentence": "The spec claims a verb file in a test folder is left out. Per-script runs list only the folder's own entries, so the test-folder exclusion is verified only in the whole-tree run, and the spec does not say this.",
+        "sentence": "The doc has no test list. The tests in facts (leaves nothing new, no temp folder, no process, no sleeps) are general and unmentioned. The doc names none of the test titles, so most tests are undocumented.",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "plant('spirit/zzgood/test/card.json', verb({ ok: 'spirit/type/boolean/script.js' }));"
+        "confidence": 0.4,
+        "quote": "checks which files it judged and which it found red."
       },
       {
-        "sentence": "The `forbids` array is only checked to be an array, not its content. The test cleanup swallows errors silently, and neither is documented.",
+        "sentence": "The doc places 'a file that is no verb and a verb file in a test folder' among the zzbad description. They are actually planted in zzgood, and are exercised only in the whole-tree run. The doc is imprecise about what is planted where.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "Array.isArray(RULE.forbids)"
+        "quote": "a file\nthat is no verb and a verb file in a test folder."
       },
       {
-        "sentence": "The spec does not say that the rule registers two checks (request and reply), each with its own title and 0.6 severity, nor that the title strings are matched exactly.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const ASKS = 'every verb file asks one defined type"
-      },
-      {
-        "sentence": "The isType guard `typeof at === 'string'` and the TYPE regex for nested type folders are only partly tested. A path with the correct shape but an invalid segment, or a non-string reply, is never planted.",
+        "sentence": "isType only checks fs.existsSync. A directory, or a type script that does not load, would pass as a type. The weak existence check is not documented as a limit, and no test provokes it.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "typeof at === 'string' && TYPE.test(at) && fs.existsSync"
+        "quote": "fs.existsSync(path.join(RUN, ...at.split('/')))"
+      },
+      {
+        "sentence": "The test never shows whether it is the request or the reply that makes a verb fail. Under the request rule, a zzbad file with a bad request is not tied to a reply case. The ASKS red-list is compared as a whole, and failing files carry no reason.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "JSON.stringify(v.failing) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE, ASKGONE, ASKOUT].sort())"
       }
     ]
   },

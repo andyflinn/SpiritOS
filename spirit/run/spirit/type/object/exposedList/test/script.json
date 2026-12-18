@@ -678,5 +678,45 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e789d8f8a264b41352859ff77e0dbaa0d9c250892c43041edf17ae835cd261a6",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542184356,
+      "executionTime": 23575,
+      "tokensIn": 10390,
+      "tokensOut": 363
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not say that isValid depends on a loaded spirit object with checkArgs; it throws if spirit is missing. That error path is untested.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "a exposedList is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The missing-spirit error branch in the script is never provoked by any test, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no("
+      },
+      {
+        "sentence": "The doc does not mention that members, an exposed item, is held as a property (T.members) and is tested by comparing it to MEMBERS.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its members: `script` \"spirit/type/string/file/script.js\""
+      }
+    ]
   }
 }

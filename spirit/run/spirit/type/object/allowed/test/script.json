@@ -669,5 +669,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3875dd97f883518a9015f3363ef3bca82462ba50666e7f056dd12e98857b1815",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541098399,
+      "executionTime": 28464,
+      "tokensIn": 9981,
+      "tokensOut": 1296
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not mention that isValid throws when the spirit object or checkArgs is not loaded. No test provokes this error branch.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a allowed is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The doc does not describe the tests for general behaviour (no timer sleeps, leaves nothing in the run folder, no temp folder, no process left). These tests are listed in facts but absent from the test file and the doc.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as undefined, NaN, a function, or a boolean. The non-object test covers only null, [], 'x' and 7, and the doc does not state this limit.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The type-refusal test uses a single bad value ({\"x\":1}). Other wrong types (string, number, null) are not tried, so the test is shallow and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"allowed\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so the tests never verify the error message or that the right error was provoked. For example, a missing checkArgs would also pass the refusal tests. The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The facts list tests that are not in the test file. The test file contains only 8 tests while facts list 12 unique ones, so facts and test file do not match.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "The doc does not state the ruleDescription text or the defaultValue ({allowed:false}). No unique test checks ruleDescription content, so the function is only tested for existing.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"whether a member's key is granted a path\"; }"
+      },
+      {
+        "sentence": "The exposed item `members` is not described in the doc requirements as an exposed property. Its test compares only by JSON stringify, so the same object identity is not checked.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its members: `allowed` \"spirit/type/boolean/script.js\"."
+      },
+      {
+        "sentence": "The doc claims the type is the reply of grant/get.json. This is not verified by any test and not visible in the script.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `grant/get.json`."
+      },
+      {
+        "sentence": "The script depends on the global spirit object, resolved via root.spirit or a global, and the doc does not say so. The fallback `typeof spirit` branch is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The doc claims members are judged by spirit.checkArgs, but no test verifies delegation. The tests do not show that an unnamed member is refused by checkArgs rather than by something else.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      }
+    ]
   }
 }

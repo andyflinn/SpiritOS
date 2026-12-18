@@ -701,5 +701,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d770ee776d95890adc53c30f48347a9a6ae13ac5afd5606e5b8dcd8c10ec22b9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543485805,
+      "executionTime": 28400,
+      "tokensIn": 11123,
+      "tokensOut": 1189
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions the failure when the spirit object is not loaded (isValid throws 'checked by the spirit object, which is not loaded'); this branch is reachable but no test provokes it and the doc is silent",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a modelAddAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "ruleDescription is exposed and the doc names it, but no test calls it or checks what it answers (only that it is a function)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.agent.model.add asks for\"; }"
+      },
+      {
+        "sentence": "Tests for the refused members use only the object {\"x\":1} as garbage, and no test checks that a bad value is refused for the right reason (any Error passes, even one from a missing spirit object). The sloppiness is undocumented.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc claims each member that some value breaks is tested, but only one object value is tried per member, with no boundary or wrong-primitive values (numbers outside 0..1 for useProbability, non-JSON for capabilities, bad IDNew, etc.). The doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "and each member that some value breaks given such a value."
+      },
+      {
+        "sentence": "Facts list tests (no timer sleeps, leaves nothing in run folder, no temp folder, no process left) for this script that are in neither the test file nor the doc: the test file shows only 13 tests, so facts and test differ.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc says the type is checked by spirit.checkArgs, but no test verifies that delegation, and the test cannot tell whether a member's type or checkArgs did the refusing. The doc does not flag this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "Doc says what is no object is refused; the test only tries null, list, string, number, and omits undefined, boolean, function. isValid(undefined) is not tested directly here.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not document the members object being exposed as an item (T.members) or that its test compares it with the exact JSON. Doc only mentions members indirectly.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Doc says the test 'loads the type as the node loads it' but the test only requires it via LOADER.requireScript; the facts say browser true too, and the browser loading is not documented or tested here.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc does not mention the explicit refusal of non-object, null and array values, with the error message, versus the 'members it does not name' refusal done by checkArgs. The null/array branch is handled in the script itself.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a modelAddAsk is an object\");"
+      }
+    ]
   }
 }

@@ -1,0 +1,90 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "39ad5eaba0bc3f6d9ca44397273a1df2d9976f2bbcb2bc805ecc508c473b04cd",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546972286,
+      "executionTime": 27600,
+      "tokensIn": 3000,
+      "tokensOut": 1218
+    },
+    "gaps": [
+      {
+        "sentence": "MAX_BYTES is exported but neither documented nor tested directly.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "MAX_BYTES: MAX_BYTES,"
+      },
+      {
+        "sentence": "ruleDescription is exposed but the spec only defers to another test and the unique test file never exercises it; its text is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a word: the letters a to z, 1 to 32 of them'; }"
+      },
+      {
+        "sentence": "Tests check only that an error is thrown, not which error or message; the three distinct error branches are not verified individually, and this sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "There is no garbage-argument testing beyond 5 and null: undefined, objects, arrays, booleans, no argument, and String objects are untested, and this is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "['', 'a'.repeat(33), 'two words', 'a/b', 5, null].every(throws)"
+      },
+      {
+        "sentence": "Dead code: the byte-length check can never fail, because the regex limits input to ASCII letters, so length in bytes equals length in characters. The 33-character test hits it, but only because of the length limit; the byte limit is redundant and not marked for removal in the doc.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (bytes(v) > MAX_BYTES) no('a word is at most ' + MAX_BYTES + ' bytes');"
+      },
+      {
+        "sentence": "The spec claims the same definition holds in spirit/word/script.js and that typeRules judges the type files, but neither claim is verified by this test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "The same definition holds in `spirit/word/script.js`, which checks a word through this type."
+      },
+      {
+        "sentence": "The spec does not list defaultValue as a function in its own right, and its return value 'word' is not documented; the test only checks that it is valid.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return 'word'; }"
+      },
+      {
+        "sentence": "The spec says the limit is 32 characters, while the script enforces it in bytes; the discrepancy is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a word, 1 to 32 characters"
+      },
+      {
+        "sentence": "The non-string branch ('a word is a string') is only tested with 5 and null, and the spec does not describe the throw messages.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof v !== 'string') no('a word is a string');"
+      },
+      {
+        "sentence": "The spec says only 'static functions' but the object also has a data member MAX_BYTES, so the description is inaccurate.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "An object of static functions"
+      },
+      {
+        "sentence": "The facts file is empty ({}), so the exposed functions and test lists cannot be checked against the test file; there is a mismatch with the expected facts.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "{}"
+      },
+      {
+        "sentence": "The test file's first test mixes the existence check with a require of a different script; the spec only says 'exists and loads'. Newlines, trailing newline, and whitespace inputs are untested (the regex has no m flag, but '$' allows a trailing newline? No, in JS it does not). Edge cases are untested.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "const WORD = /^[a-z]+$/;"
+      }
+    ]
+  }
+}

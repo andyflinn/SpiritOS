@@ -669,5 +669,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "801bb04f8e0c4f3097b0067baf72c6371dd548509e1022055fd2409b49b86ee2",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544076661,
+      "executionTime": 47539,
+      "tokensIn": 9947,
+      "tokensOut": 1970
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test leaves out each optional member, but posted has no optional member and the test has no such case. The doc is untrue about the test.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The 'spirit object not loaded' error is never provoked by any test, and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "no(\"a posted is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "Facts list four tests that are not in the test file: 'no test sleeps', 'nothing new in the run folder', 'no temp folder' and 'no process behind'. This is a mismatch between facts and test.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The exposed `members` property is not documented as an exposed item. The doc only lists the member names, while the test checks `T.members`.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc claims members are judged by spirit.checkArgs, but no test verifies that checkArgs is what does the judging.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The fallback lookup of a global `spirit` in spiritOf is reachable through isValid, but it is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The ruleDescription text is not documented. The unique test only checks that it is a function, not what it answers.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The claim that the type is the reply of peer/post.json is not verified by any test.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "It is the reply of `peer/post.json`."
+      },
+      {
+        "sentence": "The tests are sloppy about errors: they only check that some Error is thrown, never which message. This includes the propagated checkArgs fault message. The sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "The defaultValue {hash:'0'} is undocumented. Its validity also depends on the hex type accepting '0', which is not stated anywhere.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return {\"hash\":\"0\"};"
+      },
+      {
+        "sentence": "Garbage testing of hash is thin. Only an object is tried; there is no non-hex string, empty string, number or undefined. This is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"hash\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The non-object test omits undefined, booleans and functions. Undefined is only covered by a general test, which the doc does not mention.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc's test section does not mention that the test checks the loaded object exposes all three functions.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "typeof T.isValid === 'function' && typeof T.defaultValue === 'function'"
+      },
+      {
+        "sentence": "The doc does not mention that the browser/global root branch is reachable, nor whether that path is tested.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "typeof window !== 'undefined' ? window : globalThis"
+      }
+    ]
   }
 }

@@ -676,5 +676,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "4d404032606a23343cacc6faca54033597b956da3b06cfb4b498bc59c08f3947",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544809322,
+      "executionTime": 29372,
+      "tokensIn": 10120,
+      "tokensOut": 1317
+    },
+    "gaps": [
+      {
+        "sentence": "The spec claims members are judged by spirit.checkArgs, but no test verifies the delegation. Every test relies on the real spirit object, and the 'spirit not loaded' error path in isValid is never provoked and not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a saveAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The exposed function ruleDescription has no behavioural test and no spec line giving its content. The only check is that it is a function, and the spec only names it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.fs.save asks for\"; },"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin: undefined, booleans, functions and NaN are never passed to isValid, and undefined is only covered by a general test. The spec lists only 'null, a list, a string, a number'.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return (!!T && throws(null) && throws([]) && throws('x') && throws(7)) || false;"
+      },
+      {
+        "sentence": "Member type tests are sloppy. Each uses only one bad value, an object {\"x\":1}. They do not test wrong primitive types, empty strings, bad path syntax or content that is too large, and this weakness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"path\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The spec does not document the extra tests listed in facts for this script: no timer sleeps, nothing left in the run folder or temp folder, no process left behind. These tests do not appear in the test file, so facts and the test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The 'member it does not name' test uses a single extra key. It does not check that the error message names the fault, and the throws helper accepts any Error, even one thrown for the wrong reason (for example, spirit not loaded). Errors are not properly provoked.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The spec does not document the exposed `members` property as such, nor the 'spiritOf' fallback that resolves spirit from root or the global. Neither is tested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The spec says the test checks 'each member that some value breaks given such a value'. The test uses a single hard-coded bad value per member, and nothing is verified for the valid-values side. The spec also does not mention that the test does not check that a valid non-default value is accepted.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "and each member that some value breaks given such a value."
+      },
+      {
+        "sentence": "The spec says a goal reference (goal/G49.70) and 'no redundant types' but no test verifies that saveAsk is used by spirit.fs.save or matches its verb members. The claim that this is what spirit.fs.save asks for is not verified.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "The request type of spirit.fs.save"
+      },
+      {
+        "sentence": "The spec says an isValid check on a non-object value is refused, but the script also throws for arrays through a separate branch. The spec does not say that isValid returns exactly true, and it does not mention the error message content, so these claims are only partly verified.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a saveAsk is an object\");"
+      }
+    ]
   }
 }

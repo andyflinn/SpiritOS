@@ -682,5 +682,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c205f0d62ab58f7980dbca1d1337f708fb2178ef880972be96f808d64c64928d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546614536,
+      "executionTime": 31508,
+      "tokensIn": 10311,
+      "tokensOut": 1681
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not describe the normalisation (NFC, whitespace collapse, trim) done before validation; no test checks it (e.g. '  a  ' or whitespace-only strings, which become empty and throw)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function words(v) { return v.normalize('NFC').replace(/\\s+/g, ' ').trim(); }"
+      },
+      {
+        "sentence": "The byte limit is counted in UTF-8 bytes, but the tests only use ASCII, so multi-byte characters at the limit are never tested; the doc doesn't mention it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (bytes(n) > MAX_BYTES) no('a label is at most ' + MAX_BYTES + ' bytes');"
+      },
+      {
+        "sentence": "The invisible-character ranges (BAD table) are tested with only one character (U+200D); control chars, U+00AD, U+FEFF, U+2028 etc. are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var BAD = [[0x0, 0x1F], [0x7F, 0x9F], [0xAD, 0xAD], [0x200B, 0x200F]"
+      },
+      {
+        "sentence": "The doc never mentions the exposed function ruleDescription's actual text, and no unique test checks its output (it is only covered by a generic type-rule test)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return 'a label: a few words, not empty, nothing invisible, at most 64 bytes'; }"
+      },
+      {
+        "sentence": "The exposed MAX_BYTES constant is mentioned only as a limit; no test checks its value (64) directly and the doc does not mark it as exposed",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "MAX_BYTES: MAX_BYTES,"
+      },
+      {
+        "sentence": "The doc says the limit is fieldRules.js's MAX_BYTES, but the script defines its own MAX_BYTES = 64 and does not reference fieldRules.js",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "its limit fieldRules.js's MAX_BYTES, 64 bytes (goal/G48.4)"
+      },
+      {
+        "sentence": "defaultValue is not tested in this test file (only in a generic test) and the doc just defers to typeRules; its value 'new' is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return 'new'; }"
+      },
+      {
+        "sentence": "The error messages thrown are never checked; the test only checks that some Error is thrown, so each error branch (not string, empty, invisible, too long) is not proven to come from its own cause. E.g. 5 could throw for any reason",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The garbage-argument test is thin: no objects, arrays, numbers like NaN, booleans, or functions are passed; only 5, null, undefined",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['', 'a'.repeat(65), 'a\\u200db', 5, null, undefined].every(throws)"
+      },
+      {
+        "sentence": "The doc states isValid throws on invalid input but does not document that the error is an Error with specific messages, nor that isValid returns true boolean only on success",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "isValid throws an\nerror for '', 'a'.repeat(65), 'a\\u200db', 5, null, undefined."
+      },
+      {
+        "sentence": "The doc does not mention the test-runner generic tests (no leftovers, no sleep timers) that also apply to this script; the facts list tests not in the doc",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "It exists and loads; isValid answers true for 'Andy', 'a'.repeat(64)"
+      },
+      {
+        "sentence": "The doc claims a limit of 64 bytes but the script also trims and collapses whitespace so the measured length is of the normalised value, not the input; tests do not show a 65-byte input that normalises to fewer bytes",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "var n = words(v);"
+      },
+      {
+        "sentence": "The doc says 'a few words' semantic is not enforced; ruleDescription claims 'a few words' but no word-count limit exists in isValid",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a label: a few words, not empty, nothing invisible, at most 64 bytes"
+      },
+      {
+        "sentence": "The INVISIBLE object with a test method is an internal pseudo-RegExp; the BAD range list overlaps (0x2028-0x202E includes 0x202A-0x202E, 0x2066-0x206F) and unreachable code is not mentioned; the doc is silent on it",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "var INVISIBLE = { test: function (s) {"
+      }
+    ]
   }
 }

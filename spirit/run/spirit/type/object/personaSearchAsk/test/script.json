@@ -704,5 +704,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c95e37129a2a32b8111b1e5fa2122a3e4635801b8310edf3a33d0e39f3afad18",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543985289,
+      "executionTime": 29498,
+      "tokensIn": 11160,
+      "tokensOut": 1368
+    },
+    "gaps": [
+      {
+        "sentence": "The script throws when the spirit object is not loaded or has no checkArgs. No test provokes this error path, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a personaSearchAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc does not state what ruleDescription returns, and no test checks its value (the test only checks that it is a function).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return \"what spirit.app.agent.persona.search asks for\";"
+      },
+      {
+        "sentence": "Doc claims garbage input is refused, but only one garbage kind per member ({x:1}) is tested. There is no test with undefined, NaN, functions, or wrong primitives; sloppy testing is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"text\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The non-object test omits undefined, booleans and functions, and nested arrays; it is sloppy and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The fallback to a global `spirit` and root.spirit in spiritOf is undocumented and untested; the doc does not describe how spirit is found.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The test file defines a `without` helper that is never used (dead test code), and the doc does not mention it.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "const without = function (k) { const r = full(); delete r[k]; return r; };"
+      },
+      {
+        "sentence": "Facts list the suite's tests, but the test file holds no test about timers, run-folder, temp folder or process leaks; the facts list does not match the test file (these may come from general tests).",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "Doc does not document the exposed `members` property or its use as the name 'members'. The requirement list only mentions the members in prose; the doc never says T.members is exposed.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "Required members' failures are tested only with the invalid value {x:1}. No test pins that valid but wrong-range values (e.g. temperature out of range, bad model ID, empty label) are refused, and the doc does not mention this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(with_(\"temperature\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc claims the error message comes from spirit.checkArgs (a fault), but no test verifies the error message or that it comes from checkArgs. The unknown member test only checks that an Error is thrown.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The doc says 'optional' but no test checks each member individually left out. Only all-members-absent is tested; the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "[\"text\",\"icon\",\"label\",\"persona\",\"model\",\"temperature\"].forEach(function (k) { delete r[k]; });"
+      },
+      {
+        "sentence": "The doc says test checks 'as the node loads it' but the test is node-only, the facts say browser: true, and the browser is not exercised by this test or mentioned in the doc.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc does not mention that the defaultValue returns a fresh empty object, and no test verifies a fresh object per call.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {}; },"
+      }
+    ]
   }
 }

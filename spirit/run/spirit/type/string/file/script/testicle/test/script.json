@@ -645,5 +645,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "75e23e608556b91dd42416113c01b4c081cb18cc9c4afdbd6c29185643d82ef9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546311545,
+      "executionTime": 30764,
+      "tokensIn": 10855,
+      "tokensOut": 1390
+    },
+    "gaps": [
+      {
+        "sentence": "The stand-in temp prefix handling in named() is untested: no test passes a path under spirit/app/testicle/temp/",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "String(path).indexOf(STAND_IN) === 0 ? String(path).slice(STAND_IN.length) : path"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments (null, undefined, objects, empty string) for underTest, ownTest and isValid. Only the number 5 is tried on isValid",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "['spirit/app/desk/test/script.md', '../test/script.js', '/test/script.js', 5].every(throws)"
+      },
+      {
+        "sentence": "The error path 'a testicle script needs spirit.type.string.file.script, not loaded yet' is never provoked by a test",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "no('a testicle script needs spirit.type.string.file.script, not loaded yet')"
+      },
+      {
+        "sentence": "The doc says the doc job's folder is named, but the script's NAMED_FOLDERS is a doc-job-only constant and the stand-in 'spirit/app/testicle/temp/' prefix is documented nowhere",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var STAND_IN = 'spirit/app/testicle/temp/';"
+      },
+      {
+        "sentence": "The test titled 'it asks its parent first' is sloppy: it cannot show that the parent is asked first rather than the check being refused by testicle's own rule. '../test/script.js' would also fail the testicle rule if the parent were not asked",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it asks its parent first: a spec under a test folder, a path leaving the run folder and a number are refused"
+      },
+      {
+        "sentence": "The doc says the 3 runners and the doc job's folder are taken, but the test only checks the runners and two paths in the gaps folder; the doc is vague about which folder (job/gaps) and that the match is by prefix, including sub-folders",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "var NAMED_FOLDERS = ['spirit/app/testicle/cognitive/job/gaps/'];"
+      },
+      {
+        "sentence": "The doc doesn't mention the errors thrown or the exact messages, nor that isValid returns true",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "no('a testicle script is one testicle runs to judge another')"
+      },
+      {
+        "sentence": "The facts list tests that the test file and doc don't contain ('leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'no temp folder behind', 'no process behind'). They are general tests, undocumented in this doc",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "underTest's regex matches a 'test/' segment anywhere, including a leading 'test/' at the path start; the tests don't cover edge cases such as 'test/script.js' or 'mytest/script.js', and underTest('test.js') is the only boundary case. ownTest isn't tested with garbage or short paths",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "var UNDER = /(^|\\/)test\\//;"
+      },
+      {
+        "sentence": "The doc doesn't state that the default value is the none runner and that the description is a fixed string; the default test is tagged low severity 0.2 and only checks type string and non-empty",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return NAMED[0]; }"
+      },
+      {
+        "sentence": "The doc says 'Product and rule code ask these instead of patterns of their own' but no test verifies it",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "Product and rule code ask these instead of patterns of their own."
+      },
+      {
+        "sentence": "The doc says the script refuses 'every other script' but the test only checks 5 examples, and named runner-named files under other paths (such as the stand-in) aren't refused or checked",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "It refuses every other script."
+      }
+    ]
   }
 }

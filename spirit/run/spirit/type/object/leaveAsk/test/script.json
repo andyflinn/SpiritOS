@@ -672,5 +672,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3cd165079c8ace22608abdb61509fa6048442d94df551e7e2e9d051905474656",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543383431,
+      "executionTime": 29007,
+      "tokensIn": 10361,
+      "tokensOut": 1180
+    },
+    "gaps": [
+      {
+        "sentence": "Doc never mentions the fallback ID default 'MCowBQYDK2VwAyEA'+'A'x43+'=' used when the ID type is not loaded; the fallback branch is untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return ID_TYPE ? ID_TYPE.defaultValue() : 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';"
+      },
+      {
+        "sentence": "Dead/unreachable-in-tests fallback code: the spirit-not-loaded error branch of isValid is never provoked by any test and not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a leaveAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The test for a key its type refuses only uses one garbage value ({x:1}); no wrong-type values such as a malformed string, empty string, number or null are tried; sloppiness undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"key\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Spec claims ruleDescription is part of the type, but no test calls ruleDescription or checks its content/length (only typeof function)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.contact.leave asks for\"; }"
+      },
+      {
+        "sentence": "Doc does not mention the exposed `members` property (a public export) even though the script exposes it and a test checks it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Doc claims isValid on non-objects is refused, but the test only checks null, list, string and number; undefined, boolean, function are not tested (no garbage arguments test)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Doc does not mention the async requireScript handling and lazy loading of the ID type (promise vs sync), which is untested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (idAsked && typeof idAsked.then === 'function') idAsked.then(function (m) { ID_TYPE = m; }, function () { ID_TYPE = null; });"
+      },
+      {
+        "sentence": "Doc says test checks 'each member that some value breaks given such a value', but only one bad value is used for the sole member; claim is overstated",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "Tests listed in facts (no timer sleeps, leaves no temp folder/process, run folder) are not in the test file nor documented; mismatch between facts and test file (they are general tests)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc does not describe that it is browser and node compatible, nor the dependence on spirit.checkArgs being available; only error message pass-through is untested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "Test for defaultValue does not check the shape (that key is an ID) and a missing-key test uses the wording 'any of key' for a single member; doc's 'default' test is loose",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "return (!!T && valid(T.defaultValue())) || false;"
+      }
+    ]
   }
 }

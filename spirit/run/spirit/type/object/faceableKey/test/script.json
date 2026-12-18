@@ -676,5 +676,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "63f8760a290d92116382ebf51aa2d331a87cd551ed8fde0def22f823b3f4a82a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542441911,
+      "executionTime": 27969,
+      "tokensIn": 10340,
+      "tokensOut": 1031
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such case.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not state that isValid needs the spirit object loaded. Without spirit.checkArgs it throws, and no test covers that path.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a faceableKey is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The test never checks the content of ruleDescription. It only checks that the function exists.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The member-type tests use only one garbage value, an object, for each member. Garbage such as numbers, null, undefined and arrays is not tried for key or faceable. Only 'what is no object' is tried against the whole value, and this sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"faceable\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Nothing in the doc mentions the `members` export, which is exposed in the facts. It is only described in passing in the requirements.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc says the default value passes its own check but does not give the default (the key string and faceable false). The test does not pin the default's content either.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"key\":\"MCowBQYDK2VwAyEAMP7RU9Q6++SG+UPagCp1uOYQFtJM/kr1b+76Fj+AtJ0=\",\"faceable\":false}; }"
+      },
+      {
+        "sentence": "Test 'a member it does not name is refused' only checks that an error is thrown, not that it is the intended one. The doc does not note that no test checks the error message. An unnamed member, missing member or bad type could all throw for other reasons.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The test does not verify that undefined is refused, although the general tests do. The listed non-object cases omit undefined, a boolean and a function.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not document the test titles in the facts, including the general tests (no timers, leaves nothing in the run folder, no temp folder, no process left behind). The doc lists none of them.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The doc claims the default value is a valid faceableKey without saying the check relies on the sp.checkArgs fault object. The script depends on the fault.message shape, and no test verifies it.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "if (fault) no(fault.message);"
+      }
+    ]
   }
 }

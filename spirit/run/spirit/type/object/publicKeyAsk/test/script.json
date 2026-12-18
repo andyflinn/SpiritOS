@@ -672,5 +672,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "4c6ee0c9af511fca768c1d57081343e7c8e1d8f689aa8044801d1cae69d04f51",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544275353,
+      "executionTime": 29536,
+      "tokensIn": 10449,
+      "tokensOut": 1303
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription is exposed and its exact text is neither documented nor tested for content. The test only checks that it is a function.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return \"what spirit.contact.accept and 2 more verbs ask for\"; }"
+      },
+      {
+        "sentence": "The doc does not mention that isValid throws when the spirit object or checkArgs is not loaded; this error path is reachable and never provoked by any test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a publicKeyAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc does not document the ID fallback in anID: a hard-coded default key when the ID type is unavailable. The branch is never tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '='"
+      },
+      {
+        "sentence": "The doc claims the test checks each member that some value breaks, but the test only checks one bad value ({x:1}) for publicKey. Real ID strings (wrong length, empty, non-base64) are not tested, which is sloppy and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"publicKey\", {\"x\":1}))"
+      },
+      {
+        "sentence": "No test calls isValid with garbage arguments such as undefined, booleans, functions or no argument. The garbage inputs tested are only null, [], 'x' and 7.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The test file contains 8 tests, but facts list 12 for this script, including tests not found in the test file (no fixed timer, no leftovers in the run folder, no temp folder, no process left behind). The mismatch is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "Doc does not document the `members` export, which the test checks (exposed item undocumented in the Requirements beyond a passing mention).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The doc does not say that defaultValue's key comes from the ID type's defaultValue. The test never checks that defaultValue equals that value, only that it is valid.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return { \"publicKey\": anID() }; }"
+      },
+      {
+        "sentence": "The unknown-member test uses a single name and value, 'zzNotAMember' with 1, so the refusal is only weakly verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "The doc test description does not list or mention the general tests listed in facts, for example the leaves-nothing-behind tests, the no-fixed-timer test and the no-temp-folder test. Facts list them as tests of this script, but the test file does not contain them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the test loads the type as the node loads it, but the test loads it through LOADER.requireScript. The browser load is covered only by general tests.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "checks its members, its default, a value holding every member"
+      },
+      {
+        "sentence": "The module-load code is complex. It uses an async requireScript path with a then-handler, and that branch is never tested or documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (idAsked && typeof idAsked.then === 'function') idAsked.then("
+      }
+    ]
   }
 }

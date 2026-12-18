@@ -681,5 +681,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ac3995e664d21598332d17374dc97e80ad9f6499a4f994048cc919af3bbbf56d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541790746,
+      "executionTime": 27785,
+      "tokensIn": 10602,
+      "tokensOut": 1180
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test file has no such test.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc never says that isValid throws when spirit or checkArgs is not loaded. This branch is reachable and no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "a contactKeep is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc does not document that the script has no ruleDescription test. The returned text is never checked, only that the function exists.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"a contact's key with whether it is kept and whether it is blocked\"; }"
+      },
+      {
+        "sentence": "The doc says the test checks that the type refuses values its member types refuse. In fact each test passes only {x:1}, an object, and never a wrong primitive. A publicKey that is empty or malformed, and a keep given the string 'true', are never tried. This sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"keep\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not say that defaultValue returns a fixed hard-coded public key. The test never checks its exact content.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return {\"publicKey\":\"MCowBQYDK2VwAyEAMP7RU9Q6++SG+UPagCp1uOYQFtJM/kr1b+76Fj+AtJ0=\""
+      },
+      {
+        "sentence": "The doc does not say that undefined is refused. No test calls isValid with undefined, which the general tests expect it to refuse. No test calls it with no argument either.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a contactKeep is an object\");"
+      },
+      {
+        "sentence": "The tests only check that something throws. They do not check the error message, so a wrong fault could be reported undetected. The doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not mention the facts' extra tests: no fixed-timer sleeps, no leftovers in the run folder, no temp folder, no process left behind. These are in the facts list but not in the test file. The facts and the test file disagree.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc says the type is the reply of accept, block and unblock. No test verifies this, and the facts list no verb file that uses it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `contact/accept.json`, `contact/block.json`, `contact/unblock.json`."
+      },
+      {
+        "sentence": "The doc does not say that a member given the wrong type is refused. Its requirements list only missing and extra members, although the test covers each type refusal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A member it does not name is refused, and so is what is no object."
+      },
+      {
+        "sentence": "The doc does not document the exposed `members` item as a property. It is mentioned only in the requirements, and the doc says nothing about it being exported.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its members: `publicKey`"
+      }
+    ]
   }
 }

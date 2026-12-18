@@ -687,5 +687,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a6a3f2f6a85120a63421f6b8cf0b745f445d2d6a2b14b61a954e4f9890f836a1",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545338336,
+      "executionTime": 26878,
+      "tokensIn": 10522,
+      "tokensOut": 1225
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests (no test sleeps on a fixed timer, leaves nothing new in run folder, no temp folder, no process left behind) that are absent from the test file; test/facts mismatch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"it leaves no temp folder behind\" / \"it leaves no process behind\" / \"no test sleeps on a fixed timer\""
+      },
+      {
+        "sentence": "The test never checks the error when spirit object is not loaded (spiritOf null or checkArgs missing); this reachable error branch is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a suiteSearchAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc does not document ruleDescription's returned text and no test checks ruleDescription's output at all (only that it is a function)",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "ruleDescription: function () { return \"what spirit.app.testicle.suite.search asks for\"; }"
+      },
+      {
+        "sentence": "Test for non-object only checks that an Error is thrown, not the message; the 'is an object' error is not distinguished from other errors. Sloppy test and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc does not say that undefined, booleans, functions are refused as garbage; test uses only null, list, string, number, no undefined/boolean/function garbage arguments",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not mention that isValid depends on spirit.checkArgs being loaded and throws otherwise, nor that the error message comes from the fault; the doc claims are not verified by tests",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The member-refusal tests use only the value {\"x\":1}; they do not check that valid values of each member pass beyond empty strings or 'red', nor that each member's own type rules (fileSelect, descriptionSelect) are really enforced. Sloppiness not documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(with_(\"script\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not describe the exposed `members` property as an exposed item, and defaultValue returning an empty object is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {}; }"
+      },
+      {
+        "sentence": "The members test only compares the members map; the doc's members claim of '?' optional is verified only indirectly, and the test for 'text' and 'script' valid values is just empty string",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const FULL = {\"script\":\"\",\"result\":\"red\",\"text\":\"\"};"
+      },
+      {
+        "sentence": "Doc test description says it loads the type as the node loads it, but the test only loads via LOADER.requireScript; browser use (facts browser true) is not tested or documented here",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc says nothing of the type's users (requiredBy list) or the root fallback to global spirit in spiritOf; reachable code undocumented",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      }
+    ]
   }
 }

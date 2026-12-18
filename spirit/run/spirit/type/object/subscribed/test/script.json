@@ -669,5 +669,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3d56e97eb081a04135e79713ef47c580359ce406a92d73127ae2bc6f4d700093",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545309639,
+      "executionTime": 27494,
+      "tokensIn": 10002,
+      "tokensOut": 1058
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check; the claim is untrue about the test file.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The script throws when the spirit object (checkArgs) is not loaded. This error path is never provoked by a test and is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a subscribed is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc does not mention that `members` is exposed. The test checks it, but the requirements list never documents it as an exposed item.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its members: `subscribed` \"spirit/type/boolean/script.js\"."
+      },
+      {
+        "sentence": "The not-an-object test is sloppy: it covers null, a list, a string and a number, but not undefined, a boolean, a function or other garbage arguments. The doc does not mention this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Facts list tests (no fixed-timer sleep, leaves nothing in the run folder, no temp folder, no process left behind) that are absent from the test file and from the doc. The facts and the test file do not match, and the doc does not mention these tests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not describe the defaultValue value ({subscribed:false}) or the ruleDescription text. No test checks ruleDescription's output, so ruleDescription is exposed and effectively untested here.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"whether the caller is subscribed\"; }"
+      },
+      {
+        "sentence": "The member test passes only one wrong value ({\"x\":1}) for subscribed. The doc claims 'each member given a value its type refuses', and that is only loosely verified. Wrong types such as a string or a number are not tried.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(with_(\"subscribed\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not mention that the isValid error message comes from the checkArgs fault. Tests only check that an Error is thrown, not its message, so error provocation is sloppy.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The doc claims the type is the reply of subscribe.json, and no test verifies this link.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "It is the reply of `server/app/verbs/subscribe.json`."
+      },
+      {
+        "sentence": "The doc does not mention the fallback by which the script finds spirit, either root.spirit or a global spirit. This reachable branch is untested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null)"
+      }
+    ]
   }
 }

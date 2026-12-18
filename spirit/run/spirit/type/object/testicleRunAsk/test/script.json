@@ -685,5 +685,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d9a865a0ea6a114b97add19e3e1aca1389e52d5d3fca68a12a449444356dbb32",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545625289,
+      "executionTime": 40361,
+      "tokensIn": 10499,
+      "tokensOut": 2672
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests that are absent from the test file: 'no test sleeps on a fixed timer', 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. The doc does not say these come from a general harness.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "ruleDescription is exposed and has a documented signature, but its return text is neither documented nor tested in the suite (only the general type tests cover it).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.testicle.run asks for\"; }"
+      },
+      {
+        "sentence": "The error branch for a missing or non-function spirit.checkArgs ('which is not loaded') is reachable but not tested and not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a testicleRunAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The tests only check that some Error was thrown, not which error or message. A refusal for the wrong reason would still pass. The doc does not mention this weakness.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Garbage-argument coverage is thin. Member values are only broken with the object {\"x\":1}. There are no numbers, null, undefined, arrays or empty strings for members, and no call of isValid with undefined or no argument. The doc is silent on this.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "throws(with_(\"script\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not list the individual tests or say which test covers which requirement. It only gives a prose summary of the test file.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`./script.js`: it loads the type as the node loads it, checks its members, its default"
+      },
+      {
+        "sentence": "The members test compares JSON.stringify output, so it depends on key order and does not check the member specs independently. This is sloppy and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The doc says the default passes its own check but does not state what defaultValue contains (script and suite 'untitled', no testicle). The test's FULL value differs from the default, and the doc does not note this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return {\"script\":\"untitled\",\"suite\":\"untitled\"};"
+      },
+      {
+        "sentence": "The doc claims the members are judged by spirit.checkArgs, but no test verifies that delegation. Nothing is stubbed or spied, and the tests only observe the combined behavior.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "The spiritOf fallback to a bare global `spirit` is effectively dead or unreachable code (root is globalThis or window already). It is not marked for removal and has no test.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The doc's claim about goal G49.70, Andy's quote and 'no redundant types' is not verified by any test or by the script.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(goal/G49.70, Andy: *\"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type\"*, and no redundant types)"
+      },
+      {
+        "sentence": "The script runs in a browser (window root, facts browser: true), but the test and doc only cover the node load. Browser behavior is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The later tests depend on the shared state T set by the first test, so a load failure cascades. The doc does not mention this coupling.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "let T = null;"
+      },
+      {
+        "sentence": "Checks that the optional member is refused when it is invalid depend on the description type. The doc does not say what an optional '?' member may hold (for example undefined or null passed explicitly). The test only deletes the key.",
+        "severity": 0.25,
+        "confidence": 0.25,
+        "quote": "\"testicle\":\"spirit/type/string/description/script.js?\""
+      }
+    ]
   }
 }

@@ -648,5 +648,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cb4d925d626caf97ff1174dbcbaede7f3bc07de0ab8f2176166be313109a34fa",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544465955,
+      "executionTime": 29620,
+      "tokensIn": 10466,
+      "tokensOut": 1358
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid depends on spirit.checkArgs being loaded and throws a distinct error when the spirit object is missing. That branch is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a relayReceipt is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "No test checks ruleDescription's return value. The 'exists and loads' test only checks that it is a function, and the doc does not say it is unverified. A general test covers only the 1 to 128 byte length.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"a relay's receipt for a posted packet: status, hash, the time granted, and the answer (from, text, sig) if it came back\"; }"
+      },
+      {
+        "sentence": "The doc test description omits many tests, such as the load check 'exists and loads', the members-name test and the general tests (no temp folder, no process, no run folder pollution, no fixed timer). The doc says it tests 'each optional member left out', but the test removes all optional members together, not each one.",
+        "severity": 0.35,
+        "confidence": 0.55,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc says nothing about the exposed member `members`, which is exported on the type and tested only by deep JSON equality. It also leaves out the fallback logic of spiritOf, which reads root.spirit or a global spirit and returns null. That branch is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The tests never pass garbage arguments such as undefined, a boolean or a function to isValid. They also never call defaultValue or ruleDescription with arguments. The doc does not note this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Refusal tests use only the value {\"x\":1} for every member. They never check boundary values for type-specific cases (a non-integer status, a non-hex hash, a malformed signature), and the doc does not mention this. Each test also checks only that something throws, not that the error is the right one.",
+        "severity": 0.45,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"status\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The defaultValue content is never checked by value. The test only checks that it passes isValid, and the doc claims nothing about the actual default {status:0, hash:\"0\"}.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"status\":0,\"hash\":\"0\"}; }"
+      },
+      {
+        "sentence": "The doc says the test checks 'each required member left out', but the test uses `every` and passes if any one omission throws incorrectly only in aggregate, so failures are not isolated. The doc does not mention this weakness.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "[\"status\",\"hash\"].every(function (k) { return throws(without(k)); })"
+      },
+      {
+        "sentence": "The doc claims the tests cover members refused by their types, but the test never checks that valid values of each type are accepted. For example, no test shows that a nonzero status or a real hash passes. The doc also lists the relay's verbs as sources of the type, which no test verifies.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "the answer of spirit.relay.post and of every verb of the relay's own (card, claim, join, join.confirm, face, search, rename, remove.peer, invite, revoke, config, debug, monitor, relay.label)"
+      },
+      {
+        "sentence": "The doc's 'Its test' section says the test is at `./script.js` and loads the type 'as the node loads it'. The facts show the script is also required by browser code (browser: true), but the doc and tests do not cover browser loading.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

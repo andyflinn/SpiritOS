@@ -655,5 +655,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "748d2904f4804b459ddee088cf908f14b05f18db64860e50e4ab52598fc31829",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546418099,
+      "executionTime": 45513,
+      "tokensIn": 9822,
+      "tokensOut": 2086
+    },
+    "gaps": [
+      {
+        "sentence": "The exposed MAX_BYTES constant is not documented, and no unique test reads it.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "MAX_BYTES: MAX_BYTES,"
+      },
+      {
+        "sentence": "isValid trims its input before checking, so ' a ' is valid. This is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "var s = v.trim();"
+      },
+      {
+        "sentence": "Facts list 7 unique tests, but the test file holds only 3. The 4 extra titles do not appear in the test file.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The fallback grapheme count via Array.from, used when Intl.Segmenter is missing, is reachable but undocumented and untested. In that path, joined glyphs like the runner would wrongly be rejected.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "return Array.from(s).length;"
+      },
+      {
+        "sentence": "The throws test only checks instanceof Error, not which rule failed. The 41-byte case could throw for the count rule rather than the byte rule, and this sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The three error messages are part of observable behavior but are neither documented nor asserted.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "no('a glyph is at most ' + MAX_BYTES + ' bytes');"
+      },
+      {
+        "sentence": "The byte limit is not tested at its boundary: there is no glyph of exactly 32 or 33 bytes.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (bytes(s) > MAX_BYTES)"
+      },
+      {
+        "sentence": "The defaultValue '?' and the ruleDescription text are not documented. Neither has a unique test of its exact value.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "defaultValue: function () { return '?'; },"
+      },
+      {
+        "sentence": "The root parameter is never used, which makes it dead code. The doc does not mark it for removal.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "(function (root) {"
+      },
+      {
+        "sentence": "Garbage arguments are thinly covered: there are no unique tests for undefined, objects, arrays, booleans, or a whitespace-only string.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "['', 'ab', '🛌🛌', '👨🏻‍👩🏻‍👧🏻‍👦🏻', 5, null].every(throws)"
+      },
+      {
+        "sentence": "The doc points to typeRules at a path that is not among the general tests in facts. The type rules are tested in spirit/testicle/run/none/script.js.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "`spirit/testicle/test/any/typeRules/script.js`"
+      },
+      {
+        "sentence": "The doc says 'one glyph of at most 32 bytes' but does not say isValid throws instead of returning false.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "isValid throws an\nerror for '', 'ab'"
+      },
+      {
+        "sentence": "The private helpers count and bytes are reachable through isValid and are not mentioned in the doc.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "function count(s) {"
+      },
+      {
+        "sentence": "The module.exports guard leaves the browser path without export or attachment. This is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+      },
+      {
+        "sentence": "The doc does not list the general tests from facts, such as 'it leaves no temp folder behind', that apply to this script.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "## What its test judges"
+      },
+      {
+        "sentence": "The 'exists and loads' test re-requires the loader redundantly and accepts any object. This sloppiness is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "return (!!T && typeof T === 'object') || false;"
+      }
+    ]
   }
 }

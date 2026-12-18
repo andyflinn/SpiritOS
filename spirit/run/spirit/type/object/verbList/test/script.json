@@ -669,5 +669,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9925f57a3a6704c50d29d216c84c6f22c6091a2294474f8f22e1cfe19f4b7dab",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545918634,
+      "executionTime": 28673,
+      "tokensIn": 9978,
+      "tokensOut": 1090
+    },
+    "gaps": [
+      {
+        "sentence": "Doc claims the test checks 'each optional member left out', but the type has no optional members and the test has no such check.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not mention the `members` export. The test checks it, and facts list it as exposed.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "Its members: `verbs` [\"spirit/type/string/route/script.js\"]."
+      },
+      {
+        "sentence": "The error path 'spirit object not loaded' (no checkArgs) is never provoked by any test and is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a verbList is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The wrong-typed member test only passes {\"x\":1} and is a single shallow case. It never checks an array containing a non-route string, or a non-array such as a string. The sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"verbs\", {\"x\":1}))"
+      },
+      {
+        "sentence": "No test passes garbage arguments such as undefined, a boolean or a function to isValid. Only null, a list, a string and a number are tried, and undefined is not.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc says ruleDescription is part of the type, but no test in this file calls ruleDescription. It is only checked as a function, and the content of its answer is not tested here. The behavior is not documented either.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return \"the verbs of a branch a caller may call\";"
+      },
+      {
+        "sentence": "The non-object test only checks that an Error is thrown. It never checks the message, so it cannot tell the object check from the other failures. The 'no object' branch is not tied to its own error.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "defaultValue returns an empty verbs list, but the doc does not say this. The test only checks that it passes isValid, not what it equals. The doc also does not say that an empty list is valid.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"verbs\":[]}; }"
+      },
+      {
+        "sentence": "The doc says the test checks the 'member it does not name', but the test uses a single extra key. The doc does not mention that the faults are only checked as thrown Errors.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a member it does not name, what is no object"
+      },
+      {
+        "sentence": "The facts list tests that are not in the test file, such as the leaves-no-process tests. The doc does not mention them either, although the doc is silent on general tests.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The script has a fallback to the global `spirit` and to `root.spirit`. This is reachable and not documented, and no test covers it.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "(root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null)"
+      }
+    ]
   }
 }

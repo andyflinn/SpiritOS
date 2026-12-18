@@ -650,5 +650,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "13e18c53cf04366c328eab3684e8a52465d90aaf3149f5b7d1afb2369a88b181",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546343355,
+      "executionTime": 28275,
+      "tokensIn": 9526,
+      "tokensOut": 1173
+    },
+    "gaps": [
+      {
+        "sentence": "The not-loaded error branch (sibling script missing) is never provoked by tests and not documented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (!X) no('a script select needs spirit.type.string.file.script, not loaded yet');"
+      },
+      {
+        "sentence": "Script exposes defaultValue but no test in the unique suite calls it; the doc never mentions defaultValue returning \"\" (only a general cross-type test does)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return ''; },"
+      },
+      {
+        "sentence": "ruleDescription fallback 'a script' when sibling is not loaded is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "'empty for all, else ' + (X ? X.ruleDescription() : 'a script')"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as null or undefined, NaN, arrays or functions in this suite; only 5 and {}. Not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "['spirit/app/desk/item.get.json', '../up.js', 'a' + String.fromCharCode(92) + 'b.js', 5, {}].every(throws)"
+      },
+      {
+        "sentence": "Doc does not document the asynchronous loading of the sibling (promise from requireScript), a race where isValid throws before loaded; untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (askedSCRIPT && typeof askedSCRIPT.then === 'function') askedSCRIPT.then(function (m) { SCRIPT = m; }, function () {  });"
+      },
+      {
+        "sentence": "Doc omits that the test suite also includes the generic tests (leaves nothing in run folder, no timer sleeps, no temp folder, no process left) listed in facts for this script",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc says isValid throws for 'a path leaving the run folder' and 'a json file', but the test checks only one example each; the rejection logic lives in the sibling, so the claim is weakly verified and the delegation is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return X.isValid(v);"
+      },
+      {
+        "sentence": "Doc says 'answers true for a production script' but the test checks a single path only; sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['', 'spirit/app/desk/script.js'].every"
+      },
+      {
+        "sentence": "Doc does not list the exposed items (defaultValue, face, isValid, ruleDescription) of the script, nor the sibling dependency",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "The tests of spirit/type/string/file/scriptSelect/script.js (goal/G49.58, step 5"
+      },
+      {
+        "sentence": "Test for description uses a precedence flaw: `a === b || false` is not a real check of boolean; and the face test hard-codes the face path; sloppy and undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return T.ruleDescription() === 'empty for all, else ' + sib.ruleDescription() || false;"
+      },
+      {
+        "sentence": "Facts list many requires (server, grant, peer...) not used by the script, i.e. mismatch between facts and script; the script requires only the sibling",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "spirit/server/app/verbs/script.js"
+      }
+    ]
   }
 }

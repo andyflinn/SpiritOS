@@ -1533,139 +1533,150 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "746164a00213f93535182b73cccf2c994b76666f96c17d1d9beffece4a396255",
+    "hash": "45c14f018548794c08bcc3ecc51ed713a17f7d18965911121e91ec4a1d9e9a26",
     "head": {
       "job": "gaps",
       "model": "deepseek-flash",
       "provider": "deepseek",
       "mode": "answered",
-      "startTime": 1797501408308,
-      "executionTime": 439409,
-      "tokensIn": 76012,
-      "tokensOut": 11621
+      "startTime": 1797539020743,
+      "executionTime": 450980,
+      "tokensIn": 76791,
+      "tokensOut": 13783
     },
     "gaps": [
       {
-        "sentence": "the doc says the node never serves a branch's server/ folder, but the test asserts spirit/zzloaded/server/script.js is answered 200",
+        "sentence": "serveStatic is exported from the script and is the only way GET / is served, but the doc's list of handed-out helpers names no serveStatic and no test calls it directly",
         "severity": 0.8,
-        "confidence": 0.95,
-        "quote": "and never a branch's `server/` folder (doc) vs 'it serves spirit/zzloaded/script.js and its spirit/zzloaded/server/script.js alike' (test)"
-      },
-      {
-        "sentence": "the doc locates the node's part between two banner comments, but neither banner exists in the script; the test slices between function startNode() and function relayPart(",
-        "severity": 0.65,
         "confidence": 0.9,
-        "quote": "startNode() between its banners \"THE NODE\" and \"THE RELAY\""
+        "quote": "serveStatic: serveStatic,"
       },
       {
-        "sentence": "the doc lists debugFirst among the helpers handed out, but the script exports no debugFirst and the helper test drops it",
+        "sentence": "loadFs and loadBranches are exported helpers with no doc line and no test of their own (only reached through node startup)",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "loadFs: loadFs,\n  loadBranches: loadBranches,"
+      },
+      {
+        "sentence": "the doc says debugFirst is handed out, but the script's module.exports has no debugFirst and the test's helper list filters it out",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "`debugFirst` is DEBUG.js's `answer` (goal/G41.19)."
+      },
+      {
+        "sentence": "the doc says the node's part of the script is found between banners 'THE NODE' and 'THE RELAY', but no such banners exist; the test slices from function startNode() { to function relayPart(",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "startNode() between its banners \"THE NODE\" and \"THE RELAY\", comments left out"
+      },
+      {
+        "sentence": "the node's cross-site/origin refusal (403 for a foreign Origin or sec-fetch-site) is reached on every request but the doc says nothing of it and no test sends such a header",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "res.end('Forbidden: a request from another site is refused');"
+      },
+      {
+        "sentence": "two tests switching an app off with spirit.app.active and asking spirit.branch / spirit.verb are in the test file but nowhere described in the doc",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "`debugFirst` is DEBUG.js's `answer` (goal/G41.19)"
+        "confidence": 0.8,
+        "quote": "with an app switched off, asked spirit.branch, the node leaves that app out"
       },
       {
-        "sentence": "the doc says the shared HTTP helpers include saying which build this is, then says the product hands out no build stamp",
-        "severity": 0.55,
-        "confidence": 0.9,
-        "quote": "saying which build this is ... no `sendVersion` (doc)"
+        "sentence": "peekCall requires a body of exactly the two keys call and args, refusing anything else (or extra keys) 400; neither the doc nor any test mentions this shape rule",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (!(keys.length === 2 && keys.indexOf('call') !== -1 && keys.indexOf('args') !== -1)"
       },
       {
-        "sentence": "three exported helpers (loadFs, loadBranches, serveStatic) are reachable through module.exports and undocumented; loadFs and loadBranches have no test either",
-        "severity": 0.55,
-        "confidence": 0.85,
-        "quote": "loadFs: loadFs, loadBranches: loadBranches, ... serveStatic: serveStatic,"
+        "sentence": "the doc says the planted node never serves a branch's server/ folder, but the test asserts spirit/zzloaded/server/script.js is served 200",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "and never a branch's server/ folder"
       },
       {
-        "sentence": "the doc never mentions the relay's --ram/--disc options, config.json writing or restart logic, all present in the script",
+        "sentence": "BOOT_ASSETS lets spirit/shell/ghost.svg be served even when fileSystem.fileServable says no: undocumented and untested",
         "severity": 0.5,
-        "confidence": 0.85,
-        "quote": "const OPTIONS = ['--port', '--email', '--help', '-h', '--ram', '--disc', '--no-debug'];"
+        "confidence": 0.8,
+        "quote": "const BOOT_ASSETS = ['spirit/shell/ghost.svg'];"
       },
       {
-        "sentence": "the launcher's refusals (--app with no script, two modes, --app not first) are neither documented nor tested",
+        "sentence": "the helpers section says the servers answer 'saying which build this is', contradicting the later bullet that there is no sendVersion and the test that asserts C.sendVersion === undefined",
         "severity": 0.4,
         "confidence": 0.8,
-        "quote": "if (!script) refuse('--app needs the app\\'s script after it');"
+        "quote": "refusing too big or malformed, saying which build this is, and the first-run defaults"
       },
       {
-        "sentence": "facts and the test disagree on the title of the planted-branch checks",
-        "severity": 0.35,
+        "sentence": "the doc writes the planted branch names as spirit.zzLoaded and spirit.zzOld while the test plants spirit/zzloaded and spirit/zzold",
+        "severity": 0.2,
         "confidence": 0.8,
-        "quote": "facts: 'it serves spirit/zzloaded/script.js, and never spirit/zzloaded/server/script.js' vs test: '... and its spirit/zzloaded/server/script.js alike'"
+        "quote": "serves spirit.zzLoaded (new shape) and spirit.zzOld (old shape) unnamed"
       },
       {
-        "sentence": "the doc says the garbage suite says up front how many asks it will make; the test computes G.asks and never states a count",
-        "severity": 0.45,
-        "confidence": 0.75,
+        "sentence": "the doc claims the grant gate for member verbs on a relay is asserted, but no test in the suite exercises member verbs behind the grant gate",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "The member verbs passing the grant gate on a relay is asserted once the box names them."
+      },
+      {
+        "sentence": "the doc claims the member bundle at join and leave is asserted, but no test in the suite runs a relay's join/leave member bundle",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "The member bundle at join and leave is asserted once the relay runs at the one door."
+      },
+      {
+        "sentence": "the test asserts the static server refuses spirit/state/environment.json, a refusal the doc never states (it only speaks of path climbs)",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "it serves spirit/zzloaded/script.js and its spirit/zzloaded/server/script.js alike, a file of the tree as on github, and refuses spirit/state"
+      },
+      {
+        "sentence": "the door skips the BODY_MAX check for spirit.net.fetch, spirit.fs.save, spirit.fs.load and any spirit.api.* call: an undocumented exception with no test",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (['spirit.net.fetch', 'spirit.fs.save', 'spirit.fs.load'].indexOf(verb) === -1 && verb.indexOf('spirit.api.') !== 0"
+      },
+      {
+        "sentence": "the doc says the garbage section announces up front how many asks it will make, but the test file prints no such count",
+        "severity": 0.3,
+        "confidence": 0.7,
         "quote": "It says up front how many asks it will make."
       },
       {
-        "sentence": "the test for a throwing auth store (zzboom in extra.why) is in the test file but missing from the facts test list",
-        "severity": 0.3,
-        "confidence": 0.75,
-        "quote": "test.run('a verb behind authVerb whose store throws is answered with the thrown message in extra.why ..."
-      },
-      {
-        "sentence": "the doc says the suite reports how many asks got 200 per branch and which verbs answered 502/503; the test collects tookIt and mislabelled and never prints them",
-        "severity": 0.45,
-        "confidence": 0.7,
-        "quote": "What it reports without judging ... how many asks of garbage were answered 200 by each branch ... the verbs that answer a bad argument 502 or 503"
-      },
-      {
-        "sentence": "facts also names a test title the test file does not hold",
+        "sentence": "the doc says the test reports (without judging) the 200 answers per branch and the misses labelled 502/503, but the test only computes tookIt and mislabelled and never reports them",
         "severity": 0.3,
         "confidence": 0.7,
-        "quote": "facts: 'a scratch node comes up for this suite' vs test: 'the provided node answers'"
+        "quote": "What it reports without judging (not a crash, so not red by the box's words)"
       },
       {
-        "sentence": "the node's SIGTERM/SIGINT goodbye (telling streams to come back in 3s) is reachable and undocumented",
+        "sentence": "a POST to / answers 200 'POST accepted' and any other path 405 'POST only permitted at /': undocumented and untested",
         "severity": 0.3,
         "confidence": 0.7,
-        "quote": "told ${told} stream(s) to come back in 3s"
+        "quote": "res.writeHead(405, { 'Allow': 'POST /' });"
       },
       {
-        "sentence": "the doc states the no-existsSync/no-readdirSync claim as checked, but facts marks that test green:false",
-        "severity": 0.7,
-        "confidence": 0.65,
-        "quote": "the node's part ... startNode() ... asks the disc for no file and lists no folder: no existsSync, no readdirSync"
-      },
-      {
-        "sentence": "the doc claims each failing verb is its own named check, but the garbage verbs are judged by one test over a broken-map",
-        "severity": 0.4,
+        "sentence": "checkedHandler answers a body past the limit with status 413 and code 'too-big': neither documented nor asserted directly",
+        "severity": 0.3,
         "confidence": 0.6,
-        "quote": "Each failing verb and each failing raw request is its own check, named by the door."
+        "quote": "body: { ok: false, code: 'too-big', error: call + ': its body is too large' }"
       },
       {
-        "sentence": "the doc describes the garbage suite's passing criteria as enforced, but facts marks the verbs-that-do-not-act, verbs-that-act and plain-call-after-batch tests green:false",
-        "severity": 0.7,
+        "sentence": "serveStatic's 403 Forbidden branch (fsPath null) is undocumented and no test produces it",
+        "severity": 0.3,
         "confidence": 0.6,
-        "quote": "the verbs that do not act took all their garbage, pairs included, without crashing or hanging (green:false)"
+        "quote": "res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });"
       },
       {
-        "sentence": "the launcher's help text still points at serveCommon.js, which the doc says is gone; the doc does not flag this stale text",
-        "severity": 0.25,
+        "sentence": "the doc says startNode() is judged with comments left out, but the test's NODE_CODE reads the file text as is and strips no comment",
+        "severity": 0.1,
         "confidence": 0.6,
-        "quote": "see the startup check in serveCommon.js if that fails."
+        "quote": "comments left out"
       },
       {
-        "sentence": "no garbage-argument test is aimed at the exported helpers themselves and the doc does not note this",
-        "severity": 0.25,
+        "sentence": "facts lists tests 'it leaves no temp folder behind' and 'it leaves no process behind' for this script that do not appear in the test file",
+        "severity": 0.2,
         "confidence": 0.5,
-        "quote": "const C = S.requireScript('spirit/server/script.js');"
-      },
-      {
-        "sentence": "facts lists two link/hard-link tests that appear nowhere in the test file",
-        "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "'a second name outside spirit/ of spirit/state/identity.json, a hard link, does not serve it'"
+        "quote": "\"title\": \"it leaves no temp folder behind\""
       }
-    ],
-    "attempt": {
-      "script": "spirit/server/script.js",
-      "at": 1797531927733,
-      "state": "failed",
-      "by": "the job, reading the answer of the model",
-      "why": "a gap has no confidence from 0 to 1"
-    }
+    ]
   }
 }

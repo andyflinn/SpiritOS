@@ -666,5 +666,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "2180e3a9cc58edc2c6fe2142264e5ce134a091d9acb502710b56893d42c0af1c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545806935,
+      "executionTime": 27388,
+      "tokensIn": 10081,
+      "tokensOut": 1296
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid is exposed and has its own behavior (throws on non-objects and unknown members); isValid is never called directly by any test, only through checkArgs",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "isValid: function (v) {"
+      },
+      {
+        "sentence": "The doc doesn't document ruleDescription's text and no test checks its content or that it is a non-empty description (only typeof function is checked)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a thinking: an effort, a name of the provider\\'s list, and a budget, a whole number of tokens; each may be left out'; }"
+      },
+      {
+        "sentence": "The doc says the script loads with members effort and budget but the test only checks key names; the member type paths (effortName, integer) are not tested directly, and the doc doesn't state the member type paths or that members are optional ('?')",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: {\"effort\": \"spirit/type/string/effortName/script.js?\", \"budget\": \"spirit/type/number/integer/script.js?\"}"
+      },
+      {
+        "sentence": "Doc does not mention the general tests that also cover this script (leaves nothing in run folder, no temp folder, no process left, no fixed timers) listed in facts under the script's tests",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Facts list tests (leaves nothing new in run folder, no sleeps, no temp folder, no process) that are not in the test file, so facts and test file mismatch",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "No test calls with garbage arguments such as undefined, functions, nested objects, or weird keys (e.g. prototype keys like 'toString', '__proto__'); non-object check only tries null, list, string, number",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "[null, ['a'], 'a', 5].every("
+      },
+      {
+        "sentence": "Sloppy test: the refused-effort/budget test checks the code and message for only some cases (no message check for 'extra-high' or 1.5, no check for effort message naming), and the failure is not documented",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "!!d && d.code === 'bad-request' && !!b && b.code === 'bad-request' && /v\\.budget/.test(b.message) && !!f && f.code === 'bad-request'"
+      },
+      {
+        "sentence": "Doc says 'no member' error naming; the test for an unknown member only checks the code 'no-such-argument', never the message, and the script's own throw 'no member k in this type' is never provoked directly because the arg checker catches it earlier",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throw new Error('no member ' + k + ' in this type')"
+      },
+      {
+        "sentence": "The isValid throw for non-objects ('an object of the members named in this type') is possibly dead/unreachable through checkArgs which rejects first; not documented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "throw new Error('an object of the members named in this type')"
+      },
+      {
+        "sentence": "Doc claims 'extraHigh passes, as off and on do' but the test also does not check that other effort names are refused beyond 'extra-high' and 1; the claim that effort names belong to the plugin is not verified by a test",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "Which effort names a provider holds is its plugin's, not this type's."
+      },
+      {
+        "sentence": "The doc doesn't mention that members can be given as null/undefined or that a budget of 0 or negative numbers is accepted/refused; boundary values untested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "fault({ budget: 2000 })"
+      }
+    ]
   }
 }

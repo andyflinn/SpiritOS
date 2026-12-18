@@ -623,5 +623,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "0bace63b6596132554b97d4555e643352e0a1c3bbd81e5df5ba1b7d2b15d6e97",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543045963,
+      "executionTime": 45128,
+      "tokensIn": 9386,
+      "tokensOut": 1890
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims the test leaves out each optional member. The type has no optional members, and no such test exists.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "each required member left out, each optional member left out"
+      },
+      {
+        "sentence": "The error raised when spirit or checkArgs is not loaded is never provoked by any test, and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "no(\"a jobPage is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "Facts list four suite tests that are absent from the test file: run folder, fixed timer, temp folder and process.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "\"it leaves no process behind\""
+      },
+      {
+        "sentence": "The items rejection is sloppily tested: only a string is tried. An array holding an invalid jobRow is never tested. This is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "throws(with_(\"items\", \"x\"))"
+      },
+      {
+        "sentence": "The fallback to a global `spirit` when root.spirit is absent is reachable but neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The ruleDescription text is not checked by the local test, which only checks that it is a function. The doc does not note this weak testing.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The more rejection is tested only with an object. Strings, numbers and null are not tried. This is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "throws(with_(\"more\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The tests only check that an Error is thrown, never that checkArgs' fault.message is propagated. The doc's delegation claim is unverified.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The exposed `members` property is not documented as an exposed field. The doc only lists the member types.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Its members: `items` [\"spirit/type/object/jobRow/script.js\"]"
+      },
+      {
+        "sentence": "The doc claim that members are judged by spirit.checkArgs is not verified by any test of delegation.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The claim that it is the answer of spirit.job.search is not verified by any test.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "the answer of spirit.job.search, a list of jobRow"
+      },
+      {
+        "sentence": "Garbage arguments such as undefined, functions and booleans are not tested locally (undefined only in a general suite). The doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Facts list many requires the script never loads, a mismatch with the script.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "\"requires\": [\"spirit/error/script.js\","
+      },
+      {
+        "sentence": "That defaultValue returns a fresh object on each call is untested and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return {\"items\":[],\"more\":false}; }"
+      },
+      {
+        "sentence": "The doc does not describe the test of non-object rejection in detail: it omits that only null, list, string and number are tried.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "values that are no object"
+      },
+      {
+        "sentence": "The goal reference G49.70 in the doc is unverifiable.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "(goal/G49.70)"
+      }
+    ]
   }
 }

@@ -1,0 +1,84 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f2df9916fe9eaf45b4fe00e8b0693464c5d00d7667b7633ac7ee4da3bbb80c2d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546663712,
+      "executionTime": 28181,
+      "tokensIn": 3673,
+      "tokensOut": 1271
+    },
+    "gaps": [
+      {
+        "sentence": "Facts file is empty ({}), so there is no listing of exposed functions or tests; it cannot be reconciled with the test file",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "Spec claims the load-time request for the label type (G49.70, promise on a page) but no test checks that the type is asked at load, nor the promise/async branch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (labelAsked && typeof labelAsked.then === 'function') labelAsked.then(function (m) { LABEL_TYPE = m; }, function () {  }); else LABEL_TYPE = labelAsked;"
+      },
+      {
+        "sentence": "The label() fallback path (lazy require via spirit global, and the 'not loaded yet' error) is untested and undocumented; the mock test only exercises the already-cached module",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throw new Error('a link label needs spirit.type.string.label, not loaded yet');"
+      },
+      {
+        "sentence": "Test title names a list of values that does not match the values actually tested (title lists 'a\\u200db' but the array also holds control char 'a\\u0007b'; the curly list adds '{a' not in the title)",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "isValid throws an error for what a label refuses: \"\", \"   \", \"a\".repeat(65), \"a\\\\u200db\", 5, null, undefined"
+      },
+      {
+        "sentence": "The promise rejection handler is silently swallowed and not documented or tested; a failed load is hidden until ask time",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function () {  }"
+      },
+      {
+        "sentence": "Spec says the test covers a non-string being refused, but the garbage-argument coverage is thin: no objects, arrays, NaN, booleans, or no-argument call; 5, null, undefined only",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "'a\\u0007b', 5, null, undefined"
+      },
+      {
+        "sentence": "The spec doesn't document the exact description text or defaultValue 'the intro'; the description test is weak (regex accepts any brace or curly mention, or /64/)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return /brace|curly|\\{|\\}/i.test(T.ruleDescription()) || false;"
+      },
+      {
+        "sentence": "The spec says the type is called at ask time, but the test replaces isValid on the module object and checks LABEL_TYPE is the same object; this only works because the module is cached. It also restores outside a finally block, so sloppy.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "label.isValid = function () { throw new Error('refused'); };"
+      },
+      {
+        "sentence": "The MAX_BYTES constant is exposed but never used in the script's own validation (the limit is enforced by the label type), so it could drift out of sync with the label type",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var MAX_BYTES = 64;"
+      },
+      {
+        "sentence": "The test for the load is weak: it only checks the object type, and does not check the exposed functions exist; the spec's typeRules delegation is not verified in this test",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (!!T && typeof T === 'object') || false;"
+      },
+      {
+        "sentence": "Spec says the 'colon or semicolon' are valid, but the test only tests one string, 'link: the intro; see 2'; the spec also says 'a double space' which is tested. The byte limit and the ruleDescription are delegated to the label type, so the 64-byte limit lives elsewhere, undocumented here.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "MAX_BYTES: MAX_BYTES,"
+      }
+    ]
+  }
+}

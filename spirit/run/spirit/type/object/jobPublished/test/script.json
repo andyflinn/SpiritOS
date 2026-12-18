@@ -718,5 +718,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "43d6f1723caa79ea1a3a7baf541a6c7c47c76d2f8192f6e99bc0bd686ab16287",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543092198,
+      "executionTime": 30207,
+      "tokensIn": 11802,
+      "tokensOut": 1174
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not mention the spirit object dependency: isValid throws a distinct error when spirit/checkArgs is not loaded. This reachable error branch is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a jobPublished is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The log element shape (timestamp integer, message fileContent) is documented but no test supplies a non-empty log, valid or invalid. The full value uses an empty log.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"log\":[],\"data\":{}"
+      },
+      {
+        "sentence": "Doc says the test checks each optional member left out, but the test deletes module and app together in one value; neither is tested left out singly.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "[\"module\",\"app\"].forEach(function (k) { delete r[k]; });"
+      },
+      {
+        "sentence": "The throws helper only checks for an Error instance, not the specific message or cause. The tests could pass for the wrong reason (e.g. spirit not loaded). This sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Member type tests pass only a single garbage value {x:1} or 7. Boundary or garbage arguments such as undefined, NaN, nested log entries and bad log items are not exercised; the log member's nested entry shape is never tested for bad entries.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"log\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The ruleDescription output is never tested for content or length in this test, though the doc lists it as a requirement; only its existence as a function is checked (general tests cover it).",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The doc's test list omits generic tests present in the facts (no timer sleep, leaves no run folder, temp folder, process behind). Facts lists tests that are not in the test file; the facts and test file mismatch.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Test for 'what is no object is refused' lists null, list, string, number but not undefined, boolean or function. The doc claims 'what is no object' is refused generally.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spiritOf fallback to a global spirit and the root parameter are reachable code paths that are not documented or tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "defaultValue hardcodes timestamps and omits optional members module and app; the doc does not mention what defaultValue returns. Fixed createdAt value is stale.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"createdAt\":1797490451776,\"updatedAt\":1797490451776"
+      },
+      {
+        "sentence": "The doc does not describe the rejection of arrays and non-objects as a distinct early branch with its own message, and the error messages are not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "no(\"a jobPublished is an object\")"
+      }
+    ]
   }
 }

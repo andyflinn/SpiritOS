@@ -608,5 +608,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cf5f7d2da44be2e2f4e2ee286449f46f21b604e73ff06fdf7fef34da71c428ed",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546869693,
+      "executionTime": 27781,
+      "tokensIn": 8490,
+      "tokensOut": 1188
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never documents ruleDescription's text or the fact that it returns a sentence longer than 10 characters (and its general 1-128 byte test); it is only named as an exposed member.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "It loads, with defaultValue, isValid and ruleDescription"
+      },
+      {
+        "sentence": "The doc does not document defaultValue's actual value ('c2VhbGVk', base64 of 'sealed') or that it is a constant.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return 'c2VhbGVk'; }"
+      },
+      {
+        "sentence": "The doc says nothing about the exact error messages thrown by isValid ('sealed bytes are a text', 'sealed bytes are not empty'); the tests only check for an Error instance, so messages are neither documented nor verified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (typeof v !== 'string') no('sealed bytes are a text');"
+      },
+      {
+        "sentence": "The test for refusals bundles many inputs into one every() check, so a failure does not say which input; booleans, NaN, functions, symbols and whitespace strings are never tried as garbage, and this sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[{ a: 1 }, ['x'], 5, null, undefined, ''].every(throws)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so the test cannot tell the two distinct error branches apart (non-string vs empty); the doc does not state that errors are not individually provoked or verified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc claims the type is 'bytes sealed' but the script accepts any non-empty string and does not check base64 or any sealed format; this is neither documented nor tested (e.g. 'hello world!' or whitespace-only passes).",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "sealed bytes as a text, never empty"
+      },
+      {
+        "sentence": "The doc describes the type only as relay faceCall's request; the requiredBy list (relay, mountRules, pageRules, faceCallAsk) is not documented, and the test does not exercise those usages.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "relay faceCall's request, bytes sealed for the face that the relay passes on and does not read"
+      },
+      {
+        "sentence": "The spec lists no test-title mapping and does not mention general tests (no leftover in run folder, no temp folder, no process, no fixed timer sleeps) that appear in facts for this script.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "# spirit/type/string/sealed/script.js, what its test asserts (goal/G49.52)"
+      },
+      {
+        "sentence": "The 'exists and loads' test is documented only loosely; the test assigns T inside it and all other tests depend on it (shared mutable state), which is not documented. Moreover the test also checks the file exists, and the doc does not say so.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (!fs.existsSync(FILE)) return false;"
+      },
+      {
+        "sentence": "The success test only checks two valid inputs, one a repeat of 'AAAA'; large input, unicode or non-base64 text is not probed, and the doc does not mention the thin coverage.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "['c2VhbGVk', 'AAAA'.repeat(100)]"
+      }
+    ]
   }
 }

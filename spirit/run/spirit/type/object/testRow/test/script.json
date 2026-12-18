@@ -1055,5 +1055,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "521f9cf5a65ec54ba096b42fc92b41ee4c625dd358292f5eea83aee0ce1d7491",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545479863,
+      "executionTime": 29248,
+      "tokensIn": 19494,
+      "tokensOut": 1312
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the script has no optional members and the test has no such check; every member is required.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc says nothing about the failure when the spirit object or checkArgs is not loaded, a reachable error branch. No test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "a testRow is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc does not mention that members, defaultValue and ruleDescription are exposed with their own checks. ruleDescription is never tested for its content (a short description), only for being a function.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The type-refusal tests only pass the object {\"x\":1}. No other garbage (null, undefined, NaN, negative numbers, a wrong-type string) is tried, so the member types are sloppily tested and this is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"key\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The tests never check that valid values of the typed members (for example the severity probability range, a non-hex suiteHash, or a negative ms) are accepted or refused. Per-member constraints such as hex, probability and count rely on other types and are claimed but not verified.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "\"suiteHash\":\"spirit/type/string/hex/script.js\",\"severity\":\"spirit/type/number/probability/script.js\""
+      },
+      {
+        "sentence": "The doc claims isValid throws for undefined/null; tests check only null, and not undefined or other garbage. The 'throws' helper accepts any Error and does not check the message, so an unrelated error would also pass.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not describe the exposed ruleDescription text or the defaultValue contents (suiteHash \"0\"), and does not say that isValid returns true only.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ruleDescription: function () { return \"a row of testicle's test table"
+      },
+      {
+        "sentence": "The doc claims the reply of testicle.result.json and testicle.time.limit.json, but no test verifies this. It also cites goal G49.70, which cannot be checked from the script.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `app/testicle/testicle.result.json`, `app/testicle/testicle.time.limit.json`."
+      },
+      {
+        "sentence": "The test file has generic tests (no timers, leaves nothing in the run folder, no temp folder, no process) that the doc does not list. The doc's test section does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc requirements don't say that member extra/unknown is checked with a 'zzNotAMember' test, or that a non-array object is required. The array case is only in the test.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "A member it does not name is refused, and so is what is no object."
+      },
+      {
+        "sentence": "The facts title for the 'missing any of' test is truncated, and the test order in facts differs from the test file (judged/ms/suite order). The facts and the test file do not match exactly.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a judged its type refuses is refused"
+      },
+      {
+        "sentence": "The script has a fallback for a missing root/spirit (`typeof spirit !== 'undefined'`), a branch that is reachable but undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      }
+    ]
   }
 }

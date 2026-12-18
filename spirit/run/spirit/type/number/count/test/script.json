@@ -933,5 +933,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "16008928d871df8a7d4267071c823ab1de38a84e3ac6399b6654939d4d9282c2",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797540788919,
+      "executionTime": 30335,
+      "tokensIn": 15593,
+      "tokensOut": 1161
+    },
+    "gaps": [
+      {
+        "sentence": "MAX_BYTES is exposed by the script but neither documented nor tested; it is not even used by the script",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "MAX_BYTES: 15,"
+      },
+      {
+        "sentence": "ruleDescription has no test in this suite and its text is not documented; it is only checked by general typeRules",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a count: a whole number of at least 0'; },"
+      },
+      {
+        "sentence": "defaultValue is exposed but has no test in this file and no doc line (only the general typeRules)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return 0; },"
+      },
+      {
+        "sentence": "No test passes garbage arguments such as undefined, objects, arrays, booleans, Infinity or no argument to isValid",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "[-1, 1.5, '3', NaN, null].every(throws)"
+      },
+      {
+        "sentence": "Error-throwing test is sloppy: it only checks that some Error is thrown, not which message, and bundles all inputs in one every() so each error branch is not provoked separately; Infinity branch of the isFinite check is never exercised",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "if (typeof v !== 'number' || !isFinite(v)) no('a count is a number');"
+      },
+      {
+        "sentence": "The doc does not describe the error messages thrown by isValid ('a count is a number', 'a count is a whole number', 'a count is at least 0'), nor the exact distinction between error branches; none verified by tests",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no('a count is a whole number');"
+      },
+      {
+        "sentence": "Doc does not list the general tests (run folder, temp folder, process, fixed timer) that facts show for this script; facts list 'it leaves nothing new in the run folder' etc. which are neither in the test file nor in the doc",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "It exists and loads; isValid answers true for 0, 1, 1200"
+      },
+      {
+        "sentence": "Doc says 'its test: ./script.js' vaguely and says the 'What it is' judged by typeRules but the doc does not list which of the typeRules tests cover defaultValue/ruleDescription (e.g. defaultValue answers valid, null/undefined throw)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "is judged by\n`spirit/testicle/test/any/typeRules/script.js`."
+      },
+      {
+        "sentence": "The doc claims the type is for milliseconds or tokens, and a goal reference, but no test or code verifies this; the doc also gives no upper bound while MAX_BYTES hints at one",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "such as milliseconds or tokens. (goal/G49.51)"
+      },
+      {
+        "sentence": "Test for true only checks 3 values; no large values such as Number.MAX_SAFE_INTEGER or Infinity boundary tested; 'exists and loads' test is weak (typeof object only)",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return (!!T && typeof T === 'object') || false;"
+      },
+      {
+        "sentence": "Facts lists requires (many) for a script that requires nothing; doc/facts mismatch with script that has no requires",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "\"requires\": ["
+      }
+    ]
   }
 }

@@ -705,5 +705,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8df96a5bb5004292ec7dc105c6415bbe7af939fd2713f01879ca3debd58976c7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543692260,
+      "executionTime": 29374,
+      "tokensIn": 11229,
+      "tokensOut": 1277
+    },
+    "gaps": [
+      {
+        "sentence": "The spec never mentions that isValid throws when the spirit object (checkArgs) is not loaded; this error branch is reachable yet no test provokes it and the spec does not document it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a offerAddAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "ruleDescription is only checked for existing as a function; no test of this script verifies its answer, and the spec makes no claim about its value",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "Facts list tests (no fixed timer sleep, leaves no temp folder, leaves no process behind) which are absent from the test file: mismatch between facts and test",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "Spec does not document the exposed `members` item as a property (only described in the member list) and does not document that it is exposed alongside the verbs; the test for ruleDescription never checks its content",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.provider.offer.add asks for\"; }"
+      },
+      {
+        "sentence": "Spec's test section does not list the general tests (undefined input, type-file checks) nor the hygiene tests (no sleeps, leaves nothing in run folder, no temp folder, no process) that appear in facts but are not in the test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Garbage-argument testing is weak: type-refusal tests use only {\"x\":1}, not other garbage (undefined, NaN, wrong primitives); undefined is not tested in this suite, and for default/settings only an object is tried, an invalid-type test that is sloppy and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"api\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so tests do not verify the refusals come from the intended cause (e.g. an unknown member vs. a type fault); error messages are not checked and spec does not mention the sloppiness",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Test for 'no object' omits undefined, and function inputs; spec claims 'what is no object is refused' broadly",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The defaultValue omits the optional default and settings members; the default value's content (a fixed public key provider, empty api) is not documented, and the empty api passing fileSelect is unverified by value",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"api\":\"\",\"provider\":\"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=\""
+      },
+      {
+        "sentence": "Test for 'a member it does not name is refused' uses a single bogus member; test of optional members only tests both omitted together, not individually, nor valid-value variants (default true, settings filled)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "[\"default\",\"settings\"].forEach(function (k) { delete r[k]; });"
+      },
+      {
+        "sentence": "Spec cites goal/G49.70 and a quote not verifiable in script/test; and the spec states the test 'loads the type as the node loads it' while the test uses LOADER.requireScript",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

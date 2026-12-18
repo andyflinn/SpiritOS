@@ -681,5 +681,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3be868b8d601384539c5b1e3c35afe99c9724426815da70df9c35356bfda2b66",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541763087,
+      "executionTime": 27344,
+      "tokensIn": 10677,
+      "tokensOut": 1147
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The script throws when the spirit object or spirit.checkArgs is not loaded. The doc does not mention this error path, and no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "a contactForgotten is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The member-type tests only give the object {x:1}. They never try a plausible wrong primitive, such as a number for a boolean or an invalid IDNew string. The weak testing is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"forgotten\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not say that `members` is exposed, nor that the test checks it equals MEMBERS (the test 'it holds its members under the one name members').",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "No test calls isValid with undefined or other garbage arguments such as functions, booleans or NaN. The doc does not mention this, and the test only covers null, [], 'x' and 7.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not document ruleDescription's return text, and no test checks its content. Only the type's existence is tested.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"a key taken out of the contacts"
+      },
+      {
+        "sentence": "The doc does not describe the tests that facts lists but the test file does not contain: no fixed-timer sleeps, nothing new in the run folder, no temp folder, no process left behind. The facts list these as unique to the script, but the test file has no such tests. The facts and the test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the test checks the default 'passes its own check', but never says defaultValue's value is a fixed constant publicKey. The test does not check its content.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"publicKey\":\"MCowBQYDK2VwAyEAMP7RU9Q6++SG+UPagCp1uOYQFtJM/kr1b+76Fj+AtJ0=\""
+      },
+      {
+        "sentence": "The doc does not mention the test's first check, that the file exists and loads with the three functions. The test file has the one title 'exists and loads', which the doc lumps together as 'loads the type'.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc does not mention that members which are not an IDNew or boolean, and extra members in the value, are checked through spirit.checkArgs, which the test relies on without checking it directly. The refusal of non-object values is done by the script itself, not by checkArgs, and the doc does not distinguish the two.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a contactForgotten is an object\");"
+      }
+    ]
   }
 }

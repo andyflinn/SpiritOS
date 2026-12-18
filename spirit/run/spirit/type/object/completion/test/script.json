@@ -685,5 +685,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "af20becb83c00c1a5e52b5aea4b2aa9298ceaf3c0833f993969dfe113d5d8e01",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541677958,
+      "executionTime": 27053,
+      "tokensIn": 10554,
+      "tokensOut": 1109
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc never says the type depends on the spirit object being loaded. isValid throws when spirit.checkArgs is missing, and no test provokes that error",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "no(\"a completion is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc does not mention that members is exposed as T.members, although the test checks it and the script exports it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its members: `status` \"spirit/type/number/integer/script.js\""
+      },
+      {
+        "sentence": "The member type tests give only one wrong value ({\"x\":1}) per member. They never check boundary values (non-integer status, a body that is not valid file content), and the doc does not mention this weak coverage",
+        "severity": 0.45,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"status\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not describe the ruleDescription text. The test only checks that the function exists, never its output (a general test covers only its length)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return \"a chat completion's answer: status, body, whether finished, and the thinking\";"
+      },
+      {
+        "sentence": "The spiritOf fallback (root.spirit, then global spirit, then null) and the missing-spirit error branch are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The garbage-argument test covers only null, [], 'x' and 7. It omits undefined, booleans, functions and NaN, and the doc does not say so",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The test for a value missing a member, and the one for a member it does not name, only check that an Error is thrown, not which error. The error messages are neither tested nor documented",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "The doc claims defaultValue passes its own check, but does not state its content (status 0, empty strings, false). No test checks the values it returns",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "defaultValue: function () { return {\"status\":0,\"body\":\"\",\"finished\":false,\"thinking\":\"\"}; }"
+      },
+      {
+        "sentence": "The doc says nothing about the test's required checks: no leftover files or processes, and no fixed-timer sleeps. These are in the facts but not in the doc",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc says isValid answers true or throws, but defaultValue and ruleDescription are not tested for their return type or their immutability (a fresh object each call)",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "`defaultValue()`, `ruleDescription()` and `isValid(v)`"
+      }
+    ]
   }
 }

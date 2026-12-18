@@ -623,5 +623,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "101bb772a5655e0cb7a6ee4cef03d71baee2755b415ca2ee5ee78a77c9ca4c7f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542778403,
+      "executionTime": 29647,
+      "tokensIn": 9304,
+      "tokensOut": 1163
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such case.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "Doc does not document that isValid fails with a 'spirit object not loaded' error when spirit is missing; no test provokes this branch.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a grantRow is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "ruleDescription has no test of its own that checks its content; the doc lists it without stating its answer. The tests only check that it is a function.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return \"one row of spirit.grant.search: a grant and its label\";"
+      },
+      {
+        "sentence": "Rejection tests only check that an Error is thrown, not its message. The wrong-key and wrong-label tests use one garbage value ({x:1}) and the missing-member test does not check which fault occurred. This sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as undefined, a boolean or a function. Only null, an array, a string and a number are tried, and 'undefined' is covered only by a general test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Exposed `members` is not listed as an API item in the doc (only its content). Nothing says it is exposed as spirit.type.object.grantRow.members.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its members: `key` \"spirit/type/string/fileContent/script.js\""
+      },
+      {
+        "sentence": "The doc claims the type is judged by the one argument check, spirit.checkArgs, but no test verifies that checkArgs is what is called (no spy or mock). Nor is the claim that isValid 'answers true' verified in a way that rules out a stub.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The key/label refusal tests use a single wrong value (an object) and never test a wrong primitive such as a number. Valid-but-wrong string content is also not tested, e.g. a label that is not JSON or a key that is not file content. Doc claims the member types are enforced.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(with_(\"label\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc and facts list 'requires' (many modules) while the script requires none. The doc says nothing on this, and the dependency on globals (root.spirit / global spirit) is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The doc says the 'goal/G49.70' reference and the Andy quote have no matching test, and the doc says nothing about the defaultValue content (key '' and label '{}').",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"key\":\"\",\"label\":\"{}\"}; },"
+      }
+    ]
   }
 }

@@ -688,5 +688,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a9467789acba1b74c745cb0b54444bdcb4047add563f53ee067cf4ac552c76cc",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541646415,
+      "executionTime": 29739,
+      "tokensIn": 10919,
+      "tokensOut": 1299
+    },
+    "gaps": [
+      {
+        "sentence": "Doc claims the members of body (model, stream, messages, max_tokens, temperature, thinking, response_format) are judged, but no test exercises any nested body member: wrong types, bad messages items, missing messages, or unknown body keys are never provoked",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.run('a body its type refuses is refused', ... throws(with_(\"body\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The body test passes {\"x\":1}, which fails for several reasons at once (missing messages, unknown x). It does not isolate a single cause, so it is sloppy and the sloppiness is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"body\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The offer test passes an object, which is a weak garbage case. Only one kind of garbage is tried, and wrong primitive types (number, array, null) or a malformed IDNewSelect string are never tried. FULL uses offer \"\" and no test shows that this is a legal IDNewSelect value",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"offer\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The tests use `throws`, which only checks that an Error was thrown. They never check the message or that the error came from the intended cause, so errors are not properly provoked",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Doc says the test checks 'each required member left out'. The test only loops over [\"body\"], and the nested required members (messages, role, content) are never left out",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[\"body\"].every(function (k) { return throws(without(k)); })"
+      },
+      {
+        "sentence": "The doc says isValid is judged by spirit.checkArgs and that it throws when it is not loaded. The branch that throws when the spirit object or checkArgs is missing is never tested and is not documented. The spiritOf fallback to global spirit is not documented either",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no(\"a completeAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc does not mention ruleDescription's text, and no test checks its content (only that it is a function). The doc also says nothing about defaultValue's content, {body:{messages:[]}}",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return \"what spirit.api.openaichat.complete asks for\""
+      },
+      {
+        "sentence": "The facts list tests (no sleeps on a fixed timer, leaves nothing in the run folder, no temp folder, no process left) that are absent from the test file and from the doc. The facts and the test file do not match",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the test covers 'the optional members left out' and 'each member that some value breaks'. The test only drops offer. Optional body members (model, stream, etc.) are never tested as absent or present",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "each required member left out, the optional members left out"
+      },
+      {
+        "sentence": "The members export is a public item, and the doc does not say how it is shaped or used (as nested structure with '?' optional marks and a messages list-of-objects notation). The 'exists and loads' test checks only types",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "isValid on undefined or other garbage values (undefined, boolean, function) is not tested here. Only null, a list, a string and a number are tried, and the doc says only 'what is no object'",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      }
+    ]
   }
 }

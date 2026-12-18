@@ -649,5 +649,39 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cae416782a48da47d6678c57bfd6be420a93f930092d1cea23e6e543088029b9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541935130,
+      "executionTime": 23641,
+      "tokensIn": 10475,
+      "tokensOut": 282
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid throws when the spirit object or spirit.checkArgs is not loaded. This error path is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a contactRow is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The not-loaded error branch (no spirit / no checkArgs) is never provoked by any test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no("
+      },
+      {
+        "sentence": "The script exposes `members` but the doc's requirements never describe it as an exposed property (only lists member names). The test for `members` is described only loosely.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      }
+    ]
   }
 }

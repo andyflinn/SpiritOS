@@ -677,5 +677,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "735f4ba388a615bc5b53b62ec1161734825a27f852dba8877e9ad271da32716c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542694330,
+      "executionTime": 26281,
+      "tokensIn": 10153,
+      "tokensOut": 1099
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not document the exposed `members` property (spirit.type.object.getAsk.members), though a test checks it.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Its members: `key` \"spirit/type/string/IDNew/script.js\"."
+      },
+      {
+        "sentence": "The script throws a specific error when the spirit object or checkArgs is missing, and the doc never mentions it. No test provokes this path.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a getAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "ruleDescription is exposed and the spec names it, but no test calls it. The doc gives no value for it and the 1 to 128 byte constraint is only checked in a general test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The spec claims invalid values are refused, but the tests only check that some Error is thrown, never which one. A refusal for the wrong reason (such as the spirit object being unloaded) would pass.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The tests never call isValid with garbage such as undefined, NaN, functions or nested weird values. Only null, an array, a string and a number are tried, and undefined is missing.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spec says the test covers 'each member that some value breaks given such a value', but only one bad value ({\"x\":1}) is tried for key. Wrong primitive types such as a number, empty string or a malformed ID are not tried.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"key\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The facts list tests that the doc does not mention: no fixed timer sleeps, leaves nothing new in the run folder, leaves no temp folder, leaves no process. They are absent from the test file, so the facts and test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "The doc does not say that the type depends on spirit.checkArgs being loaded globally, or via root.spirit or the global spirit. The lookup fallback is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The doc does not say that the tests never check the defaultValue content, only that it passes isValid. The hardcoded key is not documented either.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "its defaultValue passes its own isValid"
+      },
+      {
+        "sentence": "The doc is silent on whether a fault from checkArgs is rethrown with its message. Only a throw is checked, not the message content.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (fault) no(fault.message);"
+      }
+    ]
   }
 }

@@ -956,5 +956,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "eeb0f1d727c1dade859b69f80f19c2ba4f8c83d14f8ca7725c77818351891a39",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546146065,
+      "executionTime": 27909,
+      "tokensIn": 16532,
+      "tokensOut": 1407
+    },
+    "gaps": [
+      {
+        "sentence": "The doc names the limit DESCRIPTION_MAX_BYTES, but the script exposes it as MAX_BYTES; no DESCRIPTION_MAX_BYTES exists.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "its limit DESCRIPTION_MAX_BYTES, 128 bytes"
+      },
+      {
+        "sentence": "The exposed MAX_BYTES constant is not documented and no test checks its value directly.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var T = {\n    MAX_BYTES: MAX_BYTES,"
+      },
+      {
+        "sentence": "The doc does not describe the invisible/control character ranges (BAD table); the test checks only one character (U+200D), leaving the other ranges, such as control chars, DEL, soft hyphen, BOM, bidi, untested.",
+        "severity": 0.5,
+        "confidence": 0.65,
+        "quote": "var BAD = [[0x0, 0x1F], [0x7F, 0x9F], [0xAD, 0xAD], [0x200B, 0x200F]"
+      },
+      {
+        "sentence": "Doc does not describe isValid's normalization (NFC, whitespace collapse, trim) before validating; the measured length is of the normalized string, not the input.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function words(v) { return v.normalize('NFC').replace(/\\s+/g, ' ').trim(); }"
+      },
+      {
+        "sentence": "No test covers the normalization: whitespace-only input, trimming, collapsing, NFC composition changing byte counts.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var n = words(v);"
+      },
+      {
+        "sentence": "defaultValue and ruleDescription are exposed but have no test in this file; the doc defers to typeRules and does not document their return values.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return \"not described yet\"; },"
+      },
+      {
+        "sentence": "The byte limit is tested only at 128/129 ASCII; multi-byte characters (bytes vs. chars) are not tested, so the bytes-not-characters claim is unverified.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "if (bytes(n) > MAX_BYTES) no('a description is at most ' + MAX_BYTES + ' bytes');"
+      },
+      {
+        "sentence": "The doc says 'never empty' but does not mention that whitespace-only strings are rejected as empty; this is untested (only '' is tested).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!n) no('a description is not empty');"
+      },
+      {
+        "sentence": "Garbage arguments are poorly tested: only 7 and null; undefined, objects, arrays, booleans and no argument are not tried, and the thrown message is never checked, so each error branch is not proven to be the one provoked. The doc doesn't note this sloppiness.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['', 'a'.repeat(129), 'a\\u200db', 7, null].every(throws)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so each throw branch is not distinguished; e.g. the non-string case could pass through a TypeError from elsewhere.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc's claim that the limit is 'goal/G48.4' and 'never empty' is not verified by any test in the file; the empty check is combined in one test with other cases.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "never empty (goal/G48.4)"
+      },
+      {
+        "sentence": "Doc says nothing about the doc'd test running in the facts' general tests (run folder, temp folder, process leaks), which also appear in the test list but are not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "It exists and loads; isValid answers true for"
+      },
+      {
+        "sentence": "The doc says the test is './script.js', but the test file lives in a test folder and requires the loader from spirit/script.js; the path claim is loosely stated.",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "Its test: `./script.js`."
+      }
+    ]
   }
 }

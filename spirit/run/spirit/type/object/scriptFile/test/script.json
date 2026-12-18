@@ -603,5 +603,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f57ecf75813d8f4abf278890a7c58d4e45a178830f708bd1188e3564bd858533",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544931341,
+      "executionTime": 29990,
+      "tokensIn": 8708,
+      "tokensOut": 1346
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not list the exposed functions defaultValue, ruleDescription and members; none is documented individually",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "defaultValue: function () { return { name: 'spirit/script.js', hash: '0', size: 0 }; }"
+      },
+      {
+        "sentence": "defaultValue and ruleDescription are never tested for their returned values; the loading test only checks that they are functions",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "typeof T.defaultValue === 'function' && typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The members export is exposed but neither documented nor tested for its content",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Doc claims hash is a sha256 of the file's bytes, but the script only checks a hex string through spirit.type.string.hex; nothing checks length or sha256, and the test uses a 'a' hash of length 1",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "hash (sha256 of the file's bytes)"
+      },
+      {
+        "sentence": "Doc says a name it does not hold is refused, but the test only checks a missing name and an extra member; no test gives a wrong or invalid name value",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a name it does not hold"
+      },
+      {
+        "sentence": "The combined refusal test chains three throws in one && so a failure does not say which case fails; sloppy, and the doc doesn't say so. Failure reasons are not checked (any Error passes), so a throw from a missing spirit object would pass too",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws({ name: 'spirit/fs/script.js', hash: 'a', size: 'big' }) && throws({ name: 'spirit/fs/script.js', hash: 'a', size: 1, extra: true }) && throws({ hash: 'a', size: 1 })"
+      },
+      {
+        "sentence": "The error path 'checked by the spirit object, which is not loaded' is never provoked by a test and is undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "no('a script file is checked by the spirit object, which is not loaded')"
+      },
+      {
+        "sentence": "No test passes garbage arguments such as undefined, numbers, functions or no argument; only null, a list and a string are tried. Not documented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "throws(null) && throws([1]) && throws('spirit/fs/script.js')"
+      },
+      {
+        "sentence": "Tests are listed in facts that the doc does not mention (run folder, no sleeps, temp folder, process)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The passing test uses a name with a hash that is valid, but there are no tests of boundary sizes (negative, float, zero) or non-hex hash; integer and hex rules are untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "size: 'big'"
+      },
+      {
+        "sentence": "The doc describes the test file but not the script's own behavior: the spirit/checkArgs dependency, the fact that it returns true, or the errors thrown. The 'a script file is an object' error is not documented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "no('a script file is an object')"
+      },
+      {
+        "sentence": "The doc claim about the shape of fact.scriptFile and G49.60 / exposed.set is not verified by any test",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "the shape of `fact.scriptFile` (goal/G49.60, the argument of `exposed.set`)"
+      },
+      {
+        "sentence": "The spiritOf fallback paths (root.spirit vs global spirit) are reachable but untested and undocumented",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      }
+    ]
   }
 }

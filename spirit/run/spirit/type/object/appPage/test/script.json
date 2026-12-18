@@ -627,5 +627,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b6ec8105342b6cfd2d568a9d1894a3de6c43df8d564e5e0b4566a5c35569b151",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541155776,
+      "executionTime": 28452,
+      "tokensIn": 9364,
+      "tokensOut": 1081
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check; this claim is untrue about the test file.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The test never gives garbage arguments to a valid items list that holds bad rows. The items test only passes the string 'x', so the element type appRow check is never provoked and the doc does not say so. The test for 'a items its type refuses' is sloppy.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"items\", \"x\"))"
+      },
+      {
+        "sentence": "The full test value holds a single row, so the doc claim that members are judged by spirit.checkArgs is not verified for the error path. The tests only check that an Error is thrown, not its message or cause. Several errors (missing spirit object, fault message) are never provoked.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a appPage is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The branch where spirit is not loaded (checkArgs missing) is reachable but not tested or documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a appPage is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc does not mention that ruleDescription's text is untested. No test checks the value returned by ruleDescription in this test file; only its existence as a function.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"a page of spirit.app.search: its rows and whether more follow\"; }"
+      },
+      {
+        "sentence": "The members property is exposed and tested, but the doc only mentions it indirectly through the list of members and does not document it as an exposed item.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its members: `items` [\"spirit/type/object/appRow/script.js\"]; `more` \"spirit/type/boolean/script.js\"."
+      },
+      {
+        "sentence": "The defaultValue content is not checked against the documented value; the test only checks that it passes isValid.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"items\":[],\"more\":false}; }"
+      },
+      {
+        "sentence": "The doc says the values 'that are no object' are tested, but undefined, booleans and functions are not tried; the garbage-argument coverage is thin and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc says nothing of the general tests (no leftovers, no timers) or of the facts-listed tests that are not in the test file, so the test file and the facts tests mismatch undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not describe the error messages, which are the way a failure is reported, e.g. 'a appPage is an object'.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "no(\"a appPage is an object\")"
+      }
+    ]
   }
 }

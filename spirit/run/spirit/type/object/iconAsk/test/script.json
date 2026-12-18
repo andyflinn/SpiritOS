@@ -681,5 +681,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "11a3d611de65e74479dda8ea0596102ccdf76b9731e5fdb4647cce6c549bd1e9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542853324,
+      "executionTime": 27128,
+      "tokensIn": 10239,
+      "tokensOut": 1239
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not document the exposed `members` property (the script exports it and a test checks it), so an exposed item is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc does not say the type depends on the spirit object being loaded: isValid throws a different error when spirit or checkArgs is missing, and no test provokes that error.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a iconAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc claims ruleDescription is part of the type, but no test in the suite calls ruleDescription or checks its text. The test only checks that it is a function. The doc does not mention this gap.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.icon asks for\"; }"
+      },
+      {
+        "sentence": "The spiritOf fallback branches (root.spirit, global spirit, null) are not documented and not tested; the no-spirit path is unreachable from the tests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The doc says nothing about the specific error messages, including 'a iconAsk is an object' and the fault.message passed on from checkArgs. Tests only check that an Error is thrown, never its message, so the error paths are not properly distinguished.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The member-type tests only use the garbage value {x:1}. No test passes other garbage such as numbers, null, arrays or undefined for key or icon, and no test shows that a valid non-default key or icon passes. The doc does not note this sloppiness.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"key\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc says the default value passes, but defaultValue's content ({key:'spirit', icon:''}) is not documented. No test checks that it returns a fresh copy or that it equals the stated value.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"key\":\"spirit\",\"icon\":\"\"}; }"
+      },
+      {
+        "sentence": "The non-object test omits undefined and a boolean, and the throws helper accepts any Error, so a TypeError from a bug would pass. The doc does not note this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not mention the general tests (no sleeping, no leftovers in the run folder or temp folder, no process left) that appear in facts for this script, and the test file contains no such tests. Facts and the test file differ.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc says that a value missing any of key, icon is refused, and that each member breaking given a bad value is tested, but the tests do not verify that isValid really delegates to spirit.checkArgs. They only show behaviour as a side effect.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The doc cites goal G49.70 and says it is the request type of spirit.app.icon, but nothing in the script or test verifies that the verb actually uses this type.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "The request type of spirit.app.icon"
+      }
+    ]
   }
 }

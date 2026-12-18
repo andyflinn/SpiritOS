@@ -698,5 +698,135 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1974f16dc4d691c703c28e0610e45ee1db9b57c8b9d133909e14e043303589f8",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543869569,
+      "executionTime": 56820,
+      "tokensIn": 12132,
+      "tokensOut": 2820
+    },
+    "gaps": [
+      {
+        "sentence": "The error raised when the spirit object or checkArgs is missing is never provoked by a test and is not documented.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "no(\"a person is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc says each optional member is left out, but the test deletes present and ambiguous together in one case, never each one alone.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "[\"present\",\"ambiguous\"].forEach(function (k) { delete r[k]; });"
+      },
+      {
+        "sentence": "Each member's type refusal is tested only with one object value {x:1}. Wrong strings for publicKey, non-integer numbers for bytesHeld and non-boolean primitives for the flags are never tried. This sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "throws(with_(\"bytesHeld\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Error messages are never checked. The throws helper only checks for an Error instance, so neither 'a person is an object' nor the forwarding of checkArgs' fault.message is verified. This is not documented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "Facts truncate a test title, which does not match the title in the test file.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "seated, faceable, url, bytesHeld is\""
+      },
+      {
+        "sentence": "The fallback lookup of a global spirit when root.spirit is absent is reachable through isValid, but it is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The claim that the members are judged by spirit.checkArgs is not verified by any test; the tests only observe pass or throw.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The claim that a person is a contact as spirit.contact.get serves it, held by a contactRow (goal/G49.70), is neither verified by a test nor visible in the script.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "one contact as spirit.contact.get serves it, held by a contactRow"
+      },
+      {
+        "sentence": "Undocumented: defaultValue omits the optional present and ambiguous members and carries a fixed, non-empty publicKey.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "\"publicKey\":\"MCowBQYDK2VwAyEA7E6c8qfgIuMDpxLicAJYLYr8rf7vqj9qvMqjTnrZYqw=\""
+      },
+      {
+        "sentence": "The text of ruleDescription is undocumented, and its content is not tested by the unique test, which only checks that it is a function.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return \"one person in this node's contacts"
+      },
+      {
+        "sentence": "The exposed members property is not documented as an exposed item; the doc only lists the member names and types.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file, and they are undocumented: leaves nothing in the run folder, no fixed timer, no temp folder, no process.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Facts claim the script requires many modules (grant, server app, streamBundle...), but the script requires none.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "\"spirit/server/app/script.js\""
+      },
+      {
+        "sentence": "Facts list the per-member refusal tests in a different order from the test file (bytesHeld, ambiguous, url, seated before faceable, present).",
+        "severity": 0.1,
+        "confidence": 0.5,
+        "quote": "\"title\": \"a bytesHeld its type refuses is refused\""
+      },
+      {
+        "sentence": "Garbage arguments are not tested by the unique test: no undefined, no missing argument, no function, no object with a prototype. Only general tests cover undefined, and this is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Optional members given a valid true value are never tested, nor are valid non-default values for the required members.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "\"present\":false,\"url\":\"\",\"bytesHeld\":0,\"ambiguous\":false"
+      },
+      {
+        "sentence": "No test checks that defaultValue returns a fresh object on each call, so mutation safety is unverified and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {"
+      },
+      {
+        "sentence": "The test's members check compares JSON strings, which is sensitive to member order. This order sensitivity is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The doc says the test loads the type as the node loads it, but no test covers browser loading via window, although the script branches on window.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "typeof window !== 'undefined' ? window : globalThis"
+      }
+    ]
   }
 }

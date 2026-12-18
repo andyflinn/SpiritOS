@@ -617,5 +617,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "0187fb68b823d0a122ec0e29bd96a7af8cfcfceac1480c590cad628fb4555df8",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544962081,
+      "executionTime": 28330,
+      "tokensIn": 9770,
+      "tokensOut": 1203
+    },
+    "gaps": [
+      {
+        "sentence": "The doc documents only the test file; the script's exposed items (members, defaultValue, isValid, ruleDescription) are not documented in the doc.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "The test of `spirit/type/object/scriptJson/script.js`, the whole `test/script.json`"
+      },
+      {
+        "sentence": "The exposed `members` is never tested directly: no test checks that it equals ROOTS (spec, fact, cognitive paths) and the doc never mentions it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "members: ROOTS,"
+      },
+      {
+        "sentence": "ruleDescription is only checked to be a function. Its text is never verified and the doc does not mention it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return 'a test/script.json: only the roots spec (a doc), fact (script facts) and cognitive (a judgement), each by its own writer'; }"
+      },
+      {
+        "sentence": "The doc claims 'every root is optional' as an assumption pending confirmation; the test only partly confirms it, and the doc leaves it unresolved.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "Assumed, to be confirmed in the box: every root is optional."
+      },
+      {
+        "sentence": "The facts list tests (no temp folder, no process left, no timer sleep, nothing new in the run folder) that are absent from the test file and the doc. The test file contains only 7 tests, so facts and test do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Garbage arguments are only partly tested: undefined, numbers, booleans and a root set to null or undefined are not tried; the weak coverage is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([{}]) && throws('script.json')"
+      },
+      {
+        "sentence": "The bad-spec, bad-fact and bad-cognitive tests are sloppy: throws() accepts any Error, so a test can pass for the wrong reason, e.g. an unrelated failure. The sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc does not mention general tests that apply (every type's isValid throws on null/undefined, accepts its defaultValue, ruleDescription of 1 to 128 bytes), so the claims are undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "for every type file, isValid throws an error for null and for undefined"
+      },
+      {
+        "sentence": "The script's `type` helper has a fallback to a global `spirit` and the `no` throws; neither is tested or documented. The fallback path is effectively unreachable dead code.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The doc says each root is judged by its own type, but the test does not check that the root writers are the types at ROOTS. Bad spec cases only check refusal, not the error messages.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "so each root is judged by its own type"
+      },
+      {
+        "sentence": "The doc says a file with one root, an empty file and the default value pass, but the test does not check that defaultValue returns a fresh object per call.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {}; }"
+      }
+    ]
   }
 }

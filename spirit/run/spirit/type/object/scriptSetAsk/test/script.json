@@ -690,5 +690,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "0fdbbefe25720fc79a8bff15ae8b77b3e1cea2063be779e6483fe80a692ae86f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545021215,
+      "executionTime": 29079,
+      "tokensIn": 10749,
+      "tokensOut": 1322
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not mention that isValid throws when the spirit object or spirit.checkArgs is not loaded; this branch is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a scriptSetAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Doc claims all member checks are judged by spirit.checkArgs, but the tests only check that a bad value is refused, not that the refusal comes from checkArgs (any throw passes)",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Tests are sloppy: the refusal tests pass on any Error, so the specific error for each cause is not verified and this looseness is not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as undefined, or functions, NaN; only null, list, string, number are tried, and the doc does not note it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Doc does not list the exposed `members` property (the object of member types) as a requirement; it only describes members in passing, with no mention of the `members` export name",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "Its members: `script` \"spirit/type/string/file/script.js\"; `browserOnly`"
+      },
+      {
+        "sentence": "Doc claims 'a value missing any of script' refused and optional members left out, but no test checks the optional members with a bad value such as null or undefined; also the optional-members test removes all three at once, not each separately",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "[\"browserOnly\",\"nodeOnly\",\"requires\"].forEach(function (k) { delete r[k]; });"
+      },
+      {
+        "sentence": "Doc does not mention the tests that are not unique but listed in facts (no timer sleeps, leaves nothing in run folder, no temp folder, no process left behind); these appear in facts but not in the test file, a mismatch",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc test section lists no individual test titles, e.g. 'exists and loads' and the members-name test, so tests are not documented one by one",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "Doc omits the validity of the member values (script as file path, requires as json string); tests use only default valid values, e.g. requires '{}', so no valid-but-varied values or a bad json string / non-js file for script are tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FULL = {\"script\":\"untitled\",\"browserOnly\":false,\"nodeOnly\":false,\"requires\":\"{}\"};"
+      },
+      {
+        "sentence": "The ruleDescription text is not documented and not tested for content",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "return \"what spirit.app.testicle.script.set asks for\";"
+      },
+      {
+        "sentence": "The defaultValue 'untitled' is not documented, and it is not a .js file path yet is claimed to be valid as a file type; the doc is silent on it",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return {\"script\":\"untitled\"}; }"
+      },
+      {
+        "sentence": "The inline helper spiritOf falls back on a bare global spirit and the root branch; this fallback is not documented or tested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      }
+    ]
   }
 }

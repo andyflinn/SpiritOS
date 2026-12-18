@@ -702,5 +702,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "760b7df63c6686dcbb8deb609cdb74a203e292c8dc9e596fde08cb3f61013243",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543926855,
+      "executionTime": 28969,
+      "tokensIn": 11044,
+      "tokensOut": 1298
+    },
+    "gaps": [
+      {
+        "sentence": "The script's error path when spirit is not loaded ('checked by the spirit object, which is not loaded') is reachable through isValid but no test provokes it, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a personaAddAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc does not document the ruleDescription return value ('what spirit.app.agent.persona.add asks for'), and no test checks ruleDescription's output (only that it is a function).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.agent.persona.add asks for\"; }"
+      },
+      {
+        "sentence": "Type-refusal tests use only one garbage value ({x:1}) per member; no boundary values (empty label, bad glyph, temperature out of range, malformed model ID, wrong primitive types, undefined/NaN) are tried, so the tests are sloppy and this is not documented.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"temperature\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not state the defaultValue content ({icon:'?', label:'new'}), and the test only checks that it is valid, not its value.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "defaultValue: function () { return {\"icon\":\"?\",\"label\":\"new\"}; }"
+      },
+      {
+        "sentence": "The non-object test omits undefined, boolean and function values, and the isValid call is only made with garbage of a few kinds; undefined is covered only by general tests, not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Test 'a value missing any of icon, label is refused' only checks that an error is thrown, not that the error is the right one (missing-member message); likewise the unknown-member test doesn't verify the error message. Errors are not properly provoked and checked, undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not mention the general tests (no sleeping timers, leaves nothing in run folder, no temp folder, no process) that appear in facts for this script but not in the test file; mismatch between facts and test file.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the test checks 'each member that some value breaks', but the test only uses a single {x:1} object value, and does not check optional members given null/undefined.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "Doc claims the persona value 'may be left out' etc. but no test verifies each optional member individually, only all three removed together.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "[\"persona\",\"model\",\"temperature\"].forEach(function (k) { delete r[k]; });"
+      },
+      {
+        "sentence": "Doc does not mention the fallback spiritOf lookup (root.spirit or global spirit) or the dependency on the spirit.checkArgs, which is reachable; the doc only says members judged by checkArgs.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The doc does not mention the exposed member 'members' as a property being tested by exact JSON equality (order-sensitive), nor the exported 'members' property in Requirements beyond the list.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      }
+    ]
   }
 }

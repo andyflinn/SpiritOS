@@ -683,5 +683,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ded61f8b3de74d11a12999f45aa5094cacf2e1da749460f2a2866f0a91dacd48",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541008231,
+      "executionTime": 28489,
+      "tokensIn": 10283,
+      "tokensOut": 1061
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions that isValid throws when the spirit object or spirit.checkArgs is not loaded; this branch is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a addAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The ruleDescription output is never tested in this suite, and the doc gives no value for it (only a general test checks it); no specific test checks defaultValue or ruleDescription content.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.bundle.add asks for\"; }"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as undefined, NaN, functions or other odd values, and the 'no object' test lacks undefined, boolean and function; the doc does not state this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The tests for member type refusal use only an object {\"x\":1}, a single garbage value; they do not test other wrong types or the valid boundaries of label and owner. This sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"owner\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The tests only check that an Error is thrown and not its message, so the fault.message path is not verified; the doc is silent on which errors are thrown.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "The doc does not document the exposed `members` property, though it names the members. The requirements list a `members` value only implicitly, and no `members` exposure is stated as part of the interface.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc test description claims the test checks the node loading it, but the test file also runs general tests (timers, temp folder, process leftovers) that the doc does not list. Facts list tests not found in the test file.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says that owner may be left out, but defaultValue omits owner and the doc does not state the default's content ({label:'new'}).",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"label\":\"new\"}; }"
+      },
+      {
+        "sentence": "The doc claims the isValid check is made by spirit.checkArgs, but no test exercises it with spirit absent or a missing checkArgs; the claim about delegation is only indirectly verified.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The doc cites a goal reference and a quote that no test or code verifies; the doc says it is the request type of spirit.bundle.add but nothing verifies that link.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "The request type of spirit.bundle.add (goal/G49.70"
+      }
+    ]
   }
 }

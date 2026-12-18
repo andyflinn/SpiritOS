@@ -709,5 +709,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a867e483b253c1f74aa76bcb3372d6affa3dcb2080bcc97d6d41e3c1b39a46ab",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543956609,
+      "executionTime": 28102,
+      "tokensIn": 11523,
+      "tokensOut": 1258
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the test has no optional members: every member is required and the test only checks that omission is refused.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not say that ruleDescription is untested. No test calls ruleDescription or checks its text; only its existence as a function is checked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"a row of the agent's persona table, without its private keys\"; }"
+      },
+      {
+        "sentence": "The member-refusal tests give each member only one garbage value, {\"x\":1}. They never test null, undefined, numbers, arrays or out-of-range values, and the doc does not mention this sloppiness.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"temperature\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not mention the error path where the spirit object is missing or has no checkArgs. The script throws a distinct error for this and no test provokes it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a personaRow is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Only the rejection of {\"x\":1} is tested for each member. No test shows that valid non-default values are accepted, so the member types' acceptance rules are not verified. The doc does not note this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "a value holding every member passes"
+      },
+      {
+        "sentence": "The doc says the type is the reply of persona.get.json, but no test checks this. Its use by the agent verb is not verified here.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `app/agent/persona.get.json`."
+      },
+      {
+        "sentence": "The doc does not state that isValid throws on null, an array or a non-object with a specific message. Also, the test only checks that an Error is thrown, not which message, so the error paths are not distinguished.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a personaRow is an object\");"
+      },
+      {
+        "sentence": "The test for 'what is no object' never tries undefined, a boolean, a function or other garbage. Only null, [], 'x' and 7 are covered.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not list the generic tests listed in facts: no fixed-timer sleeps, no new files in the run folder, no leftover temp folder or process. The doc test section also does not list individual test titles.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "`./script.js`: it loads the type as the node loads it, checks its members"
+      },
+      {
+        "sentence": "The defaultValue holds a hard-coded public key in id and temperature -1, and the doc does not describe these values. The tests only check that they pass, not their meaning. An id as a public key looks odd, and the default sealPublicKey is empty.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "\"temperature\":-1}; }"
+      },
+      {
+        "sentence": "The doc does not document members as an exposed item, apart from listing its contents. It also does not say that the members map is exposed as T.members, which the test checks.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The script takes `spirit` from a global or from root, a fallback path the doc does not mention. The fallback is not tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "typeof spirit !== 'undefined' ? spirit : null"
+      }
+    ]
   }
 }

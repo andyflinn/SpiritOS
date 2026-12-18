@@ -708,5 +708,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "be6264d614dc08dbba8246dfee8946342bd66cbaedcecea4d70731a2b12bdacb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543605173,
+      "executionTime": 27943,
+      "tokensIn": 11359,
+      "tokensOut": 1295
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not mention ruleDescription's returned text, and no test checks what ruleDescription answers in this test file (only the general test checks length)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.agent.model.search asks for\"; }"
+      },
+      {
+        "sentence": "Doc does not document the failure path when the spirit object or checkArgs is not loaded; no test provokes it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a modelSearchAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Member tests only try one garbage value ({x:1}); no test of boundary values (too long text, bad glyph, probability out of range, non-json capabilities, non-ID offer). Weak testing undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"text\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The error for non-object input is not tested for its message; the tests only check that some Error is thrown, so wrong-reason throws pass (sloppy)",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as undefined, NaN, functions or nested garbage; only null, list, string and number. Undefined is only covered by a general test, and this is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc claims the members are judged by spirit.checkArgs, but no test verifies delegation; the tests also do not verify that the error message comes from checkArgs",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "Tests in facts (sleep timer, leaves nothing in run folder, temp folder, process) are not in the test file nor in the doc; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "Valid-member tests use only one FULL value; per-member acceptance of valid values is not tested individually, and the doc does not mention this",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FULL = {\"text\":\"\",\"icon\":\"?\""
+      },
+      {
+        "sentence": "The doc says nothing about the members export (T.members), though it is exposed and tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The spiritOf fallback on a global spirit variable is a reachable branch, undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The members-hold test compares JSON.stringify, which depends on key order, and is not documented as such; the doc does not say the order matters",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The doc says the test checks only one value type for each member, but states 'each member that some value breaks' vaguely; the doc does not state the test uses a fixed {x:1} object value only",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "The defaultValue returns an empty object, which is not documented in the doc as such, only that it passes",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {}; }"
+      }
+    ]
   }
 }

@@ -623,5 +623,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e5d1321fca0b583ea99a245962ece9f69d99950c0c184a779fad7cf547b7e1b4",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541422044,
+      "executionTime": 42968,
+      "tokensIn": 9346,
+      "tokensOut": 1385
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks each optional member left out. The type has no optional members, and no such test exists.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The error branch that fires when spirit or checkArgs is not loaded is never provoked by a test, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "no(\"a cipherRotation is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "ruleDescription is exposed, but no unique test calls it beyond typeof. Its content is checked only by the general length test. The doc does not note this.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The tests only check that an Error is thrown. They never assert the message: neither 'is an object' nor the checkArgs fault message.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "The garbage-argument coverage is sloppy. The type-refusal tests only use an object {x:1}. Invalid integers (1.5, -1, '3') and invalid UTC values (strings, negatives) are not tried. The doc claims 'each member given a value its type refuses' without noting this.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "throws(with_(\"relays\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The ruleDescription text says 'the counter of the new card'. The member at is a UTC time, not a counter. The doc echoes 'at the new card's counter'. Both mismatch the UTC member type.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "at the new card's counter"
+      },
+      {
+        "sentence": "The defaultValue 'at' is a hardcoded far-future timestamp, not the current time. This is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "\"at\":1797393949477"
+      },
+      {
+        "sentence": "The 'members' item is exposed and tested, but the doc never names the members property as part of the interface.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Facts list suite tests not present in the test file, such as 'it leaves no temp folder behind' and 'it leaves no process behind'. This is a mismatch between facts and the test file.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The non-object test omits undefined, booleans and functions. Undefined is only covered by a general test.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spiritOf fallback to a global spirit is reachable via isValid but is undocumented and untested.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The doc claims spirit.rotate.cipher answers this type. Nothing in the test verifies that link.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "the answer of spirit.rotate.cipher"
+      },
+      {
+        "sentence": "The doc does not say that defaultValue returns a fresh object on each call, and no test checks this.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"relays\":0,\"at\":1797393949477}; }"
+      },
+      {
+        "sentence": "The members test compares only the JSON of the members. It does not check that the members are frozen or immutable, and external mutation of T.members alters validation. This is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The test 'exists and loads' is not listed in the doc's 'Its test' section, which only says 'it loads the type'. This is a minor wording gap.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

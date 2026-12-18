@@ -679,5 +679,141 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "655595530faf76dd23f8e8a04ed5cab2f0fa32623ce593c8aa3fce91c989a529",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797540955979,
+      "executionTime": 51743,
+      "tokensIn": 10157,
+      "tokensOut": 2803
+    },
+    "gaps": [
+      {
+        "sentence": "The 'spirit object not loaded' error branch is reachable through isValid but no test provokes it and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "no(\"a activeAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The tests only check that some Error is thrown, never which message. The wrong rejection reason would still pass. This sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Facts list four tests that do not appear in the test file (no fixed timer, nothing new in the run folder, no temp folder, no process left behind).",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Member-type refusal is tested sloppily: each member is tested only with an object {x:1}. A non-path string key, a numeric key, or a string 'true' for active are never tried. This is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "throws(with_(\"key\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc claims members are judged by spirit.checkArgs, but no test verifies that checkArgs is the mechanism used.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The content of defaultValue ({key:'spirit',active:false}) is neither documented nor tested beyond passing isValid.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "return {\"key\":\"spirit\",\"active\":false};"
+      },
+      {
+        "sentence": "The ruleDescription text is undocumented and untested in the unique suite.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "return \"what spirit.app.active asks for\";"
+      },
+      {
+        "sentence": "spiritOf falls back to a global `spirit` when root.spirit is absent. This reachable path is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "(root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "No unique test passes other garbage such as undefined, a function, a boolean or a Date to isValid. A function is refused only implicitly via typeof.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The members object is exposed by reference, so a caller can mutate the shared MEMBERS and change validation. This is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc does not say that isValid throws the checkArgs fault message verbatim.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The doc does not state that isValid requires the spirit object to be loaded at call time.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function')"
+      },
+      {
+        "sentence": "The 'not an object' error path is tested without checking its message, so it cannot be told apart from other throws.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "no(\"a activeAsk is an object\")"
+      },
+      {
+        "sentence": "The doc does not state that `members` is an exposed property, although facts list it as exposed.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "\"spirit.type.object.activeAsk.members\""
+      },
+      {
+        "sentence": "No test checks that defaultValue returns a fresh object on each call (mutation isolation).",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return"
+      },
+      {
+        "sentence": "Null or undefined member values (e.g. key:null, active:undefined) are never tested.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const with_ = function (k, v)"
+      },
+      {
+        "sentence": "The doc's claim about 'no redundant types' (goal G49.70) is not verified by any test.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "and no redundant types"
+      },
+      {
+        "sentence": "The facts 'requires' list (39 scripts) does not match the script, which requires nothing directly. The mismatch is unexplained.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"requires\": ["
+      },
+      {
+        "sentence": "In a browser the script assigns module.exports unconditionally. Its reliance on a loader-provided `module` is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "module.exports = T;"
+      },
+      {
+        "sentence": "All tests depend on T being set by the first test, so a load failure cascades into every test. This is undocumented.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "let T = null;"
+      }
+    ]
   }
 }

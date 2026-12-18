@@ -699,5 +699,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "69266cb83c5383c5b670eb12f3a6fd093e30f31a1e801fd7030fad1611160576",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542470559,
+      "executionTime": 29397,
+      "tokensIn": 10953,
+      "tokensOut": 1280
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says nothing about the error paths: isValid throws when spirit.checkArgs is not loaded, and no test provokes that branch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a fetchAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The tests feed only {\"x\":1} as the bad value for each member. No garbage such as undefined, numbers or functions is used, so the refusal tests are weak and the doc does not say so",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"method\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test checks only that an Error is thrown, not its message. A throw for the wrong reason (for example the spirit object not being loaded) would pass, and the doc does not mention this",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc claims ruleDescription() is part of the type, yet no test checks what it returns here. It is only checked to be a function",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.net.fetch asks for\"; }"
+      },
+      {
+        "sentence": "The fallback in spiritOf (root.spirit or the global spirit) is reachable but not documented or tested for the missing case",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The doc never says the defaultValue is the url http://127.0.0.1:45441, a hard-coded port. No test checks its value, only that it passes",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return {\"url\":\"http://127.0.0.1:45441\"}; }"
+      },
+      {
+        "sentence": "The doc says the test is a single ./script.js, but facts list further tests (no sleeps on timers, leaves nothing in the run folder, no temp folder, no process) that are not in the test file or the doc",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc lists the exposed members, but the exposed `members` property is not described as an exposed item. The spec lists the members but never says `members` is exposed",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "The test for a missing required member covers only url, with a loop over one element. Because the doc says 'any of url', the wording is sloppy and misleading",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "A value missing any of url is refused."
+      },
+      {
+        "sentence": "The doc says the test checks 'each member that some value breaks', but the tests use one identical invalid value, {\"x\":1}, for every member. For string members this is only a type-level refusal, with no valid-looking boundary values such as an empty URL, an unknown method or a negative timeoutMs",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "The doc says 'EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type' and refers to goal/G49.70 and 'no redundant types', claims that no test verifies",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "and no redundant types"
+      },
+      {
+        "sentence": "The doc says isValid answers true or throws. The test does not check the undefined argument, which is garbage input, and the doc does not mention that undefined is refused",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a fetchAsk is an object\");"
+      }
+    ]
   }
 }

@@ -633,5 +633,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "721aec818953c76c0caf3b81a72c1fe158841d177b57f4c732822946dc6896dc",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543122952,
+      "executionTime": 29965,
+      "tokensIn": 9726,
+      "tokensOut": 1284
+    },
+    "gaps": [
+      {
+        "sentence": "Doc claims 'each optional member left out' is tested, but the test deletes both label and job together, never each singly",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "Doc does not document that isValid throws when the spirit object or checkArgs is not loaded; no test provokes this error branch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a jobRow is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "Tests for 'refused' only check that an Error is thrown, not the error message; the error messages (e.g. 'a jobRow is an object') are not verified, so wrong-reason errors pass. Not documented as a weakness",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc does not mention the exposed `members` property as a documented item beyond listing; the spiritOf fallback (root.spirit or global spirit) is reachable but undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin: no test with undefined, NaN, function, boolean, or Symbol arguments to isValid; null/undefined is only covered by a general test; the test lists null, list, string, number only",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The member type refusal tests use a single bad value each; key with a non-path string (e.g. invalid path), empty string, or a job with invalid inner fields is not tested; the job member given a nested malformed object is not probed",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"job\", \"x\"))"
+      },
+      {
+        "sentence": "Doc says label/job may be left out, but the tests never check that an optional member explicitly set to null or undefined is handled; only deletion is tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "label, job may be left out."
+      },
+      {
+        "sentence": "Doc does not document the test-suite's reliance on FULL fixture including a job with fixed timestamps; the test content is unmentioned. Also general tests (no-leak, no-sleep, run folder) listed in facts are not documented in the doc",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Doc does not mention ruleDescription's actual text, and no test verifies the ruleDescription content or that it is a string of valid length locally (only a general test); the doc's claim is untested here",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ruleDescription: function () { return \"one job: its id as key"
+      },
+      {
+        "sentence": "Doc claims each required member left out, but only one required member (key) exists; the test loops over a single-element list, trivial",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a value missing any of key is refused"
+      },
+      {
+        "sentence": "Doc says 'the one argument check, spirit.checkArgs' but the script also depends on the spirit object being loaded; the doc does not state this dependency, and the requires list in facts (many modules) is not described",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "The defaultValue only holds key; the doc doesn't say what it returns, and ruleDescription mentions spirit.job.get/search, which doc does not verify by test",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"key\":\"spirit\"}; }"
+      }
+    ]
   }
 }

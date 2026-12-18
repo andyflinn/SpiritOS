@@ -670,5 +670,75 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "65db0da72b9aac7b5ace707c5163ac2dc1f6a675b183028491305edc9796e5f0",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542020140,
+      "executionTime": 25772,
+      "tokensIn": 9950,
+      "tokensOut": 1010
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says each member is judged by a value breaking its type, but the test checks only one bad value ({\"x\":1}) for debug; it never provokes the type's other refusal paths (sloppy test, not documented)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"debug\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not mention the error path where the spirit object or checkArgs is not loaded, and no test provokes it; the branch is unreachable in tests and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a debugAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc says 'what is no object is refused', but the test only checks that some Error is thrown, not the message; null, list, string and number are not individually checked for the right error. Undefined, functions and booleans are never tried, so garbage arguments are poorly tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not document the tests: it describes them in prose but lists no test titles, and the general/hygiene tests (no sleeps, no leftovers in the run folder, no temp folder, no process left) go unmentioned",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The doc does not state what ruleDescription returns, and no test calls ruleDescription to check its output (only its existence in the load test)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.debug asks for\"; }"
+      },
+      {
+        "sentence": "The doc says the test checks 'each member that some value breaks given such a value', but the test only checks a single member with one value; the wording overstates it",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "The test file has 8 tests while facts lists 12 for this script, 4 of which (no timer sleep, leaves nothing in run folder, no temp folder, no process left) are not in the test file; the mismatch is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not describe the exposed item `members`, nor its access as spirit.type.object.debugAsk.members; the exposed-function list is not documented beyond the three verbs",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its members: `debug` {\"on\":\"spirit/type/boolean/script.js?\"}."
+      },
+      {
+        "sentence": "The defaultValue is documented only as passing its own check; the value {\"debug\":{}} is not stated and the test does not compare it to anything, and a test does not check that defaultValue returns a fresh copy",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"debug\":{}}; }"
+      }
+    ]
   }
 }

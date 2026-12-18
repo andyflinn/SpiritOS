@@ -672,5 +672,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ffcdfd0f9d471a2c911ea02b77b1f2a1f88a25b1d62116a517ecdc4e5fbef070",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542269551,
+      "executionTime": 28663,
+      "tokensIn": 10003,
+      "tokensOut": 1205
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not state that ruleDescription's return value is tested; no test calls ruleDescription() or checks its content, though the doc lists it as a requirement",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "`defaultValue()`, `ruleDescription()` and `isValid(v)`"
+      },
+      {
+        "sentence": "The test never loads or provides a spirit object, so isValid's 'spirit object not loaded' error branch is never provoked and the doc does not mention that dependency",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "a faceCallAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Doc says each member that some value breaks is tested, but the test only uses one object value {\"x\":1} for request; the sloppy check of a single garbage value is not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"request\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so tests pass even if the wrong error (e.g. TypeError from a bug) is thrown; errors are not verified to be the intended ones",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "No test for garbage arguments like undefined, boolean, function, or nested garbage in request (e.g. number, null, empty string, non-base64 string); the not-an-object test omits undefined, true and functions",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Facts list tests (no temp folder, no process left behind, no timer sleeps) not found in the test file: mismatch between facts and test",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc claims members are judged by spirit.checkArgs, but the test never verifies that isValid delegates to it; tests only check throws as a boolean, not the error message or fault",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The ruleDescription text and defaultValue content (\"c2VhbGVk\") are not documented nor checked by the tests",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return \"what spirit.relay.face.call asks for\";"
+      },
+      {
+        "sentence": "The members export is exposed but the doc only mentions members in passing; the 'members' exposed item and test 'it holds its members under the one name members' are not described in the doc's test section",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc's test description lists coverage, but the loading/exists test and the general tests (no timer sleeps, leaves nothing in the run folder, no temp folder, no process) in facts are not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The browser-side path (window.spirit) of spiritOf is untested, and the fallback to the global spirit is reachable but undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "(root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "Doc says 'each member that some value breaks given such a value' but the test file has no per-member loop; it hardcodes a single member",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "each member that some value breaks given such a value"
+      }
+    ]
   }
 }

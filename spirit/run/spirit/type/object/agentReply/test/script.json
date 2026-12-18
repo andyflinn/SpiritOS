@@ -629,5 +629,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7f9304fff7a80e0c4dc502fac60f9a70967ce17188b47727e0062879518eb92d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541067625,
+      "executionTime": 30082,
+      "tokensIn": 10428,
+      "tokensOut": 1214
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the head's executionTime and others are checked, but no test checks head member types (e.g. executionTime as a string, startTime), the head being an array, or a null head. The head check is untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (v.head === null || typeof v.head !== 'object' || Array.isArray(v.head)) throw new Error('an agentReply has a head, an object');"
+      },
+      {
+        "sentence": "The script exposes isValid, but the doc never lists it. It lists only members, defaultValue and ruleDescription.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "isValid: function (v) {"
+      },
+      {
+        "sentence": "The doc does not say that the optional head members (why, tokensIn, tokensOut) are optional, nor that the tests never exercise them. No test checks that why, tokensIn or tokensOut are accepted or refused with wrong types.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"why\": \"spirit/type/string/fileContent/script.js?\""
+      },
+      {
+        "sentence": "The ruleDescription output is never tested for content. Only its existence as a function is tested, and the doc does not state what it returns.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return 'an agentReply: a head saying the run, and the reply text or the answer, an object, one of them'; }"
+      },
+      {
+        "sentence": "The spec says the head must have the provider, the model and the time; the test only deletes three members. The job, mode and startTime required by members are not tested for absence, and the doc does not say they are required.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['provider', 'model', 'executionTime'].every(function (k) {"
+      },
+      {
+        "sentence": "The test file has tests that the spec says nothing about: the temp, process and timer tests appear in facts but not in the test file or spec (generic tests). The facts list tests that the test file does not contain (leaves nothing in the run folder, no process behind, no temp folder).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The direct isValid is only tested with true results (holds) for the reply/answer rules. The error messages of isValid are never asserted directly, as the tests go through checkArgs. The throw paths in isValid for 'head' are never directly provoked, so the error messages are untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const holds = function (v) { try { return T.isValid(v) === true; } catch (e) { return false; } };"
+      },
+      {
+        "sentence": "No test passes garbage arguments such as undefined, or a head that is a string or array, to the type. Only top-level garbage is tested. The head being garbage is untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "[null, ['a'], 'a', 5].every(function (v)"
+      },
+      {
+        "sentence": "The test titles in the spec do not mention the 'what is no object' test naming the specific error code, and the 'exact error codes' (bad-request, no-such-argument) are not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "A reply that is no text is refused, naming the member."
+      },
+      {
+        "sentence": "The spec says the name agentReply is an unruled proposal and the goal reference. It is a claim that no test can verify. The doc also makes claims about the job file naming a reply type and the parsed reply passing it, which the type and tests do not verify.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "the typed object when the job file names a reply type and the parsed reply passed it"
+      }
+    ]
   }
 }

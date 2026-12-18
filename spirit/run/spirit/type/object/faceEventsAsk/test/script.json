@@ -676,5 +676,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "74ee01bd1f6f2f920e02d4dadff2451a3aa0ccd8c43f43c594b5370e30eb1a2c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542299284,
+      "executionTime": 27333,
+      "tokensIn": 10165,
+      "tokensOut": 1135
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid throws if the spirit object or checkArgs is not loaded; no test provokes this error path",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a faceEventsAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Doc does not say what ruleDescription returns, and no test checks its return value; ruleDescription is only checked to be a function",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.relay.face.events asks for\"; }"
+      },
+      {
+        "sentence": "The doc does not describe the spirit-object dependency (spiritOf lookup via root.spirit or global spirit), a reachable behavior of isValid",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The tests do not call isValid with garbage such as undefined, functions, booleans, or NaN; only null, list, string, number are covered",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Wrong-type tests use only an object value {x:1}, so the member type checks are sloppily tested; a here of non-boolean primitives or a key of the wrong type is never tried, and a valid non-default value like here:true is not tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"here\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc says nothing about the general tests (no sleeps, leaves nothing in the run folder, no temp folder, no process) which appear in the test list for this script but are not covered in the doc. The test file contains none of them, creating a mismatch between facts and the test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc lists defaultValue but does not state that it is an empty object; no test checks its exact value, only that it passes isValid",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {}; }"
+      },
+      {
+        "sentence": "The doc claims the test checks each member 'that some value breaks' but tests only check refusal using a non-object value, not the real validity range of the type, and the empty-string key and false here are the only valid values tried",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "The members export is not described in the doc's exposed-items list as an exposed property, and the doc does not say it is exposed as spirit.type.object.faceEventsAsk.members",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The test has the MEMBERS copy duplicated from the script, so it verifies the equality of members only against a hard-coded duplicate. The doc does not mention the sloppiness",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const MEMBERS = {\"here\":\"spirit/type/boolean/script.js?\",\"key\":\"spirit/type/string/fileContent/script.js?\"};"
+      }
+    ]
   }
 }

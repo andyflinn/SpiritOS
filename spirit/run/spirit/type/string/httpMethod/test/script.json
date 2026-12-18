@@ -614,5 +614,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "0cb625e8ad4a35c48fb4b5b7254db2128ae4556d3f7dfb32508bd5fe816f5849",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546557089,
+      "executionTime": 28728,
+      "tokensIn": 8959,
+      "tokensOut": 1412
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions defaultValue, which the script exposes and returns OPTIONS[0] ('GET'). Only the general typeRules test checks that it passes isValid; no unique test checks it returns 'GET'.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "defaultValue: function () { return OPTIONS[0]; }"
+      },
+      {
+        "sentence": "The doc never mentions ruleDescription, which is exposed and returns 'one of GET, POST, ...'. The unique test file never checks its exact output; only a general test checks its length.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); }"
+      },
+      {
+        "sentence": "The doc says nothing about the concrete OPTIONS values (GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS). No test checks that these exact methods are present, so removing or changing one would go unnoticed.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var OPTIONS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];"
+      },
+      {
+        "sentence": "The doc does not say that isValid throws on invalid input, with the message 'an HTTP method is one of ...'. Tests check only that an Error is thrown, never its message.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (OPTIONS.indexOf(v) === -1) no('an HTTP method is one of ' + OPTIONS.join(', '));"
+      },
+      {
+        "sentence": "Garbage arguments are only partly tested: null, undefined, objects, NaN and functions are not tried in the unique test. Null and undefined are covered only by a general test, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return [5, true, T.OPTIONS.slice()].every(throws) || false;"
+      },
+      {
+        "sentence": "The case-sensitivity test checks only the first option flipped (get). Other lowercase methods and mixed case are not tested, and the doc says only 'a choice in other case'.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const flipped = first === first.toUpperCase() ? first.toLowerCase() : first.toUpperCase();"
+      },
+      {
+        "sentence": "The doc does not mention the general tests that cover this script: typeRules, no comments, the run-folder, temp-folder and process leak tests. It points only to typeRules, and the facts list further general tests.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "what every type file keeps, `spirit/testicle/test/any/typeRules/script.js`."
+      },
+      {
+        "sentence": "The test for 'a list of its choices' is weak: indexOf on an array holding the options never matches an array value. Both the doc and the test miss the case of single-element arrays and of coercion-prone values such as ['GET'].",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "[5, true, T.OPTIONS.slice()]"
+      },
+      {
+        "sentence": "The doc does not say the exposed OPTIONS array is mutable and shared. A caller can change it, which would change validation. No test or doc line covers this.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "OPTIONS: OPTIONS,"
+      },
+      {
+        "sentence": "The doc says the script is a type file that works in both browser and node and attaches to window or globalThis. It does not describe the module.exports behaviour; the doc mentions neither environment.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+      },
+      {
+        "sentence": "The script is wrapped with a root parameter that is never used, so it is dead code. The doc does not mark it for removal.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(function (root) {"
+      },
+      {
+        "sentence": "The test 'exists and loads' uses a try/catch that swallows load errors, and it requires spirit/script.js first. The doc does not mention this sloppiness.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "catch (e) { T = null; }"
+      }
+    ]
   }
 }

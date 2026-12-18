@@ -644,5 +644,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8cc0fcdddc54b419035909c2ffd9f7449bee6ec74541ecc7a59239fbb6fe6845",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541878745,
+      "executionTime": 27889,
+      "tokensIn": 10126,
+      "tokensOut": 1089
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions that isValid throws when spirit/checkArgs is not loaded (spiritOf returns null). That branch is reachable but untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "no(\"a contactLink is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc says the test checks each required member left out and each optional member left out, but the test removes all optional members at once and never one at a time. This is sloppy testing and is not documented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "Exposed function ruleDescription has no test of its content in this file. The doc has no line for its text, and only generic tests cover it.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "ruleDescription: function () { return \"a relay this node added, joined, faced or left"
+      },
+      {
+        "sentence": "The members check is a JSON.stringify comparison, which is order-sensitive. The 'each member given a refused value' tests use only {\"x\":1}, so a type that refuses only objects would pass them. Valid-but-bad values such as a malformed URL or email are never tried.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"email\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so a test can pass for the wrong reason. It never checks that the error is the intended one, and the error messages (no object, unknown member, missing member) are not verified or documented.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "No test calls the script with garbage arguments such as undefined, a function, or a boolean. Only null, a list, a string and a number are tried. The doc does not mention this.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc says members are judged by spirit.checkArgs but no test verifies that delegation. The tests only check outcomes, so a hand-rolled check would pass.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "The doc says the answer of the contact verbs is this type, but no test relates the type to those verbs. The claim is unverified.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "the answer of spirit.contact.add (url, relayKey), spirit.contact.face (url, name, email)"
+      },
+      {
+        "sentence": "The facts list tests, such as 'it leaves nothing new in the run folder', that are not in the test file. These come from general suites, and the doc does not describe them.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc says each member given a refused value is tested, but a valid empty label \"\" in FULL and the defaultValue's exact content are not documented. The ruleDescription text and the defaultValue port 45993 are also not documented.",
+        "severity": 0.15,
+        "confidence": 0.25,
+        "quote": "return {\"url\":\"http://127.0.0.1:45993\"}"
+      }
+    ]
   }
 }

@@ -673,5 +673,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b53e2014c0360f128b0d534a28521a5131f5f581c5d538b0127eff57732ea9a1",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544552137,
+      "executionTime": 27196,
+      "tokensIn": 10082,
+      "tokensOut": 1123
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions ruleDescription's returned text; no test calls ruleDescription or checks its value, only that it is a function.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.server.app.verbs.remote asks for\"; }"
+      },
+      {
+        "sentence": "The error path when the spirit object or checkArgs is not loaded is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a remoteAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The non-object test checks only null, a list, a string and a number, with one combined assertion. It omits undefined, booleans and functions, and it hides which input failed. There is no wider garbage-argument test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The test helper `throws` accepts any Error, so a test can pass for the wrong reason. The error messages are never checked, and the doc does not note this sloppiness.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Facts list extra tests (no timer sleeps, leaves nothing in the run folder, no temp folder, no process left behind) that are absent from the test file and not documented. The test file holds only 8 tests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The spirit lookup fallback (root.spirit or the global spirit) is undocumented and untested; the test never exercises the branch where spirit is absent.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The doc claims the test checks 'each member that some value breaks', but only id is tested, with a single bad value ({x:1}). Nothing checks other bad types such as numbers or malformed ids.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "The doc says the test checks the 'optional members' (plural) left out. Only id exists, and the test deletes only it.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "the optional members left out"
+      },
+      {
+        "sentence": "The doc does not describe the exposed `members` property as a test target, nor the thrown-error behaviour of isValid on a non-object (null or undefined). The general tests on null and undefined are not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "for every type file, isValid throws an error for null and for undefined"
+      },
+      {
+        "sentence": "The doc says its members are judged by spirit.checkArgs, but no test verifies that delegation. It is covered only indirectly, via refused members.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "defaultValue returns a fresh `{}` each call. The doc does not state this, and no test checks that the value is fresh.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "defaultValue: function () { return {}; }"
+      }
+    ]
   }
 }

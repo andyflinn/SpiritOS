@@ -677,5 +677,141 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "241b75a465e06ec047f8769a78642c2f7ac6c97d6ebc744ffdb9d9db0cbd9b8e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542386499,
+      "executionTime": 54879,
+      "tokensIn": 10559,
+      "tokensOut": 2712
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list four suite-specific tests (timer, run folder, temp folder, process) that do not appear in the test file.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The 'spirit object not loaded' error is never provoked by any test, and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "no(\"a faceableAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The hardcoded fallback ID used when the ID type is unavailable is reachable through defaultValue, but it is untested and undocumented.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '='"
+      },
+      {
+        "sentence": "The async requireScript branch, including the promise and its rejection handler, is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "idAsked.then(function (m) { ID_TYPE = m; }, function () { ID_TYPE = null; })"
+      },
+      {
+        "sentence": "The test helper 'throws' accepts any Error, so error messages are never checked; this sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The ruleDescription text is neither documented nor checked by the suite's own test.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "return \"what spirit.contact.faceable asks for\";"
+      },
+      {
+        "sentence": "The default contents (a fresh ID and faceable:false) are undocumented, and the test does not check them.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "return { \"key\": anID(), \"faceable\": false };"
+      },
+      {
+        "sentence": "Bad member values are tested only with an object {x:1}; no wrong-typed strings, numbers or malformed IDs are tried. This sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "throws(with_(\"faceable\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The lazy re-require of the ID type inside anID is reachable from defaultValue but is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "var m = sp ? sp.requireScript('spirit/type/string/ID/script.js') : null"
+      },
+      {
+        "sentence": "The doc claims members are judged by spirit.checkArgs, but no test verifies that checkArgs is actually used.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "T.members exposes the live MEMBERS object that isValid uses, so mutating it changes validation; this is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The spiritOf fallback to a global 'spirit' is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The exposed members property is not documented as an exported item.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "\"spirit.type.object.faceableAsk.members\""
+      },
+      {
+        "sentence": "No garbage arguments such as undefined, functions, symbols or no argument at all are passed to isValid in the suite's own test.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Forwarding fault.message from checkArgs is undocumented, and the message is not verified.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The members test compares against a hardcoded copy, which makes it close to tautological.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "Whether defaultValue returns a fresh object on each call is untested.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () {"
+      },
+      {
+        "sentence": "The browser/window root behaviour is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "typeof window !== 'undefined' ? window : globalThis"
+      },
+      {
+        "sentence": "The 'exists and loads' test is not documented explicitly.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "spirit/type/object/faceableAsk/script.js exists and loads"
+      },
+      {
+        "sentence": "The doc's goal reference and quote are not verifiable by any test.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "goal/G49.70, Andy: *\"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type\"*"
+      }
+    ]
   }
 }

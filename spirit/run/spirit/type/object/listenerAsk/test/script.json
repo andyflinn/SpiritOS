@@ -671,5 +671,75 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b33ec641e343d66feb9c28679780880bd234cfbb274ad6b7051ffff36b4e708b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543413157,
+      "executionTime": 26439,
+      "tokensIn": 9962,
+      "tokensOut": 933
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims an invalid member type is refused as a general check, but the test only gives one garbage value ({\"x\":1}) for json; no other garbage (number, null, array, invalid JSON text) is tried, and the sloppiness is not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"json\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Doc doesn't document the error behaviour when the spirit object / checkArgs is not loaded; the script throws, and no test provokes this branch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a listenerAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Doc does not mention the members export, which is exposed and tested ('it holds its members under the one name members')",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its members: `json` \"spirit/type/string/json/script.js\"."
+      },
+      {
+        "sentence": "The defaultValue content ({\"json\":\"{}\"}) and the ruleDescription text are not documented, and ruleDescription has no direct test of its returned value in the test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.server.app.verbs.listener asks for\"; }"
+      },
+      {
+        "sentence": "Doc says the test checks 'each member that some value breaks given such a value', but the test only covers json with a single bad value; the test list is not itemized in the doc",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "and each member that some value breaks given such a value."
+      },
+      {
+        "sentence": "The tests (except 'loads') silently fall through with T null; the failing-fast dependency between tests is undocumented. The 'what is no object' test does not include undefined, booleans, or functions, and exceptions are only asserted as instanceof Error without checking message",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Doc says the test 'loads the type as the node loads it', but the test just requires through LOADER.requireScript; spirit-global setup is not shown, nor does it test the browser path (root = window)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc does not document the general tests (no sleep, leaves no temp/process/run folder) listed in facts for this script",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The doc says nothing about the script's reliance on checkArgs for the missing and unknown member errors; the claim about errors is not verified by message in any test",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (fault) no(fault.message);"
+      }
+    ]
   }
 }

@@ -633,5 +633,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b35eebbb6467a6934c1c9aa5459051b8a8854f25605c4241ea0012e3a11f6ebb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542633901,
+      "executionTime": 29473,
+      "tokensIn": 9631,
+      "tokensOut": 1146
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims the test checks 'each required member left out', but the type has no required members and the test has no such case",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each required member left out, each optional member left out"
+      },
+      {
+        "sentence": "The doc says each optional member is left out, but the test only removes all three members at once, never one at a time",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const r = full(); [\"size\",\"changed\",\"created\"].forEach(function (k) { delete r[k]; });"
+      },
+      {
+        "sentence": "ruleDescription is exposed and described in the doc, but no test in the file checks its output (only its type is checked); the general tests cover only the length",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"a file's size in bytes and the times it was changed and created; empty when there is no such file\"; }"
+      },
+      {
+        "sentence": "The doc does not mention that isValid throws when spirit.checkArgs is not loaded, and no test provokes this error",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a fstat is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The spiritOf fallback (root.spirit or global spirit, else null) is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "Tests use only {x:1} for bad members and never use wrong primitives such as strings, negatives or non-integers; garbage arguments are poorly tested and this sloppiness is not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"size\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test never verifies that a refusal comes from the correct cause: throws() accepts any Error, so a missing spirit would also pass the refusal tests",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The non-object refusal test lumps null, a list, a string and a number into one test; undefined, boolean and function are never tried, and the doc does not mention this",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc states that the members are checked by spirit.checkArgs, but no test verifies that it is the checker used; the doc also never mentions the 'fstat' name passed to it",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "sp.checkArgs(\"fstat\", MEMBERS, v)"
+      },
+      {
+        "sentence": "The doc does not state that the empty default value is {}, and no test asserts that defaultValue equals an empty object",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {}; }"
+      },
+      {
+        "sentence": "The test file has general tests (no temp folder, no process, no sleep timer) that the spec does not list in its test section",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc's claim that a missing or unserved file answers the empty value is not verified by any test of this script",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A missing or unserved file answers the empty value, so every member is optional."
+      }
+    ]
   }
 }

@@ -626,5 +626,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1cd4541cd6f7b419ebda4dc432215f25713127eab5c370783c6948770d913e51",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546692406,
+      "executionTime": 31241,
+      "tokensIn": 9450,
+      "tokensOut": 1669
+    },
+    "gaps": [
+      {
+        "sentence": "The doc names the limit PARAGRAPH_MAX_BYTES, but the script exposes MAX_BYTES; no PARAGRAPH_MAX_BYTES exists",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "its limit PARAGRAPH_MAX_BYTES, 2048 bytes"
+      },
+      {
+        "sentence": "The runner-emoji test with the joiner U+200D is not documented",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "isValid answers true for a runner emoji with its joiner, U+200D"
+      },
+      {
+        "sentence": "The zero-width-space and soft-hyphen throw test is not documented",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "isValid throws an error for a zero width space, U+200B, and a soft hyphen, U+00AD"
+      },
+      {
+        "sentence": "The exposed MAX_BYTES is not described in the doc beyond a wrong name, and no test checks its value directly",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "MAX_BYTES: MAX_BYTES,"
+      },
+      {
+        "sentence": "The doc does not mention the byte-vs-character distinction: the 2048 limit is in UTF-8 bytes, but the test only uses ASCII, so multibyte counting is untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (bytes(n) > MAX_BYTES) no('a paragraph is at most ' + MAX_BYTES + ' bytes');"
+      },
+      {
+        "sentence": "NFC normalization and CRLF-to-LF conversion are in the script but neither documented nor tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "v.normalize('NFC').split(String.fromCharCode(13, 10)).join(String.fromCharCode(10))"
+      },
+      {
+        "sentence": "Whitespace-only rejection (n.trim()) is undocumented and untested; the test only uses ''",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (!n.trim()) no('a paragraph is not empty');"
+      },
+      {
+        "sentence": "Only two of the ten BAD control/invisible ranges are tested (U+200B, U+00AD); the others (C0 controls, DEL, C1, bidi marks, BOM) are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var BAD = [[0x0, 0x8], [0xB, 0x1F], [0x7F, 0x9F]"
+      },
+      {
+        "sentence": "The exposed defaultValue returns 'nothing written yet' and is not documented; only the generic typeRules test covers it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return 'nothing written yet'; }"
+      },
+      {
+        "sentence": "The exposed ruleDescription is not documented and has no test in this file; it relies on a general test",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return 'a paragraph: text with its line breaks"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin: only 3 and null are tried; undefined, objects, arrays, booleans and non-string values are not. All inputs are tested together in one every(), so the specific error type or message is never checked",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['', 'a'.repeat(2049), 3, null].every(throws)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so a throw from the wrong cause (e.g. TypeError) passes; the specific error messages are not verified and not documented as sloppy",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The ranges exclude tab (9), LF (10) and U+200D, but the doc says nothing about allowed characters, and tab is untested. Tab and CR are excluded from BAD so a lone CR passes",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "[0x0, 0x8], [0xB, 0x1F]"
+      },
+      {
+        "sentence": "The doc says nothing about the errors thrown by isValid, or that it throws instead of returning false",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "isValid throws an error for '', 'a'.repeat(2049), 3, null."
+      },
+      {
+        "sentence": "The doc claims the test judges loading and the listed items, but omits the generic tests (leaves nothing behind, no sleeping timers) that the facts list for this suite",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "It exists and loads; isValid answers true for"
+      },
+      {
+        "sentence": "The INVISIBLE object with its test method is an internal helper, partly unreachable: the surrogate or lone-CR handling is undocumented; the 0x2066-0x206F range overlaps nothing, but the BOM/bidi ranges are undocumented",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "var INVISIBLE = { test: function (s)"
+      }
+    ]
   }
 }

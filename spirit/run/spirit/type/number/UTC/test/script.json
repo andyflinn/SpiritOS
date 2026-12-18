@@ -640,5 +640,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7651dcae8658b781707357b6ca7acd63a19743e0bf077d5c33370bdfd69554a7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797540759061,
+      "executionTime": 28813,
+      "tokensIn": 9657,
+      "tokensOut": 1317
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not mention that defaultValue returns Date.now(); a test checks this but the doc's test list omits it",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "its default is now: Date.now() as it is asked"
+      },
+      {
+        "sentence": "Doc does not state the non-integer rejection (whole milliseconds); no test provokes the Math.floor error branch (e.g. 1.5), so that error path is untested and undocumented",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "if (Math.floor(v) !== v) no('a UTC date is whole milliseconds');"
+      },
+      {
+        "sentence": "Doc does not document ruleDescription and its returned text, and no unique test verifies the exact text; only the general typeRules length check covers it",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return 'a UTC date: whole milliseconds since 1970'; }"
+      },
+      {
+        "sentence": "Test for throwing only checks that an Error is thrown, not the message or which branch; sloppy and not documented. NaN and Infinity both hit the first branch only",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "No test passes garbage arguments such as undefined, objects, booleans, arrays, negative or fractional numbers, -Infinity, strings of digits to isValid; undefined is only in general tests",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "['2026-11-20', NaN, Infinity, null, new Date()].every(throws)"
+      },
+      {
+        "sentence": "The doc lists the tests the file judges but omits the two goal/G49.59 tests (copies gone, no production file names old paths) as tests; they are only described as a goal bullet, and the slow file-scan test is not described",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "goal/G49.59: it is the one shared type; the chat's and the desk's copies are gone"
+      },
+      {
+        "sentence": "The valid-case test only checks 0 and Date.now(); negative values, large values, beyond-Date-range values are untested and the doc does not say whether negative or out-of-range numbers are valid",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[0, Date.now()].every(function (v) { return T.isValid(v) === true; })"
+      },
+      {
+        "sentence": "Doc does not say the script works in the browser and node (window/globalThis wrapper) and exports through module.exports; the root parameter is unused, dead code not marked for removal",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "Default test is sloppy: it runs a single time and the window may be a same-ms tie; and it does not check isValid(defaultValue()) uniquely (only in general tests); undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "d >= before && d <= after"
+      },
+      {
+        "sentence": "Facts list many requires (grant, server, peer etc.) for a script that requires nothing, so the facts and script mismatch; doc says nothing about dependencies/users (requiredBy is large)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"requires\": [\"spirit/error/script.js\""
+      },
+      {
+        "sentence": "Doc claims the test is './script.js' and the test relies on git and a whole-tree scan (slow, environment-dependent) without documenting it; also the test returns false when git fails",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "git ls-files --cached --others --exclude-standard"
+      },
+      {
+        "sentence": "Doc does not mention the general tests (run/none, run/node, run/browser, typeRules) that cover this script's behaviour, nor the browser test coverage",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "is judged by\n`spirit/testicle/test/any/typeRules/script.js`."
+      }
+    ]
   }
 }

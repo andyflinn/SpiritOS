@@ -688,5 +688,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c57ee370979c8fac3ef067f576df482386674cc8f5191ee3a0115765a1d0de19",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543781315,
+      "executionTime": 31516,
+      "tokensIn": 10333,
+      "tokensOut": 1530
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says nothing about the failure path when spirit is not loaded, in which isValid throws. No test provokes it (the tests run with spirit loaded).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a pathAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "ruleDescription is exposed and its text is never tested by a local test, and the doc only mentions it in passing; the fixed text is not verified.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return \"what spirit.fs.delete and 2 more verbs ask for\";"
+      },
+      {
+        "sentence": "The doc does not mention the exposed `members` property, which tests check and the script exports.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin: undefined, booleans, functions, NaN are never passed to isValid; only null, list, string, number.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc claims 'each member that some value breaks given such a value', but the test uses just one bad value ({x:1}); a string that is not a valid file path (empty, wrong format) is not tested, so the file type check is only sloppily covered.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"path\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The unknown-member test uses a single value and does not check that the error is the 'unknown member' fault rather than any other; every throws helper accepts any Error, so errors are not properly provoked or identified.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc does not document the 'exists and loads' test or the file-existence check of the script.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "exists and loads"
+      },
+      {
+        "sentence": "The doc does not document the test that members sit under the name `members`.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it holds its members under the one name members, as its verbs ask them"
+      },
+      {
+        "sentence": "The doc says the type 'answers true or throws' but the test checks only that something throws, not the messages; the 'a pathAsk is an object' message and the fault.message path are never verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "no(\"a pathAsk is an object\")"
+      },
+      {
+        "sentence": "The doc states checking is done by spirit.checkArgs, but no test verifies the delegation; it is only implied by behavior.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The ruleDescription hardcodes '2 more verbs'; the doc lists 3 verbs total, and no test checks that this matches, so it can drift.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "what spirit.fs.delete and 2 more verbs ask for"
+      },
+      {
+        "sentence": "The doc's claim that the test loads the type 'as the node loads it' is only loosely true: the test uses LOADER.requireScript and a fs.existsSync check.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc omits that the general tests (leaves nothing in the run folder, no process left, no temp folder, no fixed timer sleep) apply to the test and are listed in facts.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The defaultValue returns a fresh object, but no test verifies that two calls return independent objects; the doc does not mention it.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"path\":\"untitled\"}; }"
+      },
+      {
+        "sentence": "The MEMBERS object is exposed by reference, so a caller can mutate it and change validation. This is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The wrapper test only checks that the test titles in facts include 4 extra tests not in the test file (timer, run folder, temp folder, process); the doc does not explain them.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "it leaves no process behind"
+      }
+    ]
   }
 }

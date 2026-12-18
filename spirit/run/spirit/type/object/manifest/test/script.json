@@ -707,5 +707,135 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ed2f51ec1083b8eb8f9ffa81caa65624d2b764ed89e0e586edabea5d5cfbfa6d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543440833,
+      "executionTime": 44500,
+      "tokensIn": 11826,
+      "tokensOut": 1829
+    },
+    "gaps": [
+      {
+        "sentence": "The doc's members section lists icon, label, intrinsic and the optional remote only. The script and its test also hold runArguments as a fifth optional member, so the doc is untrue about both.",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "doc: \"icon, label, intrinsic and the optional remote; no FIELDS\" vs script: \"runArguments: 'spirit/type/boolean/script.js?'\""
+      },
+      {
+        "sentence": "The test 'a manifest with runArguments true, or runArguments false, beside them is valid' is not listed in the doc.",
+        "severity": 0.6,
+        "confidence": 1,
+        "quote": "test.run('a manifest with runArguments true, or runArguments false, beside them is valid'"
+      },
+      {
+        "sentence": "The test 'a runArguments that is no boolean is refused' is not listed in the doc.",
+        "severity": 0.6,
+        "confidence": 1,
+        "quote": "test.run('a runArguments that is no boolean is refused'"
+      },
+      {
+        "sentence": "The exposed function ruleDescription is neither documented nor tested by the unique suite. Only a general test checks its length.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "ruleDescription: function () { return 'an app\\'s manifest: ..."
+      },
+      {
+        "sentence": "The error raised when the spirit object or its checkArgs is missing is never provoked by a test. This is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "no('a manifest is checked by the spirit object, which is not loaded')"
+      },
+      {
+        "sentence": "The doc's intro, which quotes the goal, never mentions runArguments as an optional boolean. Only remote is named.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "doc: \"remote:spirit.type.boolean\", optional"
+      },
+      {
+        "sentence": "The doc cites goal/G49.52 for the members section, but the test cites goal/G49.58. The cross-reference is inconsistent.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "doc: \"## Its members (goal/G49.52)\" vs test: \"(goal/G49.58, Andy: ...)\""
+      },
+      {
+        "sentence": "spiritOf() falls back to a global spirit, and isValid depends entirely on spirit.checkArgs. This reachable dependency is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The refusal tests only check that some Error is thrown, never which message. The sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "The exact field values returned by defaultValue ('?', 'app', false) are undocumented.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "return { icon: '?', label: 'app', intrinsic: false };"
+      },
+      {
+        "sentence": "The facts list shortens the members test title (it is truncated), so it does not exactly match the test file.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "\"it holds its members under the one name members: ... (goal/G49.58, A\""
+      },
+      {
+        "sentence": "The facts list general tests in this suite's tests (leaves nothing new, no temp folder, no process, no fixed timer) that the test file does not hold.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Garbage-argument testing of isValid is thin. undefined, functions and booleans are not covered by the unique test, and the gap is not documented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "[null, [], 'manifest', 5].every(throws)"
+      },
+      {
+        "sentence": "The 'remote that is no boolean' test only tries a string. A number is not tested, unlike runArguments.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "throws(with_('remote', 'no'))"
+      },
+      {
+        "sentence": "The 'icon that is no glyph' test and the 'label that is no label' test use only the number 5. Malformed strings are never tried.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "throws(with_('icon', 5))"
+      },
+      {
+        "sentence": "The flat-refusal test only shows that an unknown key 'zz' is refused. It does not show that a sub-object under a known key is refused, so the doc claim 'any sub-object' is weakly verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(with_('zz', { a: 1 })) && throws(with_('zz', [1]))"
+      },
+      {
+        "sentence": "The doc says each field's good and bad values are read from that field's type. The bad values in the test are hardcoded literals.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "doc: \"Each field's good and bad values are its own type's, read from that type\""
+      },
+      {
+        "sentence": "Optional members marked with a trailing '?' rely on how checkArgs interprets the '?' suffix. This convention is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "remote: 'spirit/type/boolean/script.js?'"
+      },
+      {
+        "sentence": "The exported members object is mutable and shared with the validator. Exposing it this way is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      }
+    ]
   }
 }

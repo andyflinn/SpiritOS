@@ -693,5 +693,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "4339c86cd9fbf96c6dbff59e21484cb32c0d1b8b1cb4d7ba9a186850b3f332bf",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541466419,
+      "executionTime": 29170,
+      "tokensIn": 11090,
+      "tokensOut": 1250
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that ruleDescription() is tested only for existence, never for its returned value",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.contact.claim asks for\"; }"
+      },
+      {
+        "sentence": "The doc claims defaultValue() passes its own check, but the script's fallback ID ('MCowBQYDK2VwAyEA' + 'A'x43 + '=') is never tested, and the lazy-load branch in anID is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return ID_TYPE ? ID_TYPE.defaultValue() : 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';"
+      },
+      {
+        "sentence": "The doc says isValid throws on missing spirit object, but no test provokes the 'spirit object not loaded' error path",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a claimAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "Garbage-argument testing is sloppy: the type-refusal tests use only the single value {\"x\":1}, and there are no tests for undefined, empty strings, oversized or malformed IDs, or wrong-typed values like numbers",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"key\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not mention that defaultValue yields only key and name, leaving the optional members out; the test only checks that it validates",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return { \"key\": anID(), \"name\": \"new\" };"
+      },
+      {
+        "sentence": "The doc claims isValid answers true or throws, but the tests only check that an Error is thrown, not its message, so the specific error provoked is not verified. The undefined argument is not tested in the suite",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc's test section does not list the general and shared tests (no timer sleep, leaves nothing in the run folder, no temp folder, no process left) that facts show for this script",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The doc does not document that the module loads ID type asynchronously via a promise from spirit.requireScript at load time, and that the load-time requireScript call is a reachable side effect",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "idAsked.then(function (m) { ID_TYPE = m; }, function () { ID_TYPE = null; })"
+      },
+      {
+        "sentence": "The doc does not document the browser/window root detection, that the module exports through module.exports, or that isValid depends on spirit.checkArgs being loaded; the test never exercises the unloaded case",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The doc's claim that members are judged by spirit.checkArgs is not verified directly by a test; the tests only check outcomes, and the members test compares JSON.stringify (order-sensitive)",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "Optional-member tests check invite/inviteLabel only when both are removed together, not each separately, and no test confirms they are valid with a proper label value individually",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "[\"invite\",\"inviteLabel\"].forEach(function (k) { delete r[k]; });"
+      }
+    ]
   }
 }

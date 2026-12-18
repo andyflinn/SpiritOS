@@ -680,5 +680,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "067d05ca43b30e428695a3d169296cfe81335cd066894cf22a4a2964b07ef474",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543515448,
+      "executionTime": 27947,
+      "tokensIn": 10408,
+      "tokensOut": 1047
+    },
+    "gaps": [
+      {
+        "sentence": "The spec says the test checks 'each optional member left out', but the type has no optional members and the test has no such check",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "ruleDescription is exposed and run in the general tests, but the doc gives no description text and the unique tests never assert its output",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "`defaultValue()`, `ruleDescription()` and `isValid(v)`"
+      },
+      {
+        "sentence": "The wrong-type tests give only one garbage value ({\"x\":1}). No test gives strings, null or negative numbers to added/removed, or a non-string element in failed. This sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"added\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Test 'a failed its type refuses' only passes an object rather than a list with a bad element, so the element type (fileContent) is never exercised",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "throws(with_(\"failed\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The error path 'checkArgs not loaded' in isValid is unreachable by any test and is not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a modelFill is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The error messages (fault.message pass-through) are never asserted; the tests only check that something throws, so a wrong error could pass",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc never says that undefined or other garbage inputs (undefined, boolean, function) are refused; the test covers only null, list, string and number",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "what is no object is refused: null, a list, a string, a number"
+      },
+      {
+        "sentence": "The doc does not list the exposed `members` property as an API item, only the members' types in prose",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its members: `added` \"spirit/type/number/integer/script.js\""
+      },
+      {
+        "sentence": "The spec does not document the test-file claim that the 'exists and loads' test checks file existence, nor the doc-listed general tests (leaves nothing in the run folder, no temp folder, no process left) that appear in the facts",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The spec makes no mention of the fallback that finds spirit through root.spirit or a global spirit, a reachable code branch",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The doc says 'a member it does not name is refused' but the member-name check belongs to checkArgs, and the claim that the type itself judges members is untested except through one name",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      }
+    ]
   }
 }

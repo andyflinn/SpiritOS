@@ -612,5 +612,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5765cec326f49f0360426861690fa3b0fadf0a6b1ac900aff8e82c457f15ec4c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546753896,
+      "executionTime": 26900,
+      "tokensIn": 8873,
+      "tokensOut": 973
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not mention defaultValue, an exposed function; no unique test calls it (only general type tests).",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "defaultValue: function () { return OPTIONS[0]; },"
+      },
+      {
+        "sentence": "Doc does not mention ruleDescription, an exposed function, and its test is only generic (none in this suite).",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
+      },
+      {
+        "sentence": "Doc does not state the actual choices (red, build, verify) or that the default is 'red'.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var OPTIONS = ['red', 'build', 'verify'];"
+      },
+      {
+        "sentence": "Doc says isValid yields an error for 'anything else', but the doc does not state the exact error message; the test checks only instanceof Error, not the message.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "no('a phase of a Desk item is one of ' + OPTIONS.join(', '))"
+      },
+      {
+        "sentence": "The doc does not mention the general tests (null/undefined, defaultValue valid, ruleDescription length) that cover the script elsewhere; the typeRules reference is not detailed.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "what every type file keeps, `spirit/testicle/test/any/typeRules/script.js`"
+      },
+      {
+        "sentence": "Garbage arguments are only partly tested: null, undefined, objects and NaN are not tried in this test (5, true, array only); the doc does not note that gap.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "[5, true, T.OPTIONS.slice()].every(throws)"
+      },
+      {
+        "sentence": "OPTIONS is exposed as a mutable array; no test checks that it is frozen or that mutating it affects isValid. Undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "OPTIONS: OPTIONS,"
+      },
+      {
+        "sentence": "The doc does not mention the generic tests (leaves nothing in run folder, no process, no temp folder, no timer sleeps) that appear in the facts for this script.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "## What its test judges"
+      },
+      {
+        "sentence": "The case-flip test is weak: it flips only the first option, and the other options are not checked in other case.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const flipped = first === first.toUpperCase() ? first.toLowerCase() : first.toUpperCase();"
+      },
+      {
+        "sentence": "The doc says the type is reachable in the browser and node, but it does not mention the browser/global export branch; the window branch is untested.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "typeof window !== 'undefined' ? window : globalThis"
+      }
+    ]
   }
 }

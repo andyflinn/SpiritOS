@@ -699,5 +699,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "db8a4ea28786087801f449b8e9e69a98bedbe443ee891e41d544444a5fab90a7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544991481,
+      "executionTime": 29283,
+      "tokensIn": 11254,
+      "tokensOut": 1204
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the test checks 'each optional member left out', but the type has no optional members: all seven are required, and the test only leaves out required ones",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "ruleDescription() is exposed and the doc claims it, but no test calls it or checks its output. Only its existence as a function is checked",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"a row of testicle's script table: name, hash and its class\"; }"
+      },
+      {
+        "sentence": "Type-refusal tests use only the garbage value {\"x\":1}. No test gives a member a wrong primitive such as a string where a boolean is expected, a float for an integer, or a non-hex hash, so the type checks are only sloppily exercised and this is undocumented",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "throws(with_(\"name\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper only checks that some Error is thrown, not which error. The error messages (not an object, spirit not loaded, fault.message) are not verified, so provoking each error properly is undocumented",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The branch where the spirit object or checkArgs is not loaded is never provoked by the tests and is not documented",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "a scriptRow is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc does not say that the type has an exposed `members` property, which is tested; the doc only lists defaultValue, ruleDescription and isValid",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "It is a type script.js: `defaultValue()`, `ruleDescription()` and `isValid(v)`"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file (no timer sleeps, leaves nothing in run folder, no temp folder, no process left). They are general tests that run on the script and are not documented in the spec. The facts and test file disagree",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc describes the 'null, a list, a string, a number' refusals only as 'what is no object'. Undefined and a function are not tested with garbage, and the doc is silent on this",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Doc says 'a member it does not name is refused', but the tests only try one unnamed member with a numeric value; the doc also does not document that the error is thrown by checkArgs and the fallback to the global spirit in spiritOf",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The doc does not say the type is a one-way row with an accepted-value check: the passing test uses only one valid value (FULL) and never tests other valid values such as deleted true or changed non-zero",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "a value holding every member passes"
+      },
+      {
+        "sentence": "Doc claims the tests cover that the type loads the way node loads it. The test only checks that the file exists and that the three functions are present. The browser load is not tested in the suite itself",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

@@ -511,125 +511,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "3edd8b451ce1330804ef8c19e2de002be95e8c252fbf68cd13434c4a8eede7f9",
+    "hash": "1d21a21d8c9d397c6040d67e64ecb15e2a5e6dd8971c81264be9e3f1cc0970e1",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797495147075,
-      "executionTime": 33197,
-      "tokensIn": 16251,
-      "tokensOut": 1816
+      "startTime": 1797540514613,
+      "executionTime": 52153,
+      "tokensIn": 17147,
+      "tokensOut": 4081
     },
     "gaps": [
       {
-        "sentence": "Facts lists a test 'a refused send that empties its field is faulted' that the test file does not contain",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "a refused send that empties its field is faulted"
-      },
-      {
-        "sentence": "Facts lists leak tests (run folder, temp folder, process) that are absent from the test file, and the spec does not mention them",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Facts titles differ from the test file titles (the test file has longer titles with '(own false)', 'showing their old value again at once'), so the facts and the test do not match",
-        "severity": 0.3,
+        "sentence": "The three green checks on the real path (every field reaches the node, a save replaces no field, the cursor stays) are never run by the test file. Only the no-node 'world' red path of `checks` is exercised, so the `checks` wiring is unverified.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "it judges an app's own face, and no other script, on the node its runner hands it (own false)"
+        "quote": "test.run('every field typed into reaches the node, saved when it is left or sent by the button beside it', 0.4, function () { return f.lost.length === 0; }"
       },
       {
-        "sentence": "The test file has a transport stand-in test that facts does not list, and the spec does not describe it as a test",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "a field saved through the page's one door, spirit's transport, is answered by the rules' stand-in at once, with no node"
-      },
-      {
-        "sentence": "The spec says 'An app that shows no field is judged by no test', but no test verifies that early return (f.fields === 0)",
-        "severity": 0.4,
+        "sentence": "The doc claims an app showing no field is judged by no test and nothing is counted green. The script has this early return, but no test covers it.",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "if (!f.fields) return;"
       },
       {
-        "sentence": "The code-mirror (CodeMirror) fields that motivated the rule are never tested, only plain inputs",
+        "sentence": "The doc says the rules press the app's tools, but no test builds a [data-tool] page. The tool-walking branch (Z.tools, Z.tool, per-tool panels) is untested.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "e.CodeMirror.setCursor(e.CodeMirror.lineCount(), 0)"
+        "quote": "const tools = (await Z('tools')) || [];"
       },
       {
-        "sentence": "The spec does not document the PER_PANEL = 8 limit on fields per panel, so fields beyond 8 go unjudged and untested",
+        "sentence": "CodeMirror fields, the case that motivated the rule, are never tested. The `.CodeMirror` branches in fields, words, enter and type are unexercised.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "if (e.classList.contains('CodeMirror')) return !!e.CodeMirror && !e.CodeMirror.getOption('readOnly');"
+      },
+      {
+        "sentence": "The script skips the replace, cursor and stuck checks when nothing was saved. The doc never says so and no test covers it.",
         "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.5,
+        "quote": "if (!f.saved) return;"
+      },
+      {
+        "sentence": "The per-type input values (number, email, url, glyph) in wordsFor, and the fieldInput.attach monkeypatch that supplies zzType, are neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (field.input === 'number') return String(7000 + n);"
+      },
+      {
+        "sentence": "The pick-button flow (button[id$=field] pressed, then the first popover row) is reachable, undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "for (const p of send.picks) {"
+      },
+      {
+        "sentence": "The doc says a field that reverted counts as handed to the node even before its save leaves the page. No test isolates that `back` path, since the good case also posts a call.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "if (calls.length || back) {"
+      },
+      {
+        "sentence": "The per-panel limit of 8 fields and the SEND_WORDS list that decides which button counts as a sender are undocumented and untested. A form with more than 8 fields silently leaves the rest unjudged.",
+        "severity": 0.4,
+        "confidence": 0.45,
         "quote": "const PER_PANEL = 8;"
       },
       {
-        "sentence": "The test file has a 'handed no node' test absent from facts. The spec mentions it only briefly",
+        "sentence": "No test passes garbage arguments, such as a null path to appliesTo, a null page to walk, or missing tools to checks. `checks` throws if `tools` is undefined, and nothing in the doc or tests covers this.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "const test = tools.test;"
+      },
+      {
+        "sentence": "The exports `walk`, `forbids` and `checks` are not named in the doc. `forbids: []` is never tested, and the `own`/`resource` contract is only touched by one combined assertion.",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "handed no node, it starts none of its own: its one test, the world, is red at once"
-      },
-      {
-        "sentence": "The spec says the refused-save checks are gone, but the script still counts refusals and the test checks refusals === 1; the refusal logic is only lightly tested (no test for the case where the field is emptied)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "found.refusals += 1"
-      },
-      {
-        "sentence": "The exports walk and checks are not documented as an interface. The spec never mentions appliesTo, walk, resource, own or forbids",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.4,
         "quote": "module.exports = { appliesTo: appliesTo, resource: 'browser', own: false, forbids: [], checks: checks, walk: walk };"
       },
       {
-        "sentence": "The SEND_WORDS heuristic, which decides what counts as a send button, is undocumented and not tested for variants. The tests use only 'Send' and 'Add'",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const SEND_WORDS = '^(add|send|ask|save|create|post|log ?in|join|invite|claim|redeem|accept|connect|rename|change|set|apply|ok|go)\\\\b';"
+        "sentence": "Dead or unused code is not marked for removal: the `stack` variable, the unused `found.judged` list, and the unused helper Z.leave variations. The two-step done-set bookkeeping is redundant.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "var stack = null;"
       },
       {
-        "sentence": "No test passes garbage arguments (null or an invalid path, a non-string, or missing tools) to appliesTo, checks, walk or session",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "function appliesTo(scriptPath) { return APP.test(String(scriptPath || '')); }"
-      },
-      {
-        "sentence": "The wordsFor value types (number, email, url, glyph) and the picks/pickers (button[id$=field]) are untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (/\\/glyph\\//.test(field.type)) return '★';"
-      },
-      {
-        "sentence": "The spec does not mention that the environment variable SPIRIT_SHOW_FORMS prints the findings; this reachable feature is undocumented",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "if (process.env.SPIRIT_SHOW_FORMS) console.log(JSON.stringify(f, null, 1));"
-      },
-      {
-        "sentence": "The spec says it presses the app's tools, but no test covers the tool-switching branch (data-tool). The `tools` loop is untested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (!(await Z('tool', tool))) continue;"
-      },
-      {
-        "sentence": "The spec claims the old value is the one 'when the rules first saw it' and that a reverted field counts as handed to the node. Neither is verified by a dedicated test, and the 'standing' or 'cursor' checks are only lightly tested",
+        "sentence": "The test helper swallows every walk exception and returns null, so a crash reads as a failed assertion. This sloppiness is undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "A field that reverted counts as handed to the node even before its save leaves the page."
+        "quote": "try { return await RULE.walk(W.page); } catch (e) { return null; }"
       },
       {
-        "sentence": "The `forbids: []` export is dead and unused, and the spec does not mention it",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "forbids: []"
+        "sentence": "The fetch stand-in passes a body that is not a JSON call, and any bodyless request, through to the real fetch. The doc only says a call posted with a call body is answered, and no test checks the pass-through.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "if (!c.body) return f.apply(this, arguments);"
       },
       {
-        "sentence": "The cursor check `found.cursor` for the 'next field' is only tested through the redraw case. There is no test that a good form keeps the cursor in the next field except GOOD, and unused code such as `var stack = null` in the script is dead",
+        "sentence": "Test 'a headless Chrome comes up' is not documented. The test file also does not contain several titles that facts lists (run folder, temp folder, process, no fixed timer), which come from general suites.",
         "severity": 0.2,
+        "confidence": 0.35,
+        "quote": "test.run('a headless Chrome comes up'"
+      },
+      {
+        "sentence": "The doc says the rules work in a tab of the one shared Chrome, but the script kills the page's kid process in `finally`. The doc does not mention this, and the kill is not checked to leave the shared Chrome intact.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "var stack = null;"
+        "quote": "try { if (W.page && W.page.kid) W.page.kid.kill(); } catch (e) {  }"
+      },
+      {
+        "sentence": "The doc says no wait on a clock, yet the script uses timed waits (H.until with 2000 and 20000 ms limits). It does not document these timeouts or what happens when they expire.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "}, 2000);"
+      },
+      {
+        "sentence": "The Add and row tests only assert a lost fault. They do not check that a form opened by Add or a row is judged clean, or that all rows or tables are covered, so the coverage claim is loose. Only the first row per table is pressed.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "return (!!f && f.fields === 1 && f.lost.length === 1) || false;"
       }
     ]
   }

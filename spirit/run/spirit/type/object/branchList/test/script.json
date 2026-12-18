@@ -669,5 +669,45 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "fb251cbb6a53e522b79761e0ccbbc6d0239c16825547f0829bf68e5447611e38",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541247032,
+      "executionTime": 22093,
+      "tokensIn": 9963,
+      "tokensOut": 334
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc never mentions the `members` export, which the script exposes and a test checks",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc does not document the error paths: the 'spirit object not loaded' throw and the fault.message rethrow. No test provokes the missing-spirit error",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a branchList is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The spirit-not-loaded branch is dead or unprovoked in the tests, and the doc does not mention it",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no("
+      }
+    ]
   }
 }

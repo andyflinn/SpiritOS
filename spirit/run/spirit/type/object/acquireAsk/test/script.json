@@ -690,5 +690,51 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "51d944a598789de6b7da2bc141579587c7e984fd3b79e12bb732f2a191591855",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797540930156,
+      "executionTime": 24953,
+      "tokensIn": 10723,
+      "tokensOut": 515
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests ('no test sleeps on a fixed timer', 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, so facts and test file mismatch, and the spec does not document them",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "The spec says isValid is judged by spirit.checkArgs but is silent on the failure when the spirit object is not loaded or has no checkArgs; the script throws and no test provokes it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a acquireAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The spirit-not-loaded error branch is untested: the test never runs isValid without spirit",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no("
+      },
+      {
+        "sentence": "The spec does not mention the general tests (type-file checks, null/undefined throw, leftover checks) that cover the script elsewhere",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The spec never documents the exposed `members` property, even though a test checks it; only the member list is described, not the exposure of `members` under that name",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      }
+    ]
   }
 }

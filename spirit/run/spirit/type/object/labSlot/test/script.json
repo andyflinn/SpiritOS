@@ -695,5 +695,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ca46e75ce6049355b759c14f73e6d3eadfb8c6375ed8ffe6bd596a46b5fa8e9e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543323956,
+      "executionTime": 29377,
+      "tokensIn": 10968,
+      "tokensOut": 1312
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members: all six are required, and no such test exists.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "Nothing in the doc or test covers the 'spirit object not loaded' error path of isValid, where spirit or checkArgs is missing. No test provokes it, so it is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a labSlot is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The member-type tests only pass an object {\"x\":1} as garbage. No test uses wrong primitive types (a number for a word, a negative or fractional port, a non-integer since, a non-string holder). Member type refusal is sloppily tested and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"port\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The type tests for non-objects use only null, [], 'x' and 7. undefined, booleans and functions are never tried, and no test is called with a missing argument. This garbage-argument coverage is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc mentions only the generic rejection of unnamed members and non-objects. It does not say that the test checks the error message, only that an Error is thrown, so tests would pass on any error, such as the spirit-not-loaded error. The error cause is never verified.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Tests present in facts are not documented in the spec: the general hygiene tests (no fixed-timer sleep, leaves nothing in the run folder, no temp folder, no process). The doc's 'Its test' section lists only the checks of the unit test.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The facts list tests 'it leaves no temp folder behind' and 'it leaves no process behind' for this script, but they are not found in the test file. The facts and the test file mismatch.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "test.run('a since its type refuses is refused'"
+      },
+      {
+        "sentence": "The doc does not mention the exposed `members` property, which is exposed and tested. It is only mentioned as a list of members in the requirements.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its members: `id` \"spirit/type/string/word/script.js\""
+      },
+      {
+        "sentence": "The test helper `throws` accepts any thrown Error, so the member-type refusals could pass for the wrong reason. This sloppiness is not documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc says the type 'is the reply of' the lab verbs, but no test verifies it. The defaultValue's `since` is a hardcoded timestamp and it is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `app/testicle/lab.give.json`"
+      },
+      {
+        "sentence": "The doc does not describe the ruleDescription text, and no test in the file checks its value.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ruleDescription: function () { return \"a slot of testicle's lab"
+      },
+      {
+        "sentence": "The defaultValue `since` is a fixed constant (1797490451483), and `state` and `id` default to 'word'. The doc does not state this, and the default is only tested for passing validation.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"since\":1797490451483"
+      }
+    ]
   }
 }

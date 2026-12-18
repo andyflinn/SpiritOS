@@ -627,5 +627,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b3b6f7979dd7e9ecc0d3c841575811e93e5c9fcb977f36d18e45b927b7da8ca7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544839109,
+      "executionTime": 29218,
+      "tokensIn": 9126,
+      "tokensOut": 1283
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the test checks a value holding every member, each required/optional member left out and each member given a refused value; the test has none of these (no members exist, FULL is empty, helpers full/with_/without are unused except with_ once)",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "a value holding every member, each required member left out, each optional member left out, a member it does not name, values that are no object, and each member given a value its type refuses"
+      },
+      {
+        "sentence": "Facts list an exposed 'card' (spirit.type.object.card) and requires type/object/card, but the script exposes no card and the doc never mentions it",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "\"spirit.type.object.card\""
+      },
+      {
+        "sentence": "Doc claims isValid answers true or throws, but the success path (true for a valid empty object) is only tested through defaultValue; no test of a non-empty valid case, and ruleDescription is not tested at all in the unique test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"the empty object: an answer with nothing to hand back\"; }"
+      },
+      {
+        "sentence": "ruleDescription has no unique test for its content and the doc gives no text for it",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "defaultValue(), ruleDescription() and isValid(v)"
+      },
+      {
+        "sentence": "No test provokes the error paths: spirit missing / checkArgs not a function ('not loaded'), and the fault message from checkArgs; the doc does not mention these errors",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a object is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Doc does not mention the exposed 'members' item (an empty object) in its requirements as an exposed item, and the test only compares it by JSON, not identity or being kept empty",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Non-object test is sloppy: only checks that an Error is thrown, not the message; undefined, booleans, functions, and other garbage are not tested (only covered by generic type tests for null/undefined)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so a TypeError from a bug would pass the refusal tests; the member refusal test does not check that the refusal comes from checkArgs",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc says members are judged by spirit.checkArgs, but no test verifies this delegation; the test never loads spirit so the checkArgs path may not even be reached under the test",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "var fault = sp.checkArgs(\"object\", MEMBERS, v);"
+      },
+      {
+        "sentence": "Doc test section does not list the individual tests nor the generic tests (leaves no folder, no timer, etc.) and describes the test file as './script.js' in a vague way",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "`./script.js`: it loads the type as the node loads it"
+      },
+      {
+        "sentence": "Test has unused scaffolding (FULL, full, with_, without, MEMBERS-based) that is dead code in the test and implies a coverage not delivered",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "const without = function (k) { const r = full(); delete r[k]; return r; };"
+      },
+      {
+        "sentence": "Error message grammar 'a object' and the wrong-type message undocumented",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "no(\"a object is an object\")"
+      }
+    ]
   }
 }

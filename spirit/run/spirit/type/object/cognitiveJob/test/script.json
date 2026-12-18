@@ -621,5 +621,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "be96bbcabd1bc66b73e380dece4ac5ab39fe49af091bc0c1f295119afa7d6ef5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541578658,
+      "executionTime": 28914,
+      "tokensIn": 9820,
+      "tokensOut": 1336
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the members are prompt, temperature and maxTokens only, but the script and test include replyType as a fourth member.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "Its members are prompt, temperature and maxTokens, and no other."
+      },
+      {
+        "sentence": "isPlace is documented but no test calls it. Its regex is never checked with a matching or a non-matching path.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "isPlace: function (path) { return /(^|\\/)cognitive\\/job\\/[^/]+\\.json$/.test(String(path)); }"
+      },
+      {
+        "sentence": "The doc says the type holds three members, but the script has four.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "the type holds the three members of such a file"
+      },
+      {
+        "sentence": "The members test in the test file expects four members (maxTokens, prompt, replyType, temperature), which contradicts the doc's three.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "'maxTokens,prompt,replyType,temperature'"
+      },
+      {
+        "sentence": "The test titled 'a replyType naming a type passes beside the prompt...' is not listed in the doc's test list. The doc only has a trailing line about replyType.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "A job file may name a replyType, a spirit.type.object path: optional, text (goal/G49.60, issue 15)."
+      },
+      {
+        "sentence": "The temperature test is sloppy. It tests only 5, not the boundaries (0, 2, -1 accepted) or values just outside them, and the 'and -1' claim in the title is not tested. The maxTokens test covers only -1.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a temperature outside 0 to 2 and -1, and a token limit below 0"
+      },
+      {
+        "sentence": "The doc claims replyType names a spirit.type.object path, but the member type is only a file string. The test only checks that it is a string, and never checks that it names an existing type, so the claim is unverified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a spirit.type.object path"
+      },
+      {
+        "sentence": "The script's own isValid is never tested directly. Tests go only through LOADER.checkArgs, so the isValid throw messages are unverified, as are the Array and null branches.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throw new Error('an object of the members named in this type')"
+      },
+      {
+        "sentence": "The doc does not describe defaultValue ({prompt:'Say hello.'}) or the ruleDescription text. The test only checks that they are functions.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return { \"prompt\": \"Say hello.\" }; }"
+      },
+      {
+        "sentence": "Garbage-argument tests are thin. Only a few non-objects are tried, with wrong types for prompt, temperature or maxTokens never tried, and replyType gets only a number.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[null, ['a'], 'a', 5].every("
+      },
+      {
+        "sentence": "The doc does not mention the general and shared tests (leaves nothing in the run folder, no process, no temp folder, no sleeps) that the facts list for this script.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The script's own isValid errors are never provoked directly. The 'no member' error is exercised only through checkArgs, which reports code 'no-such-argument' and may not reach the script.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "throw new Error('no member ' + k + ' in this type')"
+      },
+      {
+        "sentence": "Members with a trailing '?' (optional) are not documented, and the doc's temperature range and -1 semantics are not defined in the script.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "\"temperature\": \"spirit/type/number/temperature/script.js?\""
+      }
+    ]
   }
 }

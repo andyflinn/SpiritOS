@@ -679,5 +679,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "514545ac6c5093580851c0887a397af450530eeb4998fc60ae244f74cdbbe6fd",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545202753,
+      "executionTime": 26590,
+      "tokensIn": 10478,
+      "tokensOut": 1117
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription is exposed and returns a string, but no test in the suite calls it or checks its value. The doc names it only in passing.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return \"what spirit.relay.stream asks for\"; }"
+      },
+      {
+        "sentence": "The doc does not say that isValid throws when spirit.checkArgs is not loaded. The test never provokes this error path.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a streamAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The key and sig tests pass only the object {\"x\":1}. No other bad values such as numbers, null, undefined, empty strings or malformed keys are tried, so the testing is sloppy and this is not documented.",
+        "severity": 0.45,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"key\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The not-an-object test never passes undefined, a boolean, a function or a Date, and no test passes garbage arguments to the other functions. The non-object refusal has no test for those inputs.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The type does not check the member values itself. It hands them to spirit.checkArgs, so the real checks are not exercised here.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "var fault = sp.checkArgs(\"streamAsk\", MEMBERS, v);"
+      },
+      {
+        "sentence": "The doc says defaultValue is checked by its own isValid. Nothing tests that it returns a fresh copy each call, and the all-A signature default is a placeholder that is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"sig\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==\""
+      },
+      {
+        "sentence": "The doc says nothing about the spiritOf lookup. The fallback to a global spirit and to null is reachable and untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The doc does not mention the generic tests the suite also runs: no timer sleeps, no leftover files, folders or processes. The facts list them as tests of this script.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc's test section does not list the test titles, such as 'exists and loads'. The doc also does not say that the tests rely on spirit being loaded in the test process for isValid to work.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc says the type is only an `isValid` that answers true or throws. It does not document the exposed `members` property as an exposed item, nor that the members are exposed for the verbs.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      }
+    ]
   }
 }

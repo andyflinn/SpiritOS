@@ -942,5 +942,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3f866be1bbcfb31a0ffaa3ceb7e1fca96012be45532ee0a20aab643e85087a9f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546252117,
+      "executionTime": 27218,
+      "tokensIn": 16143,
+      "tokensOut": 1324
+    },
+    "gaps": [
+      {
+        "sentence": "isValid has many rules (empty, backslash, leading slash, drive letter, '.', '..', empty segments, invisible chars, 1024-byte limit) but the only unique test checks non-string inputs; none of these rejections is tested",
+        "severity": 0.9,
+        "confidence": 0.9,
+        "quote": "return [5, null, undefined, {}].every(throws) || false;"
+      },
+      {
+        "sentence": "No test shows isValid returns true for a valid path; the true return and valid nested paths such as 'a/b.txt' are never exercised",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "return true;"
+      },
+      {
+        "sentence": "The 1024-byte limit and MAX_BYTES are not tested (boundary, multibyte characters) and not documented in the spec",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "if (bytes(v) > MAX_BYTES) no('a file is at most ' + MAX_BYTES + ' bytes');"
+      },
+      {
+        "sentence": "Invisible/control character rejection (BAD ranges, INVISIBLE) is untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (INVISIBLE.test(v)) no('a file has no invisible or control characters');"
+      },
+      {
+        "sentence": "Path traversal and absolute-path rules ('.', '..', leading '/', drive letter, empty segments, backslash) are neither tested nor documented; this is security-relevant",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "if (v.split('/').some(function (p) { return !p || p === '.' || p === '..'; }))"
+      },
+      {
+        "sentence": "Spec does not describe the exposed MAX_BYTES constant and no test checks its value",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "MAX_BYTES: MAX_BYTES,"
+      },
+      {
+        "sentence": "defaultValue ('untitled') is not documented in the spec and only tested generally via type rules; the specific value is not asserted",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return 'untitled'; }"
+      },
+      {
+        "sentence": "ruleDescription text is undocumented and not tested specifically (only a generic length check)",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a file: its path from the run folder"
+      },
+      {
+        "sentence": "Spec states the test throws for 5, null, undefined, {} but the garbage-argument test is narrow: no arrays, booleans, functions, NaN, or other garbage, and error messages are not checked (any Error passes)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The spec doesn't list the general tests (typeRules, run/node, run/none) and facts tests like 'it leaves nothing new in the run folder' that are not in the test file; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "It exists and loads; isValid throws an\nerror for 5, null, undefined, {}."
+      },
+      {
+        "sentence": "Facts list tests (leaves nothing new, no temp folder, no process left, no fixed timer) that are not in the test file and not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The loads test is sloppy: it only checks the type is an object and does not check the exposed functions exist; the sloppiness is undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return (!!T && typeof T === 'object') || false;"
+      },
+      {
+        "sentence": "Spec says only 'exists and loads' with no mention that the script works in browser and node; the browser branch (window) is untested here",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "typeof window !== 'undefined' ? window : globalThis"
+      }
+    ]
   }
 }

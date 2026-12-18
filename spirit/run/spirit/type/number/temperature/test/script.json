@@ -552,5 +552,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "487151149e2ad88c8bca71396d20a3d041872e0c415c04844d9896218c4dd637",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797540902497,
+      "executionTime": 26518,
+      "tokensIn": 8423,
+      "tokensOut": 1183
+    },
+    "gaps": [
+      {
+        "sentence": "The test file contains a MAX_BYTES test that is absent from the facts tests list (the facts list 8 tests, with no MAX_BYTES test), so facts and test file are out of sync.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "test.run('MAX_BYTES, the most bytes a typed temperature takes, is 8"
+      },
+      {
+        "sentence": "The MAX_BYTES test is sloppy: it never calls the script, it only measures the byte length of hard-coded strings against T.MAX_BYTES === 8. It does not prove that isValid or the script limits input length. The doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "Buffer.byteLength('1.2345678') > T.MAX_BYTES"
+      },
+      {
+        "sentence": "The doc claims every field of a temperature has a maxlength as the page rules ask; no test in this suite verifies this, and the script itself does not enforce it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "so every field of a temperature has a maxlength, as the page rules ask"
+      },
+      {
+        "sentence": "Garbage arguments are only partly tested: undefined, objects, arrays, booleans, and no-argument calls are never passed to isValid in this suite (undefined is only covered by a general test). Doc does not mention it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[3, 2.1, -0.5, -2, NaN, Infinity, '0.3', null].every(throws)"
+      },
+      {
+        "sentence": "The throws helper only checks that an Error is thrown, not its message. The two distinct error messages (not a number vs. out of range) are never verified, and -Infinity is never tried. The doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no('a temperature is a number');"
+      },
+      {
+        "sentence": "MAX_BYTES is exported by the script but is not listed among the exposed functions in facts, and the doc only mentions it in passing as a test claim, not as an exported item with a description",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "MAX_BYTES: 8,"
+      },
+      {
+        "sentence": "The ruleDescription test is loose: it only checks for the characters 0, 2, -1 in the text, not the actual wording, and the doc only says it names them. The exact string is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "/0/.test(d) && /2/.test(d) && /-1/.test(d)"
+      },
+      {
+        "sentence": "The doc says its test is ./script.js and mentions nothing of the three general tests (leaves nothing new in the run folder, no temp folder, no process left) found in facts for this script, so these tests are undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It exists and loads; isValid answers true for -1, 0, 0.3, 1, 2"
+      },
+      {
+        "sentence": "The doc says what the test judges, but boundary values just inside the range (e.g. 1.9999, 0.0001) and -0 are not tested. The test for 'valid' is limited to a few points. This is not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "[-1, 0, 0.3, 1, 2].every"
+      },
+      {
+        "sentence": "The script's tests do not check that defaultValue and ruleDescription take no arguments or are pure; and the 'requires' in facts list many modules the script does not use, which the doc does not explain.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "function (root) {"
+      }
+    ]
   }
 }

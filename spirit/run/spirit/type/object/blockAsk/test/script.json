@@ -684,5 +684,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "31aeb676007f5153f0385b87e1b224324989d52795c0e84618ddb29a067f6186",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541206034,
+      "executionTime": 39757,
+      "tokensIn": 10498,
+      "tokensOut": 2708
+    },
+    "gaps": [
+      {
+        "sentence": "The refusal tests accept any Error, so they would also pass if the spirit object were not loaded. A refusal is never tied to the member or message that caused it, and the doc does not mention this weakness.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The exposed ruleDescription has no test in this suite. The doc names it but never says what it returns, and the returned string is only checked by a general test elsewhere.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return \"what spirit.contact.block asks for\";"
+      },
+      {
+        "sentence": "The branch that throws when the spirit object is missing or has no checkArgs is reachable but undocumented and untested. The doc says only that members are judged by spirit.checkArgs and never mentions this dependency or this error.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "no(\"a blockAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Garbage input is thinly tested. undefined, booleans, functions, NaN and an empty object are never passed to isValid. The tests also never check the error message, and the doc does not say so.",
+        "severity": 0.45,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The member-type tests use only the object {\"x\":1}. They never try a malformed string key, a wrong-type label, or null/number values, so each member's own type check is sloppily covered. The doc's 'each member that some value breaks' hides this.",
+        "severity": 0.45,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"publicKey\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The facts list tests (no sleep on a fixed timer, leaves nothing new in the run folder, leaves no temp folder, leaves no process) that are not in the test file, and the doc does not mention them. The facts and the test file do not match.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The doc claims the members are judged by spirit.checkArgs, but no test verifies that delegation. The type is tested only through the real spirit, so the claim is unproven in isolation.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The doc claims this is the request type of spirit.contact.block, citing goal/G49.70. Nothing in the tests checks that the verb uses this type, and the goal reference cannot be verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "The request type of spirit.contact.block (goal/G49.70"
+      },
+      {
+        "sentence": "defaultValue returns only publicKey, with a hard-coded key and no publicLabel. The doc does not describe its content, and the tests check only that it passes isValid, not its shape or that each call returns a fresh object.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return {\"publicKey\":\"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=\"};"
+      },
+      {
+        "sentence": "The doc does not say that members is an exposed property (T.members) and does not describe the 'IDNew' and 'label?' member notation. The optional marker '?' is only implied.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "Its members: `publicKey` \"spirit/type/string/IDNew/script.js\"; `publicLabel` \"spirit/type/string/label/script.js?\"."
+      },
+      {
+        "sentence": "The doc's description of the test is loose. It says the type is loaded 'as the node loads it', but the test just calls LOADER.requireScript. The doc also does not list the tests individually, so each test title is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "`./script.js`: it loads the type as the node loads it, checks its members"
+      },
+      {
+        "sentence": "The spiritOf fallback to a bare global `spirit` is redundant when root is globalThis or window. It is possibly dead code, and the doc does not mark it for removal.",
+        "severity": 0.15,
+        "confidence": 0.25,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      }
+    ]
   }
 }

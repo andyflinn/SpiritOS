@@ -677,5 +677,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9f2bc1ec28847e12327b492bee0e6fab9d304b8aa8006f0f608973d4401e1069",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544706732,
+      "executionTime": 44269,
+      "tokensIn": 10383,
+      "tokensOut": 1510
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test leaves out each optional member, but rowId has no optional members and the test has no such check.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The error raised when spirit or spirit.checkArgs is not loaded is never provoked by any test and is not documented.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "no(\"a rowId is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The members export is never documented as an exposed item, although facts list it and the test checks it.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "var MEMBERS = {\"id\":\"spirit/type/string/IDNew/script.js\"};"
+      },
+      {
+        "sentence": "The sloppy test helper is not documented: 'throws' accepts any Error, so a refusal for the wrong reason (for example spirit not loaded) passes as a refusal.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The ruleDescription text is never tested here or documented. Only its type is checked on load, and a general test checks its length.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return \"an answer naming the row a write touched: its id\";"
+      },
+      {
+        "sentence": "The test 'a id its type refuses is refused' only gives an object for id. It never tries a malformed string, so IDNew delegation is sloppily tested, and this is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file (the timer, run folder, temp folder and process tests), and this mismatch is not explained.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The garbage-input test does not cover undefined, functions, booleans or nested garbage. Undefined is covered only by the general tests.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc says the reply is used by many verb files, but no test verifies those claims.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "It is the reply of `app/agent/model.add.json`"
+      },
+      {
+        "sentence": "The fallback path of spiritOf to a global spirit, and the window root branch, are reachable but untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The error message passed through from checkArgs (fault.message) is never asserted by any test.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The doc's claim that members are judged by spirit.checkArgs is not verified by any test, for example with a spy or by removing spirit.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The test file is not documented as checking that the members match by JSON-stringify comparison. The doc only says 'checks its members'.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The module assigns module.exports inside an IIFE taking root, so the browser path (where module is undefined) would throw. This is undocumented, and facts claim browser:true.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "module.exports = T;"
+      },
+      {
+        "sentence": "The defaultValue is a hard-coded key string. The doc does not say what that id is, and it is untested whether it is a valid IDNew beyond the delegated check.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return {\"id\":\"MCowBQYDK2VwAyEAMP7RU9Q6++SG+UPagCp1uOYQFtJM/kr1b+76Fj+AtJ0=\"};"
+      },
+      {
+        "sentence": "The doc says 'as the node loads it', but the test loads the script through LOADER.requireScript and not through the spirit tree. This claim is not verified.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

@@ -618,5 +618,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "105fba832a69ed6e04237310279b85dec5973a4ce4c394a615db30a63507248c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542046709,
+      "executionTime": 26624,
+      "tokensIn": 9098,
+      "tokensOut": 1108
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has only one required member (debug) and no optional members, and the test has no such check.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not mention that ruleDescription() returns a fixed string. No test in the unit suite checks its value, only that the function exists.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"whether this node's debug flag is on\"; }"
+      },
+      {
+        "sentence": "Dependence on the spirit object (root.spirit or global spirit) and the error thrown when it is not loaded are undocumented. No test provokes the 'spirit object, which is not loaded' error path.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "no(\"a debugState is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc does not mention that members is an exposed property, though the script exposes it and a test covers it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its members: `debug` \"spirit/type/boolean/script.js\"."
+      },
+      {
+        "sentence": "The wrong-type test passes only one garbage value, an object, for debug. Strings, numbers, null and undefined are not tried, so the boolean refusal is sloppily tested and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"debug\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The non-object test does not include undefined, a boolean, a function or NaN. Garbage arguments are only partly covered, and only some are listed in the doc.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so a refusal for the wrong reason also passes. The tests do not check that the message matches the intended fault, and the doc is silent on this.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not describe the general tests that cover this script (no temp folder, no process left behind, no sleeping timers, no run-folder leftovers) or the shared type-file tests.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The doc says the type is the 'answer of spirit.debug' and cites goal/G49.70, but no test verifies this link.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "the answer of spirit.debug, the state of the node's debug flag that resulted"
+      },
+      {
+        "sentence": "The doc says defaultValue passes its check but never states the default value {debug:false}. The test only checks validity, not the value, and defaultValue is not documented as returning a fresh object each call.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"debug\":false}; }"
+      },
+      {
+        "sentence": "The tests do not check that isValid throws or passes for values such as undefined or a Date, and none checks the exact error messages. The doc gives no message guarantees.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (fault) no(fault.message);"
+      }
+    ]
   }
 }

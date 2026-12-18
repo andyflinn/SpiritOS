@@ -679,5 +679,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "830d6a3ec0b3acd38e408c6869b4d9e8d5a6de188ab147989d13a7e18a5717ee",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543233775,
+      "executionTime": 28499,
+      "tokensIn": 10336,
+      "tokensOut": 1228
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription() is exposed and listed in the requirements, but no test in the file ever calls it or checks its output. Only its existence as a function is checked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The doc does not document that isValid throws when the spirit object is not loaded or has no checkArgs. This error path is reachable through the exported interface and no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a keyPathAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The member-type tests use only the garbage value {\"x\":1}. No valid-but-wrong-type values (numbers, null, empty strings, malformed keys or paths) are tried, so the tests of key and path validity are sloppy and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"key\", {\"x\":1}))"
+      },
+      {
+        "sentence": "There is no test calling isValid with garbage such as undefined, a function, a boolean or no argument. The doc claims 'what is no object is refused', but only null, a list, a string and a number are tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc says the members are judged by spirit.checkArgs, but no test checks that the delegation happens. The tests also load no spirit object themselves, so the claim is only verified indirectly.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The doc does not mention the generic tests that apply to the script and are listed in facts (leaves nothing in the run folder, leaves no temp folder, leaves no process, no sleeping on timers), which are in the test list but not in the test file shown.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the verbs are spirit.grant.add and spirit.grant.get, but the script's ruleDescription says 'spirit.grant.add and 1 more verbs'. The doc names no consumers, so the claim is unverified.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "what spirit.grant.add and 1 more verbs ask for"
+      },
+      {
+        "sentence": "The doc's description of the test says each member that some value breaks is tested, but the test only passes {\"x\":1}. It also says it loads the type as the node loads it, but the test calls requireScript through a LOADER, and the browser is not covered.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "The doc does not mention that `defaultValue` returns a hard-coded key, a fixed public key with path 'spirit'. It also does not mention that the key is a fixed string, so the default is only checked for validity, not for content.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return {\"key\":\"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=\",\"path\":\"spirit\"}"
+      },
+      {
+        "sentence": "The `members` export is documented as a list of members, but the doc does not say that the test only checks its JSON equality. The throw type check uses `instanceof Error`, which is weak and does not check the error message.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return e instanceof Error; }"
+      }
+    ]
   }
 }

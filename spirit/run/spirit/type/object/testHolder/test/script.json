@@ -669,5 +669,75 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "4fae34327792c9b10473827d98495849250d1f02f7d29ea5bb794cb1329ce6fb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545425480,
+      "executionTime": 25466,
+      "tokensIn": 9994,
+      "tokensOut": 865
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not mention the exposed `members` property, which a test checks (members equal MEMBERS).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "No test covers the branch that throws when the spirit object or checkArgs is not loaded, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "a testHolder is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc does not describe the exact ruleDescription text, and no test checks its content or its length. Only the general test covers it.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return \"who holds a red: its holder\";"
+      },
+      {
+        "sentence": "The doc does not say that undefined and arrays are refused. The tests never pass undefined to isValid, and the general test for undefined sits elsewhere.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The tests are weak: the throws helper accepts any Error, so a wrong error message would pass. The test never checks that the error message is the right one, and this is not documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc claims the holder is refused when its type refuses it, but the test uses only one bad value, an object. It tries no garbage such as a number, null or an array, so the garbage-argument testing is thin.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(with_(\"holder\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not mention the tests that facts lists but the test file lacks (no timer sleep, no new files in the run folder, no temp folder, no process left). These come from the shared harness, so the doc and test file are out of step with facts.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not say that defaultValue returns a holder of an empty string, and no test checks that the value is a fresh object or that mutating it is safe.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"holder\":\"\"}; }"
+      }
+    ]
   }
 }

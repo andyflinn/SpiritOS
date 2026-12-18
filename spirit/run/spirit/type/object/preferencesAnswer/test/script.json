@@ -673,5 +673,75 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9f562b1556e7f5b9d1faf50777647d6fd80f63c22d251bd7f4ec217e1cad81c2",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544125014,
+      "executionTime": 27785,
+      "tokensIn": 10215,
+      "tokensOut": 971
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not mention that isValid throws when spirit or spirit.checkArgs is not loaded. No test provokes this error branch.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a preferencesAnswer is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "No test calls isValid with undefined, a boolean, a function or other garbage. The 'no object' test covers only null, a list, a string and a number. undefined is covered only by a general test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The 'preferences its type refuses' test uses a single bad value, {\"x\":1}. It does not show which fault arises, such as a missing member versus a wrong type. The weakness is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"preferences\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The exposed members, defaultValue and ruleDescription are not documented in detail. The doc gives no default value ({interactive:true, scriptJson:false, labsHeld:false}), and the ruleDescription text is not verified by a specific test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return {\"preferences\":{\"interactive\":true,\"scriptJson\":false,\"labsHeld\":false}}; }"
+      },
+      {
+        "sentence": "The members are only compared by their JSON, and the doc does not say that the type delegates to spirit.checkArgs with the name 'preferencesAnswer'. The throws helper accepts any Error, so a refusal for the wrong reason would pass.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not mention the tests listed in the facts that are not in the test file (no timer sleep, no new files in the run folder, no temp folder, no process left behind). The test file has no such tests, so facts and test do not match.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc lists no test for the 'exists and loads' check or for the members-name check. The tests are not individually listed.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The doc says the test 'loads the type as the node loads it', but the test only requires the file through LOADER.requireScript. It never checks browser loading, although the facts say browser:true.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

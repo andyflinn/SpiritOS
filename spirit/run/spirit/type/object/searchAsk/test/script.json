@@ -694,5 +694,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d808307abf10bf39e1a6097029defff0b738c8ca939fd6cca2a6c2abc30e09be",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545050980,
+      "executionTime": 28600,
+      "tokensIn": 10664,
+      "tokensOut": 1453
+    },
+    "gaps": [
+      {
+        "sentence": "Each member test uses only one bad value, {\"x\":1}. Wrong primitive types, empty strings, over-long strings and null are not tried. The doc does not mention this sloppiness.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "throws(with_(\"text\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc claims isValid throws when spirit is not loaded. That error path (\"which is not loaded\") is never provoked by a test and is not documented.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "no(\"a searchAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The ruleDescription return text (\"what spirit.bundle.entry.search asks for\") is neither documented nor tested directly. Only a general test checks its length.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "ruleDescription: function () { return \"what spirit.bundle.entry.search asks for\"; }"
+      },
+      {
+        "sentence": "The non-object test calls only null, [], 'x' and 7 as garbage. undefined, booleans, functions and other garbage are not tried, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The spiritOf fallback (root.spirit or global spirit or null) is reachable but undocumented, and no test covers the missing-spirit case.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The doc does not document the error handling when checkArgs returns a fault (fault.message thrown), and no test checks the error message content. Tests only check instanceof Error.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The doc says the type 'answers true or throws', but no test checks the exact message of the refusals (e.g. 'a searchAsk is an object'). The throws helper accepts any Error, so a wrong cause would pass.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not mention the exposed `members` item as a test-verified property beyond the list; the test compares the members only through JSON.stringify, so key order matters and the check is sloppy. This is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The doc says only that defaultValue passes its own check. The test does not check that it returns {}, nor that each call returns a fresh object. The script's behaviour of returning an empty object is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {}; }"
+      },
+      {
+        "sentence": "The doc claims 'a member it does not name is refused', but only one extra member, with the value 1, is tested. The doc claim about the other values or about several extra members is not verified.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "The doc mentions the 'as the node loads it' test but does not document the general tests (no sleeps, leaves nothing in the run folder, no process left behind) that the facts list for this script's suite.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc does not mention that the script's members are also exposed as `members` and that other modules depend on that name. The facts list `members` as exposed, but the doc requirements only describe it as 'its members'.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The test file defines its own copy of MEMBERS instead of reading the script. The test therefore validates the script against a duplicate constant, a duplication that is not documented. Also the duplicate in the test could drift from the script.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "const MEMBERS = {\"text\":\"spirit/type/string/descriptionSelect/script.js?\""
+      }
+    ]
   }
 }

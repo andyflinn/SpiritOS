@@ -622,5 +622,75 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "f26657d71e2f141d0835064e245bcda3721469b33aec32d8df8da56f06fcd4f8",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541037965,
+      "executionTime": 28626,
+      "tokensIn": 9358,
+      "tokensOut": 1043
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention the script's exposed function isValid. It only describes the checks through checkArgs, and the test never calls T.isValid directly.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "isValid: function (v) {"
+      },
+      {
+        "sentence": "The doc does not document the ruleDescription text, and no test checks its content. The test only checks that it is a function.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'an agentJobFile: the word that marks a file in the job text, and the file'; }"
+      },
+      {
+        "sentence": "The doc does not say what defaultValue returns (docs/untitled), and no test checks its exact value. The test only checks that it passes the argument check, and 'untitled' is a weak value.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return { \"word\": \"docs\", \"file\": \"untitled\" }; }"
+      },
+      {
+        "sentence": "No test calls the script with garbage arguments such as undefined, a function, a boolean or nested values for members. Only null, a list, a string and a number are tried, and the doc does not note this limit.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[null, ['a'], 'a', 5].every("
+      },
+      {
+        "sentence": "The test checks the argument check only through LOADER.checkArgs, so the script's own isValid errors are not provoked directly. The messages 'an object of the members named in this type' and 'no member ... in this type' are never verified, and the doc does not note that the tests go around the script.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throw new Error('no member ' + k + ' in this type')"
+      },
+      {
+        "sentence": "The doc says a missing member is refused, but the script's isValid does not check for missing members. The refusal happens elsewhere (checkArgs), and the doc does not make this clear.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "A missing member is refused, and so is a member the type does not name."
+      },
+      {
+        "sentence": "Tests in the facts (no fixed timer sleep, leaves no temp folder, leaves no process, leaves nothing new in the run folder) are not in the test file and not in the doc. This is a mismatch between the facts and the test file.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The word test uses only 'two words', and the file test uses only '../outside.md'. Other invalid shapes such as empty strings, absolute paths, non-strings or an uppercase word are not tested, and the doc does not note this thin coverage.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "fault({ word: 'two words', file: 'spirit/app/agent/script.md' })"
+      },
+      {
+        "sentence": "The doc has no section for the browser and node loading of the script (the facts list requires and requiredBy) or for the wrapper's global root handling. This is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      }
+    ]
   }
 }

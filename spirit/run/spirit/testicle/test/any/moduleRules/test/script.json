@@ -484,101 +484,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "2c910068746864d08ce60732808eb5db5addfe8fbb0f722c5a7b821e622c6b2d",
+    "hash": "9d5bc1c49d8cf3d4fec9285838ba331fb173f962f0515d671ecd4a35754a37cb",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797520818105,
-      "executionTime": 30676,
-      "tokensIn": 15401,
-      "tokensOut": 1620
+      "startTime": 1797539723796,
+      "executionTime": 31391,
+      "tokensIn": 18377,
+      "tokensOut": 1637
     },
     "gaps": [
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder behind', 'no process behind') that are not in the test file; the test file and the facts disagree, and the doc does not mention them",
-        "severity": 0.5,
+        "sentence": "The doc says the \"it requires spirit.js first\" check is red for late.js; the test only checks a red verdict by title and script, and no test covers the 'bad' require-path rule (moduleRulesAt .bad) with a planted script",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "\"title\": \"it leaves no process behind\""
+        "quote": "return !moduleRules(full).bad.length;"
       },
       {
-        "sentence": "Whole-tree checks in every() (floor of 100 files, shape, early, bad require rules, missing requires) are reachable but the doc and tests never cover them; no test runs the checks with no argument",
+        "sentence": "The whole-tree run, every(), is never exercised by any test in the test file, and the doc does not mention it (the product scripts floor, shape, early and bad checks)",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "if (!arg) every();"
       },
       {
-        "sentence": "The oneFile branch for the 'every spirit.requireScript of a written path in it names a file that exists' check and the 'none of its require paths breaks the rule' check are not tested for a planted bad path and are not documented",
+        "sentence": "The 'the file handed is there' branch for a missing file is never tested and is undocumented",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "test.run('none of its require paths breaks the rule'"
+        "quote": "else if (!full) test.run('the file handed is there', 0.2, function () { return false; }, test.limit.quick);"
       },
       {
-        "sentence": "The page-code branch ('it is page code: node never loads it') is never tested with a planted script and is not documented",
+        "sentence": "No test calls the functions with garbage arguments (null, a non-string, a missing file, a nonexistent path for moduleRulesAt)",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "test.run('it is page code: node never loads it'"
+        "quote": "function moduleRulesAt(RUN, full) {\n  const raw = fs.readFileSync(full, 'utf8');"
       },
       {
-        "sentence": "The 'file handed is there' failure for a nonexistent path, and the garbage argument case, are not tested or documented",
+        "sentence": "Page-code detection (page, window without module.exports) and the 'it is page code: node never loads it' check are neither documented nor tested",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "else if (!full) test.run('the file handed is there'"
+        "quote": "const page = !isSpirit && !isTestFile && /\\bwindow\\b/.test(code) && !/\\bmodule\\.exports\\b/.test(code);"
       },
       {
-        "sentence": "codeOf is only tested on one tiny input with bare=true; the regex literal handling (regexStarts), noRegex, block comments, template strings and the non-bare mode are not tested. The sloppiness is not documented",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "RULE.codeOf(\"var a = 'require(1)'; // b\\n\", true)"
-      },
-      {
-        "sentence": "moduleRulesAt is tested only for the early flag; page, spirit and bad outputs and the branches for spirit.js, builtins and other requires are untested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "RULE.moduleRulesAt(PLANT, KEEPS).early === false"
-      },
-      {
-        "sentence": "The test file has two preload tests (plain preload green, os preload red) which the facts do not list, so facts and test file disagree",
+        "sentence": "The doc claims 'the four published files', but the quotesTitles regexp also matches any test/<name>.json; the doc's 'beside its <name>.js' is not checked. The doc says the cut is 128 bytes, but the test never checks the cut or the pipe-escape forms",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "a preload that takes anything beyond child_process, fs and path is red on its own check"
+        "quote": "[title, cutTitle(title)].forEach(function (t) { [t, JSON.stringify(t).slice(1, -1), t.split('|').join('\\\\|')]"
       },
       {
-        "sentence": "Doc does not describe the exported 'checks' function's helper behaviors (shapeBreaks, productScripts, missingRequires, elementRuleFiles); the exemption 'onPurpose' for zz/noSuch paths is undocumented",
+        "sentence": "The codeOf template/regex handling (regexStarts, noRegex parameter, template literals) is untested beyond one string/comment case; noRegex is undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "const onPurpose = function (p) { return /(^|\\/)(zz|noSuch)[A-Za-z0-9]/.test(p); };"
+        "quote": "function codeOf(src, bare, noRegex) {"
       },
       {
-        "sentence": "The doc says the preload stands under none of the spirit-first checks in the whole-tree run, but the script only exempts the preload in oneFile and with notPreload filtering; the whole-tree exemption is not tested, only the judged-alone case",
+        "sentence": "The spirit.js branch (it sets the global spirit before its first require), the early logic for the spirit file, and the native-builtin allowance are documented only through a real-file run; no planted test covers a spirit.js that fails",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "const notPreload = function (list) { return list ? list.filter(function (f) { return f !== PRELOAD; }) : list; };"
+        "quote": "const sets = code.search(/\\broot\\.spirit\\s*=|\\bglobalThis\\.spirit\\s*=|\\bglobal\\.spirit\\s*=/);"
       },
       {
-        "sentence": "The doc states that the 'it requires spirit.js first' red check is shown 'under that script', but the test accepts any line whose script name merely contains LATE; and the 'only that title's body runs' claim is not verified since the stub keeps all tests",
+        "sentence": "Dead code: appliesTo always returns true and the param is unused; FORBIDS_NAMES is empty. The noRegex parameter is never passed by the visible callers. None is marked for removal",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "l.script.indexOf(LATE) !== -1"
-      },
-      {
-        "sentence": "The empty FORBIDS_NAMES and the unused appliesTo(scriptPath) always returning true are not documented; the unused parameter and the unused ruleOf, 'spirit' require are dead code",
-        "severity": 0.2,
-        "confidence": 0.3,
+        "confidence": 0.4,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "The tests that run in the scratch tree depend on git and copy the whole tree; the dependency on git and the tracked-files precondition are not documented, and the tests are tagged slow",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "execSync('git init -q && git add -A', { cwd: root, stdio: 'ignore' });"
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps...') that do not appear in the test file; they come from general tests, and the doc does not mention them",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
       },
       {
-        "sentence": "The doc's claim that the none runner is given 'this module alone' via SPIRIT_RULE_MODULES is only implied by the test",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/moduleRules'"
+        "sentence": "The one-file existence check ('every spirit.requireScript of a written path'), the missingRequires 'onPurpose' zz/noSuch exemption and the list form [..] of requires are undocumented; the exemption is reachable via the file name",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const onPurpose = function (p) { return /(^|\\/)(zz|noSuch)[A-Za-z0-9]/.test(p); };"
+      },
+      {
+        "sentence": "The doc says the late.js test runs red 'under that script', but the test only checks it as a substring; the scratch-tree tests are weak because lineOf returns null on any failure. The test swallows errors and the sloppiness is undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "} catch (e) { out = String((e && e.stdout) || ''); }"
+      },
+      {
+        "sentence": "The doc says only the preload stands under no spirit-first check, but the test does not verify a different path such as a look-alike being still judged; also the 'none of its require paths breaks the rule' title is never tested for the preload",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (rel === PRELOAD) {"
       }
     ]
   }

@@ -470,155 +470,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "5fdd44d9e2bed1a2cd454bbb5a515c2f997d746dec8fe036f5d622f1a5e83df4",
+    "hash": "4059f56d8e98f22b22937070ff38e5e1871e0c50182467007fa2c8fdbda01f72",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797458783290,
-      "executionTime": 66613,
-      "tokensIn": 10155,
-      "tokensOut": 2941
+      "startTime": 1797539948164,
+      "executionTime": 49967,
+      "tokensIn": 11294,
+      "tokensOut": 1834
     },
     "gaps": [
       {
-        "sentence": "checks() also registers a dotted-name rule, but no test exercises it and the doc does not mention it",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "test.over('no product script or .json names a type by a dotted name, spirit.type.<...>', 0.6"
-      },
-      {
-        "sentence": "The verb .json full-path rule is tested but not documented in the Requirements",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "test.run('verb .json files naming an app\\'s own type file, there, keep the rule'"
-      },
-      {
-        "sentence": "The red case for the .json rule (a type file that is not there) is tested but undocumented",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "test.run('verb .json files naming an app\\'s own type file that is not there are red'"
-      },
-      {
-        "sentence": "The test 'the planted runs are git trees' is undocumented",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "test.run('the planted runs are git trees', 0.2"
-      },
-      {
-        "sentence": "The forbids blanking in unforbidden() is reachable via tools.forbids but untested (the test passes forbids {}) and undocumented",
+        "sentence": "The first two checks ('no product script or .json names a type by a dotted name' and the 'unforbidden' forbids handling) are never exercised: no test runs them and the spec does not mention them",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "FORBIDS[own].forEach(function (n) { t = t.split(n).join("
+        "quote": "test.over('no product script or .json names a type by a dotted name, spirit.type.<...>', 0.6,"
       },
       {
-        "sentence": "appliesTo always returns true; the test only checks its type and the doc does not say this",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "function appliesTo(scriptPath) {\n  return true;"
-      },
-      {
-        "sentence": "Given a scriptPath, checks registers nothing; this is untested and undocumented",
+        "sentence": "The spec documents only the branch-verbs check; the .json verb check (full path, file exists) is tested but absent from the spec",
         "severity": 0.5,
         "confidence": 0.8,
-        "quote": "if (!String(ARGS[0] || '')) {"
+        "quote": "every argument of a verb\\'s .json names its type file by its full path, spirit/type/<...>/script.js, and that file is there"
       },
       {
-        "sentence": "Minimum-count thresholds (100 files, 20 verbs, 3 branches) that turn a rule red are undocumented and untested",
+        "sentence": "Tests for the .json rule are not documented in the spec (keeps green, missing type file red)",
         "severity": 0.5,
         "confidence": 0.8,
+        "quote": "verb .json files naming an app's own type file that is not there are red"
+      },
+      {
+        "sentence": "The dotted-name check returns null when fewer than 100 files exist, so it is vacuous in small trees and never planted or verified; the spec does not mention it",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "return files.length < 100 ? null : files;"
       },
       {
-        "sentence": "An array-valued verbs passes the branch rule unconditionally; this loophole is untested and undocumented",
+        "sentence": "Test never provokes a bad member (a member not a type script) in a request type; only a missing type file is tested, so the 'each of its members is a type script' claim is unverified in red direction",
         "severity": 0.5,
-        "confidence": 0.8,
+        "confidence": 0.6,
+        "quote": "return !members || typeof members !== 'object' || typed(members);"
+      },
+      {
+        "sentence": "The verb-as-object branch (asked[a] typePath) and the Array.isArray(verbs) shortcut returning true are untested and undocumented; an array verbs is accepted unchecked",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "if (Array.isArray(verbs)) return true;"
       },
       {
-        "sentence": "leafOk handling of nested objects, one-element arrays and the optional '?' suffix is untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "if (Array.isArray(d)) return d.length === 1 && leafOk(d[0]);"
-      },
-      {
-        "sentence": "No test calls checks or appliesTo with garbage arguments (e.g. tools missing makes tools.test throw)",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const test = tools.test;"
-      },
-      {
-        "sentence": "facts lists three tests that the test file does not contain, a mismatch between facts and the test file",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "A branch whose script fails to load or has no verbs is red; this is untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "try { m = require(shPath.join(SH.run, f)); } catch (e) { return false; }"
-      },
-      {
-        "sentence": "Comment stripping in codeText is untested, so a commented 'spirit.type.' handling is unverified",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "return t.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '')"
-      },
-      {
-        "sentence": "facts 'exposed' is empty, while the module exports five items",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "\"exposed\": []"
-      },
-      {
-        "sentence": "The red tests are sloppy: they accept any false, including a vacuous null-list, and this weakness is not documented",
+        "sentence": "No test passes garbage arguments to appliesTo/checks (undefined tools, non-string scriptPath, malformed JSON, verbs not an object); a non-empty scriptPath branch is never exercised",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "if (!Array.isArray(l)) return false;"
+        "quote": "function checks(scriptPath, tools) {"
       },
       {
-        "sentence": "FORBIDS_NAMES is exported as an empty array; its meaning is undocumented and only its type is tested",
+        "sentence": "When scriptPath is non-empty, no checks are registered at all; this behaviour is untested and undocumented ('Given no file' only)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!String(ARGS[0] || '')) {"
+      },
+      {
+        "sentence": "appliesTo always returns true, and its behavior is only checked as typeof function; the parameter is unused",
         "severity": 0.3,
-        "confidence": 0.6,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The test for the exposed shape is sloppy: forbids is only checked as an array, and it is an empty array, so the unforbidden mechanism (FORBIDS_NAMES) is dead/unused code",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "const FORBIDS_NAMES = [];"
       },
       {
-        "sentence": "Vendored-folder and under-test filtering of product files is reachable but untested and undocumented",
+        "sentence": "The test 'the planted runs are git trees' covers only keeps and breaks, not typed/typeGone, and it is not documented; the git-tree dependency is undocumented",
         "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "!underTest(f) && !(vendored && vendored.holds(f))"
-      },
-      {
-        "sentence": "The branch rule is judged only for scripts that have a sibling client/script.js and exclude spirit/script.js; this is undocumented",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "f !== 'spirit/script.js' && shFs.existsSync(shPath.join(SH.run, f.replace(/script\\.js$/, 'client/script.js')))"
-      },
-      {
-        "sentence": "The .json rule ignores files whose request is missing, an array or null; this is untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "typeof j.request !== 'object' || Array.isArray(j.request) || j.request === null ? null : j.request"
-      },
-      {
-        "sentence": "The doc's claim about the 191 checks being split from generalRules is not verified by any test",
-        "severity": 0.2,
         "confidence": 0.5,
+        "quote": "return (MADE.keeps && MADE.breaks) || false;"
+      },
+      {
+        "sentence": "The spec says 'one argument text? is red', but the test's breaks case also has the .json type missing; the doc says a different breaking mechanism than the test for the .json rule. The spec also doesn't mention the typed/typeGone tests' structure beyond the last bullet, and the 'ask' type with members is only partially checked (members of array/object shapes)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: { id: 'spirit/type/zz/script.js', ids: ['spirit/type/zz/script.js'] }"
+      },
+      {
+        "sentence": "The code comment-stripping regex (codeText) and git ls-files productCode/vendored filtering are reachable but never tested or documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "t.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1')"
+      },
+      {
+        "sentence": "The test harness verdict() returns null on a missing title or an exception, and the red tests compare to false, so a thrown error is not confused with red; but the first keeps test does not check MADE, and a failure to find the title is silently conflated",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!one) return null;"
+      },
+      {
+        "sentence": "The spec's goal claims the checks moved from the general module and a count of 191 checks; unverifiable by any test. Also facts list generic tests (no leftover run folder, no process, no temp folder) that the spec does not mention",
+        "severity": 0.2,
+        "confidence": 0.3,
         "quote": "the 191 checks of today's general file are split by topic"
       },
       {
-        "sentence": "Duplicate code: productCode and productJson are near-identical, which the doc does not flag for cleanup",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "const productJson = function () {"
-      },
-      {
-        "sentence": "The test temp ROUTE omits 'any' from the module path, inconsistent with the module location",
-        "severity": 0.1,
+        "sentence": "The typeGone test only breaks one branch (zzC) with a missing file, and the 'text?' red case only the one; the other branches' failure modes (leaf with optional '?') and the 20 threshold for verb json are not covered at the edge",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "const ROUTE = 'spirit/testicle/test/typeNameRules/test/script';"
+        "quote": "return verbs.length >= 20 ? verbs : null;"
       }
     ]
   }

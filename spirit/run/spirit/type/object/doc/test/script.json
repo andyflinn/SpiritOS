@@ -757,5 +757,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c5cd3df9b905dff920baa146210334b4c98861a6ebadd984921acc691f830e88",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542105123,
+      "executionTime": 32677,
+      "tokensIn": 16210,
+      "tokensOut": 1541
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims a parent and its child may share a segment, but it is explicitly not tested; a behaviour with no test.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "a parent and its child may share a segment (not tested)"
+      },
+      {
+        "sentence": "The ruleDescription output is not documented nor specifically tested in this test file; only general tests check its length.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a doc: segment, title, paragraph and an optional detail list of docs; {link:route:text} points to a section of it'; }"
+      },
+      {
+        "sentence": "The facts list tests like 'it leaves nothing new in the run folder', 'no test sleeps', 'it leaves no temp folder', 'it leaves no process behind' that appear nowhere in the test file nor the spec; mismatch between facts and test file.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The spec does not document the error messages thrown, and tests only check that an Error is thrown, not which error, so errors may be provoked by unrelated causes (e.g. a failing type lookup).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The spec lists relative forms like '../doc' and './intro'; the tests cover them, but the spec says nothing about a segment key present with a non-string value in the duplicate check, or about a paragraph with a link when the paragraph itself is invalid type (non-string): garbage paragraph/title types are only lightly tested (only title 5).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "{ segment: 'low', title: 5, paragraph: 'p' }"
+      },
+      {
+        "sentence": "There is no test calling isValid with garbage paragraphs (non-string, null) with link scanning; links() would call text.indexOf on non-strings only after the paragraph type check, which is untested for garbage.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "links(e.doc.paragraph, routes, linklabel, routeType);"
+      },
+      {
+        "sentence": "The private functions' internals (shape, links, judge) are only exercised indirectly; the 'asked once' test is a sloppy proxy that spies on T.isValid and does not prove no internal recursion on sub-docs.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "T.isValid = function (v) { asked += 1; return real.call(T, v); };"
+      },
+      {
+        "sentence": "The script's isValid always returns true or throws; the spec doesn't document that it returns true (never false), and the tests helper 'valid' relies on this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return true;\n  }\n  var T = {"
+      },
+      {
+        "sentence": "The facts list requires such as spirit/error, grant, server app etc. that the script does not require (it only requires type scripts via requireScript); script depends on word, label, paragraph, linklabel, route types undocumented in spec.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "type('spirit/type/string/linklabel/script.js')"
+      },
+      {
+        "sentence": "The script has a dead-code-like path: a link route containing a colon-less brace, 'if (stop >= text.length)', and a '}' inside text when the route is not closed; the spec doesn't mention that a route ends at a '}' too.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "text.charAt(stop) !== ':' && text.charAt(stop) !== '}'"
+      },
+      {
+        "sentence": "The spec says duplicate siblings are refused but the script only checks duplicates when the sibling is a plain object with a string segment; a non-string segment duplicate is left to the type check. Garbage input like duplicate invalid segments is not tested separately.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (plain(d) && typeof d.segment === 'string')"
+      },
+      {
+        "sentence": "The spec claims a link below a section without detail is refused, but the test does not exercise that case (a link under a leaf is only tried with 'doc.intro.deeper', which does partially cover it); the claim is only partly verified.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(also one below a section that has no detail)"
+      },
+      {
+        "sentence": "The type() helper falls back to null spirit and would throw TypeError when spirit is absent; this path is unspecified and untested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null); return S.requireScript(typePath);"
+      }
+    ]
   }
 }

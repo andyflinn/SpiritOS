@@ -673,5 +673,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7964fcae726ad09176f9c0a090dc5bbe4b65f93771d0c638c848c068a33337c0",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543016008,
+      "executionTime": 29299,
+      "tokensIn": 9998,
+      "tokensOut": 1294
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests (sleep timer, leaves nothing in run folder, no temp folder, no process behind) that are absent from the test file; mismatch between facts and test, and the doc does not mention them",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "Facts list 'it leaves no temp folder behind' and 'it leaves no process behind' but the test file has no such tests",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc does not mention the ruleDescription return value or that it is tested; no test calls ruleDescription, only checks its existence as a function",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.job.get asks for\"; }"
+      },
+      {
+        "sentence": "The isValid path 'spirit object not loaded' error (no sp or no checkArgs) is never provoked by any test and is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a jobGetAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Doc does not mention the exposed member `members` as a property to be held under that name; the test 'it holds its members under the one name members' is undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it holds its members under the one name members, as its verbs ask them"
+      },
+      {
+        "sentence": "Doc claims the test checks 'each member that some value breaks given such a value', but only key is tested with a single bad value ({x:1}); a string that is not a path (e.g. wrong format) is never tried, sloppy",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"key\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Doc claims the type refuses non-objects, but the test only checks four garbage values; undefined, booleans, functions are not tested, and no garbage-argument test for the other functions",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Test `throws` helper accepts any Error, so tests do not verify the error is the right one (e.g. the spirit-not-loaded error could mask the real fault); sloppy and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc does not state the exposed defaultValue value ({key:\"spirit\"}), and the test hardcodes FULL as the same value; the default is not tested against doc",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"key\":\"spirit\"}; }"
+      },
+      {
+        "sentence": "Doc says the test checks values with each member broken, 'each member that some value breaks', but the test checks only the one; and the doc says the test checks 'the type as the node loads it' while the loading test just requires the script; the doc claim is loosely verified",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "Doc does not document that isValid delegates to spirit.checkArgs with name 'jobGetAsk' or that the spirit lookup falls back to root.spirit/global spirit; reachable code undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The object-check message (\"a jobGetAsk is an object\") and error content/messages are not documented or verified",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "no(\"a jobGetAsk is an object\")"
+      }
+    ]
   }
 }

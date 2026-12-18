@@ -673,5 +673,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "36496cc456da84157551ecb3cff9137b59c432cbbdadf1e02ca419e849d84c51",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542985199,
+      "executionTime": 29493,
+      "tokensIn": 10033,
+      "tokensOut": 1320
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription is exposed and documented only in passing, but no test calls it or checks it returns a 1-128 byte description; the suite only checks it is a function",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The error path when spirit object is not loaded (spiritOf returns null or lacks checkArgs) is reachable but never provoked by tests and not documented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "no(\"a jobCancelAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "Spec says the type serves spirit.job.cancel and spirit.job.delete, but ruleDescription says 'spirit.job.cancel and 1 more verbs'; the wording is vague and unverified by any test (no test checks ruleDescription output)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return \"what spirit.job.cancel and 1 more verbs ask for\";"
+      },
+      {
+        "sentence": "Spec claims the test checks 'each member that some value breaks given such a value', but the only test uses a single object value {\"x\":1} for id; the claim is loosely met and sloppy",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Spec requires refusal of garbage arguments, but no test calls isValid with undefined, or garbage for defaultValue/ruleDescription; only null, list, string and number are tested. Undefined, boolean, function, nested garbage untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The throws helper passes on any Error, so tests cannot tell if refusal comes from the right cause (e.g. spirit not loaded vs. checkArgs fault); the sloppy check is not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Test 'a value missing any of id' and 'a id its type refuses' call isValid only through the whole spirit.checkArgs; the doc's claim that members are judged by spirit.checkArgs is not directly verified (no spy or check that checkArgs is invoked)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var fault = sp.checkArgs(\"jobCancelAsk\", MEMBERS, v);"
+      },
+      {
+        "sentence": "Doc does not mention the test for the 'members' export exposed (spirit.type.object.jobCancelAsk.members) beyond a passing mention; also the default value {\"id\":\"spirit\"} is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"id\":\"spirit\"}; },"
+      },
+      {
+        "sentence": "Doc test section does not list the general tests (no timer sleep, leaves nothing in run folder, no temp folder, no process) which appear in facts for this script but are not in the test file; mismatch between facts and test file",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc says id is typed path, but the test uses a default 'spirit' and does not test that a valid path-type value other than default passes or an invalid path string is refused (only an object is tried)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FULL = {\"id\":\"spirit\"};"
+      },
+      {
+        "sentence": "Doc says it loads 'as the node loads it' but the test loads via LOADER.requireScript and does not test the browser (browser: true) path with window root",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      }
+    ]
   }
 }

@@ -699,5 +699,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7e25890021cbb1085de36fc12ac8717314239d31e39ab7e2048f16e88a3c1098",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544306136,
+      "executionTime": 28028,
+      "tokensIn": 10857,
+      "tokensOut": 1085
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions ruleDescription's returned text (\"what spirit.publish asks for\"), and no test checks what ruleDescription returns; only its existence as a function is checked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.publish asks for\"; }"
+      },
+      {
+        "sentence": "The doc and tests never exercise the error path where the spirit object is not loaded (spiritOf returns null), so that throw is unprovoked and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a publishAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as undefined, NaN, functions or boolean; only null, a list, a string and a number are tried. The doc does not mention this limit.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Tests of refused members only check that some error is thrown, not that it is the right one or names the right member. Sloppy testing is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The defaultValue test only checks that it passes isValid, not that it equals {\"id\":\"spirit\"}. The doc says only that it passes its own check.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return {\"id\":\"spirit\"}; }"
+      },
+      {
+        "sentence": "The doc says the type is judged by spirit.checkArgs, but no test verifies that delegation. The test relies on the real spirit object and does not check that the fault message is propagated.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var fault = sp.checkArgs(\"publishAsk\", MEMBERS, v);"
+      },
+      {
+        "sentence": "The doc does not list the general tests (no timer sleep, leaves nothing in run folder, no temp folder, no process left) that facts shows apply to this script, nor the browser/node behaviour. The test file only has 13 tests.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The doc says the tests include 'each required member left out', but there is only one required member (id), and the test title uses a generic 'any of'. Required-member handling is thin.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a value missing any of id is refused"
+      },
+      {
+        "sentence": "The members-test only compares JSON.stringify of members, so key order matters. The doc says nothing of this, and nothing verifies that members is not mutable.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The exposed members of the type (members, defaultValue) and their relation to the verbs are only partly documented. The doc does not mention the UMD-like export, which uses module.exports and the browser window root.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "module.exports = T;"
+      }
+    ]
   }
 }

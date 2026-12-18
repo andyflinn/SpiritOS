@@ -670,5 +670,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "fd890dbb50264a6a5f0bd1d788d1f8d639afa0d5746f62c55b8ab913ac3964c8",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545174031,
+      "executionTime": 27886,
+      "tokensIn": 10030,
+      "tokensOut": 1141
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks each optional member left out, but the type has no optional member (only a required started) and the test has no such check.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not document that isValid throws when the spirit object or its checkArgs is not loaded. No test provokes that error branch.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a started is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The ruleDescription function has no test of its own in the test file (only checked to be a function) and is not described in the doc beyond its name. Its text 'an answer saying whether a run was started' is never verified.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"an answer saying whether a run was started\"; }"
+      },
+      {
+        "sentence": "The test never provokes the 'spirit not loaded' error, so one error path is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function')"
+      },
+      {
+        "sentence": "The test for a started its type refuses uses only one garbage value ({\"x\":1}), which is sloppy. No test passes other garbage such as a string, number, null or undefined for started. This is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"started\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The non-object test checks null, a list, a string and a number, but not undefined, a boolean or a function. Garbage arguments are thinly covered.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc states the test file is `./script.js` and says it loads the type as the node loads it. The test actually requires the subject by path through LOADER.requireScript, and the facts list further general tests (no temp folder, no process left) that the doc does not mention.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "`./script.js`: it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The test for missing members and the 'zzNotAMember' check only prove that something throws, not that the right error message is raised. Errors are not precisely provoked and this sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not say the type exposes `members` as an exposed item (the MEMBERS map). The Requirements only mention it in passing, and the test checks it, but the doc never documents it as an exported property.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "Its members: `started` \"spirit/type/boolean/script.js\"."
+      },
+      {
+        "sentence": "The doc does not list the tests unique to this script by title. Tests such as 'it holds its members under the one name members' and 'exists and loads' are not described individually.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The defaultValue and ruleDescription outputs are not tested for exact values. The defaultValue test checks only that it is valid, not that it equals {started:false}.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"started\":false}; }"
+      }
+    ]
   }
 }

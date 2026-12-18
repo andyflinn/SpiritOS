@@ -673,5 +673,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e945672d114d0e625245601ac33d513c567596dbc53cccf2dd4d743bc49b4075",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542664673,
+      "executionTime": 28818,
+      "tokensIn": 10107,
+      "tokensOut": 1145
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not mention ruleDescription's actual returned text, and no test checks ruleDescription's output at all (only existence as a function)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.testicle.cognitive.job.gaps.run asks for\"; }"
+      },
+      {
+        "sentence": "The isValid error path when spirit object or checkArgs is not loaded is not tested nor documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a gapsRunAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The member-fault path (fault.message rethrown) is only provoked for one value (unknown member / object script); the error message content is never verified, tests only check instanceof Error",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The 'full value' test uses script \"\" and the optional test only deletes the key; no test passes a valid non-empty script path, so the member-type acceptance is weakly tested (sloppy)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const FULL = {\"script\":\"\"};"
+      },
+      {
+        "sentence": "Test for 'a script its type refuses' uses only a single garbage value ({\"x\":1}); no garbage such as undefined, numbers, arrays, or invalid path strings is passed for the member, nor undefined/function for the whole value",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"script\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Facts list tests (no timer sleeping, leaves nothing in run folder, no temp folder, no process left) that are not in the test file nor documented; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "Doc does not document the `members` export, which is exposed (the doc only says members are judged by checkArgs); it is tested only by JSON equality",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Doc does not mention the general tests (type-file checks, null/undefined refusal, ruleDescription length) that cover this script; undefined is not tested in own test",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "Spec says 'each member that some value breaks' is tested, and 'it loads the type as the node loads it'; only one member and node loading is tested. The test checks isValid(undefined) is not tested although the general test covers it",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "and each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "Doc claims the test 'checks its default' etc. but the test for exposed functions' browser/node dual load (browser: true) is not documented; doc says only node load",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "Doc claims no ruleDescription requirement of content; script's ruleDescription mentions a verb name which doc references only loosely; the verb existence is not verified",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "The request type of spirit.app.testicle.cognitive.job.gaps.run"
+      }
+    ]
   }
 }

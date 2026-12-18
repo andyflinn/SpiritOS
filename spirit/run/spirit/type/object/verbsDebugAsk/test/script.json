@@ -671,5 +671,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "6722f98f0a5d607b29be159a71434472f03af19fe49c4a1d0f75824f97ab9ea3",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545948302,
+      "executionTime": 28871,
+      "tokensIn": 10016,
+      "tokensOut": 1064
+    },
+    "gaps": [
+      {
+        "sentence": "Doc never mentions ruleDescription's actual returned text, and no test checks that ruleDescription() returns anything (only that it is a function)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.server.app.verbs.debug asks for\"; }"
+      },
+      {
+        "sentence": "Test file never calls ruleDescription; the doc requires it, so the claim is unverified by this suite",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "Branch where the spirit object (checkArgs) is not loaded is unreachable by tests and undocumented; error is never provoked",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a verbsDebugAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Facts list tests (no sleeps on timer, leaves nothing in run folder, no temp folder, no process behind) that are not in the test file and not in the doc; mismatch between facts and test file",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Test refuses only a single bad value for on ({x:1}); the doc says 'each member that some value breaks' but strings, numbers, null, and undefined are not tried; garbage arguments are sloppily tested and the sloppiness is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"on\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Non-object test omits undefined, booleans, functions; the garbage input coverage is thin and not documented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "throws helper accepts any Error, so a test can pass for the wrong reason (error message never checked); the error messages ('a verbsDebugAsk is an object', fault.message) are not verified or documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "The fallback to the global spirit and the root.spirit lookup is not documented or tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "Doc says the test checks 'each member that some value breaks'; the test is only a single on case, and the 'optional members left out' test only deletes on",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "and each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "Doc does not mention that isValid throws error messages and that the members object is exposed as an exported 'members' property used by verbs",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Doc does not say that defaultValue returns a fresh empty object, and the test does not check that each call returns a new object",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {}; }"
+      }
+    ]
   }
 }

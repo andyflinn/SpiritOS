@@ -670,5 +670,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b482891ed1932c01bbcb038828b066ffa0cd3e120ac30640d7f4085427f88378",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544868829,
+      "executionTime": 29058,
+      "tokensIn": 9980,
+      "tokensOut": 1178
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid throws when the spirit object or spirit.checkArgs is not loaded. No test provokes this error branch.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a scriptAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The members export is exposed and tested, but the doc does not describe it. The doc lists only defaultValue, ruleDescription and isValid.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "ruleDescription is exposed but no test calls it, and the doc does not describe its output beyond the name. The test only checks that it is a function.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "No test passes garbage to isValid for the script member beyond one object. The undefined, number, empty-string, and path-invalid cases are untested. Undefined and boolean top-level values are also missing.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The facts list tests for no timers, no temp folder and no process left behind. These are not in the test file, so facts and test file do not match, and the doc does not mention them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the type is the request of spirit.app.testicle.exposed.get and script.get, but the script's ruleDescription names only 'exposed.get and 1 more verbs', so the two descriptions do not match. Neither is checked by a test.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "what spirit.app.testicle.exposed.get and 1 more verbs ask for"
+      },
+      {
+        "sentence": "The doc's 'Its test' section claims the test checks 'each member that some value breaks given such a value'. The test has only one such case, script = {\"x\":1}, with a single bad value, and it is not documented as sloppy.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(with_(\"script\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not document the tests listed in facts that come from the general test suites, such as the leave-nothing-behind and no-fixed-timer tests, nor the type-file generic tests. These apply to the script but are not mentioned.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The test that a member not named is refused checks only that some error is thrown, not that the message names the member. The same goes for the missing-member case, so the error provocation is loose and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "e instanceof Error; }"
+      },
+      {
+        "sentence": "The defaultValue 'untitled' is not documented, and the script member's default is not checked as a file. No test verifies defaultValue's content beyond its passing isValid.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return {\"script\":\"untitled\"};"
+      },
+      {
+        "sentence": "The doc says the type 'loads as the node loads it', but the test loads it through LOADER.requireScript, and the script also runs in browsers (facts: browser true). The browser behavior is not documented.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "typeof window !== 'undefined' ? window : globalThis"
+      }
+    ]
   }
 }

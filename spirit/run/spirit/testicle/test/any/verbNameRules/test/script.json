@@ -588,149 +588,53 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "3b101effc161a98306f0d1ff8ed8f550bf3c8837bc4b38d47d08398c71f7d599",
+    "hash": "592ad9d55712607134911a2a7d78ef18fe091266006fd8724d0b0cb9596a8796",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
-      "provider": "Anthropic",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797458987179,
-      "executionTime": 84773,
-      "tokensIn": 12908,
-      "tokensOut": 3799
+      "startTime": 1797540157162,
+      "executionTime": 285891,
+      "tokensIn": 14888,
+      "tokensOut": 14812
     },
     "gaps": [
       {
-        "sentence": "Facts lists no exposed items, but the script exports appliesTo, resource, own, forbids and checks.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
+        "sentence": "the tests listed in facts are not all found in the test file",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "\"it leaves nothing new in the run folder\""
       },
       {
-        "sentence": "Facts lists no unique tests, but the test file holds about 35 test.run cases.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "\"tests\": []"
+        "sentence": "the facts list zero exposed items but the script exposes five",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "\"exposed\": []"
       },
       {
-        "sentence": "appliesTo always returns true. The doc never says it applies to every script, and the test only checks that it is a function.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "function appliesTo(scriptPath) {\n  return true;"
-      },
-      {
-        "sentence": "The gone test treats a failing git grep (not a repo, no git) as zero hits, so it goes green silently. The tracked-file half is never provoked by a test, and this sloppiness is undocumented.",
+        "sentence": "the purpose of the appliesTo function is not documented",
         "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "catch (e) { hits = String((e && e.stdout) || ''); }"
+        "confidence": 0.9,
+        "quote": "function appliesTo(scriptPath)"
       },
       {
-        "sentence": "The doc claims the names test is red on the tree as it stands, but the test only checks the planted tree, never the real one.",
+        "sentence": "the checks function's signature and purpose are not documented",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "function checks(scriptPath, tools)"
+      },
+      {
+        "sentence": "there is no test calling script functions with garbage arguments to provoke errors like JSON parsing failures",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "try { v = JSON.parse(fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8')); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "the spelling test is sloppy because it only checks for the existence of files, not their content validity",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "On the tree as it stands it is red."
-      },
-      {
-        "sentence": "The doc claims the owner test is red on the real tree (the bundle verbs). No test verifies this.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "On the tree as it stands it is red (the bundle verbs)."
-      },
-      {
-        "sentence": "No test calls checks with garbage arguments, such as a null or numeric scriptPath or missing tools.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "RULE.checks(scriptPath, { test: T, run: run || PLANT"
-      },
-      {
-        "sentence": "The holders tests (good apps, bad app, bad job, test/state folders not judged) are missing from the doc's list of what the test must try to break.",
-        "severity": 0.4,
         "confidence": 0.7,
-        "quote": "test.run('a test folder and a state folder are not judged by the holders test'"
-      },
-      {
-        "sentence": "The tree walk for verb files also skips dot folders and lab folders, but the doc's verb-file definition mentions only test, state and vendored folders.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "d.name.charAt(0) !== '.' && d.name !== 'lab') walk(rel);"
-      },
-      {
-        "sentence": "Exclusion of vendored folders (and of state folders, for verb files) is claimed in the doc but never tested.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "VENDORED.holds(rel)) return null;"
-      },
-      {
-        "sentence": "Path normalisation of scriptPath (separators, a leading ./ and a spirit/run/ prefix) is reachable through checks but is neither tested nor documented.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": ".replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
-      },
-      {
-        "sentence": "Dead code: holders' asked branch can never run, because the holders test is registered only when nothing is asked. The doc does not mark it for removal.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "const holders = function () {\n    if (asked) return null;"
-      },
-      {
-        "sentence": "The doc says the holders test is red for cognitiveJob, but no holders test plants cognitiveJob.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "Red for introSpector, cognitiveJob, joinStepsJob and the like."
-      },
-      {
-        "sentence": "The folders tests are missing from the 'What its test must try to break' list.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "test.run('a verb file under a folder with a capital, at any depth, is red for the folders test"
-      },
-      {
-        "sentence": "The tests that assert which titles are registered, and in what order and count (3 given a file, 7 given none), are undocumented.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "list.length === 7 && list[2].title === HOLDERS"
-      },
-      {
-        "sentence": "Dead code: ownerRoute's no-request branch is unreachable, because files only yields paths that have a request.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "if (!request) return true;"
-      },
-      {
-        "sentence": "A file handed explicitly that sits inside lab is judged, while the same file is skipped in a full-tree walk. This inconsistency is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (asked) return requestOf(asked) ? [asked] : [];"
-      },
-      {
-        "sentence": "namesOf reads only the first verbs list and stops at the first ']'. This sloppy parsing is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const m = /\\bverbs\\s*:\\s*\\[([^\\]]*)\\]/.exec(text);"
-      },
-      {
-        "sentence": "The listed and branches walks skip dot folders but not lab folders, unlike the verb-file walk. This is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (d.isDirectory() && d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED.holds(rel)) walk(rel);"
-      },
-      {
-        "sentence": "The gone test deletes spirit/type from the shared planted tree, making later tests order-dependent. This sloppiness is not documented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "fs.rmSync(path.join(PLANT, 'spirit', 'type'), { recursive: true, force: true });"
-      },
-      {
-        "sentence": "The doc does not state forbids [] as part of the handed-out shape, and the test checks only that it is an array.",
-        "severity": 0.1,
-        "confidence": 0.4,
-        "quote": "It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`."
-      },
-      {
-        "sentence": "The holders walk does not skip dot folders, unlike the other walks. This is undocumented.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "return d.isDirectory() && d.name !== 'test' && d.name !== 'state' && !VENDORED.holds(rel + '/' + d.name);"
+        "quote": "return (namesOf(rel) || []).every(function (n) { return held.indexOf(n + '.json') !== -1; });"
       }
     ]
   }

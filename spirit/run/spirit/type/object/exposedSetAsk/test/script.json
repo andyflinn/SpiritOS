@@ -676,5 +676,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "962059b63194c2f20fdaa141976a3c549990fcea30116dad411e0f65a58a364f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542209105,
+      "executionTime": 29614,
+      "tokensIn": 10253,
+      "tokensOut": 1347
+    },
+    "gaps": [
+      {
+        "sentence": "The test never checks that the default value of `ruleDescription` is the right text. It only checks that the function exists, and the doc does not document the text returned.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return \"what spirit.app.testicle.exposed.set asks for\";"
+      },
+      {
+        "sentence": "Nothing tests the branch where the spirit object or checkArgs is not loaded, which throws 'checked by the spirit object, which is not loaded'. The doc does not mention it either.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a exposedSetAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The spiritOf fallback paths (root.spirit vs global spirit vs null) are reachable but neither tested nor documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Tests only use weak garbage ({x:1}) for member types. The test does not check wrong types for the members, such as a string for script or a list with non-helper entries. It also does not test undefined or a function as the value. A throw is accepted for any reason, with no check on the error message.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"exposed\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The `throws` helper accepts any Error as a pass, so a test could pass for the wrong reason (for example when spirit is not loaded). The sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc says the test checks each member that some value breaks. In fact only {x:1} is used, and exposed non-empty with valid or invalid helper entries is never tested. The default empty list means the element type is never exercised.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "\"exposed\":[]"
+      },
+      {
+        "sentence": "The test file lists 10 tests, while the facts list 13 including 'no test sleeps', 'leaves nothing new', 'leaves no temp folder' and 'leaves no process'. Those four do not appear in the test file. The doc does not account for this mismatch.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc does not mention the exposed `members` property, which the test checks and the facts list as exposed. The doc only mentions it indirectly, as the members list.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc claims isValid answers true or throws. The test only checks `=== true` through `valid()` and does not check that the error message matches the fault message from checkArgs.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The doc does not mention the general tests (no sleep timers, no leftover files, no leftover processes, type-file generic tests) that cover this script. The tests are listed in the facts but not in the doc.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The doc requires that null be refused as well as the other non-object values, and the test covers that. The doc does not say that an undefined value is refused, though the general type test checks it.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "and so is what is no object."
+      },
+      {
+        "sentence": "The doc says the test loads the type 'as the node loads it', but the test only loads it through LOADER.requireScript, with no browser check. The facts say it runs in the browser as well, which the doc does not mention.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

@@ -671,5 +671,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "89a9bce657e4d5f48f22f3e61fe3289ef5ef46a950d6d91394a91a4bac793422",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545143151,
+      "executionTime": 29828,
+      "tokensIn": 9954,
+      "tokensOut": 1286
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls ruleDescription() directly; the exposed function is untested in the suite (only checked for typeof function)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The script's dependency on spirit.checkArgs being loaded (error when spirit object is missing or lacks checkArgs) is a reachable error path that no test provokes and the doc does not mention",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a setNameAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Doc does not document the exposed `members` property as a tested, exposed item beyond the member list; `ruleDescription` return value (\"what spirit.set.name asks for\") is never stated nor tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.set.name asks for\"; }"
+      },
+      {
+        "sentence": "No test passes garbage such as undefined, NaN, functions or nested objects to isValid; undefined is not tested, and the type-wide test elsewhere is generic only",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Doc says tests cover 'each member that some value breaks given such a value', but the test uses just one bad value ({\"x\":1}); other bad values (empty string, number, too long label) are not tried; sloppy testing undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"name\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Test for an unknown member only checks that an error is thrown, not that it is the proper error message from checkArgs; throws() accepts any Error, so failures from the missing spirit object would pass the tests falsely",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc does not list the tests in the test file (e.g. exists and loads, members held under name members) nor the general/hygiene tests in facts (no sleeps, leaves nothing in run folder, no temp folder, no process left); the tests from facts that are not in the test file (timer, temp folder, process) are unaccounted for",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "## Its test\n\n`./script.js`: it loads the type as the node loads it"
+      },
+      {
+        "sentence": "Doc claims the type 'answers true or throws' and the error message from the fault (fault.message) is propagated, but no test verifies the message content or that the checkArgs fault is passed through",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "Facts list tests (no sleep, leaves nothing in run folder, no temp folder, no process left) that do not appear in the test file; mismatch between facts and test",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc says each required member left out is tested, but the doc wording on 'members' being exposed as `members` object is not stated; also the doc does not mention the spirit global/root fallback (spiritOf) reachable code",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Doc claims 'what is no object is refused' but the test does not cover undefined, booleans, or functions; also claim 'the one argument check' is not verified by a test of fidelity with checkArgs",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "and so is what is no object"
+      }
+    ]
   }
 }

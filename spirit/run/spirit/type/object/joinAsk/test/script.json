@@ -695,5 +695,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "aa3c1c071905223836b03ef6df4e59cc624dd72de733ab9b019a7da2bf1e1adb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543205080,
+      "executionTime": 28124,
+      "tokensIn": 11079,
+      "tokensOut": 1336
+    },
+    "gaps": [
+      {
+        "sentence": "The member-type tests only try one garbage value, {\"x\":1}, for each member. They never try a wrong-format string such as a bad email or URL, nor null or undefined for members. This sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"email\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc says isValid always answers true or throws, but when spirit or checkArgs is not loaded it throws a different error. No test covers that branch and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a joinAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The fallback in anID() is reachable code that no test exercises and the doc does not mention. When the ID type is missing it returns a hard-coded constant.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return ID_TYPE ? ID_TYPE.defaultValue() : 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';"
+      },
+      {
+        "sentence": "The doc does not describe the exact ruleDescription text. Tests never check it here; only a generic test checks its length.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.contact.join asks for\"; }"
+      },
+      {
+        "sentence": "The doc says the type refuses what is no object, but the test cannot tell the refusal reason, and the `throws` helper accepts any Error. A refusal from a missing spirit object would pass the same tests.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc does not mention the tests of resource hygiene (no temp folder, no process left, no fixed timer, nothing new in the run folder) that facts list for this script. The test file does not contain them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc and tests do not mention that defaultValue gives only key and email with a fixed email 'nobody@example.com', or that it omits the optional members. The default is never checked beyond passing isValid.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return { \"key\": anID(), \"email\": \"nobody@example.com\" };"
+      },
+      {
+        "sentence": "The doc says nothing about the asynchronous loading of ID_TYPE, which may be a promise, or about the lazy lookup. This loading code is reachable but undocumented, and its failure path is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "idAsked.then(function (m) { ID_TYPE = m; }, function () { ID_TYPE = null; })"
+      },
+      {
+        "sentence": "The doc claims the test checks the 'default' and 'a value holding every member', but every-member passing uses a fixed FULL with a hardcoded link and code 'new'. The doc does not say this.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"code\": \"new\", \"link\": \"http://127.0.0.1:45441\""
+      },
+      {
+        "sentence": "The doc says the members are judged by spirit.checkArgs, but no test verifies that checkArgs is what is called. The tests only check outcomes. The unused helper spiritOf has a global-spirit fallback that is untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "Tests for 'a member it does not name' use one extra member, a number, and never try undefined or other garbage such as a prototype key. The test of an undefined argument to isValid is missing.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      }
+    ]
   }
 }

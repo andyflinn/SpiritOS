@@ -678,5 +678,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8eb301ad41773717c00bea5eb5daaadd4c97cee31067cb9235f3bde71e30ec41",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542239845,
+      "executionTime": 28842,
+      "tokensIn": 10540,
+      "tokensOut": 1446
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims ruleDescription is part of the API but no test calls ruleDescription or checks its content; it's exposed, undocumented in content, untested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return \"what spirit.contact.face asks for\"; }"
+      },
+      {
+        "sentence": "The doc says nothing about the fallback ID default (hard-coded 'MCowBQYDK2VwAyEA'+'A'*43+'=') used when the ID type cannot load; this branch is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return ID_TYPE ? ID_TYPE.defaultValue() : 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';"
+      },
+      {
+        "sentence": "The doc does not say that isValid throws when the spirit object or checkArgs is not loaded. No test provokes this error.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a faceAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "Doc does not mention that members are exposed as `members`; the exposed item `members` is only covered in tests, not stated in the requirements as an API item.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its members: `key` \"spirit/type/string/ID/script.js\"; `name` \"spirit/type/string/label/script.js\"."
+      },
+      {
+        "sentence": "Doc claims the members' types are checked, but the tests only pass an object {x:1} for key and name; they do not show that a valid-shaped but wrong string (e.g., a bad ID or label) is refused. This is sloppy and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"key\", {\"x\":1}))"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as undefined, a function, a boolean or NaN. The doc does not note this gap. Only null, a list, a string and a number are tried.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc says a missing member is refused, but the test's throws() only checks that some Error is thrown, not that it is the intended one. The tests could pass for the wrong reason, which is sloppy and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The ID_TYPE lazy-loading code (the async requireScript promise branch, rejection fallback, and retry in anID) is reachable through defaultValue but is neither tested nor documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (idAsked && typeof idAsked.then === 'function') idAsked.then(function (m) { ID_TYPE = m; }, function () { ID_TYPE = null; });"
+      },
+      {
+        "sentence": "The doc's test description mentions 'each member that some value breaks', but the test only checks the two members with an object value. Doc also omits the test titles and the general tests (no sleep, leaves nothing in the run folder, etc.) that appear in facts.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "and each member that some value breaks given such a value."
+      },
+      {
+        "sentence": "The doc does not say that the defaultValue name is 'new' and the key is a fresh ID. The test mirrors this with a hard-coded FULL value built from the ID type's defaultValue, so the default is never compared with the doc.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return { \"key\": anID(), \"name\": \"new\" };"
+      },
+      {
+        "sentence": "The facts list tests (no sleep on a fixed timer, leaves no temp folder, no process behind) that are absent from the test file, a mismatch between facts and test; the doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the script is checked 'as the node loads it', but the facts mark it browser:true; browser behaviour is undocumented and the test does not exercise it.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

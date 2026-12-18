@@ -689,5 +689,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "868afa6673c41a07a915a7d9a4e3c7e08fa708a84cfca8f94b9f7f3177302848",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542578541,
+      "executionTime": 26210,
+      "tokensIn": 10429,
+      "tokensOut": 1054
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "Doc does not document the `members` export, which is exposed and tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Its members: `path` \"spirit/type/string/file/script.js\"; `text` \"spirit/type/string/fileContent/script.js\"."
+      },
+      {
+        "sentence": "Doc does not document that isValid depends on the spirit object being loaded and throws when it is missing; no test provokes this error",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a fileText is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The not-loaded spirit error branch is never tested, and neither is the spiritOf fallback to the global spirit",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The ruleDescription return value is never tested in this suite, and the doc gives no description text",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"one file's path and its text\"; },"
+      },
+      {
+        "sentence": "The defaultValue content is not checked as a specific value; the test only checks that it passes isValid; the default path 'untitled' is undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return {\"path\":\"untitled\",\"text\":\"\"};"
+      },
+      {
+        "sentence": "The member-refusal tests are sloppy: they only check that an Error is thrown, not the message or the cause, so a throw for another reason would pass them; this is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "No garbage arguments are tested, such as undefined, booleans, functions, or a path of the wrong type (number, empty string), and the doc is silent on this. The member type tests use only {\"x\":1}.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"path\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Doc claims the test file is `./script.js` and says each required member is left out; the facts list extra generic tests (no timer, leaves no temp folder or process) that the doc does not mention",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "`./script.js`: it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc's claim that the type is the reply of fs/load.json is not verified by any test",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `fs/load.json`."
+      },
+      {
+        "sentence": "The doc says nothing about the error being thrown with the checkArgs fault message, and no test verifies it",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (fault) no(fault.message);"
+      }
+    ]
   }
 }

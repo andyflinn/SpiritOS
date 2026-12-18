@@ -1,185 +1,131 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "e03225da0ed065a70e60059481ec3706007b9a26166c585860aae4fa1c81cac3",
+    "hash": "2aeee33e4250812539b47cbccabafa48fe755182606a88383d3a37ce69871ce6",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797520547044,
-      "executionTime": 48181,
-      "tokensIn": 13176,
-      "tokensOut": 2519
+      "startTime": 1797539544366,
+      "executionTime": 30557,
+      "tokensIn": 14113,
+      "tokensOut": 1861
     },
     "gaps": [
       {
-        "sentence": "Facts is empty although the script exports many functions and the test file holds 11 tests: the facts do not match the tests.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "ITS FACTS: {}"
-      },
-      {
-        "sentence": "The exported async handOut is never called by any test, and the doc does not mention it.",
+        "sentence": "seatMembers is exported but neither documented nor tested",
         "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "handOut: handOut,"
+        "confidence": 0.85,
+        "quote": "function seatMembers(run, rows) {"
       },
       {
-        "sentence": "The exported reset is not documented and is not tested directly.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "reset: reset,"
-      },
-      {
-        "sentence": "The exported seatMembers is neither documented nor tested.",
+        "sentence": "handOut (async) is exported but not documented and has no test; the spec mentions only handOutSync",
         "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "seatMembers: seatMembers,"
-      },
-      {
-        "sentence": "BRANCH is exported but the doc never mentions it and no test checks it.",
-        "severity": 0.3,
         "confidence": 0.8,
-        "quote": "BRANCH: BRANCH,"
+        "quote": "async function handOut(kind) {"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments, for example an unknown pool kind, so the 'no lab pool' error is never provoked.",
+        "sentence": "reset is exported but undocumented and untested directly; it ends processes, adds a worktree or resets a tree",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "throw new Error('no lab pool ' + kind)"
+        "confidence": 0.7,
+        "quote": "async function reset(name, sha) {"
       },
       {
-        "sentence": "The self-starvation error is never provoked by a test, and the doc does not mention it.",
+        "sentence": "The pool-exhaustion, timeout and self-starvation errors from take/selfStarved/handOutSync are neither documented nor provoked by tests",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "throw new Error('this test holds every lab ' + kind"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments (unknown pool kind, bad names, non-numeric pid, null rows)",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "this test holds every lab ' + kind + ' (' + pool.join(', ') + ') and asks for one more"
+        "confidence": 0.7,
+        "quote": "if (!POOLS[kind]) throw new Error('no lab pool ' + kind);"
       },
       {
-        "sentence": "The timeout error in take ('no free lab ... within') is never tested and is undocumented.",
+        "sentence": "Lock mechanics (stale lock reclaim, dead-pid lock takeover, lab lock, 30s stale, 10s take wait) are undocumented and untested",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "'no free lab ' + kind + ' within ' + TAKE_WAIT_MS"
+        "confidence": 0.7,
+        "quote": "const LAB_LOCK_STALE_MS = 30000;"
       },
       {
-        "sentence": "The failure path when a node cannot be reset (retry loop, skipping to the next node) is untested and undocumented.",
+        "sentence": "The recovery path when a node cannot be reset (skip, retry next node) is undocumented and untested",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "throw new Error('lab node ' + name + ' could not be reset: '"
+        "confidence": 0.6,
+        "quote": "console.error('lab: ' + name + ' could not be reset, the next node taken: '"
       },
       {
-        "sentence": "The doc claims handOutSync takes a handed sha, but no test exercises handOutSync with SPIRIT_LAB_SHA set; only snapshot() is tested that way.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "`snapshot()` and `handOutSync` take that sha and scan nothing"
-      },
-      {
-        "sentence": "The 60 s snapshot cache (snapshotKept, SNAPSHOT_KEEP_MS) is reachable through snapshot() but is neither documented nor tested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "if (snapshotKept && Date.now() - snapshotKept.at < SNAPSHOT_KEEP_MS) return Promise.resolve(snapshotKept.sha);"
-      },
-      {
-        "sentence": "Stale-lock recovery is reachable but untested and undocumented: tryLock takes over a dead process's lock, and the lab lock is removed after 30 s.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "if (pid && !alive(pid) && age > LAB_LOCK_STALE_MS)"
-      },
-      {
-        "sentence": "The 'lab node holds the checkout's files as they stand' test is not documented in the doc.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "a lab node holds the checkout\\'s files as they stand: its commit, an edit not committed, a file never committed"
-      },
-      {
-        "sentence": "The doc says headNow reads HEAD, the ref and packed-refs, but the test only compares the result with git rev-parse; the packed-refs, detached HEAD and worktree commondir branches are not tested.",
+        "sentence": "Spec lists the relay pool only implicitly, 'nodes and relays'; POOLS.relay is not tested or documented in detail",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "read from its git files (HEAD, the ref, packed-refs), no process started"
-      },
-      {
-        "sentence": "The recase handling (recasedTwice, dropRecasedFolders) is reachable through hand-outs but is neither documented nor tested.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "function dropRecasedFolders(dir, sha)"
-      },
-      {
-        "sentence": "The exit handler that releases every held node is undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "process.on('exit', function () { Array.from(held).forEach(release); });"
-      },
-      {
-        "sentence": "The started() callback in the hand-out object is undocumented, and no test calls it.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "started: function (pid) { noteNode(name, pid); }"
-      },
-      {
-        "sentence": "The relay pool exists in POOLS, but the doc does not describe it and no test hands out a relay.",
-        "severity": 0.3,
-        "confidence": 0.7,
+        "confidence": 0.6,
         "quote": "relay: ['relay1', 'relay2']"
       },
       {
-        "sentence": "The doc says snapshotNow takes a snapshot 'whatever is kept', but no test shows it bypasses a kept snapshot.",
-        "severity": 0.3,
+        "sentence": "Snapshot keep (60s cache of the last sha) is undocumented and untested",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "takes a snapshot whatever is kept"
+        "quote": "const SNAPSHOT_KEEP_MS = 60000;"
       },
       {
-        "sentence": "The sha field of the hand-out is never checked by a test, and the doc does not mention it.",
-        "severity": 0.3,
+        "sentence": "Spec says handOutSync takes the handed sha, but the test only checks snapshot(), not handOutSync with a handed sha",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "sha: sha,"
+        "quote": "const sha = handedSha() || withLabLockSync(snapshotUnlocked);"
       },
       {
-        "sentence": "The release test only checks that the lock is gone, not that the node's process is stopped or the node is removed from held; this sloppiness is not documented.",
-        "severity": 0.3,
+        "sentence": "Case-insensitive path handling (recasedTwice, dropRecasedFolders, core.ignorecase) is undocumented and untested",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "return !fs.existsSync(H.lock) || false;"
+        "quote": "function dropRecasedFolders(dir, sha) {"
       },
       {
-        "sentence": "The doc says snapshotNow reads head before the scan; the test only compares head with headNow() afterwards, so the ordering is not verified.",
-        "severity": 0.2,
+        "sentence": "The spec says endInFolder spares own process and parents and ends the server parent node; the test checks only a plain stray process, not the server-parent case or the sparing of its own process",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "roots.add(up && !mine.has(up.pid) && SERVER_LINE.test(up.line) ? up.pid : r.pid);"
+      },
+      {
+        "sentence": "headNow's branches (worktree gitfile, packed-refs, detached HEAD) are untested; only a plain checkout is checked",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const line = fs.readFileSync(path.join(common, 'packed-refs'), 'utf8')"
+      },
+      {
+        "sentence": "The reset retry loop (20 attempts) and cleanTree fallback are undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "for (let i = 0; i < 20; i++) {"
+      },
+      {
+        "sentence": "Spec claims snapshotNow takes a snapshot 'whatever is kept' and head read before the scan; the test only checks the head equals headNow afterwards, not ordering or bypassing the cache",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "head read before the scan"
+        "quote": "return withLabLock(snapshotUnlocked).then(function (sha) { snapshotKept = { at: Date.now(), sha: sha }; return { sha: sha, head: head }; });"
       },
       {
-        "sentence": "release() only removes a lock owned by this pid; the doc says flatly that release removes the lock, and the foreign-pid case is untested.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "if (fs.readFileSync(lockPath(name), 'utf8').trim() === String(process.pid))"
-      },
-      {
-        "sentence": "The stopNode test depends on the preceding handOutSync test (it returns false if H.lab is null); this is undocumented sloppiness.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "if (!H.lab) return false;"
-      },
-      {
-        "sentence": "The cleanTree fallback path ('still there after the clean') is dead in practice and untested; the doc does not mention it.",
+        "sentence": "The snapshot content (committed, edited, new files) is tested only through a copy; the exclusion to spirit/run only is undocumented; gitignored files are included via add -A",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (still) throw new Error('still there after the clean: '"
-      },
-      {
-        "sentence": "The worktree re-registration path in addWorktree (unlock, then remove --force) is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "git(['-C', LAB_REPO, 'worktree', 'remove', '--force', '--force', dir]);"
-      },
-      {
-        "sentence": "The doc's claim that the snapshot covers 'the lab nodes updated once per run' is not verified by any test.",
-        "severity": 0.2,
         "confidence": 0.4,
-        "quote": "the lab nodes are updated once per run, not once per suite"
+        "quote": "labGit(['add', '-A', '--', 'spirit/run']);"
       },
       {
-        "sentence": "In take(), the pool is filtered before POOLS[kind] is validated (ordering oddity); this is untested.",
-        "severity": 0.1,
+        "sentence": "The test for a handed sha uses a fake sha and the doc says handOutSync takes it; the test sloppily checks only equality; no test that a stale handed sha falls back in handOutSync",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return got === HANDED || false;"
+      },
+      {
+        "sentence": "Facts file is empty ({}), so there is no mapping of exposed functions and tests",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "Tests are all rated with the same 0.4 and several return 'true || false' style checks weakly; the node-tree kill test depends on spawn timing",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "const pool = (POOLS[kind] || []).filter("
+        "quote": "return ((await ended(t.parent)) && (await ended(t.child))) || false;"
       }
     ]
   }

@@ -623,5 +623,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7bfd77b2c3709126b67367f838da3a6c39c63a61981a0f0f65a68906a0812121",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545778251,
+      "executionTime": 28244,
+      "tokensIn": 8991,
+      "tokensOut": 1036
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never says ruleDescription returns a sentence of more than 10 characters; the test asserts this and the doc does not list the claim.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription() === 'string' && T.ruleDescription().length > 10"
+      },
+      {
+        "sentence": "The doc does not document ruleDescription's actual text, nor that it is exposed as a function.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return 'a map of names, each with its text'; }"
+      },
+      {
+        "sentence": "The doc does not mention that isValid throws an Error with specific messages instead of returning false; the error messages are undocumented and the tests only check that an Error is thrown, never the message.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "no('a text map holds texts, and ' + k + ' is not one')"
+      },
+      {
+        "sentence": "The doc says 'what is no object' is refused but does not state that arrays are rejected as non-objects, nor undefined; the test lists these cases but the doc does not.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no('a text map is an object');"
+      },
+      {
+        "sentence": "The tests only check that something throws, not the message or which branch fired, so error provocation is sloppy and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "No test passes garbage such as functions, symbols, Date, Map or class instances, or objects with inherited, non-enumerable or symbol keys; the doc does not mention this limit.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "[null, ['a'], 'a', 5, undefined].every(throws)"
+      },
+      {
+        "sentence": "The doc does not mention that the validation only inspects own enumerable keys and so accepts special objects such as Date or Map instances with no own keys.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "Object.keys(v).forEach(function (k) {"
+      },
+      {
+        "sentence": "The doc claims uses (job.run values, net fetch headers, provider secrets) that no test verifies.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(job.run's values, net fetch's headers, the secrets of provider add and set)"
+      },
+      {
+        "sentence": "The doc is silent on the general tests that apply (no leftovers in the run folder, no temp folder, no process, and the type-file tests); the facts list them but the doc does not, including the browser and node loading.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc does not mention that the empty string is accepted as a text, though the test covers it; it also does not say defaultValue returns a fresh object each time, which no test checks.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "{ 'Content-Type': 'text/plain', who: '' }"
+      }
+    ]
   }
 }

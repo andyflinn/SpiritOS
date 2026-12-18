@@ -669,5 +669,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "aabdf5a73902ce05b736fcb1908cca362846ed42d3e1b4894d7f86b40e56bc97",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545452137,
+      "executionTime": 27118,
+      "tokensIn": 10025,
+      "tokensOut": 1134
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks each optional member left out, but the type has no optional members (only renamed, which is required) and the test has no such check.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not mention that isValid throws when the spirit object or spirit.checkArgs is not loaded. No test provokes that error path.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a testRenamed is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The refusal test for a wrong type of renamed uses only one garbage value ({x:1}). There are no tests with strings, negatives, floats, NaN, null or undefined for renamed, nor an undefined argument to isValid. The sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "throws(with_(\"renamed\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not document the exposed `members` property, which is a public item. The test only checks it for equality.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc does not document ruleDescription's text, and no test checks it. The test only checks that the function exists. Only a general test checks its length.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return \"how many rows a title change renamed\";"
+      },
+      {
+        "sentence": "The facts list the shared tests (no timer sleeps, leaves nothing in the run folder, no temp folder, no process) as being in the suite. The test file does not contain them, and the doc does not mention them. The facts and the test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc's description of the test says nothing about its test titles. The test titles are not listed in the doc: the members-name test, the missing-renamed test, the refused-type test and the others.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "it holds its members under the one name members, as its answer names them"
+      },
+      {
+        "sentence": "The not-an-object test is not documented in detail, and it checks only four garbage values. It leaves out undefined, booleans and functions. Every refusal check passes on any thrown Error, so the exact message is never verified.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc says each member is given a value its type refuses, but the test checks only one value. The doc claim that the type 'is judged by spirit.checkArgs' is not tested directly, since the test does not verify delegation to checkArgs or that its fault message is propagated.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The test does not verify the doc claim that the type is the reply of app/testicle/testicle.rename.json. Nothing in the tests or the script verifies it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `app/testicle/testicle.rename.json`."
+      },
+      {
+        "sentence": "The defaultValue is not tested to be a fresh copy. Every call returns a new object, which is undocumented and untested.",
+        "severity": 0.15,
+        "confidence": 0.2,
+        "quote": "defaultValue: function () { return {\"renamed\":0}; }"
+      }
+    ]
   }
 }

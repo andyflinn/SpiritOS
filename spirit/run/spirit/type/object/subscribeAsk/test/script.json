@@ -688,5 +688,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cfbb5303bf1fc68538ceb3737d56ebe7f9432b48a9d06f10646c6ab9c8fb9eda",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545279875,
+      "executionTime": 29375,
+      "tokensIn": 10515,
+      "tokensOut": 1229
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that the script throws a distinct error when the spirit object (checkArgs) is not loaded; this error path is never provoked by any test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a subscribeAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The spec does not document ruleDescription's returned text, and no test checks its content (only that it is a function). The exposed function is effectively untested and undocumented in behaviour.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.server.app.verbs.subscribe asks for\"; }"
+      },
+      {
+        "sentence": "The tests never call ruleDescription, only check that it is a function; the spec's requirements list it with no verification of its output.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The garbage-argument test is sloppy: each member is only tried with one value, an object {\"x\":1}. Wrong-typed primitives (number for branch, string for since, non-hex run) and undefined/no argument are not exercised, and the exact error message is never verified.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"branch\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The tests only check that some Error is thrown, not that it is the intended error. A wrong failure (e.g. TypeError from a missing spirit) would pass the 'refused' tests, so the errors are not properly provoked. Not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc says its members are 'judged by spirit.checkArgs' but no test verifies that delegation; the tests depend on the real spirit object being loaded and never isolate or mock the delegation. The member rules (hex, integer, path) are not verified with valid and invalid values specific to each type.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "The spec says the test checks 'each required member left out' and lists generic facts tests (no sleeps, no leftover process, no temp folder) that are not in the test file and not mentioned in the doc; facts and test file mismatch.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc claims defaultValue passes its own check, but the default {branch:'spirit'} is only tested through isValid; the default's content and the fact that it returns a fresh object each call are neither documented nor tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"branch\":\"spirit\"}; }"
+      },
+      {
+        "sentence": "The members object is exposed and mutable (shared MEMBERS reference); the doc does not state it is exposed as T.members, and no test checks immutability.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The spirit lookup falls back from root.spirit to a global spirit; this reachable branch is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The doc claims 'a member it does not name is refused' and that the optional members may be left out; optional members passed as undefined/null values are not tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "run, since may be left out."
+      }
+    ]
   }
 }

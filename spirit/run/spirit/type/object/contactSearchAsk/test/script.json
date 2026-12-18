@@ -708,5 +708,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "bf214bddf1f23d48f490bf7537d7f27df63c0cc1e5749c0b14238cbc6af87a94",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541959738,
+      "executionTime": 29629,
+      "tokensIn": 11152,
+      "tokensOut": 1282
+    },
+    "gaps": [
+      {
+        "sentence": "isValid depends on the spirit object being loaded and throws when it is not; the failure branch is not tested and not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a contactSearchAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Member tests only provoke refusal with the object {x:1}; no other wrong types (number, string for booleans) are tried, and q's descriptionSelect rules (length, format) are never tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"q\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper only checks that some Error is thrown, not that it is the right error/message, so errors are not properly provoked; doc silent",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not mention the exposed ruleDescription's returned text, and no test checks its content for this script (only a general test checks length)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.contact.search asks for\"; }"
+      },
+      {
+        "sentence": "No test calls isValid with undefined or other garbage (NaN, function, boolean, nested); only null, a list, a string and a number are tried, and the doc does not say so",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc says defaultValue passes its check but does not state it returns an empty object; the test only checks it validates, not its content",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return {}; }"
+      },
+      {
+        "sentence": "The doc does not document the exposed `members` property as a tested contract, nor the test that members are exposed under the name members; the 'Its test' section is summarized loosely and does not list the loading test or the generic tests (timer, run folder, temp folder, process)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it holds its members under the one name members, as its verbs ask them"
+      },
+      {
+        "sentence": "The non-object test bundles four cases in one test, so a failure is not localized; the sloppiness is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "what is no object is refused: null, a list, a string, a number"
+      },
+      {
+        "sentence": "The unknown-member test would also pass if the type were refused for any other reason; and the doc does not state the error message is the checkArgs fault message",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "Doc claims the checks are made by spirit.checkArgs but no test verifies that delegation, and that a non-loaded spirit case is handled; the spiritOf fallback (root.spirit or global spirit) is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Optional-member claim is tested only by omitting all members at once, not each member individually, and the full-value test only uses default-like values (empty q, false)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FULL = {\"q\":\"\",\"keep\":false,\"mine\":false,\"relay\":false,\"seated\":false,\"blocked\":false};"
+      },
+      {
+        "sentence": "The doc claims the test loads the type 'as the node loads it', but the test only requires it via LOADER.requireScript; also browser use (facts browser true) is undocumented. The helper `no` and the null/array check are untested in their message content",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

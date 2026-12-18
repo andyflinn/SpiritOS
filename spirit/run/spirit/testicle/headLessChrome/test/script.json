@@ -777,107 +777,191 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b54ed2860bb0a8c3d3a95ffa75801e9a4db647f3ab1631b86ad7ab493000bcd8",
+    "hash": "80bf11c706b7769cc7351f82136929d4bb1cf67e642a8119ebc15adfe0791067",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797494723700,
-      "executionTime": 32379,
-      "tokensIn": 40188,
-      "tokensOut": 1774
+      "startTime": 1797539472835,
+      "executionTime": 70736,
+      "tokensIn": 44268,
+      "tokensOut": 2575
     },
     "gaps": [
       {
-        "sentence": "Facts list chromePage, sharedChrome and renewChrome as exposed, but the script does not export them. The spec says they are gone, so facts are stale or the mismatch is unexplained.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "module.exports = { standInOn: standInOn, takeNode: takeNode, providedNode: providedNode, providedPage: providedPage, standIn: standIn,"
-      },
-      {
-        "sentence": "Facts list tests that are not in the test file: 'a test that ends leaves no Chrome', 'a test that is killed leaves no Chrome', 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. Test titles in facts also differ (repo://lab/node/, chromePage). Facts and test file are mismatched.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "a test that ends leaves no Chrome of its own running"
-      },
-      {
-        "sentence": "Several exports have no spec entry: takeNode, appRuns, watchRuns, findChrome, runAsPage, pageSpirit, scratchRelay, scratchFaceRelay, freePort, sleep, WAIT. pageSpirit and runAsPage have no explanation of behaviour.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "function runAsPage(file, context, src) {"
-      },
-      {
-        "sentence": "scratchFaceRelay is exported and never tested in this file. It is also undocumented in the spec.",
-        "severity": 0.6,
-        "confidence": 0.6,
+        "sentence": "scratchFaceRelay is exposed but has no test and no doc line",
+        "severity": 0.7,
+        "confidence": 0.9,
         "quote": "async function scratchFaceRelay(o) {"
       },
       {
-        "sentence": "appRuns, watchRuns, findChrome, runAsPage and freePort (partially) have no test in this file and no spec line. The exceptions are freePort, used incidentally, and findChrome, passed as an argument.",
-        "severity": 0.5,
-        "confidence": 0.5,
+        "sentence": "runAsPage is exposed but neither tested nor documented",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "function runAsPage(file, context, src) {"
+      },
+      {
+        "sentence": "appRuns and watchRuns are exposed but neither tested nor documented",
+        "severity": 0.6,
+        "confidence": 0.9,
         "quote": "function watchRuns(root, name, opts) {"
       },
       {
-        "sentence": "The standIn test is red in facts (green: false), and the spec does not mark it as a known failure.",
+        "sentence": "pageSpirit is exposed and tested by three tests, but the doc never describes it",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "standIn stands an app's server in on a scratch node: its verb answers the fixed answer given"
+        "confidence": 0.9,
+        "quote": "test.run('pageSpirit runs a path it was told to load in the world"
       },
       {
-        "sentence": "No test calls the helpers with garbage arguments. Examples are standIn with a non-object answers value, publisher with undefined node, and scratchNode with bad options.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "findChrome is exposed and undocumented; it is used only as a throwaway argument to providedPage, which takes no parameter, so it is never really tested",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const p = await H.providedPage(H.findChrome());"
+      },
+      {
+        "sentence": "takeNode is exposed but has no doc entry and no direct test",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "takeNode: takeNode,"
+      },
+      {
+        "sentence": "No test calls the exposed functions with garbage arguments, e.g. standIn with a non-object, or publisher with a bad node",
+        "severity": 0.5,
+        "confidence": 0.8,
         "quote": "const verbs = answers && typeof answers === 'object' ? answers : {};"
       },
       {
-        "sentence": "The providedNode path using opts.before and opts.servers, which restarts the node and turns servers on, is documented but not tested in the test file.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (run && typeof opts.before === 'function') { await opts.before(run); await n.restart(); }"
+        "sentence": "Error paths are never provoked by the tests: the openPage errors and the pageOf timeout",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "return { error: 'the shared Chrome took no connection' };"
       },
       {
-        "sentence": "The spec says the owner starts the browser and the helper holds no way to start one, yet the script requires browserJob at module level and the --world mode calls browserJob.ensure(). This is not mentioned in the spec.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "findChrome() ? browserJob.ensure().then(null, function () { return null; })"
-      },
-      {
-        "sentence": "The providedPage test is only sloppily exercised: it passes an unused argument, findChrome(), and only the error path is tested. pageOf's timeout path, the OPEN_LIMIT_MS error branches and the connect failure are not tested.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const OPEN_LIMIT_MS = 5000;"
-      },
-      {
-        "sentence": "The spec says an ask made with SPIRIT_WORLD_ASK set is made by the provided node and page. The takeNode failure path, where the world cannot hand out a node and n.error is set, is not tested.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "n.error = 'the world could not hand out its node clean'"
-      },
-      {
-        "sentence": "The spec claims that a lab node 'takes the files under test, uncommitted edits'. Only the nested-in-lab test partly checks this, and the nested syncTree logic is undocumented.",
+        "sentence": "freePort, sleep, until and WAIT are exposed and undocumented (the doc mentions until's polling only in passing)",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.7,
+        "quote": "sleep: sleep, until: until, freePort: freePort"
+      },
+      {
+        "sentence": "facts lists the 'handed a node and a Chrome' test and the shared-Chrome page tests as red (green:false), and the doc does not say they fail",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "\"title\": \"a node and a Chrome are ready to hand on\",\n        \"green\": false"
+      },
+      {
+        "sentence": "Core scratchNode lab-node tests are red in facts and the doc does not record it",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "\"title\": \"scratchNode hands out a lab node: its tree lies under the node folder of labNodes\",\n        \"green\": false"
+      },
+      {
+        "sentence": "The doc claims an uncommitted checkout file is in the handed node; no test checks this (the nested-tree test plants in a lab tree, not the checkout)",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "a file the checkout has not committed is in the node it hands out."
+      },
+      {
+        "sentence": "The 'lab holds six personal nodes' test is not described in the doc",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "test.run('lab holds six personal nodes, personal1 to personal6, and its two relays'"
+      },
+      {
+        "sentence": "The 'no lab node is left locked' test is undocumented",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "test.run('no lab node is left locked once its holders ended'"
+      },
+      {
+        "sentence": "Nested-lab syncTree behaviour is reachable through scratchNode/scratchTree, is tested, but is not documented",
+        "severity": 0.5,
+        "confidence": 0.7,
         "quote": "if (LAB.nested) syncTree(RUN, lab.run);"
       },
       {
-        "sentence": "The spec says startNodeOn handles o.stdio and o.windowsHide. The test checks neither option.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "(o && o.stdio) ? { stdio: o.stdio } : {}"
-      },
-      {
-        "sentence": "The spec says freeTree deletes nothing. The script has a branch that rmSyncs a root outside the lab, which the spec does not mention and the test does not cover.",
-        "severity": 0.4,
-        "confidence": 0.4,
+        "sentence": "freeTree's deletion branch for non-lab roots, and its release() branch, are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.7,
         "quote": "if (x.root && !inLab) {\n    try { fs.rmSync(root, { recursive: true, force: true }); }"
       },
       {
-        "sentence": "The spec says the world takes the line reset. The script also handles SIGTERM, stdin end and close, and the KEEP list. Only the reset path is tested, and cleanup is untested.",
+        "sentence": "providedNode({before}) restart behaviour is claimed in the doc but no test passes before",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "providedNode({ before, servers }): a node handed a plant step runs it in the provided tree and restarts"
+      },
+      {
+        "sentence": "The claim that a reset removes a file whose name passes Windows' path limit is not tested",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "a reset removes even a file whose name passes Windows' old path limit."
+      },
+      {
+        "sentence": "The handed-node path (SPIRIT_MOUNT_BASE with shared:true) is not documented for scratchNode itself",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (process.env.SPIRIT_MOUNT_BASE && opts.shared === true) return handed(opts);"
+      },
+      {
+        "sentence": "The doc mentions chromePage, which does not exist in the script",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "chromePage, which starts the shared browser when none is there, is for runners and tests."
+      },
+      {
+        "sentence": "The doc says scratchTree blocks while every node is taken; no test verifies this",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "it waits\n  by blocking while every node is taken"
+      },
+      {
+        "sentence": "publisher.send's data argument is untested; only app is ever sent",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (data !== undefined) args.data = data;"
+      },
+      {
+        "sentence": "play's failure case (a step whose send fails gives false) and its ms timeout are untested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (!(await send(s.app, s.data))) { out.push(false); continue; }"
+      },
+      {
+        "sentence": "startNodeOn's o.stdio and o.windowsHide options are untested",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "process.on('SIGTERM', end);"
+        "confidence": 0.6,
+        "quote": "(o && o.windowsHide) ? { windowsHide: true } : {}"
+      },
+      {
+        "sentence": "The pageSpirit tests leave real given as a function, and the loaded map, untested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "const isReal = function (at) { return typeof opts.real === 'function' ? !!opts.real(at) : !!listed[at]; };"
+      },
+      {
+        "sentence": "providedNode servers activation is claimed in the doc but tested only via scratchNode with shared:true, never via providedNode",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "providedNode({ servers }) hands the node a runner provides (SPIRIT_MOUNT_BASE), those apps turned on"
+      },
+      {
+        "sentence": "The scratchNode release() and o.port options are documented but untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "`o.start: false` (no node yet), `o.port`, and\nanswers `start()`, `stop()`, `restart()`, `release()`"
+      },
+      {
+        "sentence": "The world's ask test says 'leaves it alone' but only checks a planted state file; the repair call on the first ask goes unverified",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "up = !!out.base && (clean || await reset().then(null, function () { return false; })) && (await REPAIR.repair(env)).alive === true;"
+      },
+      {
+        "sentence": "The sloppiness of the handed-node test is undocumented: its ps-based watch works only where ps exists, and the watch loop polls fixed 50 ms sleeps",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "execFileSync('ps', ['-eo', 'pid=,ppid=,args='],"
       }
     ]
   }

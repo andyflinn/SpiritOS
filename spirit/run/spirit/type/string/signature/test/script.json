@@ -627,5 +627,141 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e35116d0847efda0e214f9c61e3cb8e1fd386966b48bc1627d32ee3a1a97cbfa",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546898418,
+      "executionTime": 54911,
+      "tokensIn": 9244,
+      "tokensOut": 2721
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription is exposed but the doc never mentions it, and this suite never calls it. Only the general 1-128 byte check touches it.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "ruleDescription: function () { return 'a signature: 64 bytes in base64, 86 base64 characters and =='; }"
+      },
+      {
+        "sentence": "MAX_BYTES is exposed but has no doc line and no test. Nothing checks that it equals 88, the length of a valid signature.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "var MAX_BYTES = 88;"
+      },
+      {
+        "sentence": "FORM is exposed but has no doc line and no direct test of the regular expression object.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "FORM: FORM,"
+      },
+      {
+        "sentence": "The IIFE parameter root is never used, which is dead code. The doc does not mark it for removal.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "(function (root) {"
+      },
+      {
+        "sentence": "Facts list 11 required scripts, but the script requires nothing. This is a mismatch between facts and script.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "\"requires\": [ \"spirit/error/script.js\", ..."
+      },
+      {
+        "sentence": "Facts list four tests that are not in the test file, such as the run folder, temp folder, process and timer checks. This is a mismatch between facts and test.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The claim that this type is used 'for every signed argument on node and relay alike' is not verified by any test.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "one for every signed argument on node and relay alike"
+      },
+      {
+        "sentence": "The throw tests only check instanceof Error. The two distinct error messages are never asserted, so which branch threw is not verified. The doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc says a signature is what sign() makes. In fact isValid accepts any 86 base64 characters followed by ==, including non-canonical final characters and the all-'A' default. The doc overstates how strict the check is.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var FORM = /^[A-Za-z0-9+/]{86}==$/;"
+      },
+      {
+        "sentence": "Padding edge cases are untested: 86 characters with a wrong ending such as '=A' or '', or 87 characters plus '='. The cut-short test removes the padding and length together. This is sloppy coverage and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "s.slice(0, -4), s + 'AAAA'"
+      },
+      {
+        "sentence": "The load test is undocumented. It checks that the file exists and that isValid and defaultValue are functions.",
+        "severity": 0.2,
+        "confidence": 0.7,
+        "quote": "test.run('spirit/type/string/signature/script.js exists and loads'"
+      },
+      {
+        "sentence": "MAX_BYTES is never used inside the script, so it is dead there. The doc does not say whether it is an API value or marked for removal.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "MAX_BYTES: MAX_BYTES,"
+      },
+      {
+        "sentence": "Garbage arguments are only partly covered. There are no arrays, booleans, functions, String objects, symbols, or strings with whitespace or newlines around a valid signature. The newline case passes the regex because $ has no m flag, though that is a minor point.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "[undefined, null, 7, { sig: SIGNED[0] }].every(throws)"
+      },
+      {
+        "sentence": "The doc never documents defaultValue's actual value (86 'A' characters then ==), only that it passes. The content of defaultValue is not tested.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return 'A'.repeat(86) + '=='; }"
+      },
+      {
+        "sentence": "The doc does not document the exact error messages that isValid throws.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "no('a signature is 64 bytes in base64: 86 base64 characters, then ==');"
+      },
+      {
+        "sentence": "The non-string branch and the bad-form branch are not told apart in the tests. A non-string could reach FORM.test and still throw-pass on a different path. This is sloppy and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (typeof v !== 'string') no('a signature is a string');"
+      },
+      {
+        "sentence": "Facts say the script runs in the browser and is exposed at spirit.type.string.signature.*. The script itself only assigns module.exports and attaches nothing to root or window. The doc does not explain how it is reached in the browser.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+      },
+      {
+        "sentence": "The goal and Andy quote provenance in the doc is not verifiable by any test.",
+        "severity": 0.1,
+        "confidence": 0.4,
+        "quote": "(goal/G49.25, Q13; Andy: \"i agree to a signature type.\")"
+      },
+      {
+        "sentence": "The public-key test depends on the format of relayAuth's public key. That coupling is undocumented and the key format is not checked.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "return throws(auth.generateIdentity('zzKey').publicKey) || false;"
+      },
+      {
+        "sentence": "The six-signature test is coupled to relayAuth's output length. It never asserts that the signatures are 88 characters, or ties them to MAX_BYTES.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "if (!T || SIGNED.length !== 6) return false;"
+      }
+    ]
   }
 }

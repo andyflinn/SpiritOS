@@ -659,5 +659,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "723ecb058b2049fe6c9d9976f1c1829136c0c25cb157713fa81925d3411a902f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546841027,
+      "executionTime": 28231,
+      "tokensIn": 9476,
+      "tokensOut": 1187
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription is exposed and reachable but no test in the suite calls it, and the doc only lists it as a property that exists. Its text ('empty for none, else ...') is untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "ruleDescription: function () { var D = baseType(); return 'empty for none, else ' + (D ? D.ruleDescription() : 'a route'); }"
+      },
+      {
+        "sentence": "The doc does not say that isValid throws when spirit.type.string.route is not loaded yet. This reachable error branch is untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (!D) no('a route select needs spirit.type.string.route, not loaded yet');"
+      },
+      {
+        "sentence": "The error branch for the missing base type is never provoked by any test, so it is unverified",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!D) no('a route select needs spirit.type.string.route, not loaded yet');"
+      },
+      {
+        "sentence": "The doc claims 'it loads and is an object with defaultValue, ruleDescription and isValid'. The test only checks that it is an object, not the three members",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return (!!T && typeof T === 'object') || false;"
+      },
+      {
+        "sentence": "The doc never mentions that isValid delegates to route.isValid for any non-empty value, nor the async or sync loading of the base route type through requireScript. The fallback when the base type is missing is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (asked && typeof asked.then === 'function') asked.then(function (m) { DESC = m; }, function () {  }); else DESC = asked;"
+      },
+      {
+        "sentence": "There are no tests with garbage arguments such as undefined, objects, arrays, booleans, or very long strings, and the doc does not note this. Cases such as a trailing dot or uppercase are also not covered",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[\"two words\", \"a..b\", \".a\", 5, null]"
+      },
+      {
+        "sentence": "The refusal test lumps several invalid inputs into one 'every' check. It does not say which input failed, and it only checks for an Error instance, not the message. The sloppiness is not documented",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "return [\"two words\", \"a..b\", \".a\", 5, null].every(throws) || false;"
+      },
+      {
+        "sentence": "The doc lists 'a single word and dotted routes' but the tests use specific examples that are not named in the doc. The tests 'exists and loads', 'isValid answers true' and 'throws' are not quoted by title. Extra checks like the boolean true strictness are not mentioned in the doc",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "isValid answers true, the boolean, for \"\", \"get\", \"chat.add\", \"item.files.add\""
+      },
+      {
+        "sentence": "The doc says nothing about the general tests that cover this type, such as the Select tests that it requires its base type and has its own ruleDescription",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "every <type>Select.js has a ruleDescription() of its own, not its <type>.js's"
+      },
+      {
+        "sentence": "The doc does not mention that the script requires '../../../script.js' under node, or the missing-base-type fallback in ruleDescription ('a route')",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "D ? D.ruleDescription() : 'a route'"
+      }
+    ]
   }
 }

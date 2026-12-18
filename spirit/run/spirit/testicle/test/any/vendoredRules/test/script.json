@@ -452,101 +452,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0e34d1f486838de8af3e222f37136a3085f528d4f63f20da2bad38d04e303c08",
+    "hash": "9fd0db5bee43693cdd4af2c9f5b0fc17240e015471f8d6f75f0894738c48acf9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797458882918,
-      "executionTime": 29442,
-      "tokensIn": 10040,
-      "tokensOut": 1598
+      "startTime": 1797540032159,
+      "executionTime": 31601,
+      "tokensIn": 10513,
+      "tokensOut": 1664
     },
     "gaps": [
       {
-        "sentence": "The spec never mentions the every() whole-repo checks (no tracked file names spirit/run/node_modules, .gitignore holds no exception, no code skips node_modules by its own name), and no test exercises them.",
+        "sentence": "Only one of the rule's titled checks is exercised by the test; the other per-file check is never run or planted, so it is untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.run('its code skips no node_modules by its own name', 0.4, function () {"
+      },
+      {
+        "sentence": "The whole-repo checks (every(), run when no argument is given) have no test and no doc line",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "test.over('no tracked file of the repository names spirit/run/node_modules', 0.4"
       },
       {
-        "sentence": "The 'its code skips no node_modules by its own name' check in oneFile is undocumented in the spec and never tested by the test file (no planted script containing a 'node_modules' string).",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "test.run('its code skips no node_modules by its own name', 0.4"
-      },
-      {
-        "sentence": "The .gitignore check is neither documented nor tested; also its `|| false` logic is odd.",
+        "sentence": "The .gitignore check is neither tested nor documented",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "test.run('.gitignore holds no exception for spirit/run/node_modules'"
+        "quote": "test.run('.gitignore holds no exception for spirit/run/node_modules', 0.4"
       },
       {
-        "sentence": "The spec claims 'The old name is built in the test', but the test writes the literal 'spirit/run/node_modules' in the BREAKS plant, so the claim is untrue about the test.",
+        "sentence": "The check that no walker skips node_modules by its own name is neither tested nor documented; the doc only mentions the single 'names no spirit/run/node_modules' rule",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "// it stood in spirit/run/node_modules\\nmodule.exports = {};"
+        "quote": "no code skips node_modules by its own name: every walker reads fileSystem.js's VENDORED_FOLDERS"
       },
       {
-        "sentence": "The NODE_MODULES_ON_PURPOSE exemption (job/engine and fs/server test files are skipped) is not documented or tested.",
+        "sentence": "The doc says nothing about the 'its code skips no node_modules by its own name' per-file rule; the whole doc covers only the first rule",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "const NODE_MODULES_ON_PURPOSE = /^spirit\\/run\\/spirit\\/(job\\/engine|fs\\/server)\\/test\\/script\\.(js|md)$/;"
+        "quote": "OWN_NODE_MODULES_SKIP = /['\"]node_modules['\"]/"
       },
       {
-        "sentence": "The facts list three tests (leaves nothing new in run folder, no temp folder behind, no process behind) that are not in the test file and not in the spec; the test/facts mismatch is undocumented.",
+        "sentence": "The NODE_MODULES_ON_PURPOSE exemption (fs/server and job/engine tests) is not tested; the doc mentions only the fs/server test, while the script also exempts job/engine, so the doc is untrue about the script",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "confidence": 0.6,
+        "quote": "/^spirit\\/run\\/spirit\\/(job\\/engine|fs\\/server)\\/test\\/script\\.(js|md|json)$/"
       },
       {
-        "sentence": "The unforbidden() mechanism, which blanks own-folder forbidden names, is undocumented and untested; the test passes forbids {} so it is never exercised.",
+        "sentence": "The titlesOut/quotesTitles handling for files that quote titles is documented but never tested in this test file",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "function unforbidden(rel, text) {"
+        "confidence": 0.6,
+        "quote": "TITLES.quotes(inRepo[f]) ? TITLES.out(text) : text"
       },
       {
-        "sentence": "The test only checks that appliesTo is a function; it never calls it. appliesTo always returns true, which is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-      },
-      {
-        "sentence": "No test calls checks with garbage arguments such as a nonexistent path, or no path (every mode), nor with the .html or non-js file extension; the spec does not say what happens.",
+        "sentence": "The doc claims the old name is built in the test, but the test writes the literal 'spirit/run/node_modules' in BREAKS",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (!arg) every();\nelse if (full) oneFile();"
+        "quote": "// it stood in spirit/run/node_modules"
       },
       {
-        "sentence": "The test is sloppy: verdict returns null for a missing test or an error, and the test treats this the same as red/false. A weak check is not documented, and the test tolerates a thrown error.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
-      },
-      {
-        "sentence": "The script has path resolution through three bases (absolute, RUN, REPO) and falls back silently when the file is not found. This is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)])"
-      },
-      {
-        "sentence": "Dead or unused code: the `ARGS` ternary, unused `inRepo` fallbacks, `tools.forbids || {}`, and the `bare` branch of codeLinesMatching (never called with bare true) are not marked for removal.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function codeLinesMatching(rel, re, bare) {"
-      },
-      {
-        "sentence": "The spec states the forbids list but never says what it contains (spirit/run/node_modules); the test only checks that it is an array.",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "The forbids export is checked only as an array; its content ['spirit/run/node_modules'] and its effect via unforbidden are untested and undocumented; the test passes forbids as {}",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "const FORBIDS_NAMES = ['spirit/run/node_modules'];"
       },
       {
-        "sentence": "The unquoted() helper's handling of md/txt/json files (blanking quoted strings, so quoted mentions are allowed) is neither documented nor tested.",
+        "sentence": "Weak test: the exports check only verifies types, not that appliesTo returns true; appliesTo is dead-simple but never called",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "typeof RULE.appliesTo === 'function'"
+      },
+      {
+        "sentence": "No test passes garbage arguments to checks (undefined or non-string path, nonexistent file); the code silently does nothing when the file is not found",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "else if (full) oneFile();"
+      },
+      {
+        "sentence": "A path that doesn't resolve to a file silently registers no tests; this is not provoked or documented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!arg) every();"
+      },
+      {
+        "sentence": "The test does not check that the .html/.md/.json files are judged, nor that the HTML branch of the code check runs; only a js planted file is used",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return /\\.(md|txt)$/.test(src) ? src.replace(/\"[^\"]*\"/g, blank) : src;"
+        "quote": "if (/\\.(js|html)$/.test(rel)) {"
+      },
+      {
+        "sentence": "The doc says the module's checks were moved from the general rules, but the script has no exposed functions and the doc doesn't describe the 'checks' signature or the every()/oneFile() modes",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
+      },
+      {
+        "sentence": "The doc lists the RULE_TITLE green/red tests but the facts list generic tests (no sleeps, leaves no temp) that the doc does not mention",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "no test sleeps on a fixed timer"
+      },
+      {
+        "sentence": "Dead code: the unused tools parameters and the 'inRepo' helper; the 'spirit' tools and E.elementFiles failure path are untested; the '|| false' idiom is redundant",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       }
     ]
   }

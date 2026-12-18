@@ -529,113 +529,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "e63837ba9700fe30713ca3a9a9bcd210d3dd074fe0a2c4c4ac136e2a46bca1a1",
+    "hash": "bbec674eb185fdd088b0a3207636d412952f53316739caa79effbf0b3963e5ba",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797458851093,
-      "executionTime": 31363,
-      "tokensIn": 13587,
-      "tokensOut": 1645
+      "startTime": 1797539999385,
+      "executionTime": 32094,
+      "tokensIn": 17507,
+      "tokensOut": 1566
     },
     "gaps": [
       {
-        "sentence": "Spec does not document the face rule, yet the script and tests (face keeps, no face, face gone) cover it",
+        "sentence": "The face rule is tested but not documented in the spec",
         "severity": 0.5,
-        "confidence": 0.8,
+        "confidence": 0.7,
         "quote": "for every type file that names a face, the face is an element script that exists"
       },
       {
-        "sentence": "Spec does not document app type folders (a type/ folder under any folder), though the script and tests handle them",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "it applies to a type file under an app's own type folder"
+        "sentence": "Many checks in the script have no test and the spec does not mention them: defaultValue isValid on own default, ruleDescription 1-128 bytes, object shape check",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "for every type file, isValid answers true for its own defaultValue()"
       },
       {
-        "sentence": "Spec omits most rules in checks (defaultValue/isValid/ruleDescription shape, default is valid, ruleDescription 1–128 bytes). None of them has a planted keeping/breaking test",
+        "sentence": "The Select rules (descriptionSelect/fileSelect exist, line files gone, takes '', same as base, own ruleDescription) are neither tested nor documented",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "for every type file, ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes"
-      },
-      {
-        "sentence": "Select rules (siblings, '' accepted, own ruleDescription, throws where base throws) are undocumented and have no planted test",
-        "severity": 0.6,
-        "confidence": 0.8,
+        "confidence": 0.6,
         "quote": "every <type>Select.js takes \"\", and its defaultValue() is \"\""
       },
       {
-        "sentence": "New rules (IDNew sibling, requires base, throws for number/object/true, own ruleDescription) are undocumented and have no planted test",
+        "sentence": "The New rules (IDNew exists, requires sibling, throws for number/object/true, own ruleDescription) are neither tested nor documented",
         "severity": 0.6,
-        "confidence": 0.8,
+        "confidence": 0.6,
         "quote": "every <type>New.js takes what its <type>.js takes, and throws for a number, an object and true"
       },
       {
-        "sentence": "Existence rules (descriptionSelect/fileSelect present, line files gone, IDNew present) are undocumented and untested by plant",
+        "sentence": "The spec says the test is only for null/undefined throwing, but the module also checks object shape, defaultValue validity and ruleDescription; the doc does not list these, and no test provokes their failure",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "spirit/type/string/line.js and lineSelect.js are gone"
+        "confidence": 0.5,
+        "quote": "typeof T.ruleDescription === 'function'"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process') that are not in the test file; the mismatch is undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "No test calls appliesTo or checks with garbage arguments (numbers, objects, undefined paths, backslash or ./ paths); path normalisation is untested and undocumented",
+        "sentence": "Tests for appliesTo with an app's own type folder, face rule, and placement are not all listed in spec requirements (app type test not documented)",
         "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.5,
+        "quote": "it applies to a type file under an app's own type folder"
+      },
+      {
+        "sentence": "No test calls appliesTo or checks with garbage arguments (numbers, objects, undefined paths, backslashes, ./ prefix, spirit/run/ prefix)",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "String(scriptPath).replace(/\\\\/g, '/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
       },
       {
-        "sentence": "The git-tree test 'the planted run is a git tree' is undocumented and is the only guard for the git-based tests, which silently depend on git",
-        "severity": 0.3,
+        "sentence": "The users() scan paths (code scanning, type members scan, JSON request/reply, VENDORED_FOLDERS skip, manifest parse failure) are tested only partly: no test for a type named by code or by another type's members, and a type nobody names is not tested",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "test.run('the planted run is a git tree', 0.2"
+        "quote": "if (!u.length) return true;"
       },
       {
-        "sentence": "The 'asked' branch is untested: asking for a specific file filters the targets and returns early for a non-type path. It is not documented",
+        "sentence": "The spec claims a type nobody names keeps the rule, but no test verifies it",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (asked && !isTypeTree(asked)) return;"
+        "quote": "A type nobody names keeps the rule."
       },
       {
-        "sentence": "The unforbidden helper's 'own' directory logic (dirname/basename script.js or dir/test/) is only tested for the script.js case, never for the test/ branch. Undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "r.indexOf(dir + '/test/') === 0"
-      },
-      {
-        "sentence": "The planted test harness replaces test.over with a custom runner, so the over-case behaviour is weakly tested. With a null file list the verdict is false, so the 'keeps' tests can pass vacuously",
+        "sentence": "The git-tracked-file check of the name rule is only tested with a planted tree; the test for 'the planted run is a git tree' is undocumented and the name rule's git failure path (execFileSync throws) is not handled or tested",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "if (!Array.isArray(l)) return false;"
+        "quote": "require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard']"
       },
       {
-        "sentence": "Tests only check the planted type's typeof/null handling; the 'RULE_TITLE' tests don't prove that undefined is checked separately from null. Sloppy and undocumented",
+        "sentence": "Spec doesn't document that malformed manifest.json is treated as non-intrinsic (intrinsic false), and no test covers it",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (v === null || v === undefined) throw new Error('none')"
+        "quote": "try { m = JSON.parse(fs.readFileSync(path.join(RUN, dir, 'manifest.json'), 'utf8')); } catch (e) { m = null; }"
       },
       {
-        "sentence": "The 'exposed' list is empty while the module exports five members. The spec covers them but says nothing of the underTest exclusion (test files are skipped), which is untested",
+        "sentence": "Spec lists facts tests ('leaves nothing new in the run folder', 'no process behind', 'no temp folder') and general tests not described in the spec; test file lacks them (they come from general suites)",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "&& !underTest(rel)"
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
       },
       {
-        "sentence": "The unused SPIRIT constant and the unused `ARGS` indirection/`FORBIDS_NAMES` constant are dead code not marked for removal",
+        "sentence": "The test file's 'the planted run is a git tree' is weak, and the test harness's fake T.over swallows errors, making failures indistinguishable (sloppy verdict returns null)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "Unused/dead code: the SELECTS/NEWS 'selects' helper `typeDirs` filters, `ownerOf` fallback, `FORBIDS` unforbidden only own path; `LOADER` unused default; `ARGS` redundant; not marked for removal",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const SPIRIT = require('../../../../script.js');"
-      },
-      {
-        "sentence": "The spec claims the module is the typeRules part of spirit/test, but the script has additional rules (name rule, Select, New) that go beyond a single part, which is undocumented",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "the part `typeRules` of the old -general runner"
+        "confidence": 0.2,
+        "quote": "const ARGS = scriptPath ? [scriptPath] : [];"
       }
     ]
   }

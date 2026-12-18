@@ -956,5 +956,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "388c3da2879f41514f770c3a2a936c5783a2fab43af5192d8715f8e82c14b6a6",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797540741590,
+      "executionTime": 16454,
+      "tokensIn": 15975,
+      "tokensOut": 3962
+    },
+    "gaps": [
+      {
+        "sentence": "defaultValue is exposed but no test calls it, so its return value false is never checked",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "defaultValue: function () { return false; },"
+      },
+      {
+        "sentence": "ruleDescription is exposed but no test calls it or checks its text",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "ruleDescription: function () { return 'a boolean: true or false'; },"
+      },
+      {
+        "sentence": "facts lists four unique tests (run folder, temp folder, process, fixed timer) that do not exist in the test file, which has only three run calls",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "test.run('isValid throws an error for 1, 0, 'yes', '', 'true', null, undefined', 0.4, ..."
+      },
+      {
+        "sentence": "the doc lists only two judged claims and omits the four cleanup tests that facts reports as unique to the script",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "It exists and loads; isValid answers true for true, false; isValid throws an error for 1, 0, 'yes', '', 'true', null, undefined."
+      },
+      {
+        "sentence": "the exists-and-loads test only checks that T is an object, so a missing or renamed isValid, defaultValue or ruleDescription still passes",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "return (!!T && typeof T === 'object') || false;"
+      },
+      {
+        "sentence": "the throws list gives no object or non-primitive garbage: new Boolean(true), NaN, [], {} and similar are untested",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "[1, 0, 'yes', '', 'true', null, undefined].every(throws)"
+      },
+      {
+        "sentence": "the throws helper accepts any Error, so a TypeError from a bug counts as the required rejection; no error message is checked against the script's 'a boolean is true or false'",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "the script's browser branch (window) is reachable and facts marks browser:true, but no test or doc line covers it",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "the doc does not mention the defaultValue, ruleDescription and isValid exposed names (spirit.type.boolean.*) listed in facts",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription)"
+      },
+      {
+        "sentence": "facts lists requires (error, fs, grant, server, and others) but the script has no require call at all",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "module.exports = T;"
+      },
+      {
+        "sentence": "no test calls defaultValue or ruleDescription with garbage arguments, so the garbage-argument check is absent for them",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return false; },"
+      },
+      {
+        "sentence": "the doc claims the type is judged by typeRules, but its own test never checks the cross-file property that isValid accepts defaultValue()",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "judged by\n`spirit/testicle/test/any/typeRules/script.js`."
+      },
+      {
+        "sentence": "the no() helper's error message is never asserted, so the message text is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function no(why) { throw new Error(why); }"
+      },
+      {
+        "sentence": "the exists-and-loads test calls require on spirit/script.js and then ignores its result inside a silent catch, which hides load errors",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+      },
+      {
+        "sentence": "the doc's goal reference goal/G48.4 and its quoted box text are not checked by any test or verifiable against the script",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(goal/G48.4)"
+      },
+      {
+        "sentence": "the doc does not state that the file is loaded through spirit.requireScript or that it runs under 'use strict'",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "'use strict';"
+      }
+    ]
   }
 }

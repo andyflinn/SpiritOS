@@ -679,5 +679,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "bb1cd0d3284c293e4584540e66a175473c7aebff082d70acece29a3a3f69f977",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542074358,
+      "executionTime": 29952,
+      "tokensIn": 10577,
+      "tokensOut": 1428
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls ruleDescription at all, beyond checking it is a function; its returned text is never verified though the doc lists it as a requirement.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "Error path where spirit object or checkArgs is not loaded is reachable in the script but never tested nor documented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "a deleteAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The anID fallback branch (hard-coded literal ID when ID type is not loaded) and lazy loading are reachable but undocumented and untested; likely dead or unverified code.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return ID_TYPE ? ID_TYPE.defaultValue() : 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '='"
+      },
+      {
+        "sentence": "The spec claims the test checks 'values that are no object' but the test only covers null, list, string and number, not undefined, boolean, or function; no garbage-argument tests for undefined/NaN etc.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Test for bad member values uses only {\"x\":1}; the spec says 'each member that some value breaks', but only a single bad object value is tried, with no wrong-type primitives, empty strings, malformed IDs or paths — sloppy and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"key\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc never mentions the exposed `members` property as an exported item (only describes members in prose); the exposed `ruleDescription` return value is not documented or tested for content.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.grant.delete asks for\"; }"
+      },
+      {
+        "sentence": "Test 'a member it does not name is refused' only checks that an Error is thrown, not that the message/cause is the unknown member; errors not properly provoked or distinguished (any throw passes, e.g. missing spirit).",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc does not document the tests in the facts for the generic suites (no timer sleeps, leaves nothing in run folder, no temp folder, no process) which apply to this script's test.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Facts list tests (no temp folder, no process, no fixed timer, nothing in run folder) that are not in the test file; mismatch between facts and test file.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "Spec claims defaultValue passes its own check, but default path \"spirit\" and fallback key are not checked for specific values; test only checks validity, not the default's shape.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"path\": \"spirit\""
+      },
+      {
+        "sentence": "Doc claims about goal/G49.70 and relation to spirit.grant.delete are not verified by any test; the type is never exercised with the actual verb.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "The request type of spirit.grant.delete (goal/G49.70"
+      },
+      {
+        "sentence": "Test for a missing member does not test extra checks like that required members of empty object are refused, and the tests rely on the spirit.checkArgs which is not tested here; the delegation is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "Doc says the test file is './script.js' and says it checks the type 'as the node loads it', but the test is loaded through the LOADER requireScript and also checks file existence; doc is vague about the 'exists and loads' test and the members-name test.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

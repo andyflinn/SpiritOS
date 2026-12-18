@@ -671,5 +671,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "82c6e6573f9d9b2069fd9eab81f1f88d7226ff0c13464d3cf1f340efc0ef4c9b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543294324,
+      "executionTime": 28606,
+      "tokensIn": 9986,
+      "tokensOut": 1201
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid throws when the spirit object or checkArgs is not loaded. No test provokes this branch.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a labHandAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc says ruleDescription is part of the type, but no test checks its return value. Its text is not documented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.testicle.lab.hand asks for\"; }"
+      },
+      {
+        "sentence": "The doc does not document `members` as an exposed item, although the script exposes it and a test checks it (the doc only says members are judged by checkArgs).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The sloppy test for a bad files member only tries {\"x\":1}. It does not show which fault was raised, and any Error counts, so a refusal for the wrong reason would pass. The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"files\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test helper `throws` accepts any Error, so a missing-spirit error would pass the refusal tests for the wrong reason. The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "No test calls isValid with garbage arguments such as undefined, no argument, NaN, functions or nested garbage. Only null, [], 'x' and 7 are tried, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "defaultValue is only tested through isValid. No test checks that it returns a fresh object each call or that it equals {files:{}}.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"files\":{}}; }"
+      },
+      {
+        "sentence": "The doc says the test checks 'each member that some value breaks given such a value'. There is only one such check, for files, and it uses a single bad value.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "and each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "The doc does not mention the general tests that also cover the script: no leftover files, no processes left behind, and the type-file conventions (isValid throws for null/undefined, ruleDescription length). The test file does not contain them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc says the test loads the type 'as the node loads it', but the test loads it through LOADER.requireScript. The browser branch of the script (window root) is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The script's spiritOf fallback to a global `spirit` is reachable but undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "typeof spirit !== 'undefined' ? spirit : null"
+      },
+      {
+        "sentence": "The doc does not say that isValid on a valid value returns true. The tests only check this indirectly, and the doc does not mention that the checkArgs faults are passed through as the error message.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (fault) no(fault.message);"
+      }
+    ]
   }
 }

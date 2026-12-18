@@ -452,107 +452,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "084ff1624351383a20a0c863a63be59d32d74fc42966b73e50c3071cbd353f01",
+    "hash": "e06101ca03b50c1297ba81e127ae2ae8ee0e7a990af50dfd917af51f717c8ed7",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797458250932,
-      "executionTime": 30245,
-      "tokensIn": 12767,
-      "tokensOut": 1534
+      "startTime": 1797539755516,
+      "executionTime": 31894,
+      "tokensIn": 13041,
+      "tokensOut": 1669
     },
     "gaps": [
       {
-        "sentence": "Only one of the ~70 checks (the manager createApp rule) is tested; all other file-presence, gone, interface and requires checks have no test, and the doc doesn't say so",
+        "sentence": "Spec does not document the large set of 'is there' / 'is gone' file-tree checks (api.js gone, grant, bundle, peer, console, etc.), which are the bulk of the script",
         "severity": 0.7,
         "confidence": 0.8,
-        "quote": "test.run('spirit/app/manager/script.js is the manager: it holds createApp'"
+        "quote": "test.run('spirit/job/engine/script.js is there', 0.2, function () { return inTree('spirit/job/engine/script.js') || false; }"
       },
       {
-        "sentence": "Doc claims only the manager rule and the two jobs; most checks (job engine, grant, peer, console, contact verbs, bundle, removed files) are undocumented",
-        "severity": 0.6,
+        "sentence": "Spec claims the app server's script requires the process job; no test plants spirit/server/app/script.js, so the check is unverified",
+        "severity": 0.5,
         "confidence": 0.8,
-        "quote": "test.run('spirit/job/engine/script.js is there'"
+        "quote": "requiresProcessJob('spirit/server/app/script.js')"
       },
       {
-        "sentence": "The two jobs' rules (publishdata, cognitive gaps) are claimed in the doc but no test verifies them",
+        "sentence": "Spec claims the testicle publishdata and gaps job folders hold specific files and old folders are gone; tests never exercise these checks, planted or otherwise",
         "severity": 0.6,
         "confidence": 0.8,
         "quote": "spirit/app/testicle/cognitive/job/gaps/element/script.js is there"
       },
       {
-        "sentence": "The 'spirit/app/script.js is the interface' check (verbs search, active, label, icon, no createApp) is untested and undocumented",
+        "sentence": "Contact interface check (thirteen verbs) is undocumented and untested",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "is the contact branch\\'s interface: the same thirteen verbs as before"
+      },
+      {
+        "sentence": "The app and job interface checks (search/active/label/icon; search/get/create/cancel/delete, no installJobs) are undocumented and untested by planting",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "spirit/job/script.js is the interface: it names the verbs search, get, create, cancel and delete, and holds no installJobs"
+      },
+      {
+        "sentence": "Job engine installJobs check undocumented and untested",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "it names the verbs search, active, label and icon, and holds no createApp"
+        "quote": "spirit/job/engine/script.js is the engine: it holds installJobs"
       },
       {
-        "sentence": "The job engine/interface checks (installJobs, verbs search/get/create/cancel/delete) are untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "it names the verbs search, get, create, cancel and delete, and holds no installJobs"
-      },
-      {
-        "sentence": "Contact interface 'same thirteen verbs' check is untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "the same thirteen verbs as before"
-      },
-      {
-        "sentence": "Checks that server/app and spirit/script.js require processJob by path are untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "requires spirit/job/processjob/script.js by its path"
-      },
-      {
-        "sentence": "Facts lists tests (leaves nothing new in run folder, no temp folder, no process behind) that are not in the test file; mismatch between facts and test file",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Doc says 'Given no file'; script silently skips all checks when a scriptPath is given, and no test covers the with-file case or garbage arguments",
+        "sentence": "Facts list tests not in the test file (leave-nothing, no-sleep, no-temp, no-process); only 4 test.run in file plus the 3 listed are general. The test file also has 5 tests while facts list only 3 unique ones, omitting the two spirit.js tests",
         "severity": 0.4,
         "confidence": 0.6,
+        "quote": "a planted spirit.js that requires spirit/job/processjob/script.js by its path keeps the rule"
+      },
+      {
+        "sentence": "The test file's two spirit.js process-job tests are missing from facts' unique test list, a mismatch",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "a planted spirit.js that requires the job by an old spelling, processJob, is red"
+      },
+      {
+        "sentence": "Tests do not call checks with a garbage scriptPath or non-empty file argument; the branch with ARGS[0] set (no checks) is never tested",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "if (!String(ARGS[0] || '')) {"
       },
       {
-        "sentence": "Doc does not document the test 'it hands out appliesTo...' details such as forbids being ['spirit/client/packet.js'] and appliesTo always true; forbids export undocumented",
-        "severity": 0.4,
+        "sentence": "Spec's 'given no file' only; the behavior when a file is given (no tests registered) is undocumented",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "const FORBIDS_NAMES = ['spirit/client/packet.js'];"
+        "quote": "const ARGS = scriptPath ? [scriptPath] : [];"
       },
       {
-        "sentence": "appliesTo ignores its argument and always returns true; this is untested and undocumented",
-        "severity": 0.3,
+        "sentence": "Test for 'is red' checks only a missing createApp, with the breaks fixture a mere empty module; the comment-stripping codeText behaviour (createApp inside a comment) is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "replace(/\\/\\*[\\s\\S]*?\\*\\//g, '')"
+      },
+      {
+        "sentence": "Facts show no exposed functions though the module exports appliesTo and checks; the spec only mentions appliesTo behaviour (always true) nowhere; the test only checks typeof",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "Sloppy test: the 'breaks' plant omits the createApp name only; the verdict helper returns null on error, so a thrown error is not distinguished; only one rule exercised and the sloppiness is undocumented",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+        "sentence": "The forbids list 'spirit/client/packet.js' is undocumented and tested only as an array",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const FORBIDS_NAMES = ['spirit/client/packet.js'];"
       },
       {
-        "sentence": "Gone-checks include a vulgar-named path 'fuckingGarbage' and legacy removals; these are undocumented and the spec says moved rules but includes no list",
+        "sentence": "The processjob test only plants spirit/script.js using requireOne; requireScript variant and the case-sensitive regex are untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(?:requireScript|requireOne)"
+      },
+      {
+        "sentence": "Spec says the check goal is the 'goal/G49.27' split but the script contains profane naming and the dead 'fuckingGarbage' path check is undocumented",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "spirit/fuckingGarbage/apiTreeIndex/script.js is gone"
       },
       {
-        "sentence": "Spec says the test header 'exposed' is empty though the module exports appliesTo, checks, etc.; facts shows exposed [] so exported functions have no doc line per function",
-        "severity": 0.3,
+        "sentence": "Unused SH/shPath helpers and unused 'tools.spirit' dependency; the 'requires' in facts mention many modules the script does not require (facts mismatch)",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
-      },
-      {
-        "sentence": "codeText comment-stripping helper is regex-based and can mis-strip (e.g. URLs, strings containing //); the weakness is untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "replace(/(^|[^:\\'\"])\\/\\/.*$/gm, '$1')"
+        "quote": "const SPIRIT = require('../../../../script.js');"
       }
     ]
   }

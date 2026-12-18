@@ -503,125 +503,179 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c144bd010ec9965e34a934c093cbb4730d1339914dc95ea6282e992889596f80",
+    "hash": "b1b31fa0df304a7efb592d1bab4d9b2f2324b5a6a55b550d2b682096c1237460",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797495329739,
-      "executionTime": 31762,
-      "tokensIn": 14126,
-      "tokensOut": 1746
+      "startTime": 1797540604903,
+      "executionTime": 61832,
+      "tokensIn": 14802,
+      "tokensOut": 3336
     },
     "gaps": [
       {
-        "sentence": "Doc says own is true, but the script and test say own is false (it takes the node it is handed)",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "own true (it turns the apps of its scripts on in its copy"
+        "sentence": "The doc says own is true. The script exports own: false, and the test asserts own === false.",
+        "severity": 1,
+        "confidence": 1,
+        "quote": "own `true` (it turns the apps of its scripts on in its copy"
       },
       {
-        "sentence": "Doc claims titles like 'the world: the product scripts...' and 'on the node: it loads...' but the script's titles differ ('more than a hundred product scripts are found...', 'on the node, the script loads...')",
+        "sentence": "The doc says a script stands at spirit.required.<path>. The script and test titles say spirit.<path minus spirit>.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "each answers spirit.requireScript at once and stands at spirit.required.<its path>"
+      },
+      {
+        "sentence": "The whole-tree titles in the doc do not match the script's titles.",
         "severity": 0.6,
-        "confidence": 0.8,
+        "confidence": 0.9,
         "quote": "*the world: the product scripts, each required alone on the node and on a page*"
       },
       {
-        "sentence": "Facts lists test titles (own true, 'it leaves nothing new in the run folder', 'a copy of the tree with a node of its own', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file; the file's titles differ (mismatch between facts and test)",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "it hands out appliesTo, its resource node, own true, its forbids and checks"
-      },
-      {
-        "sentence": "Doc says it stands at spirit.required.<path>, script title says spirit.<path minus spirit>",
+        "sentence": "Facts list four tests as unique to this script, but the test file does not contain them.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "stands at spirit.required.<its path>"
+        "confidence": 0.9,
+        "quote": "\"title\": \"it leaves no process behind\""
       },
       {
-        "sentence": "Whole-tree checks (more than a hundred scripts, some load, all answer at once, no pollution) are not tested by the test file, and the 200 ms timer / 20s claims aren't verified",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "test.run('more than a hundred product scripts are found"
+        "sentence": "The no-argument whole-tree branch (productScripts and the seven aggregate checks) is never exercised by the test. The doc does not note this.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "if (!rel) {"
       },
       {
-        "sentence": "Facts lists 'it leaves no temp folder behind' and 'it leaves no process behind', which the test file does not contain",
+        "sentence": "The program path (a process that ends having loaded) is untested, although the doc claims it passes.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "The program case (process ends with nothing thrown) passes and is untested by any planted script; whole-tree leaves it unjudged",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.9,
         "quote": "if (r.program) return true;"
       },
       {
-        "sentence": "A script that fails to load (err) is never planted and tested; error path not provoked",
+        "sentence": "The doc says the copy of the tree is the module's, made once. The script uses the tree of the node it is handed and makes no copy.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "the copy of the tree is the module's, made once for the run"
+      },
+      {
+        "sentence": "The doc says a failing script fails 'saying why'. The script only returns false and gives no reason.",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.8,
         "quote": "if (r.err) return false;"
       },
       {
-        "sentence": "No test passes garbage arguments to appliesTo/checks (undefined, non-string scriptPath, missing tools)",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "const rel = String(scriptPath || '');"
-      },
-      {
-        "sentence": "Doc says each script is required in a process of its own in a copy of the tree, but the script spawns via the loadProbe on the handed node's run tree; the 'copy' language is outdated",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "Each script is required in a process of its own, in a copy of the tree"
-      },
-      {
-        "sentence": "Doc claims a 20 s hang is red, and that a failing script fails 'saying why'; script has no 20s timeout and returns false without a reason. Untested.",
+        "sentence": "No planted script throws, so the err path is never provoked. The 20 s hang claim is also untested.",
         "severity": 0.5,
-        "confidence": 0.5,
+        "confidence": 0.8,
         "quote": "Still loading after 20 s: a hang, red."
       },
       {
-        "sentence": "appliesTo always returns true and ignores its argument; not documented or tested beyond typeof",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-      },
-      {
-        "sentence": "forbids is an always-empty array (dead code), not documented as such",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const FORBIDS_NAMES = [];"
-      },
-      {
-        "sentence": "Doc says the script turns on apps then waits for verb lists (15 s) and writes environment.json; only the COPY title is tested, not the app activation or environment file",
+        "sentence": "appliesTo always returns true. The test only checks its type, and the doc does not mention it.",
         "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.8,
+        "quote": "function appliesTo(scriptPath) {\n  return true;"
+      },
+      {
+        "sentence": "No test calls checks with garbage arguments, such as a null path or missing tools.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const rel = String(scriptPath || '');"
+      },
+      {
+        "sentence": "Turning on apps (spirit.app.active, the verb wait, the manifest.json filter) is untested. The planted scripts have no apps.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "await post('spirit.app.active', { key: name, active: true });"
+      },
+      {
+        "sentence": "Writing environment.json with the node's PORT is claimed in the doc but untested.",
+        "severity": 0.4,
+        "confidence": 0.8,
         "quote": "fs.writeFileSync(env, JSON.stringify({ PORT: Number(new URL(n.base).port) }))"
       },
       {
-        "sentence": "Doc's 'What its test must try to break' (live-checkout server, script of several judged under another's name) is not covered by any test",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "a script of several judged under another's name."
-      },
-      {
-        "sentence": "Doc says 'testicle hands it no browser-only script' and fabricated-claim about browser-only scripts is unverified by test",
+        "sentence": "The tools.before hook is used by the test but undocumented.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "testicle hands it no browser-only script."
+        "confidence": 0.8,
+        "quote": "if (typeof tools.before === 'function') await tools.before(E.run);"
       },
       {
-        "sentence": "Test for planted wire/sockets is sloppy: only the planted-script outcome is checked, test relies on swallowed exceptions (v=null) and a body returning anything non-true; exceptions are silently turned to null, not documented",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "try { v = (await k.body()) === true; } catch (e) { v = null; }"
-      },
-      {
-        "sentence": "Doc says the 'no timer alive 200 ms after' and 'every fetch whose caller is neither spirit/script.js nor spirit/client/script.js' details; not verified by tests (only a setInterval and fetch planted)",
+        "sentence": "The nodeCopy state cached on tools is undocumented.",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.7,
+        "quote": "tools.nodeCopy || (tools.nodeCopy = { run: '', root: '', given: [], said: false })"
+      },
+      {
+        "sentence": "The 'no node of its own started' test only checks that the COPY check passed. It never verifies that no node was spawned.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return said('', COPY) === true;"
+      },
+      {
+        "sentence": "The first test passes on the COPY title count alone, whatever the verdicts were.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return kept.filter(function (k) { return k.title === COPY; }).length === 1 || false;"
+      },
+      {
+        "sentence": "The empty forbids export is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.7,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "The productScripts filter (underTest, excluding spirit/script.js) is undocumented as reachable code and untested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": ".filter(function (f) { return /^spirit\\/.+\\.js$/.test(f) && !underTest(f)"
+      },
+      {
+        "sentence": "Running eight scripts at a time is claimed in the doc but untested.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "[0, 1, 2, 3, 4, 5, 6, 7].map"
+      },
+      {
+        "sentence": "The 200 ms timer window is claimed in the doc but is neither in this script nor verified by a test.",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "leaves no timer alive 200 ms after it answered"
+      },
+      {
+        "sentence": "The doc's claim about a branch's api.js being judged by its place alone is not in the script and not tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "a branch's api.js, which binds its branch, judged by its place alone"
+      },
+      {
+        "sentence": "Dead state: E.root and E.node are set but never read. The doc does not mark them for removal.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "E.node = n;"
+      },
+      {
+        "sentence": "The doc describes a CLI usage that this module does not have.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "node the old -node runner of spirit/test/ [<script> ...]"
+      },
+      {
+        "sentence": "The fallback verdict of the COPY check, which depends on spirit/script.js existing, is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "return fs.existsSync(path.join(E.run, 'spirit/script.js')) || false;"
+      },
+      {
+        "sentence": "Facts give exposed as [], while the module exports five items.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "\"exposed\": []"
+      },
+      {
+        "sentence": "A promise-answering script is checked only on PLACED, not on whether its other rules stay green.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "return said(BREAKS, PLACED) === false;"
       }
     ]
   }

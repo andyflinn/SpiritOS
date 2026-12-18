@@ -1,0 +1,96 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "58bf3a9055e1ec7cffe8a0d2cc5949bc46b49850327c1ef0a34d61db8311f545",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546204410,
+      "executionTime": 27245,
+      "tokensIn": 2915,
+      "tokensOut": 1291
+    },
+    "gaps": [
+      {
+        "sentence": "Script exposes ruleDescription but neither the doc nor any test covers it",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "ruleDescription: function () { return 'an effort name: letters, a small one first, camel case allowed, 1 to 32 of them'; }"
+      },
+      {
+        "sentence": "MAX_BYTES is exported but not documented or tested directly",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "MAX_BYTES: MAX_BYTES,"
+      },
+      {
+        "sentence": "The byte-length check is dead code: NAME restricts to ASCII letters so bytes equals length and the check is redundant; the doc does not mark it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (bytes(v) > MAX_BYTES) no('an effort name is at most ' + MAX_BYTES + ' bytes');"
+      },
+      {
+        "sentence": "The doc says '1 to 32 of them' and 'a to z' but is silent on the error messages thrown; the tests only check that an Error is thrown, not which branch/message, so errors are not properly provoked or distinguished",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Test 'throws for a letter outside a to z' is sloppy: bundles '' , 'é', 5, null in a single every() so one failure hides which; the non-string branch is only tested with two garbage values (no undefined, object, array, boolean)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['', 'é', 5, null].every(throws)"
+      },
+      {
+        "sentence": "The doc does not mention that defaultValue is an exposed function, only 'its default value'; the function and its signature are not documented as an API",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return 'off'; }"
+      },
+      {
+        "sentence": "No test with garbage args beyond number and null (undefined, objects, arrays, String objects, trailing newline) — the regex with no multiline flag and $ allows no newline issue, but trailing newline case untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof v !== 'string') no('an effort name is a string');"
+      },
+      {
+        "sentence": "The doc claims the 'door' check of thinking.effort and provider lists (effort.json) are not verified by any test in this suite",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It holds no list: each provider keeps its own in its `effort.json`"
+      },
+      {
+        "sentence": "Doc claim that the type holds no list and the test only checks 7 names; the 'every provider' claim is hardcoded and not tied to the provider files",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "isValid answers true for every effort name of every provider"
+      },
+      {
+        "sentence": "The doc does not state that isValid throws rather than returning false, and no doc line for the return value true",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "isValid: function (v) {"
+      },
+      {
+        "sentence": "Doc says 'A word, a to z only, refused extraHigh' which is false: the script accepts 'extraHigh' (uppercase H allowed); the sentence is confusing/contradictory",
+        "severity": 0.5,
+        "confidence": 0.3,
+        "quote": "A word, a to z only, refused extraHigh."
+      },
+      {
+        "sentence": "Facts file is empty ({}), so it does not list tests or exposed functions: mismatch with the test file's seven tests",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "{}"
+      },
+      {
+        "sentence": "Test of 'exists and loads' and 'default value' not weighted/mentioned; the 32-letter boundary only tests lowercase 'a' repeated, not camel case at the boundary",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "T.isValid('a'.repeat(32)) === true"
+      }
+    ]
+  }
+}

@@ -685,5 +685,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "532bb480275b756b97672e6cd771cb8853103daff210c455d48a07b6a065eca8",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545688753,
+      "executionTime": 28502,
+      "tokensIn": 10600,
+      "tokensOut": 1146
+    },
+    "gaps": [
+      {
+        "sentence": "The test never exercises the 'spirit object not loaded' error branch of isValid; this error is never provoked and not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a testicleTimeLimitAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Member tests use only a single garbage value ({\"x\":1}); no strings with wrong content, negative or non-integer ms, null, undefined, NaN are tried. Sloppy testing, not documented.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"ms\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not describe the exposed ruleDescription's return text, and no test calls ruleDescription or checks its output/length; the doc lists it only in passing.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.testicle.testicle.time.limit asks for\"; }"
+      },
+      {
+        "sentence": "The doc does not document that the type needs the spirit object loaded and fails otherwise (spiritOf lookup via root.spirit or global spirit).",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Facts list tests (no sleeps on fixed timer, leaves nothing in run folder, no temp folder, no process behind) that are not in the test file and not documented; mismatch between facts and test file.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The exposed `members` property is not listed as an exposed item in the doc requirements (only described as members). Doc does not mention it is exposed as `members`.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its members: `script` \"spirit/type/string/fileSelect/script.js\""
+      },
+      {
+        "sentence": "The doc claims isValid throws for undefined/garbage, but the tests never call isValid(undefined) or no argument; the doc claims 'what is no object is refused' while the test covers only null, list, string and number.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Doc says each member that some value breaks is tested, but ms 'count' semantics (non-negative integer) and the script/suite file select semantics are never verified; the claim that members are judged by spirit.checkArgs is verified only indirectly.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "each member that some value breaks given such a value."
+      },
+      {
+        "sentence": "The doc does not mention that the default value 'test' is 'not described yet' and the default contents; the default is only checked for passing isValid, not its content.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"test\":\"not described yet\",\"ms\":0"
+      },
+      {
+        "sentence": "The members check test is documented only as 'checks its members' but the doc test section does not list the file-existence test or each test title; many tests undocumented individually.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "`./script.js`: it loads the type as the node loads it"
+      }
+    ]
   }
 }

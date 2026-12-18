@@ -649,5 +649,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "63cccc47e44df6e5a9921ecbf1d44da5b0c8f9ab182d1351955303cc02704a78",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543263537,
+      "executionTime": 29716,
+      "tokensIn": 10433,
+      "tokensOut": 1350
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says id is a word (laba to labh, no digit), but the script only checks for a non-empty string, so any id such as 'x1' or a duplicate passes",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (typeof s.id !== 'string' || !s.id) no('the id of a slot is a word');"
+      },
+      {
+        "sentence": "The doc says holder is empty when free, port is 0 when none up and since is 0 when free, but the script does not enforce these. A free slot with a holder, port or since passes, and nothing tests it",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "`holder` (a string, empty when free), `port` (a count, 0 when none up)"
+      },
+      {
+        "sentence": "The exposed members and ruleDescription are not tested. ruleDescription is only checked for existence as a function, and members is never checked",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a lab: an array of at most MAX_LAB_NODES slots"
+      },
+      {
+        "sentence": "The doc does not describe the exposed members, defaultValue (empty array), ruleDescription and members (face list), nor that isValid returns true or throws",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: ['spirit/type/object/lab/script.js']"
+      },
+      {
+        "sentence": "The test for wrong member types is sloppy. It does not cover state, port or since as non-integers, NaN, Infinity or floats, nor array or null holder. The type check for state uses only the value 1",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "bad('port', -1) && bad('folder', null) && bad('since', 'now')"
+      },
+      {
+        "sentence": "The doc says a missing member and an unnamed member are each refused, but the tests do not check which error is thrown. throws accepts any Error, so a failure of a different kind (such as a TypeError) would pass",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Garbage arguments are tested only sparsely. undefined, numbers, a slot as an array, a NaN port and a Date are not tried. The suite combines many checks into single tests with &&, so a failure does not show which one",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws('lab') && throws({ lab1: free(1) }) && throws([null]) && throws(['lab1'])"
+      },
+      {
+        "sentence": "The doc says the id is a word, but the test never checks that an id with a digit or uppercase letters is refused, so the claim is unverified",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`id` (a word, laba to labh: a word holds no digit, so the slots are lettered)"
+      },
+      {
+        "sentence": "The doc does not mention that ids must be unique, and neither the script nor the tests check for duplicate ids in a lab",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "v.forEach(slot);"
+      },
+      {
+        "sentence": "The doc does not mention the general tests in the test file's facts (no leftover in the run folder, no temp folder, no process left behind, no fixed timer sleeps), which are listed for this suite",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The limits() dependency on spirit/limits (MAX_LAB_NODES) is undocumented, and the limit-exceeded error path is tested only at MAX+1. The helper with the fallback to a global spirit is a reachable branch that is not tested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function limits() { return ((root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null)).requireScript('spirit/limits/script.js'); }"
+      },
+      {
+        "sentence": "The doc does not say that the folder is not checked for emptiness or path form, nor that the tests never check a held slot with an empty holder",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "`folder` (a string)"
+      }
+    ]
   }
 }

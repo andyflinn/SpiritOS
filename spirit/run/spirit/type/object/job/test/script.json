@@ -653,5 +653,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "37a3f66bbd244cd93e4c03203598aeb471013d786b3bf41ea8a03f847a0ee9d5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542956609,
+      "executionTime": 27452,
+      "tokensIn": 10489,
+      "tokensOut": 1093
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says nothing about ruleDescription's returned text, and no test checks its content or that it is a string",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"one job of this node as it is served"
+      },
+      {
+        "sentence": "The log member's inner shape (timestamp/message) is never tested: only a non-array log is refused, and the full value uses a trivial entry",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"log\", \"x\"))"
+      },
+      {
+        "sentence": "Member type refusals use only an object {x:1}, so they never prove each type's real rule (path, word, UTC, integer, fileContent). The sloppiness is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The error branch for a missing spirit object or checkArgs is not tested and is not in the doc",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a job is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc never mentions the `members` exposed item, though the script exports it and a test checks it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The spiritOf fallback (root.spirit, global spirit, null) is reachable code that is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The doc claims the test checks each optional member left out, but the test only checks module, and only through a loop over a one-element list",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not list the generic tests (leaves nothing in the run folder, no timers, no process left behind) that apply to this script",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "There is no test with garbage arguments such as undefined, NaN, a function or nested garbage. The undefined case is covered only in the general tests, and the doc does not say so",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The defaultValue has an empty log and values that stand for \"word\"; the doc says nothing about this, and the default is a fixed timestamp, not generated at call time",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"createdAt\":1797393307054,\"updatedAt\":1797393307054,\"log\":[]"
+      },
+      {
+        "sentence": "The doc says isValid throws errors but does not state that the message comes from the checkArgs fault. No test checks the message",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "A module value that is valid but not a path, an empty string, or null is untested. The optional `?` semantics are undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"module\":\"spirit/type/string/path/script.js?\""
+      }
+    ]
   }
 }

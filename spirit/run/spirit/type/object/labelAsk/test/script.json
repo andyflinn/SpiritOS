@@ -681,5 +681,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "76f25508f56e7102ccc0499d69fb488848f55296f8e6cc5550daea3bde03658d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543353736,
+      "executionTime": 28557,
+      "tokensIn": 10215,
+      "tokensOut": 1168
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims isValid is judged by spirit.checkArgs, but no test covers the failure path where the spirit object is not loaded or has no checkArgs; this error is never provoked",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a labelAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc does not state that ruleDescription returns \"what spirit.app.label asks for\"; no test checks its content (only existence of the function); ruleDescription is never called by the labelAsk test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.label asks for\"; }"
+      },
+      {
+        "sentence": "The doc states each member that some value breaks is tested, but only one garbage value ({\"x\":1}) is tried per member; sloppy testing, undocumented. The tests do not check the error message or that the error comes from the intended cause (any Error counts as a refusal)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc does not document the exposed `members` property as an exported item, although a test checks it and the script exposes it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Dead/fallback code: the spiritOf fallback to global `spirit` and the root.spirit lookup are not documented and not tested; the fallback branch is unreachable in tests",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "No test calls isValid with garbage arguments such as undefined, booleans, functions; undefined is only covered by a general test, and the doc says nothing of it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Tests for the 'missing member' and 'not a member' cases only assert that some Error is thrown, so the specific provoked error (message from checkArgs) is not verified; error provocation is not proper and this is undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "The facts list tests (no timer sleeps, leaves nothing in run folder, no temp folder, no process left) that are not in the test file and not in the doc; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "The doc says values that are no object are refused but does not list which ones (null, list, string, number); the test omits boolean, undefined, function",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "values that are no object"
+      },
+      {
+        "sentence": "The doc claims a default value is `key` spirit and label empty is not stated; defaultValue content (empty label valid) is not documented and only tested via isValid",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return {\"key\":\"spirit\",\"label\":\"\"};"
+      },
+      {
+        "sentence": "The doc says the type's defaultValue returns a fresh value; the test never checks that defaultValue returns a new object each call",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "defaultValue: function () { return"
+      }
+    ]
   }
 }

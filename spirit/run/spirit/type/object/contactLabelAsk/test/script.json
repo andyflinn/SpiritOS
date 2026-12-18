@@ -679,5 +679,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "67a44a2e1f647832c1c370ad4b5795b288a545cd9dff5561b3eb56e7212e16b3",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541848041,
+      "executionTime": 29536,
+      "tokensIn": 10680,
+      "tokensOut": 1390
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid throws when the spirit object or checkArgs is not loaded; this error path is not provoked by any test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a contactLabelAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "ruleDescription is exposed and documented only by name; no test calls it or verifies its output ('what spirit.contact.label asks for'), the test only checks it is a function.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.contact.label asks for\"; },"
+      },
+      {
+        "sentence": "Dead/unreachable fallback in anID: the hard-coded 'MCowBQYDK2VwAyEA'+'A'.repeat(43)+'=' default is used when ID type is unavailable and is not documented or tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return ID_TYPE ? ID_TYPE.defaultValue() : 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';"
+      },
+      {
+        "sentence": "Garbage-argument testing is sloppy: only non-object inputs (null, list, string, number) are tried; undefined, booleans, functions are never passed, and the test doesn't check error message content. Not documented as a limitation.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so tests can pass for the wrong reason (e.g. spirit not loaded) rather than the intended refusal; sloppy checking is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Member-type tests only use one garbage value ({\"x\":1}) per member; myLabel's labelSelect rules and publicKey's ID rules (length/format) are never exercised with boundary strings. The doc says 'some value' but does not flag the thinness.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"myLabel\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not list the tests individually and doesn't cover facts-listed tests 'it leaves no temp folder behind' / 'it leaves no process behind' / 'no test sleeps on a fixed timer', which are in facts but absent from the test file shown (mismatch).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"it leaves no process behind\""
+      },
+      {
+        "sentence": "The doc never mentions the exposed `members` property as an exposed item; the test 'it holds its members under the one name members' is only implied via 'checks its members'.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc does not mention the asynchronous requireScript path: ID_TYPE loaded via promise or lazily, a reachable behavior of the script that is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (idAsked && typeof idAsked.then === 'function') idAsked.then(function (m) { ID_TYPE = m; }, function () { ID_TYPE = null; });"
+      },
+      {
+        "sentence": "The doc claims the test loads the type 'as the node loads it', but the test only requires it via the LOADER; no browser-side test specific to the script exists, while facts say browser:true. Also general tests listed in facts (no timer sleep, leaves nothing in run folder, no temp folder, no process) are not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc says a value with a missing member is refused, but the test passes a member with valid empty myLabel only; the default myLabel \"\" validity is relied on yet not documented as valid for labelSelect.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "\"myLabel\": \"\""
+      }
+    ]
   }
 }

@@ -668,5 +668,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "31f7f7737b4aa7b5080c326bb677da4cb74397493022c89c7b8c275e0751c096",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544751849,
+      "executionTime": 27320,
+      "tokensIn": 10040,
+      "tokensOut": 1039
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional member and the test has no such check.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not document the error thrown when the spirit object or checkArgs is not loaded. No test provokes that error.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a runAllCancelled is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The wrong-type test checks only one bad value, an object, for cancelled. Other non-boolean values such as 1, 'x' or null are not tried, so the test is sloppy and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"cancelled\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not document the value returned by ruleDescription(). Only a loads-check covers it, and no test checks its content.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "whether a Run All was going and was cancelled"
+      },
+      {
+        "sentence": "The doc does not say that members is exposed, although the script exports it and a test covers it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its members: `cancelled` \"spirit/type/boolean/script.js\"."
+      },
+      {
+        "sentence": "No test calls isValid with garbage arguments such as undefined, no argument, a function or a boolean. The null/list/string/number test is only partial, and the doc does not mention this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc's test section does not list the individual tests or their severities. It also omits the facts' extra tests (no fixed-timer sleeps, no leftovers in the run folder, no temp folder, no process left behind). The facts list these tests but the test file does not contain them, so the facts and the test file do not match.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The unknown-member test checks only that something is refused, not the error message or that the refusal comes from checkArgs. The same holds for the missing-member test. The doc does not mention this weakness.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "The doc claims that the test checks the defaultValue's content. The test only checks that defaultValue passes isValid, not that it equals {cancelled:false}.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"cancelled\":false}; }"
+      },
+      {
+        "sentence": "The doc claims that isValid 'answers true or throws'. The tests with the real spirit.checkArgs path rely on a global spirit and are not isolated. The reliance on spirit.checkArgs is not tested for failure.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      }
+    ]
   }
 }

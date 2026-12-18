@@ -646,5 +646,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "85ece5d10e467fda5f844440b66b684e31479f61cacc9cc63a1db1ee90dcf05e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541359742,
+      "executionTime": 31331,
+      "tokensIn": 10086,
+      "tokensOut": 1439
+    },
+    "gaps": [
+      {
+        "sentence": "Spec says the test checks 'each required member left out', but there are no required members and no such test exists; the test file only deletes all four optional members together.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "each required member left out, each optional member left out"
+      },
+      {
+        "sentence": "Spec claims each optional member is left out individually, but the test removes all four at once; the `without` helper is defined and never used, so single-member omission is untested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "const without = function (k) { const r = full(); delete r[k]; return r; };"
+      },
+      {
+        "sentence": "Member-type tests give only one garbage value ({\"x\":1}) per member. Boundary values are untested, such as a description longer than descriptionMax, a non-integer descriptionMax, a malformed publicKey and an over-long name. Types like descriptionSelect and IDNew are only exercised with an object.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"descriptionMax\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Spec says the test checks values that are no object, but it checks only null, [], 'x' and 7. undefined, booleans and functions are not tried, and all four are asserted in a single test, so a failure is not isolated.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The script's own error branches are never provoked separately: spirit not loaded, no checkArgs function, and the checkArgs fault. The test's `throws` helper only checks that an Error was thrown, not which one or its message, so the wrong branch could throw and the test would still pass.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a card is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The spec does not document ruleDescription's exact text or test it, and `members` is exposed but the spec lists it only as a member list. No test checks ruleDescription's content or length beyond the general suite.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what a node tells strangers about itself"
+      },
+      {
+        "sentence": "No test calls isValid with undefined or no argument. The only garbage-argument checks are in the single non-object test. The spec does not mention this limitation.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) no(\"a card is an object\");"
+      },
+      {
+        "sentence": "The spec does not document that isValid resolves spirit from root.spirit or the global, nor that it throws when spirit is missing. That path is reachable and untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The spec's claim that the type serves the answers of spirit.card, spirit.set.name and spirit.set.description is not verified by any test, and neither is the claim that members are judged by spirit.checkArgs.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "the answer of spirit.card, the whole card, and of spirit.set.name and spirit.set.description"
+      },
+      {
+        "sentence": "The spec does not say defaultValue returns a fresh empty object each call. No test checks that two calls return independent objects.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {}; },"
+      },
+      {
+        "sentence": "The spec's test section does not list the tests behind the facts: the generic tests for leaving nothing in the run folder, no fixed-timer sleeps, no temp folder and no process left behind.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "`./script.js`: it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The test marks the existence-and-load check as severity 0.2, the same as the rest. Several tests use a sloppy `|| false` pattern that adds nothing, and this is not documented.",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "return (!!T && valid(full())) || false;"
+      }
+    ]
   }
 }

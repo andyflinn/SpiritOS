@@ -865,143 +865,161 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "6b9a4d4be3b7b6b02e3303b765a5d2d17867570103945b94381ef9d6f72180eb",
+    "hash": "5fd092286558d7e4bb5d087e75f3e17ae1e98a89d5040fd74a51b6dbfb131715",
     "head": {
       "job": "gaps",
-      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
-      "provider": "Unsloth Studio",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797495425328,
-      "executionTime": 272445,
-      "tokensIn": 36599,
-      "tokensOut": 11034
+      "startTime": 1797540667766,
+      "executionTime": 36597,
+      "tokensIn": 49070,
+      "tokensOut": 2489
     },
     "gaps": [
       {
-        "sentence": "test.feed is an exposed function with no test or no doc line",
-        "severity": 1,
-        "confidence": 1,
-        "quote": "test.feed = function (on) {"
-      },
-      {
-        "sentence": "test.drained is an exposed function with no test or no doc line",
-        "severity": 1,
-        "confidence": 1,
-        "quote": "test.drained = function () {"
-      },
-      {
-        "sentence": "test.hold is an exposed function with no test or no doc line",
-        "severity": 1,
-        "confidence": 1,
-        "quote": "test.hold = function () {"
-      },
-      {
-        "sentence": "test.release is an exposed function with no test or no doc line",
-        "severity": 1,
-        "confidence": 1,
-        "quote": "test.release = function () {"
-      },
-      {
-        "sentence": "test.startTest is an exposed function with no test or no doc line",
-        "severity": 1,
-        "confidence": 1,
-        "quote": "startTest: function (suite) {"
-      },
-      {
-        "sentence": "test.reportSuccessFailureCount is an exposed function with no test or no doc line",
-        "severity": 1,
-        "confidence": 1,
-        "quote": "reportSuccessFailureCount: function () {"
-      },
-      {
-        "sentence": "test.over is an exposed function that is undocumented",
-        "severity": 0.8,
-        "confidence": 0.95,
+        "sentence": "The doc has no mention of test.over, an exposed function with its own judge/files semantics, per-file rows and limit handling. It exists only in the tests.",
+        "severity": 0.7,
+        "confidence": 0.85,
         "quote": "test.over = function (title, severity, files, judge, limitMs, opts) {"
       },
       {
-        "sentence": "test.waits is an exposed function that is undocumented",
-        "severity": 0.8,
-        "confidence": 0.95,
-        "quote": "test.waits = function (p) {"
+        "sentence": "The doc does not describe test.hold, test.release, test.feed or test.drained, which are exposed and untested",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "test.hold = function () { holds += 1; start(); };"
       },
       {
-        "sentence": "test.counter is an exposed item that is not documented",
-        "severity": 0.8,
-        "confidence": 0.95,
-        "quote": "counter: 0,"
-      },
-      {
-        "sentence": "test.successCount is an exposed item that is not documented",
-        "severity": 0.8,
-        "confidence": 0.95,
-        "quote": "successCount: 0,"
-      },
-      {
-        "sentence": "test.failureCount is an exposed item that is not documented",
-        "severity": 0.8,
-        "confidence": 0.95,
-        "quote": "failureCount: 0,"
-      },
-      {
-        "sentence": "test.limit is an exposed item that is not documented",
-        "severity": 0.8,
-        "confidence": 0.95,
-        "quote": "test.limit = Object.freeze({"
-      },
-      {
-        "sentence": "there is no test calling test.run with a non-function body",
+        "sentence": "test.hold/release/feed/drained have no test at all and no doc line",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "typeof t.body !== 'function'"
+        "confidence": 0.75,
+        "quote": "test.feed = function (on) { fed = !!on; start(); wake(); };"
       },
       {
-        "sentence": "there is no test calling test.run with a non-string title",
+        "sentence": "Doc says a title said a second time fails the second time. The script runs both and marks the suite as duplicate, and the test expects both to pass (✅ ✅)",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "let t = String(title);"
+        "confidence": 0.7,
+        "quote": "if (seen[once]) { dupTitles[script] = true; held[script] = false; }"
       },
       {
-        "sentence": "there is no test calling test.run with a non-number severity",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "typeof t.severity !== 'number'"
+        "sentence": "The SPIRIT_TEST_LIMITS hand-limit override env var is neither documented nor tested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const file = process.env.SPIRIT_TEST_LIMITS;"
       },
       {
-        "sentence": "there is no test calling test.run with a non-number limit",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "const n = Number(ms) || 0;"
-      },
-      {
-        "sentence": "there is no test calling test.run with a non-object opts",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "const own = opts && typeof opts.script === 'string' && opts.script ? opts.script : forScript;"
-      },
-      {
-        "sentence": "the claim that the reporter prints the script as a heading is not verified by a test",
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file",
         "severity": 0.4,
         "confidence": 0.7,
-        "quote": "the reporter prints the script as a heading where it changes"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "the claim that the return value string is printed nowhere is not verified by a test",
+        "sentence": "Doc says test titles are constrained by the description rule and at 129 bytes the test fails, printed whole. The script's cutTitle truncates at 128 bytes and the test says a 129-byte title is cut and run, which contradicts the doc",
+        "severity": 0.6,
+        "confidence": 0.65,
+        "quote": "function cutTitle(title) {"
+      },
+      {
+        "sentence": "test.forScript is exposed but the doc only mentions opts.script; forScript is used by tests but undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "test.forScript = function (script, fn) {"
+      },
+      {
+        "sentence": "The SPIRIT_NO_TESTICLE=1 claim in the doc is not verified by any test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "let nowhere = process.env.SPIRIT_NO_TESTICLE === '1';"
+      },
+      {
+        "sentence": "The doc says that once the node is found unreachable the later reports are not sent. No test verifies the ECONNREFUSED/no-node short-circuit or the retry. lostReports with exit 1 is also undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "report(s) to testicle were refused and are lost, the first:"
+      },
+      {
+        "sentence": "The counter, successCount, failureCount, startTest and reportSuccessFailureCount are exposed but undocumented; startTest is never tested directly",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "The string is printed nowhere."
+        "confidence": 0.55,
+        "quote": "startTest: function (suite) {"
       },
       {
-        "sentence": "an undocumented function is reachable through the exposed interface",
+        "sentence": "The test.over feature and the per-file takesRow filtering (vendored, state, .git, own tests) are undocumented and partly untested (vendored, state and .git branches)",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "if (r.split('/').some(function (part) { return part === 'state' || part === 'app-state' || part === '.git'; })) return false;"
+      },
+      {
+        "sentence": "No test calls the exposed functions with garbage arguments (non-function body, non-string title, NaN severity, non-function after)",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function'"
+      },
+      {
+        "sentence": "The doc says the string a failing body returns is printed nowhere, but no test returns a string. Only true, false, throw, reject and hang are tried",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "if (titleProblem(title) || typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function')"
+        "confidence": 0.55,
+        "quote": "returning a string or false fails, its title printed with ❌.\n  The string is printed nowhere."
       },
       {
-        "sentence": "kind() is dead code in the script and is not marked for removal",
-        "severity": 0.2,
+        "sentence": "The doc says nothing about the reasons hung/crashed set on suite.set, tested only for duplicate",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "function kind() { return require('../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js'); }"
+        "quote": "reasonOf[script] = (v.hung || reasonOf[script] === 'hung') ? 'hung' : 'crashed';"
+      },
+      {
+        "sentence": "The test.waits claim (50 s cap, clock stops) is only partly tested. The WAIT_MAX_MS cap has no test and test.waits is not in the Call section",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const late = ownTimeout(hung, WAIT_MAX_MS);"
+      },
+      {
+        "sentence": "The preload (warm) in the doc is not verified by a direct test; its swallowed catch hides failures",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "} catch (e) {  }\n}());"
+      },
+      {
+        "sentence": "The tests 'a fake node...' and 'a checkout with no node runs the probe suite' return true unconditionally, a sloppy assertion",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "W.quiet = await runSuite(W.quietTree.run, 'probe/test/probe.js');\n  return true;"
+      },
+      {
+        "sentence": "The sloppy test 'a title of 128 bytes passes, and 129...' and 'an empty title fails' only check for a ❌ mark with no ✅, a weak assertion that accepts any other ❌",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "return (marks.indexOf('❌') !== -1 && marks.indexOf('✅') === -1) || false;"
+      },
+      {
+        "sentence": "Doc says a failed send is retried up to three times; the script tries once and then retries twice (once().catch(again).catch(again)), so three attempts in total, not up to three retries",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return once().catch(again).catch(again)"
+      },
+      {
+        "sentence": "The test says a severity out of range fails, but the severity assigned to the report and non-numeric or missing severity are not tested. Only the 2 case is covered",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('a severity out of range', 2,"
+      },
+      {
+        "sentence": "The sleep-row test titles in the facts list differ from the test titles; the doc's claim that the first send waits 2 s and others 5 ms (LANDING) is not directly tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FIRST_LANDING_MS = 2000;"
+      },
+      {
+        "sentence": "Doc says exit is 1 when a test failed, but the script also exits 1 when reports are lost, and the doc says the process is ended 'then'; REPORTS_AHEAD backpressure is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (reportsOut > REPORTS_AHEAD) await reportChain;"
+      },
+      {
+        "sentence": "The doc does not describe the SCRIPT-derivation logic for general tests (plain args, --test) beyond one line; an absolute or missing argument path fallback is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return String(PLAIN_ARGS[0]);"
       }
     ]
   }

@@ -1,0 +1,78 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5f2faeb77512110ed3d6996aa5dbca06eefb38321af6274ce736f5d1b2dd060a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546811278,
+      "executionTime": 29059,
+      "tokensIn": 4234,
+      "tokensOut": 1265
+    },
+    "gaps": [
+      {
+        "sentence": "The lazy fallback in word() is reachable through isValid but untested and undocumented: there is no test for the 'a route needs spirit.type.string.word, not loaded yet' error, nor for the spirit global fallback.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throw new Error('a route needs spirit.type.string.word, not loaded yet');"
+      },
+      {
+        "sentence": "Doc says the route asks for the word type when it loads; the script's load-time request is swallowed on failure and falls back to a lazy lookup, and no test verifies the load-time request or the promise (page) path",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (wordAsked && typeof wordAsked.then === 'function') wordAsked.then(function (m) { WORD_TYPE = m; }, function () {  }); else WORD_TYPE = wordAsked;"
+      },
+      {
+        "sentence": "The promise-rejection handler is empty, so a failed load of the word type is silently ignored. Neither the test nor the doc mentions or verifies this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function () {  }"
+      },
+      {
+        "sentence": "Doc says 'when the type refuses every word', but the test only mocks word.isValid to throw and checks one route. This is weak, and it also depends on the mock, mutating shared module state and restoring it without try/finally.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "word.isValid = function () { throw new Error('refused'); };"
+      },
+      {
+        "sentence": "The byte limit is measured in UTF-8 bytes via TextEncoder, but the tests use only ASCII routes. Multi-byte input is untested, and the doc doesn't document the sloppiness.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function bytes(s) { return new TextEncoder().encode(s).length; }"
+      },
+      {
+        "sentence": "Doc claims defaultValue, isValid and ruleDescription are judged by a typeRules test, but the facts file is empty and no test in this file verifies that. The facts/test mismatch is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "is judged by\n`spirit/testicle/test/any/typeRules/script.js`"
+      },
+      {
+        "sentence": "The doc says the description 'says so' (260), but the test only checks that /260/ matches. The default value is only checked for validity, not that it equals 'spirit'. defaultValue and ruleDescription content are loosely tested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return 'spirit'; }"
+      },
+      {
+        "sentence": "The garbage-argument test covers only a few types (5, null, undefined, {}). Arrays, booleans, functions, NaN and Symbols are not tested. The doc says 'anything that is not a string' but only some of these are verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'a.b.', 5, null, undefined, {}"
+      },
+      {
+        "sentence": "The test for a failed byte check cannot distinguish the byte-limit error from the word error, since throws() only checks for an Error instance. Errors are not properly provoked or distinguished by message, and this is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The test name lists '5, null, undefined, {}' under the error test, but the doc says 'a leading, trailing or doubled dot' etc. The doc doesn't list '.' alone or the 'a.b.' case, and the test 'its first word is not demanded to be spirit' is only briefly documented.",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "isValid throws an error for an empty string, a leading, trailing or doubled dot"
+      }
+    ]
+  }
+}

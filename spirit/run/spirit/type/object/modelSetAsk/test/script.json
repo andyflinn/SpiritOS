@@ -711,5 +711,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "bb290f0bcd552ff6c821d56d96a6628227c8bd4af42e91ee3860360c091d266a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543633890,
+      "executionTime": 29912,
+      "tokensIn": 11539,
+      "tokensOut": 1373
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list a test not in the test file (timer sleep, run folder, temp folder, process leftovers); the doc's test section does not mention these and the test file does not contain them (mismatch between facts and test)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "Doc does not mention the exposed function ruleDescription's returned text; no test calls ruleDescription or checks its value (only checks it is a function)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.agent.model.set asks for\"; }"
+      },
+      {
+        "sentence": "Doc claim that isValid is judged by spirit.checkArgs is not verified by any test; the missing-spirit-object error branch (spirit not loaded) is never provoked and not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a modelSetAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Type tests are sloppy: refusals only use the object {\"x\":1} as garbage, never the error message or the specific reason; throws() accepts any Error, so a wrong-cause refusal passes. Not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "No garbage-argument tests beyond a few: undefined, NaN, wrong-typed members (numbers for strings, strings for useProbability), out-of-range probability, malformed id are never tried; undefined/Array/function root not tested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Member type constraints (IDNew format, probability range, glyph, JSON validity) are asserted in doc via member type names but no test verifies valid/invalid boundaries; only {\"x\":1} is tried",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "with_(\"useProbability\", {\"x\":1})"
+      },
+      {
+        "sentence": "The doc says a member it does not name is refused, but the test only tries one member name; and the optional-member checks never verify that each is individually optional",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "Doc does not state that defaultValue returns only id (a particular key), nor that the default is a fixed key; test only checks it passes isValid",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return {\"id\":\"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=\"}"
+      },
+      {
+        "sentence": "Doc's test description omits the general/facts tests (run folder, temp folder, process leftovers) that apply to the script",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "Doc does not document the exposed `members` item semantics beyond list, nor the ruleDescription text; the members export is documented only partly, and the test for members compares JSON string (order-sensitive)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "Test for a required member 'missing' only tests id via a loop of one; whitespace/empty-string id not tested; also the doc says 'any of id' awkwardly",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "[\"id\"].every(function (k) { return throws(without(k)); })"
+      },
+      {
+        "sentence": "Fallback to global spirit (typeof spirit) in spiritOf is reachable but undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      }
+    ]
   }
 }

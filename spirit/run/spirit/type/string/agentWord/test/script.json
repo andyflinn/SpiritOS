@@ -612,5 +612,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3bfe7367293d461fed29b5cd168b9caf39901da092aba8f0500250781d286ec5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546118458,
+      "executionTime": 26556,
+      "tokensIn": 8890,
+      "tokensOut": 1072
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions defaultValue, an exposed function of the script, nor the test that covers it (only the general typeRules test checks it).",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "defaultValue: function () { return OPTIONS[0]; },"
+      },
+      {
+        "sentence": "The doc never mentions ruleDescription, an exposed function, nor its concrete output 'one of listening, working'. No unique test checks it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
+      },
+      {
+        "sentence": "The unique test file never calls defaultValue or ruleDescription, so both exposed functions are untested in this suite and the doc does not say they are covered elsewhere.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "test.run('isValid answers true for each of its OPTIONS'"
+      },
+      {
+        "sentence": "The doc does not state the actual OPTIONS values (listening, working) or that the default is the first option, 'listening'.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var OPTIONS = ['listening', 'working'];"
+      },
+      {
+        "sentence": "The doc does not mention the exact error message thrown, and no test checks the message, only that an Error is thrown.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "no('an agent\\'s word in Desk is one of ' + OPTIONS.join(', '))"
+      },
+      {
+        "sentence": "The test does not try null or undefined, nor objects or arrays holding an option. Garbage arguments are only covered by the general typeRules test, which the doc does not list. The list-of-choices case is the only array tried.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "[5, true, T.OPTIONS.slice()].every(throws)"
+      },
+      {
+        "sentence": "The doc does not document the general tests that cover this script (null/undefined throws, ruleDescription length, defaultValue valid) or the leave-nothing-behind tests that appear in facts.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "what every type file keeps, `spirit/testicle/test/any/typeRules/script.js`."
+      },
+      {
+        "sentence": "The case test is sloppy: the flipped case is only added when it is not itself an option, and the check is derived from OPTIONS[0] only, so other options are never case-tested. The doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const flipped = first === first.toUpperCase() ? first.toLowerCase() : first.toUpperCase();"
+      },
+      {
+        "sentence": "The doc says the error is for 'anything else', which is a claim wider than what the tests show, since only a few values are tried. The doc also says the test checks 'a list' but the test uses a list of all the choices.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "an error for 5, true and a list."
+      },
+      {
+        "sentence": "The exposed OPTIONS array is mutable and exported by reference. isValid depends on it, so mutating it changes validation. This is undocumented and untested.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "OPTIONS: OPTIONS,"
+      }
+    ]
   }
 }

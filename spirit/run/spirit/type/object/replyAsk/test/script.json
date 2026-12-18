@@ -689,5 +689,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "48350f832d84bd15e72caf196cc7892b641eb9b574cc87b722489ea0a213f413",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544609552,
+      "executionTime": 30503,
+      "tokensIn": 10854,
+      "tokensOut": 1261
+    },
+    "gaps": [
+      {
+        "sentence": "The member-type tests only try a single object value ({\"x\":1}) per member. They never try a value that is the right JS type but invalid for the member's rule, such as a non-hex hash or a bad signature, so the type rules are sloppily tested and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"hash\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The error path 'spirit object not loaded' (spiritOf missing or checkArgs not a function) is never provoked by any test and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a replyAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc does not say that ruleDescription returns the string \"what spirit.relay.reply asks for\", and no test calls ruleDescription or checks its output. The test only checks that it is a function.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.relay.reply asks for\"; }"
+      },
+      {
+        "sentence": "The non-object garbage test omits undefined, booleans, functions and other garbage. The script accepts none of these deliberately, yet the doc and test cover only null, a list, a string and a number.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not mention that the 'spirit' global or root.spirit is required, nor the spiritOf fallback to the global spirit variable. This reachable behaviour is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The doc does not give the defaultValue contents, and no test checks them beyond validity. The default has a placeholder key, hash \"0\" and an all-A signature.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"hash\":\"0\",\"text\":\"\",\"sig\":\"AAAA"
+      },
+      {
+        "sentence": "The facts list tests that are not in the test file (no-timer-sleep, leaves nothing in the run folder, no temp folder, no process left behind). The doc does not account for these general tests, and the test file does not contain them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc claims isValid answers true or throws, with members judged by spirit.checkArgs. The tests do not verify that checkArgs is the mechanism. They also cannot tell the error messages apart, since throws only checks instanceof Error.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc says each required member left out is tested, but the missing-member test only uses a single boolean every(). The doc also says a value with an extra member is refused, but only one extra key with the value 1 is tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "The doc does not describe the exposed `members` property as a public item beyond the member list, and the doc's 'Its test' section omits the unique tests: exists and loads, and defaultValue.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc says the loader loads the type 'as the node loads it', but the test only checks the node. The facts mark browser: true, and the browser load is not tested or documented here.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

@@ -705,5 +705,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "fc66e80538fbe4f1b35a78e0a45709f5404bc5ff0074d1175377d805289217b6",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543722930,
+      "executionTime": 29124,
+      "tokensIn": 11438,
+      "tokensOut": 1225
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check, only required members left out",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "exposed ruleDescription has no direct test of its returned value, and the doc only names it without stating what it answers",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return \"one pairing of an api and a provider\";"
+      },
+      {
+        "sentence": "The doc does not say what happens when spirit is not loaded: isValid throws 'which is not loaded', and no test provokes it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a offerRow is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The not-loaded and checkArgs-missing branch is dead or unreachable in tests and not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function')"
+      },
+      {
+        "sentence": "Type tests only use {\"x\":1} as the bad value; there are no garbage values like undefined, NaN, or functions, and no test for wrong types per member beyond one object",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "with_(\"id\", {\"x\":1})"
+      },
+      {
+        "sentence": "The member type tests only check that a throw happens, not that the error message names the member or that the error is the right one, so errors are sloppily provoked and this is not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not mention the test that members equal the MEMBERS map exposed as T.members, and members is not described as an exposed item",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "checks its members, its default"
+      },
+      {
+        "sentence": "The facts list tests ('no test sleeps on a fixed timer', 'leaves nothing new in the run folder', etc.) that are not in the test file, a mismatch, and the doc does not mention them",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "undefined input is not tested here; the non-object test covers null, list, string and number only, though the script branch handles all",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The missing-member and unnamed-member tests accept any Error, so they cannot tell the intended fault from another",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "The doc does not list the default value content, and defaultValue's exact answer is untested apart from validity",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its defaultValue passes its own check."
+      },
+      {
+        "sentence": "The member values are accepted only when the member types accept them; the test never checks valid edge values such as a non-empty api, default true or non-empty settings, so valid-value acceptance is lightly tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a value holding every member passes"
+      },
+      {
+        "sentence": "The doc says the type 'is the reply of provider/offer/get.json', which the test file does not verify",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `provider/offer/get.json`."
+      },
+      {
+        "sentence": "The doc does not say the type is required by other elements and scripts (reachable through them) or that it is used in the browser as well as in node",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "The type spirit.type.object.offerRow"
+      }
+    ]
   }
 }

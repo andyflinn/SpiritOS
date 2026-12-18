@@ -691,5 +691,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b694e405ed17c78d7159449deb05c113ba983c06b2946714f05228ff504e8e94",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545747517,
+      "executionTime": 30345,
+      "tokensIn": 10681,
+      "tokensOut": 1382
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks each optional member left out, but the type has no optional members and the test has no such case.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not describe the spirit.checkArgs dependency failure branch (spirit object not loaded). The script throws in that case and no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a textKeyPage is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The items type refusal is tested only with a plain object. Wrong element shapes (an item missing key or label, wrong value types inside items) and a non-array are not tested, so the check of items is sloppy and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"items\", {\"x\":1}))"
+      },
+      {
+        "sentence": "No test passes a populated valid page (items with real key/label rows, more true). Only the empty default shape is accepted, so the positive path of items is unverified.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const FULL = {\"items\":[],\"more\":false};"
+      },
+      {
+        "sentence": "The doc gives no description of the ruleDescription text, and no test calls ruleDescription or checks its content or length. Only its type as a function is checked.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"a page of a search whose rows are keyed by a text: the rows, and whether more follow\"; }"
+      },
+      {
+        "sentence": "The more type refusal is tested only with an object. Garbage such as a string, 0 or null is not tested.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "throws(with_(\"more\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not document the error messages: 'a textKeyPage is an object' and the fault.message passthrough. The tests only check that an Error is thrown, never its message, so the provoked errors are not told apart.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "no(\"a textKeyPage is an object\")"
+      },
+      {
+        "sentence": "The non-object test omits undefined and a boolean, and no test calls the other exposed functions with garbage arguments. The doc says only that what is no object is refused.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not mention the generic and general tests (no timer sleeps, leaves nothing in the run folder, no temp folder, no process left), which are listed in the facts for this script. The doc's test section lists only the unit tests.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The doc does not list the individual tests by title. Nine test titles from the test file are not named, e.g. 'it holds its members under the one name members'.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "it loads the type as the node loads it, checks its members, its default"
+      },
+      {
+        "sentence": "The doc says the test loads the type as the node loads it, but the test only requires it through LOADER.requireScript and never loads it as a browser would.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc does not state how defaultValue is tested beyond passing isValid, for example that it returns a fresh object each call. defaultValue is never checked against the expected value.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"items\":[],\"more\":false}; }"
+      },
+      {
+        "sentence": "The doc does not mention the script's runtime dependency on spirit.checkArgs being loaded on root or globally. The facts list many requires that the script does not itself make.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      }
+    ]
   }
 }

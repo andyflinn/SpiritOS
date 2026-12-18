@@ -956,5 +956,141 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "75418f411dd6c17e5b5db583a04dcd0a745ce9638e0b6986bbf81ecc54f227f5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546372022,
+      "executionTime": 18043,
+      "tokensIn": 16110,
+      "tokensOut": 3984
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list four of this script's own tests (run folder, no sleeping timer, no temp folder, no process) that do not exist in the test file, which contains only three tests.",
+        "severity": 0.8,
+        "confidence": 0.85,
+        "quote": "test.run('isValid throws an error for 5, {}, [], true', 0.4, function () {"
+      },
+      {
+        "sentence": "The doc never documents defaultValue() (returns '') or ruleDescription(), both exposed functions.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription) is judged by"
+      },
+      {
+        "sentence": "defaultValue() is exposed but no test in the test file checks its return value; it is only checked indirectly through the general typeRules test.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "defaultValue: function () { return ''; },"
+      },
+      {
+        "sentence": "ruleDescription() is exposed but no test in the test file checks it; the doc does not describe it.",
+        "severity": 0.55,
+        "confidence": 0.75,
+        "quote": "ruleDescription: function () { return 'a file\\'s content: any text, empty too, of any length'; },"
+      },
+      {
+        "sentence": "The script says content may be empty ('empty too'), but no test passes the empty string '' to isValid, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "'a file\\'s content: any text, empty too, of any length'"
+      },
+      {
+        "sentence": "No garbage-argument test in the own test file covers null, undefined, NaN, functions, symbols or boxed String objects; only 5, {}, [], true are tried.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "return [5, {}, [], true].every(throws) || false;"
+      },
+      {
+        "sentence": "The doc's 'What its test judges' section omits the four facts-listed tests (run folder, sleep timers, temp folder, process), so their claims are undocumented.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "It exists and loads; isValid answers true for 'one line', 'a'.repeat(5 * 1024 * 1024), 'two\\nlines'; isValid throws an"
+      },
+      {
+        "sentence": "The throw test checks only that the error is an Error instance, never the message 'a file's content is a string', so error provocation is sloppy.",
+        "severity": 0.45,
+        "confidence": 0.7,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc claims 'no limit' but only one 5 MB string is tested; no test proves the absence of a limit.",
+        "severity": 0.55,
+        "confidence": 0.6,
+        "quote": "a file's content, with no limit (Andy: \"i allow \"no limit\" for spirit/type/string/fileContent/script.js\")"
+      },
+      {
+        "sentence": "The 'exists and loads' test swallows any load exception and returns false with no reason, hiding why the script failed to load.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+      },
+      {
+        "sentence": "Facts list a long 'requires' array for this script, but the script contains no require call at all.",
+        "severity": 0.45,
+        "confidence": 0.55,
+        "quote": "\"requires\": [\n      \"spirit/error/script.js\","
+      },
+      {
+        "sentence": "The isValid acceptance test returns false on any exception instead of reporting it, so a crash reads as a plain failure.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "try { return ['one line', 'a'.repeat(5 * 1024 * 1024), 'two\\nlines'].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }"
+      },
+      {
+        "sentence": "The doc does not mention that the typeof check rejects boxed strings such as new String('x'), an edge the test never exercises.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof v !== 'string') no('a file\\'s content is a string');"
+      },
+      {
+        "sentence": "The doc does not explain how the browser reaches the exposed functions: the script never assigns anything to root, only module.exports.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+      },
+      {
+        "sentence": "The doc's claim that isValid 'answers true' is only verified for three strings; the test does not check whether the returned value is strictly the boolean for empty input.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return ['one line', 'a'.repeat(5 * 1024 * 1024), 'two\\nlines'].every(function (v) { return T.isValid(v) === true; }) || false;"
+      },
+      {
+        "sentence": "The exposed names spirit.type.string.fileContent.* are not documented in the doc with their exact names, only as bare function names.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "(defaultValue, isValid, ruleDescription) is judged by"
+      },
+      {
+        "sentence": "The root parameter is passed in but is never used in the script's browser path, so the window handoff is undocumented and unverified.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The doc does not mention the test severity scheme or the time limits used in the own test file, which are undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "test.run('isValid answers true, the boolean, for \"one line\", \"a\".repeat(5 * 1024 * 1024), \"two\\\\nlines\"', 0.4, function () {"
+      },
+      {
+        "sentence": "The doc says the test lives at ./script.js but the test file itself is a separate test suite with the path spirit/... in its SUBJECT; the doc location is not checked against the actual test path.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "Its test: `./script.js`."
+      },
+      {
+        "sentence": "Facts report the script as having no reds but the doc does not state the script's status or that it has no dead code, so the absence of dead code is undocumented.",
+        "severity": 0.15,
+        "confidence": 0.2,
+        "quote": "\"reds\": 0,"
+      }
+    ]
   }
 }

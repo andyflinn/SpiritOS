@@ -671,5 +671,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "050d2d4d00e188f2357338f9d7ba813d0f0f242de630504b42d8d890d74010a1",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542326968,
+      "executionTime": 28381,
+      "tokensIn": 9989,
+      "tokensOut": 1197
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says nothing of the dependency on the spirit object: isValid throws when spirit/checkArgs is not loaded. This branch is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a faceLoginAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Test never exercises the 'spirit not loaded' error path, so this error is not provoked by any test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no("
+      },
+      {
+        "sentence": "The doc does not describe the ruleDescription return value (\"what spirit.relay.face.login asks for\"), and no test checks its content",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.relay.face.login asks for\"; }"
+      },
+      {
+        "sentence": "The doc does not mention the exposed `members` property, which tests check (members equal MEMBERS) and the script exports",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its members: `text` \"spirit/type/string/fileContent/script.js\"."
+      },
+      {
+        "sentence": "ruleDescription is exposed but no test in this file calls it; the doc only lists it without a behavior claim",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "Doc claims tests cover 'each member that some value breaks', but only one bad text value ({\"x\":1}) is tried: sloppy, undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"text\", {\"x\":1}))"
+      },
+      {
+        "sentence": "No test passes garbage such as undefined, booleans, functions or NaN; non-object test covers only null, a list, a string, a number",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not list the tests in facts: general/hygiene tests (no timer sleeps, leaves nothing in run folder, no temp folder, no process left) are not documented, and these are absent from the test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The facts list four tests (no sleeps, nothing new in run folder, no temp folder, no process) that are not in the test file; mismatch between facts and test",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "Doc's 'Its test' says it loads the type 'as the node loads it', but the test only requires the script via LOADER; the isValid tests never confirm spirit is loaded with checkArgs, and the doc claims are not verified separately",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "Doc says a text that its type refuses is refused only vaguely; the valid text content (non-empty string, file content rules) is not tested; only default empty string is accepted",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a text its type refuses is refused"
+      },
+      {
+        "sentence": "Individual tests are all severity 0.2 and the undocumented dependence on a global spirit via root/globalThis is not tested for the root fallback",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      }
+    ]
   }
 }

@@ -942,5 +942,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e630792f49633fa88d648a87b07df43869c416c255284680c7e56cc6b9a531b9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797540846097,
+      "executionTime": 27793,
+      "tokensIn": 15690,
+      "tokensOut": 1213
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not document defaultValue, which returns 0, and no test in the file checks it. It is only covered by the general typeRules suite.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return 0; }"
+      },
+      {
+        "sentence": "Doc does not document ruleDescription, its text 'an integer: a whole number', or its role. The unit test never calls it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'an integer: a whole number'; }"
+      },
+      {
+        "sentence": "The unit test never calls defaultValue or ruleDescription. Two of the three exposed functions have no test of their own, and the doc names them only through the general typeRules.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "let T = null; ... T.isValid(v)"
+      },
+      {
+        "sentence": "Garbage arguments are only partly tested. undefined, objects, arrays, booleans, no argument and -Infinity are not tried by the unit test. Only the general suite covers null and undefined, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[3.5, '3', NaN, Infinity, null].every(throws)"
+      },
+      {
+        "sentence": "The test lumps several error cases into one every() check. It does not check the error message, so the 'is a number' branch and the 'is a whole number' branch are not told apart, and the doc does not mention this sloppiness.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not say that isValid throws on invalid input instead of returning false, nor what the error messages are.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "no('an integer is a number')"
+      },
+      {
+        "sentence": "The doc says isValid answers true for 0, 3 and -7 but leaves out the other boundary cases: large integers beyond the safe range, -0, 1e21 and negative non-integers. None of these is tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "isValid answers true for 0, 3, -7"
+      },
+      {
+        "sentence": "The doc lists none of the general tests that apply to this script, such as the run-folder, temp-folder and no-process-left-behind checks. They appear in facts but not in the doc.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Facts show tests that are absent from the test file, such as 'it leaves no temp folder behind' and 'it leaves no process behind'. The doc does not mention them either.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The test for the exists-and-loads check only requires an object. It does not check that the three functions are exposed, and the doc does not say so.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (!!T && typeof T === 'object') || false;"
+      },
+      {
+        "sentence": "The script is not registered on the root object (window/globalThis) even though the root is passed in and unused. The root parameter is dead code and the doc does not mark it for removal. The exposed names in facts are spirit.type.number.integer.*, but the script only sets module.exports.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The doc says the type test is `./script.js`, but the test file path does not match that and the doc does not say which file it means.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "Its test: `./script.js`."
+      }
+    ]
   }
 }

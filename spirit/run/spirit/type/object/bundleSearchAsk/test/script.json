@@ -682,5 +682,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "61e77ade4390a157a9f5c0b7929c87ffae6158a51ccc9f488eb4a7c5395843bc",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541328022,
+      "executionTime": 29190,
+      "tokensIn": 10319,
+      "tokensOut": 1333
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not mention that isValid throws when the spirit object (checkArgs) is not loaded; the script has this error branch and no test provokes it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a bundleSearchAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Doc claims ruleDescription is part of the type but gives no value, and no test checks ruleDescription's output; the exposed function is untested in the suite itself and its returned text is undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.bundle.search asks for\"; }"
+      },
+      {
+        "sentence": "The script's spiritOf fallback (root.spirit or global spirit or null) is undocumented and untested, including the null path",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "No test calls isValid with undefined or other garbage (boolean, function, nested garbage); only null, a list, a string and a number are tried. undefined is not tested in the suite and is not mentioned in the doc",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The refusal tests for text and owner use only {\"x\":1}; the types' real rules (descriptionSelect, route) are not checked, with wrong primitive types, bad routes, or over-long text untested. The doc does not mention this weak coverage",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"text\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The garbage-input test is a single combined test, so a failing case is not isolated; the sloppiness is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "what is no object is refused: null, a list, a string, a number"
+      },
+      {
+        "sentence": "Doc test section claims the test checks the 'optional members left out' and 'each member that some value breaks', but the optional test removes both members at once, never each one individually",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "[\"text\",\"owner\"].forEach(function (k) { delete r[k]; });"
+      },
+      {
+        "sentence": "Facts list tests (no fixed timer sleeps, leaves nothing in run folder, no temp folder, no process left) that do not appear in the test file and are not documented, a mismatch between facts and test file",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc says nothing about the exposed `members` property being exposed beyond the requirement; and the tests don't check that the error message comes from checkArgs (error content is never asserted)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The FULL fixture uses a text of empty string and owner 'spirit'; the doc claim that the value with every member passes is only tested with one trivial value. Doc does not list the facts' extra tests (no sleeps, no leftovers in the run folder, no process left) of this suite",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const FULL = {\"text\":\"\",\"owner\":\"spirit\"};"
+      },
+      {
+        "sentence": "Doc's mention of the goal G49.70 and the 'no redundant types' claim is not verified by any test",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "goal/G49.70, Andy"
+      },
+      {
+        "sentence": "Test checks only that a thrown value is an Error and never checks that the same error arises for the right reason, so any throw (e.g. the unloaded spirit) passes the refusal tests",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return e instanceof Error; }"
+      }
+    ]
   }
 }

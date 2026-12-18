@@ -689,5 +689,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a4f13f0a12c4c63d41ee859f3a2cf3badb846a0c92681e6e1b3de01dade5ef5e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543752686,
+      "executionTime": 28219,
+      "tokensIn": 10611,
+      "tokensOut": 1143
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says nothing of ruleDescription's actual returned text, and no test checks what ruleDescription returns, only that it is a function; it is exposed but untested for its output",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.provider.offer.search asks for\"; }"
+      },
+      {
+        "sentence": "The doc does not say that isValid throws when the spirit object or checkArgs is not loaded; no test provokes this error branch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a offerSearchAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc does not mention the exposed `members` property, and says only that members are judged by checkArgs; the test only compares it by JSON",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The test checks that a rejected member value throws, but only with an object {x:1}; no garbage arguments such as undefined, numbers, or arrays are used for members, and isValid(undefined) is not tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Member tests only use one garbage value ({x:1}), and the valid member values are only empty strings; the test never passes a non-empty valid text/api, so the member type checks are sloppily tested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const FULL = {\"text\":\"\",\"api\":\"\",\"provider\":\"MCowBQYDK2VwAyEANrNqPPaIac2"
+      },
+      {
+        "sentence": "The doc does not describe that the type is exported through module.exports and wrapped in an IIFE using root/globalThis (browser and node); this is not tested in the browser",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The doc does not document that the generic tests in facts (no sleeps, leaves nothing in the run folder, no temp folder, no process) apply to the test file, although the facts list them and the test file does not contain them",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "The test titles listed in facts (including cleanliness tests) do not match the ten tests found in the test file; the doc does not explain the difference",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc claims the error of a non-object is refused but the exact error messages (\"a offerSearchAsk is an object\") are neither documented nor checked by tests; the tests accept any Error",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc claims the type is the request type of spirit.provider.offer.search but no test verifies that the verb uses this type",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "The request type of spirit.provider.offer.search"
+      },
+      {
+        "sentence": "The reference to the goal G49.70 and the Andy quote in the doc is not verifiable against script or test",
+        "severity": 0.15,
+        "confidence": 0.2,
+        "quote": "goal/G49.70, Andy"
+      }
+    ]
   }
 }

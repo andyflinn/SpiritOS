@@ -647,5 +647,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "21339816495d4aa1333a6aee0052957dce3534d7d2393e7c84b830633a8ff325",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797547001028,
+      "executionTime": 28857,
+      "tokensIn": 9301,
+      "tokensOut": 1428
+    },
+    "gaps": [
+      {
+        "sentence": "defaultValue is exposed and has no unique test and no doc line; only generic typeRules tests cover it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return ''; }"
+      },
+      {
+        "sentence": "ruleDescription is exposed, with no unique test and no doc line describing its output ('empty for none, else ...')",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { var D = baseType(); return 'empty for none, else ' + (D ? D.ruleDescription() : 'a word'); }"
+      },
+      {
+        "sentence": "Doc does not mention that isValid throws when the base word type is not loaded; this error branch is untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (!D) no('a word select needs spirit.type.string.word, not loaded yet');"
+      },
+      {
+        "sentence": "The ruleDescription fallback 'a word' when the base type is missing is unreachable by tests and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "(D ? D.ruleDescription() : 'a word')"
+      },
+      {
+        "sentence": "Asynchronous loading of base type (promise branch of requireScript) is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "asked.then(function (m) { DESC = m; }, function () {  })"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin: only 5 and null are tried; undefined, objects, arrays, booleans, NaN, and non-ASCII/uppercase/empty-like values (' ', '0') are not tested; the thinness is undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "[\"a\".repeat(33), \"two words\", \"item.files.add\", 5, null].every(throws)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so the tests never verify which error or message; sloppy test undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "Doc says nothing about the silent swallowing of a rejected load; the rejection handler is empty so the error is hidden until isValid is called",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function () {  }"
+      },
+      {
+        "sentence": "Doc claims typeRules judges the shared behaviours (defaultValue, ruleDescription), but the test file here checks neither; the claim is verified only elsewhere and the doc names no specific tests",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`"
+      },
+      {
+        "sentence": "Doc's 'It exists and loads' check is weak: it only asserts T is an object, not that the three functions exist",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (!!T && typeof T === 'object') || false;"
+      },
+      {
+        "sentence": "Doc's wording of boundary: 32-byte limit is not stated in doc, the doc only refers to what word takes, and the test depends on it with 32/33 only",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a label as spirit.type.string.word takes"
+      },
+      {
+        "sentence": "Test catches all exceptions in the true-case test and in loading, hiding the reason of failure; sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "catch (e) { return false; }"
+      },
+      {
+        "sentence": "Doc lists general tests (leaves nothing in run folder, no process, no temp folder, no timer sleeps) from facts none of which are documented as covering this script",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The test relies on the loaded word type but no test exercises the not-loaded state, and the tests don't verify delegation to word beyond a few values",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return D.isValid(v);"
+      },
+      {
+        "sentence": "Script sets a module-level DESC hidden state and baseType helper that is undocumented internal logic",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function baseType() { return DESC && typeof DESC.isValid === 'function' ? DESC : null; }"
+      }
+    ]
   }
 }

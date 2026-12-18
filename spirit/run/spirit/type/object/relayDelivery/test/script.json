@@ -623,5 +623,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "fba1ac8675aa8dca7fc1dd8a0094292effa870c0861dfc59dc4333a6f20c8459",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544364531,
+      "executionTime": 46396,
+      "tokensIn": 9335,
+      "tokensOut": 2096
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and no such test exists in the test file.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "each required member left out, each optional member left out"
+      },
+      {
+        "sentence": "Facts list 13 tests for the script, but the test file holds only 9. The run-folder, timer, temp-folder and process tests are not in the test file.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The isValid branch that throws when spirit/checkArgs is not loaded is never provoked by any test, and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "no(\"a relayDelivery is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The exposed ruleDescription has no unique test of its content and no doc line saying what it answers. Only a general test checks its byte length.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return \"a relay's answer to a reply handed to it: ...\"; }"
+      },
+      {
+        "sentence": "The member-type refusal tests are sloppy: they use only an object {\"x\":1}. No non-integer number or string for status is tried, and no non-boolean primitive for delivered. The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "throws(with_(\"status\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The tests only check that an Error is thrown. They never check its message, so propagation of the checkArgs fault message is unverified and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The exposed property 'members' is not documented as an exported item. The doc lists the members' types but never names the exported members object, although a test checks it.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc's claim that members are judged by spirit.checkArgs is not verified: no test observes that checkArgs is called.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The doc claims the type is the answer of spirit.relay.reply (goal/G49.70). Nothing in the script or tests verifies this.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "the answer of spirit.relay.reply"
+      },
+      {
+        "sentence": "The test's garbage-argument coverage is limited: undefined, functions, booleans and Symbol are not tried in the unique test. The doc says only 'values that are no object'.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The fallback to a free 'spirit' global and the 'root &&' guard look like dead code, since root is always window or globalThis. The doc does not mark them for removal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "Nothing tests or documents that defaultValue answers a fresh object on each call, so mutation isolation is unverified.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"status\":0,\"delivered\":false}; }"
+      },
+      {
+        "sentence": "Facts list many requires that the script never loads, which is a mismatch between facts and the script.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "\"spirit/server/app/verbs/script.js\""
+      },
+      {
+        "sentence": "The doc does not mention that the test verifies the file exists on disk before loading.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "if (!fs.existsSync(FILE)) return false;"
+      },
+      {
+        "sentence": "The script assigns module.exports unconditionally, yet facts mark it browser:true. The browser behaviour is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "module.exports = T;"
+      }
+    ]
   }
 }

@@ -655,5 +655,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3cbec670b79a3b917c41a34e2d7ff949242eb953648da9c48a969f08e892d18a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546059184,
+      "executionTime": 28299,
+      "tokensIn": 9409,
+      "tokensOut": 1282
+    },
+    "gaps": [
+      {
+        "sentence": "The script throws a distinct error when IDNew is not loaded yet (baseType() null), and the doc does not mention it. No test provokes it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (!D) no('an IDNew select needs spirit.type.string.IDNew, not loaded yet');"
+      },
+      {
+        "sentence": "The doc lists only the isValid tests; defaultValue and ruleDescription are not mentioned or directly tested in this suite (only through the general typeRules tests).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return ''; }, ruleDescription: function () {"
+      },
+      {
+        "sentence": "The garbage-argument test is thin: only 5 and null are tried, and undefined, objects, arrays, numbers, booleans and non-string types are not tried. The doc does not mention this sloppiness.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "[\"goal/G48\", fresh.slice(0, 20), 5, null].every(throws)"
+      },
+      {
+        "sentence": "The doc says nothing about the asynchronous load of IDNew (a promise-based requireScript) or about the module's dependence on the global spirit; this affects the behaviour of isValid and is not tested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (asked && typeof asked.then === 'function') asked.then(function (m) { DESC = m; }, function () {  }); else DESC = asked;"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so a throw for the wrong reason (e.g. IDNew not loaded) would pass. The tests do not check the error message. The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The rejection handler for the failed load is swallowed silently. This is not documented or tested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function () {  }"
+      },
+      {
+        "sentence": "The positive test builds the key by the relayAuth generateIdentity, with a failure swallowed as false. The doc does not say the test depends on another module. A single fresh key is checked, not other key forms.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "spirit.requireScript('spirit/relayAuth/script.js').generateIdentity('zz-type-test').publicKey"
+      },
+      {
+        "sentence": "The doc does not mention the tests listed in facts that are unique to this suite's run: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer'; they are not in the test file shown. This is a mismatch between facts and the test file.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "It exists and loads; isValid answers true for \"\", a key made just now; isValid throws an error for \"goal/G48\", a key cut short, 5, null."
+      },
+      {
+        "sentence": "The doc does not document the exposed ruleDescription text or the defaultValue '' contract; its claim that every <type>Select.js is judged by typeRules is not verified here, and a typeRules path is cited that is not among the listed general tests.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`"
+      },
+      {
+        "sentence": "The doc says Select takes what IDNew takes; the script delegates to DESC.isValid but the delegation is not tested with a known key (a key in the system) versus an unknown key; the ruleDescription says 'known here or not'.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "a public key in its ID form, known here or not"
+      }
+    ]
   }
 }

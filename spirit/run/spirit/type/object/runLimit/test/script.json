@@ -670,5 +670,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b47f40a96ce7b1de8542f437a44658d6138c939137c3a8d391acdc2dfdf007f4",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544779559,
+      "executionTime": 29193,
+      "tokensIn": 10076,
+      "tokensOut": 1266
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the test checks 'each optional member left out', but the type has no optional member (only required runLimit) and the test has no such check.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The branch 'a runLimit is checked by the spirit object, which is not loaded' (spirit missing or without checkArgs) is not tested nor documented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "no(\"a runLimit is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "Test for a refused member type uses only one garbage value ({\"x\":1}); no string, negative, null, NaN or fractional values are tried for runLimit, so the count type's rules are not verified. The doc claims 'each member given a value its type refuses' without admitting how thin it is.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"runLimit\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper only checks that an Error is thrown, not which error or message. Errors are not distinguished (non-object vs missing spirit vs unnamed member vs bad member); the sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc does not state that isValid depends on a loaded spirit object with checkArgs, nor the fallback lookup root.spirit / global spirit in spiritOf.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Doc claims defaultValue and ruleDescription behavior, but there is no test for the ruleDescription's output (text, length) in this test file; only existence as a function. The default value content {runLimit:0} is not verified directly and 'ruleDescription' text is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return \"the whole run's limit in ms, 0 for none\";"
+      },
+      {
+        "sentence": "Doc does not mention the `members` export, which is exposed and tested (held under the name members) but absent from the requirements as an exposed item.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its members: `runLimit` \"spirit/type/number/count/script.js\"."
+      },
+      {
+        "sentence": "Facts list extra tests (no fixed-timer sleep, leaves nothing in run folder, no temp folder, no process behind) that are not in the test file nor in the doc; mismatch between facts and test file.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Test of the 'what is no object' case omits undefined, boolean, function, and other garbage arguments to isValid; calls with no args are not tested either.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Doc states that 0 means none, but no test checks that 0 is accepted other than via default, and no test checks large or negative values; the claim about ms meaning is unverified.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "the whole run's limit in ms, 0 for none"
+      },
+      {
+        "sentence": "Doc claims the reply of two verbs (run.limit.get and run.limit.set) but no test verifies this usage; unverified claim.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "It is the reply of `app/testicle/run.limit.get.json`, `app/testicle/run.limit.set.json`."
+      }
+    ]
   }
 }

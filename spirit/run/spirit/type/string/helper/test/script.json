@@ -1,0 +1,96 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e8b13d1f1691cef6713af102dbef93f170f6ae7df91155e582b17bd1b0f4cfc0",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546498829,
+      "executionTime": 36296,
+      "tokensIn": 4136,
+      "tokensOut": 2307
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions defaultValue(), which returns 'spirit.fs.loadFile'. It is an exposed function with no doc line and no test.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "defaultValue: function () { return 'spirit.fs.loadFile'; }"
+      },
+      {
+        "sentence": "ruleDescription() is exposed but undocumented. Its test only checks for the regexes /260/ and /capital|camel/, so the wording is barely verified.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return 'a helper: dotted names of letters, camel case allowed, digits only after the first letter of the last, at most 260 bytes'; }"
+      },
+      {
+        "sentence": "The doc says the route AND path types still refuse a capital and a digit. The test only checks the route type.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "the route and path types still refuse a capital and a digit"
+      },
+      {
+        "sentence": "The exposed MAX_BYTES constant is not named in the doc, which only says 'at most 260 bytes'.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "MAX_BYTES: MAX_BYTES,"
+      },
+      {
+        "sentence": "The `throws` helper counts any Error as a pass, including the TypeError raised when T is null. The throw tests therefore never check that the intended validation error was provoked, and no test distinguishes the size error from the pattern error. The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The size limit is in bytes (TextEncoder), but the tests only use ASCII strings, where bytes equal characters. A multi-byte string that is under 260 characters but over 260 bytes is never tested. The doc does not flag this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const helperOf = function (bytes) { let r = 'a'; while (r.length + 2 <= bytes) r += '.a';"
+      },
+      {
+        "sentence": "Garbage-argument coverage is thin. Only 5, null, undefined and {} are tried. Arrays, booleans, functions, symbols, NaN, String objects and strings containing newlines or tabs are not, and calling with no argument is not distinguished.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "['', '.', '.a', 'a.', 'a..b', 'a b', 'a/b', 'a:b', 'a.b.', 5, null, undefined, {}].every(throws)"
+      },
+      {
+        "sentence": "The doc says the length of one step is not pinned, and a wrong type 'keeps the 32-letter word limit'. No test checks a long step, for example 100 letters, so the 'would pass wrongly' claim is unverified.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "one that keeps the 32-letter word limit per step with no word to say so"
+      },
+      {
+        "sentence": "The facts file is empty ({}), so it lists no exposed functions or tests. This does not match the 12 tests in the test file, and it hides which function each test covers.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The doc claims it types the entries of exposed.set and exposed.get, and that it is 'like a route'. No test verifies either claim.",
+        "severity": 0.2,
+        "confidence": 0.45,
+        "quote": "It types the entries of `exposed.set` and `exposed.get`"
+      },
+      {
+        "sentence": "The tests 'exists and loads' and 'it is a different type from route and path' are not described as tests in the doc, and the doc mentions no test mapping at all.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "test.run('spirit/type/string/helper/script.js exists and loads'"
+      },
+      {
+        "sentence": "The wrapper takes a `root` parameter that is never used. This is dead code and the doc does not mark it for removal.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "(function (root) {"
+      },
+      {
+        "sentence": "The case where a folder step has a capital but the last step has a digit is not covered together, and a leading-capital folder is only tested in valid cases. Upper-case-only and digit-only boundaries such as 'a.b1c2' are weakly tested.",
+        "severity": 0.15,
+        "confidence": 0.2,
+        "quote": "['spirit.numberToBase26', 'spirit.base26ToNumber', 'spirit.a1']"
+      }
+    ]
+  }
+}

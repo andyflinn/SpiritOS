@@ -707,5 +707,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "2c263f562e52fee24a654cb3bbb16f4fe049a13ca9a9bc867b21ab19845c9f55",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544016020,
+      "executionTime": 30300,
+      "tokensIn": 11329,
+      "tokensOut": 1182
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never documents ruleDescription's returned text; it is exposed and only checked for existence/loading, never for its value or non-emptiness in the unique tests.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.agent.persona.set asks for\"; }"
+      },
+      {
+        "sentence": "The doc says isValid throws or answers true, but the error paths (no spirit object loaded, checkArgs missing) are never provoked by the tests and not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a personaSetAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The test never checks the thrown error message or the fault.message passthrough; it only checks that an Error is thrown, so the wrong error could be raised for each case without the tests noticing.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc claims each member that some value breaks is tested, but the member checks use only {\"x\":1}, so the check is weak. Boundaries of the member types (empty id, bad glyph, temperature range) are untested, and the weakness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "No test calls isValid with undefined or other garbage (functions, booleans, NaN); the type-wide check is only in the general tests, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not mention the dependency on the global or root spirit object for spiritOf/checkArgs, nor the fallback to a global spirit.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Tests in the facts about no timers, leaving nothing in the run folder, no temp folder and no process are not in the test file or in the doc; the facts and the test file mismatch, and the doc does not describe them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc's test summary omits the defaultValue-value check; defaultValue's exact content (a specific id) is never verified, and the doc does not state its value.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"id\":\"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=\"}; }"
+      },
+      {
+        "sentence": "The doc lacks mention that members is exposed and compared as JSON, so key order matters. The test is fragile because of this.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The optional-members test only checks the all-omitted case, never each optional member omitted alone; the required-member test iterates a single key.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "[\"id\"].every(function (k) { return throws(without(k)); })"
+      }
+    ]
   }
 }

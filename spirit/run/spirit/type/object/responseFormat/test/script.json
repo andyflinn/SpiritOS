@@ -598,5 +598,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "87087f868818056fe07b40abb43747a1e20dcd5a4cdd986b0dbdf5ea27efe6b1",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544641378,
+      "executionTime": 34435,
+      "tokensIn": 8416,
+      "tokensOut": 2217
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention ruleDescription at all, though the script exposes it and the test checks that it exists",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return 'a response format: its type, the third party own text for it"
+      },
+      {
+        "sentence": "The doc never describes the exposed isValid function (non-object refusal, unknown-member refusal) or its thrown error messages",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Error('an object of the members named in this type');"
+      },
+      {
+        "sentence": "The test only checks that ruleDescription is a function. It never calls it or checks that the text is short and meaningful, so the test is sloppy and the doc does not say so",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "There is no test with garbage arguments such as null, undefined, an array, a number or nested objects. Only a string and an unknown member are tried, and null and arrays are not covered",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "!!fault('json_object')"
+      },
+      {
+        "sentence": "The refusals are lumped into one conjunction. A failure would not show which refusal broke, and the error messages are never checked, so the errors are not properly provoked individually",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return (!!fault({ type: 1 }) && !!fault({}) && !!fault({ type: 'json_object', zzExtra: 1 }) && !!fault('json_object')) || false;"
+      },
+      {
+        "sentence": "The doc says the test checks the script loads 'with the member type'. The test also asserts that defaultValue and ruleDescription are functions, which the doc omits",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "- The script exists and loads, with the member type."
+      },
+      {
+        "sentence": "The doc does not state that defaultValue returns {type:'json_object'}. The test only checks that it passes the check, not its exact value",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return { type: 'json_object' }; }"
+      },
+      {
+        "sentence": "The facts list tests (no leftovers in the run folder, no temp folder, no process left behind, no fixed-timer sleeps) that are absent from the test file and the doc. The facts and the test file do not match",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "The doc claims a missing type is refused. isValid itself does not enforce this, it relies on the argument check using members, and the test does not tie the refusal to the script",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A type that is no text, a missing type and a member the type does not name are refused"
+      },
+      {
+        "sentence": "The members type is a label type. Whether other label values than json_object are accepted, or invalid labels refused, is neither tested nor documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: {\"type\": \"spirit/type/string/label/script.js\"}"
+      },
+      {
+        "sentence": "isValid is never exercised directly, only through checkArgs, and the members export is only checked for its key names",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const fault = function (v) { return LOADER.checkArgs('t', { v: SUBJECT }, { v: v }); };"
+      },
+      {
+        "sentence": "The IIFE parameter root is never used, which is dead code that the doc does not mark for removal",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(function (root) {"
+      },
+      {
+        "sentence": "The later tests silently depend on the first test having loaded T and return false if it did not. This dependence is not documented",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "if (!T) return false;"
+      },
+      {
+        "sentence": "The doc gives no statement of browser and node behaviour (module.exports with the window/globalThis switch), and this is untested in this suite",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      }
+    ]
   }
 }

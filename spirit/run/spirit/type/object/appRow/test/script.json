@@ -626,5 +626,27 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "bcc3cd63597a997d89bed13cfeeb5f860f29ff85c7bd842a9b6396d7e0481a22",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541185518,
+      "executionTime": 20111,
+      "tokensIn": 9350,
+      "tokensOut": 84
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the test checks 'each optional member left out', but the type has no optional members (both required) and the test has no such check",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      }
+    ]
   }
 }

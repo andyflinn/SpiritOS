@@ -678,5 +678,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "0bf3969782816c6d1e702d6e9de786567db9494e546f7b84988bec6db7d89ba9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542605182,
+      "executionTime": 27319,
+      "tokensIn": 10235,
+      "tokensOut": 1338
+    },
+    "gaps": [
+      {
+        "sentence": "Test file never exercises the failure path where spirit/checkArgs is unavailable, so the error 'a fsSearchAsk is checked by the spirit object, which is not loaded' is never provoked and is not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a fsSearchAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Spec does not mention the members export (T.members) as an exposed item, though tests check it, and lists no ruleDescription text; ruleDescription is exposed but its returned value is never tested nor documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.fs.search asks for\"; }"
+      },
+      {
+        "sentence": "No test calls ruleDescription at all; it is only checked for being a function. Documented only as existing",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "Facts list tests (sleep timer, run folder, temp folder, process) that do not appear in the test file; mismatch between facts and test file, and the spec does not mention them",
+        "severity": 0.35,
+        "confidence": 0.6,
+        "quote": "\"no test sleeps on a fixed timer: every wait ends when what it waits for comes\""
+      },
+      {
+        "sentence": "Spec does not document the fallback lookup of the spirit object (root.spirit or global spirit); this reachable code branch is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "Garbage arguments are tested only weakly: undefined, booleans, functions, NaN are not tried, only null, list, string, number; the spec does not note this",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Bad member tests use a single bad value ({x:1}); wrong primitive types (q as number, contents as string) are never tried, so type-check sloppiness is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"q\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper only checks instanceof Error, not the message, so errors are not shown to be the right ones (e.g. unknown member vs. other fault); sloppy and undocumented",
+        "severity": 0.45,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Spec claims tests check 'a value holding every member', but FULL has q as empty string and contents false, so only minimal/falsy values are tried; q selecting actual descriptions is never tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FULL = {\"q\":\"\",\"contents\":false};"
+      },
+      {
+        "sentence": "Spec test description is generic and does not list the load test, the members-name test or defaultValue explicitly; the 'exists and loads' check is undocumented and the members export claim is not in requirements",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "it loads the type as the node loads it, checks its members, its default"
+      },
+      {
+        "sentence": "Spec says isValid is judged by spirit.checkArgs but the tests never verify checkArgs is the one used (no test that the fault message is passed through)",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "Spec doesn't document that defaultValue returns a fresh empty object {} (and that this differs from the FULL value in tests); no test that each call returns a new object",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {}; }"
+      }
+    ]
   }
 }

@@ -672,5 +672,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "43775cd9684229a254a9375e62367075e15781ccec6310b6b7be467d704ecc0b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543840906,
+      "executionTime": 27783,
+      "tokensIn": 10131,
+      "tokensOut": 1137
+    },
+    "gaps": [
+      {
+        "sentence": "Spec does not mention that isValid depends on a loaded spirit object (spirit.checkArgs) and throws 'which is not loaded' otherwise; this error path is never provoked by a test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a peerbranchsearchRunAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The spec claims the test checks 'each member that some value breaks'; the test only tries one bad value ({\"x\":1}) for targetBranch, which is sloppy and undocumented. No string-type garbage such as empty string, number, or path-escaping value is tried.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"targetBranch\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Spec does not document that defaultValue() and ruleDescription() return specific values (targetBranch 'spirit', description text); ruleDescription is never tested for content by this suite (only existence)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.job.peerbranchsearch.run asks for\"; }"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as undefined, booleans, or functions. The test only tries null, [], 'x', 7. Undefined is only covered by general tests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The test helper `throws` accepts any Error, so tests never verify that the right error message (from fault.message or the object check) is raised; the refusals are weakly tested and the spec does not say so",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Facts list tests (sleep timer, leaves nothing in run folder, temp folder, process) that are not in the test file and not in the spec; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "The spec does not document the exposed `members` property as a requirement beyond listing it; the test only compares JSON, and the spec never says members is exposed under the name 'members'",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "T.members"
+      },
+      {
+        "sentence": "Test file verifies the targetBranch member's type only indirectly; the claim that members are judged by spirit.checkArgs is never verified by a test (no spy or absence-of-spirit test)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "Spec does not list the individual tests (titles) of the suite; the tests are described only in a summary paragraph, so several (e.g. 'exists and loads', 'members under one name') are undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "Spec claim that the test checks 'as the node loads it' is not exact: the test loads via LOADER.requireScript and the spirit object availability is not set up or verified; checkArgs behaviour with real spirit is untested in isolation",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      }
+    ]
   }
 }

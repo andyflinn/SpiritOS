@@ -705,5 +705,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "efe8e7290bb4464c8856e593d96b469fdb3da2a5017d7bdcb4acd18bd1b3a568",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544184026,
+      "executionTime": 29575,
+      "tokensIn": 11240,
+      "tokensOut": 1471
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims an error when spirit.checkArgs is not loaded; this branch of isValid is not documented and not tested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a providerAddAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The doc never says what ruleDescription() returns; no test checks its value (only that it is a function), and the doc has no line for it",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.provider.add asks for\"; }"
+      },
+      {
+        "sentence": "The doc says each member that some value breaks is tested, but the tests use only one garbage value {\"x\":1} per member; no other garbage (null, undefined, numbers, arrays, wrong string formats) is tried. Sloppy, undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"icon\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc says isValid throws when what is no object, but the test only checks that some Error is thrown, never the message; error provocation is sloppy and not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The spiritOf fallback logic (root.spirit vs global spirit vs null) is reachable through isValid, is neither documented nor tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The doc says isValid 'answers true or throws' for undefined, but no test calls isValid with undefined or no argument (the garbage test covers only null, list, string, number)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc does not state defaultValue's content (icon \"?\", label \"new\", url http://127.0.0.1:45441); the test only checks it passes isValid, not its values, and the default omits the optional members",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return {\"icon\":\"?\",\"label\":\"new\",\"url\":\"http://127.0.0.1:45441\"}; }"
+      },
+      {
+        "sentence": "The test for optional members refuses garbage with an object only; the doc does not say a valid optional value is accepted. The tests never show a valid plugin/secrets value passing besides the empty defaults ('' and {}) and refuseMultipleRequests false; non-trivial values are unchecked",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FULL = {\"icon\":\"?\",\"label\":\"new\",\"url\":\"http://127.0.0.1:45441\",\"plugin\":\"\",\"secrets\":{},\"refuseMultipleRequests\":false};"
+      },
+      {
+        "sentence": "The doc says the test checks 'each member that some value breaks', but the test relies on the loaded spirit object being present; the setup of spirit.checkArgs is not documented, and a failing load of spirit would produce the same throw, so the refusal tests cannot tell cause apart",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "var fault = sp.checkArgs(\"providerAddAsk\", MEMBERS, v);"
+      },
+      {
+        "sentence": "Exposed `members` has a test but the doc only lists the members in prose and never says they are exposed under the name `members`",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its members: `icon` \"spirit/type/string/glyph/script.js\""
+      },
+      {
+        "sentence": "The doc does not mention the tests of the listed general tests (no timer sleeps, leaves nothing new in run folder, no temp folder, no process) that run on this script; facts list them under this script",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the test loads the type 'as the node loads it', but the test also names a browser path (facts browser: true); the browser load is not documented",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "(typeof window !== 'undefined' ? window : globalThis)"
+      }
+    ]
   }
 }

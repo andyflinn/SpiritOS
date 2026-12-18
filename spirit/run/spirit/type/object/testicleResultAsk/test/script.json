@@ -1030,5 +1030,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "941fc2bd3648ff1f27fee81eb89564eb3ac3739607140334fc8780f1becade90",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545598689,
+      "executionTime": 26198,
+      "tokensIn": 18420,
+      "tokensOut": 1053
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid throws when the spirit object is not loaded. That branch has no test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a testicleResultAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Facts lists four extra tests (no fixed timer sleep, nothing new in run folder, no temp folder, no process left behind) that are not in the test file and not in the doc. Facts and test do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The member-type tests only pass the object {x:1}. No other wrong value, such as a wrong primitive, an out-of-range severity or a non-hex testHash, is tried. The doc does not mention this weak spot.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"severity\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc leaves out the exposed `members` property and the exact ruleDescription text. ruleDescription is only checked as a function and its content is never tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.app.testicle.testicle.result asks for\"; }"
+      },
+      {
+        "sentence": "The script's defaultValue returns only the 5 required members, but the test's FULL object adds testHash and ms. The doc does not say the default omits the optional members.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return {\"script\":\"\",\"suite\":\"\",\"test\":\"not described yet\",\"verified\":false,\"severity\":0};"
+      },
+      {
+        "sentence": "The doc says isValid refuses anything that is no object, but the test only tries null, a list, a string and a number. undefined, booleans and functions are never tried.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The test only checks that the `throws` helper sees an Error. It does not check the error message, so the fault message coming from checkArgs and the 'is an object' message are not verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc says a missing member is refused, but the test only deletes each member one at a time. Combinations and empty objects are not tried. The doc says nothing about this.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "every(function (k) { return throws(without(k)); })"
+      },
+      {
+        "sentence": "The script has fallback code for a bare `spirit` global and for the browser window root. Neither path is tested or documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The doc claims the type is judged by spirit.checkArgs, but the tests never check that checkArgs is called. They test only the results.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      }
+    ]
   }
 }

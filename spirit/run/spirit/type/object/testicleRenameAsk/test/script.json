@@ -685,5 +685,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "43810c3e6658331213c1b9550d14be5a3d8534b1931071488775931dbbd8c161",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545568950,
+      "executionTime": 28676,
+      "tokensIn": 10607,
+      "tokensOut": 1233
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not state that the script's isValid depends on the spirit object being loaded and throws \"which is not loaded\" otherwise. That error path is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a testicleRenameAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc does not state what ruleDescription returns. No test checks its value, only that it is a function, so the string \"what spirit.app.testicle.testicle.rename asks for\" is unverified.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.testicle.testicle.rename asks for\"; }"
+      },
+      {
+        "sentence": "The doc does not state what defaultValue contains (the placeholder strings \"not described yet\"). The test only checks that it passes isValid, not its content.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"oldTitle\":\"not described yet\",\"title\":\"not described yet\""
+      },
+      {
+        "sentence": "The member-refusal tests use one garbage value ({\"x\":1}). No test uses other garbage such as numbers, null, undefined or arrays for members. The type tests are sloppy and the sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"script\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test helper `throws` only checks that an Error is thrown, not which error or its message. The tests cannot tell whether the intended error was provoked, for example the unknown-member refusal against an unrelated failure. This is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file (no sleeps on a fixed timer, leaves nothing new in the run folder, leaves no temp folder behind, leaves no process behind). The doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc claims \"each member that some value breaks\" is tested, but the tests only use an object value. A value that is a wrong string, such as an invalid fileSelect path or an empty description, is never tested, so the real constraints of fileSelect and description are not verified.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "each member that some value breaks given such a value"
+      },
+      {
+        "sentence": "The doc does not describe the individual tests (exists and loads, holds members under the name members). It gives only a summary, so tests are not listed one by one.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "`./script.js`: it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The exposed `members` property is documented only as a list of members, not as an exposed item. The doc never says it is exposed as `members`.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The script is also reachable in the browser (window root), but the doc and tests only cover node.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "typeof window !== 'undefined' ? window : globalThis"
+      },
+      {
+        "sentence": "The test for missing members and the test for unknown members use the loaded MEMBERS from the test itself, a copy of the script data. The test therefore does not detect drift, and the doc does not say so.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "const MEMBERS = {\"script\":\"spirit/type/string/fileSelect/script.js\""
+      }
+    ]
   }
 }

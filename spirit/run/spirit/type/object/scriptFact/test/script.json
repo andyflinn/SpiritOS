@@ -627,5 +627,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "78c93ba452bbfcb11cf762795eba7ec1250de5b42aada0d21914f1cba434deb8",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544898571,
+      "executionTime": 32361,
+      "tokensIn": 11312,
+      "tokensOut": 1850
+    },
+    "gaps": [
+      {
+        "sentence": "The script's `T.members` is exposed, but the doc never says what it holds. It mixes type-script paths with free-text descriptions such as 'a hash and a size', and no test reads it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "members: { scriptFile: 'spirit/type/object/scriptFile/script.js', reds: 'spirit/type/number/count/script.js'"
+      },
+      {
+        "sentence": "The doc says the test covers the type, but `members` has no test and no doc line. Its inconsistent contents (`testFile`, `tests` and `generalTests` hold prose instead of type paths) go unmentioned.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "testFile: 'a hash and a size', tests: 'a list of test entries', generalTests: 'a list of general tests'"
+      },
+      {
+        "sentence": "`ruleDescription` is exposed and only checked to be a function in the load test. Its output is never verified, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a script\\'s facts, all required"
+      },
+      {
+        "sentence": "There is no garbage-argument testing for the many validators. NaN, Infinity, negative or fractional counts, non-string hashes, and `undefined` are never tried. A non-integer `reds`, a negative size and a severity below 0 are never provoked, and the doc is silent on this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function count(v, what) { if (typeof v !== 'number' || !isFinite(v) || v < 0 || Math.floor(v) !== v)"
+      },
+      {
+        "sentence": "`defaultValue` is only checked to pass `isValid`. Its exact shape is never tested, and the doc just says 'the default value'.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return { scriptFile: { name: 'spirit/script.js', hash: '', size: 0 }"
+      },
+      {
+        "sentence": "The doc does not mention the facts-listed tests that are not in the test file (leaves nothing new in the run folder, no fixed timer sleep, no temp folder, no process left behind). Facts list 13 tests for this script, while the test file has 9.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Sloppy testing: many wrong-type cases pass through a single `throws` that accepts any Error. The tests never check the message or which rule fired, so an error can be raised for the wrong reason. The doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Wrong-type checks cover only reds, browser, exposed and requires. Node, requiredBy, tests, generalTests, a non-boolean node and non-string entries in exposed and requiredBy are never tested. The doc only says 'a wrong type of a member is refused'.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_('reds', 'one')) && throws(with_('browser', 1))"
+      },
+      {
+        "sentence": "The doc does not say that scriptFile and general test members are checked strictly. Extra members inside scriptFile, testFile, a test entry or a general test are refused by `only`, but the tests only cover extras at the top level.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "only(v.scriptFile, ['name', 'hash', 'size'], 'scriptFile');"
+      },
+      {
+        "sentence": "The doc says the tests assume every member is required and that this is 'to be confirmed in the box'. This is an unresolved assumption, even though a test does check each missing member.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Assumed, to be confirmed in the box: every member is required"
+      },
+      {
+        "sentence": "Facts list requires such as spirit/error, grant and server/app, but the script requires nothing. The facts disagree with the script. Also, the script's size and hash in the facts may be stale, since the script is much shorter than 3596 bytes.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "\"requires\": [\n      \"spirit/error/script.js\""
+      },
+      {
+        "sentence": "The doc claims that each member missing is refused 'one by one'. The test lumps all members into one `every` with a single title. It never checks for a missing member inside scriptFile, testFile or a general test entry (`name`, `hash`, `size`).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['scriptFile', 'reds', 'browser', 'node', 'exposed', 'requires', 'requiredBy', 'testFile', 'tests', 'generalTests'].every"
+      },
+      {
+        "sentence": "The doc says the severity is 0 to 1, but the test checks only 1.5, never a negative value or NaN. Boundaries 0 and 1 are never tested as accepted.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof t.severity !== 'number' || !(t.severity >= 0 && t.severity <= 1))"
+      },
+      {
+        "sentence": "The exposed names in the facts include `members`, but the module returns it through `module.exports` as the `T` object, which is exposed beyond the four documented functions. The helper `entry` and the other helpers are unreachable except through `isValid`.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "module.exports = T;"
+      }
+    ]
   }
 }

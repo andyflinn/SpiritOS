@@ -605,5 +605,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b53936946b1f3909a91f0c2d8e6e4e8f4a640255ac6750cc1791182d5a8732ea",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543813230,
+      "executionTime": 27223,
+      "tokensIn": 8267,
+      "tokensOut": 1026
+    },
+    "gaps": [
+      {
+        "sentence": "defaultValue is exposed and reachable but has no test in the unique test file and no doc line; it is only covered indirectly by the general typeRules test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return {}; },"
+      },
+      {
+        "sentence": "ruleDescription is exposed but has no unique test and no doc line describing its text; the doc only defers to typeRules",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a payload: an object, never a list or null'; },"
+      },
+      {
+        "sentence": "The doc does not describe the exposed functions individually (defaultValue returns {}, ruleDescription text, isValid error message); it only points to another test file",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription) is judged by"
+      },
+      {
+        "sentence": "No test calls isValid with undefined, functions, Date, Map, or other garbage; undefined is a untested input (only covered by the general test), and the array of garbage is small",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[[], null, 'x', 5].every(throws)"
+      },
+      {
+        "sentence": "The throw test only checks that an Error is thrown, not the message 'a payload is an object'; the error is sloppily tested and this is not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc does not mention that isValid throws instead of returning false, nor the error message text",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "isValid throws an\nerror for [], null, 'x', 5."
+      },
+      {
+        "sentence": "Facts list tests (leaves nothing new in run folder, no temp folder, no process behind) not found in the test file and not documented; mismatch between facts and test file",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc's claim that typeRules judges the type files is not verified by a test in this file; it is delegated, and the doc does not list general tests that apply",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "is judged by\n`spirit/testicle/test/any/typeRules/script.js`."
+      },
+      {
+        "sentence": "The load test is sloppy: it catches load errors silently and sets T null; the doc does not mention this",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "catch (e) { T = null; }"
+      },
+      {
+        "sentence": "Doc says test is `./script.js` but the test file is a test-folder script; the doc also gives the (goal/G48.4) reference unverified; facts list requires that the script does not actually require",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "Its test: `./script.js`."
+      },
+      {
+        "sentence": "The script's browser/window fallback and the module.exports use are not documented; in browser module is not defined so the script would throw",
+        "severity": 0.3,
+        "confidence": 0.25,
+        "quote": "module.exports = T;"
+      }
+    ]
   }
 }

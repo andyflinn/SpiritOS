@@ -670,5 +670,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "73effcf186137d8ff4355e5824ecd983aad3b7bfdf5e5b6de16a358dbdfdb718",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545113471,
+      "executionTime": 29270,
+      "tokensIn": 9984,
+      "tokensOut": 1272
+    },
+    "gaps": [
+      {
+        "sentence": "The script exposes ruleDescription but no test calls it directly and the doc never states what it answers. Only the generic type test covers it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.set.description asks for\"; }"
+      },
+      {
+        "sentence": "The script throws when spirit or checkArgs is not loaded. No test provokes this error, and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "no(\"a setDescriptionAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc says the test covers each member that some value breaks. The test only covers one bad description value, {\"x\":1}. It does not cover other garbage such as numbers, null, undefined, or an empty or too-long string.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"description\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The non-object garbage test omits undefined, booleans, functions and Dates. Only null, a list, a string and a number are tried.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The test helper `throws` accepts any Error, so a refusal for the wrong reason (for example spirit not loaded) passes as correct. Tests do not check the message, and this sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not document the exposed `members` item. It only says the members are one description. The doc has no line on the `members` property being exposed, though a test covers it.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "- Its members: `description` \"spirit/type/string/description/script.js\"."
+      },
+      {
+        "sentence": "The doc claims isValid is judged by spirit.checkArgs. The tests never verify that delegation. The refused-member tests could pass through any other mechanism.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "The doc does not list the tests in facts, such as the sleep, run-folder, temp folder and process-leak tests, nor the general tests that cover this script. The doc has no per-test index.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "Several tests (member not named, missing description, bad description) can pass for the wrong reason, because the tests never assert that spirit is loaded.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return (!!T && throws(with_('zzNotAMember', 1))) || false;"
+      },
+      {
+        "sentence": "The doc does not say the script runs in the browser as well as the node, although the facts say browser is true. The script falls back to window or globalThis through a root-detection branch that is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The defaultValue test does not check that the default is a fresh copy on each call, and the doc does not mention the default value 'not described yet'.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return {\"description\":\"not described yet\"};"
+      },
+      {
+        "sentence": "The doc says the test checks 'its members', but the test only compares the JSON of members. It never tests that the members file path exists or that it matches the spirit type. The doc also does not mention the file-existence and loads test.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "it loads the type as the node loads it, checks its members"
+      }
+    ]
   }
 }

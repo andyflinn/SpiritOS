@@ -730,5 +730,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9925524c1a06adda006104db3d77a6d286abcb14b78b619534c4982e4e3eca3c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545977983,
+      "executionTime": 28105,
+      "tokensIn": 13619,
+      "tokensOut": 1325
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says isValid answers true for a fixed literal key; the test checks only the node's own default key, so the literal is untested and the doc is untrue about the test",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "isValid answers true for 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ='"
+      },
+      {
+        "sentence": "Doc says contact.get takes the own key and refuses a stranger naming key; the test uses spirit.contact.label with publicKey for that, and contact.get only for a 404 on the stranger",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "`contact.get`, whose key is a `spirit.type.string.ID`, takes the node's own key past its argument check, and refuses a well-formed key nobody there has seen, naming `key`"
+      },
+      {
+        "sentence": "The exposed items FORM and MAX_BYTES are not documented and have no test; MAX_BYTES = 60 is unused by the script and is dead code that the doc does not mark for removal",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var MAX_BYTES = 60;\n  var T = {\n    MAX_BYTES: MAX_BYTES,\n    FORM: KEY,"
+      },
+      {
+        "sentence": "The doc does not mention the node-side knowledge check (own key, contact table, grants) in isValid or the browser-side check through the contact client; no direct test for the page path",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (known && !known(v)) no('an ID is a key this node knows: its own, or one in its shadow roll');"
+      },
+      {
+        "sentence": "The catch in the known() lookup returns true on a database error, so a failing lookup accepts any key; this fail-open path is untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "try { return !!q.get(k) || !!g.get(k); } catch (e) { return true; }"
+      },
+      {
+        "sentence": "The defaultValue fallback (the all-A placeholder key when no own key is known) is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return KEY.test(own) ? own : 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';"
+      },
+      {
+        "sentence": "ruleDescription is exposed and has no direct test in this file; the doc leaves it to the general test",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return 'an ID: a public key"
+      },
+      {
+        "sentence": "Garbage arguments are tested only for 5 and null; undefined, objects, arrays and non-base64 keys with a valid length are not covered. The doc does not mention this sloppiness",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['goal/G48', '', 'MCowBQYDK2VwAyEA', 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lz', 5, null].every(throws)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so it does not check that the right error message is raised; the error provocation is sloppy and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc lists none of the many tests in facts, such as the defaultValue test, the scratch node tests and the run-folder tests; the doc is out of step with the test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "its default is the node's own public key, once the node is known"
+      },
+      {
+        "sentence": "The doc mentions the IDNew type but the script and tests do not exercise it; the claim is not verified here",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Adding someone new takes `spirit.type.string.IDNew` instead."
+      }
+    ]
   }
 }

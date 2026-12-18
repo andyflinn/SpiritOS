@@ -682,5 +682,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "38d7aa1897fc31bd7ca35fd65f1b84d4295f539cf88e540212baee3d6675af04",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541819324,
+      "executionTime": 28078,
+      "tokensIn": 10602,
+      "tokensOut": 1269
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test file has no such test; all three members are required.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not mention that the members are exposed as `members`. No requirement or doc line covers it, although a test does.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it holds its members under the one name members, as its answer names them"
+      },
+      {
+        "sentence": "The doc does not document that isValid throws when the spirit object or spirit.checkArgs is not loaded. No test provokes that error path.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a contactLabel is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc does not document `ruleDescription`'s returned text. No test calls ruleDescription or checks its content; the only coverage is a general test.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"a contact's key with the own name given it and the caption shown\"; }"
+      },
+      {
+        "sentence": "The doc does not state that the throw message for a non-object is 'a contactLabel is an object'. The test only checks that an Error is thrown, not its message.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "no(\"a contactLabel is an object\")"
+      },
+      {
+        "sentence": "Error provocation is sloppy: `throws` accepts any Error, so a refusal for the wrong reason (for example spirit not loaded) still passes. The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The member-type tests use only the garbage value {\"x\":1}. No other garbage (null, numbers, undefined, empty or overlong strings) is passed for members, and the doc does not mention it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"publicKey\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not document the tests that exist: 'exists and loads', the members-holding test, and 'a value holding every member passes'. It also leaves out the general tests (timer, run folder, temp folder, process).",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The test for 'what is no object' omits undefined, a boolean and a function. A general test covers undefined, but this is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The defaultValue content, a hard-coded key with 'new' labels, is not documented or tested for its specific values. The test only checks that it passes isValid.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "\"myLabel\":\"new\",\"caption\":\"new\""
+      },
+      {
+        "sentence": "The doc says the tests check 'each member given a value its type refuses', but only one garbage value per member is tried. This is thin, and an invalid-but-string value such as a bad IDNew is never tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "each member given a value its type refuses"
+      },
+      {
+        "sentence": "The doc claims the member checks are done by spirit.checkArgs, but no test verifies delegation. The member-refusal tests could pass for other reasons.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The doc claims the reply of contact/label.json, but nothing in the script or tests verifies this link.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "It is the reply of `contact/label.json`."
+      }
+    ]
   }
 }

@@ -628,5 +628,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "aa8e7ce9652ec3cebf40f2826f013fbfc50c478aa2192ca0a2464f30c0c66a85",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545540272,
+      "executionTime": 28183,
+      "tokensIn": 9566,
+      "tokensOut": 1228
+    },
+    "gaps": [
+      {
+        "sentence": "Doc claims publishdata sets labsHeld true while measuring and testicle starts no run while it is true; no test verifies this and the script does not implement it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "publishdata sets it true while it measures, and testicle starts no run while it is true."
+      },
+      {
+        "sentence": "Facts list tests (leaves nothing new in the run folder, no temp folder, no process left, no fixed timer sleeps) that are absent from the test file; mismatch between facts and test, and undocumented.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc says both members are booleans, but the script has three members (labsHeld) and the doc contradicts itself. The 'both members' claim is stale.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Both members are booleans; anything else, a name it does not hold, and what is no object are refused."
+      },
+      {
+        "sentence": "Exposed members is not documented, and not tested directly (members map never checked).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "Exposed ruleDescription has no specific test in this test file and the doc has no line for it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'testicle\\'s preferences: interactive, scriptJson and labsHeld, each a boolean, and nothing else'; },"
+      },
+      {
+        "sentence": "The isValid dependency on the spirit object (checkArgs) and its error when not loaded is undocumented and untested; the error path is never provoked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no('testicle\\'s preferences are checked by the spirit object, which is not loaded')"
+      },
+      {
+        "sentence": "Tests do not call isValid with garbage such as undefined, numbers, functions, or nested values; only null, array and string are tried.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([true, false]) && throws('interactive')"
+      },
+      {
+        "sentence": "The labsHeld test is sloppy: it bundles many assertions in one check, and the partial object {labsHeld:false} passes without stating that missing members are accepted; the doc does not mention partial objects being valid.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "valid({ labsHeld: false })"
+      },
+      {
+        "sentence": "MEMBERS type paths are all the same string ending with '?', suspicious placeholder; undocumented and untested (the path/'?' semantic).",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "interactive: 'spirit/type/boolean/script.js?',"
+      },
+      {
+        "sentence": "Combination test omits labsHeld, so not all combinations of three booleans are tested, and the error messages are never verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "valid({ interactive: i, scriptJson: j })"
+      },
+      {
+        "sentence": "The default-value test does not check that labsHeld is false in the same test; the doc's default claims are tested in separate places and the 'no extra keys in default' is not verified.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (d.interactive === true && d.scriptJson === false) || false;"
+      },
+      {
+        "sentence": "The doc does not describe the tests (loading, error classes) nor mention the error message text thrown by isValid; defaultValue returning a fresh object each call is not tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return { interactive: true, scriptJson: false, labsHeld: false }; },"
+      }
+    ]
   }
 }

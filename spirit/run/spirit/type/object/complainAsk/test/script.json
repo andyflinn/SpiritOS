@@ -680,5 +680,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "415a33f00176b1f9e2d4d596c366461adca485c421187450106370af96bb8921",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541608456,
+      "executionTime": 37052,
+      "tokensIn": 10368,
+      "tokensOut": 2547
+    },
+    "gaps": [
+      {
+        "sentence": "The facts list tests that are not in the test file (no timer sleeps, leaves nothing new in the run folder, no temp folder, no process left behind). The test file has only 9 tests, so facts and test file do not match, and the doc does not explain this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"no test sleeps on a fixed timer: every wait ends when what it waits for comes\" / \"it leaves no process behind\""
+      },
+      {
+        "sentence": "ruleDescription is exposed and the doc lists it, but no test in the unique suite calls it or checks its content. Only the generic type tests touch it, and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.testicle.cognitive.job.gaps.complain asks for\"; }"
+      },
+      {
+        "sentence": "isValid throws a separate error when the spirit object or checkArgs is not loaded. This branch is never provoked by a test and is not in the doc.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a complainAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The throws helper accepts any Error. The tests never check which error was raised, so a refusal for the wrong reason (for example a missing spirit) would still pass. This looseness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc says each member that some value breaks is tested. Only one value, {\"x\":1}, is tried per member, and no garbage types (null, number, array, undefined) are given to members. Calls with garbage arguments are thin and this is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"script\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Non-object refusal is tested only with null, [], 'x' and 7. undefined, booleans and functions are not tested here, and the doc does not say the coverage is partial.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc claims members are judged by spirit.checkArgs, but no test verifies that checkArgs is called or what it reports. The claim is unverified.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The doc does not mention the test that members are held under the name `members`, nor that `members` is exposed. It does not mention the exists-and-loads test either.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it holds its members under the one name members, as its verbs ask them"
+      },
+      {
+        "sentence": "The doc never says that isValid needs the global spirit object, via root.spirit or global spirit. The test depends on the loader having set it up. This reachable behaviour is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The doc describes the test in general terms and does not list the individual tests. The general and facts-only tests (leaves no temp folder, no process behind) are not covered by the doc.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "`./script.js`: it loads the type as the node loads it, checks its members, its default"
+      },
+      {
+        "sentence": "The defaultValue content (script 'spirit/script.js', the agentReply head with mode 'not answered') is not documented. The test only checks that it validates, not its shape or that it returns a fresh copy each time.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"script\":\"spirit/script.js\",\"answer\":{\"head\""
+      },
+      {
+        "sentence": "The spiritOf fallback `typeof spirit !== 'undefined'` is redundant with root.spirit. It is not exercised by any test, and the doc does not mark it for removal.",
+        "severity": 0.15,
+        "confidence": 0.2,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      }
+    ]
   }
 }

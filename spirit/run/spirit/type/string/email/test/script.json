@@ -612,5 +612,153 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "86d58d4e1ab21a0e71a930278270b9663048a370c8f6554821403fe9f4babc9f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546232044,
+      "executionTime": 18730,
+      "tokensIn": 8715,
+      "tokensOut": 4030
+    },
+    "gaps": [
+      {
+        "sentence": "Doc names the limit EMAIL_MAX_BYTES, but the script exposes MAX_BYTES; the doc is untrue about the script",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "its limit EMAIL_MAX_BYTES, 254 bytes (goal/G48.4)  |  MAX_BYTES: MAX_BYTES,"
+      },
+      {
+        "sentence": "Exposed MAX_BYTES is neither documented nor tested",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "MAX_BYTES: MAX_BYTES,"
+      },
+      {
+        "sentence": "Exposed defaultValue() is not tested in this suite and its value 'nobody@example.com' is not documented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "defaultValue: function () { return 'nobody@example.com'; },"
+      },
+      {
+        "sentence": "Doc claims type-file behaviour is judged elsewhere, but the 254-byte boundary (exactly 254 accepted) is never tested here",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (bytes(s) > MAX_BYTES) no('an email address is at most ' + MAX_BYTES + ' bytes');"
+      },
+      {
+        "sentence": "Garbage arguments undefined, objects, arrays, numbers-as-strings are not tested; only 5 and null are given",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "return ['nope', '', 'a@' + 'b'.repeat(254), 5, null].every(throws) || false;"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so a TypeError from a bug passes as an intended rejection; this sloppy check is undocumented",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Exposed ruleDescription() is not tested in this suite and its text is not documented",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "ruleDescription: function () { return 'an email address: one @ ...'; },"
+      },
+      {
+        "sentence": "Whitespace-only and padded input (trim behaviour) is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "if (typeof v !== 'string' || !v.trim()) no('an email address is needed');"
+      },
+      {
+        "sentence": "The no-spaces rule is untested: no input with an interior space or unicode whitespace is given",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "if (/\\s/.test(s)) no('an email address has no spaces');"
+      },
+      {
+        "sentence": "The one-@ rule is only exercised by 'nope' (zero @) and not by two @ signs",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "if (at !== 1) no('an email address has one @');"
+      },
+      {
+        "sentence": "Leading and trailing @ rules are untested",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "if (s.charAt(0) === '@' || s.charAt(s.length - 1) === '@') no(...);"
+      },
+      {
+        "sentence": "Error messages thrown by isValid are neither tested nor documented",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "no('an email address has no spaces');"
+      },
+      {
+        "sentence": "The 'at most 254 bytes' limit is never checked with multi-byte UTF-8 input, though the code counts bytes not characters",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function bytes(s) { return new TextEncoder().encode(s).length; }"
+      },
+      {
+        "sentence": "Facts list eleven 'requires' modules but the script contains no require call; facts are untrue about the script",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "\"requires\": [ \"spirit/error/script.js\", \"spirit/fs/coreFiles/script.js\", ..."
+      },
+      {
+        "sentence": "The true-check uses a one-element array with every(), testing a single value, which is sloppy and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return ['andy@example.com'].every(function (v) { return T.isValid(v) === true; }) || false;"
+      },
+      {
+        "sentence": "Browser export via window global (root) is reachable but undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The 'exists and loads' test silently swallows load errors into T=null, hiding the cause; this sloppiness is undocumented",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+      },
+      {
+        "sentence": "Dependence on global TextEncoder is undocumented and untested in environments lacking it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var MAX_BYTES = 254;\n  function bytes(s) { return new TextEncoder().encode(s).length; }"
+      },
+      {
+        "sentence": "Doc says the type's contract is judged by typeRules, yet the email test does not reference or confirm that judgement",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "is judged by\n`spirit/testicle/test/any/typeRules/script.js`."
+      },
+      {
+        "sentence": "Doc says the test checks only the listed values, but the spec does not record that the email test verifies true/false return contract for rejected inputs only via throw; the pass criterion for 'answers true' is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "isValid answers true, the boolean, for 'andy@example.com'"
+      },
+      {
+        "sentence": "Doc's goal reference G48.4 is unverified by any test or code",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "(goal/G48.4)"
+      },
+      {
+        "sentence": "The non-string branch (typeof check) for values such as numbers and objects is only partly covered; the empty-string and whitespace branches are documented only by example",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof v !== 'string' || !v.trim()) no('an email address is needed');"
+      }
+    ]
   }
 }

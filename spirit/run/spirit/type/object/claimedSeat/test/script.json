@@ -693,5 +693,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "df6e4c436fb6540192f88800858fbd4bf9ab455b03fb656fe64b9bb6bcbdea54",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541496653,
+      "executionTime": 29150,
+      "tokensIn": 11059,
+      "tokensOut": 1288
+    },
+    "gaps": [
+      {
+        "sentence": "The doc's test paragraph claims 'each optional member left out' is tested, but all members are required and the test file has no optional-member test.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The ruleDescription function is exposed and the doc names it, but no test calls it or checks its content. The doc does not mark this as untested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return \"a seat claimed on a relay"
+      },
+      {
+        "sentence": "The doc never says that isValid throws when spirit/checkArgs is not loaded. That error branch is reachable but untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a claimedSeat is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The test never exercises the missing-spirit error path.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no("
+      },
+      {
+        "sentence": "The member type tests pass only one garbage value, {x:1}. Other wrong types and edge values are not tried (a number as the label, a negative or NaN claimed, an invalid key, undefined or NaN as the object, a function). The weakness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"publicLabel\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not mention the `members` export, though it is exposed and tested ('it holds its members under the one name members').",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The non-object test omits undefined and booleans, and checks only that an Error is thrown, not the message. The sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Facts lists tests that are absent from the test file (no timer sleeps, leaves nothing new in the run folder, no temp folder, no process left behind). They come from general or injected tests that the doc does not describe.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not mention the spiritOf fallback, which looks for root.spirit or a global spirit. That path is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The load test only checks that ruleDescription is a function. Nothing verifies the default value's specifics: the default is a fixed timestamp and key, and the test only confirms it passes isValid.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"publicLabel\":\"new\""
+      },
+      {
+        "sentence": "The doc claims that members are judged by spirit.checkArgs. No test verifies that delegation or the fault message propagation.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The doc does not describe the test titled 'exists and loads' or the 'defaultValue passes' tests in detail. The doc test summary mentions that the type loads 'as the node loads it', but the test only calls requireScript.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The browser export path is not documented or tested here. The script runs in a browser (browser: true) via window root, but the doc says nothing about it, and the test is node only.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "typeof window !== 'undefined' ? window : globalThis"
+      }
+    ]
   }
 }

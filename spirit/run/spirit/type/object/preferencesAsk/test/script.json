@@ -674,5 +674,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "4091844cf9ebdd76202360715e100074e1eb786b78c92f91030fa2545fdaeeb4",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544154313,
+      "executionTime": 28637,
+      "tokensIn": 10118,
+      "tokensOut": 1193
+    },
+    "gaps": [
+      {
+        "sentence": "No test checks ruleDescription's output, though the doc lists ruleDescription() as a requirement. It is only checked for being a function.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "Doc claims isValid is judged by spirit.checkArgs, but no test covers the branch where spirit or checkArgs is not loaded (error 'which is not loaded'). The branch is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a preferencesAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The doc never says `members` is exposed, nor the ruleDescription text; the exposed members/ruleDescription are not documented as items.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.app.testicle.preferences asks for\"; }"
+      },
+      {
+        "sentence": "The test for a refused preferences uses one bad value ({\"x\":1}) and only checks that something throws, not that the error comes from checkArgs. Sloppy, undocumented. Wrong-type garbage such as a string or number for preferences is not tested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"preferences\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so tests do not verify the error messages or that each error is provoked for the right reason (e.g. 'is an object' vs unknown member). This sloppiness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Facts list tests (no sleep timers, leaves nothing in run folder, no temp folder, no process) that are not in the test file and not in the doc; the test file and facts mismatch.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Non-object test only covers null, [], 'x', 7. Other garbage (undefined, boolean, function, nested garbage) is not tested, and no garbage-argument test is documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc says the test checks 'each member that some value breaks', but there is only one member and the test is minimal. The doc's wording on the test is generic and does not list the tests or the facts' extra general tests (no timer, leaves nothing, no process).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "and each member that some value breaks given such a value."
+      },
+      {
+        "sentence": "The spirit resolution fallback (root.spirit or global spirit) is reachable and undocumented; the facts list many requires that the script never uses, suggesting a mismatch.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The doc says the type is the request of spirit.app.testicle.preferences, but the script only says this in a string; the doc does not state that the test uses a hard-coded FULL value, with preferences set to values from a different type's shape.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "const FULL = {\"preferences\":{\"interactive\":true,\"scriptJson\":false,\"labsHeld\":false}};"
+      }
+    ]
   }
 }

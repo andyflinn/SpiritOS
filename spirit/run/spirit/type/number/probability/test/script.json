@@ -934,5 +934,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a2d2bdd36a453a09990f6a9ac5b295205cd3dd8cf876a755f80d08ec50feb327",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797540874824,
+      "executionTime": 26924,
+      "tokensIn": 15596,
+      "tokensOut": 1007
+    },
+    "gaps": [
+      {
+        "sentence": "defaultValue is exposed but the doc gives no line on what it returns (0) and the unique test never calls it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return 0; }"
+      },
+      {
+        "sentence": "ruleDescription is exposed, but the doc does not state its text and the unique test never checks it; it is only covered by the general typeRules test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a probability: a number from 0 to 1'; }"
+      },
+      {
+        "sentence": "No test passes Infinity, -Infinity, undefined, objects, arrays or booleans, which would exercise the isFinite branch and garbage arguments; the doc is silent",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (typeof v !== 'number' || !isFinite(v))"
+      },
+      {
+        "sentence": "The doc does not mention the error messages isValid throws, and the test only checks 'instanceof Error', not the message or the branch that threw it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no('a probability is a number')"
+      },
+      {
+        "sentence": "The test never checks that the thrown error distinguishes the non-number case from the out-of-range case; the throw check is sloppy and the doc does not say so",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Boundary behaviour is under-tested: values just outside 0 and 1 are not tried, e.g. -0, 1.0000001, and -Infinity or Infinity",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (v < 0 || v > 1)"
+      },
+      {
+        "sentence": "The doc says the test file is './script.js', but the test lives in a test folder, which is vague and unverifiable; the doc also does not list the general tests (run folder, no process, no temp folder) that cover this script",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its test: `./script.js`."
+      },
+      {
+        "sentence": "The doc does not mention that the facts list general tests such as 'it leaves nothing new in the run folder' and 'it leaves no temp folder behind' that run with this test",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "## What its test judges"
+      },
+      {
+        "sentence": "The doc does not say the script is browser/node dual: the root parameter is unused, and `module.exports` is used with no guard for the browser case",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The root argument is never used inside the IIFE, which is dead code the doc does not mark for removal",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(function (root) {"
+      },
+      {
+        "sentence": "The doc claims the goal reference G48.4 and the typeRules judgement; neither is verified by the unique test",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(goal/G48.4)"
+      }
+    ]
   }
 }

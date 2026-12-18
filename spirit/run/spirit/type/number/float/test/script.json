@@ -605,5 +605,153 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3f678ae3e323d135f85c26d97b71ed6bdbb3002129fc897dfe720e4ee9fb570c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "cut short",
+      "startTime": 1797540820433,
+      "executionTime": 25210,
+      "tokensIn": 8361,
+      "tokensOut": 4096
+    },
+    "gaps": [
+      {
+        "sentence": "The test's throws helper counts any Error as a pass, so a TypeError from a missing or broken isValid also makes the 'throws' check green, and the test never confirms that isValid exists.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "No test calls isValid with garbage arguments such as undefined, true, a string like '1', an array, a function, a symbol or a BigInt; the spec does not admit this gap.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "test.run('isValid throws an error for \"1.5\", NaN, Infinity, null, {}', 0.4, function () {"
+      },
+      {
+        "sentence": "The exposed function defaultValue is not tested in this test file and is not described in the spec; its return value 0 is undocumented here.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "defaultValue: function () { return 0; },"
+      },
+      {
+        "sentence": "The exposed function ruleDescription is not tested in this file and its text is not documented in the spec.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return 'a float: a finite number, with or without a fractional part'; },"
+      },
+      {
+        "sentence": "Facts lists four tests as unique to this script ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer'), but the test file contains only three run calls.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "test.run('spirit/type/number/float/script.js exists and loads', 0.2, function () {"
+      },
+      {
+        "sentence": "Facts lists a 'requires' array of eleven modules, but the script contains no require call at all; the list is inconsistent with the script.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "module.exports = T;"
+      },
+      {
+        "sentence": "The 'throws' test only checks that some Error is thrown, not that the expected rule ('a float is a number' / 'a float is finite') is the one raised, so the sloppy check is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "undefined is not checked in this file's own tests; the spec claims its test judges the throws cases but leaves undefined out, relying on another file without saying so.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "null, {}."
+      },
+      {
+        "sentence": "The test file has three tests, while facts lists tests for run-folder, temp-folder, process and sleep hygiene that do not appear in the test file; the mismatch is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "test.run('isValid throws an error for \"1.5\", NaN, Infinity, null, {}', 0.4, function () {"
+      },
+      {
+        "sentence": "The spec does not list the exposed names spirit.type.number.float.defaultValue, isValid and ruleDescription.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription)"
+      },
+      {
+        "sentence": "Edge numbers such as -0, Number.MAX_VALUE, Number.MIN_VALUE and Number.EPSILON are not tested, so the finite-number boundary is undocumented and unverified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return [1.5, 0.01, 0, -3, 1e6].every(function (v) { return T.isValid(v) === true; }) || false;"
+      },
+      {
+        "sentence": "module.exports is assigned unguarded, so in a browser without a module system the script throws a ReferenceError, yet facts marks browser:true and the spec says nothing about browser loading and no test covers it.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "module.exports = T;"
+      },
+      {
+        "sentence": "The spec does not document the error messages isValid throws ('a float is a number', 'a float is finite'), though callers may depend on them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof v !== 'number') no('a float is a number');"
+      },
+      {
+        "sentence": "The spec claims that what every type file holds is judged by typeRules, but this test file does not verify it; the claim is not verified by a test here.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "what every type file holds and keeps (defaultValue, isValid, ruleDescription) is judged by"
+      },
+      {
+        "sentence": "The spec does not mention the dependents listed as requiredBy (such as the slider and table elements), so the reach of this script through the exposed interface is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"spirit/element/slider/script.js\","
+      },
+      {
+        "sentence": "The root parameter and the window/globalThis selection are only used to receive the environment; the spec does not mention them and does not state browser behaviour.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The spec does not document that isValid is required to throw rather than return false, and this contract is not explicitly stated.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "isValid throws an error for \"1.5\", NaN, Infinity, null, {}."
+      },
+      {
+        "sentence": "The no() helper is a thrown-error wrapper with no documentation; the spec does not describe how errors are produced.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function no(why) { throw new Error(why); }"
+      },
+      {
+        "sentence": "The test's exists check uses fs.existsSync on a path while the loader is also used, so a file that exists but fails to load is only caught by the try/catch; this two-step check is not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+      },
+      {
+        "sentence": "The spec says isValid answers 'the boolean' true, but it does not state what isValid returns for valid inputs other than true, nor document that a non-throwing result is always true.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return true;"
+      },
+      {
+        "sentence": "The spec's goal reference and the attribution 'Andy' cannot be verified against the script or test and are unsupported claims in the doc.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(goal/G48.4, Q23; Andy: \"spirit.type.number.float\")"
+      },
+      {
+        "sentence": "The spec says the type is 'a finite number', but no test checks that NaN and Infinity are rejected by the type check in a non-number context such as a numeric string, which is documented only in the examples.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a finite number, with or without a fractional part, such as a disc size of 1.5"
+      }
+    ]
   }
 }

@@ -669,5 +669,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "afdb161795ac387c3b89fd03ec5f3c702c3acbb35a6195bd835f695a4979cb01",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544676841,
+      "executionTime": 28522,
+      "tokensIn": 9971,
+      "tokensOut": 1264
+    },
+    "gaps": [
+      {
+        "sentence": "Spec claims the test checks 'each optional member left out', but the type has no optional members and the test has no such check",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "Spec does not document that the script depends on a global spirit object with checkArgs; if it is missing, isValid throws. No test provokes that error branch.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a revoked is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "ruleDescription is exposed and has no dedicated test in the suite (only the existence check for typeof function) and its text is not documented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"whether a grant was taken back\"; }"
+      },
+      {
+        "sentence": "Tests are sloppy: the 'throws' helper accepts any Error, so a throw due to missing spirit or other cause passes as a refusal; this weakness is not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Wrong-type test only tries one garbage value ({\"x\":1}) for revoked; strings, numbers, null, undefined are not tried. Not documented as limited.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"revoked\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Facts list tests (no sleep, leaves nothing new in run folder, no temp folder, no process behind) that are not in the test file nor in the doc; test file lists only 8 tests, mismatch with facts",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Spec does not mention exposed member `members` as a property (MEMBERS map) in a requirement; the test checks it but spec's test description says 'checks its members' only loosely, and the doc does not describe ruleDescription's text or defaultValue's value {revoked:false}",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"revoked\":false}; }"
+      },
+      {
+        "sentence": "Spec says only that members are judged by spirit.checkArgs, but the test never verifies that isValid delegates to it, and errors on garbage are only checked as instanceof Error, not message",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The non-object test omits undefined, boolean, function inputs although isValid is documented to refuse what is no object; only null, list, string, number are tried",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Spec does not document that a missing spirit.checkArgs makes isValid throw, nor the browser/window root path",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(typeof window !== 'undefined' ? window : globalThis)"
+      },
+      {
+        "sentence": "Spec's test section does not list the 'exists and loads' test explicitly and 'ruleDescription' check; doc test descriptions don't map to titles. Also the doc names the file with path spirit/type/object/revoked but the test file is './script.js' with no doc of general tests.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "`./script.js`: it loads the type as the node loads it"
+      },
+      {
+        "sentence": "Spec claims type reply of grant/delete.json and goal references, unverified by any test or by the script",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "It is the reply of `grant/delete.json`."
+      }
+    ]
   }
 }

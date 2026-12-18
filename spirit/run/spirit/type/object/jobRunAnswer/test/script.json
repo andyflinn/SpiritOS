@@ -670,5 +670,141 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "899b6b084dc5fb8cfa2adb38ce879633f7d43e3bc36a9799cf4feba35b5dd7af",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543153809,
+      "executionTime": 17841,
+      "tokensIn": 10047,
+      "tokensOut": 3948
+    },
+    "gaps": [
+      {
+        "sentence": "The test file lacks the four tests listed in facts for this script: the sleep check, the run-folder check, the temp-folder check and the process check.",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "test.run('it leaves no process behind', 0.7, ..."
+      },
+      {
+        "sentence": "The doc says the test checks each optional member left out, but the script defines no optional members and the test never checks one.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "checks its members, its default, a value holding every member, each required member left out, each optional member left out"
+      },
+      {
+        "sentence": "The test never passes undefined to isValid, a garbage argument the doc implies is covered by 'what is no object'.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The error path where spirit is not loaded (checkArgs missing) is reachable but never provoked by any test, and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a jobRunAnswer is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "No garbage argument such as NaN, a function, a Date, or a nested or non-plain object is tested.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "throws(7)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so a refusal caused by spirit not being loaded passes the same as a real member refusal.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The ruleDescription text \"the run\" is undocumented, and the test only checks that ruleDescription is a function, not what it answers.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The test for a run its type refuses gives one bad value, {\"x\":1}, so other refused types (number, array, null) are not exercised.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "throws(with_(\"run\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc claims members are judged by spirit.checkArgs, but no test checks that checkArgs is actually called.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "var fault = sp.checkArgs(\"jobRunAnswer\", MEMBERS, v);"
+      },
+      {
+        "sentence": "The doc says the test checks each optional member left out, but no optional-member test exists in the test file.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The fallback that reads a global spirit when root.spirit is absent is reachable and untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The doc does not document the defaultValue content {\"run\":\"\"}.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "defaultValue: function () { return {\"run\":\"\"}; },"
+      },
+      {
+        "sentence": "The exposed members object is the live MEMBERS reference, so a caller can mutate the type's members; this is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The browser branch of the module wrapper (window or globalThis) is never exercised, though facts marks browser true.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The doc claims the type is the reply of app/agent/job.run.json, which no test verifies.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "It is the reply of `app/agent/job.run.json`."
+      },
+      {
+        "sentence": "The doc says the test loads the type as the node loads it, but the test uses LOADER.requireScript rather than a plain node require.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+      },
+      {
+        "sentence": "The valid helper swallows all exceptions and returns false, so the defaultValue and full-value tests can pass or fail for the wrong reason without signal.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const valid = function (v) { try { return T.isValid(v) === true; } catch (e) { return false; } };"
+      },
+      {
+        "sentence": "The test compares members by JSON.stringify, a sloppy equality that would miss key-order or extra non-JSON properties.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The doc's requirement that a non-object is refused is only checked for four values; arrays of objects and objects with prototypes are never tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws([])"
+      },
+      {
+        "sentence": "The doc does not mention the error text thrown for a non-object or a missing member, so callers cannot rely on the messages.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "no(\"a jobRunAnswer is an object\");"
+      }
+    ]
   }
 }

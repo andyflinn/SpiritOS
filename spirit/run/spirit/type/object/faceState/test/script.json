@@ -628,5 +628,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d80320df47787787ef6b5111731111f69b55980e74ff7182a6a0d3ecc473e74b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542355748,
+      "executionTime": 29824,
+      "tokensIn": 9473,
+      "tokensOut": 1254
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid throws when the spirit object is not loaded (no spirit/checkArgs); this error path is reachable but untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a faceState is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "ruleDescription is exposed but no test in the suite calls it for its content; the only test merely checks it is a function (loads test). The doc has no line stating what it answers",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "No test calls isValid with garbage arguments such as undefined, or booleans, functions, or no argument. The non-object test covers null, list, string, number only; undefined is only tested in a general test",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The 'a face its type refuses' and 'loggedIn type refuses' tests use only one bad value ({x:1}); wrong-type primitives (e.g. loggedIn:'yes', face:'') are not tested, so type delegation is sloppily tested and this is not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"loggedIn\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test does not verify that the error thrown for a non-object carries the message 'a faceState is an object', nor that the member errors come from checkArgs; throws only checks instanceof Error, so any error passes (sloppy, undocumented)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc says 'members' is exposed but never lists it as an exposed property of the type; the doc lists only the three functions in requirements and omits `members` as an exposed item",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is a type script.js: `defaultValue()`, `ruleDescription()` and `isValid(v)`"
+      },
+      {
+        "sentence": "The defaultValue test only checks it passes isValid, not its content ({loggedIn:false}); the doc doesn't state the default value",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return {\"loggedIn\":false};"
+      },
+      {
+        "sentence": "The doc does not mention the general tests (no temp folder, no process left behind, no run folder residue, no sleeps) that facts list as running on this script, nor the test-file tests of the 'it leaves nothing' kind",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "`./script.js`: it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc says the answer of spirit.relay.face.state etc. but the script's behavior depends on the spirit root lookup (root.spirit or global spirit), a reachable fallback path that is not documented or tested (browser/global branch)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "Doc claims the test checks 'each required member left out' and 'each optional member left out', but the test hard-codes a single-member list and does not check a missing value with a wrong key; also the doc does not mention the test 'every defaultValue omits face'",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "each required member left out, each optional member left out"
+      },
+      {
+        "sentence": "Facts list requires (many modules) that the script does not require itself; doc/test don't explain the mismatch with the script that has no require calls",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "module.exports = T;"
+      }
+    ]
   }
 }

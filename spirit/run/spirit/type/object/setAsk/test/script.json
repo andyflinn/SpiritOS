@@ -710,5 +710,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3f8e59730c20c0b6b5260daa39c1d65cf5e77095b911aef0a7e1700a2e34485d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545080685,
+      "executionTime": 32176,
+      "tokensIn": 11425,
+      "tokensOut": 1611
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says isValid is judged by spirit.checkArgs, but no test provides or checks the spirit object missing case (error when spirit is not loaded); this error branch is unprovoked and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a setAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "Member type-refusal tests use only {\"x\":1} for every member, so they are sloppy: they never test a valid-typed-but-wrong value (e.g. wrong string, number); also for object-typed settings and the boolean default. The doc says 'each member that some value breaks' without noting the weakness",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not mention ruleDescription's returned text, and no test checks what ruleDescription returns (only that it is a function); it is untested and undocumented in value",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.provider.offer.set asks for\"; }"
+      },
+      {
+        "sentence": "The spiritOf fallback (root.spirit or global spirit or null) is reachable but not documented and not tested for its null path",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      },
+      {
+        "sentence": "The test for non-objects covers only four garbage values; undefined, booleans, functions, NaN are never passed to isValid, and the doc does not mention this limit",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The test for the unknown member checks only a single name with value 1; the throw is not verified to come from the unknown member rather than something else, and the error message is never checked in any test (a throw of any Error passes)",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error;"
+      },
+      {
+        "sentence": "The defaultValue content (only an id, a specific key) is not documented, and no test checks its value beyond passing isValid",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return {\"id\":\"MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=\"}; }"
+      },
+      {
+        "sentence": "The doc does not describe the general tests/facts (no timer sleep, leaves nothing in run folder, no temp folder, no process) which appear in facts for this script but not in the test file; mismatch between facts and test file, and the test doc is silent on them",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not list the exposed `members` item as a documented export with its own entry beyond one phrase; the doc never mentions that `members` is exposed on the object (only 'its members')",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The required-member test only removes id; with a single required member the 'any of' wording is loose, and it does not check that the removal causes the error for the right reason",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "[\"id\"].every(function (k) { return throws(without(k)); })"
+      },
+      {
+        "sentence": "The doc claims the members' types are enforced as listed, but no test verifies that valid values for each member pass individually (only a full value with e.g. api '' and icon '?'); the test never checks type strings are applied exactly (e.g. IDNew for id vs provider)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "Its members: `id` \"spirit/type/string/IDNew/script.js\""
+      },
+      {
+        "sentence": "The doc test description says the test 'loads the type as the node loads it', but the test only requires it through LOADER.requireScript; also the test file tests existence/loads, undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc's references to goal/G49.70 and a Andy quote are not verified by the script or tests; the claim 'no redundant types' is unverifiable",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "goal/G49.70, Andy"
+      },
+      {
+        "sentence": "Test title mismatch: the facts list a different order and the 'no test sleeps' test falls between the test titles, yet the test file contains no such test",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      }
+    ]
   }
 }

@@ -719,5 +719,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ff10214d9b0b5d55eb179891503d4da2a10e44bf167f82ed64aea255a69c9de1",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546174680,
+      "executionTime": 29029,
+      "tokensIn": 10941,
+      "tokensOut": 1283
+    },
+    "gaps": [
+      {
+        "sentence": "MAX_BYTES is exposed by the script but neither documented nor tested; it is not even used by the script itself (dead constant)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "MAX_BYTES: 128,"
+      },
+      {
+        "sentence": "The doc does not document the 'not loaded yet' error: isValid throws when the sibling description script has not loaded, and no test provokes it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!D) no('a description select needs spirit.type.string.description, not loaded yet');"
+      },
+      {
+        "sentence": "The doc does not mention defaultValue's behaviour (returns ''), and no test in the file calls defaultValue directly; it is only covered by general type rules",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "defaultValue: function () { return ''; },"
+      },
+      {
+        "sentence": "No test provokes the async-loading branch (requireScript returning a promise, DESC filled later or rejected silently), and the doc does not mention it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "askedDESC.then(function (m) { DESC = m; }, function () {  });"
+      },
+      {
+        "sentence": "Garbage arguments are tested only partly (5, {}); null, undefined, arrays, booleans are not tested in this test file (only in general type rules, and the doc does not say so)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['a'.repeat(129), '   ', 5, {}].every(throws)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so the test does not check which error or message; sloppy checking undocumented",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The rejection handler swallows load errors silently, undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function () {  }"
+      },
+      {
+        "sentence": "The 128-byte limit is tested by character count with ASCII only; multi-byte characters (bytes vs chars) are not tested, though the limit is in bytes",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "'a'.repeat(129)"
+      },
+      {
+        "sentence": "The doc does not list the general tests (type rules: defaultValue valid, null/undefined throw, ruleDescription length, Select takes '' etc.) that actually cover defaultValue and null/undefined",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`."
+      },
+      {
+        "sentence": "The ruleDescription test's expression `=== ... || false` has odd precedence and the ruleDescription fallback text 'a description' when sibling not loaded is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return 'empty for all, else ' + (D ? D.ruleDescription() : 'a description');"
+      },
+      {
+        "sentence": "The doc claims typeRules judges the type, but facts show the type tests running in the 'none' general suite; the doc's reference to that file is not matching facts",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "judged by `spirit/testicle/test/any/typeRules/script.js`"
+      },
+      {
+        "sentence": "The doc's test list omits the shared generic tests listed in facts (leaves nothing in run folder, no fixed timer sleeps, no temp folder, no process left)",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "## What its test judges"
+      },
+      {
+        "sentence": "The test file has no isValid-after-load-failure or whitespace-only vs. non-empty variants; '   ' is the only whitespace case and doc says nothing about what a description is (the rules)",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "'   ' (a description is not empty)"
+      }
+    ]
   }
 }

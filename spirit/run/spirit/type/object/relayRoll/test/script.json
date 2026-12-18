@@ -623,5 +623,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ee354f4b1a182c9064aecb2ccf3b443ebe3d972e0d314c6d7435bcd28c5fdf99",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544496707,
+      "executionTime": 26868,
+      "tokensIn": 9097,
+      "tokensOut": 1050
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says 'Its defaultValue and a good value pass the check', but the test checks T.defaultValue() twice, so no separate good value is tested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "fault(T.defaultValue()) === null && fault(T.defaultValue()) === null"
+      },
+      {
+        "sentence": "The doc never mentions isValid, an exposed function, and no test calls T.isValid directly; it is only exercised indirectly through checkArgs.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "isValid: function (v) {"
+      },
+      {
+        "sentence": "No test calls ruleDescription() or checks its value; the load test only checks that it is a function. The doc does not note this.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a relayRoll: its members are named in the type'; }"
+      },
+      {
+        "sentence": "The wrong-type test covers only one member (owner, with the number 1). The other four members (ownerKey, relayKey, relayLabel, myLabel) are never tested for wrong types. The doc does not mention this weak coverage.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Object.assign(T.defaultValue(), { owner: 1 })"
+      },
+      {
+        "sentence": "The doc does not document the script's own isValid errors ('no member … in this type', 'an object of the members named in this type'). The tests only check the error code from checkArgs, not these messages.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "throw new Error('no member ' + k + ' in this type')"
+      },
+      {
+        "sentence": "The missing-member test only tries one object, { owner: '' }. Missing members are not checked individually, and the doc says nothing about it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const missing = fault({ owner: '' });"
+      },
+      {
+        "sentence": "The garbage-argument test lacks undefined, booleans, functions and NaN. The doc does not note this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "[null, ['a'], 'a', 5]"
+      },
+      {
+        "sentence": "The doc omits the tests listed in facts: 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind'. These are absent from the test file and the doc. The facts list also lists them as unique tests of the script.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc mentions members, defaultValue and ruleDescription loading but does not document the members' types (all strings) or the member names. The members map is not verified by any test for its contents.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: {\"owner\": \"spirit/type/string/fileContent/script.js\""
+      },
+      {
+        "sentence": "The doc cites 'goal/G49.52, box v19', which cannot be verified against the script or test.",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "(goal/G49.52, box v19)"
+      }
+    ]
   }
 }

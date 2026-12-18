@@ -1,0 +1,24 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d6febf94fe47053bbecb76f44a943cbde2daa5392999c9ddc10291e2a52a8992",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546535617,
+      "executionTime": 20343,
+      "tokensIn": 3148,
+      "tokensOut": 110
+    },
+    "gaps": [
+      {
+        "sentence": "MAX_BYTES is exposed on the type object but neither the doc nor any test mentions it; it is also misnamed, since it counts characters, not bytes",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "MAX_BYTES: MAX_BYTES,"
+      }
+    ]
+  }
+}

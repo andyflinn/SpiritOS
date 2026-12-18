@@ -628,5 +628,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "4af9682e8e01339722017c062d985d313381f52388a6d21e0f01d1fa12f62d66",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544524449,
+      "executionTime": 27288,
+      "tokensIn": 9578,
+      "tokensOut": 1243
+    },
+    "gaps": [
+      {
+        "sentence": "The script's own isValid is never called by any test. Tests only go through LOADER.checkArgs, so the exposed isValid, with its three throw paths, has no direct test and no doc line.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "isValid: function (v) {"
+      },
+      {
+        "sentence": "The doc says nothing about the exposed isValid and its error messages ('an object of the members named in this type', 'no member ... in this type'). The messages are never asserted.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throw new Error('no member ' + k + ' in this type')"
+      },
+      {
+        "sentence": "The doc does not mention the exposed ruleDescription. No test checks its content, only that it is a function.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a relayRow: its members are named in the type'; }"
+      },
+      {
+        "sentence": "The 'good value' claim is sloppy: the test calls defaultValue() twice, so no distinct good value is tested. It also never checks that optional members (roll, face, claimedLabel, error) are accepted when present and valid.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "fault(T.defaultValue()) === null && fault(T.defaultValue()) === null"
+      },
+      {
+        "sentence": "The wrong-type test covers only the status member. The other members (url, services, booleans, nested services) are untested for wrong types, and the doc does not admit this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Object.assign(T.defaultValue(), { status: 'up' })"
+      },
+      {
+        "sentence": "The missing-member test checks only one case ({url:''}) and does not check which member is named. The extra-member and missing-member checks are combined in one test, so a failure cannot be traced to one of them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const missing = fault({ url: '' });"
+      },
+      {
+        "sentence": "The garbage-argument test omits undefined, NaN, functions, booleans and nested garbage in services. The doc lists only four cases.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[null, ['a'], 'a', 5].every"
+      },
+      {
+        "sentence": "The doc and the tests never cover the optional members face, claimedLabel and error. Only roll is tested, and its nested check is delegated to another type.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"face\": \"spirit/type/object/relayFace/script.js?\", \"error\": \"spirit/type/string/fileContent/script.js?\""
+      },
+      {
+        "sentence": "The doc does not describe the general and shared tests that cover this script (no leftovers in the run folder, no fixed-timer sleeps, no temp folder, no process left behind). Those facts-listed tests are absent from the doc.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc says the type is judged by 'spirit.checkArgs', but the test uses LOADER.checkArgs. The doc also cites goal/G49.52 and box v19, which no test verifies.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(goal/G49.52, box v19)"
+      },
+      {
+        "sentence": "The members table is dead or duplicated data. defaultValue omits the optional members, and 'face' is both a services member and a top-level member. No test or doc mentions this.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"services\": {\"sendMail\": \"spirit/type/boolean/script.js\", \"face\": \"spirit/type/boolean/script.js\"}"
+      }
+    ]
   }
 }

@@ -683,5 +683,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "389ea010010c1f05a054367bf1ddcfe2d4bdd3ca1fa64bc368e9bd17e1e89f14",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541705639,
+      "executionTime": 26055,
+      "tokensIn": 10669,
+      "tokensOut": 1053
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test only leaves out required members, so this claim about the test file is untrue.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The doc does not say that isValid throws when the spirit object or spirit.checkArgs is not loaded. No test provokes that error branch.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a contactAcquired is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The test gives each member only one garbage value, {\"x\":1}. There is no test for null, undefined, a wrong primitive such as a number for keep, an invalid key string, or a label that is too long. This is sloppy testing that the doc does not mention.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "throws(with_(\"publicKey\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not list the exposed `members` property as an exposed item. The requirements only describe the members' content.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The test for a member the type does not name checks only that an error is thrown. It does not check the error message or which check refused the value, so the provoked error is not verified. The same holds for the missing-member test. None of this is documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not describe the exact defaultValue. It is a fixed publicKey with an empty label and keep false, and no test checks those values. The test only checks that the default passes isValid.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"publicKey\":\"MCowBQYDK2VwAyEAMP7RU9Q6++SG+UPagCp1uOYQFtJM/kr1b+76Fj+AtJ0=\""
+      },
+      {
+        "sentence": "The doc does not mention ruleDescription's text. No test in this file checks it, and only a general test covers its length.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ruleDescription: function () { return \"a key added to the contacts"
+      },
+      {
+        "sentence": "The doc says the type is the reply of peer/acquire.json, but no test verifies this claim.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "It is the reply of `peer/acquire.json`."
+      },
+      {
+        "sentence": "The doc does not say that isValid depends on root.spirit or a global spirit, falling back to null. It also does not say the type is browser and node reachable.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "function spiritOf() { return (root && root.spirit)"
+      },
+      {
+        "sentence": "The doc says the members are 'judged by spirit.checkArgs', but no test verifies that checkArgs is actually called. The test cannot distinguish a stub from a real check.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      }
+    ]
   }
 }

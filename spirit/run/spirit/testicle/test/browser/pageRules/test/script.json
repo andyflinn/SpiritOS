@@ -732,119 +732,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c9f6b88765a2ce135cf3e1e610c248cc2fe70780b367e0125cd7137890ae894c",
+    "hash": "23b1860f4b9d2a3422fb4b26c61c05ca36ae275f08cbffeedd06d4d642f3a1c9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797495181006,
-      "executionTime": 34493,
-      "tokensIn": 54529,
-      "tokensOut": 1926
+      "startTime": 1797540567977,
+      "executionTime": 35836,
+      "tokensIn": 46851,
+      "tokensOut": 2264
     },
     "gaps": [
       {
-        "sentence": "Facts lists tests (one Chrome, no temp folder, no process left, nothing new in run folder, scratch copy) that are absent from the test file; the test file has 'starts no Chrome' and 'provided node' versions instead",
+        "sentence": "Facts list a test about loadMount (pageMount) that is not in the test file; the test file and facts disagree.",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "\"the whole run starts one Chrome\" / \"it leaves no temp folder behind\" / \"it leaves no process behind\""
-      },
-      {
-        "sentence": "Exposed items loadMount, staged and opened are exported but the spec claims it hands out only five items; staged and opened have no test",
-        "severity": 0.5,
         "confidence": 0.7,
-        "quote": "module.exports = { loadMount: loadMount, staged: staged, opened: opened, appliesTo: appliesTo,"
+        "quote": "its loadMount loads a script alone on the mount page, counts only that load's errors, and takes its watch script off the page af"
       },
       {
-        "sentence": "Most of the per-file rules (maxlength, deaf listeners, spacing, sized boxes, icons, fields limit, write busy-marks, searches, destroy, cycle leak, branch requires, rowPanels) are not exercised by any test with a planted breaker, despite the spec 'must try to break' list",
+        "sentence": "The doc claims the test must break many rules (a file that mounts only because of preloading, a missing file, a box as tall as its content, a destroy that leaves things, a pictograph outside the icon, a field nothing holds, own fetches, draws during a write, a leftover subscription, and more). The test file plants only a flag element and three pollution elements, so these claims are untested.",
         "severity": 0.7,
         "confidence": 0.7,
-        "quote": "#### What its test must try to break"
+        "quote": "A file that mounts only because the page preloaded something."
       },
       {
-        "sentence": "Test 'the first test planted' title differs between facts and test file (scratch copy vs provided node's tree), a mismatch",
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file; they come from general tests and are not documented.",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "a script that never ends is planted, in the provided node's tree"
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The spec says the scratch copy of tracked files on a node of its own; the script/test use a provided node and planted files, so the spec's 'How it runs' is untrue",
+        "sentence": "The module's checks(), the core function, is never called by the test. The test only checks that it is a function, and the rules (mounts cleanly, boxes bounded, fields limited, destroy and so on) are exercised only through planted elements. The doc does not say that most of them are unverified.",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "A scratch copy of the tracked files of `spirit/run`, on a node of its own, on a free port."
+        "quote": "typeof RULE.checks === 'function'"
       },
       {
-        "sentence": "Test exists but is not documented as a requirement: the loadMount test (script alone on the mount page, watch script removed after)",
+        "sentence": "Dead or unused code in the script is not marked for removal. 'appliesTo' returns true for anything, 'listed' is trivial, 'PAGE_MS' timing is unused in 't0', 'before' in 'probes' is unused, 'FORBIDS_NAMES' is empty, 'REPO'/'ownCode' is read but never used, and 'const t0 = Date.now()' is never used.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "const ownCode = fs.readFileSync(ownFull, 'utf8').replace(/\\/\\*[\\s\\S]*?\\*\\//g, '')"
+      },
+      {
+        "sentence": "The doc is stale. It describes a shell/ layout, shell/<app>/<app>.js, an old runner and a spirit/test layout, with a scratch copy of tracked files and a per-file title '/shell/agent/agent/headlessbrowser.html: ...'. The script now uses a node and Chrome provided by tools and the titles are different, so the doc is untrue about the script.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "each section is named by the address the file's page is opened at"
+      },
+      {
+        "sentence": "The doc does not mention the exported items 'opened', 'stage: 1' and the exported 'forbids' content. The test checks only appliesTo, resource, own, forbids and checks, so 'opened' and 'stage' are neither documented nor tested.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "its loadMount loads a script alone on the mount page, counts only that load's errors, and takes its watch script off the page after"
+        "quote": "module.exports = { opened: opened, appliesTo: appliesTo, resource: 'browser', own: false, stage: 1, forbids: FORBIDS_NAMES, checks: checks };"
       },
       {
-        "sentence": "Spec says the contract hands out `{ appliesTo, resource, own, forbids, checks }`, but the export also has `stage`, loadMount, staged, opened; the contract test checks only five types",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "stage: 1, forbids: FORBIDS_NAMES"
-      },
-      {
-        "sentence": "The contract test only checks types of exports; appliesTo is never called, so it's sloppily tested (appliesTo returns true for any truthy path, never called with garbage)",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "typeof RULE.appliesTo === 'function' && RULE.resource === 'browser'"
-      },
-      {
-        "sentence": "No test calls checks, loadMount, or appliesTo with garbage arguments (null, non-existent file, non-page script); handedMissing/handedNoPage branches are untested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function handedMissing() { test.run('the file it was handed is there', 0.2, function () { return false; }"
-      },
-      {
-        "sentence": "The own-proof path (OWN_PROOF with child process of joinList test) is documented but not tested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const OWN_PROOF = {"
-      },
-      {
-        "sentence": "Spec claims 'Nothing judged is no pass: says not judged on this page' but script silently skips (empty branches) rather than saying so",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (mounted && !P.inputCount) {}"
-      },
-      {
-        "sentence": "Spec says the file-reading rules (code reading, 'use strict', require rule, process folder) are in this file; the script holds none, doc is stale on contents",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "**The general rules of a module** (goal/G40.6; folded in from `spirit-child-generalRules.js`"
-      },
-      {
-        "sentence": "Dead code: unused variables/helpers (t0 in press loop, appliesTo trivial, KILL_LIMIT_MS unused, FORBIDS_NAMES empty, SERVERS leftover, `if (mounted && !P.boxCount) {}` empty branches, WATCH jargon unused W.probe 'searches' wrap `at`) not marked for removal",
+        "sentence": "The planted 'wrapped' element in the test is built identically in both branches of the ternary, so the wrapped parameter does nothing. This is sloppy test code and is undocumented. The var and const cases put the top-level declaration outside the wrapper.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "const KILL_LIMIT_MS = 20000;"
+        "quote": ".concat(wrapped ? ['(function () {'].concat(body, ['}());']) : ['(function () {'].concat(body, ['}());']))"
       },
       {
-        "sentence": "Spec says run requires 'sized box <id chain>' per-box checks titled by id chain, script gives one aggregate check without id chain",
+        "sentence": "The doc lists the 'it holds no fixed sleep' claim for the old -browser runner of spirit/test/, which no longer exists. The test reads run/browser, run/none, pageRules and placeRules, so the doc and test differ. The doc also claims 'two rule modules' while the test scans four files.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "**each box is its own check**, titled `<path>/headlessbrowser.html: sized box <its id chain>`"
+        "quote": "No fixed sleep in the old -browser runner of spirit/test/ or its two rule modules"
       },
       {
-        "sentence": "The spec says the WATCH rules judge 'Two reds outside goal' and introSpector deferral, but the script has no such exception code; claims untrue about script",
+        "sentence": "The doc says the rules module takes 'A scratch copy of the tracked files' and 'the agent server is turned on' via node.json. The script instead uses tools.node.node and activates servers via a POST of spirit.app.active, so the claim is untrue.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "`active` in\n  `spirit/state/app/agent/node.json`"
+      },
+      {
+        "sentence": "The doc says one that does not come up in 30 s fails the world, but the test never provokes a server that fails to come up. The error path, with the fail flags, the bounded timeout (PAGE_MS 15000) and a hung page, is exercised only through one hang script. Garbage arguments (a null scriptPath, a nonexistent file, a non-page script, an exempt file) are never tried against checks().",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!full) { handedMissing(); return Promise.resolve(); }"
+      },
+      {
+        "sentence": "The OWN_PROOF branch (it runs the child test) and the checks given 'rowPanels' (a row opens its detail in its own panel) are not in the doc's requirements. The row-panel tests and the 'it has no destroy of its own' test are not in the doc and not tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a row pressed in it opens its detail in a panel of its own, not in another row's"
+      },
+      {
+        "sentence": "The doc says the test breaks the window-pollution rule with a var, a const and a clean wrapped file. The page-level check 'the page it is mounted on holds no name on the window but spirit' is judged only through the same planted files. The doc does not say the pageLeaked judgement is not verified apart from the file.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "**One exception, deferred and still red**"
+        "quote": "the page it is mounted on holds no name on the window but spirit"
       },
       {
-        "sentence": "Spec says a hung page is reloaded / start of 30s server wait fails the world; the 15s PAGE_MS bound and timeout kill behavior is not documented",
-        "severity": 0.3,
+        "sentence": "The doc says the process counts are Linux only, but the test's 'whole run starts one node/no Chrome' checks silently pass or fail on other platforms. On platforms without ps support processRows returns [] and 'one node' goes red. This is not documented.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "const PAGE_MS = 15000;"
+        "quote": "if (process.platform === 'linux')"
       },
       {
-        "sentence": "Planted-script tests unrelated to the spec's three planted elements: the spec says the git status test but git status and planted paths checks are undocumented",
-        "severity": 0.2,
+        "sentence": "The doc says the whole run is judged 'not judged on this page' when nothing is found. The script silently skips the test (empty if branches) and nothing says 'not judged', so the claim is untrue.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "the real tree's git status is as it was before this test began"
+        "quote": "says\n  *not judged on this page* and counts as neither green nor red"
       }
     ]
   }

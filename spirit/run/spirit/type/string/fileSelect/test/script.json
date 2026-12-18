@@ -987,5 +987,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5d190e8dcd4d46b0b4c46bb928b5651e5aac5ac83e046631b7b0d9d7bf413fd2",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546390506,
+      "executionTime": 26966,
+      "tokensIn": 16830,
+      "tokensOut": 1067
+    },
+    "gaps": [
+      {
+        "sentence": "MAX_BYTES is exposed by the script but neither documented nor tested; it is not used in the script and is dead code that the doc does not mark for removal.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "MAX_BYTES: 1024,"
+      },
+      {
+        "sentence": "The script throws 'a file select needs spirit.type.string.file, not loaded yet' when the sibling is not loaded. This error path is undocumented and never provoked by the test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!F) no('a file select needs spirit.type.string.file, not loaded yet');"
+      },
+      {
+        "sentence": "The ruleDescription fallback 'a file' (sibling not loaded) is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "(F ? F.ruleDescription() : 'a file')"
+      },
+      {
+        "sentence": "The doc says only 'static functions' and never names defaultValue as a function with its own behaviour. The test file never calls defaultValue directly; only a general test does.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return ''; },"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as null, undefined, arrays, functions or very long strings. Only 5 and {} are tried; the null/undefined check lives only in a general test, and the doc does not mention it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['/abs', '../up', 'a' + String.fromCharCode(92) + 'b', 5, {}].every(throws)"
+      },
+      {
+        "sentence": "The throw test only checks that some Error is thrown, not its message or that the sibling caused it; it is sloppy and the doc does not say so.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc lists none of the tests in the facts: the run-folder, temp-folder, process-leak and fixed-timer tests. It also does not mention that the general tests cover this script.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "It exists and loads; isValid answers true for '', 'spirit/app/desk/item.get.json'"
+      },
+      {
+        "sentence": "The asynchronous load failure is swallowed silently by an empty rejection handler; it is untested and undocumented.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "function () {  }"
+      },
+      {
+        "sentence": "The facts list a large set of requires (server, grant, peer and others) that the script does not load; only the file sibling is required. The doc says nothing about the loading, including the asynchronous promise path where FILE is set later.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "askedFILE.then(function (m) { FILE = m; }, function () {  })"
+      },
+      {
+        "sentence": "The doc claims the test judges the 'true' answer for a valid path, but the test does not verify the strict-boolean path beyond one sample. The doc does not state that only a single valid path is tested.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "isValid answers true for '', 'spirit/app/desk/item.get.json'"
+      }
+    ]
   }
 }

@@ -701,5 +701,33 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "874f3e37d9f4f31387703c7c2775680ea47267324286a69eb616f600e35ac71b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545666187,
+      "executionTime": 21947,
+      "tokensIn": 11033,
+      "tokensOut": 205
+    },
+    "gaps": [
+      {
+        "sentence": "The script's dependency on the spirit object (checkArgs) is not documented, and the 'spirit object not loaded' error path is never provoked by the tests",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a testicleSearchAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The not-loaded error is reachable but untested and undocumented; the tests never run isValid without the spirit object",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no("
+      }
+    ]
   }
 }

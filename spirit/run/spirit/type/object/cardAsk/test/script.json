@@ -699,5 +699,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5f2644084bc5ccd829dde69d814ddddc0f520b3910ca072d8b7cce05bc0cd920",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541391928,
+      "executionTime": 28267,
+      "tokensIn": 11402,
+      "tokensOut": 1329
+    },
+    "gaps": [
+      {
+        "sentence": "The bad-value tests use only the object {x:1}. No test uses other garbage such as numbers, null, arrays or undefined for the members. Garbage input is only partly tested and the doc does not say so. Tests for optional members given a wrong type are also weak.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"from\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc claims the type is judged by spirit.checkArgs, but no test verifies that delegation. All tests run with the real spirit; none exercises the failure path where the spirit object or checkArgs is absent.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a cardAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "The doc does not mention that isValid throws when the spirit object is not loaded. That branch is reachable and untested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "a cardAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "Facts list tests (no sleep on a fixed timer, leaves nothing new in the run folder, no temp folder, no process left behind) that are absent from the test file and the doc. The test list in facts does not match the test file.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says nothing about ruleDescription's output, and no test calls ruleDescription or checks its text. The script returns a fixed string with a count of 14 more verbs that may go stale.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.relay.card and 14 more verbs ask for\"; }"
+      },
+      {
+        "sentence": "The throws helper accepts any Error. It does not check the message, so a test can pass for the wrong reason, for example when T is null or the spirit object is missing. This sloppiness is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc does not describe or list the tests for the 'a budgetMs its type refuses is refused' check, nor the generic tests that apply to this script. The doc test summary is general and does not name each test.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "and each member that some value breaks given such a value."
+      },
+      {
+        "sentence": "The doc claims each required member left out is refused and each member's type is checked, yet the type checks use only an object value. The semantic constraints of IDNew, signature, fileContent and integer (for example a negative or fractional budgetMs) are not tested, and the doc does not mention that.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "\"budgetMs\":\"spirit/type/number/integer/script.js?\""
+      },
+      {
+        "sentence": "The members check tests only the whole object. The test does not check the isValid return value for each member separately, and the doc does not mention it.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The doc says the defaultValue passes its own check, but the script's defaultValue omits to and budgetMs, while the test FULL value includes them. The defaults are not tested for being the documented shape.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"from\":\"MCowBQYDK2VwAyEANrNqPPaIac2"
+      },
+      {
+        "sentence": "The script reads root.spirit or a global spirit through spiritOf. The doc does not mention this reachable fallback, and the global fallback is untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }"
+      }
+    ]
   }
 }

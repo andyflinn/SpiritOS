@@ -716,5 +716,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "2f09113e435917e3ce184dbb327cbe18db518ac7d578741f2ff56ec1050473f6",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797543574395,
+      "executionTime": 29648,
+      "tokensIn": 11935,
+      "tokensOut": 1312
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks each optional member left out, but the script has no optional members and the test has no such case; all members are required.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The script throws a separate error when spirit.checkArgs is not loaded. No test provokes this path, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a modelRow is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The doc does not mention ruleDescription's returned text. No test checks ruleDescription's content or that it is a string, apart from the general test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return \"a row of the agent's model table, without its private keys\";"
+      },
+      {
+        "sentence": "Type-refusal tests pass only the garbage value {\"x\":1} for each member. They try no other wrong types such as numbers, null or arrays, nor any value just past a limit, and the doc does not say so. There is no per-member check with valid values beyond the default.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"id\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The member tests never check that the thrown error carries the fault message or names the member. throws only checks instanceof Error, so any error, such as a missing spirit object, would pass. The doc does not mention this weakness.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The script's spiritOf falls back across root.spirit and a global spirit. The doc does not say that isValid depends on a loaded spirit object, and no test covers the fallback.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "The doc says nothing about the content of the default value, such as a fixed id key, and the tests never check its exact content. Only validity is tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"id\":\"MCowBQYDK2VwAyEAMP7RU9Q6++SG+UPagCp1uOYQFtJM/kr1b+76Fj+AtJ0=\""
+      },
+      {
+        "sentence": "The doc says the type is the reply of app/agent/model.get.json and that private keys are excluded. No test verifies either claim, such as a rejected private key member.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It is the reply of `app/agent/model.get.json`."
+      },
+      {
+        "sentence": "The member-refusal tests exercise the capabilities member only with an object. An array of bad elements is never tested, so the claim about its element type is unverified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"capabilities\":[\"spirit/type/string/fileContent/script.js\"]"
+      },
+      {
+        "sentence": "Facts list a test for useProbability before offerIcon, while the test file has offerIcon before useProbability. The order differs, so the listing does not match the file.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "test.run('a offerIcon its type refuses is refused'"
+      },
+      {
+        "sentence": "The doc does not list the exposed items (members, defaultValue, isValid, ruleDescription) explicitly. `members` is described only inside the requirements, and the doc names no exposed-function list.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its members: `id` \"spirit/type/string/IDNew/script.js\""
+      },
+      {
+        "sentence": "The generic tests (no temp folder, no process left behind, no sleep timer) are not documented in the doc's test section. Neither is the shared test about leaving nothing in the run folder.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it, checks its members"
+      }
+    ]
   }
 }

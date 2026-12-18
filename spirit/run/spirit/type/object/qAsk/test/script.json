@@ -678,5 +678,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "52c54f89c8c9257a405fda2c5955b8f76369a75d728aad7fe29aae1f796e8e30",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797544334843,
+      "executionTime": 29076,
+      "tokensIn": 10098,
+      "tokensOut": 1320
+    },
+    "gaps": [
+      {
+        "sentence": "The exposed ruleDescription has no dedicated test in the suite and is not described in the doc beyond being named; its text is never checked",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.app.search and 1 more verbs ask for\"; }"
+      },
+      {
+        "sentence": "The error branch for a missing spirit object or checkArgs ('which is not loaded') is reachable but never provoked by a test and not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a qAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as undefined, booleans, functions or nested objects. The non-object test covers only null, [], 'x' and 7, and undefined is missed; the doc does not mention this",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The error messages for 'a qAsk is an object' are not verified. The tests only check that an Error is thrown, not its message, so wrong errors would pass; this sloppiness is not documented",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The test for a q its type refuses uses only one bad value, {\"x\":1}, so the check on q is thin. The doc claims 'each member that some value breaks' is covered",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"q\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test titled 'a value holding every member passes' uses q as an empty string, so it does not check a meaningful descriptionSelect value; the FULL value is weak",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "const FULL = {\"q\":\"\"};"
+      },
+      {
+        "sentence": "The doc says the type serves spirit.app.search and spirit.job.search, but the script's ruleDescription says 'spirit.app.search and 1 more verbs' and no test checks which verbs use it",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "what spirit.app.search and 1 more verbs ask for"
+      },
+      {
+        "sentence": "The exposed `members` property is documented only through the member list. The test compares it, but the doc does not say it is exposed as `members`",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "- Its members: `q` \"spirit/type/string/descriptionSelect/script.js?\"."
+      },
+      {
+        "sentence": "The doc claims that a member it does not name is refused, but the test checks only one unknown member with a numeric value",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "throws(with_('zzNotAMember', 1))"
+      },
+      {
+        "sentence": "The doc does not mention the tests common to every script: no timer sleeps, no leftover files, folders or processes. The generic tests are not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The defaultValue test only checks that the default passes isValid; the doc does not say what the default is ({}) and no test checks it",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {}; }"
+      },
+      {
+        "sentence": "The doc says the test loads the type 'as the node loads it', but the test loads it only via LOADER.requireScript, and the browser is not tested though facts say browser: true",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc claims isValid is 'judged by spirit.checkArgs', but no test shows that checkArgs is what refuses; the delegation to spirit.checkArgs is not isolated",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "var fault = sp.checkArgs(\"qAsk\", MEMBERS, v);"
+      }
+    ]
   }
 }

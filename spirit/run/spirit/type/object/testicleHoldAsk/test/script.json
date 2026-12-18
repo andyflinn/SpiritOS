@@ -692,5 +692,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "03cd4b0d40cf5b7a2969810d38c6ed0d31545f77e272cd94f6aec86d75007c5d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545509554,
+      "executionTime": 30260,
+      "tokensIn": 10805,
+      "tokensOut": 1186
+    },
+    "gaps": [
+      {
+        "sentence": "The ruleDescription function is exposed and documented but never tested for its returned value; the test only checks it is a function",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The spec does not document that members is exposed, nor that isValid depends on spirit.checkArgs being loaded and throws otherwise; this failure path is untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "a testicleHoldAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "No test provokes the error path when the spirit object or checkArgs is missing; the error branch is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no(\"a testicleHoldAsk is checked by the spirit object, which is not loaded\");"
+      },
+      {
+        "sentence": "Facts list tests (no sleeps on a fixed timer, leaves nothing new in run folder, no temp folder, no process left) that are not in the test file and not documented; the facts list is mismatched with the test file",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Tests for invalid members use only the garbage value {\"x\":1}; no garbage of other kinds (undefined, numbers, strings) per member, and isValid(undefined) is not tested; sloppy testing is not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"script\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so tests do not verify that the right error is provoked (e.g. which member failed); the weak check is not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "defaultValue omits the optional holder member, while the test's FULL value includes holder; the spec does not say the default lacks holder",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return {\"script\":\"\",\"suite\":\"\",\"test\":\"not described yet\"}"
+      },
+      {
+        "sentence": "The spec does not describe the exposed members property as an item, nor the 'members' exposure beyond a list; the 'members' test is only in the test list",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its members: `script` \"spirit/type/string/fileSelect/script.js\""
+      },
+      {
+        "sentence": "The valid-holder case is only tested with one key; an invalid holder is only tested with an object, and an empty/wrongly sized string is never tested; the type check of members is delegated and untested in depth",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "\"holder\":\"spirit/type/string/IDNew/script.js?\""
+      },
+      {
+        "sentence": "The MEMBERS constant duplicates the production members in the test, so the test only confirms tautologically what the script holds",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The spec says the test checks 'its default' and 'values that are no object', but does not say the test requires that the test run in a node with a spirit loader; the test file relies on a global spirit, not documented",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      }
+    ]
   }
 }

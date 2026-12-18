@@ -625,5 +625,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "8e4dde7df7e0e83cfe341058d5fbaa295711c1716387e24a64c76ce652b46cf3",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542750773,
+      "executionTime": 26623,
+      "tokensIn": 9353,
+      "tokensOut": 1221
+    },
+    "gaps": [
+      {
+        "sentence": "Doc claims the test checks 'each optional member left out', but the type has no optional members and the test has no such case.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "Doc does not document that ruleDescription() returns a specific string, and no test checks its value; only existence is verified.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"a page of spirit.grant.search: its rows and whether more follow\"; }"
+      },
+      {
+        "sentence": "The script depends on the spirit object (spiritOf/checkArgs) and throws when it is not loaded. The doc does not state this failure path and no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a grantPage is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The test for a refused items value is sloppy: it only tries the string \"x\", never a list of malformed rows, a list of non-objects, or a null items. The test for a refused more only tries an object. The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"items\", \"x\"))"
+      },
+      {
+        "sentence": "The test never gives garbage arguments such as undefined, booleans, functions, or no argument at all to isValid. It only tries null, [], 'x' and 7, and the doc does not mention this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Test FULL has an items row with an empty key and label '{}', so row validation is only superficially exercised. No test checks that an invalid grantRow inside items is rejected.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const FULL = {\"items\":[{\"key\":\"\",\"label\":\"{}\"}],\"more\":false};"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so the tests never check that the error message matches the intended fault, for example 'a grantPage is an object' versus a checkArgs message. Error paths are not properly provoked or documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc says nothing about the error messages the script throws, including no(fault.message), or about the isValid return value true.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "defaultValue has no test that each call returns a fresh object, and the doc does not mention the exact default {items:[],more:false}.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"items\":[],\"more\":false}; }"
+      },
+      {
+        "sentence": "The members property and the exposed API are documented only vaguely. The doc does not say that `members` is an exposed property, and it describes the test as 'its members' without a specific list.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The doc does not mention the general tests that cover this script, such as the leave-no-trace tests, the type-file tests and the timer test. Tests present in the facts are undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The spirit fallback in spiritOf reaches a global `spirit` via typeof, which is neither documented nor tested, and may be dead code.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      }
+    ]
   }
 }

@@ -687,5 +687,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5de75d3aa358e0e7fd6722b66b13939a9e6ccb71ad300d880b8a125694b8df4e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542880991,
+      "executionTime": 27061,
+      "tokensIn": 11452,
+      "tokensOut": 1149
+    },
+    "gaps": [
+      {
+        "sentence": "The doc does not mention that isValid depends on a loaded global spirit object with checkArgs. The script throws if it is absent, and no test covers that branch.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no('an icon row is checked by the spirit object, which is not loaded');"
+      },
+      {
+        "sentence": "The test file never calls the type's ruleDescription(), and the doc's requirement of ruleDescription is not verified by a local test. It is only checked as a function type.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'an icon row: glyph a glyph, keywords a list of words, and nothing else'; }"
+      },
+      {
+        "sentence": "The doc lists no tests for the generic checks (no temp folder, no process left behind, no fixed-timer sleep, nothing new in the run folder). Facts list them, but the test file contains no such tests, so facts and test file do not match.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "No test passes garbage arguments such as undefined, numbers, booleans or functions to isValid. Only null, an array and a string are tried.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (throws(null) && throws([]) && throws('☀')) || false;"
+      },
+      {
+        "sentence": "The test only checks that isValid throws, not the error message. The error-provoking paths (checkArgs fault message) are not verified to come from the intended cause.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc does not document the exposed `members` item's exact values or the checkArgs dependency. The spec says only that members exist.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var MEMBERS = {\n    glyph: 'spirit/type/string/glyph/script.js',"
+      },
+      {
+        "sentence": "The doc does not describe the 'its keywords are not checked by hand' test as a source-regex test. That test is fragile and only checks for two specific strings.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!/isArray\\(v\\.keywords\\)/.test(SOURCE) && !/keywords\\.forEach/.test(SOURCE)"
+      },
+      {
+        "sentence": "The test 'a keyword that is a number, empty or blank is still refused' duplicates the earlier keyword test, and the doc does not say so. This is sloppy redundancy.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "test.run('a keyword that is a number, empty or blank is still refused, as before'"
+      },
+      {
+        "sentence": "The doc says the type is tested as the node loads it, but the facts say browser is true. Browser loading, via the window root, is neither documented nor tested locally.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The system set test reads spirit/iconSet.json and passes if it is non-empty. The doc does not mention that the test depends on that external data file.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "glyphs.length > 0 && glyphs.every("
+      }
+    ]
   }
 }

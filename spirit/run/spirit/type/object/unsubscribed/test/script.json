@@ -669,5 +669,135 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d6b70ab47af8b6ac95680900461369f08367e15c67caa123321b1e2e1ac386b2",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545835627,
+      "executionTime": 51389,
+      "tokensIn": 10058,
+      "tokensOut": 2427
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test leaves out each optional member, but the type has no optional members and the test has no such case. This is untrue about the test file.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "each required member left out, each optional member left out"
+      },
+      {
+        "sentence": "The error thrown when the spirit object is not loaded is never provoked by any test, and the doc does not say so.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "no(\"a unsubscribed is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "Facts list four tests that are absent from the test file: no fixed timer, run folder, temp folder and leftover process. This is a mismatch between facts and test.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The members check only feeds the plain object {\"x\":1} as the wrong value; a string, number or null for the boolean member is never tried. The doc does not mention this sloppiness.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "throws(with_(\"unsubscribed\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so error messages are never checked; a wrong refusal reason would pass. This sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The ruleDescription text is never checked by the unique test, only that it is a function. Neither the doc nor the test states what it returns.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The fallback to a global `spirit` (instead of root.spirit) is reachable through isValid. It is neither tested nor documented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "defaultValue is only checked to pass isValid, not to equal {unsubscribed:false}. The doc does not state the default value.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return (!!T && valid(T.defaultValue())) || false;"
+      },
+      {
+        "sentence": "The claim that this type is the reply of server/app/verbs/unsubscribe.json is not verified by any test.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "It is the reply of `server/app/verbs/unsubscribe.json`."
+      },
+      {
+        "sentence": "The thrown error messages are undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "no(\"a unsubscribed is an object\")"
+      },
+      {
+        "sentence": "The exposed property `members` is not documented as an exported property of the type; the doc only lists the members' contents.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "members: MEMBERS,"
+      },
+      {
+        "sentence": "The claim that members are judged by spirit.checkArgs is not verified; no test stubs or observes checkArgs.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "There is no garbage-argument test in the unique suite: undefined, a function, a boolean and a missing argument are never passed to isValid.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The path where checkArgs returns a fault and its message is rethrown is not documented; it is only tested indirectly, and the message is never checked.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (fault) no(fault.message);"
+      },
+      {
+        "sentence": "The browser path (window root providing spirit) is reachable but untested by the unique test and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "typeof window !== 'undefined' ? window : globalThis"
+      },
+      {
+        "sentence": "The members test compares by JSON.stringify, which is key-order sensitive and fragile. This is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "JSON.stringify(T.members) === JSON.stringify(MEMBERS)"
+      },
+      {
+        "sentence": "The doc does not say that defaultValue returns a fresh object on each call; this is untested.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"unsubscribed\":false}; }"
+      },
+      {
+        "sentence": "The doc says the test loads the type 'as the node loads it', but the test uses the test LOADER rather than spirit.requireScript. This claim is at best unverified.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The doc does not mention that isValid always returns true on success, as opposed to answering false.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "return true;"
+      }
+    ]
   }
 }

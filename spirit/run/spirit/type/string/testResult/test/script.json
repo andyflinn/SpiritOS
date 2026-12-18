@@ -652,5 +652,147 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "6c994b103259d7ff0dc59c6ed3d8054d8aa58f32475534e64da990a5c80a2b59",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797546953819,
+      "executionTime": 17876,
+      "tokensIn": 9835,
+      "tokensOut": 3994
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions the exposed function defaultValue, which returns OPTIONS[0].",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "defaultValue: function () { return OPTIONS[0]; },"
+      },
+      {
+        "sentence": "The doc never mentions the exposed function ruleDescription, and the script's own test never calls it.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
+      },
+      {
+        "sentence": "Facts list four tests unique to this script (run folder, no fixed-timer sleep, no temp folder, no process), but the test file contains only five run calls and none of these four.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "test.run('isValid throws an error for a value that is no string: 5, true, a list of its choices', 0.4, function () {"
+      },
+      {
+        "sentence": "The facts 'requires' list names eleven files, but the script contains no require call at all.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "module.exports = T;"
+      },
+      {
+        "sentence": "defaultValue has no test in the script's own test file; it is only covered by a general test in another file.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "test.run('isValid answers true for each of its OPTIONS', 0.4, function () {"
+      },
+      {
+        "sentence": "The doc lists what its test judges and omits the four facts-listed tests (run folder, fixed-timer sleep, temp folder, process), which are undocumented.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "It exists and loads; its `OPTIONS` a list of distinct non-empty strings; `isValid` true for each;"
+      },
+      {
+        "sentence": "ruleDescription has no test in the script's own test file; its output is only checked by a general length rule elsewhere.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
+      },
+      {
+        "sentence": "The garbage-argument coverage is incomplete: null, undefined, objects and numbers as strings are not tested in this script's own file, and the doc does not say so.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "return [5, true, T.OPTIONS.slice()].every(throws) || false;"
+      },
+      {
+        "sentence": "The browser path (window or globalThis, no module.exports) is reachable through the exposed interface but is neither tested nor documented; facts say browser true yet no test loads it in a browser.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+      },
+      {
+        "sentence": "The 'in other case' check is added only conditionally, so if the flipped case were already an option the test silently skips the check instead of failing.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const outside = ['zz-none-of-them', ''].concat(T.OPTIONS.indexOf(flipped) === -1 ? [flipped] : []);"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so a TypeError from a broken isValid passes as a correct rejection; this sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The error message says 'a test's result', which is wrong wording for a type and is not described or tested in the doc.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (OPTIONS.indexOf(v) === -1) no('a test\\'s result is one of ' + OPTIONS.join(', '));"
+      },
+      {
+        "sentence": "The root parameter is never used by the script, so the browser/global branch is dead-looking code and is not marked for removal in the doc.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
+      },
+      {
+        "sentence": "The loader test swallows every exception with catch and sets T to null, so a broken load is reported only as a failed test with no reason; undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+      },
+      {
+        "sentence": "The doc says nothing about null and undefined; these are only checked by a general rule in another file, which is not documented here.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (OPTIONS.indexOf(v) === -1) no('a test\\'s result is one of ' + OPTIONS.join(', '));"
+      },
+      {
+        "sentence": "OPTIONS is exported as a mutable array, so callers can change the choices that isValid and defaultValue use; the doc does not warn of this and no test checks it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "OPTIONS: OPTIONS,"
+      },
+      {
+        "sentence": "The doc does not describe the default value (first option) that defaultValue returns, and no own test verifies it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return OPTIONS[0]; },"
+      },
+      {
+        "sentence": "The doc says the test is './script.js' and the rules file covers it, but facts show general tests in other files also cover this script, which the doc does not list.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its test: `./script.js`; what every type file keeps, `spirit/testicle/test/any/typeRules/script.js`."
+      },
+      {
+        "sentence": "The isValid true test wraps the call in try/catch returning false, so an exception is reported without its cause; sloppy and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { return T.OPTIONS.every(function (o) { return T.isValid(o) === true; }) || false; } catch (e) { return false; }"
+      },
+      {
+        "sentence": "The doc claims the spec's origin in goal/G48.4 and the box quote, which no test or script line verifies.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "An options type (goal/G48.4, the box:"
+      },
+      {
+        "sentence": "The doc does not state that a non-string argument with a matching value such as an array of choices is the only object-shaped case checked.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "ruleDescription: function () { return 'one of ' + OPTIONS.join(', '); },"
+      }
+    ]
   }
 }

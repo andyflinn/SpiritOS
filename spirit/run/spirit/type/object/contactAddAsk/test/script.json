@@ -683,5 +683,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "64f27776b54dacbc4c39b30847c577be190d7a5c672863bf4dc67aad62b0fe04",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541732289,
+      "executionTime": 30050,
+      "tokensIn": 10330,
+      "tokensOut": 1421
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not state that isValid depends on spirit.checkArgs being loaded on root.spirit; the script throws a distinct error if spirit is absent, and no test provokes that branch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a contactAddAsk is checked by the spirit object, which is not loaded"
+      },
+      {
+        "sentence": "The spirit-not-loaded error branch is never provoked by any test (tests always run with spirit loaded), and the doc doesn't mention it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function') no("
+      },
+      {
+        "sentence": "Doc does not mention the exposed `members` property as an item, only describes members in prose; no doc line for exposed function ruleDescription's returned text, and no test checks ruleDescription output",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.contact.add asks for\"; }"
+      },
+      {
+        "sentence": "ruleDescription is only tested for being a function, never called nor its text checked; doc says nothing about its content",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as undefined, functions, or booleans; only null, list, string, number are used. Undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Tests assert only that an Error is thrown, not which message; errors from the url/label type refusal, unknown member, or missing member are not distinguished, so a throw from another cause (e.g. spirit unloaded) would pass. Sloppiness undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Doc's test description says 'each member that some value breaks' but only one bad value ({x:1}) per member is tried; the label test does not check a valid-typed label differing, and the url type refusal uses only an object, not a malformed URL string",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"url\", {\"x\":1}))"
+      },
+      {
+        "sentence": "Facts list tests (no fixed timer sleep, leaves nothing in run folder, no temp folder, no process left) that are not in the test file and not in the doc; the test file shows only 10 tests while facts list 14",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+      },
+      {
+        "sentence": "Doc claims the members are judged by spirit.checkArgs, but no test verifies delegation to checkArgs; tests rely on behavior only",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+      },
+      {
+        "sentence": "The doc does not mention the general tests (type-file shape, null/undefined throws, ruleDescription 1-128 bytes) that cover this script; the 'it leaves no process behind' etc. tests are undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The defaultValue holds no label and the default is URL-only; doc doesn't say the default omits the optional label. Also defaultValue returns a fixed port URL, undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return {\"url\":\"http://127.0.0.1:45441\"};"
+      },
+      {
+        "sentence": "Test for missing required members uses a one-element list loop, and test 'a member it does not name' only tries one extra name; the undefined case is not tested in the file",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "[\"url\"].every(function (k) { return throws(without(k)); })"
+      },
+      {
+        "sentence": "The module has a MEMBERS entry with a trailing '?' for optional label, a convention undocumented beyond the quote; doc quotes it but does not explain the '?' meaning",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"label\":\"spirit/type/string/label/script.js?\""
+      }
+    ]
   }
 }

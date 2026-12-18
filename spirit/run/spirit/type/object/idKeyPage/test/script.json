@@ -685,5 +685,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "2c7d17fb22389066887623a70d44d714c27c14433988044c81779ec104a13fa6",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542926958,
+      "executionTime": 28622,
+      "tokensIn": 10547,
+      "tokensOut": 1315
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the test checks 'each optional member left out', but the type has no optional members and the test has no such check; the claim is untrue about the test file.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The spec says isValid is judged by spirit.checkArgs, but no test exercises the path where the spirit object is not loaded, so the 'not loaded' error is never provoked and not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a idKeyPage is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The items-refused test uses only {\"x\":1}, a non-array. It never tests an array with bad elements (missing key/label, wrong types), so the element shape is unverified and the weakness is not documented.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"items\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The doc does not document the error thrown when spirit or spirit.checkArgs is missing; this reachable branch is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!sp || typeof sp.checkArgs !== 'function')"
+      },
+      {
+        "sentence": "The test checks only that an Error is thrown, never the message, so the specific error is not verified. For example, a missing member could be refused for the wrong reason. This looseness is not documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "No test passes a populated items list, so a valid row with key and label is never shown to pass. The only valid values have empty items. The positive path is thinly tested and the doc says nothing about it.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const FULL = {\"items\":[],\"more\":false};"
+      },
+      {
+        "sentence": "No test calls the script functions with garbage arguments, such as undefined, a function or NaN. Only null, a list, a string and a number are tried, and the doc is silent on this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The doc's claim that ruleDescription returns a description is never verified by a test in the file. The test only checks that it is a function, and the doc has no behavior line for it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "typeof T.ruleDescription === 'function'"
+      },
+      {
+        "sentence": "The fallback in spiritOf() to a global spirit is reachable but undocumented and untested (dead or unverified fallback code).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The generic tests in facts (no sleep timers, nothing left in the run folder, no temp folder, no process left) appear in the facts' test list for this script but not in the test file, and the doc does not mention them. The facts and test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The members test checks only the type's own constant, and nothing tests the default value's content beyond it being valid. The doc claims 'Its defaultValue passes its own check' but gives no default shape, {\"items\":[],\"more\":false}.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "defaultValue: function () { return {\"items\":[],\"more\":false}; }"
+      },
+      {
+        "sentence": "The doc lists no exposed function with its own doc line. ruleDescription and members are mentioned only in passing, and the exposed names (spirit.type.object.idKeyPage.*) are not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "It is a type script.js: `defaultValue()`, `ruleDescription()` and `isValid(v)`"
+      }
+    ]
   }
 }

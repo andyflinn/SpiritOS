@@ -678,5 +678,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "943299b436403ad9ddd56e214c92b9be763e9d424b7837a5a4699b2e835b33c0",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797545887857,
+      "executionTime": 29796,
+      "tokensIn": 10173,
+      "tokensOut": 1232
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not document that isValid throws when spirit object or spirit.checkArgs is not loaded; this error path is never provoked by any test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a verbAsk is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "ruleDescription is exposed, but no test checks its returned value; only its existence as a function. Doc does not say what it returns",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"what spirit.verb asks for\"; }"
+      },
+      {
+        "sentence": "The spirit fallback via root.spirit or global spirit (spiritOf) is undocumented and untested in both branches",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null);"
+      },
+      {
+        "sentence": "Doc claims members are judged by spirit.checkArgs, but no test verifies that checkArgs is actually called or that fault.message is propagated; tests only check that an error is thrown",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "its members are judged by the one argument check, spirit.checkArgs."
+      },
+      {
+        "sentence": "No test calls isValid with garbage such as undefined, booleans, functions or nested garbage; only null, array, string and number are tried. Undefined is not tested here and not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "Member type tests use only one garbage value (object {x:1}); no test shows valid non-trivial values pass (e.g. a real path or route select) nor other invalid strings, so type refusal is sloppily tested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(with_(\"branch\", {\"x\":1}))"
+      },
+      {
+        "sentence": "The test only checks the error is an Error instance, not that the right error/message is thrown, so errors may be provoked for the wrong reason (e.g. spirit not loaded) and this is not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "Doc does not mention the exposed `members` item as a documented export besides a brief member listing; the exposed `members` property name is not described as an export",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its members: `branch` \"spirit/type/string/path/script.js\"; `which`"
+      },
+      {
+        "sentence": "The doc states the default value nowhere (branch 'spirit', which ''), and the test does not assert the default's content",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return {\"branch\":\"spirit\",\"which\":\"\"}; }"
+      },
+      {
+        "sentence": "Doc's test description does not mention the generic tests (no timer sleeps, leaves nothing in run folder, no temp folder, no process) listed in facts for this script",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Test file has no test for isValid on which member holding valid values like empty string; the 'which' empty default relies on routeSelect accepting empty, undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"which\":\"\""
+      },
+      {
+        "sentence": "Doc says 'each member that some value breaks given such a value' but the tests do not cover a value that mutates members with null or wrong primitive types",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "each member that some value breaks given such a value"
+      }
+    ]
   }
 }

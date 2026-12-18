@@ -627,5 +627,159 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "dd77e2500a448b9bd97af372f2fc59fcfb062f1266a545707654e8a23ce78138",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797541526408,
+      "executionTime": 51053,
+      "tokensIn": 11473,
+      "tokensOut": 2256
+    },
+    "gaps": [
+      {
+        "sentence": "The members export is exposed but never asserted by any test and never described in the doc.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "members: { job: 'spirit/type/string/ID/script.js', hash: 'spirit/type/string/hex/script.js'"
+      },
+      {
+        "sentence": "The facts list a truncated title for the last attempt test, which mismatches the test file.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "or who refused is refused, so is one holding a member it does not hold, and a\""
+      },
+      {
+        "sentence": "The suite never sends a job that is empty or not a string. The doc only says 'required'.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (typeof v.job !== 'string' || !v.job) no('job is the id of the job');"
+      },
+      {
+        "sentence": "The check that hash is a string is never provoked. The doc does not say that an empty hash is accepted, as in the default value.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (typeof v.hash !== 'string') no('hash is a string');"
+      },
+      {
+        "sentence": "An attempt whose why is not text is never tested, and the doc does not mention this rule.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "if ('why' in a && typeof a.why !== 'string') no('the why of an attempt is text');"
+      },
+      {
+        "sentence": "ruleDescription is exposed but undocumented. The suite only checks that it is a function; the 1-to-128-byte check lives in the general tests.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { return 'a cognitive judgement: job, hash, head and gaps"
+      },
+      {
+        "sentence": "A gap whose quote is not a string is never tested; only a gap with no quote member is. The doc says nothing about this.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "if (typeof g.quote !== 'string') no('a gap has a quote, empty if none');"
+      },
+      {
+        "sentence": "A gap that is not an object is never tested and is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "if (!plain(g)) no('a gap is an object');"
+      },
+      {
+        "sentence": "The doc does not mention that null, arrays and an extra top-level member are refused, although the test covers them.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "throws(Object.assign(said(), { extra: 1 })) && throws(null) && throws([said()])"
+      },
+      {
+        "sentence": "A non-number or NaN severity or confidence is never tested; only out-of-range numbers are. This sloppy coverage is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "range(g.severity, 'severity'); range(g.confidence, 'confidence');"
+      },
+      {
+        "sentence": "Empty-string script, state or by in an attempt is never provoked. An at value of Infinity is not tested either; only at: 'now' is.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (typeof a.at !== 'number' || !isFinite(a.at)) no('an attempt has its time');"
+      },
+      {
+        "sentence": "Undocumented and untested: an empty object {} falls through and throws 'lacks job'. Partial judgements with an attempt, for example job+attempt, are refused, and no test covers them.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (held.length === 0 && 'attempt' in v) return true;"
+      },
+      {
+        "sentence": "Head validation goes through spirit.checkArgs and requireScript of agentReply, which are reachable internals that are not documented. lib() may return null, and the resulting crash goes unhandled.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var fault = sp.checkArgs('head', sp.requireScript('spirit/type/object/agentReply/script.js').members.head, h);"
+      },
+      {
+        "sentence": "The doc does not say that the default value has an empty hash and the mode 'not answered', or which job id it carries.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "hash: '', head: { job: '', model: '', provider: '', mode: 'not answered'"
+      },
+      {
+        "sentence": "The doc claims startTime is required ('time it took'), but the test deletes only model, provider, executionTime and mode. startTime and head.job are never tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "['model', 'provider', 'executionTime', 'mode'].every"
+      },
+      {
+        "sentence": "The doc does not mention that a head which is not an object is refused, although the test covers it.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "throws(Object.assign(said(), { head: 'answered' }))"
+      },
+      {
+        "sentence": "The doc does not mention that an attempt which is not an object, or whose at is a word, is refused, although the test covers both.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "throws({ attempt: Object.assign(attempt(), { at: 'now' }) }) && throws({ attempt: 'failed' })"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so an unrelated crash (for example a null lib()) would pass. Tests never check the message, and this sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The test titled 'a head lacking the model, the provider or the time it took' also checks mode, which the title omits; the doc wording differs from the title.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "a head lacking the model, the provider or the time it took, or holding a time that is a word, is refused"
+      },
+      {
+        "sentence": "No test feeds isValid deep garbage such as undefined, numbers or functions as members, nor calls defaultValue or ruleDescription with garbage arguments.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const throws = function (v) { try { T.isValid(v); return false; }"
+      },
+      {
+        "sentence": "The general tests in facts (run folder, temp folder, process, timers) are not mentioned in the doc.",
+        "severity": 0.1,
+        "confidence": 0.4,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The facts list many requires that the script never calls directly; the doc does not explain them.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "\"requires\": [\"spirit/error/script.js\""
+      },
+      {
+        "sentence": "In the doc, the default value's head and the job id format differ from the test's head().job path form, and this is undocumented.",
+        "severity": 0.1,
+        "confidence": 0.3,
+        "quote": "job: 'spirit/app/testicle/cognitive/job/gaps/cognitive/job/gaps.json'"
+      }
+    ]
   }
 }

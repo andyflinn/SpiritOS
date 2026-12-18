@@ -625,5 +625,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a4c41d26ad8630564463b49b4142267be5640ad938342029c8ce1c0a045b1c0b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797542501236,
+      "executionTime": 28433,
+      "tokensIn": 9329,
+      "tokensOut": 1300
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks 'each optional member left out', but the type has no optional members and the test only leaves out required members (items, more).",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "each optional member left out"
+      },
+      {
+        "sentence": "The script's isValid fails with 'which is not loaded' when spirit is missing, and the doc never mentions it. No test provokes that error.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "no(\"a filePage is checked by the spirit object, which is not loaded\")"
+      },
+      {
+        "sentence": "The bad-items test is sloppy: it only passes the string \"x\", never a list holding an invalid row (for example, a row missing its members or a non-object element). Element-level validation through fileRow is unverified and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "throws(with_(\"items\", \"x\"))"
+      },
+      {
+        "sentence": "The ruleDescription function is exposed and documented only as existing. It has no test of its own for its content, and the doc does not state its returned text. The load test only checks that it is a function.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return \"a page of spirit.fs.search: its rows and whether more follow\"; }"
+      },
+      {
+        "sentence": "Garbage argument tests are thin: no test calls isValid with undefined, a boolean, or a function. The test covers only null, [], 'x' and 7, and the doc does not note this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
+      },
+      {
+        "sentence": "The test for the unnamed member only uses one extra key with a numeric value. The refusal's error message is never compared with the expected text, so any thrown Error passes.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The defaultValue result is not tested to equal {items:[],more:false}. The test only checks that it passes isValid, and the doc does not say what the default is.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return {\"items\":[],\"more\":false}; }"
+      },
+      {
+        "sentence": "The doc does not document the exposed member `members`, nor the fact that the test pins its exact content (the doc lists the members but never names the exposed `members` property).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its members: `items` [\"spirit/type/object/fileRow/script.js\"]; `more` \"spirit/type/boolean/script.js\"."
+      },
+      {
+        "sentence": "The script has a spiritOf fallback to the global `spirit`. It is undocumented and untested, and the test only runs where spirit is loaded.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null)"
+      },
+      {
+        "sentence": "The test only uses a FULL value with one row, never an empty items list or more:true, so valid-value coverage is thin.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "const FULL = {\"items\":[{\"key\":\"\",\"label\":\"\"}],\"more\":false};"
+      },
+      {
+        "sentence": "The doc does not list the generic and cleanliness tests that facts attributes to this script (no leftovers in the run folder, no temp folder, no process, no fixed timer). Nor does it document the general type tests.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## Its test"
+      },
+      {
+        "sentence": "The doc cites the goal G49.70 and says the type is the answer of spirit.fs.search, but nothing in the script or tests verifies this link.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "the answer of spirit.fs.search, a list of fileRow and whether more rows follow."
+      }
+    ]
   }
 }
