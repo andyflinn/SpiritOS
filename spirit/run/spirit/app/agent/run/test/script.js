@@ -62,6 +62,7 @@ test.run('a callback that names no verb is given up, and published as news namin
 const NODE = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const { providedNode, until, freePort } = NODE;
 const { planter } = S.requireScript('spirit/testicle/planter/script.js');
+const plants = function () { if (!N.planted) N.planted = planter(N.node.run, test); return N.planted; };
 const N = { node: null, goal: '', models: {}, quick: null, tag: 0 };
 const KEPT = function () { return path.join(N.node.run, 'spirit', 'sink', 'kept.jsonl'); };
 const SINK = "'use strict';\nconst fs = require('fs');\nconst path = require('path');\n" +
@@ -129,9 +130,7 @@ const rate = async function (ratings) {
 const newItem = async function () { const r = await door('spirit.app.desk.item.add', { goal: N.goal, title: 'a spare item' }); return r.body.id || ''; };
 const newJob = async function (label, header, more) {
   const rel = 'spirit/zz/cognitive/job/' + label + '.json';
-  const at = path.join(N.node.run, rel);
-  fs.mkdirSync(path.dirname(at), { recursive: true });
-  fs.writeFileSync(at, JSON.stringify(Object.assign({ prompt: header }, more || {})));
+  plants().plant(rel, JSON.stringify(Object.assign({ prompt: header }, more || {})));
   return rel;
 };
 const runInto = function (job, item, values) { return door('spirit.app.agent.job.run', { job: job, values: values || {}, callback: { call: 'spirit.app.desk.chat.reply', args: { id: item }, into: 'answer' } }); };
@@ -182,8 +181,8 @@ test.run('a scratch node with the agent and the desk on, and a model of each of 
   const at = 'http://127.0.0.1:' + STAND.server.address().port;
   const dead = 'http://127.0.0.1:' + await freePort() + '/v1';
   N.node = await providedNode({ servers: ['spirit.app.agent', 'spirit.app.desk'], before: function (run) {
-    fs.mkdirSync(path.join(run, 'spirit', 'sink'), { recursive: true });
-    fs.writeFileSync(path.join(run, 'spirit', 'sink', 'script.js'), SINK);
+    N.sink = planter(run, test);
+    N.sink.plant('spirit/sink/script.js', SINK);
   } });
   if (!N.node || !N.node.up) return false;
   await until(async function () { return (await door('spirit.app.agent.model.search', {})).ok && (await door('spirit.app.desk.item.get', { id: 'goal/G0' })).body.code !== 'app-not-running'; }, 30000);
@@ -415,8 +414,7 @@ test.run('job.run.json declares files as a list of the agentJobFile type', 0.5, 
   return (Array.isArray(files) && files.length === 1 && String(files[0]).indexOf('spirit/type/object/agentJobFile/script.js') === 0) || false;
 }, test.limit.quick);
 test.run('a file named in files is put in for its @word, and a value for its &word, in the one message the model is asked', 0.5, async function () {
-  N.planted = N.planted || planter(N.node.run, test);
-  N.planted.plant('spirit/zz/docs.md', 'DOCSFILEBODY');
+  plants().plant('spirit/zz/docs.md', 'DOCSFILEBODY');
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Files job', 'filesjob Is @docs true of &code', { values: { code: 'CODEVALUE' }, files: [{ word: 'docs', file: 'spirit/zz/docs.md' }] });
   const asked = completions('filesjob');
@@ -424,8 +422,7 @@ test.run('a file named in files is put in for its @word, and a value for its &wo
   return (!!k && asked.length === 1 && m.length === 1 && m[0].content === 'filesjob Is DOCSFILEBODY true of CODEVALUE') || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
 test.run('a .js file named in files is put in without its comments: whole-line, trailing and block gone, the code and a // inside a string kept', 0.5, async function () {
-  N.planted = N.planted || planter(N.node.run, test);
-  N.planted.plant('spirit/zz/code.js', "// WHOLELINEGONE\nvar a = 'http://kept.example'; // TRAILINGGONE\n/* BLOCKGONE\n still BLOCKGONE */\nvar b = 1;\n");
+  plants().plant('spirit/zz/code.js', "// WHOLELINEGONE\nvar a = 'http://kept.example'; // TRAILINGGONE\n/* BLOCKGONE\n still BLOCKGONE */\nvar b = 1;\n");
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Js job', 'jsjob @code', { files: [{ word: 'code', file: 'spirit/zz/code.js' }] });
   const asked = completions('jsjob');
@@ -433,11 +430,6 @@ test.run('a .js file named in files is put in without its comments: whole-line, 
   const said = m.length === 1 ? String(m[0].content) : '';
   return (!!k && !!said && said.indexOf("var a = 'http://kept.example';") !== -1 && said.indexOf('var b = 1;') !== -1 && !/WHOLELINEGONE|TRAILINGGONE|BLOCKGONE/.test(said)) || false;
 }, test.limit.slow, { why: 'the call goes out and back' });
-test.run('the files planted for those two jobs are taken away again, and no spirit/zz is left in the node\'s run folder', 0.5, function () {
-  if (!N.planted) return false;
-  N.planted.restore();
-  return !fs.existsSync(path.join(N.node.run, 'spirit', 'zz')) || false;
-}, test.limit.quick);
 test.run('an answer that fits makes one request of the model, the cap is not asked', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Fits job', 'fitsjob');
@@ -611,9 +603,7 @@ const keptRunFile = async function (file, more) {
   return { refused: false, reply: got ? got.reply : null };
 };
 const plantJob = function (rel, o) {
-  const at = path.join(N.node.run, rel);
-  fs.mkdirSync(path.dirname(at), { recursive: true });
-  fs.writeFileSync(at, typeof o === 'string' ? o : JSON.stringify(o));
+  plants().plant(rel, typeof o === 'string' ? o : JSON.stringify(o));
 };
 test.run('job.run.json takes a job file, named job, and no longer an id', 0.5, function () {
   const req = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'job.run.json'), 'utf8')).request);
@@ -713,4 +703,11 @@ test.run('once that agent run is done, the same callback verb takes an agent run
   await until(async function () { N.tag += 1; const r = await startKept('spirit/zz/cognitive/job/again.json', 'again' + N.tag); taken = r.ok; return taken; }, 3000);
   return taken || false;
 }, test.limit.long, { why: 'the first agent run takes 14 seconds' });
+test.run('every file it put into its node\'s run folder is taken away again: no spirit/zz and no spirit/sink is left there', 0.5, function () {
+  if (!N.planted || !N.sink) return false;
+  fs.rmSync(KEPT(), { force: true });
+  N.planted.restore();
+  N.sink.restore();
+  return (!fs.existsSync(path.join(N.node.run, 'spirit', 'zz')) && !fs.existsSync(path.join(N.node.run, 'spirit', 'sink'))) || false;
+}, test.limit.quick);
 }
