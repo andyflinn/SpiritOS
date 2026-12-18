@@ -757,6 +757,15 @@ test.run('a suite run again after its tests were timed is handed SPIRIT_TEST_TIM
   runlog().filter(function (l) { return l.ev === 'start'; }).forEach(function (l) { if (seen[l.suite] && l.timed) again = true; seen[l.suite] = true; });
   return again || false;
 }, test.limit.quick);
+test.run('however many timed runs testicle starts, it keeps one temp folder for their times: one owner row for it, not one per run', 0.6, function () {
+  const timed = runlog().filter(function (l) { return l.ev === 'start' && l.timed; }).length;
+  const tf = SPIRIT.requireScript('spirit/tempFolder/script.js');
+  const root = path.dirname(tf.path('x', { run: s.run }));
+  let rows = [];
+  try { rows = fs.readdirSync(path.join(root, '.owners')).map(function (n) { try { return JSON.parse(fs.readFileSync(path.join(root, '.owners', n), 'utf8')); } catch (e) { return null; } }).filter(Boolean); } catch (e) { rows = []; }
+  const forTimes = rows.filter(function (r) { return String(r.dir).split(path.sep).join('/').indexOf('/spirit/app/testicle/times') !== -1; });
+  return (timed >= 2 && forTimes.length === 1) || false;
+}, test.limit.quick);
 
 test.run('a best time holds for the script it was measured on: run again unchanged a suite is handed its times, once its script changed it is handed none, and none of a check whose last result was red', 0.8, async function () {
   if (!rested) return false;

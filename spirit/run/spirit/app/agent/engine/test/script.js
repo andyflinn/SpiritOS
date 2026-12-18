@@ -71,7 +71,7 @@ test.run('the agent server starts and answers on its pipe', 0.2, async function 
   }
   X.db = path.join(state, 'agent.db');
   return X.up ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it starts the agent server in a process of its own and waits for it to answer' });
 test.run('agent.db is created in the agent\'s state folder as an SQLite database', 0.2, function () {
   if (!X.up) return false;
   const head = fs.existsSync(X.db) ? fs.readFileSync(X.db).subarray(0, 16).toString('latin1') : '';

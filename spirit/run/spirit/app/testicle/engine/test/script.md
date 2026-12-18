@@ -45,6 +45,11 @@ file's rows when it picks its next job, not only at its start. Judged with a row
 written into the database from outside: while testicle runs, it is gone at the next pick and the classifier is never handed it;
 written while testicle is stopped, none of it is left once testicle is idle after its start, nor after its next job.
 
+goal/G49.70, its temp folders: the known times and limits a timed run is handed live in one temp folder testicle makes once, each run
+its own two files there, taken away when the run ends; before, a new folder per run left one owner row each for as long as
+testicle lived (965 on cw's node), and every first temp folder of any process read them all (1.4 s). Judged: after two timed
+runs or more, the scratch node's owner rows hold one for the times folder.
+
 goal/G49.65 (box v43), judged with a stand-in cognitive job app planted under `spirit/app/testicle/zzjob/`: a suite that is a `.json` directly in a `cognitive/job` folder is cognitive (left out of the red verb and the count; a `test` folder under `cognitive/job` is not); `testicle.search` with `due`, a suite and a test title answers the scripts with no current row of them, never judged ones included, and a judged one again once its script changes; in auto such a change has testicle start the job's `run` with no script, and not again once the job has reported. `due` answers a script deeper under a test folder (a rule module) and never a file directly in one.
 
 Judged since Andy's answer to Q3 (*"do it smartly, effectively, and I'll give that test it's 3 minutes, but NOT a fucking half

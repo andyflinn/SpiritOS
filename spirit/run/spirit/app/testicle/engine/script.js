@@ -679,6 +679,8 @@ function suiteEnv(env) {
   return env;
 }
 let timesRuns = 0;
+let timesRoot = null;
+function timesFolder() { if (!timesRoot) timesRoot = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit/app/testicle/times'); return timesRoot; }
 function listEnv() {
   try {
     const file = path.join(spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit/app/testicle/scripts'), 'list.json');
@@ -699,17 +701,18 @@ function timesEnv(j) {
   });
   if (!Object.keys(times).length && !Object.keys(limits).length) return {};
   try {
-    j.timesDir = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit/app/testicle/times/run' + (++timesRuns));
+    const run = ++timesRuns;
     const env = {};
-    if (Object.keys(times).length) { env.SPIRIT_TEST_TIMES = path.join(j.timesDir, 'times.json'); fs.writeFileSync(env.SPIRIT_TEST_TIMES, JSON.stringify(times)); }
-    if (Object.keys(limits).length) { env.SPIRIT_TEST_LIMITS = path.join(j.timesDir, 'limits.json'); fs.writeFileSync(env.SPIRIT_TEST_LIMITS, JSON.stringify(limits)); }
+    j.timesFiles = [];
+    if (Object.keys(times).length) { env.SPIRIT_TEST_TIMES = path.join(timesFolder(), 'times-' + run + '.json'); fs.writeFileSync(env.SPIRIT_TEST_TIMES, JSON.stringify(times)); j.timesFiles.push(env.SPIRIT_TEST_TIMES); }
+    if (Object.keys(limits).length) { env.SPIRIT_TEST_LIMITS = path.join(timesFolder(), 'limits-' + run + '.json'); fs.writeFileSync(env.SPIRIT_TEST_LIMITS, JSON.stringify(limits)); j.timesFiles.push(env.SPIRIT_TEST_LIMITS); }
     return env;
   } catch (e) { logError('timesEnv ' + j.script + ' ' + j.suite, e); dropTimes(j); return {}; }
 }
 function dropTimes(j) {
-  if (!j || !j.timesDir) return;
-  try { fs.rmSync(j.timesDir, { recursive: true, force: true }); } catch (e) { logError('dropTimes ' + j.script + ' ' + j.suite, e); }
-  j.timesDir = null;
+  if (!j || !j.timesFiles) return;
+  j.timesFiles.forEach(function (file) { try { fs.rmSync(file, { force: true }); } catch (e) { logError('dropTimes ' + j.script + ' ' + j.suite, e); } });
+  j.timesFiles = null;
 }
 const LEFTOVER = 'it leaves no process behind';
 const LEFTOVER_SEVERITY = 0.7;
