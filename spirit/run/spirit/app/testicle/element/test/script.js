@@ -1442,6 +1442,17 @@ const etaGoesQuiet = function (j, i) { return async function () {
     const gone = await until(function () { return etaTile(j[0]).then(function (t) { return !t; }); }, 8000);
     return (!!was && !!gone) || false;
   }; };
+const ROWJOBS = [['Publish data', /publish data/i, 'spirit.app.testicle.job.publishdata'], ['Gaps', /\bgaps\b/i, 'spirit.app.testicle.cognitive.job.gaps']];
+const rowShown = function (j) { return c.evaluate(TILES).then(function (r) { return !!r && j[1].test(r.text); }); };
+const rowByTicks = function (j) { return async function () {
+    if (!(await openStatusTab())) return false;
+    if (!(await feedNode(etaJob(j[2], 90000, 'running', Date.now() + 500)))) return false;
+    if (!(await until(function () { return rowShown(j); }, 10000))) return false;
+    for (let k = 0; k < 4; k += 1) { if (await until(function () { return rowShown(j).then(function (s) { return !s; }); }, 2000)) return false; if (!(await feedNode({ id: j[2], alive: true }, false))) return false; }
+    const kept = await rowShown(j);
+    const gone = await until(function () { return rowShown(j).then(function (s) { return !s; }); }, 8000);
+    return (!!kept && !!gone) || false;
+  }; };
 const ttlShown = function (k, i) { return async function () {
     if (!(await openStatusTab())) return false;
     const ttl = 125000 + i * 73000;
@@ -1461,6 +1472,8 @@ test.run('the tile ETA gaps of spirit.app.testicle.cognitive.job.gaps lives by t
 test.run('the tile ETA publish of spirit.app.testicle.job.publishdata lives by the node\'s ticks of the job and by nothing else: while updates of the job keep coming it stays, even when the job says completed, and it is gone within eight seconds after the last one', 0.9, etaByTicks(ETAJOBS[1], 1), test.limit.long, { why: 'it feeds updates of a job for twelve seconds, the last ones saying completed, then stops and waits up to eight seconds for the tile to go' });
 test.run('the tile ETA gaps of spirit.app.testicle.cognitive.job.gaps goes within eight seconds when its job reports nothing more, with no end signal ever sent', 0.9, etaGoesQuiet(ETAJOBS[0], 0), test.limit.slow, { why: 'it feeds one running update and waits for the tile to go' });
 test.run('the tile ETA publish of spirit.app.testicle.job.publishdata goes within eight seconds when its job reports nothing more, with no end signal ever sent', 0.9, etaGoesQuiet(ETAJOBS[1], 1), test.limit.slow, { why: 'it feeds one running update and waits for the tile to go' });
+test.run('the Publish data row of the status tab lives by the node\'s ticks of its job: with no new row it stays while ticks keep coming, and goes within eight seconds once they stop, with no end signal ever sent', 0.9, rowByTicks(ROWJOBS[0]), test.limit.long, { why: 'it feeds a running job, then ticks alone for eight seconds, then nothing, and reads the tab' });
+test.run('the Gaps row of the status tab lives by the node\'s ticks of its job: with no new row it stays while ticks keep coming, and goes within eight seconds once they stop, with no end signal ever sent', 0.9, rowByTicks(ROWJOBS[1]), test.limit.long, { why: 'it feeds a running job, then ticks alone for eight seconds, then nothing, and reads the tab' });
 test.run('while the monitor row says a suite run runs and carries ttl, the status tab shows the one tile ETA with \u23f3 and the ttl as spirit.formatTime writes it', 0.8, ttlShown(['ETA', RUNNING_SUITE, 'a suite run'], 0), test.limit.slow, { why: 'it feeds the monitor row with a run and a ttl and reads the tile' });
 test.run('while the monitor row says a classify run runs and carries ttl, the status tab shows the one tile ETA with \u23f3 and the ttl as spirit.formatTime writes it', 0.8, ttlShown(['ETA', RUNNING_CLASSIFY, 'a classify run'], 1), test.limit.slow, { why: 'it feeds the monitor row with a run and a ttl and reads the tile' });
 test.run('a new ttl in the monitor row writes the ETA tile again at once', 0.8, async function () {
