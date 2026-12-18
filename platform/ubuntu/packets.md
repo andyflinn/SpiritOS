@@ -1,6 +1,6 @@
 # Packets: ubuntu
 
-20 read-only testicle asks of this node at `69956a329`, Friday, December 18, 2026, 07:05 UTC on andy-ubuntu, timed by its own traffic log.
+20 read-only testicle asks of this node at `6eb8e01c5`, Friday, December 18, 2026, 08:53 UTC on andy-ubuntu, timed by its own traffic log.
 
 | | median | worst |
 |---|---|---|
