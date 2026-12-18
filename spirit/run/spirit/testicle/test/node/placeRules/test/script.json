@@ -503,179 +503,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b1b31fa0df304a7efb592d1bab4d9b2f2324b5a6a55b550d2b682096c1237460",
+    "hash": "1e010b277ca67d5d3f91adb08a6c25f1a2a3fa304be7fa8ce68b320831761da9",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797540604903,
-      "executionTime": 61832,
-      "tokensIn": 14802,
-      "tokensOut": 3336
+      "startTime": 1797563665517,
+      "executionTime": 30687,
+      "tokensIn": 14842,
+      "tokensOut": 1575
     },
     "gaps": [
       {
-        "sentence": "The doc says own is true. The script exports own: false, and the test asserts own === false.",
-        "severity": 1,
-        "confidence": 1,
-        "quote": "own `true` (it turns the apps of its scripts on in its copy"
-      },
-      {
-        "sentence": "The doc says a script stands at spirit.required.<path>. The script and test titles say spirit.<path minus spirit>.",
+        "sentence": "Doc says the module's own is `true`, but script and test have own false (takes the node it is handed)",
         "severity": 0.7,
         "confidence": 0.9,
-        "quote": "each answers spirit.requireScript at once and stands at spirit.required.<its path>"
+        "quote": "own `true` (it turns the apps of its scripts on in its copy and writes the copy's environment)"
       },
       {
-        "sentence": "The whole-tree titles in the doc do not match the script's titles.",
+        "sentence": "Doc names old titles (spirit.required, 'the world: ...', 'on the node: it loads...') that no longer match the script's actual titles ('spirit.<path minus spirit>', 'more than a hundred product scripts...')",
         "severity": 0.6,
-        "confidence": 0.9,
+        "confidence": 0.8,
         "quote": "*the world: the product scripts, each required alone on the node and on a page*"
       },
       {
-        "sentence": "Facts list four tests as unique to this script, but the test file does not contain them.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "\"title\": \"it leaves no process behind\""
+        "sentence": "The whole-tree checks (no-argument branch: more than a hundred scripts, loading in parallel, per-rule aggregate checks) have no test in the module's test file",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "if (!rel) {\n    test.run('more than a hundred product scripts are found"
       },
       {
-        "sentence": "The no-argument whole-tree branch (productScripts and the seven aggregate checks) is never exercised by the test. The doc does not note this.",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "if (!rel) {"
-      },
-      {
-        "sentence": "The program path (a process that ends having loaded) is untested, although the doc claims it passes.",
+        "sentence": "Doc claims program passes and is left unjudged on whole tree; no test plants a program script (r.program branch untested)",
         "severity": 0.5,
-        "confidence": 0.9,
+        "confidence": 0.8,
         "quote": "if (r.program) return true;"
       },
       {
-        "sentence": "The doc says the copy of the tree is the module's, made once. The script uses the tree of the node it is handed and makes no copy.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "the copy of the tree is the module's, made once for the run"
+        "sentence": "Doc says each script is required at spirit.required.<path>; script and tests use spirit.<path minus spirit>",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "stands at spirit.required.<its path>"
       },
       {
-        "sentence": "The doc says a failing script fails 'saying why'. The script only returns false and gives no reason.",
+        "sentence": "Doc claims a hang after 20 s is red, and a script failing to load fails with a reason; no test plants a throwing or hanging script (r.err branch untested)",
         "severity": 0.5,
-        "confidence": 0.8,
+        "confidence": 0.7,
         "quote": "if (r.err) return false;"
       },
       {
-        "sentence": "No planted script throws, so the err path is never provoked. The 20 s hang claim is also untested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "Still loading after 20 s: a hang, red."
-      },
-      {
-        "sentence": "appliesTo always returns true. The test only checks its type, and the doc does not mention it.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "function appliesTo(scriptPath) {\n  return true;"
-      },
-      {
-        "sentence": "No test calls checks with garbage arguments, such as a null path or missing tools.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const rel = String(scriptPath || '');"
-      },
-      {
-        "sentence": "Turning on apps (spirit.app.active, the verb wait, the manifest.json filter) is untested. The planted scripts have no apps.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "await post('spirit.app.active', { key: name, active: true });"
-      },
-      {
-        "sentence": "Writing environment.json with the node's PORT is claimed in the doc but untested.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "fs.writeFileSync(env, JSON.stringify({ PORT: Number(new URL(n.base).port) }))"
-      },
-      {
-        "sentence": "The tools.before hook is used by the test but undocumented.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "if (typeof tools.before === 'function') await tools.before(E.run);"
-      },
-      {
-        "sentence": "The nodeCopy state cached on tools is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "tools.nodeCopy || (tools.nodeCopy = { run: '', root: '', given: [], said: false })"
-      },
-      {
-        "sentence": "The 'no node of its own started' test only checks that the COPY check passed. It never verifies that no node was spawned.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "return said('', COPY) === true;"
-      },
-      {
-        "sentence": "The first test passes on the COPY title count alone, whatever the verdicts were.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "return kept.filter(function (k) { return k.title === COPY; }).length === 1 || false;"
-      },
-      {
-        "sentence": "The empty forbids export is undocumented.",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "const FORBIDS_NAMES = [];"
-      },
-      {
-        "sentence": "The productScripts filter (underTest, excluding spirit/script.js) is undocumented as reachable code and untested.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": ".filter(function (f) { return /^spirit\\/.+\\.js$/.test(f) && !underTest(f)"
-      },
-      {
-        "sentence": "Running eight scripts at a time is claimed in the doc but untested.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "[0, 1, 2, 3, 4, 5, 6, 7].map"
-      },
-      {
-        "sentence": "The 200 ms timer window is claimed in the doc but is neither in this script nor verified by a test.",
+        "sentence": "Mismatch between facts and test file: facts list tests (leaves no process behind, no temp folder, no sleeps on a fixed timer, leaves nothing new in the run folder) not in test and not documented",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "leaves no timer alive 200 ms after it answered"
+        "quote": "\"title\": \"it leaves no process behind\""
       },
       {
-        "sentence": "The doc's claim about a branch's api.js being judged by its place alone is not in the script and not tested.",
+        "sentence": "Doc claims 'each judged in this one run, result reported for that script'; the test only checks verdicts, not the opts.script attribution, and the facts list tests (e.g. 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'no test sleeps on a fixed timer') that are not in the test file",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "a branch's api.js, which binds its branch, judged by its place alone"
-      },
-      {
-        "sentence": "Dead state: E.root and E.node are set but never read. The doc does not mark them for removal.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "E.node = n;"
-      },
-      {
-        "sentence": "The doc describes a CLI usage that this module does not have.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "node the old -node runner of spirit/test/ [<script> ...]"
-      },
-      {
-        "sentence": "The fallback verdict of the COPY check, which depends on spirit/script.js existing, is undocumented.",
-        "severity": 0.2,
         "confidence": 0.5,
-        "quote": "return fs.existsSync(path.join(E.run, 'spirit/script.js')) || false;"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Facts give exposed as [], while the module exports five items.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "\"exposed\": []"
+        "sentence": "Doc says apps turn on with timeout waits and verbs only for apps with script.js; the 15 s wait and the swallowed fetch failures (status 0) are untested and sloppily handled; the environment.json writing is untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!fs.existsSync(env)) { fs.mkdirSync(path.dirname(env), { recursive: true });"
       },
       {
-        "sentence": "A promise-answering script is checked only on PLACED, not on whether its other rules stay green.",
-        "severity": 0.2,
+        "sentence": "The appliesTo function is dead logic (always true, ignores argument); appliesTo is not tested with garbage arguments and checks are not tested with garbage/empty scriptPath, and doc does not note it",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "Doc claims parallelism by processor count (availableParallelism) and the performance timing numbers; no test verifies it",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "as many at a time as the machine has processors"
+      },
+      {
+        "sentence": "Test swallows exceptions (v = null) and the planted tests of the timer rely on a 200 ms claim not verified; the doc's '200 ms after it answered' timer claim is not tested by a delayed timer; the 'program' run:// judgement claim is untested",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "return said(BREAKS, PLACED) === false;"
+        "quote": "try { v = (await k.body()) === true; } catch (e) { v = null; }"
+      },
+      {
+        "sentence": "Doc claims fetch is judged by caller (not spirit/script.js or client) and stream turn later; only one allowed-caller case tested, no test of spirit/client caller or socket-after-fetch",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "every socket connect and every fetch whose caller is neither `spirit/script.js` nor `spirit/client/script.js`"
+      },
+      {
+        "sentence": "Doc mentions the 'old -node runner' and the runner 'node the old -node runner of spirit/test/ [<script> ...]' which no longer exists; stale",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "node the old -node runner of spirit/test/ [<script> ...]"
       }
     ]
   }

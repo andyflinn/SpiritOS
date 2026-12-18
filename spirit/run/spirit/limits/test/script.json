@@ -1,89 +1,113 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0fc2a3fd98d56334c3cbdda77b1e114251e4ce43e35ea7b2707072e3eb50ebc8",
+    "hash": "fbd6eede141dc7e33e88af5578a1e837a5a1a6f967f63ebf9d391055e6bed911",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797531556534,
-      "executionTime": 28776,
+      "startTime": 1797563565900,
+      "executionTime": 28484,
       "tokensIn": 9075,
-      "tokensOut": 1483
+      "tokensOut": 1616
     },
     "gaps": [
       {
-        "sentence": "The doc says SEAL_ENVELOPE is 185, but the script and the test use 169.",
+        "sentence": "Doc says SEAL_ENVELOPE is 185, but script and test use 169",
         "severity": 0.8,
         "confidence": 0.95,
         "quote": "`SEAL_ENVELOPE` 185"
       },
       {
-        "sentence": "The exposed items platformName and ownIdleBytes have no test of their own and the doc does not describe them as exposed functions. The test only reimplements platformName locally.",
+        "sentence": "The doc claims spirit.type.object.lab refuses a list of more slots than MAX_LAB_NODES; the test only checks it is an integer >= 1",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "`spirit.type.object.lab` refuses a list of more slots than this number."
+      },
+      {
+        "sentence": "membersFor/idleMembersFor optional third parameter idleBytes is not documented and not tested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function membersFor(ramLimitMB, atRestMB, idleBytes)"
+      },
+      {
+        "sentence": "No tests with garbage arguments (NaN, objects, negative, strings) for fitsWrapped, membersFor, boundedGet maxBytes",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var cap = typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX;"
+      },
+      {
+        "sentence": "The fallback in ownIdleBytes (max of platforms when the platform is unknown) is untested and undocumented; the test only uses its own platform",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES)"
+      },
+      {
+        "sentence": "platformName, ownIdleBytes and SEAT_STREAMS are exported but not documented (platformName only mentioned indirectly)",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "platformName: platformName,\n  ownIdleBytes: ownIdleBytes,"
       },
       {
-        "sentence": "SEAT_STREAMS is exported and drives membersFor, but it is neither tested directly nor documented. The doc only mentions the literal 3 x STREAM_BACKLOG_MAX.",
+        "sentence": "SEAT_STREAMS is exported and drives the 3x backlog in membersFor, but it is neither documented as a name nor tested directly",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "var SEAT_STREAMS = 3;"
+        "quote": "SEAT_STREAMS: SEAT_STREAMS,"
       },
       {
-        "sentence": "The optional idleBytes third argument of membersFor and idleMembersFor is not documented and not tested. Neither is the fallback to ownIdleBytes.",
-        "severity": 0.5,
+        "sentence": "The MAX_LAB_NODES test is sloppy (weak integer check, no value check), and the value 8 is not documented",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "function membersFor(ramLimitMB, atRestMB, idleBytes) {"
+        "quote": "Number.isInteger(L.MAX_LAB_NODES) && L.MAX_LAB_NODES >= 1"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments such as null, objects, NaN, negative numbers or non-numeric strings. boundedGet with a bad cap is never tested, and fitsWrapped is only called with non-string inputs in no case.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "var cap = typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX;"
+        "sentence": "Test of MEMBER_IDLE_BYTES only checks positive integers; the doc says values are measured, but they are unverified; platformName itself is untested and the test duplicates its logic",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function ownPlatform() {"
       },
       {
-        "sentence": "The platformName fallback paths (the Windows and WSL branches, the non-node case returning '', and the Math.max fallback of ownIdleBytes for an unknown platform) are not tested. The test mirrors the platform rule instead of provoking it.",
+        "sentence": "The wsl and non-linux/non-node platform branches of platformName are not tested, and the browser path returns ''",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "return /microsoft/i.test(v + ' ' + nodeOs.release()) ? 'wsl' : 'ubuntu';"
       },
       {
-        "sentence": "The MAX_LAB_NODES test only checks that it is an integer of at least 1. The claim that spirit.type.object.lab refuses a longer list is not verified here, and the test is weighted 0.4 where the others use 0.2.",
-        "severity": 0.4,
+        "sentence": "fitsWrapped's coercion of falsy or missing from/to/sig arguments to empty strings is untested and undocumented",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "MAX_LAB_NODES is a whole number above zero"
+        "quote": "String(from || '')"
       },
       {
-        "sentence": "The doc claims the seal formula holds across ASCII, escapes, accented, CJK and emoji, but the test only checks a handful of samples. It also says BODY_MAX has no route-hint room, which nothing verifies beyond the arithmetic.",
+        "sentence": "Doc says the 'no cap' case but does not document the fallback for an invalid cap (0, negative, non-number); also it is untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "maxBytes > 0 ? Math.floor(maxBytes)"
+      },
+      {
+        "sentence": "The module's load-time side effect (require('../script.js'), loading fs and os) is undocumented; in the browser branch nodeFs is null",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "The seal formula `4 * ceil(utf8(JSON text) / 3) + SEAL_ENVELOPE` holds on real seal output across ASCII, escapes, accented, CJK and emoji"
+        "quote": "require('../script.js');\n  nodeFs = require('fs');"
       },
       {
-        "sentence": "The module's side effects are undocumented: it requires '../script.js' at load and exports differently in node and in the browser. The boundedGet cap uses unescape(encodeURIComponent()), which is deprecated.",
+        "sentence": "The doc says membersFor takes (ramMB, atRestMB); the boundedGet 413 test is also not described for the mixed UTF-8 multibyte measurement (unescape/encodeURIComponent)",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "require('../script.js');"
+        "quote": "unescape(encodeURIComponent(JSON.stringify(answer))).length"
       },
       {
-        "sentence": "The sloppy testing of the membersFor test is undocumented. It recomputes the formula using the same helper, and the memberless case where idle is unknown is not covered. The 'more than membersFor' check is weak.",
+        "sentence": "Facts is empty, so the tests unique to the script and the exposed functions are not listed; test and facts do not match",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "L.idleMembersFor(512, 100) > L.membersFor(512, 100)"
+        "confidence": 0.4,
+        "quote": "ITS FACTS: {}"
       },
       {
-        "sentence": "The test for fitsWrapped never covers the missing-argument defaults (String(from || '')), and fitsSealed is not checked on non-string input.",
-        "severity": 0.3,
+        "sentence": "The doc says the CACHE_MAX_NODE 'never below 4 MB' and the test checks this only as a tautology of the constant",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "from: String(from || ''), to: String(to || '')"
-      },
-      {
-        "sentence": "WIRE_OVERHEAD is only checked as a literal 246. Nothing derives or uses it, and the doc calls it 'measured' with no verification. It appears to be unused in the script's derivations.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "var WIRE_OVERHEAD = 246;"
+        "quote": "L.CACHE_MAX_NODE >= 4 * 1024 * 1024"
       }
     ]
   }
