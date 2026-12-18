@@ -97,12 +97,11 @@ const LAB = {
     return lab;
   },
 };
-const SYNC_SKIP = ['state', 'app-state', '.git'];
 function syncTree(from, to) {
   const walk = function (dir, fn) {
     let names = [];
     try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
-    names.forEach(function (d) { if (d.isDirectory()) { if (SYNC_SKIP.indexOf(d.name) === -1) walk(path.join(dir, d.name), fn); } else if (d.isFile()) fn(path.join(dir, d.name)); });
+    names.forEach(function (d) { if (d.isDirectory()) { if (!SPIRIT.requireScript('spirit/path/script.js').isStateFolder(d.name)) walk(path.join(dir, d.name), fn); } else if (d.isFile()) fn(path.join(dir, d.name)); });
   };
   walk(from, function (src) {
     const dst = path.join(to, path.relative(from, src));

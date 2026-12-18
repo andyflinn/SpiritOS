@@ -7,10 +7,6 @@ const path = require('path');
 
 const RUN = path.join(__dirname, '..', '..', '..');
 const PATH = S.requireScript('spirit/path/script.js');
-const SKIP = PATH.STATE_FOLDERS;
-const VENDORED_FOLDERS = PATH.VENDORED_FOLDERS;
-const TOOLS = PATH.TOOLS;
-const SPECIAL = PATH.SPECIAL;
 
 function posix(p) { return String(p).split(path.sep).join('/'); }
 
@@ -22,7 +18,7 @@ function walk(root) {
     try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
     for (const d of names) {
       const full = path.join(dir, d.name);
-      if (SKIP.indexOf(d.name) !== -1 || VENDORED_FOLDERS.holds(full)) continue;
+      if (PATH.isStateFolder(d.name) || PATH.isVendored(full)) continue;
       if (d.isDirectory()) { into(full); continue; }
       if (!d.isFile() || !/\.js$/.test(d.name)) continue;
       const rel = posix(path.relative(root, full));
@@ -35,13 +31,12 @@ function walk(root) {
 
 function dirOf(p) { const i = p.lastIndexOf('/'); return i === -1 ? '' : p.slice(0, i); }
 function join(dir, name) { return dir ? dir + '/' + name : name; }
-function ownTest(m) { return PATH.ownTestOf(m); }
 
 function branchesOf(root) {
   const at = root || RUN;
   const out = [];
   const entries = function (rel) { try { return fs.readdirSync(path.join(at, rel), { withFileTypes: true }); } catch (e) { return []; } };
-  const dirs = function (rel) { return entries(rel).filter(function (d) { return d.isDirectory() && SKIP.indexOf(d.name) === -1 && d.name !== 'test'; }).map(function (d) { return rel + '/' + d.name; }); };
+  const dirs = function (rel) { return entries(rel).filter(function (d) { return d.isDirectory() && !PATH.isStateFolder(d.name) && !PATH.isUnderTest(d.name + '/'); }).map(function (d) { return rel + '/' + d.name; }); };
   const files = function (rel) { return entries(rel).filter(function (d) { return d.isFile(); }).map(function (d) { return d.name; }); };
   dirs('spirit').forEach(function (dir) { if (S.isBranchPath(dir, function (q) { return fs.existsSync(path.join(at, q)); })) out.push({ dir: dir, name: path.posix.basename(dir), kind: 'system' }); });
   dirs('spirit/app').forEach(function (dir) { const n = path.posix.basename(dir); if (files(dir).indexOf('manifest.json') !== -1) out.push({ dir: dir, name: n, kind: 'app' }); });
@@ -49,8 +44,6 @@ function branchesOf(root) {
 }
 function under(p, dir) { return dir === '' || p.indexOf(dir + '/') === 0; }
 
-const STAND_IN = 'spirit/app/testicle/temp';
-function isRunner(rel) { return PATH.isRunner(rel); }
 
 function testsFor(file, opts) {
   const root = (opts && opts.root) || RUN;
@@ -84,23 +77,23 @@ function testsFor(file, opts) {
     const inFolder = path.posix.basename(target) === 'script.js';
     const below = inFolder ? dirOf(target) : join(dirOf(target), path.posix.basename(target, '.js'));
     judged = tree.modules.filter(function (m) { return m === target || under(m, below); });
-    if (isTest[ownTest(target)]) add(ownTest(target));
+    if (isTest[PATH.ownTestOf(target)]) add(PATH.ownTestOf(target));
     tree.tests.forEach(function (t) { if (under(t, below)) add(t); });
     let dir = inFolder ? dirOf(below) : dirOf(target);
     while (dir) {
-      [join(dir, 'script.js'), join(dirOf(dir), path.posix.basename(dir) + '.js')].forEach(function (parent) { if (isTest[ownTest(parent)]) add(ownTest(parent)); });
+      [join(dir, 'script.js'), join(dirOf(dir), path.posix.basename(dir) + '.js')].forEach(function (parent) { if (isTest[PATH.ownTestOf(parent)]) add(PATH.ownTestOf(parent)); });
       dir = dirOf(dir);
     }
   }
-  const production = judged.filter(function (m) { return !isRunner(m); });
-  tree.modules.filter(isRunner).forEach(function (r) {
-    const world = r.indexOf(STAND_IN + '/') === 0 ? STAND_IN : '';
+  const production = judged.filter(function (m) { return !PATH.isRunner(m); });
+  tree.modules.filter(PATH.isRunner).forEach(function (r) {
+    const world = r.indexOf(PATH.STAND_IN + '/') === 0 ? PATH.STAND_IN : '';
     production.forEach(function (m) { if (under(m, world)) add(r, m); });
   });
   return out;
 }
 
-module.exports = { testsFor: testsFor, branchesOf: branchesOf, isRunner: isRunner, TOOLS: TOOLS, SPECIAL: SPECIAL };
+module.exports = { testsFor: testsFor, branchesOf: branchesOf };
 
 if (require.main === module) {
   testsFor(process.argv[2] || '').forEach(function (t) { console.log(t.file ? t.test + ' ' + t.file : t.test); });

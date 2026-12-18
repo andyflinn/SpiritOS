@@ -13,16 +13,15 @@ const RUN = path.join(__dirname, '..', '..', '..');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const LOAD_MS = 3000;
 const NODE_ONLY = ['spirit/server/script.js'];
-function neverLoaded(rel) { return NODE_ONLY.indexOf(rel) !== -1 || KIND.underTest(rel); }
+function neverLoaded(rel) { return NODE_ONLY.indexOf(rel) !== -1 || PATH.isUnderTest(rel); }
 const LACKS_NODE = /answered 404|\b(require|process|module|exports|__dirname|__filename|Buffer|global) is not defined\b|Cannot find module|\bfs\b.*not defined/;
 const LACKS_BROWSER = /\b(window|document|navigator|location|localStorage|sessionStorage|HTMLElement|customElements|getComputedStyle) is not defined\b/;
 
 function posix(p) { return String(p).split(path.sep).join('/'); }
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-const KIND = SPIRIT.requireScript('spirit/type/string/file/script/testicle/script.js');
+const PATH = SPIRIT.requireScript('spirit/path/script.js');
 function productScripts() {
   return execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n')
-    .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !KIND.underTest(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(RUN, f)); });
+    .filter(function (f) { return /^spirit\//.test(f) && PATH.isScript(f) && fs.existsSync(path.join(RUN, f)); });
 }
 const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; })
   .map(function (a) { return posix(a).replace(/^\.?\//, ''); });
@@ -179,8 +178,7 @@ function pageRequires(page, rel) {
   return Promise.resolve(page.evaluate(LOADED_SCRIPTS.replace('REL', JSON.stringify(rel)))).then(function (s) {
     const list = JSON.parse(String(s || 'null'));
     if (!Array.isArray(list)) return null;
-    const KIND = SPIRIT.requireScript('spirit/type/string/file/script/testicle/script.js');
-    return list.filter(function (p, i) { return p !== rel && list.indexOf(p) === i && p.indexOf('spirit/') === 0 && !KIND.underTest(p); });
+    return list.filter(function (p, i) { return p !== rel && list.indexOf(p) === i && p.indexOf('spirit/') === 0 && !PATH.isUnderTest(p); });
   }, function () { return null; });
 }
 function bothRequires(node, page) {

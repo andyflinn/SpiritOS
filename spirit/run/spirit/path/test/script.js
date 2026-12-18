@@ -53,3 +53,19 @@ test.run('every function answers from the name alone: it loads without fs and an
   const src = require('fs').readFileSync(path.join(RUN, 'spirit', 'path', 'script.js'), 'utf8');
   return !/require\(/.test(src) && P.isProduction('spirit/nowhere/nothing.js') || false;
 }, test.limit.quick);
+test.run('inRun: a path inside the run folder is in it; one leaving it, an absolute one and an empty one are not', 0.6, function () {
+  return P.inRun('spirit/script.js') && P.inRun('spirit\\app\\desk\\script.js') && !P.inRun('../spirit/script.js') && !P.inRun('spirit/../../x.js')
+    && !P.inRun('/home/x/spirit/script.js') && !P.inRun('C:/x/spirit/script.js') && !P.inRun('') || false;
+}, test.limit.quick);
+test.run('isScript: a script of the tree, runners and tools too; a test, a vendored file, one in a state folder, one outside the run folder and a non-script are not', 0.8, function () {
+  return P.isScript('spirit/script.js') && P.isScript('spirit/testicle/run/none/script.js') && P.isScript('spirit/testicle/testReport/script.js')
+    && !P.isScript('spirit/app/desk/test/script.js') && !P.isScript('spirit/element/markdownIt/lib/markdown-it.umd.min.js') && !P.isScript('spirit/state/x.js')
+    && !P.isScript('../spirit/script.js') && !P.isScript('spirit/app/desk/script.md') || false;
+}, test.limit.quick);
+test.run('isCognitiveJob: a job file directly in a cognitive/job folder, at the top or deep; a spec, a deeper file and a look-alike folder are not', 0.6, function () {
+  return P.isCognitiveJob('cognitive/job/review.json') && P.isCognitiveJob('spirit/app/desk/cognitive/job/review.json')
+    && !P.isCognitiveJob('spirit/app/desk/cognitive/job/review.md') && !P.isCognitiveJob('spirit/app/desk/cognitive/job/x/review.json') && !P.isCognitiveJob('spirit/app/deskcognitive/job/review.json') || false;
+}, test.limit.quick);
+test.run('STAND_IN names the debug stand-in folder, the one a runner may also sit in', 0.4, function () {
+  return P.STAND_IN === 'spirit/app/testicle/temp' && P.isRunner(P.STAND_IN + '/spirit/testicle/run/none/script.js') || false;
+}, test.limit.quick);

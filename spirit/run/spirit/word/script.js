@@ -85,7 +85,7 @@
     require('../script.js');
     var fs = require('fs');
     var path = require('path');
-    var VENDORED_FOLDERS = spirit.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+    var PATH = spirit.requireScript('spirit/path/script.js');
     var readOr = function (file) { try { return fs.readFileSync(file, 'utf8'); } catch (e) { return null; } };
     var check = function (at, word) {
       var w = wordOf(word, typeOf());
@@ -100,7 +100,7 @@
       try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return false; }
       return names.some(function (e) {
         var below = path.join(dir, e.name);
-        if (!e.isDirectory() || VENDORED_FOLDERS.holds(below)) return false;
+        if (!e.isDirectory() || PATH.isVendored(below)) return false;
         return holds(readOr(path.join(below, 'word.json')), w) || heldBelow(below, w);
       });
     };

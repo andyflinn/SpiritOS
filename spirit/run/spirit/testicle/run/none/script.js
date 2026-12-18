@@ -10,7 +10,7 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 function runRel(a) {
   const abs = path.isAbsolute(String(a)) ? String(a) : path.resolve(String(a));
   const r = path.relative(RUN, abs).split(path.sep).join('/');
-  if (r && r.indexOf('..') !== 0 && !path.isAbsolute(r) && fs.existsSync(abs)) return r;
+  if (SPIRIT.requireScript('spirit/path/script.js').inRun(r) && fs.existsSync(abs)) return r;
   return String(a).split(path.sep).join('/').replace(/^\.?\//, '').replace(/^spirit\/run\//, '');
 }
 function givenOf(argv) {
@@ -26,7 +26,7 @@ function found(root, load, every) {
     try { names = fs.readdirSync(path.join(at, rel), { withFileTypes: true }); } catch (e) { return; }
     const own = rel === GENERAL ? null : names.filter(function (d) { return d.isFile() && d.name === 'script.js'; })[0];
     if (own) dirs.push({ dir: rel, file: rel + '/' + own.name });
-    names.filter(function (d) { return d.isDirectory() && d.name !== 'test'; }).map(function (d) { return d.name; }).sort()
+    names.filter(function (d) { return d.isDirectory() && !SPIRIT.requireScript('spirit/path/script.js').isUnderTest(d.name + '/'); }).map(function (d) { return d.name; }).sort()
       .forEach(function (n) { into(rel + '/' + n); });
   }(GENERAL));
   const only = every ? '' : String(process.env.SPIRIT_RULE_MODULES || '').replace(/\/+$/, '');
@@ -70,28 +70,27 @@ function reporterFor(dir, t) {
   return own;
 }
 
-const SKIPPED = ['.git', 'state', 'app-state'];
 let filesKept = null;
 function files() {
   if (!filesKept) filesKept = filesOf(RUN, process.env.SPIRIT_SCRIPT_LIST);
   return filesKept;
 }
 function filesOf(run, listFile) {
-  const vendored = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+  const PATH = SPIRIT.requireScript('spirit/path/script.js');
   const all = [];
   (function walk(rel) {
     let names = [];
     try { names = fs.readdirSync(path.join(run, rel), { withFileTypes: true }); } catch (e) { return; }
     names.forEach(function (d) {
       const next = rel ? rel + '/' + d.name : d.name;
-      if (d.isDirectory()) { if (SKIPPED.indexOf(d.name) === -1 && !vendored.holds(path.join(run, next))) walk(next); return; }
+      if (d.isDirectory()) { if (!PATH.isStateFolder(d.name) && !PATH.isVendored(next)) walk(next); return; }
       if (d.isFile()) all.push(next);
     });
   }('spirit'));
   all.sort();
   let scripts = null;
   try { if (listFile) scripts = JSON.parse(fs.readFileSync(listFile, 'utf8')); } catch (e) { scripts = null; }
-  if (!Array.isArray(scripts)) scripts = all.filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f); });
+  if (!Array.isArray(scripts)) scripts = all.filter(PATH.isScript);
   return { scripts: scripts.slice().sort(), all: all };
 }
 

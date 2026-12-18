@@ -13,7 +13,17 @@ function spiritObject(asGlobal, inside) {
   return got;
 }
 const path = require('path');
-function kind() { return require('../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js'); }
+const reporterOwn = new Set();
+function loadedNow() { return Object.keys(require.cache); }
+let PATHS = null;
+function paths() {
+  if (!PATHS) {
+    const before = new Set(loadedNow());
+    PATHS = require('../../script.js').requireScript('spirit/path/script.js');
+    loadedNow().forEach(function (k) { if (!before.has(k)) reporterOwn.add(k); });
+  }
+  return PATHS;
+}
 let TITLE_TYPE = null;
 function titleType() {
   if (!TITLE_TYPE) {
@@ -74,23 +84,22 @@ const test = {
 const RUN_ROOT = path.join(__dirname, '..', '..', '..');
 function runRel(f) {
   const r = path.relative(RUN_ROOT, f);
-  return r && r.indexOf('..') !== 0 && !path.isAbsolute(r) ? r.split(path.sep).join('/') : '';
+  const slashed = r.split(path.sep).join('/');
+  return paths().inRun(slashed) ? slashed : '';
 }
 const ARGV = process.argv.slice(2);
 const ONLY = ARGV.indexOf('--test') !== -1 ? String(ARGV[ARGV.indexOf('--test') + 1] || '') : null;
 const PLAIN_ARGS = ARGV.filter(function (a, i) { return a.indexOf('--') !== 0 && ARGV[i - 1] !== '--test'; });
 const SUITE_FILE = runRel(path.resolve(String(process.argv[1] || ''))) || path.basename(String(process.argv[1] || ''));
 const SCRIPT = (function () {
-  if (/^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/[^/]+\/script\.js$/.test(SUITE_FILE) && PLAIN_ARGS[0]) {
+  if (paths().isRunner(SUITE_FILE) && PLAIN_ARGS[0]) {
     for (const p of [path.resolve(PLAIN_ARGS[0]), path.join(RUN_ROOT, PLAIN_ARGS[0]), path.join(RUN_ROOT, '..', '..', PLAIN_ARGS[0])]) {
       const r = runRel(p);
       if (r && require('fs').existsSync(p)) return r;
     }
     return String(PLAIN_ARGS[0]);
   }
-  const dir = path.posix.dirname(SUITE_FILE);
-  const above = path.posix.basename(dir) === 'test' ? path.posix.dirname(dir) : dir;
-  return (above === '.' ? '' : above + '/') + path.posix.basename(SUITE_FILE);
+  return paths().isSuite(SUITE_FILE) ? paths().fileOfOwnTest(SUITE_FILE) : SUITE_FILE;
 }());
 
 let testicle = null;
@@ -125,8 +134,6 @@ const pendingOf = Object.create(null);
 let nowhere = process.env.SPIRIT_NO_TESTICLE === '1';
 const lostReports = [];
 function unreachable(e) { return !!e && (e.code === 'no-node' || (!!e.cause && e.cause.code === 'ECONNREFUSED')); }
-const reporterOwn = new Set();
-function loadedNow() { return Object.keys(require.cache); }
 function reportToTesticle(rec, verb, after) {
   const before = new Set(loadedNow());
   try {
@@ -154,21 +161,9 @@ function reportToTesticle(rec, verb, after) {
   } catch (e) {  }
 }
 
-let vendoredFolders = null;
-function vendored(rel) {
-  if (!vendoredFolders) {
-    const before = new Set(loadedNow());
-    vendoredFolders = spiritObject(true, function (real) { return real.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS; });
-    loadedNow().forEach(function (k) { if (!before.has(k)) reporterOwn.add(k); });
-  }
-  return vendoredFolders.holds(path.join(RUN_ROOT, rel));
-}
 function takesRow(rel) {
   const r = String(rel || '');
-  if (!/\.js$/.test(r) || path.isAbsolute(r) || r.indexOf('..') !== -1) return false;
-  if (kind().ownTest(r)) return false;
-  if (r.split('/').some(function (part) { return part === 'state' || part === 'app-state' || part === '.git'; })) return false;
-  try { if (vendored(r)) return false; } catch (e) { return false; }
+  if (!/\.js$/.test(r) || !paths().inRun(r) || paths().isSuite(r) || paths().inStateFolder(r) || paths().isVendored(r)) return false;
   try { return require('fs').statSync(path.join(RUN_ROOT, r)).isFile(); } catch (e) { return false; }
 }
 
@@ -352,10 +347,9 @@ function one(t) {
   }).then(function () { current = null; });
 }
 
-function ownSuiteOf(script) { return path.posix.join(path.posix.dirname(script), 'test', path.posix.basename(script)); }
 function requiresOfSuite(script) {
   return loadedNow().filter(function (k) { return !reporterOwn.has(k); }).map(runRel)
-    .filter(function (r) { return r && /\.js$/.test(r) && r !== script && !kind().underTest(r) && r.indexOf('node_modules/') === -1; });
+    .filter(function (r) { return r && /\.js$/.test(r) && r !== script && !paths().isUnderTest(r) && r.indexOf('node_modules/') === -1; });
 }
 
 const TITLE_MAX_BYTES = 128;
@@ -417,7 +411,7 @@ async function runAll() {
     const rec = { script: script, suite: SUITE_FILE, success: held[script] !== false };
     if (!rec.success && dupTitles[script]) rec.reason = 'duplicate';
     else if (!rec.success && reasonOf[script]) rec.reason = reasonOf[script];
-    if (SUITE_FILE === ownSuiteOf(script)) rec.requires = JSON.stringify(requiresOfSuite(script));
+    if (SUITE_FILE === paths().ownTestOf(script)) rec.requires = JSON.stringify(requiresOfSuite(script));
     reportChain = reportToTesticle(rec, 'suite.set', Promise.all(pendingOf[script] || [])) || reportChain;
   };
   for (let i = 0; ; i++) {

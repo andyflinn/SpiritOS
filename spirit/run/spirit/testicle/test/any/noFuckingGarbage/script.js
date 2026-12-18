@@ -17,8 +17,8 @@ const path = require('path');
 const RUN = tools.run;
 const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
 const arg = String(ARGS[0] || '');
-const TM = SPIRIT.requireScript('spirit/testicle/testModule/script.js');
-const SPIRIT_TEST_KEEPS = TM.TOOLS.concat(['spirit/test/TEST_SYSTEM.md'], TM.SPECIAL || [], (TM.SPECIAL || []).map(function (f) { return f.replace(/\.js$/, '.md'); }));
+const PATH = SPIRIT.requireScript('spirit/path/script.js');
+const SPIRIT_TEST_KEEPS = PATH.TOOLS.concat(['spirit/test/TEST_SYSTEM.md'], PATH.SPECIAL, PATH.SPECIAL.map(function (f) { return f.replace(/\.js$/, '.md'); }));
 
 function inTestFolder(rel) { return /(^|\/)test\/[^/]+$/.test(rel) && !VENDORED_FOLDERS.holds(rel); }
 function exists(rel) { return fs.existsSync(path.join(RUN, rel)); }

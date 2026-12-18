@@ -5,9 +5,11 @@
   var STATE_FOLDERS = ['state', 'app-state', '.git'];
   var TOOLS = ['spirit/testicle/testReport/script.js', 'spirit/testicle/testModule/script.js', 'spirit/testicle/headLessChrome/script.js'];
   var SPECIAL = ['spirit/testicle/scriptClassify/script.js'];
+  var STAND_IN = 'spirit/app/testicle/temp';
   var RUNNER = /^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/([^/]+)\/script\.js$/;
   var UNDER_TEST = /(^|\/)test\//;
   var TEST_STATE = /(^|\/)test\/[^/]+\.json$/;
+  var COGNITIVE_JOB = /(^|\/)cognitive\/job\/[^/]+\.json$/;
 
   function slashed(p) { return String(p === null || p === undefined ? '' : p).replace(/\\/g, '/'); }
   function segments(p) { return slashed(p).split('/'); }
@@ -34,6 +36,16 @@
   function isRunner(p) { return runnerKind(p) !== ''; }
   function isTool(p) { return TOOLS.indexOf(slashed(p)) !== -1; }
   function isSpecial(p) { return SPECIAL.indexOf(slashed(p)) !== -1; }
+  function inRun(p) {
+    var s = slashed(p);
+    if (!s || s.charAt(0) === '/' || /^[A-Za-z]:/.test(s)) return false;
+    return segments(s).indexOf('..') === -1;
+  }
+  function isScript(p) {
+    var s = slashed(p);
+    return /\.js$/.test(s) && inRun(s) && !isUnderTest(s) && !isVendored(s) && !inStateFolder(s);
+  }
+  function isCognitiveJob(p) { return COGNITIVE_JOB.test(slashed(p)); }
   function isProduction(p) {
     var s = slashed(p);
     return /\.js$/.test(s) && !isUnderTest(s) && !isVendored(s) && !inStateFolder(s) && !isRunner(s) && !isTool(s) && !isSpecial(s);
@@ -42,6 +54,7 @@
   var VENDORED = VENDORED_FOLDERS.slice();
   VENDORED.holds = isVendored;
   var P = {
+    STAND_IN: STAND_IN,
     VENDORED_FOLDERS: Object.freeze(VENDORED),
     VENDORED_LOADERS: Object.freeze(VENDORED_LOADERS.slice()),
     STATE_FOLDERS: Object.freeze(STATE_FOLDERS.slice()),
@@ -61,6 +74,9 @@
     isTool: isTool,
     isSpecial: isSpecial,
     isProduction: isProduction,
+    inRun: inRun,
+    isScript: isScript,
+    isCognitiveJob: isCognitiveJob,
   };
   if (typeof module === 'object' && module && module.exports) module.exports = P;
 }());

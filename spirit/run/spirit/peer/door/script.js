@@ -14,8 +14,7 @@ const S = require('../../script.js');
 const limits = S.requireScript('spirit/limits/script.js');
 const listLimiter = S.requireScript('spirit/listLimiter/script.js');
 const appServer = S.requireScript('spirit/server/app/script.js');
-const SKIP = ['test', 'state', '.git'];
-const VENDORED = S.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const PATH = S.requireScript('spirit/path/script.js');
 let nodeBranches = null;
 function verbNamesAt(scriptPath) { return S.verbNamesOf(scriptPath); }
 function treeBranches() {
@@ -26,9 +25,9 @@ function treeBranches() {
     let entries = [];
     try { entries = fs.readdirSync(path.join(RUN_ROOT, dir), { withFileTypes: true }); } catch (e) { return; }
     entries.forEach(function (e) {
-      if (!e.isDirectory() || SKIP.indexOf(e.name) !== -1) return;
+      if (!e.isDirectory() || PATH.isUnderTest(e.name + '/') || PATH.isStateFolder(e.name)) return;
       const q = dir + '/' + e.name;
-      if (VENDORED.holds(q)) return;
+      if (PATH.isVendored(q)) return;
       if (q === 'spirit/relay' && !S.IS_RELAY) return;
       if (q === 'spirit/app') { if (S.isBranchPath(q, has)) found.push(q); return; }
       if (S.isBranchPath(q, has)) found.push(q);
