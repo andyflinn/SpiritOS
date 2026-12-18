@@ -54,7 +54,7 @@ test.run('its value is how long the node has run, in its two largest units, from
   if (!W.made) return false;
   if (!(await until(function () { return js('!!((window.spirit.job.client.job("spirit") || {}).data || {}).stats'); }, 20000))) return false;
   let shown = '';
-  const ok = await until(function () { return js('(function () { var S = window.spirit, d = S.job.client.job("spirit").data.stats; var want = ' + EXPECTED + '; var v = window.__box.querySelector(".value").textContent; return v === want ? v : ""; })()').then(function (v) { shown = v; return !!v; }); }, 10000);
+  const ok = await until(function () { return js('(function () { var S = window.spirit, j = S.job.client.job("spirit"), d = j && j.data && j.data.stats; if (!d) return ""; var want = ' + EXPECTED + '; var v = window.__box.querySelector(".value").textContent; return v === want ? v : ""; })()').then(function (v) { shown = v; return !!v; }); }, 10000);
   return ok && SHAPE.test(String(shown)) ? true : false;
 }, test.limit.slow, { why: 'it waits for the spirit job stats to stream in' });
 test.run('it writes its value with spirit.formatTime, seconds times 1000, and keeps no time formatter of its own', 0.4, function () {
