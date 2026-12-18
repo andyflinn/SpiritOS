@@ -420,6 +420,38 @@ test.run('a revoke refused not-granted tells nothing', 0.2, async function () {
   return (toldG.length === 2) ? true : false;
 }, test.limit.quick);
 
+let NAMED = null;
+const nameIn = async function (key) { const s = await auth.search({ text: '' }); const r = (s.items || []).map(parsed).filter(function (x) { return x && x.key === key; }); return r.length ? r[0].name : undefined; };
+test.run('a grant to a contact with no label of yours names it by the label it gives itself, as the contact picker does, in its told row and in the search', 0.6, async function () {
+  if (!auth) return false;
+  NAMED = SPIRIT.requireScript('spirit/relayAuth/script.js').generateIdentity('').publicKey;
+  SPIRIT.requireScript('spirit/contact/engine/script.js').noteLabel(root, NAMED, 'claude-ubuntu');
+  toldG = [];
+  await auth.grant({ key: NAMED, path: 'files.list' });
+  return (toldG.length === 1 && toldG[0].row.label === 'claude-ubuntu' && (await nameIn(NAMED)) === 'claude-ubuntu') ? true : false;
+}, test.limit.quick);
+test.run('a second grant to that contact leaves your label of it empty: a grant never writes the contact\'s own label in as yours', 0.4, async function () {
+  if (!auth || !NAMED) return false;
+  await auth.grant({ key: NAMED, path: 'files.stat' });
+  const r = SPIRIT.requireScript('spirit/contact/engine/script.js').byPublicKey(root, NAMED);
+  return (!!r && r.myLabel === '' && r.publicLabel === 'claude-ubuntu' && (await nameIn(NAMED)) === 'claude-ubuntu') ? true : false;
+}, test.limit.quick);
+test.run('a label of yours given to that contact later names its grants in the search at once, and a later grant to it is told with it', 0.6, async function () {
+  if (!auth || !NAMED) return false;
+  SPIRIT.requireScript('spirit/contact/engine/script.js').setMyLabel(root, NAMED, 'ubuntu box');
+  const now = await nameIn(NAMED);
+  toldG = [];
+  await auth.grant({ key: NAMED, path: 'files.read' });
+  return (now === 'ubuntu box' && toldG.length === 1 && toldG[0].row.label === 'ubuntu box') ? true : false;
+}, test.limit.quick);
+test.run('a grant to a key in no contact row is named with nothing, never the key', 0.4, async function () {
+  if (!auth) return false;
+  const k = SPIRIT.requireScript('spirit/relayAuth/script.js').generateIdentity('').publicKey;
+  toldG = [];
+  await auth.grant({ key: k, path: 'files.list' });
+  return (toldG.length === 1 && toldG[0].row.label === '' && (await nameIn(k)) === '') ? true : false;
+}, test.limit.quick);
+
 test.run('a bundle added with no owner is owned by node', 0.2, async function () {
   if (!auth) return false;
   plain = await call(auth, 'bundle', { op: 'add', label: 'Plain' });

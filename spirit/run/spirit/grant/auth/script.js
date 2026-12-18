@@ -5,7 +5,6 @@ require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
-const contacts = spirit.requireScript('spirit/contact/engine/script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
 const probabilityStringObjectMatch = spirit.requireScript('spirit/search/object/script.js').probabilityStringObjectMatch;
 const createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.js').createProbabilityBucket;
@@ -56,11 +55,6 @@ function createApiAuth(opts) {
   }
   function served(tree, p) { return pathWhy(tree, p) === ''; }
   function covers(tree, wide, p) { return p === wide || (p.indexOf(wide + '.') === 0 && branchOf(tree, p) === wide); }
-  function labelFor(key) {
-    let row = null;
-    try { row = contacts.byPublicKey(rootDir, key); } catch (e) { row = null; }
-    return row && row.myLabel ? String(row.myLabel) : '';
-  }
 
 
   function dropStaleEntries() {
@@ -128,9 +122,8 @@ function createApiAuth(opts) {
       if (s.has(a.key, a.path)) return Promise.resolve(refuse('already-granted'));
       return Promise.resolve(servedTree()).then(function (tree) {
         if (!served(tree, a.path) && !s.knownPath(a.path)) return refuse('unknown-path');
-        const label = s.label(a.key);
-        const use = label === null ? labelFor(a.key) : label;
-        s.grant(a.key, a.path, use);
+        s.grant(a.key, a.path);
+        const use = s.label(a.key) || '';
         told({ table: 'grant', row: { key: a.key, path: a.path, label: use } });
         return { key: a.key, label: use, path: a.path };
       });

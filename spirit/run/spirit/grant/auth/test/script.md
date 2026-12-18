@@ -139,3 +139,11 @@ a peer not granted holds none of them.
 - An FS verb taken into an entry, or granted.
 - A grant of the fs branch or of `spirit.contact.faceable` refused on a node serving them, or held by a peer it was not
   granted to.
+
+## A grant's name (goal/G49.73)
+
+Andy: *"I WANT TO SEE THE LABEL, IT IS VISIBLE IN THE CONTACT PICKER!!!! THE GRANT IS ADDED TO THE LIST, THE LABEL IS NOT VISIBLE"*.
+
+- A grant names its peer by the contact picker's rule: your label of the contact, else the label the contact gives itself,
+  else nothing; never the key. The told row of a new grant and every search row carry it.
+- A label of yours given later names the grants at once; a grant never writes the contact's own label in as yours.
