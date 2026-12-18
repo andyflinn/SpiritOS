@@ -963,7 +963,7 @@ function ttlLeft() { try { return ttlNow() || 0; } catch (e) { return 0; } }
 function runningNow() {
   if (!job) return '';
   if (job.classify) return JSON.stringify({ classifier: job.suite, total: job.scripts.length, classified: job.done || 0, script: job.lastClassified || '', started: job.started });
-  return JSON.stringify({ suite: job.suite, scripts: job.batch ? job.scripts.slice() : [job.script], started: job.started, tested: job.tested || 0, script: (job.last && job.last.script) || (job.batch ? job.scripts[0] : job.script) || '' });
+  return JSON.stringify({ suite: job.suite, total: job.batch ? job.scripts.length : 1, started: job.started, tested: job.tested || 0, script: (job.last && job.last.script) || (job.batch ? job.scripts[0] : job.script) || '' });
 }
 function leadersNow() {
   return { test: testTable.topTest(), script: testTable.topScript() };
