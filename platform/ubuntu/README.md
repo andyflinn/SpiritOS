@@ -1,11 +1,11 @@
 # Info and Measurements on ubuntu
 
-Measurements were taken on **Sunday, December 6, 2026, 22:08 UTC** for repository commit **ae53e15fb**
+Measurements were taken on **Friday, December 18, 2026, 07:08 UTC**, by **andy-ubuntu**, for repository commit **69956a329**
 
 ## The Machine the Measurements come from
 
 - **OS/Platform**: Linux (linux)
-- **OS Version**: 7.0.0-42-generic
+- **OS Version**: 7.0.0-48-generic
 - **Node.js Version**: v22.23.3
 - **Total RAM**: 7,274 MB
 - **CPU**: Intel(R) Core(TM) i5-8500 CPU @ 3.00GHz, 6 cores
@@ -13,23 +13,23 @@ Measurements were taken on **Sunday, December 6, 2026, 22:08 UTC** for repositor
 
 ## Summary
 
-- A SpiritOS relay given 512 MB of RAM serves at least 2,261 members with every stream full, and up to 8,981 idle ones.
-- A SpiritOS node at rest uses 84 MB of RAM.
-- A call to a node on its own machine answers in 0.8 ms, the slowest in 2.9 ms.
-- A card request through a relay takes 16.5 ms, the slowest 45.2 ms; sealing and signing take 0.6 ms of it.
-- One relay, given one full core of this machine, could carry about 444 requests a second (2.3 ms of its processor time per request, in the six-node round).
+- A SpiritOS relay given 512 MB of RAM serves at least 2,379 members with every stream full, and up to 13,457 idle ones.
+- A SpiritOS node at rest uses 95 MB of RAM.
+- A call to a node on its own machine answers in 0.9 ms, the slowest in 3.4 ms.
+- A card request through a relay takes 25.7 ms, the slowest 40.5 ms; sealing and signing take 0.6 ms of it.
+- One relay, given one full core of this machine, could carry about 390 requests a second (2.6 ms of its processor time per request, in the six-node round).
 
 Through one relay, a request:
 
 | Round | Per-sender | Total | Runtime | Slowest | Fastest | Average | Wait | Flight | Relay | Refused |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ✅ 1 pair at once | 180 | 180 | 3.2 s | 31 ms | 3 ms | 5.2 ms | 0.8 ms | 4.4 ms | 3.3 ms | 0 |
-| ✅ 2 pairs at once | 180 | 360 | 3.7 s | 36 ms | 3 ms | 5.8 ms | 0.8 ms | 5 ms | 3.1 ms | 0 |
-| ✅ 3 pairs at once | 180 | 540 | 5 s | 395 ms | 3 ms | 8.8 ms | 0.9 ms | 7.9 ms | 2.8 ms | 0 |
-| ✅ 3 nodes each to all the others | 180 | 540 | 4.8 s | 59 ms | 3 ms | 7.4 ms | 1 ms | 6.4 ms | 2.6 ms | 0 |
-| ✅ 4 nodes each to all the others | 180 | 720 | 6.3 s | 419 ms | 3 ms | 12.2 ms | 1.7 ms | 10.6 ms | 2.3 ms | 0 |
-| ✅ 5 nodes each to all the others | 180 | 900 | 6.3 s | 53 ms | 3 ms | 9.6 ms | 1 ms | 8.6 ms | 2.4 ms | 0 |
-| ✅ 6 nodes each to all the others | 180 | 1,080 | 7.6 s | 307 ms | 3 ms | 12.2 ms | 2.1 ms | 10.1 ms | 2.3 ms | 0 |
+| ✅ 1 pair at once | 180 | 180 | 4.9 s | 33 ms | 4 ms | 5.4 ms | 0.9 ms | 4.5 ms | 4.1 ms | 0 |
+| ✅ 2 pairs at once | 180 | 360 | 5.8 s | 29 ms | 3 ms | 6.1 ms | 0.8 ms | 5.3 ms | 3.5 ms | 0 |
+| ✅ 3 pairs at once | 180 | 540 | 7.4 s | 399 ms | 3 ms | 8.5 ms | 1 ms | 7.5 ms | 3.2 ms | 0 |
+| ✅ 3 nodes each to all the others | 180 | 540 | 10.3 s | 1385 ms | 3 ms | 23.1 ms | 1.4 ms | 21.7 ms | 3 ms | 0 |
+| ✅ 4 nodes each to all the others | 180 | 720 | 9.9 s | 560 ms | 3 ms | 15.5 ms | 2 ms | 13.6 ms | 2.7 ms | 0 |
+| ✅ 5 nodes each to all the others | 180 | 900 | 10.7 s | 142 ms | 3 ms | 13.8 ms | 1.1 ms | 12.6 ms | 2.8 ms | 0 |
+| ✅ 6 nodes each to all the others | 180 | 1,080 | 16.5 s | 3060 ms | 3 ms | 35.6 ms | 3.2 ms | 32.4 ms | 2.6 ms | 0 |
 
 <sub>Round: who sends at the same time.</sub><br>
 <sub>Per-sender: requests each sender sends.</sub><br>
@@ -43,9 +43,13 @@ Through one relay, a request:
 <sub>Relay: the relay's own processor time per request, read from the operating system before and after the round, in milliseconds.</sub><br>
 <sub>Refused: requests the relay turned away, or that needed a second try.</sub><br>
 
-- The product tree, right now, has 215 outstanding issues in the test database.
-- The leading module responsible for that count is spirit/app/publishdata/measure/script.js, with 21 of them.
-- The leading test suite contributing to the error count is spirit/testicle/run/none/script.js, with 103 of them.
+- The product tree, right now, has 2,398 outstanding issues in the test database.
+- The leading module responsible for that count is spirit/element/search/script.js, with 106 of them.
+- The leading test suite contributing to the error count is spirit/testicle/run/browser/script.js, with 297 of them.
+
+## Cognitive
+
+SpiritOS also runs cognitive checks, a language model reading its scripts against their documentation: none has a gap open right now. They are not failing tests.
 
 ## Details
 
