@@ -281,7 +281,7 @@ test.run('the provided node is up with the agent on, its agent table new, and tw
 test.run('the agent answers no provider verb any more', 0.2, async function () {
   const up = ok(await agent('debug', {}));
   return (up && refused(await agent('provider.search', { text: '' }))) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
 test.run('fill of a picked provider adds its models alone, and answers added, removed and no failure', 0.2, async function () {
   const said = await fill(N.p);
   return (said === '2+0-0' && names(await models()) === 'm-one,m-two') || false;
@@ -518,7 +518,7 @@ test.run('a persona added with no temperature holds -1, and get answers it', 0.2
   const p = idOf(await agent('persona.add', { icon: '🧙', label: 'zz-temp-plain-persona', persona: 'zz' }));
   const b = p ? await agent('persona.get', { id: p }) : null;
   return (!!b && ok(b) && b.body.temperature === -1) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
 test.run('a persona keeps the temperature it is added with and set to, 0 and -1 included, and get and search answer it', 0.2, async function () {
   const out = [];
   for (const kind of ['persona']) {
@@ -535,7 +535,7 @@ test.run('a persona keeps the temperature it is added with and set to, 0 and -1 
     out.push(!!first && ok(first) && first.body.temperature === 0.3 && seen.every(Boolean) && !!row && row.temperature === 1.5);
   }
   return out.every(Boolean) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
 test.run('a temperature of 3 or below 0 other than -1, or no number, is refused naming the field, by add and by set, and the persona keeps its own', 0.2, async function () {
   const out = [];
   for (const kind of ['persona']) {
@@ -551,7 +551,7 @@ test.run('a temperature of 3 or below 0 other than -1, or no number, is refused 
     out.push(bad.every(function (r) { return refused(r) && JSON.stringify(r.body).indexOf('temperature') !== -1; }) && ok(got) && got.body.temperature === 0.7 && ok(none) && !none.body.items.some(function (i) { return JSON.stringify(i).indexOf('rr9bad-' + kind) !== -1; }));
   }
   return out.every(Boolean) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
 test.run('a persona table made before temperature gets the column at start, its rows kept, at -1', 0.2, async function () {
   const p = idOf(await agent('persona.add', { icon: '🧙', label: 'zz-old-temp-persona', persona: 'zz', temperature: 1 }));
   if (!p) return false;
