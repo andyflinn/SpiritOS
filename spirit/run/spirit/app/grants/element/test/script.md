@@ -43,6 +43,11 @@ goal/G41.32, no bundle sync since goal/G43.20), so the test plants one in the pr
 node.db made before holds it. The bundles and the row it plants are taken away before it plants and again after. With no tabContainer configured, as in the agent app for now, the
 pane has no Edit or Delete, and a press throws nothing.
 
+goal/G49.73, the grant's name on the page (Andy: *"I WANT TO SEE THE LABEL, IT IS VISIBLE IN THE CONTACT PICKER!!!! THE
+GRANT IS ADDED TO THE LIST, THE LABEL IS NOT VISIBLE"*): the test plants a contact the node knows only by the name it gives
+itself, its own label empty, adds a grant to it through the node, opens the Grants tab and finds that name in the list,
+with no reload. Red on the grant auth before bd01744e0. The grant and the contact row are taken away after.
+
 ## What its test must try to break
 
 - Anything the app asks, keeps or draws itself.

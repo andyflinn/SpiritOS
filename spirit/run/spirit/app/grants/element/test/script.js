@@ -206,6 +206,9 @@ test.run('when an element is refused it says Grants could not be loaded.', 0.2, 
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const B = {};
 const PLANTED = ['zzOne', 'zzTwo', 'zzThree'];
+const SELF_KEY = 'MCowBQYDK2VwAyEAzzSelfNamedContactNeverLabelledByThisNode00=';
+const SELF_NAME = 'zzSelfNamed';
+const SELF_PATH = 'spirit.card';
 function nodeDb(fn) {
   try {
     const db = new (require('node:sqlite').DatabaseSync)(path.join(B.node.run, 'spirit', 'state', 'node.db'));
@@ -217,6 +220,8 @@ function nodeDb(fn) {
 async function unplant() {
   if (!B.up) return;
   for (const label of PLANTED) await home('spirit.bundle.delete', { owner: 'node', label: label });
+  if (B.selfGranted) await home('spirit.grant.delete', { key: SELF_KEY, path: SELF_PATH });
+  nodeDb(function (db) { db.prepare('DELETE FROM contact WHERE publicKey = ?').run(SELF_KEY); });
   nodeDb(function (db) {
     db.prepare("DELETE FROM entry WHERE owner = 'spirit.app.desk' AND label = 'zzDeskOwned'").run();
     db.prepare("DELETE FROM bundle WHERE owner = 'spirit.app.desk' AND label = 'zzDeskOwned'").run();
@@ -473,6 +478,20 @@ test.run('a press on a row throws nothing', 0.2, function () {
   const threw = B.chrome.heard.slice(B.mark).filter(function (x) { return x.method === 'Runtime.exceptionThrown'; });
   return !threw.length || false;
 }, test.limit.quick);
+test.run('a contact the node knows only by the name it gives itself is planted, and a grant to it is added', 0.2, async function () {
+  if (!B.page) return false;
+  const planted = nodeDb(function (db) { db.prepare("INSERT OR REPLACE INTO contact (publicKey, label, myLabel) VALUES (?, ?, '')").run(SELF_KEY, SELF_NAME); });
+  if (!planted) return false;
+  const g = await home('spirit.grant.add', { key: SELF_KEY, path: SELF_PATH });
+  B.selfGranted = g.status === 200;
+  return B.selfGranted || false;
+}, test.limit.slow, { why: 'it writes the node database and asks the node for a grant' });
+test.run('in the Grants tab the row of that grant shows the contact\'s own name, with no reload (Andy: "I WANT TO SEE THE LABEL, IT IS VISIBLE IN THE CONTACT PICKER")', 0.8, async function () {
+  if (!B.selfGranted) return false;
+  await B.chrome.evaluate('(function () { var b = Array.prototype.slice.call(document.querySelectorAll("#zzBox .tab-button")).filter(function (x) { return x.offsetParent !== null && x.textContent.indexOf("Grants") !== -1; })[0]; if (b) b.click(); return !!b; }())');
+  const seen = await waitFor(function () { return pageText().then(function (t) { return t.indexOf(SELF_NAME) !== -1; }); }, 10000);
+  return !!seen || false;
+}, test.limit.slow, { why: 'it opens the Grants tab and waits for the grant row to be drawn' });
 
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } }
