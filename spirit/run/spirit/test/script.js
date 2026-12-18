@@ -1808,7 +1808,7 @@ function apiHits(files, re) {
   return hits;
 }
 const API_SCRIPTS = API_TRACKED.filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f); });
-const API_DOCS = API_TRACKED.filter(function (f) { return /\.md$/.test(f); });
+const API_DOCS = API_TRACKED.filter(function (f) { return /\.md$/.test(f) && !require('../script.js').requireScript('spirit/testicle/test/any/moduleRules/script.js').quotesTitles(f); });
 test.run('the tree scanned holds more than a hundred scripts and docs', 0.2, function () {
   return (API_SCRIPTS.length > 100 && API_DOCS.length > 10) || false;
 }, test.limit.quick);

@@ -380,7 +380,7 @@ refuses not-found.
 - Point 5: a peer branch's call goes as a post of kind `'call'`, `{ call: '<branch>.<verb>', args }`.
 - Point 4: in the tracked tree no script outside a test folder quotes the word api as a string, but the offer's own field of that name (a list's `name`/`field`, the offer table, a type's members and default); no script or doc names
   the old tree reader, the relay's api verb or the nested list ask; no doc quotes the word as a string; no element list
-  takes the option api with a script path;
+  takes the option api with a script path; a record of test results (`quotesTitles` of the module rules) is no doc here, since it quotes the titles of the tests that check these words;
   the old search api folder is gone and `search/branch/` holds `list`, `row`, `detail`, `verb`; the relay has no verb
   `api`, nor the relay's old api file; DESK.md sets wait rows as `call=<branch>.<verb>` and names no `api=`. Not judged:
   `andy/`, a root `(draft).md`, ANDYS_RULES_FOR_AGENTS.md (it quotes Andy), and `spirit/word/script.js`, whose word list
