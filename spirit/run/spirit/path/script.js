@@ -1,0 +1,66 @@
+'use strict';
+(function () {
+  var VENDORED_FOLDERS = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror', 'spirit/element/markdownIt'];
+  var VENDORED_LOADERS = ['spirit/element/codeMirror.js'];
+  var STATE_FOLDERS = ['state', 'app-state', '.git'];
+  var TOOLS = ['spirit/testicle/testReport/script.js', 'spirit/testicle/testModule/script.js', 'spirit/testicle/headLessChrome/script.js'];
+  var SPECIAL = ['spirit/testicle/scriptClassify/script.js'];
+  var RUNNER = /^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/([^/]+)\/script\.js$/;
+  var UNDER_TEST = /(^|\/)test\//;
+  var TEST_STATE = /(^|\/)test\/[^/]+\.json$/;
+
+  function slashed(p) { return String(p === null || p === undefined ? '' : p).replace(/\\/g, '/'); }
+  function segments(p) { return slashed(p).split('/'); }
+
+  function isVendored(p) {
+    var s = '/' + slashed(p) + '/';
+    return VENDORED_FOLDERS.some(function (v) { return s.indexOf('/' + v + '/') !== -1; });
+  }
+  function isVendoredLoader(p) { return VENDORED_LOADERS.indexOf(slashed(p)) !== -1; }
+  function isStateFolder(name) { return STATE_FOLDERS.indexOf(String(name)) !== -1; }
+  function inStateFolder(p) { return segments(p).slice(0, -1).some(isStateFolder); }
+  function isUnderTest(p) { return UNDER_TEST.test(slashed(p)); }
+  function isSuite(p) { var s = segments(p); return s.length > 1 && s[s.length - 2] === 'test'; }
+  function isTestState(p) { return TEST_STATE.test(slashed(p)); }
+  function ownTestOf(p) {
+    var s = segments(p);
+    return s.slice(0, -1).concat(['test', s[s.length - 1]]).join('/');
+  }
+  function fileOfOwnTest(p) {
+    var s = segments(p);
+    return s.slice(0, -2).concat([s[s.length - 1]]).join('/');
+  }
+  function runnerKind(p) { var m = RUNNER.exec(slashed(p)); return m ? m[1] : ''; }
+  function isRunner(p) { return runnerKind(p) !== ''; }
+  function isTool(p) { return TOOLS.indexOf(slashed(p)) !== -1; }
+  function isSpecial(p) { return SPECIAL.indexOf(slashed(p)) !== -1; }
+  function isProduction(p) {
+    var s = slashed(p);
+    return /\.js$/.test(s) && !isUnderTest(s) && !isVendored(s) && !inStateFolder(s) && !isRunner(s) && !isTool(s) && !isSpecial(s);
+  }
+
+  var VENDORED = VENDORED_FOLDERS.slice();
+  VENDORED.holds = isVendored;
+  var P = {
+    VENDORED_FOLDERS: Object.freeze(VENDORED),
+    VENDORED_LOADERS: Object.freeze(VENDORED_LOADERS.slice()),
+    STATE_FOLDERS: Object.freeze(STATE_FOLDERS.slice()),
+    TOOLS: Object.freeze(TOOLS.slice()),
+    SPECIAL: Object.freeze(SPECIAL.slice()),
+    isVendored: isVendored,
+    isVendoredLoader: isVendoredLoader,
+    isStateFolder: isStateFolder,
+    inStateFolder: inStateFolder,
+    isUnderTest: isUnderTest,
+    isSuite: isSuite,
+    isTestState: isTestState,
+    ownTestOf: ownTestOf,
+    fileOfOwnTest: fileOfOwnTest,
+    runnerKind: runnerKind,
+    isRunner: isRunner,
+    isTool: isTool,
+    isSpecial: isSpecial,
+    isProduction: isProduction,
+  };
+  if (typeof module === 'object' && module && module.exports) module.exports = P;
+}());

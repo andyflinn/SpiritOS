@@ -27,7 +27,7 @@ function kidOf(h) {
   k.handle = h;
   return k;
 }
-const { VENDORED_FOLDERS } = spirit.requireScript('spirit/fs/fileSystem/script.js');
+const PATH = spirit.requireScript('spirit/path/script.js');
 const { createProbabilityBucket } = spirit.requireScript('spirit/listLimiter/script.js');
 const { probabilityStringObjectMatch } = spirit.requireScript('spirit/search/object/script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
@@ -95,16 +95,15 @@ function exactCase(rel) {
   }
   return true;
 }
-function there(rel) { if (!inScope(posix(rel))) return false; try { return fs.statSync(path.join(RUN, rel)).isFile() && exactCase(rel); } catch (e) { return false; } }
+function there(rel) { if (!inScope(posix(rel)) || PATH.isVendored(posix(rel))) return false; try { return fs.statSync(path.join(RUN, rel)).isFile() && exactCase(rel); } catch (e) { return false; } }
 function ignored(full) {
   const rel = posix(path.relative(RUN, path.resolve(full)));
   if (!rel || rel.indexOf('..') === 0) return false;
-  return rel.split('/').some(function (part) { return part === 'state' || part === 'app-state' || part === '.git'; }) || VENDORED_FOLDERS.holds(path.join(RUN, rel)) || !onTheWay(rel);
+  return rel.split('/').some(PATH.isStateFolder) || PATH.isVendored(rel) || !onTheWay(rel);
 }
-const KIND = spirit.requireScript('spirit/type/string/file/script/testicle/script.js');
-function isSuite(rel) { return KIND.ownTest(rel); }
-function ownTestOf(file) { return path.posix.join(path.posix.dirname(file), 'test', path.posix.basename(file)); }
-function fileOfOwnTest(suite) { return path.posix.join(path.posix.dirname(path.posix.dirname(suite)), path.posix.basename(suite)); }
+function isSuite(rel) { return PATH.isSuite(rel); }
+function ownTestOf(file) { return PATH.ownTestOf(file); }
+function fileOfOwnTest(suite) { return PATH.fileOfOwnTest(suite); }
 
 const QUIET_MS = 1000;
 const JOB_LIMIT_MS = 5 * 60 * 1000;
@@ -134,9 +133,8 @@ let ttlDirty = true;
 let ttlTold = 0;
 const front = [];
 let quiet = null;
-const RUNNER = /^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/(none|node|browser)\/script\.js$/;
-function isGeneral(suite) { return RUNNER.test(String(suite)); }
-function runnerRank(suite) { const m = RUNNER.exec(String(suite)); return m ? ['none', 'node', 'browser'].indexOf(m[1]) : 0; }
+function isGeneral(suite) { return PATH.isRunner(suite); }
+function runnerRank(suite) { const k = PATH.runnerKind(suite); return k ? ['none', 'node', 'browser'].indexOf(k) : 0; }
 const preferences = spirit.requireScript('spirit/app/testicle/preferences/script.js').open(path.join(STATE, 'preferences.json'));
 const runLimits = spirit.requireScript('spirit/app/testicle/runLimit/script.js').open(path.join(STATE, 'runLimit.json'), function (text) { appServer.publish({ testicle: { alarm: text } }); });
 function wholeRunStarts() { runLimits.start(); }
@@ -152,7 +150,7 @@ const DEBUG = preferences.debug;
 function inScope(rel) { return !DEBUG || rel === CLASSIFY || String(rel).indexOf(DEBUG_SCOPE) === 0; }
 function ownSuite(suite) {
   const s = String(suite || '');
-  return DEBUG && s.indexOf(DEBUG_SCOPE) === 0 && s.indexOf(DEBUG_SCOPE + 'temp/') !== 0 && KIND.underTest(s);
+  return DEBUG && s.indexOf(DEBUG_SCOPE) === 0 && s.indexOf(DEBUG_SCOPE + 'temp/') !== 0 && PATH.isUnderTest(s);
 }
 function onTheWay(rel) {
   return !DEBUG || !rel || DEBUG_SCOPE.indexOf(rel + '/') === 0 || String(rel).indexOf(DEBUG_SCOPE) === 0 || rel === CLASSIFY || CLASSIFY.indexOf(rel + '/') === 0;
@@ -177,7 +175,7 @@ let classifyAfter = 0;
 function classifiable(name) { return !DEBUG || String(name).indexOf(DEBUG_SCOPE + 'temp/') === 0; }
 function blocked(script) { const r = testTable.current(script, CLASSIFY, CLASSIFYABLE); return !!r && !r.verified; }
 function fits(script, suite) {
-  const kind = (RUNNER.exec(String(suite)) || [])[1];
+  const kind = PATH.runnerKind(suite);
   if (!kind || kind === 'none') return true;
   const sr = scripts.get(script);
   if (!sr) return true;
@@ -212,7 +210,7 @@ function purgeMissing() {
   testTable.named().forEach(function (name) { names.add(name); });
   suiteTable.named().forEach(function (name) { names.add(name); });
   scripts.names().forEach(function (name) { names.add(name); });
-  const gone = Array.from(names).filter(function (n) { if (VENDORED_FOLDERS.holds(path.join(RUN, n))) return true; try { return !fs.statSync(path.join(RUN, n)).isFile(); } catch (e) { return true; } });
+  const gone = Array.from(names).filter(function (n) { if (PATH.isVendored(n)) return true; try { return !fs.statSync(path.join(RUN, n)).isFile(); } catch (e) { return true; } });
   if (!gone.length) return;
   db.exec('BEGIN');
   try {
@@ -855,11 +853,11 @@ function pairs() { return pairsFresh(); }
 function runnersNow() {
   const files = Object.keys(tree.files());
   const at = function (base) {
-    return files.filter(function (r) { return RUNNER.test(r) && (base ? r.indexOf(base + '/') === 0 : r.indexOf(STAND_IN + '/') !== 0); }).sort().filter(function (r) { return there(r) && inScope(r) && !(DEBUG && ownSuite(r)); });
+    return files.filter(function (r) { return PATH.isRunner(r) && (base ? r.indexOf(base + '/') === 0 : r.indexOf(STAND_IN + '/') !== 0); }).sort().filter(function (r) { return there(r) && inScope(r) && !(DEBUG && ownSuite(r)); });
   };
   return at('').concat(DEBUG ? at(STAND_IN) : []);
 }
-function production(p) { return /\.js$/.test(p) && inScope(p) && !KIND.underTest(p) && !testModule.isRunner(p) && testModule.TOOLS.indexOf(p) === -1 && testModule.SPECIAL.indexOf(p) === -1 && !(DEBUG && p === CLASSIFY); }
+function production(p) { return PATH.isProduction(p) && inScope(p) && !(DEBUG && p === CLASSIFY); }
 function worldOf(r) { return r.indexOf(STAND_IN + '/') === 0 ? STAND_IN : ''; }
 function pairsFresh() {
   return Promise.resolve().then(function () {
@@ -1066,7 +1064,7 @@ const tree = spirit.requireScript('spirit/fs/dataset/script.js');
 const held = new Set();
 function onFile(event, rel) {
   if (!rel || ignored(path.join(RUN, rel))) return;
-  if (/(^|\/)test\/[^/]+\.json$/.test(rel)) return;
+  if (PATH.isTestState(rel)) return;
   treeChangedAt = Date.now();
   const script = /\.js$/.test(rel);
   if (!script && event === 'change') return;
@@ -1184,7 +1182,7 @@ function expectedOf(j) {
   (j.batch ? j.scripts : [j.script]).forEach(function (s) { const r = suiteTable.get(s, j.suite); ms += r && Number(r.ms) > 0 ? Number(r.ms) : average(j.suite); });
   return ms;
 }
-function kindOf(suite) { return KIND.underTest(String(suite || '')) ? '' : suite; }
+function kindOf(suite) { return PATH.isUnderTest(suite) ? '' : suite; }
 function kindAverages() {
   const sums = Object.create(null);
   try { suiteTable.timed().forEach(function (r) { const k = kindOf(r.suite); const s = sums[k] || (sums[k] = { ms: 0, n: 0 }); s.ms += Number(r.ms) || 0; s.n += 1; }); } catch (e) {  }
@@ -1301,7 +1299,7 @@ function exposedGet(a) {
   return { script: name, exposed: got.exposed, stale: !got.hash || got.hash !== hashOf(name) };
 }
 const scriptJsonClear = spirit.requireScript('spirit/app/testicle/scriptJsonClear/script.js').open(RUN,
-  function (name, full) { return name === 'state' || name === 'app-state' || name === '.git' || VENDORED_FOLDERS.holds(full); },
+  function (name, full) { return PATH.isStateFolder(name) || PATH.isVendored(full); },
   function (file, e) { logError('scriptJson.clear ' + file, e); });
 function clearScriptJson() {
   scriptJsonClear.clear();

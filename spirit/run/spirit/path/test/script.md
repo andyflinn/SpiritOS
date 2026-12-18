@@ -1,0 +1,17 @@
+# spirit/path/script.js — its own test
+
+The one place where a file or folder is judged by its full, normalized name (goal/G49.74). Andy, 2026-12-18: *"IF THEY'RE
+CHECKED IN MORE THAN ONE PLACE, the belong in spirit/path/script.js"*, *"use camelCase fucntion names!"*. Name-only, so it
+needs no fs and loads on the node and in a page; a change here re-tests only its callers, not every script, which is why
+it is not part of `spirit/script.js`.
+
+- `isVendored`: inside one of `VENDORED_FOLDERS` (chokidar, readdirp, codeMirror, markdownIt), matched by whole folder
+  names, from the run folder or a full path, `/` or `\`. `VENDORED_FOLDERS.holds` is the same function, kept for its
+  callers. `isVendoredLoader`: `spirit/element/codeMirror.js`, outside the folders.
+- `isStateFolder`: `state`, `app-state`, `.git`; `inStateFolder`: one of them on the way to the file.
+- `isUnderTest`: below a `test` folder, any depth. `isSuite`: directly in one (an own test); a rule module deeper below
+  `spirit/testicle/test/` is under test but no suite. `isTestState`: a `.json` in a test folder.
+- `ownTestOf` / `fileOfOwnTest`: a script and its own test, both ways.
+- `runnerKind` / `isRunner`: `spirit/testicle/run/<kind>/script.js`, also as a stand-in under `spirit/app/testicle/temp/`.
+- `isTool` (`TOOLS`): testReport, testModule, headLessChrome. `isSpecial` (`SPECIAL`): scriptClassify.
+- `isProduction`: a `.js` that is none of: under test, vendored, in a state folder, a runner, a tool, the special one.

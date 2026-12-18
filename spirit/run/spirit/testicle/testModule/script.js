@@ -6,11 +6,11 @@ const fs = require('fs');
 const path = require('path');
 
 const RUN = path.join(__dirname, '..', '..', '..');
-const SKIP = ['state', 'app-state', '.git'];
-const VENDORED_FOLDERS = S.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-const KIND = S.requireScript('spirit/type/string/file/script/testicle/script.js');
-const TOOLS = ['spirit/testicle/testReport/script.js', 'spirit/testicle/testModule/script.js', 'spirit/testicle/headLessChrome/script.js'];
-const SPECIAL = ['spirit/testicle/scriptClassify/script.js'];
+const PATH = S.requireScript('spirit/path/script.js');
+const SKIP = PATH.STATE_FOLDERS;
+const VENDORED_FOLDERS = PATH.VENDORED_FOLDERS;
+const TOOLS = PATH.TOOLS;
+const SPECIAL = PATH.SPECIAL;
 
 function posix(p) { return String(p).split(path.sep).join('/'); }
 
@@ -26,8 +26,8 @@ function walk(root) {
       if (d.isDirectory()) { into(full); continue; }
       if (!d.isFile() || !/\.js$/.test(d.name)) continue;
       const rel = posix(path.relative(root, full));
-      if (TOOLS.indexOf(rel) !== -1 || SPECIAL.indexOf(rel) !== -1) continue;
-      if (KIND.ownTest(rel)) tests.push(rel); else modules.push(rel);
+      if (PATH.isTool(rel) || PATH.isSpecial(rel)) continue;
+      if (PATH.isSuite(rel)) tests.push(rel); else modules.push(rel);
     }
   }(root));
   return { tests: tests.sort(), modules: modules.sort() };
@@ -35,7 +35,7 @@ function walk(root) {
 
 function dirOf(p) { const i = p.lastIndexOf('/'); return i === -1 ? '' : p.slice(0, i); }
 function join(dir, name) { return dir ? dir + '/' + name : name; }
-function ownTest(m) { return join(join(dirOf(m), 'test'), path.posix.basename(m)); }
+function ownTest(m) { return PATH.ownTestOf(m); }
 
 function branchesOf(root) {
   const at = root || RUN;
@@ -50,8 +50,7 @@ function branchesOf(root) {
 function under(p, dir) { return dir === '' || p.indexOf(dir + '/') === 0; }
 
 const STAND_IN = 'spirit/app/testicle/temp';
-const RUNNER = /^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/[^/]+\/script\.js$/;
-function isRunner(rel) { return RUNNER.test(String(rel)); }
+function isRunner(rel) { return PATH.isRunner(rel); }
 
 function testsFor(file, opts) {
   const root = (opts && opts.root) || RUN;

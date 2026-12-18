@@ -4,6 +4,10 @@
 require('../../script.js');
 const fs = require('fs');
 const path = require('path');
+const PATH = require('../../path/script.js');
+const VENDORED_FOLDERS = PATH.VENDORED_FOLDERS;
+const VENDORED_LOADERS = PATH.VENDORED_LOADERS;
+const isVendored = PATH.isVendored;
 
 const ROOT_DIR = path.join(__dirname, '..', '..', '..');
 
@@ -215,15 +219,6 @@ function getAnnotations(filePath) {
 
 const SCAN_EXCLUDED_DIR_NAMES = new Set(['.git']);
 
-const VENDORED_FOLDERS = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror', 'spirit/element/markdownIt'];
-function isVendored(p) {
-  const slashed = '/' + String(p || '').replace(/\\/g, '/') + '/';
-  return VENDORED_FOLDERS.some(function (v) { return slashed.indexOf('/' + v + '/') !== -1; });
-}
-VENDORED_FOLDERS.holds = isVendored;
-Object.freeze(VENDORED_FOLDERS);
-const VENDORED_LOADERS = ['spirit/element/codeMirror.js'];
-Object.freeze(VENDORED_LOADERS);
 
 function scanFolder(dirPath, result = [], all = false) {
   try {
