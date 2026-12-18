@@ -901,6 +901,42 @@ test.run('a script the classifier cannot classify is red on "it loads, so it can
 test.run('a suite that cannot run, its script unclassifiable, is no work: testicle is idle within three seconds of its last run ending', 0.8, function () {
   return (unclassified && BLOCKED.endsAll && BLOCKED.idleAfterMs >= 0 && BLOCKED.idleAfterMs <= 3000) || false;
 }, test.limit.quick);
+const VENDORED_ROW = 'spirit/element/markdownIt/lib/zzPlanted.js';
+test.run('a vendored script whose rows another testicle wrote into the database while this one runs is dropped, its rows with it, when testicle next picks what to classify, and the classifier is not handed it', 0.8, async function () {
+  if (!up()) return false;
+  await idle(15000);
+  let d = null;
+  try {
+    d = new DatabaseSync(DB, { timeout: 5000 });
+    d.prepare('INSERT INTO script (name, hash, deleted, changed, reClassify) VALUES (?, ?, 0, ?, 1)').run(VENDORED_ROW, 'zz', Date.now());
+    d.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested) VALUES (?, ?, ?, 1, 0, ?)').run(VENDORED_ROW, CLS, CLASSIFYABLE, Date.now());
+  } catch (e) { return false; } finally { try { if (d) d.close(); } catch (e) {  } }
+  if (nothingLeft(VENDORED_ROW)) return false;
+  const from = runlog().length;
+  touch(NONE);
+  const gone = await until(function () { return Promise.resolve(nothingLeft(VENDORED_ROW)); }, 15000);
+  await idle(15000);
+  const handed = runlog().slice(from).some(function (l) { return l.suite === CLS && (l.given || []).indexOf(VENDORED_ROW) !== -1; });
+  return (gone && !handed) || false;
+}, test.limit.long, { why: 'it waits for testicle to pick its next job and for that job to end' });
+test.run('a database already holding a vendored script\'s rows, testicle restarted on it: no row of it is left once testicle is idle after its start, and none comes back', 0.8, async function () {
+  if (!up()) return false;
+  await idle(15000);
+  await N.stop();
+  let d = null;
+  try {
+    d = new DatabaseSync(DB, { timeout: 5000 });
+    d.prepare('INSERT INTO script (name, hash, deleted, changed, reClassify) VALUES (?, ?, 0, ?, 1)').run(VENDORED_ROW, 'zz', Date.now());
+    d.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested) VALUES (?, ?, ?, 1, 0, ?)').run(VENDORED_ROW, CLS, CLASSIFYABLE, Date.now());
+  } catch (e) { return false; } finally { try { if (d) d.close(); } catch (e) {  } }
+  if (nothingLeft(VENDORED_ROW)) return false;
+  if (!(await boot())) return false;
+  await idle(20000);
+  const clearAfterStart = nothingLeft(VENDORED_ROW);
+  touch(NONE);
+  await idle(20000);
+  return (clearAfterStart && nothingLeft(VENDORED_ROW)) || false;
+}, test.limit.long, { why: 'it restarts the scratch node and waits for testicle to be idle twice' });
 
 test.run('when the classifier changes, every fake is classified again, browser too, which failed and did not change: now green', 0.8, async function () {
   if (!unclassified) return false;

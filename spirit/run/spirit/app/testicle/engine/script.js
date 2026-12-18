@@ -227,7 +227,9 @@ function pruneUnfit(script) { suiteTable.ofScript(script).forEach(function (r) {
 function chooseJob() {
   if (preferences.get().labsHeld) return null;
   if ((!preferences.get().interactive || front.length > 0 || runAllNow) && there(CLASSIFY) && Date.now() >= classifyAfter) {
-    const owed = scripts.unclassified().filter(function (r) { return classifiable(r.name) && there(r.name); });
+    const unclassified = scripts.unclassified();
+    if (unclassified.some(function (r) { return PATH.isVendored(r.name); })) purgeMissing();
+    const owed = unclassified.filter(function (r) { return classifiable(r.name) && there(r.name); });
     if (owed.length) {
       const hashes = Object.create(null);
       owed.forEach(function (r) { hashes[r.name] = r.hash; });
