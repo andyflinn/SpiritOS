@@ -19,7 +19,7 @@ function unforbidden(rel, text) {
   if (!own) return text;
   let t = String(text);
   FORBIDS[own].forEach(function (n) { t = t.split(n).join(String(n).replace(/[^\n]/g, ' ')); });
-  return t;
+  return t.replace(new RegExp(OLD_ELEMENT_PATH.source, 'g'), function (m) { return m.replace(/[^\n]/g, ' '); });
 }
 const fs = require('fs');
 const path = require('path');
