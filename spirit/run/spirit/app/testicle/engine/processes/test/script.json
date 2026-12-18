@@ -152,7 +152,19 @@
     ],
     "requiredBy": [
       "spirit/app/testicle/engine/script.js",
-      "spirit/app/testicle/server/script.js"
+      "spirit/app/testicle/job/publishdata/measure/script.js",
+      "spirit/app/testicle/server/script.js",
+      "spirit/contact/faceHome/script.js",
+      "spirit/contact/server/script.js",
+      "spirit/element/search/contact/detail/script.js",
+      "spirit/element/search/contact/row/script.js",
+      "spirit/element/search/icon/list/script.js",
+      "spirit/peer/server/script.js",
+      "spirit/relay/processor/script.js",
+      "spirit/relay/script.js",
+      "spirit/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/labNodes/script.js"
     ],
     "testFile": {
       "hash": "29b1abda33ddc8b7ade200b58e1f2f8b33824f7dfcbf5c433c777cac170fe2b4",

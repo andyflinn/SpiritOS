@@ -67,17 +67,7 @@
         "severity": 0.8
       },
       {
-        "title": "a planted tree with the job search keeps \"the job branch has its search\", and one without it is red",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "given one script, it judges that script alone: the module asked is judged, and a script outside the searches is refused",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a module of a search that finds a part by document.getElementById is red on \"no module looks across the page\", a comment that sa",
         "green": true,
         "severity": 0.8
       },
@@ -95,6 +85,16 @@
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
         "severity": 0.5
+      },
+      {
+        "title": "a planted tree with the job search keeps \"the job branch has its search\", and one without it is red",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a module of a search that finds a part by document.getElementById is red on \"no module looks across the page\", a comment that sa",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no temp folder behind",

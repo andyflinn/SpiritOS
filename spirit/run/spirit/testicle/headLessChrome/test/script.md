@@ -22,7 +22,7 @@ moves at once"*. Each hand-out is asked from a child process of its own, as a te
   node held waits held the old design, tests holding nodes side by side; one run per tree and the lab as a stack replace it.
 - **A git lock a killed run left behind** (goal/G47.1, Andy: *"the issue of not cleaning up git locks after aborted failed
   tests needs fixing in the system with verification"*): with git's `index.lock` left in lab's repo and no git running, lab
-  still hands out a node, and the lock is gone; the same with one left in every personal node's own repo: one is handed
+  still hands out a node, and the lock is gone; the same with one left in every free personal node's own repo, never in one another run holds or the node its runner was handed (a lock there broke testicle's world on Windows, the world's node failing its reset): one is handed
   out, and that node's lock is gone.
 - **The relays:** `scratchRelay` hands out one of lab's two relays, under `repo://lab/node/`, and two asked at once are the two
   different relays (Andy: *"i specifically wanted two of them so that we can test members of one relay talking to members of

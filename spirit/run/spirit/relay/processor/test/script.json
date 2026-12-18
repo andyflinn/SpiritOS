@@ -14,6 +14,7 @@
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/engine/processes/script.js",
       "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",

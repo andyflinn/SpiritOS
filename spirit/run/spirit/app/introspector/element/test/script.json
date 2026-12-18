@@ -71,8 +71,8 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "4832cb1709824473a370e9f26e054a7c10b0a9de36f80cdc9b5b708adfee4649",
-      "size": 7204
+      "hash": "dfa72dd2a82b93bd20fb0f06a70410403afc6a7e338462d3b81a72aa0e1e8366",
+      "size": 7221
     },
     "tests": [
       {

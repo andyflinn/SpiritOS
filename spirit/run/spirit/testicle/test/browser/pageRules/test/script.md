@@ -9,7 +9,7 @@ goal/G47.1, box v144, *"this cycle, first: the browser tests on one page"*; goal
 - The whole run starts no Chrome: it takes the one its runner provides (goal/G49.70, Andy: *"how could more than one browser be possibly required?"*).
 - The runner is run in the tree of the node its runner provides (goal/G49.70, Andy: *"a suite may start stop the common node. a suite also may fucking cleanup after itself"*): that node is stopped while a stand-in testicle's port stands in its `spirit/state/environment.json`, every plant and that file are put back by `spirit/testicle/planter/script.js` right after, and the node is started again: after the run it answers, its `environment.json` as it was.
 - Every element after the hung script is judged: its results stand in testicle from this run (box: *"only a hung page is reloaded"*).
-- The hung script is judged red.
+- The hung script is judged red. It is found hung when its page leaves one look at its mount report unanswered for the quick limit (`loadMount`'s `answerMs`), and its page is closed then: the run does not wait out the page's whole bound for it, and fits the long limit on Windows too, where the six elements alone took 13.6 s.
 - The first element's result stands in testicle while the run still goes (box: *"every result reaches testicle the moment the page knows it"*).
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `browser`, own `false`.
 - No fixed sleep in the old -browser runner of spirit/test/ or its two rule modules, `spirit/testicle/test/browser/pageRules/script.js` and `placeRules/script.js` (box: *"no fixed sleeps in the checks: each wait ends the moment the page has settled"*).

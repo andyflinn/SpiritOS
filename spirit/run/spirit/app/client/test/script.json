@@ -74,6 +74,7 @@
       "spirit/contact/script.js",
       "spirit/element/appInstaller/script.js",
       "spirit/element/chatPane/script.js",
+      "spirit/element/introSpector/script.js",
       "spirit/element/script.js",
       "spirit/element/search/app/changeAppIcon/script.js",
       "spirit/element/search/app/changeAppLabel/script.js",
@@ -107,8 +108,8 @@
       "spirit/testicle/test/app/any/folderRules/script.js"
     ],
     "testFile": {
-      "hash": "538d568e4e79dd5e79418180492534f6453a4e918c608a63b0f29cf0136183c8",
-      "size": 12702
+      "hash": "ddc035246e8da7f0bdd187b6d703c309186f25f38bd75b3f2d47dcfdeac5184d",
+      "size": 12719
     },
     "tests": [
       {

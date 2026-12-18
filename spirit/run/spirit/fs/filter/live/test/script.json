@@ -37,6 +37,7 @@
       "spirit/contact/server/script.js",
       "spirit/fs/server/script.js",
       "spirit/job/engine/script.js",
+      "spirit/job/peerbranchsearch/cgi/script.js",
       "spirit/job/script.js",
       "spirit/net/script.js",
       "spirit/peer/post/script.js",

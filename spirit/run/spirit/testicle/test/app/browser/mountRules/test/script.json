@@ -282,24 +282,9 @@
         "severity": 0.5
       },
       {
-        "title": "a script that never ends is planted, in the provided node's tree",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the whole run starts no Chrome: it takes the one provided",
         "green": false,
         "severity": 0.4
-      },
-      {
-        "title": "it leaves no temp folder behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "the general test is run on six elements, the hang among them, and watched from outside",
@@ -335,6 +320,21 @@
         "title": "the first element's result stands in testicle while the run still goes",
         "green": false,
         "severity": 0.4
+      },
+      {
+        "title": "a script that never ends is planted, in the provided node's tree",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [

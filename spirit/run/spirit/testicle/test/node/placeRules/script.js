@@ -56,7 +56,7 @@ function checks(scriptPath, tools) {
       E.nodeLoaded = []; E.nodeBad = []; E.wrote = []; E.printed = []; E.timed = []; E.wired = [];
       const facts = new Array(E.req.length);
       let next = 0;
-      await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map(async function () {
+      await Promise.all(Array.from({ length: require('os').availableParallelism() }, async function () {
         while (next < E.req.length) { const i = next++; facts[i] = await requireOnNode(RUN, E.run, E.req[i]); }
       }));
       for (let i = 0; i < E.req.length; i++) {

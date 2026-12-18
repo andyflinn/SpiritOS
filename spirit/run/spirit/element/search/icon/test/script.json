@@ -14,21 +14,50 @@
       "spirit.element.search.icon.row"
     ],
     "requires": [
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
       "spirit/element/fieldInput/script.js",
       "spirit/element/icon/script.js",
       "spirit/element/row/script.js",
       "spirit/element/search/icon/list/script.js",
       "spirit/element/search/icon/row/script.js",
       "spirit/element/search/script.js",
+      "spirit/element/testicleWords/script.js",
       "spirit/fs/client/script.js",
+      "spirit/fs/fileSystem/script.js",
       "spirit/fs/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
+      "spirit/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
       "spirit/type/object/fileText/script.js",
       "spirit/type/object/iconRow/script.js",
       "spirit/type/object/pathAsk/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
       "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js"
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
       "spirit/element/search/provider/detail/script.js",
@@ -43,8 +72,8 @@
       "spirit/element/table/row/script.js"
     ],
     "testFile": {
-      "hash": "868a932f5d5a3f0281c570d002aeac093e1b8ae1c549688c38ff4fc58ac741d3",
-      "size": 8041
+      "hash": "36eb30dae424ff59067eeb85ccbc329d2dd6e178118bf40e4da727f0dc5655b6",
+      "size": 8075
     },
     "tests": [
       {

@@ -12,10 +12,41 @@
       "spirit.element.search.provider.row.create"
     ],
     "requires": [
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
       "spirit/element/icon/script.js",
       "spirit/element/row/script.js",
+      "spirit/element/testicleWords/script.js",
+      "spirit/fs/fileSystem/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
       "spirit/provider/client/script.js",
-      "spirit/provider/script.js"
+      "spirit/provider/script.js",
+      "spirit/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
       "spirit/element/search/provider/detail/script.js",
@@ -27,8 +58,8 @@
       "spirit/element/table/persona/row/script.js"
     ],
     "testFile": {
-      "hash": "c300df06000a11c241574a7128c7a6da4bad213ea81e422e6cc2ed3d3501f99f",
-      "size": 3760
+      "hash": "44fa8645793854e9cfa062b472998b7738c99e016fbbc3f20e1cfbbd35d2efed",
+      "size": 3777
     },
     "tests": [
       {

@@ -5,7 +5,7 @@
       "hash": "b4b3bb86a5d6d45778c073ddbda90396b070132eceaef9eeb653d9c3e0a7feb5",
       "size": 368
     },
-    "reds": 20,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -13,6 +13,7 @@
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/engine/processes/script.js",
       "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
@@ -112,6 +113,106 @@
         "severity": 0.5
       },
       {
+        "title": "a scratch node comes up, its own key read from its card and its relays from its contact search",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "acquire adds a key to the contacts with its label, answering 201 {publicKey, publicLabel, keep: true}",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a key acquired is then a contact: contact.get shows it kept, under the label it came with",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "acquire without a publicKey is refused 400",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "acquire with a publicLabel that breaks the name rule is refused 400",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "acquire of this node's own key is refused 400",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "two scratch nodes come up seated on one scratch relay, A its owner and B a member by A's invite",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "A's spirit.subscribe and B's are open, as a face of each opens it, each having heard its snapshot",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a card asked of B answers 202 with the post's hash, a string",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the card post's life on A's stream is accepted, try 1, delivered, in that order",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the card post's delivered event carries B's card, signed by B, as its text",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post to B answers 202 with its hash before its delivered event is on A's stream",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the post's life on A's stream is accepted, try 1, delivered, in that order",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every event of the post names its queue, the scratch relay's url, and carries its queue's count of posts, a number",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the post's delivered event carries no text, B's receipt being empty",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "post with via is refused 400 no-such-argument, naming via",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post to a key A cannot seal to is refused, and its answer holds no hash",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "B, granted spirit.peer by A, asking A for spirit.peer.post is refused",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "B, granted spirit by A, asking A for spirit.subscribe is refused",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with B stopped, a post to B with patienceMs 3000 answers 202 and ends expired, 3 to 6 s after it was accepted",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -120,106 +221,6 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "a scratch node comes up, its own key read from its card and its relays from its contact search",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "acquire adds a key to the contacts with its label, answering 201 {publicKey, publicLabel, keep: true}",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a key acquired is then a contact: contact.get shows it kept, under the label it came with",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "acquire without a publicKey is refused 400",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "acquire with a publicLabel that breaks the name rule is refused 400",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "acquire of this node's own key is refused 400",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "two scratch nodes come up seated on one scratch relay, A its owner and B a member by A's invite",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "A's spirit.subscribe and B's are open, as a face of each opens it, each having heard its snapshot",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a card asked of B answers 202 with the post's hash, a string",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the card post's life on A's stream is accepted, try 1, delivered, in that order",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the card post's delivered event carries B's card, signed by B, as its text",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a post to B answers 202 with its hash before its delivered event is on A's stream",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the post's life on A's stream is accepted, try 1, delivered, in that order",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "every event of the post names its queue, the scratch relay's url, and carries its queue's count of posts, a number",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the post's delivered event carries no text, B's receipt being empty",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "post with via is refused 400 no-such-argument, naming via",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "B, granted spirit by A, asking A for spirit.subscribe is refused",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a post to a key A cannot seal to is refused, and its answer holds no hash",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "B, granted spirit.peer by A, asking A for spirit.peer.post is refused",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "with B stopped, a post to B with patienceMs 3000 answers 202 and ends expired, 3 to 6 s after it was accepted",
-        "green": false,
-        "severity": 0.2
       }
     ],
     "generalTests": [

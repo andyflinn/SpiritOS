@@ -67,7 +67,8 @@
       "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
-      "spirit/app/manager/script.js"
+      "spirit/app/manager/script.js",
+      "spirit/console/command/script.js"
     ],
     "testFile": {
       "hash": "028dcdfd2a1b87aed6e3d722dbfa8686b912f75c1d7a21a16a831a21f768d01e",

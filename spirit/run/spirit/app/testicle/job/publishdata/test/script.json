@@ -5,7 +5,7 @@
       "hash": "b1cefb6b661cd0cd3b13080b0e03a953510bd38a6d346fa793b5d70b4e4bdab7",
       "size": 480
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
@@ -133,11 +133,6 @@
         "size": 4358,
         "tests": [
           {
-            "title": "mounted alone with its app's server on, it loaded its own app's script.js and client/script.js",
-            "green": false,
-            "severity": 0.8
-          },
-          {
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
@@ -176,6 +171,36 @@
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shared Chrome comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are scripts under spirit/app/ to judge, a scratch node with their apps' servers on, and a Chrome page",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves no temp folder behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves no process behind",
+            "green": true,
+            "severity": 0.7
           }
         ]
       },

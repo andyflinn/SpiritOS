@@ -5,7 +5,7 @@
       "hash": "a5b6b76d5024f4abdbbf197a7fdaef91c8c338e542953df6462114f036468377",
       "size": 501
     },
-    "reds": 2,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
@@ -54,6 +54,7 @@
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/engine/processes/script.js",
       "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
@@ -182,6 +183,16 @@
         "severity": 0.5
       },
       {
+        "title": "a scratch node comes up",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a node no verb it declares is served: each is no such verb at the node's door",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -190,16 +201,6 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "a scratch node comes up",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "on a node no verb it declares is served: each is no such verb at the node's door",
-        "green": false,
-        "severity": 0.2
       }
     ],
     "generalTests": [

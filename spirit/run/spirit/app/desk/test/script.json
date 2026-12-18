@@ -149,6 +149,7 @@
     ],
     "requiredBy": [
       "spirit/app/desk/engine/script.js",
+      "spirit/console/command/script.js",
       "spirit/server/script.js",
       "spirit/testicle/test/app/any/folderRules/script.js"
     ],
@@ -1157,6 +1158,11 @@
             "title": "every verb file asks one defined type: its request is the path of a spirit/type script that is there, never a list of fields",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },

@@ -5,7 +5,7 @@
       "hash": "d0e39aaafbe23fbcc8f3bb71e9512a9c58475ef7f62bcb78f2ceb7cfbe2a3e16",
       "size": 600
     },
-    "reds": 5,
+    "reds": 3,
     "browser": true,
     "node": true,
     "exposed": [
@@ -112,7 +112,9 @@
       "spirit/app/agent/engine/script.js",
       "spirit/app/desk/element/deskDetails/script.js",
       "spirit/app/provider/element/script.js",
+      "spirit/console/command/script.js",
       "spirit/element/chatPane/script.js",
+      "spirit/element/introSpector/script.js",
       "spirit/element/table/list/script.js",
       "spirit/element/table/model/list/script.js",
       "spirit/element/table/model/row/script.js",
@@ -528,8 +530,8 @@
       },
       {
         "title": "a persona added with no temperature holds -1, and get answers it",
-        "green": false,
-        "severity": 0.7
+        "green": true,
+        "severity": 0.2
       }
     ],
     "generalTests": [
@@ -584,29 +586,29 @@
             "severity": 0.2
           },
           {
-            "title": "mounted alone with its app's server on, it loaded its own app's script.js and client/script.js",
-            "green": false,
-            "severity": 0.8
-          },
-          {
             "title": "there are scripts under spirit/app/ to judge, a scratch node with their apps' servers on, and a Chrome page",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "a save or a send replaces no field on screen",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
-            "severity": 0.4
+            "severity": 0.5
           },
           {
-            "title": "every field typed into reaches the node, saved when it is left or sent by the button beside it",
+            "title": "it leaves nothing new in the run folder",
             "green": true,
-            "severity": 0.4
+            "severity": 0.7
           },
           {
-            "title": "while a field left is saved, the cursor and the typing stay in the next field",
+            "title": "it leaves no temp folder behind",
             "green": true,
-            "severity": 0.4
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves no process behind",
+            "green": true,
+            "severity": 0.7
           }
         ]
       },

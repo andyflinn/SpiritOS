@@ -118,11 +118,6 @@
         "severity": 0.2
       },
       {
-        "title": "get asked by owner and label answers the bundle, owner and label, with no number",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "get by a number is refused: a number is no argument of it",
         "green": true,
         "severity": 0.2
@@ -159,6 +154,11 @@
       },
       {
         "title": "search narrowed by an owner answers that owner's bundles alone",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "get asked by owner and label answers the bundle, owner and label, with no number",
         "green": true,
         "severity": 0.2
       },

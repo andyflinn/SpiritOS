@@ -80,21 +80,6 @@
         "severity": 0.2
       },
       {
-        "title": "handed spirit.js, it judges the whole tree the same",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "handed a script with its own test, the check is green",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "handed a script with no own test, the check is red, under that script",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a laid page named after the folder of a script.js module keeps the rule",
         "green": true,
         "severity": 0.4
@@ -103,16 +88,6 @@
         "title": "a laid page named after no module nor folder is red",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "handed spirit/element/codeMirror.js, the script.js name check is not made",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "handed another ./<name>.js, the script.js name check is red under it",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
@@ -140,6 +115,36 @@
         "severity": 0.7
       },
       {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "handed spirit.js, it judges the whole tree the same",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "handed a script with its own test, the check is green",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "handed a script with no own test, the check is red, under that script",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "handed spirit/element/codeMirror.js, the script.js name check is not made",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "handed another ./<name>.js, the script.js name check is red under it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it starts no git for the tree: it reads the files it is handed in tools.files",
         "green": true,
         "severity": 0.2
@@ -148,11 +153,6 @@
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
         "severity": 0.5
-      },
-      {
-        "title": "it leaves nothing new in the run folder",
-        "green": true,
-        "severity": 0.7
       }
     ],
     "generalTests": [

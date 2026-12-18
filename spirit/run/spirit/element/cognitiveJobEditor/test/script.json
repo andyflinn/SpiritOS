@@ -12,6 +12,10 @@
       "spirit.element.cognitiveJobEditor.create"
     ],
     "requires": [
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
       "spirit/element/busyButton/script.js",
       "spirit/element/codeMirror.js",
       "spirit/element/fieldInput/script.js",
@@ -24,23 +28,48 @@
       "spirit/element/search/file/script.js",
       "spirit/element/search/file/tile/script.js",
       "spirit/element/search/script.js",
+      "spirit/element/testicleWords/script.js",
       "spirit/fs/client/script.js",
+      "spirit/fs/fileSystem/script.js",
       "spirit/fs/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
+      "spirit/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/testReport/script.js",
       "spirit/time/script.js",
+      "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
       "spirit/type/number/temperature/script.js",
       "spirit/type/object/cognitiveJob/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
       "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js",
       "spirit/word/script.js"
     ],
     "requiredBy": [
       "spirit/app/cognitivejob/element/script.js"
     ],
     "testFile": {
-      "hash": "9270f30a8782df66f1ce3661f128e744e0dc617fff6afce0503308878ccd34b3",
-      "size": 12499
+      "hash": "a1acc7537a96e4fbf6c211c1878aa6b44f012452c3445c4a40171de60bbc192c",
+      "size": 12516
     },
     "tests": [
       {
@@ -75,11 +104,6 @@
       },
       {
         "title": "mounted with a job's path, its prompt shows in an editable CodeMirror",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its temperature and its maxTokens show in their own fields, with the job's values",
         "green": true,
         "severity": 0.2
       },
@@ -122,6 +146,21 @@
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
         "severity": 0.5
+      },
+      {
+        "title": "Save pressed with no job open saves nothing and says no job is open",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with no job open its temperature and maxTokens fields are disabled",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its temperature and its maxTokens show in their own fields, with the job's values, the fields enabled",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",

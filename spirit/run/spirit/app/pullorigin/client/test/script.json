@@ -27,7 +27,8 @@
       "spirit/app/pullOrigin/script.js",
       "spirit/app/pullorigin/cgi/script.js",
       "spirit/app/pullorigin/engine/script.js",
-      "spirit/app/pullorigin/script.js"
+      "spirit/app/pullorigin/script.js",
+      "spirit/console/command/script.js"
     ],
     "testFile": {
       "hash": "513c10d7a2e2adc1883e5dd5d72d3a54e43526e66be0e16fd1a670d163fd7685",

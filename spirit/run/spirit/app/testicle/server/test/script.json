@@ -105,8 +105,8 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "e80b44651e29d32c8304a9cf6a7b4d3af8aa7b7c3c8e7194f5286a8fbcc1d4e3",
-      "size": 10816
+      "hash": "e53f95091869dae31482702cf7553d391e4a8b81180e66d75d56ad840777406d",
+      "size": 10368
     },
     "tests": [
       {
@@ -196,11 +196,6 @@
       },
       {
         "title": "it serves the eight table verbs, run, busy, preferences, subscribe and unsubscribe: none is refused as a verb it has not",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the nine old verbs are gone: each is refused as a verb it has not",
         "green": true,
         "severity": 0.2
       },

@@ -5,7 +5,7 @@
       "hash": "a6da1d8869395a0f2aa2210ec29e639e136af018b6af4a9b2da309c345e22993",
       "size": 2299
     },
-    "reds": 1,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -14,18 +14,45 @@
     ],
     "requires": [
       "spirit/app/pushorigin/client/script.js",
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
+      "spirit/element/testicleWords/script.js",
       "spirit/error/script.js",
       "spirit/fs/coreFiles/script.js",
+      "spirit/fs/fileSystem/script.js",
       "spirit/git/push/script.js",
       "spirit/grant/client/script.js",
       "spirit/grant/script.js",
       "spirit/introSpector/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
       "spirit/peer/client/script.js",
+      "spirit/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
       "spirit/server/app/script.js",
       "spirit/server/app/verbs/script.js",
-      "spirit/streamBundle/script.js"
+      "spirit/streamBundle/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
       "spirit/app/manager/script.js",
@@ -33,15 +60,10 @@
       "spirit/app/pushorigin/cgi/script.js"
     ],
     "testFile": {
-      "hash": "57f407a7f81bdb111c69047898ce32dabe128e1fd373a44311ae7bfc9dd95462",
-      "size": 12106
+      "hash": "01a246bf6888c62075b958b689ebabb26ff625d323612b7acf7d24700fbad43a",
+      "size": 12173
     },
     "tests": [
-      {
-        "title": "a clone is made with one commit its bare origin does not hold",
-        "green": false,
-        "severity": 0.7
-      },
       {
         "title": "run with no argument it ends well",
         "green": true,
@@ -148,6 +170,16 @@
         "severity": 0.7
       },
       {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a clone is made with one commit its bare origin does not hold",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -156,11 +188,6 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
       }
     ],
     "generalTests": [

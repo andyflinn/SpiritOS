@@ -5,7 +5,7 @@
       "hash": "f7ea191d6313bedb140aacd37f45fcbb5ca21fedd93019c6eae6b90bfaa4c645",
       "size": 2127
     },
-    "reds": 2,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
@@ -100,8 +100,8 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "42ae3a0f0de82575cf841e096217541c46758fc78d2a65ce928dd3f1726dfddc",
-      "size": 41211
+      "hash": "ebe648906df47c42b9c20930b64e5fbcc38dc19cfa89ebd795f2854625403600",
+      "size": 41330
     },
     "tests": [
       {
@@ -535,6 +535,16 @@
         "severity": 0.5
       },
       {
+        "title": "three bundles of the node's are added",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a server's bundle is planted in the node's database",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -542,16 +552,6 @@
       {
         "title": "it leaves no process behind",
         "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "three bundles of the node's are added",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "a server's bundle is planted in the node's database",
-        "green": false,
         "severity": 0.7
       }
     ],

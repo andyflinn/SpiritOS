@@ -5,7 +5,7 @@
       "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
       "size": 16961
     },
-    "reds": 23,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [],
@@ -78,13 +78,118 @@
         "severity": 0.8
       },
       {
-        "title": "testicle's scriptJson switch off: the node script classified again leaves its test/<name>.json as it was and has exposed.set tol",
-        "green": false,
+        "title": "a stand-in node and a lab tree holding the classifier and the planted scripts stand up",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the classifier handed three scripts runs to its end",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the node script is reported classifyable and told node-only",
+        "green": true,
         "severity": 0.8
       },
       {
+        "title": "the page script, which fails to load on the node, has the scripts its page load fetched filed as its dependencies: its helper is",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a script that loads on the node and in a page has both loads' dependencies filed, joined: the helper it requires on the node and",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a script that loads on the node and in a page has both loads' exposed names filed, joined, each once",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the page script is reported classifyable and told browser-only",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the script that fails to load is reported not classifyable and told no class",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a server script that gives appServer.serve the verbs item.get and model.add has them handed by exposed.set as the exact spirit p",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the page script is handed to testicle by exposed.set with the names its page load answered, as exact spirit paths: spirit.zzclas",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a script in folders with no digit has that test verified, whatever the case of its members",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a script whose names exist only once it is loaded (built by code, written nowhere in its text) has them handed by exposed.set fr",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the node script's members, cpus and pid, are handed to testicle by exposed.set as exact spirit paths: spirit.zzclassify.nodeside",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a script that is never loaded (one under a test folder) is handed by exposed.set with an empty list, so its row is there",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "exposed.set is told the script as it was loaded: its name, the hash the node named for that file, and its size in bytes",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a member whose name holds a digit is allowed (Andy: \"a function is allowed digits\"): the script with base64 has that test verifi",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a script in a folder whose name holds a digit gets a test of its own, \"no folder of its path is named with a digit\", at severity",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "nothing is reported for a script it was not handed",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "testicle's scriptJson switch off: the node script classified again leaves its test/<name>.json as it was and has exposed.set tol",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "testicle's scriptJson switch on makes no difference to the classifier: the node script classified again leaves its test/<name>.j",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the classifier classifies a script as soon as its own load on the node is done, not after every handed script has loaded: handed",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the classifier starts one headless Chrome and one node before it classifies, and nothing it runs starts another: two app element",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": false,
+        "green": true,
         "severity": 0.5
       },
       {
@@ -96,111 +201,6 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "a stand-in node and a lab tree holding the classifier and the planted scripts stand up",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the classifier handed three scripts runs to its end",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the node script is reported classifyable and told node-only",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the page script, which fails to load on the node, has the scripts its page load fetched filed as its dependencies: its helper is",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "a script that loads on the node and in a page has both loads' dependencies filed, joined: the helper it requires on the node and",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "a script that loads on the node and in a page has both loads' exposed names filed, joined, each once",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the page script is reported classifyable and told browser-only",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "a script whose names exist only once it is loaded (built by code, written nowhere in its text) has them handed by exposed.set fr",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "a server script that gives appServer.serve the verbs item.get and model.add has them handed by exposed.set as the exact spirit p",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "exposed.set is told the script as it was loaded: its name, the hash the node named for that file, and its size in bytes",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the page script is handed to testicle by exposed.set with the names its page load answered, as exact spirit paths: spirit.zzclas",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the script that fails to load is reported not classifyable and told no class",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "a member whose name holds a digit is allowed (Andy: \"a function is allowed digits\"): the script with base64 has that test verifi",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the node script's members, cpus and pid, are handed to testicle by exposed.set as exact spirit paths: spirit.zzclassify.nodeside",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "a script that is never loaded (one under a test folder) is handed by exposed.set with an empty list, so its row is there",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "a script in a folder whose name holds a digit gets a test of its own, \"no folder of its path is named with a digit\", at severity",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "a script in folders with no digit has that test verified, whatever the case of its members",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "nothing is reported for a script it was not handed",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "testicle's scriptJson switch on makes no difference to the classifier: the node script classified again leaves its test/<name>.j",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the classifier classifies a script as soon as its own load on the node is done, not after every handed script has loaded: handed",
-        "green": false,
-        "severity": 0.6
-      },
-      {
-        "title": "the classifier starts one headless Chrome and one node before it classifies, and nothing it runs starts another: two app element",
-        "green": false,
-        "severity": 0.9
       }
     ],
     "generalTests": [

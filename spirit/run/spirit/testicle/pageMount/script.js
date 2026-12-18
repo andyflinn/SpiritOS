@@ -243,7 +243,7 @@ function quietOf(page) {
     await page.evaluate('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })');
   };
 }
-async function loadMount(P, page, node, rel) {
+async function loadMount(P, page, node, rel, answerMs) {
   const quiet = quietOf(page);
   P.stage = 'debug page';
   const address = '/spirit/app/testicle/pages/mount.html?module=' + rel.replace(/\.js$/, '');
@@ -256,10 +256,16 @@ async function loadMount(P, page, node, rel) {
   await page.send('Page.navigate', { url: node.base + address });
   let report = null;
   await until(function () {
-    return page.evaluate('JSON.stringify(document.getElementById("mount-box").report ? { state: document.getElementById("mount-box").report.state, error: String(document.getElementById("mount-box").report.error || ""), loaded: document.getElementById("mount-box").report.loaded === true, exposed: document.getElementById("mount-box").report.exposed || [], loadErrors: document.getElementById("mount-box").report.loadErrors || [] } : null)').then(function (s) {
+    const asked = page.evaluate('JSON.stringify(document.getElementById("mount-box").report ? { state: document.getElementById("mount-box").report.state, error: String(document.getElementById("mount-box").report.error || ""), loaded: document.getElementById("mount-box").report.loaded === true, exposed: document.getElementById("mount-box").report.exposed || [], loadErrors: document.getElementById("mount-box").report.loadErrors || [] } : null)').then(function (s) {
+      if (P.hung) return true;
       report = s ? JSON.parse(s) : null; return !!report && report.state !== 'loading';
     });
+    if (!(answerMs > 0)) return asked;
+    let timer = null;
+    const late = new Promise(function (r) { timer = setTimeout(function () { P.hung = true; r(true); }, answerMs); });
+    return Promise.race([asked, late]).then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; });
   }, WAIT);
+  if (P.hung) { P.report = null; return P; }
   await quiet();
   P.report = report;
   const heard = page.heard.slice(heardFrom);
