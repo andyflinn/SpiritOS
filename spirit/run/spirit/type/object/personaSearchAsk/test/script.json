@@ -62,6 +62,7 @@
     "requiredBy": [
       "spirit/app/agent/engine/script.js",
       "spirit/app/agent/script.js",
+      "spirit/element/introSpector/script.js",
       "spirit/element/table/persona/list/script.js",
       "spirit/script.js",
       "spirit/testicle/test/any/verbOpRules/script.js",

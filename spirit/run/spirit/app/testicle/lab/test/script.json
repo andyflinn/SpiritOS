@@ -110,11 +110,6 @@
         "severity": 0.9
       },
       {
-        "title": "restart of a real node answers spirit.branch on the new port, and the old port is closed",
-        "green": true,
-        "severity": 0.9
-      },
-      {
         "title": "give ends the real node: its port no longer answers",
         "green": true,
         "severity": 0.9
@@ -145,16 +140,6 @@
         "severity": 0.4
       },
       {
-        "title": "reap ends the node of a slot it takes back",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a held slot runs a real spirit node: its port answers the spirit verb spirit.branch",
-        "green": true,
-        "severity": 0.9
-      },
-      {
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
@@ -177,7 +162,22 @@
       {
         "title": "a file whose path leaves the slot folder is refused bad-request and no slot stays held",
         "green": false,
-        "severity": 0.4
+        "severity": 0.7
+      },
+      {
+        "title": "reap ends the node of a slot it takes back",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a held slot runs a real spirit node: its port answers the spirit verb spirit.branch",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "restart of a real node answers spirit.branch on the new port, and the old port is closed",
+        "green": true,
+        "severity": 0.9
       }
     ],
     "generalTests": [

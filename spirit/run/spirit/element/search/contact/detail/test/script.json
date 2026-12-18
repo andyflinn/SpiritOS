@@ -5,7 +5,7 @@
       "hash": "ed3208c57db62588918aab9d665be8a847f9e8b86eeec58731eee5cf15b8e0fd",
       "size": 48367
     },
-    "reds": 0,
+    "reds": 1,
     "browser": true,
     "node": false,
     "exposed": [
@@ -13,6 +13,7 @@
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/engine/processes/script.js",
       "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
@@ -676,11 +677,6 @@
         "severity": 0.2
       },
       {
-        "title": "Opened, the \"A face name\" fold holds the face form's field and its button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "While hidden, the relay's detail paints a new label all the same",
         "green": true,
         "severity": 0.2
@@ -799,6 +795,11 @@
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
         "severity": 0.5
+      },
+      {
+        "title": "Opened, the \"A face name\" fold holds the face form's field and its button",
+        "green": false,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",

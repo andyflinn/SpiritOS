@@ -93,7 +93,7 @@
       "hash": "0f60217ba3ea7a958b4d5b7761154346aaf2f0799a6f2a4e2f4934c7cf2c11e8",
       "size": 1608
     },
-    "reds": 0,
+    "reds": 1,
     "browser": true,
     "node": true,
     "exposed": [
@@ -270,6 +270,11 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "mounted alone with its app's server on, it loaded its own app's script.js and client/script.js",
+            "green": false,
+            "severity": 0.8
           }
         ]
       },

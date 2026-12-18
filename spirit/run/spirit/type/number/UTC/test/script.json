@@ -34,6 +34,7 @@
       "spirit/app/desk/type/object/chatReplyAsk/script.js",
       "spirit/app/desk/type/object/chatSearchAsk/script.js",
       "spirit/app/testicle/cognitive/job/gaps/element/script.js",
+      "spirit/console/command/script.js",
       "spirit/element/fstat/script.js",
       "spirit/element/search/file/detail/script.js",
       "spirit/testicle/test/app/any/folderRules/script.js",

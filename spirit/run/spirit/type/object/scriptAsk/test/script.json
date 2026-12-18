@@ -54,6 +54,7 @@
       "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
+      "spirit/app/testicle/engine/script.js",
       "spirit/app/testicle/script.js",
       "spirit/testicle/test/any/verbOpRules/script.js",
       "spirit/testicle/test/app/browser/mountRules/script.js",

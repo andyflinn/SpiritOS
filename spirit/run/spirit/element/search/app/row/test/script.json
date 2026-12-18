@@ -14,14 +14,45 @@
     "requires": [
       "spirit/app/client/script.js",
       "spirit/app/script.js",
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
       "spirit/element/busyButton/script.js",
       "spirit/element/icon/script.js",
       "spirit/element/row/script.js",
       "spirit/element/rowForm/script.js",
       "spirit/element/search/app/rowFormAppActive/script.js",
       "spirit/element/search/app/rowFormToggle/script.js",
+      "spirit/element/testicleWords/script.js",
       "spirit/fs/client/script.js",
-      "spirit/fs/script.js"
+      "spirit/fs/fileSystem/script.js",
+      "spirit/fs/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
+      "spirit/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
       "spirit/element/script.js",
@@ -30,8 +61,8 @@
       "spirit/element/search/app/script.js"
     ],
     "testFile": {
-      "hash": "3ba98d3fe40826a101c0f356f960a3ee8cab40e8bb46568bc58686db21978a10",
-      "size": 4060
+      "hash": "82a0f90d2465ab5a203818d48c352be93ce4e28d23aade8386319e497c8f40df",
+      "size": 4077
     },
     "tests": [
       {

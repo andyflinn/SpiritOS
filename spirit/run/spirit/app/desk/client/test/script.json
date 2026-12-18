@@ -50,6 +50,7 @@
       "spirit/app/desk/script.js",
       "spirit/app/desk/server/script.js",
       "spirit/client/script.js",
+      "spirit/console/command/script.js",
       "spirit/server/script.js",
       "spirit/testicle/test/app/any/folderRules/script.js"
     ],

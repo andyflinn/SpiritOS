@@ -261,6 +261,12 @@
     ],
     "generalTests": [
       {
+        "name": "spirit/testicle/run/browser/script.js",
+        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
+        "size": 4358,
+        "tests": []
+      },
+      {
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,

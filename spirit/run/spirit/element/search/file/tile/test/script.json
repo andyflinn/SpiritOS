@@ -12,7 +12,38 @@
       "spirit.element.search.file.tile.create"
     ],
     "requires": [
-      "spirit/element/icon/script.js"
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
+      "spirit/element/icon/script.js",
+      "spirit/element/testicleWords/script.js",
+      "spirit/fs/fileSystem/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
+      "spirit/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
       "spirit/app/cognitivejob/element/script.js",
@@ -34,8 +65,8 @@
       "spirit/element/search/testicle/script.js"
     ],
     "testFile": {
-      "hash": "909bf083bebc0c1c0b6051433e7a54d929d4e308b3cdcccdff8b91ef922b5a5a",
-      "size": 3675
+      "hash": "2b844ac92e99540019e3c55a054c5eb605c705b73842d78a3c9489ed54ebcb1c",
+      "size": 3692
     },
     "tests": [
       {

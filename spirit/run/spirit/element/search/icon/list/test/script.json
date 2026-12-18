@@ -15,6 +15,7 @@
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/engine/processes/script.js",
       "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
@@ -77,8 +78,8 @@
       "spirit/element/table/row/script.js"
     ],
     "testFile": {
-      "hash": "fea1fa932fa99b1f7d1e2b58f546768b49995d3d1d2e6d917654b69e0203b12b",
-      "size": 15925
+      "hash": "056563bbd13968535c4dd7eea9337aaf271df170a0520dfb63e100c4659cc652",
+      "size": 15942
     },
     "tests": [
       {

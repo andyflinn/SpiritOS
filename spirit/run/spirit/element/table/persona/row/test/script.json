@@ -91,8 +91,8 @@
       "spirit/element/table/persona/list/script.js"
     ],
     "testFile": {
-      "hash": "dd9a9d6cdfaf4d2da5a11c1b076cbb4db8196e80a34a18e5950b079c457ae107",
-      "size": 23516
+      "hash": "1bd828194c1d287d4cb7b4c9b30f4738de679d6d68201f451e18f320d875bdd4",
+      "size": 23550
     },
     "tests": [
       {
@@ -236,14 +236,14 @@
         "severity": 0.7
       },
       {
-        "title": "reset makes it unset again: the slider says \"model default\" and the persona holds -1",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
         "severity": 0.5
+      },
+      {
+        "title": "reset makes it unset again: the slider says \"model default\" and the persona holds -1",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",

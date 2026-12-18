@@ -43,6 +43,7 @@
       "spirit/script.js",
       "spirit/testicle/test/app/browser/mountRules/script.js",
       "spirit/testicle/test/browser/pageRules/script.js",
+      "spirit/type/object/doc/script.js",
       "spirit/type/object/publishAsk/script.js"
     ],
     "testFile": {

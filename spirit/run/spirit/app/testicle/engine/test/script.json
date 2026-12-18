@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/engine/script.js",
-      "hash": "c39b9fbb80f950f28a7b8631b39252446e25d518fd623f211322a1615f9cbb14",
-      "size": 86991
+      "hash": "40a708111c846aaef7fc0418688eb50ad57b6cf5d15c4e7ac2b550f728fb0115",
+      "size": 86982
     },
     "reds": 1,
     "browser": false,
@@ -41,39 +41,74 @@
       "spirit/app/testicle/engine/processes/script.js",
       "spirit/app/testicle/exposed/script.js",
       "spirit/app/testicle/job/classify/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/job/run/script.js",
       "spirit/app/testicle/preferences/script.js",
       "spirit/app/testicle/rowsServed/script.js",
       "spirit/app/testicle/runAllResults/script.js",
       "spirit/app/testicle/runLimit/script.js",
+      "spirit/app/testicle/script.js",
       "spirit/app/testicle/script/script.js",
       "spirit/app/testicle/scriptJsonClear/script.js",
       "spirit/app/testicle/suite/script.js",
       "spirit/app/testicle/testicle/script.js",
       "spirit/app/testicle/titleRename/script.js",
       "spirit/app/testicle/turn/script.js",
+      "spirit/client/script.js",
       "spirit/element/testicleWords/script.js",
       "spirit/error/script.js",
       "spirit/fs/client/script.js",
       "spirit/fs/coreFiles/script.js",
       "spirit/fs/dataset/script.js",
+      "spirit/fs/fileSystem/script.js",
       "spirit/fs/script.js",
       "spirit/grant/client/script.js",
       "spirit/grant/script.js",
       "spirit/introSpector/script.js",
+      "spirit/job/processjob/script.js",
       "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
       "spirit/peer/client/script.js",
+      "spirit/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
       "spirit/server/app/script.js",
       "spirit/server/app/verbs/script.js",
       "spirit/streamBundle/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
+      "spirit/testicle/planter/script.js",
       "spirit/testicle/testModule/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/testicle/verbRequest/script.js",
       "spirit/time/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/exposedList/script.js",
+      "spirit/type/object/exposedSetAsk/script.js",
+      "spirit/type/object/runAllCancelled/script.js",
+      "spirit/type/object/script.js",
+      "spirit/type/object/scriptAsk/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/object/testicleSearchAsk/script.js",
+      "spirit/type/object/textKeyPage/script.js",
+      "spirit/type/string/description/script.js",
       "spirit/type/string/file/script.js",
       "spirit/type/string/file/script/script.js",
-      "spirit/type/string/file/script/testicle/script.js"
+      "spirit/type/string/file/script/testicle/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
       "spirit/app/testicle/server/script.js"
@@ -150,11 +185,6 @@
       },
       {
         "title": "preferences answers one object, preferences: interactive true and scriptJson false by default",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "preferences refuses a name the object does not hold and a value of the wrong type, and changes nothing",
         "green": true,
         "severity": 0.4
       },
@@ -704,16 +734,6 @@
         "severity": 0.8
       },
       {
-        "title": "a run killed past its limit, leaving a folder in the run folder, is red on \"it leaves nothing new in the run folder\"",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a change to browser, red only in the general suite whose slot is none's, during none's slow run waits its turn",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "a script the classifier cannot classify is red on \"it loads, so it can be classified\", and its own test does not run",
         "green": true,
         "severity": 0.8
@@ -779,6 +799,91 @@
         "severity": 0.9
       },
       {
+        "title": "script.json.clear.json sits beside runAll.json in testicle's folder, names a description and takes no argument",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "testicle declares scriptJson.clear among its verbs, beside runAll",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "exposed.set.json and exposed.get.json sit beside runAll.json: set takes script and exposed, get takes script and answers script,",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the exposed table has a branch of its own: spirit/app/testicle/exposed with a script.js and a test/script.js, and the engine hol",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the sweep of a testicle run inside a world spares that world: its Chrome still answers after the runs above",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a best time holds for the script it was measured on: run again unchanged a suite is handed its times, once its script changed it",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a suite stopped by run.all.cancel leaves none of its process tree standing: the process its own child started, after that child ",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the node answers while testicle starts and ends a run: pressed, no answer to preferences takes as long as 600 ms until the run i",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "during a Run All testicle's own stream carries ttl, the milliseconds left of the suite run, from above zero down to 0",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "testicle.timeLimit sets the limit of a test with a row by hand and answers its row holding it; ms 0 takes it off",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the red count of the stream counts only rows of scripts that are on the disc: a red row of a script gone from the disc is not co",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while the classifier runs testicle's own stream carries in ttlParts.classify the milliseconds left of the classify run, from abo",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "preferences refuses a name the object does not hold and a value of the wrong type, and changes nothing",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a run killed past its limit, leaving a folder in the run folder, is red on \"it leaves nothing new in the run folder\"",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a change to browser, red only in the general suite whose slot is none's, during none's slow run waits its turn",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "with the labs held the queue is not counted: scripts changed in auto while labsHeld is set, no ttl above zero is heard",
         "green": true,
         "severity": 0.9
@@ -799,12 +904,12 @@
         "severity": 0.8
       },
       {
-        "title": "script.json.clear.json sits beside runAll.json in testicle's folder, names a description and takes no argument",
+        "title": "scriptJson.clear keeps the spec root of every test/script.json and drops all else it holds, fact, cognitive and an old gaps root",
         "green": true,
-        "severity": 0.4
+        "severity": 0.8
       },
       {
-        "title": "testicle declares scriptJson.clear among its verbs, beside runAll",
+        "title": "scriptJson.clear takes no argument and answers {}",
         "green": true,
         "severity": 0.4
       },
@@ -814,9 +919,9 @@
         "severity": 0.8
       },
       {
-        "title": "exposed.set.json and exposed.get.json sit beside runAll.json: set takes script and exposed, get takes script and answers script,",
+        "title": "scriptJson.clear leaves a classification run in flight as it is: that run ends by itself and the classifier's answer is kept",
         "green": true,
-        "severity": 0.6
+        "severity": 0.8
       },
       {
         "title": "exposed.get of a script the classifier never loaded answers an empty list and stale true",
@@ -864,82 +969,12 @@
         "severity": 0.9
       },
       {
-        "title": "the exposed table has a branch of its own: spirit/app/testicle/exposed with a script.js and a test/script.js, and the engine hol",
-        "green": true,
-        "severity": 0.9
-      },
-      {
         "title": "a publishdata job that holds the labs and is cancelled: testicle clears labsHeld, so its engine starts work again; the mode is l",
         "green": true,
         "severity": 0.9
       },
       {
         "title": "after that cancel a second publishdata run can hold the labs again and a second cancel clears them again",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "the sweep of a testicle run inside a world spares that world: its Chrome still answers after the runs above",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
-      },
-      {
-        "title": "a best time holds for the script it was measured on: run again unchanged a suite is handed its times, once its script changed it",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a suite stopped by run.all.cancel leaves none of its process tree standing: the process its own child started, after that child ",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "the node answers while testicle starts and ends a run: pressed, no answer to preferences takes as long as 600 ms until the run i",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "during a Run All testicle's own stream carries ttl, the milliseconds left of the suite run, from above zero down to 0",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "scriptJson.clear keeps the spec root of every test/script.json and drops all else it holds, fact, cognitive and an old gaps root",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "scriptJson.clear takes no argument and answers {}",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "scriptJson.clear leaves a classification run in flight as it is: that run ends by itself and the classifier's answer is kept",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "while the classifier runs testicle's own stream carries in ttlParts.classify the milliseconds left of the classify run, from abo",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "testicle.timeLimit sets the limit of a test with a row by hand and answers its row holding it; ms 0 takes it off",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the red count of the stream counts only rows of scripts that are on the disc: a red row of a script gone from the disc is not co",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti",
         "green": true,
         "severity": 0.9
       },
@@ -1029,6 +1064,16 @@
             "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in",
+            "green": true,
+            "severity": 0.2
           }
         ]
       },

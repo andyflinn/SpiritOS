@@ -5,29 +5,59 @@
       "hash": "396d80d2192439feb0b76ae82b7f9bf98e271c0cb21c9b063ac6ab7f74513f5a",
       "size": 2860
     },
-    "reds": 8,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
       "spirit.element.mdViewer.create"
     ],
     "requires": [
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/job/headlessbrowser/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
+      "spirit/element/testicleWords/script.js",
       "spirit/error/script.js",
       "spirit/fs/coreFiles/script.js",
+      "spirit/fs/fileSystem/script.js",
       "spirit/grant/client/script.js",
       "spirit/grant/script.js",
       "spirit/introSpector/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/job/run/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
       "spirit/peer/client/script.js",
+      "spirit/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
       "spirit/server/app/script.js",
       "spirit/server/app/verbs/script.js",
-      "spirit/streamBundle/script.js"
+      "spirit/streamBundle/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "93e7490259fb7f723fa70882c50442c0968015b9d3cf0acc70665f670a10f6d3",
-      "size": 6589
+      "hash": "1ccd3bd53cfc206a016c31ab0cf7f23499df0a9563a55eb16b4ad280c06ed7a8",
+      "size": 6606
     },
     "tests": [
       {
@@ -47,42 +77,42 @@
       },
       {
         "title": "it loads through spirit.requireScript and create answers an object with setText and destroy",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "a heading, a list, a table, a quote, a link and a code block are drawn as such",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "a code block is coloured by the CodeMirror mode of its language",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "raw html in the text is shown as text and never run: no tag of it is made, no script runs",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "it takes all the room its container gives, however short its text: in a row container its box reaches the bottom and the right e",
-        "green": false,
+        "green": true,
         "severity": 0.8
       },
       {
         "title": "it takes all the room its container gives, however short its text: in a column container its box reaches the bottom and the righ",
-        "green": false,
+        "green": true,
         "severity": 0.8
       },
       {
-        "title": "destroy empties its container",
-        "green": false,
+        "title": "setText replaces what is shown",
+        "green": true,
         "severity": 0.2
       },
       {
-        "title": "setText replaces what is shown",
-        "green": false,
+        "title": "destroy empties its container",
+        "green": true,
         "severity": 0.2
       },
       {

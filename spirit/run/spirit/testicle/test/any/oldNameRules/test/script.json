@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/test/any/oldNameRules/script.js",
-      "hash": "2513f3ca4d7effa8bffdc622c305752d7864ba8fb561ec67cfd5a5e6542ef6f7",
-      "size": 9847
+      "hash": "5ead413d0be391d16ec2f093514e157dd0bf665e2bff7f201097b8911ef175fc",
+      "size": 10770
     },
     "reds": 2,
     "browser": false,
@@ -171,7 +171,7 @@
         "severity": 0.6
       },
       {
-        "title": "the word backup inside a file, a comment too, is red for the backup rule",
+        "title": "a file naming spirit.type.string.commit with dots is red for the commit rule",
         "green": true,
         "severity": 0.4
       },
@@ -181,14 +181,14 @@
         "severity": 0.4
       },
       {
+        "title": "the word backup inside a file, a comment too, is red for the backup rule",
+        "green": false,
+        "severity": 0.7
+      },
+      {
         "title": "a folder of the commit type is red for the commit rule",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "a file naming spirit.type.string.commit with dots is red for the commit rule",
-        "green": false,
-        "severity": 0.7
       }
     ],
     "generalTests": [

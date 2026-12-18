@@ -76,6 +76,16 @@
         "severity": 0.5
       },
       {
+        "title": "a planted spirit.js that requires spirit/job/processjob/script.js by its path keeps the rule",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a planted spirit.js that requires the job by an old spelling, processJob, is red",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7

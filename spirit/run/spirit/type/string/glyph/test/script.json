@@ -28,8 +28,10 @@
       "spirit/streamBundle/script.js"
     ],
     "requiredBy": [
+      "spirit/app/agent/element/script.js",
       "spirit/app/agent/engine/script.js",
       "spirit/app/agent/script.js",
+      "spirit/app/chat/server/script.js",
       "spirit/app/desk/script.js",
       "spirit/app/grants/element/script.js",
       "spirit/app/icons/element/script.js",
@@ -40,6 +42,7 @@
       "spirit/app/icons/type/object/iconChanged/script.js",
       "spirit/app/icons/type/object/iconDeleted/script.js",
       "spirit/app/icons/type/object/iconFound/script.js",
+      "spirit/app/join/element/script.js",
       "spirit/app/manager/script.js",
       "spirit/app/monitor/element/script.js",
       "spirit/app/pullorigin/script.js",

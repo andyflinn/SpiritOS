@@ -29,6 +29,7 @@
     ],
     "requiredBy": [
       "spirit/app/testicle/cognitive/job/gaps/element/script.js",
+      "spirit/console/command/script.js",
       "spirit/element/fstat/script.js",
       "spirit/element/search/file/detail/script.js",
       "spirit/fs/script.js",

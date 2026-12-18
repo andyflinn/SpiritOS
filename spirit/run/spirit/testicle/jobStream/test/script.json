@@ -26,6 +26,7 @@
       "spirit/streamBundle/script.js"
     ],
     "requiredBy": [
+      "spirit/app/chat/server/script.js",
       "spirit/app/icons/engine/script.js",
       "spirit/app/icons/script.js",
       "spirit/element/search/app/serverDEBUG/script.js",

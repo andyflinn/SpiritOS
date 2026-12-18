@@ -50,8 +50,8 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "3a03fa01f9ec1d0e89a54aa7aa3960d05402e9f410918ab20e0176c99257c7de",
-      "size": 8719
+      "hash": "9711456aaece08cd96605621bf090b3ebec051f706824e2711df4f42c7dbbd21",
+      "size": 8736
     },
     "tests": [
       {

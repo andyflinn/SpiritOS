@@ -145,14 +145,18 @@
       "spirit/streamBundle/script.js"
     ],
     "requiredBy": [
+      "spirit/app/adapter/script.js",
       "spirit/app/agent/script.js",
       "spirit/app/agent/server/script.js",
       "spirit/app/testicle/cognitive/job/gaps/script.js",
       "spirit/app/testicle/element/script.js",
+      "spirit/app/testicle/engine/script.js",
       "spirit/app/testicle/server/script.js",
       "spirit/app/testicle/testAll/script.js",
+      "spirit/element/monitor/task/script.js",
       "spirit/element/oneShotJobElement/script.js",
       "spirit/element/script.js",
+      "spirit/element/search/app/detail/script.js",
       "spirit/element/search/app/rowFormAppActive/script.js",
       "spirit/element/search/app/serverDEBUG/script.js",
       "spirit/element/search/suite/list/script.js",

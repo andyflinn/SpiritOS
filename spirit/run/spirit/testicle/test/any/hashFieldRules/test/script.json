@@ -126,6 +126,16 @@
         "severity": 0.5
       },
       {
+        "title": "a verb file whose request and reply name types is judged by their members: a hash member typed hex keeps the rule",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a verb file whose reply names a type with a hash member typed fileContent is red",
+        "green": true,
+        "severity": 0.5
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7

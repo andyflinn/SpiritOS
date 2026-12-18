@@ -59,6 +59,7 @@
       "spirit/app/agent/engine/script.js",
       "spirit/app/agent/script.js",
       "spirit/element/chatPane/script.js",
+      "spirit/element/introSpector/script.js",
       "spirit/element/search/provider/detail/script.js",
       "spirit/element/search/provider/offer/detail/script.js",
       "spirit/script.js",

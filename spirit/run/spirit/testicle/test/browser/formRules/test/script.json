@@ -135,6 +135,11 @@
         "severity": 0.5
       },
       {
+        "title": "a field saved through fetch, a call posted to the node, is answered by the rules' stand-in at once with what it was given, and n",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7

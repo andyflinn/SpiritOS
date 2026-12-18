@@ -5,7 +5,7 @@
       "hash": "d6d588288c3185c04a303843dc36ac3a923f6dd6dd0f1cd31760211c03447430",
       "size": 20936
     },
-    "reds": 29,
+    "reds": 3,
     "browser": false,
     "node": true,
     "exposed": [
@@ -16,6 +16,7 @@
     ],
     "requires": [
       "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/engine/processes/script.js",
       "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/job/publishdata/client/script.js",
       "spirit/app/testicle/script.js",
@@ -31,6 +32,7 @@
       "spirit/job/run/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
+      "spirit/nodeStore/script.js",
       "spirit/peer/client/script.js",
       "spirit/peer/packet/script.js",
       "spirit/relayAuth/script.js",
@@ -46,6 +48,7 @@
       "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
       "spirit/testicle/testReport/script.js",
+      "spirit/time/script.js",
       "spirit/type/boolean/script.js",
       "spirit/type/number/count/script.js",
       "spirit/type/number/integer/script.js",
@@ -104,7 +107,147 @@
         "severity": 0.5
       },
       {
-        "title": "the node is watched at rest for 20 s at least, before any other lab node is asked for",
+        "title": "round 6 of 7 is measured",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "round 7 of 7 is measured",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "measure starts with a lab node at rest",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "then two lab nodes stand on a lab relay",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "round 1 of 7 is measured",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "round 2 of 7 is measured",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "round 3 of 7 is measured",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "round 4 of 7 is measured",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "round 5 of 7 is measured",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "what a member costs is measured, on a lab relay of its own",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "measure answers, run on lab nodes and a lab relay",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a node at rest is measured as a figure in MB, above 0 and below this machine's RAM",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay at rest is measured as a figure in bytes, above 0",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a call on its own machine has a median above 0, at most its worst",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a card request through the relay has a median above 0, at most its worst",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "sealing and signing take a share above 0, below the request it is a share of",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "group 2 has rounds of 3, 4, 5 and 6 nodes, each node sending to every other",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every round of both groups counts its refused posts, a whole number from 0 to its posts",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every round carries its average flight in ms, above 0",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every round carries the relay's processor time per request in ms, above 0",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the run handed divisor 12 says so in its rounds",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "group 1 has a round of one pair, one of two pairs and one of three pairs, all at once on the one relay",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its answer holds no raw numbers: no list of the iterations",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "handed divisor 12, every sender sends 60 requests: 60 to its one peer in group 1, 30, 20, 15 and 12 to each peer in group 2, a r",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the say it was handed heard its steps",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every round's average request is its average wait plus its average flight, within 1 ms",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every round of both groups has its slowest, fastest and average request in ms, slowest at least the average, the average at leas",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every round carries its average queue wait in ms, 0 or more",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every lab node and relay it took is free again",
         "green": true,
         "severity": 0.2
       },
@@ -119,149 +262,9 @@
         "severity": 0.7
       },
       {
-        "title": "measure starts with a lab node at rest",
+        "title": "the node is watched at rest for 20 s at least, before any other lab node is asked for",
         "green": false,
         "severity": 0.7
-      },
-      {
-        "title": "then two lab nodes stand on a lab relay",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "round 1 of 7 is measured",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "round 2 of 7 is measured",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "round 3 of 7 is measured",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "round 4 of 7 is measured",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "round 5 of 7 is measured",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "what a member costs is measured, on a lab relay of its own",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "measure answers, run on lab nodes and a lab relay",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a node at rest is measured as a figure in MB, above 0 and below this machine's RAM",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay at rest is measured as a figure in bytes, above 0",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "sealing and signing take a share above 0, below the request it is a share of",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a call on its own machine has a median above 0, at most its worst",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a card request through the relay has a median above 0, at most its worst",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "group 1 has a round of one pair, one of two pairs and one of three pairs, all at once on the one relay",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "group 2 has rounds of 3, 4, 5 and 6 nodes, each node sending to every other",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "handed divisor 12, every sender sends 60 requests: 60 to its one peer in group 1, 30, 20, 15 and 12 to each peer in group 2, a r",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the run handed divisor 12 says so in its rounds",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "every round of both groups has its slowest, fastest and average request in ms, slowest at least the average, the average at leas",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "every round of both groups counts its refused posts, a whole number from 0 to its posts",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "every round carries its average queue wait in ms, 0 or more",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "every round carries its average flight in ms, above 0",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "every round's average request is its average wait plus its average flight, within 1 ms",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "every round carries the relay's processor time per request in ms, above 0",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "its answer holds no raw numbers: no list of the iterations",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the say it was handed heard its steps",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "every lab node and relay it took is free again",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "round 6 of 7 is measured",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "round 7 of 7 is measured",
-        "green": true,
-        "severity": 0.2
       }
     ],
     "generalTests": [

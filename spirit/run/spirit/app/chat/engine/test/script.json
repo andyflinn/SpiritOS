@@ -110,11 +110,6 @@
         "severity": 0.2
       },
       {
-        "title": "no chatClerver verb is a verb of this node, because the branch is chat",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "chat.db is in the node's state, in spirit/state/app/chat/data/",
         "green": true,
         "severity": 0.2
@@ -193,6 +188,11 @@
         "title": "past a thousand lines, chat.search finds the newest needle, never the oldest, and says more",
         "green": true,
         "severity": 0.6
+      },
+      {
+        "title": "no chatClerver verb is a verb of this node, because the branch is chat",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",

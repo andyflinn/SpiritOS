@@ -56,6 +56,7 @@
     "requiredBy": [
       "spirit/app/grants/element/script.js",
       "spirit/app/testicle/element/script.js",
+      "spirit/app/testicle/engine/script.js",
       "spirit/app/testicle/script.js",
       "spirit/bundle/entry/script.js",
       "spirit/element/bundleEditor/script.js",

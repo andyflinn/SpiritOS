@@ -54,6 +54,7 @@
     ],
     "requiredBy": [
       "spirit/app/script.js",
+      "spirit/console/command/script.js",
       "spirit/contact/script.js",
       "spirit/fs/script.js",
       "spirit/job/script.js",

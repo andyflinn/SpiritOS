@@ -44,6 +44,7 @@
       "spirit/contact/script.js",
       "spirit/contact/server/script.js",
       "spirit/element/search/contact/detail/script.js",
+      "spirit/element/search/contact/list/script.js",
       "spirit/grant/auth/script.js",
       "spirit/job/joinStepsJob/script.js",
       "spirit/job/joinstepsjob/script.js",

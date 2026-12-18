@@ -5,7 +5,7 @@
       "hash": "52a50a734ec81f3ccb36e6dad18b9d7d93313771f40ffaae0e7876e52dd74af9",
       "size": 35342
     },
-    "reds": 14,
+    "reds": 2,
     "browser": false,
     "node": true,
     "exposed": [],
@@ -276,6 +276,66 @@
         "severity": 0.4
       },
       {
+        "title": "the real tree's git status is as it was before this test began",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the general test runs on six elements with the hung script among them, watched from outside",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the real tree holds no plant after the run: none of the planted paths is there",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the run ends by itself, within four minutes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the whole run starts one node",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "after the run the provided node answers again, its environment.json as it was",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the whole run starts no Chrome: it takes the one provided",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the first element's result stands in testicle while the run still goes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "every element after the hung script is judged, and its results stand in testicle from this run",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the hung script is judged red",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "an element that declares a var outside any function is judged red for polluting the window",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "an element that declares a const outside any function is judged red for polluting the window",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -284,71 +344,6 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "the general test runs on six elements with the hung script among them, watched from outside",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the real tree holds no plant after the run: none of the planted paths is there",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the run ends by itself, within four minutes",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the whole run starts one node",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the whole run starts no Chrome: it takes the one provided",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "after the run the provided node answers again, its environment.json as it was",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "every element after the hung script is judged, and its results stand in testicle from this run",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the hung script is judged red",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the first element's result stands in testicle while the run still goes",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "an element that declares a var outside any function is judged red for polluting the window",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "an element that declares a const outside any function is judged red for polluting the window",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "its loadMount loads a script alone on the mount page, counts only that load's errors, and takes its watch script off the page af",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the real tree's git status is as it was before this test began",
-        "green": true,
-        "severity": 0.4
       }
     ],
     "generalTests": [

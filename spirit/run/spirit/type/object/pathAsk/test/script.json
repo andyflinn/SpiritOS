@@ -57,6 +57,7 @@
       "spirit/app/agent/element/script.js",
       "spirit/app/testicle/cognitive/job/gaps/element/script.js",
       "spirit/app/testicle/element/script.js",
+      "spirit/console/command/script.js",
       "spirit/element/cognitiveTab/script.js",
       "spirit/element/fstat/script.js",
       "spirit/element/oneShotJobElement/script.js",

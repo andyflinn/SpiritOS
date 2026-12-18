@@ -94,6 +94,16 @@
         "severity": 0.5
       },
       {
+        "title": "three planted branches whose every verb names one request type by its path, its members type scripts, keep the rule",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the same with one verb naming a type file that is not there is red",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7

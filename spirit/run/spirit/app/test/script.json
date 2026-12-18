@@ -131,6 +131,7 @@
       "spirit/contact/script.js",
       "spirit/element/appInstaller/script.js",
       "spirit/element/chatPane/script.js",
+      "spirit/element/introSpector/script.js",
       "spirit/element/script.js",
       "spirit/element/search/app/changeAppIcon/script.js",
       "spirit/element/search/app/changeAppLabel/script.js",
