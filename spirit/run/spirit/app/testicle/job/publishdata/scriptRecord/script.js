@@ -66,6 +66,7 @@ function specFor(run, script) {
 
 const NOT_COGNITIVE = "NOT (suite LIKE '%.json' AND '/' || rtrim(suite, replace(suite, '/', '')) LIKE '%/cognitive/job/')";
 
+function standsAsWritten(run, name) { return fs.existsSync(path.join(run, name)) && !spelledOtherwise(run, name); }
 function sizeOf(run, file) {
   try { return fs.statSync(path.join(run, file)).size; } catch (e) { return 0; }
 }
@@ -105,8 +106,8 @@ function factOf(db, script, run) {
     browser: row.nodeOnly !== 1,
     node: row.browserOnly !== 1,
     exposed: exposedOf(db, script),
-    requires: db.prepare('SELECT requires AS name FROM dependency WHERE script = ? ORDER BY requires').all(script).map(function (d) { return d.name; }),
-    requiredBy: db.prepare('SELECT script AS name FROM dependency WHERE requires = ? ORDER BY script').all(script).map(function (d) { return d.name; }),
+    requires: db.prepare('SELECT requires AS name FROM dependency WHERE script = ? ORDER BY requires').all(script).map(function (d) { return d.name; }).filter(function (n) { return standsAsWritten(run, n); }),
+    requiredBy: db.prepare('SELECT script AS name FROM dependency WHERE requires = ? ORDER BY script').all(script).map(function (d) { return d.name; }).filter(function (n) { return standsAsWritten(run, n); }),
     testFile: { hash: hashes[own] || '', size: sizeOf(run, own) },
     tests: testsOf(current.filter(function (r) { return r.suite === own; })),
     generalTests: general.sort().map(function (s) { return { name: s, hash: hashes[s] || '', size: sizeOf(run, s), tests: testsOf(seen[s]) }; }),

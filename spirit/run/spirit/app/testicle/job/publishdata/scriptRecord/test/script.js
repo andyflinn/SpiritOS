@@ -10,7 +10,8 @@ const SUBJECT = 'spirit/app/testicle/job/publishdata/scriptRecord/script.js';
 
 const X = 'spirit/zz/x.js', XT = 'spirit/zz/test/x.js', GA = 'spirit/test/zzA.js', GB = 'spirit/test/zzB.js';
 const Y = 'spirit/zz/y.js', Z = 'spirit/zz/z.js', V = 'spirit/zz/v.js', W = 'spirit/zz/w.js', LONE = 'spirit/zz/lone.js';
-const SIZES = { [X]: 11, [XT]: 22, [GA]: 33, [GB]: 44, [LONE]: 5 };
+const GONE = 'spirit/zzGone/Old.js';
+const SIZES = { [X]: 11, [XT]: 22, [GA]: 33, [GB]: 44, [LONE]: 5, [Y]: 6, [Z]: 7 };
 const SCHEMA = [
   "CREATE TABLE script (name TEXT PRIMARY KEY, hash TEXT NOT NULL DEFAULT '', deleted INTEGER NOT NULL DEFAULT 0, changed INTEGER NOT NULL, reClassify INTEGER NOT NULL DEFAULT 1, browserOnly INTEGER NOT NULL DEFAULT 0, nodeOnly INTEGER NOT NULL DEFAULT 0)",
   "CREATE TABLE suite (script TEXT NOT NULL, suite TEXT NOT NULL, test INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, hash TEXT NOT NULL DEFAULT '', outcome TEXT NOT NULL DEFAULT '', changed INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT '', ms INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (script, suite))",
@@ -42,7 +43,7 @@ function plant(root) {
   [[X, XT, 'hxt'], [X, GA, 'hga'], [X, GB, 'hgb']].forEach(function (r) {
     db.prepare("INSERT INTO suite (script, suite, hash, changed) VALUES (?, ?, ?, 1)").run(r[0], r[1], r[2]);
   });
-  [[X, Z], [Y, X]].forEach(function (d) { db.prepare('INSERT INTO dependency (script, requires) VALUES (?, ?)').run(d[0], d[1]); });
+  [[X, Z], [Y, X], [X, GONE], [GONE, X]].forEach(function (d) { db.prepare('INSERT INTO dependency (script, requires) VALUES (?, ?)').run(d[0], d[1]); });
   TESTS.forEach(function (t) {
     db.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, severity) VALUES (?, ?, ?, ?, ?, 1, ?)').run(t[0], t[1], t[2], t[3], t[4], t[5]);
   });
@@ -75,7 +76,7 @@ test.run('a scratch run root holds planted files and a planted testicle.db', 0.2
   W0.root = tempFolder('spirit/app/testicle/job/publishdata/scriptRecord/world');
   W0.dbFile = plant(W0.root);
   return fs.existsSync(W0.dbFile) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it writes the planted files and creates a sqlite database with its tables and rows, past a second on Windows' });
 test.run('factOf holds scriptFile, reds, browser, node, requires, requiredBy, testFile, tests and generalTests', 0.2, async function () {
   const f = await factFor(X);
   return !!f && ['scriptFile', 'reds', 'browser', 'node', 'requires', 'requiredBy', 'testFile', 'tests', 'generalTests'].every(function (k) { return k in f; });
@@ -107,6 +108,10 @@ test.run('factOf: requires lists what the script requires', 0.2, async function 
 test.run('factOf: requiredBy lists the scripts that require it', 0.2, async function () {
   const f = await factFor(X);
   return !!f && same(f.requiredBy, [Y]);
+}, test.limit.quick);
+test.run('factOf: a dependency row naming a file that is not on the disc as written, a script gone or renamed, is in neither list', 0.4, async function () {
+  const f = await factFor(X);
+  return !!f && f.requires.indexOf(GONE) === -1 && f.requiredBy.indexOf(GONE) === -1;
 }, test.limit.quick);
 test.run('factOf: a script nothing requires and requiring nothing has both lists empty', 0.2, async function () {
   const f = await factFor(LONE);
