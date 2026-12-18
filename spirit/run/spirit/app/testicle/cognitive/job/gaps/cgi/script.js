@@ -95,10 +95,10 @@ function copyWithoutJudgement(script) {
 function dropCopy(script) { try { fs.rmSync(path.join(FACTS_DIR, copyName(script)), { force: true }); } catch (e) {  } }
 
 async function ask(script, agent) {
-  const dir = path.posix.dirname(script);
-  const doc = dir + '/test/script.md';
-  const own = dir + '/test/script.js';
-  if (!fs.existsSync(path.join(RUN, doc))) return { skipped: 'no test/script.md' };
+  const P = spirit.requireScript('spirit/path/script.js');
+  const doc = P.ownDocOf(script);
+  const own = P.ownTestOf(script);
+  if (!fs.existsSync(path.join(RUN, doc))) return { skipped: 'no ' + doc };
   const sizes = [sizeOf(script), sizeOf(own), sizeOf(doc)];
   tell('progress', script + ': asked with ' + (sizes[0] + sizes[1] + sizes[2]) + ' bytes (script ' + sizes[0] + ', test ' + sizes[1] + ', spec ' + sizes[2] + ')');
   const record = copyWithoutJudgement(script);

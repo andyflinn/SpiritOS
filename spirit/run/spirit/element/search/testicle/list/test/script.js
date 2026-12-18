@@ -239,6 +239,21 @@ test.run('the script selector lists production scripts only: no test, no other k
   const keys = ((await T('selRows(0)')) || []).filter(function (k) { return String(k).indexOf(Z) !== -1; });
   return (keys.indexOf(A) !== -1 && keys.every(function (k) { return /\.js$/.test(k) && k.split('/').indexOf('test') === -1; })) || false;
 }, test.limit.slow, { why: 'it types in the selector and waits for its rows' });
+test.run('the script selector leaves out vendored files and runners: codeMirror shows only the loader, testicle/run no runner', 0.2, async function () {
+  if (!mounted()) return false;
+  const rowsOnceShown = async function (words, shown) {
+    await T('typeSel(0, ' + JSON.stringify(words) + ')');
+    const came = await waitFor('selRows(0).indexOf(' + JSON.stringify(shown) + ') !== -1', 10000);
+    return came ? ((await T('selRows(0)')) || []) : null;
+  };
+  const mirror = await rowsOnceShown('codeMirror', 'spirit/element/codeMirror.js');
+  const run = await rowsOnceShown('testicle/run', 'spirit/app/testicle/runLimit/script.js');
+  if (!mirror || !run) return false;
+  const vendored = mirror.filter(function (k) { return String(k).indexOf('spirit/element/codeMirror/') === 0; });
+  const runners = run.filter(function (k) { return /^spirit\/testicle\/run\/[^/]+\/script\.js$/.test(String(k)); });
+  const back = await rowsOnceShown('zzTlist', A);
+  return (vendored.length === 0 && runners.length === 0 && !!back) || false;
+}, test.limit.slow, { why: 'it types three times in the selector and waits for its rows each time' });
 test.run('a script chosen narrows the rows to that script\'s tests', 0.2, async function () {
   if (!mounted()) return false;
   if (!(await T('pickSel(0, ' + JSON.stringify(A) + ')'))) return false;

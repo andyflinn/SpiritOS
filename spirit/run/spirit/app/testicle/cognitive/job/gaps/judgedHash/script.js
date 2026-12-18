@@ -17,8 +17,8 @@ function fileHash(file) {
 function judgedHash(script, run) {
   const root = run ? String(run) : REAL_RUN;
   const rel = String(script).replace(/\\/g, '/');
-  const dir = path.dirname(rel);
-  const files = [rel, dir + '/test/script.js', dir + '/test/script.md'];
+  const P = spirit.requireScript('spirit/path/script.js');
+  const files = [rel, P.ownTestOf(rel), P.ownDocOf(rel)];
   return sha256(files.map(function (f) { return fileHash(path.join(root, f)); }).join(''));
 }
 

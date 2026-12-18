@@ -14,7 +14,7 @@ general suites stubbed, tests set through
 - Five columns in order, result, severity, title, script, suite, each a sort trigger; a row shows ❌/✅, two decimals,
   the title, and the script and suite by file name.
 - Red and green: one alone shows its kind; both off is refused.
-- Two selectors, script first, each a dropdown showing all; the script selector lists production scripts only; a script
+- Two selectors, script first, each a dropdown showing all; the script selector lists production scripts only, as spirit/path judges them: no vendored file (codeMirror typed shows the loader, none of the files beside it) and no runner (testicle/run typed shows the run limit, no runner); a script
   chosen narrows the rows and the suite selector to it; with no script, a suite of two scripts is listed once and, chosen,
   shows its tests of both.
 - A row pressed is handed to `pick`; a test set on the node shows with no press.

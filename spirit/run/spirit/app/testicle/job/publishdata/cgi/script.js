@@ -155,10 +155,11 @@ function closingRows(clone, since) {
   }
 }
 
+const PATH = spirit.requireScript('spirit/path/script.js');
 const TESTICLE_DB = path.join(__dirname, '..', '..', '..', '..', '..', 'state', 'app', 'testicle', 'data', 'testicle.db');
 function newestGaps(script) {
   try {
-    const said = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', '..', '..', path.dirname(script), 'test', 'script.json'), 'utf8'));
+    const said = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', '..', '..', PATH.ownRecordOf(script)), 'utf8'));
     return said.cognitive.gaps || [];
   } catch (e) { return []; }
 }
