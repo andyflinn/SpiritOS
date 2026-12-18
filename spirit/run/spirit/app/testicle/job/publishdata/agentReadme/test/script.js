@@ -219,3 +219,8 @@ test.run('the machine carries when it was asked', 0.2, function () {
   if (!R) return false;
   return (Number.isInteger(m.at) && Math.abs(Date.now() - m.at) < 60000) ? true : false;
 }, test.limit.quick);
+test.run('listOf links every platform it is given, each once, sorted by name, whatever the system calls itself', 0.2, function () {
+  if (!R) return false;
+  const want = ['# Measurements exists for the following platforms', '', '- [debian-arm64](debian-arm64/README.md)', '- [fedora](fedora/README.md)', '- [freebsd](freebsd/README.md)', '- [opensuse-tumbleweed](opensuse-tumbleweed/README.md)', '- [ubuntu](ubuntu/README.md)', '- [windows](windows/README.md)', '- [wsl](wsl/README.md)', ''].join('\n');
+  return R.listOf(['wsl', 'fedora', 'windows', 'opensuse-tumbleweed', 'ubuntu', 'freebsd', 'debian-arm64', 'fedora', '', 'README.md'.toUpperCase()]) === want || false;
+}, test.limit.quick);

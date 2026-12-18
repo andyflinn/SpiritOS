@@ -60,17 +60,31 @@ function boundedGet(answer, maxBytes) {
 var SEAT_STREAMS = 3;
 var nodeFs = null;
 var nodeOs = null;
+function platformFrom(m) {
+  if (m.platform === 'win32') return 'windows';
+  var arm = /^arm/.test(String(m.arch)) ? '-' + m.arch : '';
+  if (m.platform !== 'linux') return m.platform + arm;
+  if (/microsoft/i.test(String(m.version || '') + ' ' + String(m.release || ''))) return 'wsl';
+  var id = /^ID=["']?([A-Za-z0-9._-]+)["']?\s*$/m.exec(String(m.osRelease || ''));
+  return (id ? id[1].toLowerCase() : 'ubuntu') + arm;
+}
+function readOrNull(p) {
+  try { return nodeFs.readFileSync(p, 'utf8'); } catch (e) { return null; }
+}
 function platformName() {
   if (typeof process === 'undefined' || !process.versions || !process.versions.node) return '';
-  if (process.platform === 'win32') return 'windows';
-  if (process.platform === 'linux') {
-    var v = '';
-    try { v = nodeFs.readFileSync('/proc/version', 'utf8'); } catch (e) { v = ''; }
-    return /microsoft/i.test(v + ' ' + nodeOs.release()) ? 'wsl' : 'ubuntu';
-  }
-  return process.platform;
+  return platformFrom({ platform: process.platform, arch: process.arch, version: readOrNull('/proc/version') || '', release: nodeOs.release(), osRelease: readOrNull('/etc/os-release') });
 }
 var MEMBER_IDLE_BYTES = { ubuntu: 29319, windows: 63555, wsl: 54990 };
+function memberCostText(src, platform, bytes) {
+  var at = /^var MEMBER_IDLE_BYTES = \{([^}\n]*)\};\r?$/m.exec(String(src || ''));
+  if (!at) return null;
+  var by = {};
+  at[1].split(',').forEach(function (p) { var m = /^\s*["']?([A-Za-z0-9._-]+)["']?\s*:\s*(\d+)\s*$/.exec(p); if (m) by[m[1]] = Number(m[2]); });
+  by[platform] = Math.round(Number(bytes));
+  var line = 'var MEMBER_IDLE_BYTES = { ' + Object.keys(by).sort().map(function (k) { return (/^[A-Za-z_$][\w$]*$/.test(k) ? k : "'" + k + "'") + ': ' + by[k]; }).join(', ') + ' };';
+  return String(src).replace(/^var MEMBER_IDLE_BYTES = \{[^}\n]*\};/m, line);
+}
 function ownIdleBytes() {
   return MEMBER_IDLE_BYTES[platformName()] ||
     Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES).map(function (k) { return MEMBER_IDLE_BYTES[k]; }));
@@ -93,7 +107,9 @@ var limitsApi = {
   SEAT_STREAMS: SEAT_STREAMS,
   MEMBER_IDLE_BYTES: MEMBER_IDLE_BYTES,
   platformName: platformName,
+  platformFrom: platformFrom,
   ownIdleBytes: ownIdleBytes,
+  memberCostText: memberCostText,
   membersFor: membersFor,
   idleMembersFor: idleMembersFor,
   boundedGet: boundedGet,

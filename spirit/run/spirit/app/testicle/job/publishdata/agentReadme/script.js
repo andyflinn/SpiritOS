@@ -9,7 +9,6 @@ const { spawnSync } = require('child_process');
 
 const RAM_MB = 512;
 const DISK_MB = 512;
-const PLATFORMS = ['windows', 'wsl', 'ubuntu'];
 
 function n(x) { return String(Number(x || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function mbOf(bytes) { return n(Math.round(Number(bytes || 0) / 1048576)) + ' MB'; }
@@ -117,14 +116,9 @@ function write(out, platform, facts) {
   fs.writeFileSync(path.join(out, 'README.md'), lines.join('\n'));
 }
 
-function writeList(platformDir) {
-  const have = PLATFORMS.filter(function (p) { return fs.existsSync(path.join(platformDir, p, 'README.md')); });
-  fs.writeFileSync(path.join(platformDir, 'README.md'), listOf(have));
-  return have;
-}
 function listOf(platforms) {
-  const have = PLATFORMS.filter(function (p) { return (platforms || []).indexOf(p) !== -1; });
+  const have = (platforms || []).filter(function (p, i, all) { return /^[a-z0-9][a-z0-9._-]*$/.test(p) && all.indexOf(p) === i; }).sort();
   return ['# Measurements exists for the following platforms', ''].concat(have.map(function (p) { return '- [' + p + '](' + p + '/README.md)'; })).concat(['']).join('\n');
 }
 
-module.exports = { nodeLabel: nodeLabel, dayOf: dayOf, fine: fine, write: write, writeList: writeList, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };
+module.exports = { nodeLabel: nodeLabel, dayOf: dayOf, fine: fine, write: write, listOf: listOf, summaryOf: summaryOf, machineOf: machineOf };

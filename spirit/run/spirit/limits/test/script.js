@@ -127,3 +127,55 @@ test.run('membersFor answers null with no RAM figure, and never a negative count
 test.run('MAX_LAB_NODES is a whole number above zero, the most lab nodes testicle holds at once', 0.4, function () {
   return (Number.isInteger(L.MAX_LAB_NODES) && L.MAX_LAB_NODES >= 1) || false;
 }, test.limit.quick);
+
+function machine(platform, arch, version, osRelease) { return { platform: platform, arch: arch, version: version, release: '6.0.0', osRelease: osRelease }; }
+test.run('platformFrom names Windows windows, and WSL wsl though its os-release says ubuntu', 0.2, function () {
+  if (typeof L.platformFrom !== 'function') return false;
+  return (L.platformFrom(machine('win32', 'x64', '', null)) === 'windows' &&
+    L.platformFrom(machine('linux', 'x64', 'Linux version 6.6.87.2-microsoft-standard-WSL2', 'NAME="Ubuntu"\nID=ubuntu\n')) === 'wsl') || false;
+}, test.limit.quick);
+test.run('platformFrom names every other Linux by the ID line of its os-release, quoted or not', 0.2, function () {
+  if (typeof L.platformFrom !== 'function') return false;
+  const v = 'Linux version 6.8.0-generic';
+  return (L.platformFrom(machine('linux', 'x64', v, 'NAME="Ubuntu"\nID=ubuntu\nID_LIKE=debian\n')) === 'ubuntu' &&
+    L.platformFrom(machine('linux', 'x64', v, 'NAME="Fedora Linux"\nID=fedora\nVERSION_ID=45\n')) === 'fedora' &&
+    L.platformFrom(machine('linux', 'x64', v, 'NAME="Linux Mint"\nID=linuxmint\nID_LIKE="ubuntu debian"\n')) === 'linuxmint' &&
+    L.platformFrom(machine('linux', 'x64', v, 'NAME="openSUSE Tumbleweed"\nID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n')) === 'opensuse-tumbleweed') || false;
+}, test.limit.quick);
+test.run('platformFrom keeps ubuntu for a Linux with no os-release file, or one with no ID line', 0.2, function () {
+  if (typeof L.platformFrom !== 'function') return false;
+  return (L.platformFrom(machine('linux', 'x64', 'Linux version 6.8.0', null)) === 'ubuntu' &&
+    L.platformFrom(machine('linux', 'x64', 'Linux version 6.8.0', 'NAME="Something"\n')) === 'ubuntu') || false;
+}, test.limit.quick);
+test.run('platformFrom names FreeBSD freebsd', 0.2, function () {
+  if (typeof L.platformFrom !== 'function') return false;
+  return L.platformFrom(machine('freebsd', 'x64', '', null)) === 'freebsd' || false;
+}, test.limit.quick);
+test.run('platformFrom adds the processor on ARM: a Pi\'s Debian is debian-arm64, never the PC Debian\'s debian', 0.2, function () {
+  if (typeof L.platformFrom !== 'function') return false;
+  const deb = 'PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n';
+  return (L.platformFrom(machine('linux', 'arm64', 'Linux version 6.12.0-rpi', deb)) === 'debian-arm64' &&
+    L.platformFrom(machine('linux', 'arm', 'Linux version 6.12.0-rpi', deb)) === 'debian-arm' &&
+    L.platformFrom(machine('linux', 'x64', 'Linux version 6.12.0', deb)) === 'debian' &&
+    L.platformFrom(machine('freebsd', 'arm64', '', null)) === 'freebsd-arm64') || false;
+}, test.limit.quick);
+test.run('platformName is platformFrom of this machine: its platform, processor, /proc/version, kernel release and /etc/os-release', 0.2, function () {
+  if (typeof L.platformFrom !== 'function') return false;
+  const fs = require('fs');
+  const read = function (p) { try { return fs.readFileSync(p, 'utf8'); } catch (e) { return null; } };
+  const m = { platform: process.platform, arch: process.arch, version: read('/proc/version') || '', release: require('os').release(), osRelease: read('/etc/os-release') };
+  return L.platformName() === L.platformFrom(m) || false;
+}, test.limit.quick);
+test.run('memberCostText writes a platform\'s idle figure into the MEMBER_IDLE_BYTES line, the keys sorted, a name with a hyphen quoted, and reads such a line back', 0.2, function () {
+  if (typeof L.memberCostText !== 'function') return false;
+  const src = 'a\nvar MEMBER_IDLE_BYTES = { ubuntu: 29319, windows: 63555, wsl: 54990 };\nb';
+  const once = L.memberCostText(src, 'opensuse-tumbleweed', 100.4);
+  const twice = L.memberCostText(once, 'debian-arm64', 7);
+  const again = L.memberCostText(twice, 'wsl', 5);
+  const line = /^var MEMBER_IDLE_BYTES = (\{[^}\n]*\});$/m.exec(again || '');
+  let back = null;
+  try { back = line && new Function('return ' + line[1])(); } catch (e) { back = null; }
+  return (once === 'a\nvar MEMBER_IDLE_BYTES = { \'opensuse-tumbleweed\': 100, ubuntu: 29319, windows: 63555, wsl: 54990 };\nb' &&
+    !!back && JSON.stringify(back) === JSON.stringify({ 'debian-arm64': 7, 'opensuse-tumbleweed': 100, ubuntu: 29319, windows: 63555, wsl: 5 }) &&
+    L.memberCostText('no line here', 'wsl', 1) === null) || false;
+}, test.limit.quick);

@@ -129,7 +129,7 @@ function plantTree() {
   git(TREE, ['add', '.gitignore', 'spirit']);
   git(TREE, ['commit', '-q', '-m', 'the tree publishdata runs from']);
 }
-const PLATFORM = process.platform === 'win32' ? 'windows' : (function () { try { return /microsoft/i.test(fs.readFileSync('/proc/version', 'utf8')) ? 'wsl' : 'ubuntu'; } catch (e) { return 'ubuntu'; } }());
+const PLATFORM = SP.requireScript('spirit/limits/script.js').platformName();
 const SPIRIT = path.join(RUN, 'spirit', 'script.js');
 const gitEnv = function () { const e = Object.assign({}, process.env); Object.keys(e).forEach(function (k) { if (/^GIT_/.test(k)) delete e[k]; }); return e; };
 function git(cwd, args) { const r = spawnSync('git', args, { cwd: cwd, encoding: 'utf8', windowsHide: true, env: gitEnv() }); return { status: r.status, out: String(r.stdout || '').trim() }; }
@@ -814,7 +814,7 @@ test.run('a whole run writes this platform\'s member figure into the limits file
   if (!WR.ready || !w) return false;
   const want = MEASURED.member.perStream * SP.requireScript('spirit/limits/script.js').SEAT_STREAMS;
   const line = /^var MEMBER_IDLE_BYTES = \{([^}\n]*)\};$/m.exec(fs.readFileSync(path.join(CLONE, LIMITS_REL), 'utf8'));
-  return (!!line && new RegExp('\\b' + PLATFORM + ':\\s*' + want + '\\b').test(line[1])) || false;
+  return (!!line && new RegExp('(^|[\\s,{])[\'"]?' + PLATFORM.replace(/[.-]/g, '\\$&') + '[\'"]?:\\s*' + want + '\\b').test(line[1])) || false;
 }, test.limit.quick);
 test.run('the clone\'s limits file is committed with the run', 0.4, function () {
   if (!WR.ready || !files) return false;
@@ -837,7 +837,7 @@ test.run('platform/README.md is titled "Measurements exists for the following pl
 test.run('platform/README.md then links each platform folder\'s README.md, this machine\'s and the other\'s, one bullet each, nothing else', 0.2, function () {
   if (!PR) return false;
   const rest = PR.slice(1);
-  const named = rest.map(function (l) { const m = /^- \[(windows|wsl|ubuntu)\]\((windows|wsl|ubuntu)\/README\.md\)$/.exec(l); return m && m[1] === m[2] ? m[1] : null; });
+  const named = rest.map(function (l) { const m = /^- \[([a-z0-9._-]+)\]\(([a-z0-9._-]+)\/README\.md\)$/.exec(l); return m && m[1] === m[2] ? m[1] : null; });
   const want = [PLATFORM, OTHER].sort();
   return (named.every(Boolean) && JSON.stringify(named.slice().sort()) === JSON.stringify(want)) || false;
 }, test.limit.quick);
@@ -879,11 +879,11 @@ test.run('the origin then holds the new commit on top of the other clone\'s', 0.
 const THIRD = ['windows', 'wsl', 'ubuntu'].filter(function (x) { return x !== PLATFORM && x !== OTHER; })[0];
 const listOnOrigin = function () {
   const s = git(ORIGIN, ['show', 'refs/heads/master:platform/README.md']).out;
-  return s.split('\n').map(function (l) { const m = /^- \[(\w+)\]\((\w+)\/README\.md\)$/.exec(l.trim()); return m && m[1] === m[2] ? m[1] : null; }).filter(Boolean).sort();
+  return s.split('\n').map(function (l) { const m = /^- \[([a-z0-9._-]+)\]\(([a-z0-9._-]+)\/README\.md\)$/.exec(l.trim()); return m && m[1] === m[2] ? m[1] : null; }).filter(Boolean).sort();
 };
 const foldersOnOrigin = function () {
   return git(ORIGIN, ['ls-tree', '--name-only', 'refs/heads/master', 'platform/']).out.split('\n').map(function (l) { return l.replace(/^platform\//, ''); })
-    .filter(function (p) { return ['windows', 'wsl', 'ubuntu'].indexOf(p) !== -1 && git(ORIGIN, ['cat-file', '-e', 'refs/heads/master:platform/' + p + '/README.md']).status === 0; }).sort();
+    .filter(function (p) { return /^[a-z0-9][a-z0-9._-]*$/.test(p) && git(ORIGIN, ['cat-file', '-e', 'refs/heads/master:platform/' + p + '/README.md']).status === 0; }).sort();
 };
 let w3 = null;
 test.run('published while another machine pushed its platform\'s line to platform/README.md, publishdata exits 0', 0.2, async function () {

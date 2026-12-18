@@ -334,16 +334,6 @@ const PUBLISHED = ['packets.json', 'packets.md', 'platform.md', 'testState.json'
 const platformName = limits.platformName;
 
 const LIMITS_REL = 'spirit/run/spirit/limits/script.js';
-function memberCostText(src, platform, bytes) {
-  const at = /^var MEMBER_IDLE_BYTES = \{([^}\n]*)\};\r?$/m.exec(String(src || ''));
-  if (!at) return null;
-  const by = {};
-  at[1].split(',').forEach(function (p) { const m = /^\s*(\w+)\s*:\s*(\d+)\s*$/.exec(p); if (m) by[m[1]] = Number(m[2]); });
-  by[platform] = Math.round(Number(bytes));
-  const line = 'var MEMBER_IDLE_BYTES = { ' + Object.keys(by).sort().map(function (k) { return k + ': ' + by[k]; }).join(', ') + ' };';
-  return String(src).replace(/^var MEMBER_IDLE_BYTES = \{[^}\n]*\};/m, line);
-}
-
 function owedClassifications() {
   const { DatabaseSync } = require('node:sqlite');
   const db = new DatabaseSync(TESTICLE_DB, { readOnly: true });
@@ -520,7 +510,7 @@ async function main() {
     paths = mine.map(function (f) { return rel + '/' + f; }).concat([listRel]);
     if (memberIdleBytes > 0) {
       const now = git(['show', base + ':' + LIMITS_REL], clone);
-      const text = now.status === 0 ? memberCostText(now.stdout, platform, memberIdleBytes) : null;
+      const text = now.status === 0 ? limits.memberCostText(now.stdout, platform, memberIdleBytes) : null;
       if (text !== null) { put(LIMITS_REL, text); limitsText = text; }
     }
     const tree = (spawnSync('git', ['write-tree'], withIndex).stdout || '').trim();

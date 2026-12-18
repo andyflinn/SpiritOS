@@ -10,6 +10,9 @@ little table". The members figure is the relay's own rule (Andy chose it, box v1
   `out/capacity.json` and the files there; machine defaults to `machineOf()`. Answers the summary, or null.
 - `summaryOf(capacity)` -> `{ members, ramMB, perMember, streams, peers, diskMB, measuredAt, commit }`, or null.
 - `machineOf()` -> the facts of this machine now.
+- `listOf(platforms)` -> the text of `platform/README.md`: its title, then one link per platform folder given, each once,
+  sorted by name, whatever the system calls itself (goal/G49.74: fedora, opensuse-tumbleweed, debian-arm64 as well as
+  windows, wsl, ubuntu).
 
 ## Requirements
 

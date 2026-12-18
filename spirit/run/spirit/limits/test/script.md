@@ -26,8 +26,8 @@ too generous); a byte cap measured in characters; an answer cut instead of refus
   1 MB, for each branch a browser caches (Andy, goal/G49.70: "increase the MAX memory per browser-branch to 1 Megabyte"), and `CACHE_MAX_NODE`, 16 MB, for every cache a node or a process keeps, never below 4 MB. `CACHE_MAX`, the one
   shared 1 MB of goal/G49.39, is gone.
 - How many members a relay admits (goal/G49.40, box v6): `MEMBER_IDLE_BYTES`, the measured idle cost of a member that
-  publishdata writes, one for each platform (windows, wsl, ubuntu; Andy: *"of course these measurements must be by platform"*),
-  each an integer above zero, the rule counting with this machine's own (publishdata's platformName rule); `STREAMS_PER_MB` and `allowanceFor` gone; `membersFor(ramMB, atRestMB)` counts
+  publishdata writes, one for each platform (Andy: *"of course these measurements must be by platform"*),
+  each an integer above zero, the rule counting with this machine's own, a platform with no figure yet counting with the largest; `STREAMS_PER_MB` and `allowanceFor` gone; `membersFor(ramMB, atRestMB)` counts
   every member at full blast, its idle cost plus `3 x STREAM_BACKLOG_MAX` (Andy: *"the relay must assume all members running
   full blast to compute how many members it allows"*); `idleMembersFor` at its idle cost alone; null with no RAM figure, never
   negative.
@@ -35,3 +35,18 @@ too generous); a byte cap measured in characters; an answer cut instead of refus
 ## MAX_LAB_NODES (goal/G49.60, issue 13)
 
 The most lab nodes testicle holds at once: a whole number above zero, one number in this script. `spirit.type.object.lab` refuses a list of more slots than this number.
+
+## The platform name (goal/G49.74)
+
+Andy: *"can it just identify as wsl,ubuntu,fedora, etc"*. `platformFrom(machine)` names a machine from its platform,
+processor, `/proc/version`, kernel release and `/etc/os-release`; `platformName()` is it for this machine:
+
+- Windows is `windows`; a Linux whose `/proc/version` or kernel release says Microsoft is `wsl`, though its os-release
+  says ubuntu.
+- Every other Linux is the `ID` line of its os-release, quoted or not (`ubuntu`, `fedora`, `linuxmint`,
+  `opensuse-tumbleweed`); no file, or no `ID` line, keeps `ubuntu`.
+- Any other system is its own platform (`freebsd`).
+- On ARM the processor is added (`debian-arm64`), so a Raspberry Pi never lands on the PC Debian.
+
+`memberCostText(src, platform, bytes)` writes one platform's idle figure into the `MEMBER_IDLE_BYTES` line, keys sorted,
+a name that is no JavaScript identifier quoted, and reads such a line back; no line answers null.
