@@ -469,7 +469,7 @@ function pageAfter(P) {
 function handedMissing() { test.run('the file it was handed is there', 0.2, function () { return false; }, test.limit.quick); }
 function handedNoPage() { test.run('the file it was handed is a page script of the tree', 0.2, function () { return false; }, test.limit.quick); }
 
-const EXEMPT = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_LOADERS;
+const EXEMPT = SPIRIT.requireScript('spirit/path/script.js').VENDORED_LOADERS;
 function checks(scriptPath, tools) {
   test = tools.test;
   const one = String(scriptPath || '');

@@ -53,7 +53,7 @@ test.run('a list in double quotes, under an app\'s element, is red too', 0.6, as
 test.run('a list of two ending words is red', 0.6, async function () { return someRed(await said(BAD_VAR)); }, test.limit.quick);
 test.run('appliesTo says yes to a face, no to a test, a non-face script, a vendored file and the three excepted faces', 0.6, function () {
   const RULE = module_();
-  const v = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
+  const v = SPIRIT.requireScript('spirit/path/script.js');
   const vendored = (v.VENDORED_FOLDERS || [])[0];
   if (!RULE || !vendored) return false;
   return RULE.appliesTo('spirit/element/statusBox/script.js') === true

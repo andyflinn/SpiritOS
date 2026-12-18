@@ -8,7 +8,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(RUN, 'spirit', 'app', 'testicle', 'script.js');
 const spirit = globalThis.spirit;
-const VENDORED_FOLDERS = spirit.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED_FOLDERS = spirit.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
 

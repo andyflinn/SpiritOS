@@ -17,7 +17,7 @@ const { spawnSync } = require('child_process');
 const RUN = tools.run;
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { branchesOf } = SPIRIT.requireScript('spirit/testicle/testModule/script.js');
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 
 const ASK_MS = 8000;
 const BATCH = 10;

@@ -109,7 +109,7 @@ test.run('spirit/testicle/run/node/script.js judges modules on the whole list, s
 test.run('spirit/testicle/run/browser/script.js judges modules on the whole list, spirit/peer/door/script.js among them', 0.2, function () { return onWhole('spirit/testicle/run/browser/script.js'); }, test.limit.quick);
 
 const { branchesOf } = SPIRIT.requireScript('spirit/testicle/testModule/script.js');
-const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 test.run('no general test is handed a branch folder, on the whole list', 0.2, function () {
   const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
   const fresh = [];

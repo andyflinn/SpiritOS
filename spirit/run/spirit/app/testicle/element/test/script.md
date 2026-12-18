@@ -106,7 +106,7 @@ suite search is spirit/element/search/suite/script.js and its folder"*.
   overwritten by the new.
 
 Vendored libraries' scripts are no production scripts either; the fs branch's mirror never holds them
-(`spirit/fs/fileSystem/script.js`, `VENDORED_FOLDERS`), so the list cannot show them and the test does not ask.
+(`spirit/path/script.js`, `isVendored`), so the list cannot show them and the test does not ask.
 
 ## Box v79/v80, 2 and 4: the ⚙ Configuration panel, and the mode in the monitor row
 

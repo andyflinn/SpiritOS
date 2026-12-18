@@ -25,7 +25,7 @@ const path = require('path');
 const RUN = tools.run;
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }
 const REPO = path.join(RUN, '..', '..');
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 const arg = String(ARGS[0] || '');
 let full = '';
 for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) {
@@ -91,7 +91,7 @@ function every() {
   test.run('.gitignore holds no exception for spirit/run/node_modules', 0.4, function () {
     return !/run\/node_modules/.test(fs.readFileSync(path.join(REPO, '.gitignore'), 'utf8')) || false;
   }, test.limit.quick);
-  test.over('no code skips node_modules by its own name: every walker reads fileSystem.js\'s VENDORED_FOLDERS', 0.4, function () {
+  test.over('no code skips node_modules by its own name: every walker reads spirit/path\'s VENDORED_FOLDERS', 0.4, function () {
     const all = E.elementFiles;
     return all && all.length > 100 ? all : null;
   }, function (f) { return !codeLinesMatching(f, OWN_NODE_MODULES_SKIP).length; }, test.limit.quick);

@@ -135,7 +135,7 @@ test.run('a filter is refused at the door: there are none', 0.2, async function 
 
 function appsOnDisc(run) {
   const filter = { app: SPIRIT.isAppPath };
-  const vendored = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+  const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
   const has = function (p) { return fs.existsSync(path.join(run, p)); };
   const read = function (p) { try { return fs.readFileSync(path.join(run, p), 'utf8'); } catch (e) { return null; } };
   const out = [];

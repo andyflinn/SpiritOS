@@ -559,7 +559,7 @@ test.run('no file in the repo names a replaced way, neither running uncached nor
 
 
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const VENDORED_FOLDERS = S.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED_FOLDERS = S.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 
 const newShape = function (dir) { return fs.existsSync(path.join(dir, 'script.js')) && fs.existsSync(path.join(dir, 'client', 'script.js')); };
 const NODE_BRANCHES = ['app'].concat(fs.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return n !== 'app' && n !== 'test' && (fs.existsSync(path.join(RUN, 'spirit', n, 'api.js')) || newShape(path.join(RUN, 'spirit', n))); }));

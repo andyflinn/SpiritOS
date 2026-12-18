@@ -13,7 +13,7 @@ const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolde
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/testicle/testReport/test/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/testicle/testReport/test'), { recursive: true, force: true }); } catch (e) {  } });
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 
 const REPORTER_FROM = function (depth) { return "require(require('path').join(__dirname, " + new Array(depth + 1).join("'..', ") + "'spirit', 'testicle', 'testReport', 'script.js'))"; };
 const PROBE = [

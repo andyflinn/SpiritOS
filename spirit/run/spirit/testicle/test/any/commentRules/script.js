@@ -90,7 +90,7 @@ function appliesTo(scriptPath) {
   const rel = String(scriptPath || '').replace(/\\/g, '/');
   if (!rel || !/\.js$/.test(rel)) return false;
   if (/(^|\/)test\/script\.js$/.test(rel)) return false;
-  return !SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS.holds(rel);
+  return !SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS.holds(rel);
 }
 
 function read(run, rel) {

@@ -9,7 +9,7 @@ function appliesTo(scriptPath) { return true; }
 function checks(scriptPath, tools) {
   const test = tools.test;
   const RUN = tools.run;
-  const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+  const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 
   function requestOf(rel) {
     let held = null;

@@ -11,7 +11,7 @@ function checks(scriptPath, tools) {
   const fs = require('fs');
   const path = require('path');
   const asked = String(scriptPath || '').split(path.sep).join('/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
-  const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+  const VENDORED = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
   const HEX = 'spirit/type/string/hex/script.js';
   const isHash = function (name) { return /hash/i.test(String(name)); };
   const typedHex = function (t) { return typeof t === 'string' && t.replace(/\?$/, '') === HEX; };

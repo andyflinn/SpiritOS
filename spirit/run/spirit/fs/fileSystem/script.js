@@ -4,10 +4,7 @@
 require('../../script.js');
 const fs = require('fs');
 const path = require('path');
-const PATH = require('../../path/script.js');
-const VENDORED_FOLDERS = PATH.VENDORED_FOLDERS;
-const VENDORED_LOADERS = PATH.VENDORED_LOADERS;
-const isVendored = PATH.isVendored;
+function isVendored(p) { return spirit.requireScript('spirit/path/script.js').isVendored(p); }
 
 const ROOT_DIR = path.join(__dirname, '..', '..', '..');
 
@@ -254,8 +251,6 @@ function scanFolder(dirPath, result = [], all = false) {
 
 module.exports = {
   ROOT_DIR: ROOT_DIR,
-  VENDORED_FOLDERS: VENDORED_FOLDERS,
-  VENDORED_LOADERS: VENDORED_LOADERS,
   fsPath: fsPath,
   fileWritable: fileWritable,
   fileServable: fileServable,

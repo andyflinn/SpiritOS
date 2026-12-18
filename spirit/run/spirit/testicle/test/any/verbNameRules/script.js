@@ -11,7 +11,7 @@ function checks(scriptPath, tools) {
   const fs = require('fs');
   const path = require('path');
   const asked = String(scriptPath || '').split(path.sep).join('/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
-  const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+  const VENDORED = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
   const WORD = SPIRIT.requireScript('spirit/type/string/word/script.js');
   const requestOf = function (rel) {
     if (!/\.json$/.test(rel) || /(^|\/)(test|state)\//.test(rel) || VENDORED.holds(rel)) return null;

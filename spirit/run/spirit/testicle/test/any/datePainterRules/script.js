@@ -1,7 +1,7 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
 
-const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 const SKIP_DIRS = ['test', 'state', 'temp', '.git'];
 const PAINTER = 'spirit/time/script.js';
 function inScope(rel) {

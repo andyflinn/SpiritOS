@@ -29,7 +29,7 @@ function appliesTo(scriptPath) {
 function checks(scriptPath, tools) {
   const test = tools.test;
   const RUN = tools.run;
-  const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+  const VENDORED = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
   function rootOf() {
     try { return gitOnce(tools, ['rev-parse', '--show-toplevel'], { cwd: RUN, encoding: 'utf8' }).trim(); }
     catch (e) { return path.join(RUN, '..', '..'); }

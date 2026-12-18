@@ -23,7 +23,7 @@ if (!String(ARGS[0] || '')) {
   const shFs = require('fs');
   const shPath = require('path');
   const productCode = function () {
-    const vendored = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+    const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
     return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
       .filter(function (f) { return /\.js$/.test(f) && !underTest(f) && !(vendored && vendored.holds(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };
@@ -33,7 +33,7 @@ if (!String(ARGS[0] || '')) {
     return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   };
   const productJson = function () {
-    const vendored = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+    const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
     return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
       .filter(function (f) { return /\.json$/.test(f) && !underTest(f) && !(vendored && vendored.holds(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };

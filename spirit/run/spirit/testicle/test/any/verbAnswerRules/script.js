@@ -3,7 +3,7 @@ const SPIRIT = require('../../../../script.js');
 const fs = require('fs');
 const path = require('path');
 
-const VENDORED = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 const TYPE = /^spirit\/(?:[A-Za-z0-9]+\/)*type\/(?:[A-Za-z0-9]+\/)*script\.js$/;
 const HOME = path.resolve(__dirname, '..', '..', '..', '..', '..');
 

@@ -2,7 +2,7 @@
 
 
 const SPIRIT = require('../../../../script.js');
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

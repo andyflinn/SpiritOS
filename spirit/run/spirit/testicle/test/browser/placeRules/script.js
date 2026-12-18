@@ -8,8 +8,8 @@ const FACE_SCRIPTS = (function () {
   const m = /var FACE = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(RUN, 'spirit/script.js'), 'utf8'));
   return m ? (m[1].match(/'[^']+'/g) || []).map(function (q) { return q.slice(1, -1); }) : [];
 }());
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
-const VENDORED_LOADERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_LOADERS;
+const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const VENDORED_LOADERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_LOADERS;
 
 function appliesTo(scriptPath) {
   return !scriptPath;

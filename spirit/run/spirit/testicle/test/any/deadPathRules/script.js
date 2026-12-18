@@ -67,7 +67,7 @@ function checks(scriptPath, tools) {
   const path = require('path');
   const RUN = tools.run;
   const REPO = path.join(RUN, '..', '..');
-  const vendored = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+  const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
   const asRun = function (f) { return f.indexOf('spirit/run/') === 0 ? f.slice('spirit/run/'.length) : f; };
   const inRepo = function (f) { return fs.existsSync(path.join(RUN, f)) ? path.join(RUN, f) : path.join(REPO, f); };
   const documents = function () {

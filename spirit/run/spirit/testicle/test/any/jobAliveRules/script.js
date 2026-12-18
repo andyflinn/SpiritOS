@@ -23,7 +23,7 @@ function appliesTo(scriptPath) {
   if (/(^|\/)test\//.test(rel)) return false;
   if (!/(^|\/)element\//.test(rel)) return false;
   if (EXCEPT.indexOf(rel) !== -1) return false;
-  return !SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS.holds(rel);
+  return !SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS.holds(rel);
 }
 
 function checks(scriptPath, tools) {

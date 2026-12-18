@@ -7,7 +7,7 @@ const vm = require('vm');
 const RUN = path.resolve(__dirname, '../../..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const VENDORED_FOLDERS = LOADER.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED_FOLDERS = LOADER.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 const SUBJECT = 'spirit/element/codeMirror.js';
 const FILE = path.join(RUN, SUBJECT);
 const CM = 'spirit/element/codeMirror/';
@@ -234,8 +234,8 @@ test.run('the library\'s 15 files, licence included, stand in spirit/element/cod
   const lib = L.inRun.filter(function (f) { return f.indexOf('spirit/element/codeMirror/') === 0; });
   return (lib.indexOf('spirit/element/codeMirror/lib/codemirror.js') !== -1 && lib.indexOf('spirit/element/codeMirror/LICENSE') !== -1 && lib.length === 15) || false;
 }, test.limit.slow, { why: 'it lists the tracked tree with git ls-files' });
-test.run('no product file but face.html and fileSystem.js names the library\'s folder', 0.2, function () {
-  const allowed = ['spirit/run/spirit/shell/face.html', 'spirit/run/spirit/fs/fileSystem/script.js'];
+test.run('no product file but face.html names the library\'s folder', 0.2, function () {
+  const allowed = ['spirit/run/spirit/shell/face.html'];
   const asking = L.tracked.filter(function (f) { return /\.(js|html|css)$/.test(f) && f.indexOf('spirit/run/') === 0 && !/\/test\//.test(f) && allowed.indexOf(f) === -1 && f.indexOf('spirit/run/spirit/element/codeMirror/') !== 0; }).filter(function (f) {
     return fs.existsSync(path.join(REPO, f)) && /element\/codeMirror\//.test(fs.readFileSync(path.join(REPO, f), 'utf8').split('\n').map(function (l) { const cut = l.search(/(^|[^:'"])\/\//); return cut === -1 ? l : l.slice(0, cut + 1); }).join('\n'));
   });

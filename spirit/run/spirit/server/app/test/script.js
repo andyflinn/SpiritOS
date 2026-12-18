@@ -364,7 +364,7 @@ function jsonFiles(dir, out) {
   return out;
 }
 function codeFiles(dir, out) {
-  const VENDORED_FOLDERS = LOADER.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+  const VENDORED_FOLDERS = LOADER.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
   let names = [];
   try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
   names.forEach(function (d) {
@@ -1220,7 +1220,7 @@ function interfacePart() {
   const walk = function (dir, out) {
     fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
       const full = path.join(dir, e.name);
-      if (LOADER.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS.holds(full) || e.name === 'test' || e.name === 'state' || e.name.charAt(0) === '.') return;
+      if (LOADER.requireScript('spirit/path/script.js').VENDORED_FOLDERS.holds(full) || e.name === 'test' || e.name === 'state' || e.name.charAt(0) === '.') return;
       if (e.isDirectory()) walk(full, out);
       else if (e.name === 'script.js') out.push(full);
     });

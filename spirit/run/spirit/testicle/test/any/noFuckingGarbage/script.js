@@ -15,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RUN = tools.run;
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_FOLDERS;
+const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
 const arg = String(ARGS[0] || '');
 const PATH = SPIRIT.requireScript('spirit/path/script.js');
 const SPIRIT_TEST_KEEPS = PATH.TOOLS.concat(['spirit/test/TEST_SYSTEM.md'], PATH.SPECIAL, PATH.SPECIAL.map(function (f) { return f.replace(/\.js$/, '.md'); }));
@@ -96,7 +96,7 @@ if (WHOLE || MODULE) {
   test.over('every production script has its own test', 0.2, scriptsJudged, function (rel) { return exists(ownTestOf(rel)); }, test.limit.quick);
 }
 
-const NAME_EXEMPT = SPIRIT.requireScript('spirit/fs/fileSystem/script.js').VENDORED_LOADERS;
+const NAME_EXEMPT = SPIRIT.requireScript('spirit/path/script.js').VENDORED_LOADERS;
 const namesJudged = function () { const s = scriptsJudged(); if (!s) return null; const kept = s.filter(function (rel) { return NAME_EXEMPT.indexOf(rel) === -1; }); return kept.length ? kept : null; };
 if ((WHOLE || MODULE) && NAME_EXEMPT.indexOf(handed) === -1) {
   test.over('a product script is called <name>/script.js', 0.81, namesJudged, function (rel) { return path.posix.basename(rel) === 'script.js'; }, test.limit.quick);

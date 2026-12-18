@@ -139,14 +139,14 @@ const VENDORED = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/co
 function trim(p) { return String(p).replace(/\\/g, '/').replace(/^\.?\//, '').replace(/^spirit\/run\//, '').replace(/\/+$/, ''); }
 const fsm = FS;
 const V = { listName: '', scanned: [] };
-test.run('it exports the vendored folders, spirit/fs/chokidar, spirit/fs/readdirp, spirit/element/codeMirror and spirit/element/markdownIt, as one list', 0.2, function () {
+test.run('it exports no list of the vendored folders of its own: spirit/path holds the one list', 0.2, function () {
   V.listName = Object.keys(fsm).filter(function (k) {
     const v = fsm[k];
     const arr = Array.isArray(v) ? v : (v instanceof Set ? Array.from(v) : null);
     return arr && arr.length === VENDORED.length && arr.every(function (x) { return typeof x === 'string'; }) &&
       JSON.stringify(arr.map(trim).sort()) === JSON.stringify(VENDORED.slice().sort());
   })[0] || '';
-  return V.listName ? true : false;
+  return V.listName === '' && fsm.VENDORED_FOLDERS === undefined && fsm.VENDORED_LOADERS === undefined || false;
 }, test.limit.quick);
 test.run('the node\'s file scan lists spirit/fs/script.js', 0.2, function () {
   V.scanned = typeof fsm.scanFolder === 'function' ? fsm.scanFolder(RUN, []).map(function (e) { return path.relative(RUN, path.join(e.parentPath, e.name)).split(path.sep).join('/'); }) : [];
@@ -194,7 +194,6 @@ test.run('saveFile writes nothing through a link to spirit/state/, and says it d
   return (!!LINKED.r && !!LINKED.r.save && LINKED.r.save.ok === false && LINKED.written === false) || false;
 }, test.limit.quick);
 
-test.run('VENDORED_LOADERS lists spirit/element/codeMirror.js, which is not inside a vendored folder and is writable', 0.4, function () {
-  const L = FS.VENDORED_LOADERS;
-  return (Array.isArray(L) && L.indexOf('spirit/element/codeMirror.js') !== -1 && !FS.VENDORED_FOLDERS.holds('spirit/element/codeMirror.js') && FS.VENDORED_FOLDERS.holds('spirit/element/codeMirror/lib/codemirror.js') && Object.isFrozen(L)) || false;
+test.run('fileWritable refuses a file inside a vendored folder', 0.6, function () {
+  return FS.fileWritable('spirit/element/markdownIt/lib/markdown-it.umd.min.js') === false && FS.fileWritable('spirit/fs/chokidar/index.js') === false || false;
 }, test.limit.quick);

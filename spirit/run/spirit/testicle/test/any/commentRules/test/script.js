@@ -66,7 +66,7 @@ test.run('a block comment in the script\'s test/script.js is red, billed to the 
 test.run('a script with no test/script.js is judged on its own text: green when clean', 0.5, async function () { return allGreen(await said(NO_TEST)); }, test.limit.quick);
 test.run('a vendored file is not judged: appliesTo says no', 0.5, function () {
   const RULE = module_();
-  const v = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
+  const v = SPIRIT.requireScript('spirit/path/script.js');
   const vendored = (v.VENDORED_FOLDERS || [])[0];
   return (!!RULE && !!vendored && RULE.appliesTo(vendored + '/lib.js') === false && RULE.appliesTo('spirit/zz/bothClean/script.js') === true) || false;
 }, test.limit.quick);
