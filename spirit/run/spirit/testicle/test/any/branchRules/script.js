@@ -281,12 +281,9 @@ const out = {};
 `;
 const N = { node: null, tree: null };
 function raw(call, args) {
-  const c = new AbortController();
-  const timer = setTimeout(function () { c.abort(); }, ASK_MS);
-  return fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args === undefined ? {} : args }), signal: c.signal })
-    .then(function (r) { return r.text().then(function (t) { let body = null; try { body = JSON.parse(t); } catch (e) { body = null; } return { status: r.status, body: body, text: t }; }); },
-      function () { return { status: 0, body: null, text: '' }; })
-    .then(function (r) { clearTimeout(timer); return r; });
+  let timer = null;
+  const late = new Promise(function (r) { timer = setTimeout(function () { r({ status: 0, body: null, text: '' }); }, ASK_MS); });
+  return Promise.race([H.labCall(N.node.port, call, args === undefined ? {} : args), late]).then(function (r) { clearTimeout(timer); return r; });
 }
 function up() { return !!N.node && N.node.up; }
 async function treeOf() {

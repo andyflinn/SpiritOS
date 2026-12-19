@@ -461,6 +461,18 @@ test.run('a node that does not come back is said on the world\'s output as one l
   const said = JSON.parse((/@@BROKEN (.*)\n/.exec(w.buf) || [])[1] || '{}');
   return got.up === false && said.run === 'run three' && said.after === 'run two again';
 }, test.limit.long, { why: 'it waits until a node whose tree cannot be put back is given up' });
+test.run('labCall asks a verb of a node on its port: status, the answer parsed and its text; a port where nothing answers, or no port, gives status 0; args are sent as given, none sent as {}', 0.6, async function () {
+  const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
+  const node = await H.providedNode({});
+  if (!node.up) return false;
+  const r = await H.labCall(node.port, 'spirit.verb', { branch: 'spirit', which: '' });
+  const port = await H.freePort();
+  const none = await H.labCall(port, 'spirit.branch');
+  const bad = await H.labCall(0, 'spirit.branch');
+  const nulled = await H.labCall(node.port, 'spirit.branch', null);
+  const bare = await H.labCall(node.port, 'spirit.branch');
+  return (r.status === 200 && !!r.body && Array.isArray(r.body.verbs) && r.text === JSON.stringify(r.body) && none.status === 0 && none.body === null && none.text === '' && bad.status === 0 && nulled.status === 400 && bare.status === 200) || false;
+}, test.limit.slow, { why: 'it asks the provided node through the testicle branch' });
 test.run('standInOn stands an app\'s server in on the provided node and puts the real one back after: its verb answers the fixed answer, then the file is as before and the verb gone', 0.6, async function () {
   const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
   const node = await H.providedNode({});

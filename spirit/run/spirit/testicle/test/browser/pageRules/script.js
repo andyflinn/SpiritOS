@@ -42,7 +42,7 @@ const MOST_BYTES = (function () {
   })('spirit/type');
   return out.length ? Math.max.apply(null, out) : 0;
 })();
-const { until, findChrome, providedPage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until, findChrome, providedPage, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { quietOf, loadMount, staged } = SPIRIT.requireScript('spirit/testicle/pageMount/script.js');
 function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
 function listed(bad) { return !bad.length; }
@@ -87,12 +87,11 @@ async function open(rel, tools) {
   if (!given || !given.base) { P.fail = true; return P; }
   const node = P.node = { base: given.base, run: given.run || (given.root ? path.join(given.root, 'spirit', 'run') : ''), root: given.root, shared: true, up: true, debug: true };
   for (const id of SERVERS.servers.concat(ownServer && SERVERS.servers.indexOf(ownId) === -1 ? [ownId] : []).concat(needed.filter(function (x) { return SERVERS.servers.indexOf(x) === -1; }))) {
-    await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: id, active: true } }) }).then(null, function () {  });
+    await labCall(node.port, 'spirit.app.active', { key: id, active: true });
   }
   if (ownServer) {
     const served = await until(function () {
-      return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.verb', args: { branch: ownId, which: '' } }) })
-        .then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; });
+      return labCall(node.port, 'spirit.verb', { branch: ownId, which: '' }).then(function (r) { const b = r.body; return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; });
     }, 30000);
     if (!served) { P.fail = true; return P; }
   }

@@ -6,6 +6,7 @@ const LIMITS = spirit.requireScript('spirit/limits/script.js');
 const TEMP = spirit.requireScript('spirit/tempFolder/script.js');
 const JOB = spirit.requireScript('spirit/job/run/script.js');
 const LABNODES = spirit.requireScript('spirit/testicle/labNodes/script.js');
+const TOOL = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const net = require('net');
 const { execFile, execFileSync } = require('child_process');
 const NODE_UP_MS = 90000;
@@ -20,7 +21,7 @@ const nodes = Object.create(null);
 function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 function freePort() { return new Promise(function (resolve) { const l = net.createServer(); l.listen(0, '127.0.0.1', function () { const p = l.address().port; l.close(function () { resolve(p); }); }); }); }
 function answers(port) {
-  return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; });
+  return TOOL.labCall(port, 'spirit.branch').then(function (r) { return r.status === 200; });
 }
 async function startNode(s) {
   const run = path.join(s.folder, 'spirit', 'run');

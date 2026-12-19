@@ -14,6 +14,18 @@ const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms
 async function until(fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) {  } await sleep(50); } return false; }
 function freePort() { return new Promise(function (resolve) { const s = net.createServer(); s.listen(0, '127.0.0.1', function () { const p = s.address().port; s.close(function () { resolve(p); }); }); }); }
 
+function labCall(port, verb, args) {
+  const at = Number(port);
+  if (!Number.isInteger(at) || at < 1 || at > 65535) return Promise.resolve({ status: 0, body: null, text: '' });
+  return fetch('http://127.0.0.1:' + at + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: String(verb), args: args === undefined ? {} : args }) })
+    .then(function (r) {
+      return r.text().then(function (text) {
+        let body = null;
+        try { body = JSON.parse(text); } catch (e) { body = null; }
+        return { status: r.status, body: body, text: text };
+      });
+    }, function () { return { status: 0, body: null, text: '' }; });
+}
 function runPattern(name) { return new RegExp('spirit[\\\\/]app[\\\\/]' + name + '[\\\\/](?:server|cgi)[\\\\/]script\\.js'); }
 function appRuns(root, name) {
   const want = runPattern(name);
@@ -45,8 +57,7 @@ function watchRuns(root, name, opts) {
   const asked = (async function () {
     while (asking) {
       try {
-        const r = await fetch(opts.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.job.get', args: { key: 'spirit.app.' + name } }) });
-        const b = await r.json();
+        const b = (await labCall(new URL(opts.base).port, 'spirit.job.get', { key: 'spirit.app.' + name })).body;
         const pid = b && b.job && b.job.data && b.job.data.pid;
         if (pid) pids.add(String(pid));
       } catch (e) {  }
@@ -138,11 +149,10 @@ async function startNode(lab, port) {
   let answered = false;
   await until(function () {
     if (child.exitCode !== null || child.signalCode !== null) return true;
-    return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { answered = r.status === 200; return answered; });
+    return labCall(at, 'spirit.branch').then(function (r) { answered = r.status === 200; return answered; });
   }, 60000);
   const up = answered;
-  const debug = up ? await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.debug', args: { debug: { on: true } } }) })
-    .then(function (r) { return r.json(); }).then(function (b) { return !!(b && b.debug === true); }, function () { return false; }) : false;
+  const debug = up ? await labCall(at, 'spirit.debug', { debug: { on: true } }).then(function (r) { return !!(r.body && r.body.debug === true); }) : false;
   return { child: child, base: base, port: at, up: up, debug: debug };
 }
 function stopChild(child) {
@@ -168,10 +178,7 @@ async function handed(opts) {
   const ready = await takeNode();
   const base = process.env.SPIRIT_MOUNT_BASE;
   const run = process.env.SPIRIT_MOUNT_RUN ? path.resolve(process.env.SPIRIT_MOUNT_RUN) : '';
-  const post = function (call, args) {
-    return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
-      .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
-  };
+  const post = function (call, args) { return labCall(new URL(base).port, call, args); };
   const root = run ? path.dirname(path.dirname(run)) : '';
   const name = path.basename(root);
   const port = Number(new URL(base).port);
@@ -479,8 +486,8 @@ function standIn(run, appId, answers) {
 }
 async function standInOn(node, appId, answers, test) {
   const id = String(appId);
-  const post = function (call, args) { return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) }).then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; }); };
-  const asked = function (verb) { return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: id + '.' + verb, args: {} }) }).then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); }, function () { return { status: 0, text: '' }; }); };
+  const post = function (call, args) { return labCall(new URL(node.base).port, call, args); };
+  const asked = function (verb) { return labCall(new URL(node.base).port, id + '.' + verb); };
   const P = SPIRIT.requireScript('spirit/testicle/planter/script.js').planter(node.run, null);
   const verbs = Object.keys(answers && typeof answers === 'object' ? answers : {});
   const rel = SPIRIT.appParts(SPIRIT.slashedPath(id)).server;
@@ -500,8 +507,7 @@ function publisher(node, appId) {
     const args = { id: id };
     if (app !== undefined) args.app = app;
     if (data !== undefined) args.data = data;
-    return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.publish', args: args }) })
-      .then(function (r) { return r.status === 200; }, function () { return false; });
+    return labCall(new URL(node.base).port, 'spirit.publish', args).then(function (r) { return r.status === 200; });
   };
   const play = async function (steps) {
     const out = [];
@@ -514,7 +520,7 @@ function publisher(node, appId) {
   return { send: send, play: play };
 }
 
-module.exports = { standInOn: standInOn, takeNode: takeNode, providedNode: providedNode, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
+module.exports = { labCall: labCall, standInOn: standInOn, takeNode: takeNode, providedNode: providedNode, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
 
 if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/headLessChrome/script.js') && process.argv.indexOf('--world') !== -1) {
   (async function () {
@@ -535,7 +541,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       if (!node || typeof node.stop !== 'function') return false;
       try { if (node.name) LAB.get().stopNode(node.name); } catch (e) {  }
       await node.stop();
-      const quiet = await until(function () { return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"call":"spirit.branch","args":{}}' }).then(function () { return false; }, function () { return true; }); }, 10000);
+      const quiet = await until(function () { return labCall(new URL(node.base).port, 'spirit.branch').then(function (r) { return r.status === 0; }); }, 10000);
       if (!quiet) return false;
       const state = path.join(node.run, 'spirit', 'state');
       const kept = KEEP.map(function (n) { try { return fs.readFileSync(path.join(state, n)); } catch (e) { return null; } });

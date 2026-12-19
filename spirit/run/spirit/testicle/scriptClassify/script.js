@@ -86,9 +86,7 @@ async function ownScratch() {
   const port = await freePort();
   const child = LABH.startNodeOn(run, port, { windowsHide: true });
   const base = 'http://127.0.0.1:' + port;
-  const post = function (call, args) {
-    return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-  };
+  const post = function (call, args) { return LABH.labCall(port, call, args); };
   const up = await until(function () { return post('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 60000);
   if (up) await post('spirit.debug', { debug: { on: true } }).catch(function () {  });
   if (up) { process.env.SPIRIT_MOUNT_BASE = base; process.env.SPIRIT_MOUNT_RUN = run; }
@@ -105,10 +103,7 @@ async function handedScratch() {
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(from, to);
   });
-  const post = function (call, args) {
-    return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
-      .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
-  };
+  const post = function (call, args) { return LABH.labCall(new URL(base).port, call, args); };
   const up = await until(function () { return post('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 30000);
   if (!up) return { root: path.dirname(path.dirname(run)), base: base, child: null, up: false, handed: true };
   const apps = serverApps(run).map(function (app) { return 'spirit.app.' + path.basename(app); });

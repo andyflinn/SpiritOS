@@ -83,6 +83,8 @@ sent; a node reader on `spirit.subscribe` hears what `send` published, on the ap
 
 - The world started with --world takes a line reset on its input: it stops its node (by the lab pid file, so a node a suite restarted is stopped too), clears spirit/state but identity.json (the key pair) and environment.json (the port), starts the node again on the same address, and answers @@RESET with up and the address (goal/G49.70, Andy: *"after a suite most of spirit.state (except the key pairs) must be cleared"*).
 
+- labCall(port, verb, args) is TEMPORARY (goal/G49.75; it goes when peerPost reaches LAN nodes). It asks a verb of the node on that port of this machine, posting to it itself, so it needs no testicle running and works in a scratch tree. It sends args as given, so a garbage args reaches the node and is refused there; args left out are sent as {}. It answers { status, body, text }: the node's status, its answer parsed (null when it is no JSON) and the text. When nothing answers, or the port is no port, it answers status 0, body null, text ''. It is how a testicle tool or rule posts to a node: no product script posts to /spirit itself (labCallRules).
+
 - standInOn(node, appId, answers, test) stands an app's server in on the provided node: it writes the stand-in through the planter, switches the app off and on, and waits until a stood verb gives its fixed answer; undo (run by itself at the suite's end) puts the real server back and waits until the app answers again (goal/G49.70, Andy: *"a suite also may fucking cleanup after itself"*).
 
 - providedNode({ before, servers }): a node handed a plant step runs it in the provided tree and restarts, so the node sees what was planted, then turns the servers on.

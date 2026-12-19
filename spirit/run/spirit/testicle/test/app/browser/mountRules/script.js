@@ -67,14 +67,13 @@ async function world(tools, shared) {
   if (!process.env.SPIRIT_CHROME_PORT) { W.fail = true; return; }
   W.node = tools && tools.node && tools.node.node;
   if (!W.node || !W.node.base) { W.fail = true; return; }
-  for (const a of apps) await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: S.dottedPath('spirit/app/' + a), active: true } }) }).then(null, function () {  });
+  for (const a of apps) await H.labCall(W.node.port, 'spirit.app.active', { key: S.dottedPath('spirit/app/' + a), active: true });
   if (!W.node.up || !W.node.debug) { W.fail = true; return; }
   const silent = [];
   W.answered = {};
   for (const a of apps) {
     const ok = await until(function () {
-      return fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.verb', args: { branch: idOf(a), which: '' } }) })
-        .then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; });
+      return H.labCall(W.node.port, 'spirit.verb', { branch: idOf(a), which: '' }).then(function (r) { const b = r.body; return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; });
     }, 30000);
     W.answered[a] = !!ok;
     if (!ok) silent.push(a);

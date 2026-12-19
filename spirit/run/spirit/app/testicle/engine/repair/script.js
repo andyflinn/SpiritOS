@@ -8,7 +8,7 @@ function capped(promise, ms, value) {
   return Promise.race([promise, new Promise(function (r) { const t = setTimeout(function () { r(value); }, ms); if (t.unref) t.unref(); })]);
 }
 function ask(base, call, args) {
-  const sent = fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) }).then(function (r) { return r.status; }, function () { return 0; });
+  const sent = spirit.requireScript('spirit/testicle/headLessChrome/script.js').labCall(new URL(base).port, call, args).then(function (r) { return r.status; });
   return capped(sent, ASK_MS, 0);
 }
 function serverApps(run) {

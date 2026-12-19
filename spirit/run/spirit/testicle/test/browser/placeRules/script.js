@@ -21,7 +21,7 @@ const SERVABLE = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
 const LACKS_NODE = /answered 404|\b(require|process|module|exports|__dirname|__filename|Buffer|global) is not defined\b|Cannot find module|\bfs\b.*not defined/;
 const WAIT = 20000;
 const SERVERS = { servers: ['spirit.app.agent'] };
-const { until, findChrome, providedPage } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until, findChrome, providedPage, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const PAGES = 4;
 function productScripts(run) {
   return require('child_process').execFileSync('git', ['ls-files'], { cwd: run, encoding: 'utf8' }).split('\n')
@@ -41,7 +41,7 @@ function every(tools) {
     if (!n || !n.base) return false;
     E.node = { base: n.base, run: n.run || (n.root ? path.join(n.root, 'spirit', 'run') : ''), root: n.root, up: true, debug: true };
     if (typeof tools.before === 'function' && E.node.run) await tools.before(E.node.run);
-    for (const id of SERVERS.servers) await fetch(E.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: id, active: true } }) }).then(null, function () {  });
+    for (const id of SERVERS.servers) await labCall(E.node.port, 'spirit.app.active', { key: id, active: true });
     return true;
   }, test.limit.slow, { why: 'it turns on, on the node it is handed, the servers it needs' });
   const nodeUp = function () { return !!E.node && E.node.up && E.node.debug; };

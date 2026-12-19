@@ -24,7 +24,7 @@ function checks(scriptPath, tools) {
   if (rel) E.given.push(rel);
   if (!E.said) {
     E.said = true;
-    const { until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+    const { until, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
     test.run('the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in', 0.2, async function () {
       const n = tools.node && tools.node.node;
       if (!n || !n.base || !(n.run || n.root)) return false;
@@ -33,7 +33,7 @@ function checks(scriptPath, tools) {
       if (typeof tools.before === 'function') await tools.before(E.run);
       const apps = (E.given.length ? E.given : tools.files().all.filter(function (f) { return f.indexOf('spirit/app/') === 0; }))
         .map(function (f) { return (/^spirit\/app\/([^/]+)\//.exec(f) || [])[1]; }).filter(function (x, i, all) { return x && all.indexOf(x) === i && fs.existsSync(path.join(E.run, 'spirit', 'app', x, 'manifest.json')); });
-      const post = function (call, args) { return fetch(n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) }).then(function (r) { return r.json().then(function (x) { return { status: r.status, body: x }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; }); };
+      const post = function (call, args) { return labCall(n.port, call, args); };
       await Promise.all(apps.map(async function (x) {
         const name = SPIRIT.dottedPath('spirit/app/' + x);
         await post('spirit.app.active', { key: name, active: true });

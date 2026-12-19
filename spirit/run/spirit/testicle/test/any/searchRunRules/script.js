@@ -86,12 +86,9 @@ function searchVerbs() {
 }
 const N = { node: null };
 function raw(call, args) {
-  const c = new AbortController();
-  const timer = setTimeout(function () { c.abort(); }, ASK_MS);
-  return fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }), signal: c.signal })
-    .then(function (r) { return r.text().then(function (t) { let body = null; try { body = JSON.parse(t); } catch (e) { body = null; } return { status: r.status, body: body }; }); },
-      function () { return { status: 0, body: null }; })
-    .then(function (r) { clearTimeout(timer); return r; });
+  let timer = null;
+  const late = new Promise(function (r) { timer = setTimeout(function () { r({ status: 0, body: null }); }, ASK_MS); });
+  return Promise.race([H.labCall(N.node.port, call, args).then(function (r) { return { status: r.status, body: r.body }; }), late]).then(function (r) { clearTimeout(timer); return r; });
 }
 const itemsOf = function (r) { return r && r.status === 200 && r.body && Array.isArray(r.body.items) ? r.body.items : null; };
 

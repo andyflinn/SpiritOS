@@ -35,8 +35,7 @@ async function bootNode(W, servers, scratch) {
   if (!(W.node && W.node.up && W.node.debug)) return false;
   const answers = await Promise.all(servers.map(function (name) {
     return H.until(function () {
-      return fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.verb', args: { branch: name, which: '' } }) })
-        .then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; });
+      return H.labCall(new URL(W.node.base).port, 'spirit.verb', { branch: name, which: '' }).then(function (r) { const b = r.body; return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; });
     }, 30000);
   }));
   return answers.every(Boolean);

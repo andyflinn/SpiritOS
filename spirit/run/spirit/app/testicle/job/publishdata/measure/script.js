@@ -20,10 +20,9 @@ async function until(fn, ms) { const end = Date.now() + ms; while (Date.now() < 
 function stop(child) { return new Promise(function (r) { if (!child || child.exitCode !== null) return r(); child.once('exit', function () { r(); }); try { child.kill(); } catch (e) { r(); } setTimeout(r, 6000); }); }
 
 async function call(base, verb, args) {
-  const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-  let body = null;
-  try { body = await r.json(); } catch (e) { body = null; }
-  return { status: r.status, body: body };
+  const r = await spirit.requireScript('spirit/testicle/headLessChrome/script.js').labCall(new URL(base).port, verb, args);
+  if (r.status === 0) throw new Error('no node answers on ' + base);
+  return { status: r.status, body: r.body };
 }
 
 function rssOf(pid) {

@@ -16,36 +16,49 @@ function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.
 const verb = function (name) { return plant('spirit/zz/' + name + '.search.json', JSON.stringify({ description: 'planted', request: 'spirit/type/object/textAsk/script.js', reply: 'spirit/type/object/grantPage/script.js' })); };
 verb('keeps'); verb('drops'); verb('empty');
 const ROWS = [{ key: 'a', label: '{}' }, { key: 'b', label: '{}' }, { key: 'c', label: '{}' }];
-function stub(which, plain) {
-  return function (url, opts) {
-    const body = JSON.parse(opts.body);
-    const name = String(body.call).split('.').slice(-2)[0];
-    const words = !!(body.args && body.args.text);
-    let items = ROWS;
-    if (which.indexOf(name) === -1) return Promise.resolve({ status: 404, text: function () { return Promise.resolve('{}'); } });
-    if (!plain && name === 'drops' && words) items = [];
-    if (!plain && name === 'empty') items = [];
-    return Promise.resolve({ status: 200, text: function () { return Promise.resolve(JSON.stringify({ items: items, more: false })); } });
-  };
+function answer(which, plain, body) {
+  const name = String(body.call).split('.').slice(-2)[0];
+  const words = !!(body.args && body.args.text);
+  let items = ROWS;
+  if (which.indexOf(name) === -1) return { status: 404, text: '{}' };
+  if (!plain && name === 'drops' && words) items = [];
+  if (!plain && name === 'empty') items = [];
+  return { status: 200, text: JSON.stringify({ items: items, more: false }) };
+}
+function standIn(which, plain) {
+  return new Promise(function (resolve) {
+    const server = require('http').createServer(function (req, res) {
+      let got = '';
+      req.on('data', function (c) { got += c; });
+      req.on('end', function () {
+        let body = {};
+        try { body = JSON.parse(got || '{}'); } catch (e) { body = {}; }
+        const a = answer(which, plain, body);
+        res.writeHead(a.status, { 'content-type': 'application/json' });
+        res.end(a.text);
+      });
+    });
+    server.listen(0, '127.0.0.1', function () { resolve(server); });
+  });
 }
 const RULE_DROPPED = 'every search answers as many rows for words that fit nothing as for no words: the words only rank';
 const RULE_JUDGED = 'every search was judged: none refused, none without a row on the node';
 async function verdict(which, title, plain) {
-  const real = global.fetch;
-  global.fetch = stub(which, plain);
+  const server = await standIn(which, plain);
+  const port = server.address().port;
   const kept = [];
   const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function () {}, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   const write = process.stderr.write;
   process.stderr.write = function () { return true; };
   try {
-    RULE.checks('', { test: T, run: PLANT, spirit: SPIRIT, node: { node: { up: true, planted: true, base: 'http://stub' } } });
+    RULE.checks('', { test: T, run: PLANT, spirit: SPIRIT, node: { node: { up: true, planted: true, base: 'http://127.0.0.1:' + port, port: port } } });
     for (const t of kept) {
       let v = null;
       try { v = (await t.body()) === true; } catch (e) { v = null; }
       if (t.title === title) return v;
     }
     return null;
-  } finally { global.fetch = real; process.stderr.write = write; }
+  } finally { process.stderr.write = write; await new Promise(function (r) { server.close(function () { r(); }); }); }
 }
 test.run('it hands out appliesTo, its resource node, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'node' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
