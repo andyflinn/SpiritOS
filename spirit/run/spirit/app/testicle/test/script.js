@@ -35,7 +35,7 @@ const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.j
 
 test.run("testicle's interface script.js loads", 0.2, async function () {
   try { W.api = require(FILE); } catch (e) { return false; }
-  W.keys = Object.keys(W.api).filter(function (k) { const v = W.api[k]; return k !== 'client' && k !== 'replies' && !(v && typeof v._spiritPath === 'string'); }).join();
+  W.keys = Object.keys(W.api).filter(function (k) { return k !== 'client' && k !== 'replies'; }).join();
   W.listed = Array.isArray(W.api.verbs) ? W.api.verbs.slice() : (isPlain(W.api.verbs) ? Object.keys(W.api.verbs) : null);
   W.names = W.listed || [];
   let b = null; try { b = await spirit.requireScript('spirit/app/testicle/script.js'); } catch (e) { b = null; }
@@ -43,7 +43,7 @@ test.run("testicle's interface script.js loads", 0.2, async function () {
   return true;
 }, test.limit.quick);
 
-test.run('script.js exports the list of its verbs and nothing else; a script loaded below it, its client or its own suite under --run, stands beside it', 0.2, function () {
+test.run('script.js exports the list of its verbs and nothing else, its client beside it once loaded', 0.2, function () {
   if (!W.api) return false;
   return (W.keys === 'verbs' && Array.isArray(W.listed)) || false;
 }, test.limit.quick);
