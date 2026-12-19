@@ -449,15 +449,34 @@ test.run('what the run before did to the files of the tree is undone too: a sour
   const next = await w.by('run two again');
   return (next.up === true && fs.readFileSync(at(FILE), 'utf8') === was && !fs.existsSync(at('zzleft.txt')) && !fs.existsSync(at('spirit/zzleft')) && fs.readFileSync(at('spirit/state/identity.json'), 'utf8') === key) || false;
 }, test.limit.long, { why: 'it resets the node of a world twice' });
+const GIT_GUARD = "const fs = require('fs'); const f = process.argv[1]; const was = Buffer.from(process.argv[2], 'base64'); process.stdin.on('data', function () {}); process.stdin.on('end', function () { try { if (!fs.readFileSync(f).equals(was)) fs.writeFileSync(f, was); } catch (e) {} process.exit(0); });";
+test.run('the guard of a broken lab node puts its .git back when the suite that broke it is gone: its input closed, the file is as it was', 0.7, async function () {
+  const fs = require('fs');
+  const path = require('path');
+  const dir = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder('spirit/testicle/headLessChrome/test/gitGuard');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, '.git');
+  const was = Buffer.from('gitdir: /nowhere/zz\n');
+  fs.writeFileSync(file, was);
+  const guard = require('child_process').spawn(process.execPath, ['-e', GIT_GUARD, file, was.toString('base64')], { stdio: ['pipe', 'ignore', 'ignore'] });
+  const gone = new Promise(function (r) { guard.on('exit', r); });
+  fs.writeFileSync(file, 'z'.repeat(was.length));
+  guard.stdin.destroy();
+  await gone;
+  const back = fs.readFileSync(file).equals(was);
+  fs.rmSync(dir, { recursive: true, force: true });
+  return back || false;
+}, test.limit.slow, { why: 'it starts the guard process and waits for it to end' });
 test.run('a node that does not come back is said on the world\'s output as one line, with the run that asked and the run before it', 0.7, async function () {
   const w = await askedWorld();
   if (!w.said.ask) return false;
   const fs = require('fs');
   const file = require('path').join(w.said.run, '..', '..', '.git');
   const was = fs.readFileSync(file);
+  const guard = require('child_process').spawn(process.execPath, ['-e', GIT_GUARD, file, was.toString('base64')], { stdio: ['pipe', 'ignore', 'ignore'], detached: true });
   fs.writeFileSync(file, 'z'.repeat(was.length), { flag: 'r+' });
   let got = {};
-  try { got = await w.by('run three'); } finally { fs.writeFileSync(file, was, { flag: 'r+' }); }
+  try { got = await w.by('run three'); } finally { fs.writeFileSync(file, was, { flag: 'r+' }); guard.stdin.end(); }
   const said = JSON.parse((/@@BROKEN (.*)\n/.exec(w.buf) || [])[1] || '{}');
   return got.up === false && said.run === 'run three' && said.after === 'run two again';
 }, test.limit.long, { why: 'it waits until a node whose tree cannot be put back is given up' });
