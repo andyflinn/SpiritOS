@@ -1,113 +1,101 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "686e0cdcb3c2e2b3e0c4837f692bdbacaa0d7a83855c5e77eafc0211a06ba551",
+    "hash": "11a3c8fa445f88b0394803319d7041f9ec1cd9018d76198d669c813252f7afd8",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797610132099,
-      "executionTime": 29936,
+      "startTime": 1797630503977,
+      "executionTime": 28249,
       "tokensIn": 12109,
-      "tokensOut": 1517
+      "tokensOut": 1449
     },
     "gaps": [
       {
-        "sentence": "Doc says SEAL_ENVELOPE is 185, but script and test use 169",
+        "sentence": "Doc says SEAL_ENVELOPE is 185, script and test use 169",
         "severity": 0.8,
-        "confidence": 0.95,
+        "confidence": 0.9,
         "quote": "`SEAL_ENVELOPE` 185"
       },
       {
-        "sentence": "No test calls any function with garbage arguments (null, objects, NaN, negative caps, non-string platform), so malformed input is untested and undocumented",
+        "sentence": "No test calls any function with garbage arguments (null, objects, NaN, negative caps, non-string src)",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "function boundedGet(answer, maxBytes)"
       },
       {
-        "sentence": "Facts file is empty ({}), so there is no mapping of exposed functions to tests and facts do not match the tests in the test file",
+        "sentence": "Doc claims a platform with no figure counts with the largest, and that the rule counts with this machine's own; no test exercises the fallback to the largest (ownIdleBytes) or the idleBytes override argument of membersFor/idleMembersFor",
         "severity": 0.5,
         "confidence": 0.6,
+        "quote": "return MEMBER_IDLE_BYTES[platformName()] ||\n    Math.max.apply"
+      },
+      {
+        "sentence": "SEAT_STREAMS is exported but not documented as a named export and not directly tested (only the 3 literal in the test)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "SEAT_STREAMS: SEAT_STREAMS,"
+      },
+      {
+        "sentence": "Facts file is empty ({}), so there is no listing of exposed functions or tests to match against the test file",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "ITS FACTS:\n{}"
       },
       {
-        "sentence": "SEAT_STREAMS is exported but never documented, and has no direct test",
+        "sentence": "Test for platformFrom only covers ARM for debian and freebsd; the browser branch (window) export and the empty platformName return are neither documented nor tested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "} else if (typeof window !== 'undefined') {"
+      },
+      {
+        "sentence": "Test for membersFor null/zero is sloppy: it does not check negative, NaN, strings or the idleBytes parameter; idleMembersFor null is untested",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "var SEAT_STREAMS = 3;"
+        "confidence": 0.5,
+        "quote": "L.membersFor(0, 10) === null && L.membersFor(undefined, 10) === null && L.membersFor(10, 20) === 0"
       },
       {
-        "sentence": "ownIdleBytes is exported but undocumented and not directly tested; the largest-figure fallback for an unknown platform is not tested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES)"
-      },
-      {
-        "sentence": "Doc claims 'a platform with no figure yet counting with the largest' but no test verifies the fallback",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "a platform with no figure yet counting with the largest"
-      },
-      {
-        "sentence": "The membersFor/idleMembersFor idleBytes third parameter is undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "function membersFor(ramLimitMB, atRestMB, idleBytes)"
-      },
-      {
-        "sentence": "Test for MAX_LAB_NODES only checks integer >= 1; the doc claim that spirit.type.object.lab refuses more slots is not verified here",
-        "severity": 0.4,
+        "sentence": "Doc says MAX_LAB_NODES is enforced by spirit.type.object.lab, but the limits test only checks it's an integer >=1; the value 8 and refusal behavior are unverified here",
+        "severity": 0.3,
         "confidence": 0.5,
         "quote": "`spirit.type.object.lab` refuses a list of more slots than this number."
       },
       {
-        "sentence": "boundedGet's invalid cap fallback (zero, negative, non-number, fractional) is untested and undocumented",
+        "sentence": "WIRE_OVERHEAD is described as measured but never used in the script and never verified against anything (dead constant)",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX"
-      },
-      {
-        "sentence": "Undocumented loading side effect: module requires ../script.js and sets up fs/os, and browser export branch is untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "require('../script.js');"
-      },
-      {
-        "sentence": "fitsWrapped/fitsWrappedReply tests do not exercise multibyte, nullish arguments or the String(x||'') coercion; doc silent",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "String(from || '')"
-      },
-      {
-        "sentence": "The ARM handling for non-linux platforms and the 'arm' regex are documented only loosely; the platformName non-node empty string return is undocumented and untested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (typeof process === 'undefined' || !process.versions || !process.versions.node) return '';"
-      },
-      {
-        "sentence": "Doc claims WIRE_OVERHEAD is measured but no test measures it; only checks the literal value, and it is unused in script",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "var WIRE_OVERHEAD = 246;"
       },
       {
-        "sentence": "memberCostText error paths (non-numeric bytes, unparseable entries, CRLF line) are untested and undocumented",
+        "sentence": "The MEMBER_IDLE_BYTES ubuntu figure in the script (29700) differs from the test's sample (29319); the doc gives no figures, so the values are unverified. The test only checks each is above zero",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "by[platform] = Math.round(Number(bytes));"
+        "quote": "var MEMBER_IDLE_BYTES = { ubuntu: 29700, windows: 63555, wsl: 54990 };"
       },
       {
-        "sentence": "The MEMBER_IDLE_BYTES doc says nothing on values; test only checks positive integers (sloppy), and the real figures are not checked",
+        "sentence": "boundedGet counts bytes with the deprecated unescape(encodeURIComponent()), and for undefined answer JSON.stringify returns undefined and throws; undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "var bytes = unescape(encodeURIComponent(JSON.stringify(answer))).length;"
+      },
+      {
+        "sentence": "Doc claims about the require('../script.js') load side effect and the nodeFs/nodeOs set-up are undocumented",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "Number.isInteger(m[p]) && m[p] > 0"
+        "quote": "require('../script.js');"
       },
       {
-        "sentence": "boundedGet measures bytes with unescape(encodeURIComponent()) (deprecated); the doc does not mention it, and unserializable/undefined answers would throw or misbehave",
+        "sentence": "Doc claims the headroom Andy quote and the derived-chain items; the 'measured' WIRE_OVERHEAD is only compared with a literal, not measured",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "unescape(encodeURIComponent(JSON.stringify(answer))).length"
+        "quote": "`WIRE_OVERHEAD` 246 (measured)"
+      },
+      {
+        "sentence": "fitsWrapped's null/undefined coercion (from||'' etc.) is undocumented and untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "from: String(from || ''), to: String(to || '')"
       }
     ]
   }
