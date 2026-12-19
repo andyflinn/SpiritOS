@@ -35,6 +35,7 @@ if (!String(ARGS[0] || '')) {
   };
   const productJson = function () {
     const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+    const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
     return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
       .filter(function (f) { return /\.json$/.test(f) && !underTest(f) && !(vendored && isVendored(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };

@@ -381,7 +381,8 @@
       try { return Promise.resolve(nodeScript(p)); } catch (e) { return Promise.reject(e); }
     }
     if (scriptDefs[fam]) return Promise.resolve(scriptDefs[fam]);
-    return Promise.resolve(requireScript(pathOf[fam] || appParts(slashedPath(fam)).script)).then(function () {
+    var own = pathOf[fam] || appParts(slashedPath(fam)).script;
+    return Promise.resolve(requireScript(own)).then(function () {
       if (!scriptDefs[fam]) throw refusal('no-interface', 'no interface for the branch ' + fam);
       return scriptDefs[fam];
     }, function () { throw refusal('no-interface', 'no interface for the branch ' + fam); });

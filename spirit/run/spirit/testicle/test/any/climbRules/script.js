@@ -37,14 +37,18 @@ function loadsCore(rel, text) {
   return false;
 }
 
-function climbs(text) {
+function climbs(text, coreFrom) {
+  const posix = require('path').posix;
   const code = codeOf(text);
   const re = /__dirname\s*,\s*['"`]|(?<![\w$.])require\s*\(\s*['"`]/g;
   let m;
   while ((m = re.exec(code))) {
     const at = m.index + m[0].length;
     const up = m[0].indexOf('__dirname') === 0 ? /^\.\.['"`]/ : /^\.\.\//;
-    if (up.test(text.slice(at, at + 3))) return true;
+    if (!up.test(text.slice(at, at + 3))) continue;
+    const literal = m[0].indexOf('__dirname') === 0 ? null : /^([^'"`$]+)['"`]\s*\)/.exec(text.slice(at));
+    if (coreFrom && literal && posix.normalize(posix.join(posix.dirname(coreFrom), literal[1])) === CORE) continue;
+    return true;
   }
   return false;
 }
@@ -79,7 +83,7 @@ function checks(scriptPath, tools) {
   }, test.limit.quick);
   test.over('no script but spirit/script.js climbs from its own folder to the run folder', 0.8, files, function (rel) {
     const text = read(rel);
-    return text !== null && (rel === CORE || !climbs(text));
+    return text !== null && (rel === CORE || !climbs(text, P.isStarter(rel) ? rel : ''));
   }, test.limit.quick);
 }
 

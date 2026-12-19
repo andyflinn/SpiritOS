@@ -36,6 +36,7 @@ const CLIMBER = plant('one', 'spirit/zzClimber/script.js', "'use strict';\nconst
 const STRUNG = plant('one', 'spirit/zzStrung/script.js', "'use strict';\nconst planted = \"" + REQ + "('" + UP + "" + UP + "script.js'); const r = p.join(" + DIR + ", '..');\";\nmodule.exports = { planted: planted };\n");
 const UP_REQUIRE = plant('one', 'spirit/zzUpRequire/script.js', "'use strict';\nconst o = " + REQ + "('" + UP + "zzPlain/script.js');\nmodule.exports = { o: o };\n");
 const CORE = plant('one', 'spirit/script.js', "'use strict';\nconst p = " + REQ + "('path');\nconst RUN_ROOT = p.join(" + DIR + ", '..');\nmodule.exports = { RUN_ROOT: RUN_ROOT };\n");
+const STARTER_UP = plant('two', 'spirit/console/script.js', "'use strict';\n" + REQ + "('" + UP + "script.js');\nconst o = " + REQ + "('" + UP + "zzPlain/script.js');\nmodule.exports = { o: o };\n");
 plant('clean', 'spirit/zzPlain/script.js', "'use strict';\nmodule.exports = {};\n");
 plant('dirty', 'spirit/zzPlain/script.js', "'use strict';\nmodule.exports = {};\n");
 plant('dirty', 'spirit/zzByClimb/script.js', "'use strict';\n" + REQ + "('" + UP + "script.js');\n");
@@ -67,6 +68,9 @@ test.run('a planted script loading spirit/script.js itself is red, whether by a 
 }, test.limit.quick);
 test.run('the starter loading spirit/script.js keeps the load check', 0.6, async function () {
   return (await verdict('one', STARTER, LOADS)) === true;
+}, test.limit.quick);
+test.run('a starter climbing to spirit/script.js keeps the climb check; a starter climbing anywhere else, and any other script climbing to spirit/script.js, is red on it', 0.6, async function () {
+  return ((await verdict('one', STARTER, CLIMBS)) === true && (await verdict('two', STARTER_UP, CLIMBS)) === false && (await verdict('one', BY_CLIMB, CLIMBS)) === false) || false;
 }, test.limit.quick);
 test.run('a planted script climbing from its own folder, by a path or by a require, is red on the climb check', 0.6, async function () {
   return ((await verdict('one', CLIMBER, CLIMBS)) === false && (await verdict('one', UP_REQUIRE, CLIMBS)) === false) || false;
