@@ -12,7 +12,7 @@
   var parts = Promise.all(['spirit/element/workBench/script.js', 'spirit/element/search/app/rowFormToggle/script.js', 'spirit/element/search/script/script.js', 'spirit/element/tabContainer/script.js',
     'spirit/element/search/suite/script.js', 'spirit/element/search/testicle/script.js', 'spirit/element/search/testicle/detail/script.js',
     'spirit/app/testicle/script.js',
-    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeEditor/script.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js', 'spirit/element/monitor/value/script.js', 'spirit/path/script.js'].map(function (p) { return window.spirit.requireScript(p); }));
+    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeEditor/script.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js', 'spirit/element/monitor/value/script.js', 'spirit/path/script.js'].map(function (p) { return window.spirit.requireScript(p); })).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
   parts.catch(function () {});
 
 
@@ -47,7 +47,7 @@
         mount: function (box) { box.className = 'fill'; return window.spirit.requireScript('spirit/element/search/testicle/script.js').create(box, { pick: function (row) { openTest(row); } }); } },
         { name: 'cognitive', label: '🔵Cognitive', closable: false, mount: function (box) { box.className = 'fill'; return window.spirit.requireScript('spirit/element/cognitiveTab/script.js').create(box, { open: openGaps }); } },
         { name: 'status', label: '🕵 status', closable: false, mount: function (box) { box.className = 'fill'; return statusTab(box); } }] });
-    }, function () { if (!gone) container.textContent = 'testicle could not be loaded.'; });
+    }, function (e) { if (!gone) container.textContent = (e && e.message) || 'testicle could not be loaded.'; });
     function statusTab(box) {
       var D = window.spirit.requireScript('spirit/app/testicle/script.js').client;
       var V = window.spirit.requireScript('spirit/element/monitor/value/script.js');

@@ -7,7 +7,7 @@
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/job/row/script.js', 'spirit/element/panel/script.js',
     'spirit/element/search/job/detail/script.js']
     .map(function (p) { return S.requireScript(p); }).concat([window.spirit.requireScript('spirit/job/script.js'),
-      Promise.resolve(window.spirit.readyPromise)]));
+      Promise.resolve(window.spirit.readyPromise)])).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
 
   function J() { return window.spirit.requireScript('spirit/element/search/job/script.js'); }
 
@@ -69,7 +69,7 @@
         J().row.mark(was);
         J().row.mark(id);
       });
-    }, function () { container.textContent = 'Jobs could not be loaded.'; });
+    }, function (e) { container.textContent = (e && e.message) || 'Jobs could not be loaded.'; });
 
     return {
       destroy: function () {

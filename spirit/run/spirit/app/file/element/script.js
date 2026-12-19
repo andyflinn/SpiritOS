@@ -4,7 +4,7 @@
 function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }
 (function () {
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all([window.spirit.requireScript('spirit/element/search/file/script.js'), window.spirit.requireScript('spirit/element/search/file/detail/script.js'), window.spirit.requireScript('spirit/element/fstat/script.js'), window.spirit.requireScript('spirit/element/panel/script.js'), window.spirit.requireScript('spirit/app/script.js')]);
+  var parts = Promise.all([window.spirit.requireScript('spirit/element/search/file/script.js'), window.spirit.requireScript('spirit/element/search/file/detail/script.js'), window.spirit.requireScript('spirit/element/fstat/script.js'), window.spirit.requireScript('spirit/element/panel/script.js'), window.spirit.requireScript('spirit/app/script.js')]).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
   var OPENERS = { code: 'spirit/app/text', image: 'spirit/app/media', audio: 'spirit/app/media', video: 'spirit/app/media' };
 
   function create(container, opts) {
@@ -62,7 +62,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
           open(key, hit ? list.words() : '', hit ? row.line : 0);
         },
       });
-    }, function () { listBox.textContent = 'Files could not be loaded.'; });
+    }, function (e) { listBox.textContent = (e && e.message) || 'Files could not be loaded.'; });
 
     return {
       destroy: function () {

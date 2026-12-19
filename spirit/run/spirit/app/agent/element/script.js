@@ -18,7 +18,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       container.innerHTML = '<div id="agent-bench" class="fill" style="overflow:hidden"></div>';
       var benchBox = container.querySelector('#agent-bench');
       var loaded = Promise.all([window.spirit.requireScript('spirit/element/workBench/script.js'), window.spirit.requireScript('spirit/element/icon/script.js'), window.spirit.requireScript('spirit/element/tabContainer/script.js')]).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); });
-      loaded.then(function () { if (gone) return; build(); }, function () { benchBox.textContent = 'The workbench could not be loaded.'; });
+      loaded.then(function () { if (gone) return; build(); }, function (e) { benchBox.textContent = (e && e.message) || 'The workbench could not be loaded.'; });
       var bench = null;
       var tabs = null;
       var unsaved = 0;
@@ -77,12 +77,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
           return { name: t.name, icon: t.icon, title: t.title, mount: function (box) {
             box.className = 'fill';
             Promise.resolve(t.load()).then(function (table) {
+              if (table instanceof Error) { box.textContent = table.message; return; }
               own(table.create(box, detail));
-            }, function () { box.textContent = 'The ' + t.name + ' table could not be loaded.'; });
+            }, function (e) { box.textContent = (e && e.message) || 'The ' + t.name + ' table could not be loaded.'; });
           } };
         }).concat([{ name: 'chat', icon: '💬', title: 'Select Persona', mount: function (box) {
           box.className = 'fill';
-          Promise.resolve(window.spirit.requireScript('spirit/element/table/list/script.js')).then(function () {
+          Promise.resolve(window.spirit.requireScript('spirit/element/table/list/script.js')).then(function (m) {
+            if (m instanceof Error) { box.textContent = m.message; return; }
             var D = window.spirit.requireScript('spirit/element/table/list/script.js');
             if (D instanceof Error || typeof (D && D.then) === 'function') D = null;
             box.innerHTML = '<div class="fill">' + D.titleRow({ icon: '💬' }, ['Select Persona']) + '<div id="agent-personas" class="fill" style="margin-top:1em"></div></div>';
@@ -97,23 +99,24 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
                 return { destroy: function () { closed = true; if (pane) pane.destroy(); } };
               }, { table: 'persona', id: picked.id, row: picked, chat: true });
             } }));
-          }, function () { box.textContent = 'The persona table could not be loaded.'; });
+          }, function (e) { box.textContent = (e && e.message) || 'The persona table could not be loaded.'; });
         } }]),
         right: [{ name: 'server', icon: '⚙', title: 'The agent server', mount: function (box) {
-          Promise.all([window.spirit.requireScript('spirit/element/search/app/changeAppIcon/script.js'), window.spirit.requireScript('spirit/element/search/app/changeAppLabel/script.js'), window.spirit.requireScript('spirit/element/search/app/serverDEBUG/script.js')]).then(function (parts) {
+          Promise.all([window.spirit.requireScript('spirit/element/search/app/changeAppIcon/script.js'), window.spirit.requireScript('spirit/element/search/app/changeAppLabel/script.js'), window.spirit.requireScript('spirit/element/search/app/serverDEBUG/script.js')]).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; }).then(function (parts) {
             if (gone) return;
             var hosts = [0, 1, 2].map(function () { var d = document.createElement('div'); box.appendChild(d); return d; });
             var made = parts.map(function (part, i) { return part.create(hosts[i], { key: 'spirit.app.agent' }); });
             serverPanel = { destroy: function () { made.forEach(function (m) { m.destroy(); }); } };
-          }, function () { box.textContent = 'The server panel could not be loaded.'; });
+          }, function (e) { box.textContent = (e && e.message) || 'The server panel could not be loaded.'; });
         } }, { name: 'bundles', icon: '📦', title: 'Bundles', mount: function (box) {
           box.className = 'fill';
-          Promise.resolve(window.spirit.requireScript('spirit/element/bundleEditor/script.js')).then(function () {
+          Promise.resolve(window.spirit.requireScript('spirit/element/bundleEditor/script.js')).then(function (m) {
+            if (m instanceof Error) { box.textContent = m.message; return; }
             own(window.spirit.requireScript('spirit/element/bundleEditor/script.js').create(box, { tabs: tabs, tabLabel: function (row) {
               var label = String(row.label || '');
               return String(row.owner || 'node') === 'node' ? label : { label: '(' + label + ')', italic: true };
             } }));
-          }, function () { box.textContent = 'The bundle editor could not be loaded.'; });
+          }, function (e) { box.textContent = (e && e.message) || 'The bundle editor could not be loaded.'; });
         } }],
       });
       tabs = window.spirit.requireScript('spirit/element/tabContainer/script.js').create(bench.center, { tabs: [] });

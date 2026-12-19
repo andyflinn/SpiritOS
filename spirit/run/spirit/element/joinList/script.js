@@ -30,7 +30,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   ];
   var parts = Promise.all(['spirit/element/joinSteps/script.js', 'spirit/element/joinForm/script.js',
     'spirit/element/search/contact/list/script.js', 'spirit/element/icon/script.js'].map(function (p) { return S.requireScript(p); })
-    .concat([Promise.resolve(window.spirit.readyPromise)]));
+    .concat([Promise.resolve(window.spirit.readyPromise)])).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
   var DONE = '☑️';
   var OPEN = '⬜';
 
@@ -136,7 +136,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       take(J.job('spirit'));
       var off = J.watch(function (id, j) { take(j); });
       if (typeof off === 'function') offs.push(off);
-    }, function () { if (!gone) host.textContent = 'Join could not be loaded.'; });
+    }, function (e) { if (!gone) host.textContent = (e && e.message) || 'Join could not be loaded.'; });
 
     return {
       destroy: function () {

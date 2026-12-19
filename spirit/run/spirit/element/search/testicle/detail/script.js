@@ -10,7 +10,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/type/number/count/script.js'); }
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/search/testicle/row/script.js', 'spirit/app/testicle/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js']
-    .map(function (p) { return S.requireScript(p); }).concat([window.spirit.requireScript('spirit/app/testicle/script.js')]));
+    .map(function (p) { return S.requireScript(p); }).concat([window.spirit.requireScript('spirit/app/testicle/script.js')])).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
   parts.catch(function () {});
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
@@ -111,7 +111,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
       ask();
       forms();
       release = keptRows('spirit/app/testicle/script.js').testicle.watch(function () { draw(fromBranch()); });
-    }, function () { container.textContent = 'The history could not be loaded.'; });
+    }, function (e) { container.textContent = (e && e.message) || 'The history could not be loaded.'; });
 
     return {
       destroy: function () {

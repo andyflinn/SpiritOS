@@ -27,7 +27,7 @@ panel's `grantsPanel.nodeGrants` since goal/G43.24, and what the panel draws and
   - The Bundles tab is the bundle editor, made in the tab's box, handed this app's own tabContainer to open each
     bundle's tab in (Andy: *"in the Grants app, this will be the grant app's tabContainer."*) and a `tabLabel` naming each
     tab owner-bundle, `node` when no owner is said (Andy: *"Grants: <owner>-<bundle>."*); nothing else, no api.
-- An element refused, the container says *Grants could not be loaded.*
+- An element refused, the container says that element's error, `<path> could not be loaded: <reason>` (goal/G49.75: a use finding its part's error writes the error's message in its place).
 - `destroy()` destroys the tabs and empties the container; destroyed before its elements load, nothing is made.
 
 ## goal/G41.32, in a real browser on the provided node

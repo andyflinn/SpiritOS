@@ -23,7 +23,7 @@
           } },
         ],
       });
-    }, function () { if (!gone) container.textContent = 'Grants could not be loaded.'; });
+    }, function (e) { if (!gone) container.textContent = (e && e.message) || 'Grants could not be loaded.'; });
     return {
       destroy: function () {
         gone = true;

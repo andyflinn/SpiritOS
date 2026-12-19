@@ -49,7 +49,7 @@ function world(o) {
   win.spirit = { element: page, app: {},
     requireScript: function (p) {
       w.required.push(String(p));
-      if (opt.refuse && opt.refuse.indexOf(p) !== -1) return (new (vm.runInContext('Error', win))());
+      if (opt.refuse && opt.refuse.indexOf(p) !== -1) return (new (vm.runInContext('Error', win))(p + ' could not be loaded: not-found'));
       const put = function () { const n = FILES[p]; return n ? E[n] : {}; };
       return opt.held ? opt.held.then(put) : (put());
     } };
@@ -194,13 +194,13 @@ test.run('destroyed before its elements load, nothing is made', 0.2, async funct
   m2.destroy(); letGo(); await settle();
   return late.tabs.length === 0 || false;
 }, test.limit.quick);
-test.run('when an element is refused it says Grants could not be loaded.', 0.2, async function () {
+test.run('when an element is refused it writes its error in its place: spirit/element/bundleEditor/script.js could not be loaded', 0.2, async function () {
   if (!SRC) return false;
   const no = world({ refuse: ['spirit/element/bundleEditor/script.js'] });
   const box3 = node('<container>');
   no.els.grants.create(box3, {});
   await settle();
-  return box3.textContent === 'Grants could not be loaded.' && no.tabs.length === 0 ? true : false;
+  return box3.textContent === 'spirit/element/bundleEditor/script.js could not be loaded: not-found' && no.tabs.length === 0 ? true : false;
 }, test.limit.quick);
 
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');

@@ -28,7 +28,7 @@ function world(o) {
   win.spirit = { element: els, app: {},
     requireScript: function (p) {
       w.required.push(String(p));
-      if (opt.refuse) return (new Error('not-found ' + p));
+      if (opt.refuse) return (new (vm.runInContext('Error', win))(p + ' could not be loaded: not-found'));
       const put = function () { return p === 'spirit/element/joinList/script.js' ? joinList : {}; };
       return opt.held ? opt.held.then(put) : (put());
     } };
@@ -104,14 +104,14 @@ test.run('when destroyed before joinList loads, nothing is made', 0.2, async fun
   return late.made.length === 0 || false;
 }, test.limit.quick);
 
-test.run('when joinList is refused, it says Join could not be loaded.', 0.2, async function () {
+test.run('when joinList is refused, it writes its error in its place: spirit/element/joinList/script.js could not be loaded', 0.2, async function () {
   if (!SRC) return false;
   const no = world({ refuse: true });
   if (!no.J) return false;
   const box3 = container();
   no.J.create(box3, {});
   await settle();
-  return box3.textContent === 'Join could not be loaded.' && no.made.length === 0 ? true : false;
+  return box3.textContent === 'spirit/element/joinList/script.js could not be loaded: not-found' && no.made.length === 0 ? true : false;
 }, test.limit.quick);
 
 const JOIN = path.join(RUN, 'spirit', 'app', 'join');

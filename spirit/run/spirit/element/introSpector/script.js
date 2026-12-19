@@ -7,7 +7,7 @@
   if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/codeEditor/script.js');
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/search/branch/selector/script.js', 'spirit/element/search/contact/list/script.js', 'spirit/element/codeEditor/script.js', 'spirit/element/fieldInput/script.js']
-    .map(function (p) { return S.requireScript(p); }));
+    .map(function (p) { return S.requireScript(p); })).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
 
@@ -170,7 +170,7 @@
       });
       pick.addEventListener('change', function () { paintForm(pick); });
       pick.load(function (branch) { return treeOf(party, branch); }, 'self');
-    }, function () { container.textContent = 'introSpector could not be loaded.'; });
+    }, function (e) { container.textContent = (e && e.message) || 'introSpector could not be loaded.'; });
 
     return {
       destroy: function () {

@@ -128,7 +128,7 @@ function world(o) {
   S.callOutcome = function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function (e) { return { status: (e && e.status) || 0, body: (e && e.body) || null }; }); };
   S.requireScript = function (p) {
     w.required.push(String(p));
-    if (opt.refuse && opt.refuse.indexOf(p) !== -1) return (new (vm.runInContext('Error', win))('not-found ' + p));
+    if (opt.refuse && opt.refuse.indexOf(p) !== -1) return (new (vm.runInContext('Error', win))(p + ' could not be loaded: not-found'));
     const fam = /^spirit\/([^/]+)\/api\.js$/.exec(String(p));
     if (fam && !(S[fam[1]] && S[fam[1]].data)) pageRequire('spirit/' + fam[1] + '/data.js');
     if (FILES[p]) { els[FILES[p][0]] = E[FILES[p][0]]; return (E[FILES[p][0]]); }
@@ -400,12 +400,12 @@ test.run('relays that land after destroy draw no form', 0.2, async function () {
   await settle();
   return (late2.forms.length === 0) ? true : false;
 }, test.limit.quick);
-test.run('a part refused is said as Info could not be loaded', 0.2, async function () {
+test.run('a part refused is said by its error: spirit/element/changeMyLabel/script.js could not be loaded', 0.2, async function () {
   broken = world({ refuse: ['spirit/element/changeMyLabel/script.js'] });
   h8 = node('<container>');
   broken.els.nodeInfo.create(h8, {});
   await settle();
-  return (/Info could not be loaded/.test(broken.slot(h8, 'said').textContent)) ? true : false;
+  return (broken.slot(h8, 'said').textContent === 'spirit/element/changeMyLabel/script.js could not be loaded: not-found') ? true : false;
 }, test.limit.quick);
 
 formsPart();

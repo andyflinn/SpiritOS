@@ -9,7 +9,7 @@
   var SURE_TITLE = '> 75%: gaps of the latest run with a confidence above 75%';
   var COLUMNS = [{ word: 'Severity', field: 'severity' }, { word: 'Confidence', field: 'confidence' }, { word: 'Quote and gap', field: '' }];
   function loaded(paths) {
-    return Promise.all(paths.map(function (p) { return window.spirit.requireScript(p); }));
+    return Promise.all(paths.map(function (p) { return window.spirit.requireScript(p); })).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
   }
 
   function isState(row) { return window.spirit.requireScript(PATHS).isTestState(String((row && (row.path || row.key)) || '')); }
@@ -85,7 +85,7 @@
         empty: 'No script judged yet.',
         pick: function (row, key) { if (key && typeof o.open === 'function') o.open(String(key)); },
       });
-    }, function () { if (!gone) box.textContent = 'the file search could not be loaded.'; });
+    }, function (e) { if (!gone) box.textContent = (e && e.message) || 'the file search could not be loaded.'; });
 
     return {
       destroy: function () {
@@ -202,7 +202,7 @@
       read();
       var C = window.spirit.requireScript(FS).client;
       if (C && typeof C.watch === 'function') release = C.watch(file, function () { read(); });
-    }, function () { if (!gone) say('the files could not be loaded.'); });
+    }, function (e) { if (!gone) say((e && e.message) || 'the files could not be loaded.'); });
 
     return {
       destroy: function () {

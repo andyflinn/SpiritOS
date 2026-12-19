@@ -39,7 +39,7 @@ function world(o) {
   win.spirit = { element: els, app: {},
     requireScript: function (p) {
       w.required.push(String(p));
-      if (opt.refuse) return (new Error());
+      if (opt.refuse) return (new (vm.runInContext('Error', win))(p + ' could not be loaded: not-found'));
       const put = function () { return p === 'spirit/element/nodeInfo/script.js' ? nodeInfo : {}; };
       return opt.held ? opt.held.then(put) : (put());
     } };
@@ -129,13 +129,13 @@ test.run('destroyed before nodeInfo loads, nothing is made', 0.2, async function
   return U.late.made.length === 0 && U.box3.innerHTML === '' ? true : false;
 }, test.limit.quick);
 
-test.run('when nodeInfo is refused it says Info could not be loaded.', 0.2, async function () {
+test.run('when nodeInfo is refused it writes its error in its place: spirit/element/nodeInfo/script.js could not be loaded', 0.2, async function () {
   if (!SRC) return false;
   const no = world({ refuse: true });
   const box4 = node('<container>');
   no.els.info.create(box4, {});
   await settle();
-  return box4.textContent === 'Info could not be loaded.' && no.made.length === 0 ? true : false;
+  return box4.textContent === 'spirit/element/nodeInfo/script.js could not be loaded: not-found' && no.made.length === 0 ? true : false;
 }, test.limit.quick);
 
 const os = require('os');

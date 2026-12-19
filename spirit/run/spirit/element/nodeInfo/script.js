@@ -100,7 +100,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         if (!card || r.status !== 200) { say((card && card.error) || 'spirit.card did not answer'); return; }
         window.spirit.requireScript('spirit/script.js').client.card.keep(card);
       });
-    }, function () { say('Info could not be loaded.'); });
+    }, function (e) { say((e && e.message) || 'Info could not be loaded.'); });
     loadRelays();
 
     return {

@@ -15,7 +15,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (window.spirit.requireScript) ['spirit/element/search/icon/row/script.js', 'spirit/element/search/script.js', 'spirit/element/icon/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
   var SET = 'spirit/iconSet.json';
 
-  var cache = Promise.all([window.spirit.requireScript('spirit/fs/script.js'), Promise.resolve(window.spirit.readyPromise)]);
+  var cache = Promise.all([window.spirit.requireScript('spirit/fs/script.js'), Promise.resolve(window.spirit.readyPromise)]).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
   function F() { var b = window.spirit.requireScript('spirit/fs/script.js'); return (b && b.client) || null; }
 
   var reading = null;
@@ -63,7 +63,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       off = function () { offRow(); offTree(); };
       make();
       if (!held()) load();
-    }, function () { if (!gone) host.textContent = 'The icons could not be loaded.'; });
+    }, function (e) { if (!gone) host.textContent = (e && e.message) || 'The icons could not be loaded.'; });
     function make() {
     list = window.spirit.requireScript('spirit/element/search/script.js').create(host, {
       search: function () { return Promise.resolve({ status: 200, body: { items: [], more: false } }); },

@@ -11,7 +11,7 @@
       if (m instanceof Error) throw m;
       if (gone) return;
       made = window.spirit.requireScript('spirit/element/joinList/script.js').create(container, {});
-    }).then(null, function () { if (!gone) container.textContent = 'Join could not be loaded.'; });
+    }).then(null, function (e) { if (!gone) container.textContent = (e && e.message) || 'Join could not be loaded.'; });
     return {
       destroy: function () {
         gone = true;

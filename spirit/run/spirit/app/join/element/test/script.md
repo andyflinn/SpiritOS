@@ -15,7 +15,7 @@ Its test is `./join.js`, on a bare window: joinList is a stand-in put on the pag
 - It places itself at `spirit.required.spirit.app.join.element`; no `spirit.shell.activateApp`, the old shell's way.
 - It requires `spirit/element/joinList/script.js` and nothing else, empties its container and makes joinList in it.
 - Destroy destroys joinList and empties its container; destroyed before joinList loads, nothing is made.
-- joinList refused, it says "Join could not be loaded."
+- joinList refused, it says its error, `spirit/element/joinList/script.js could not be loaded: <reason>` (goal/G49.75: a use finding its part's error writes the error's message in its place).
 
 ## What its test must try to break
 

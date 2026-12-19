@@ -12,7 +12,7 @@ judged in its rotate part (once `./nodeInfo-rotate.js`), the sections below.
   `callDialog` of the old shell.
 - **It loads what it uses itself** (rule/26), through `spirit.requireScript`: `spirit/element/changeMyLabel/script.js`,
   `changeMyDescription.js`, `joinForm.js`, `faceForm.js`, `rowForm.js` and `panel.js`; `spirit/element/rotateKey/script.js` only
-  when the dialog is opened. A part refused, it says *Info could not be loaded.*
+  when the dialog is opened. A part refused, it says that part's error, `<path> could not be loaded: <reason>` (goal/G49.75: a use finding its part's error writes the error's message in its place).
 - **What it needs, it gets itself** (Andy: *"every fucking element gets the interfaces it needs"*): the spirit object's
   branches (`spirit.required.spirit.node.api.card`, contact.search and contact.get, through `spirit.readyPromise` and `spirit.callOutcome`); no api, no
   `api.verb`, no `peerPost`.

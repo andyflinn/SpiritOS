@@ -14,7 +14,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
   if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/icons/script.js')).catch(function () {});
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/icon/row/script.js', 'spirit/element/rowForm/script.js',
-    'spirit/element/fieldInput/script.js', 'spirit/element/icon/script.js', 'spirit/element/panel/script.js', 'spirit/element/armingButton/script.js', 'spirit/app/icons/client/script.js'].map(function (p) { return S.requireScript(p); }));
+    'spirit/element/fieldInput/script.js', 'spirit/element/icon/script.js', 'spirit/element/panel/script.js', 'spirit/element/armingButton/script.js', 'spirit/app/icons/client/script.js'].map(function (p) { return S.requireScript(p); })).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
 
   function esc(s) { return S.escapeHtml ? S.escapeHtml(s) : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function words(text) { return String(text || '').split(',').map(function (w) { return w.trim(); }).filter(Boolean); }
@@ -93,7 +93,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
         details: function (row, key) { openIcon(String(key || (row && row.glyph) || '')); },
         empty: 'No icon matches.',
       });
-    }, function () { if (part('pane')) part('pane').textContent = 'Icons could not be loaded.'; });
+    }, function (e) { if (part('pane')) part('pane').textContent = (e && e.message) || 'Icons could not be loaded.'; });
 
     function add() {
       var glyph = String((container.querySelector('[data-icons="new-glyph"]') || {}).value || '').trim();

@@ -11,7 +11,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
   if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/testicle/row/script.js');
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/testicle/row/script.js', 'spirit/element/search/file/script.js',
-    'spirit/element/search/suite/script.js', 'spirit/app/testicle/script.js', 'spirit/element/testicleWords/script.js'].map(function (p) { return S.requireScript(p); }).concat([window.spirit.requireScript('spirit/app/testicle/script.js')]));
+    'spirit/element/search/suite/script.js', 'spirit/app/testicle/script.js', 'spirit/element/testicleWords/script.js'].map(function (p) { return S.requireScript(p); }).concat([window.spirit.requireScript('spirit/app/testicle/script.js')])).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
   parts.catch(function () {});
 
   function rowOfItem(i) {
@@ -121,7 +121,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
       scriptSel.addEventListener('change', again);
       suiteSel.addEventListener('change', again);
       ask({ text: '', result: 'red' }).then(null, function () {  });
-    }, function () { container.textContent = 'The tests could not be loaded.'; });
+    }, function (e) { container.textContent = (e && e.message) || 'The tests could not be loaded.'; });
 
     return {
       destroy: function () {

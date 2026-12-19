@@ -17,7 +17,7 @@ its wrapper part (below).
 - `create(container, opts)` empties the container and, once nodeInfo is loaded, makes
   `spirit.required.spirit.element.nodeInfo.create(container, { open })`, handing on `opts.open`, the stack its mounter opens layers in,
   and nothing else; made with no opts, nodeInfo gets no `open` and keeps its own stack.
-- nodeInfo refused, the container says *Info could not be loaded.*
+- nodeInfo refused, the container says its error, `spirit/element/nodeInfo/script.js could not be loaded: <reason>` (goal/G49.75: a use finding its part's error writes the error's message in its place).
 - `destroy()` destroys nodeInfo and empties the container; destroyed before nodeInfo loads, nothing is made.
 
 ## What its test must try to break

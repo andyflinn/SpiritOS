@@ -7,7 +7,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
   if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script/row/script.js');
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/script/row/script.js', 'spirit/app/testicle/script.js']
-    .map(function (p) { return S.requireScript(p); }).concat([window.spirit.requireScript('spirit/app/testicle/script.js')]));
+    .map(function (p) { return S.requireScript(p); }).concat([window.spirit.requireScript('spirit/app/testicle/script.js')])).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
   parts.catch(function () {});
 
   function rowsOf(body) {
@@ -51,7 +51,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
       });
       list.sort('name', 'asc');
       ask('').then(null, function () {  });
-    }, function () { container.textContent = 'The scripts could not be loaded.'; });
+    }, function (e) { container.textContent = (e && e.message) || 'The scripts could not be loaded.'; });
 
     return {
       destroy: function () {

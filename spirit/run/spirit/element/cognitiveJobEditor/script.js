@@ -11,7 +11,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') {
 var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/number/temperature/script.js', 'spirit/type/number/count/script.js'];
   var parts = null;
   function load() {
-    if (!parts) parts = Promise.all(['spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeEditor/script.js', 'spirit/fs/script.js'].concat(TYPES).map(function (p) { return window.spirit.requireScript(p); }));
+    if (!parts) parts = Promise.all(['spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeEditor/script.js', 'spirit/fs/script.js'].concat(TYPES).map(function (p) { return window.spirit.requireScript(p); })).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
     return parts;
   }
   load();
@@ -133,7 +133,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
         pick: function (r, key) { if (r && r.kind === 'file') edit(key); },
       });
       if (o.path) edit(String(o.path));
-    }, function () { box.textContent = 'The job editor could not be loaded.'; });
+    }, function (e) { box.textContent = (e && e.message) || 'The job editor could not be loaded.'; });
 
     return {
       destroy: function () {

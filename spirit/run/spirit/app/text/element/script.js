@@ -6,7 +6,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 (function () {
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all([window.spirit.requireScript('spirit/element/fstat/script.js'), window.spirit.requireScript('spirit/element/rowForm/script.js'), window.spirit.requireScript('spirit/element/search/file/script.js'),
-    window.spirit.requireScript('spirit/element/codeEditor/script.js'), window.spirit.requireScript('spirit/fs/script.js')]);
+    window.spirit.requireScript('spirit/element/codeEditor/script.js'), window.spirit.requireScript('spirit/fs/script.js')]).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
 
   function create(container, opts) {
     var o = opts || {};
@@ -82,7 +82,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         },
       });
       if (o.path) edit(String(o.path), o.words, o.line);
-    }, function () { box.textContent = 'Text could not be loaded.'; });
+    }, function (e) { box.textContent = (e && e.message) || 'Text could not be loaded.'; });
 
     return {
       destroy: function () {

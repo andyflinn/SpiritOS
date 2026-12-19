@@ -1,7 +1,7 @@
 'use strict';
 (function () {
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all([window.spirit.requireScript('spirit/element/fstat/script.js'), window.spirit.requireScript('spirit/element/search/file/script.js'), window.spirit.requireScript('spirit/element/icon/script.js')]);
+  var parts = Promise.all([window.spirit.requireScript('spirit/element/fstat/script.js'), window.spirit.requireScript('spirit/element/search/file/script.js'), window.spirit.requireScript('spirit/element/icon/script.js')]).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
 
   function tagFor(kind) { return kind === 'audio' ? 'audio' : kind === 'video' ? 'video' : 'img'; }
 
@@ -98,7 +98,7 @@
         },
       });
       if (o.path) { title({ file: String(o.path).split('/').pop(), icon: FS.iconOf(String(o.path)) }); shown = view(area, String(o.path)); }
-    }, function () { box.textContent = 'Media could not be loaded.'; });
+    }, function (e) { box.textContent = (e && e.message) || 'Media could not be loaded.'; });
     return {
       destroy: function () {
         gone = true;

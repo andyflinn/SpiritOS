@@ -6,7 +6,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); }
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/provider/offer/row/script.js', 'spirit/element/search/provider/offer/detail/script.js',
     'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', 'spirit/element/search/provider/script.js', BRANCH]
-    .map(function (p) { return window.spirit.requireScript(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
+    .map(function (p) { return window.spirit.requireScript(p); }).concat([Promise.resolve(window.spirit.readyPromise)])).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
 
   function iconPick(host, changed) {
     var at = document.createElement('span');
@@ -167,7 +167,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   function create(host, options) {
     var gone = false;
     var made = null;
-    parts.then(function () { if (!gone) made = mount(host, options || {}); }, function () { host.textContent = 'Pairings could not be loaded.'; });
+    parts.then(function () { if (!gone) made = mount(host, options || {}); }, function (e) { host.textContent = (e && e.message) || 'Pairings could not be loaded.'; });
     return { refresh: function () { if (made) made.refresh(); }, destroy: function () { gone = true; if (made) made.destroy(); made = null; host.innerHTML = ''; } };
   }
   module.exports = { create: create };

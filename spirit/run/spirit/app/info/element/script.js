@@ -12,7 +12,7 @@
       if (m instanceof Error) throw m;
       if (gone) return;
       made = window.spirit.requireScript('spirit/element/nodeInfo/script.js').create(container, { open: o.open });
-    }).then(null, function () { if (!gone) container.textContent = 'Info could not be loaded.'; });
+    }).then(null, function (e) { if (!gone) container.textContent = (e && e.message) || 'Info could not be loaded.'; });
     return {
       destroy: function () {
         gone = true;
