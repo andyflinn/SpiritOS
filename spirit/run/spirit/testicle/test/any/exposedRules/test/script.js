@@ -44,6 +44,8 @@ const SHADOW = plant('spirit/zzShadow/script.js', "'use strict';\nfunction a() {
 plant('spirit/zzVerb/script.js', "'use strict';\nmodule.exports = { 'script.search': function () {} };\n");
 const DOTTED = plant('spirit/zzDotted/script.js', "'use strict';\nconst V = " + load('spirit/zzVerb/script.js') + ";\nmodule.exports = { one: function () { return V['script.search']() && " + load('spirit/zzVerb/script.js') + "['script.search'](); } };\n");
 const DOTTED_PAST = plant('spirit/zzDottedPast/script.js', "'use strict';\nconst V = " + load('spirit/zzVerb/script.js') + ";\nmodule.exports = { one: function () { return V['script.gone'](); } };\n");
+const OUTSIDE = plant('spirit/zzOutside/script.js', "'use strict';\nconst W = " + load('spirit/zzWorldOnly/script.js') + ";\nconst C = " + load('spirit/element/markdownIt/zzLib.js') + ";\nmodule.exports = { one: function () { return W.anything() + C.whatever(); } };\n");
+plant('spirit/element/markdownIt/zzLib.js', "'use strict';\nmodule.exports = {};\n");
 const CALLED = plant('spirit/zzCalled/script.js', "'use strict';\nconst got = " + load('spirit/zzTool/script.js') + ".shown();\nmodule.exports = { one: function () { return got.whatever; } };\n");
 
 const judged = function (rel) { return RULE.judgeFile(rel, fs.readFileSync(path.join(RUN, rel), 'utf8'), RUN, exposedOf); };
@@ -90,10 +92,14 @@ test.run('judgeFile: a spirit path walked through a folder to a script placed de
 test.run('judgeFile: a dotted verb named by a string in brackets counts as that name: green when testicle files it, red when not', 0.6, async function () {
   return (await judged(DOTTED)) === true && (await judged(DOTTED_PAST)) === false && (await judged(COMPUTED)) === false;
 }, test.limit.quick);
+test.run('judgeFile: a use of a script the tree does not hold, or of a vendored one, is not judged here: green', 0.6, async function () {
+  return (await judged(OUTSIDE)) === true && (await judged(UNFILED)) === false;
+}, test.limit.quick);
 test.run('judgeFile: a name that holds the spirit object in one function and something else in another is no holder of the spirit object: green', 0.6, async function () {
   return (await judged(SHADOW)) === true;
 }, test.limit.quick);
 test.run('checks judges a script through testicle\'s filing on the node it runs with: a reach past what spirit/time exposes is red, its exposed local is green', 0.6, async function () {
+  plant('spirit/time/script.js', fs.readFileSync(path.join(spirit.runRoot, 'spirit/time/script.js'), 'utf8'));
   const good = plant('spirit/zzTimeGood/script.js', "'use strict';\nconst T = " + load('spirit/time/script.js') + ";\nmodule.exports = { one: function () { return T.local(1); } };\n");
   const bad = plant('spirit/zzTimeBad/script.js', "'use strict';\nconst T = " + load('spirit/time/script.js') + ";\nmodule.exports = { one: function () { return T.zzNotExposed(1); } };\n");
   const kept = [];

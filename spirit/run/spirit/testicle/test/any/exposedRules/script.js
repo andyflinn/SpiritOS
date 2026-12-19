@@ -122,7 +122,10 @@ function namesIn(path, entries) {
 }
 
 async function judgeFile(rel, text, run, exposedOf) {
-  const uses = usesOf(text, run).filter(function (u) { return u.path !== rel; });
+  const P = spirit.requireScript('spirit/path/script.js');
+  const fs = require('fs');
+  const path = require('path');
+  const uses = usesOf(text, run).filter(function (u) { return u.path !== rel && u.path !== CORE ? !P.isVendored(u.path) && fs.existsSync(path.join(run, u.path)) : u.path !== rel; });
   const seen = {};
   for (const u of uses) {
     if (!(u.path in seen)) seen[u.path] = await exposedOf(u.path);
