@@ -42,9 +42,13 @@ test.run('isValid throws for a step that starts with a digit: "1a", "spirit.2x",
   if (!T) return false;
   return ['1a', 'spirit.2x', 'a.1'].every(throws) || false;
 }, test.limit.quick);
-test.run('isValid throws for a dash, an underscore, a curly brace or an accented letter in a step: "bring-back", "a_b", "a.{b}", "spirit.café"', 0.4, function () {
+test.run('isValid throws for a dash, a curly brace, an accented letter or a step starting with an underscore: "bring-back", "a.{b}", "spirit.café", "spirit._a"', 0.4, function () {
   if (!T) return false;
-  return ['bring-back', 'a_b', 'a.{b}', 'spirit.café'].every(throws) || false;
+  return ['bring-back', 'a.{b}', 'spirit.café', 'spirit._a'].every(throws) || false;
+}, test.limit.quick);
+test.run('an upper-case constant with underscores passes, in the last step and before it: "spirit.MIME_TYPES", "spirit.type.string.hex.MAX_BYTES", "spirit.path.STAND_IN"', 0.4, function () {
+  if (!T) return false;
+  return ['spirit.MIME_TYPES', 'spirit.type.string.hex.MAX_BYTES', 'spirit.path.STAND_IN'].every(function (v) { return !throws(v); }) || false;
 }, test.limit.quick);
 test.run('a digit is allowed in the last step only, the leaf of a function, not in a folder step before it: "spirit.dir2.x", "a1.b" throw, "spirit.dir.base26" is valid', 0.4, function () {
   if (!T) return false;
