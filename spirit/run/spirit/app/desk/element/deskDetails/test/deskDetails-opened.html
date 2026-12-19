@@ -97,7 +97,7 @@ window.boxView = function () {
     var panel = document.getElementById('dd-panel');
     var cm = panel.querySelector('.CodeMirror');
     var box = cm || panel.querySelector('textarea');
-    var out = { codeMirror: !!cm, numbers: panel.querySelectorAll('.CodeMirror-linenumber').length };
+    var out = { codeMirror: !!cm, numbers: panel.querySelectorAll('.CodeMirror-linenumber').length, text: cm && cm.CodeMirror ? cm.CodeMirror.getValue() : null };
     var top = box ? box.getBoundingClientRect().top : 0;
     var above = '';
     panel.querySelectorAll('*').forEach(function (el) { if (!box.contains(el) && !el.children.length && el.getBoundingClientRect().bottom <= top + 1) above += ' ' + el.textContent; });

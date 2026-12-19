@@ -577,6 +577,12 @@ test.run('the box is a CodeMirror editor showing line numbers', 0.2, async funct
   const v = S.box = await pageAnswer('window.boxView()');
   return (!!v && v.codeMirror === true && v.numbers > 0) || false;
 }, test.limit.slow, { why: 'it opens the box panel and waits 1.2 s' });
+test.run('the editor holds the box\'s text, every line of it, the needle line among them', 0.2, function () {
+  if (!S.m) return false;
+  const v = S.box;
+  const want = Array(250).join('a box line\n') + 'the needle line\n' + Array(50).join('a box line\n');
+  return (!!v && v.text === want) || false;
+}, test.limit.quick);
 test.run('above the box stands its last stored version', 0.2, function () {
   if (!S.m) return false;
   const v = S.box;
