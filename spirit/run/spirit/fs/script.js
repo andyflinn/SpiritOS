@@ -1,5 +1,5 @@
 'use strict';
-if (typeof require === 'function') require('../script.js').requireScript('spirit/fs/client/script.js'); else window.spirit.requireScript('spirit/fs/client/script.js');
+spirit.requireScript('spirit/fs/client/script.js');
 module.exports = {
   node: 'spirit/fs/node/script.js',
   verbs: ['search', 'stat', 'load', 'save', 'delete'],

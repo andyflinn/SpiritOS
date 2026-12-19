@@ -26,6 +26,7 @@ const RUN = tools.run;
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }
 const REPO = path.join(RUN, '..', '..');
 const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const arg = String(ARGS[0] || '');
 let full = '';
 for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) {
@@ -49,7 +50,7 @@ function codeLinesMatching(rel, re, bare) {
 const OWN_NODE_MODULES_SKIP = /['"]node_modules['"]/;
 function elementRuleFiles() {
   return gitIn(RUN, ['ls-files']).filter(function (f) {
-    return /^spirit\//.test(f) && /\.(js|html|md|css|txt|json)$/.test(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(RUN, f));
+    return /^spirit\//.test(f) && /\.(js|html|md|css|txt|json)$/.test(f) && !isVendored(f) && fs.existsSync(path.join(RUN, f));
   });
 }
 function unquoted(rel, src) {

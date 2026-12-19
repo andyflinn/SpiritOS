@@ -18,12 +18,12 @@ const { execFileSync } = require('child_process');
 const RUN = tools.run;
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }
 const REPO = path.join(RUN, '..', '..');
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const arg = String(ARGS[0] || '');
 if (underTest(arg.replace(/\\/g, '/'))) return;
 
 function production(rel) {
-  return /\.js$/.test(rel) && !underTest(rel) && !VENDORED_FOLDERS.holds(rel);
+  return /\.js$/.test(rel) && !underTest(rel) && !isVendored(rel);
 }
 function excepted(rel) { return false; }
 

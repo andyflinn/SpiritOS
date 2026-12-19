@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const S = require(path.join(RUN, 'spirit', 'script.js'));
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const VENDORED_FOLDERS = S.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = S.requireScript('spirit/path/script.js').isVendored;
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/element/fstat/script.js';
 const FILE = path.join(RUN, SUBJECT);
@@ -16,7 +16,7 @@ const settle = async function () { for (let i = 0; i < 20; i++) await new Promis
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, ''); } catch (e) { return ''; } }
 function filesUnder(dir) {
   const out = [];
-  (function walk(d) { (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []).forEach(function (e) { if (VENDORED_FOLDERS.holds(path.join(d, e.name)) || e.name === 'state' || e.name === 'agents') return; const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else out.push(p); }); }(dir));
+  (function walk(d) { (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []).forEach(function (e) { if (isVendored(path.join(d, e.name)) || e.name === 'state' || e.name === 'agents') return; const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else out.push(p); }); }(dir));
   return out;
 }
 function codeNaming(re) {

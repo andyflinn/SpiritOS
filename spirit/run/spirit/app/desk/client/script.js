@@ -8,8 +8,8 @@
   var DOORS = 'deskDoors';
   var DOOR_RUNS = 'deskDoorRuns';
   var cache = typeof module !== 'undefined' && module && module.exports && typeof require === 'function'
-    ? require('../../../script.js').requireScript('spirit/app/desk/client/cacheRules/script.js').rules({ items: ITEMS, parts: PARTS, state: STATE }) : null;
-  var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;
+    ? spirit.requireScript('spirit/app/desk/client/cacheRules/script.js').rules({ items: ITEMS, parts: PARTS, state: STATE }) : null;
+  var D = typeof require === 'function' ? spirit.requireScript('spirit/client/script.js') : given;
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.app.desk', function (HOME) {
     var V = HOME;

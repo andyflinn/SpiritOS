@@ -1,5 +1,4 @@
 'use strict';
-const spirit = require('../../../../script.js');
 
 const JOB = spirit.requireScript('spirit/job/run/script.js');
 

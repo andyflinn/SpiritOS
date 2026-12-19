@@ -68,12 +68,13 @@ function checks(scriptPath, tools) {
   const RUN = tools.run;
   const REPO = path.join(RUN, '..', '..');
   const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+  const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
   const asRun = function (f) { return f.indexOf('spirit/run/') === 0 ? f.slice('spirit/run/'.length) : f; };
   const inRepo = function (f) { return fs.existsSync(path.join(RUN, f)) ? path.join(RUN, f) : path.join(REPO, f); };
   const documents = function () {
     let out = '';
     try { out = require('child_process').execFileSync('git', ['ls-files', '--', '*.md'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return null; }
-    const docs = out.split('\n').filter(Boolean).filter(function (f) { return !NOT_JUDGED_DOC.test(f); }).map(asRun).filter(function (f) { return !(vendored && vendored.holds(f)) && fs.existsSync(inRepo(f)); });
+    const docs = out.split('\n').filter(Boolean).filter(function (f) { return !NOT_JUDGED_DOC.test(f); }).map(asRun).filter(function (f) { return !(vendored && isVendored(f)) && fs.existsSync(inRepo(f)); });
     return docs.length ? docs : null;
   };
   const FORBIDS = tools.forbids || {};
@@ -96,7 +97,7 @@ function checks(scriptPath, tools) {
   const scripts = function () {
     let out = '';
     try { out = require('child_process').execFileSync('git', ['ls-files', '--', '*.js'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return null; }
-    const all = out.split('\n').filter(Boolean).map(asRun).filter(function (f) { return !(vendored && vendored.holds(f)) && fs.existsSync(inRepo(f)); });
+    const all = out.split('\n').filter(Boolean).map(asRun).filter(function (f) { return !(vendored && isVendored(f)) && fs.existsSync(inRepo(f)); });
     return all.length ? all : null;
   };
   test.over('every path a comment names stands in the repository', 0.6, scripts, function (f) {

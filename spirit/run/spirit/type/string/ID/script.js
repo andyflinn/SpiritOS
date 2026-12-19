@@ -1,5 +1,4 @@
 'use strict';
-if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../script.js');
 (function (root) {
   var KEY = /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/;
   function no(why) { throw new Error(why); }

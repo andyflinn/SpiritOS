@@ -307,7 +307,7 @@ function chApplyStyle() {
 
 var chElements = Promise.all(['spirit/element/search/contact/script.js', 'spirit/app/chat/element/contactLabel/script.js', 'spirit/element/fieldInput/script.js'].map(function (p) { return keepAnswer(p); }));
 
-function chCreate(container) {
+function create(container) {
   var gone = false;
   chElements.then(function () { if (!gone) chMount(container); }, function () { container.textContent = 'Chat could not be loaded.'; });
   return { destroy: function () {
@@ -570,6 +570,6 @@ function chMount(container) {
     }, function () {  });
 }
 
-  module.exports = { create: chCreate };
+  module.exports = { create: create };
 }());
 }());

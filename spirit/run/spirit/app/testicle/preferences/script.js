@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 const fs = require('fs');
 
 const DEFAULTS = { interactive: true, scriptJson: false, labsHeld: false };

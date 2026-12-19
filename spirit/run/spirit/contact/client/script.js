@@ -3,7 +3,7 @@
   var OUT = out || {};
   if (!out && typeof module !== 'undefined' && module) module.exports = OUT;
   var CONTACTS = 'contacts';
-  var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;
+  var D = typeof require === 'function' ? spirit.requireScript('spirit/client/script.js') : given;
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.contact', function (HOME) {
     var spoke = Object.create(null);

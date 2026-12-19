@@ -12,7 +12,7 @@ let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/word/test/script/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/word/test/script'), { recursive: true, force: true }); } catch (e) {  } });
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
-const VENDORED_FOLDERS = LOADER.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = LOADER.requireScript('spirit/path/script.js').isVendored;
 
 const HARD = (function () {
   let src = '';
@@ -76,7 +76,7 @@ test.run('word.js runs from a scratch copy of the run tree with word.json files 
   const SKIP = ['relay-state', 'app-state', 'media', 'published', 'test'];
   fs.cpSync(RUN, W.run, { recursive: true, filter: function (src) {
     const rel = path.relative(RUN, src).split(path.sep);
-    return !(rel.length === 1 && SKIP.indexOf(rel[0]) !== -1) && !VENDORED_FOLDERS.holds(path.relative(RUN, src)) && rel.indexOf('state') === -1;
+    return !(rel.length === 1 && SKIP.indexOf(rel[0]) !== -1) && !isVendored(path.relative(RUN, src)) && rel.indexOf('state') === -1;
   } });
   plant('app/table/add', ['item']);
   plant('app/table', ['thing']);
@@ -272,7 +272,7 @@ test.run('no key but a to z lands in the word file', 0.2, function () {
 const SPIRIT = path.join(RUN, 'spirit');
 function walk(dir, rel, out) {
   fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
-    if (VENDORED_FOLDERS.holds(path.join(dir, e.name)) || e.name === 'test' || (rel === '' && e.name === 'state')) return;
+    if (isVendored(path.join(dir, e.name)) || e.name === 'test' || (rel === '' && e.name === 'state')) return;
     const r = rel ? rel + '/' + e.name : e.name;
     out.push({ rel: r, dir: e.isDirectory(), name: e.name });
     if (e.isDirectory()) walk(path.join(dir, e.name), r, out);

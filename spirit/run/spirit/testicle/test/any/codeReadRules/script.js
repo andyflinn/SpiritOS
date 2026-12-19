@@ -50,9 +50,9 @@ function checks(scriptPath, tools) {
   const fs = require('fs');
   const path = require('path');
   const asked = String(scriptPath || '').split(path.sep).join('/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
-  const VENDORED = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+  const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
   const production = function (rel) {
-    return /\.js$/.test(rel) && !underTest(rel) && !VENDORED.holds(rel);
+    return /\.js$/.test(rel) && !underTest(rel) && !isVendored(rel);
   };
   const reads = function (rel) {
     let text = '';

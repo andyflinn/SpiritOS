@@ -29,7 +29,7 @@ function contactsRefresh() {
 var contactsParts = Promise.all([keepAnswer('spirit/element/search/contact/list/script.js'), keepAnswer('spirit/element/icon/script.js'), keepAnswer('spirit/element/panel/script.js'), keepAnswer('spirit/element/fieldInput/script.js')]);
 if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/URL/script.js'); }
 
-function contactCreate(container, options) {
+function create(container, options) {
     var gone = false;
     var o = options || {};
     var stack = null;
@@ -92,5 +92,5 @@ function contactCreate(container, options) {
     };
 }
 
-  module.exports = { create: contactCreate };
+  module.exports = { create: create };
 }());

@@ -575,7 +575,7 @@
       if (tiles && l && typeof l.focus === 'function') l.focus();
       if (dropdown) { if (l && typeof l.focus === 'function') l.focus(); if (byKey[currentKey]) paintField(byKey[currentKey].row); }
     }
-    function setSort(field, direction) {
+    function sort(field, direction) {
       if (!field) { sortBy = null; draw(); return; }
       sortBy = { field: field, direction: direction === 'desc' ? 'desc' : 'asc' };
       draw();
@@ -637,7 +637,7 @@
       var th = typeof t.closest === 'function' ? t.closest('th[data-sort]') : null;
       if (th) {
         var field = th.getAttribute('data-sort');
-        setSort(field, sortBy && sortBy.field === field && sortBy.direction === 'asc' ? 'desc' : 'asc');
+        sort(field, sortBy && sortBy.field === field && sortBy.direction === 'asc' ? 'desc' : 'asc');
         return;
       }
       var name = typeof t.getAttribute === 'function' ? t.getAttribute('data-filter') : null;
@@ -701,7 +701,7 @@
     self.redraw = function () { draw(); };
     self.words = function () { return words(); };
     self.ask = function (verb, args) { return lend(verb, args); };
-    self.sort = setSort;
+    self.sort = sort;
     self.press = function (key) { if (key != null && byKey[key]) pressRow(byKey[key]); };
     self.destroy = function () {
       live = false;

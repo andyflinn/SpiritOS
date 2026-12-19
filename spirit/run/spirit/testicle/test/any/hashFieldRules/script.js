@@ -11,7 +11,7 @@ function checks(scriptPath, tools) {
   const fs = require('fs');
   const path = require('path');
   const asked = String(scriptPath || '').split(path.sep).join('/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
-  const VENDORED = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+  const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
   const HEX = 'spirit/type/string/hex/script.js';
   const isHash = function (name) { return /hash/i.test(String(name)); };
   const typedHex = function (t) { return typeof t === 'string' && t.replace(/\?$/, '') === HEX; };
@@ -22,14 +22,14 @@ function checks(scriptPath, tools) {
       try { names = fs.readdirSync(path.join(RUN, ...dir.split('/')), { withFileTypes: true }); } catch (e) { return; }
       names.forEach(function (d) {
         const rel = dir + '/' + d.name;
-        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED.holds(rel)) down(rel); }
+        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !isVendored(rel)) down(rel); }
         else if (accept(rel)) out.push(rel);
       });
     }('spirit'));
     return out.sort();
   };
   const verbFields = function (rel) {
-    if (/(^|\/)(test|state)\//.test(rel) || VENDORED.holds(rel)) return null;
+    if (/(^|\/)(test|state)\//.test(rel) || isVendored(rel)) return null;
     let v = null;
     try { v = JSON.parse(fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8')); } catch (e) { return null; }
     if (!v || typeof v !== 'object') return null;

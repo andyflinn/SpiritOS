@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 const readline = require('readline');
 const command = spirit.requireScript('spirit/console/command/script.js');
 

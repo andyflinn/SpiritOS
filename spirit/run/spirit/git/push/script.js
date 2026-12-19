@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 
 
 const fs = require('fs');
@@ -23,7 +22,7 @@ function rebaseInProgress(repo) {
 
 const MAX_PUSH_TRIES = 3;
 
-function pushorigin(opts) {
+function push(opts) {
   const repo = opts && opts.repo;
   if (!repo) return Promise.resolve({ ok: false, reason: 'repo is required' });
   const branch = currentBranch(repo);
@@ -66,4 +65,4 @@ function pushorigin(opts) {
   return answer({ ok: false, reason: 'push failed after ' + MAX_PUSH_TRIES + ' tries (likely a persistent race): ' + lastReason });
 }
 
-module.exports = { push: pushorigin };
+module.exports = { push: push };

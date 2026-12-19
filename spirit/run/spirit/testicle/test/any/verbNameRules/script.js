@@ -11,10 +11,10 @@ function checks(scriptPath, tools) {
   const fs = require('fs');
   const path = require('path');
   const asked = String(scriptPath || '').split(path.sep).join('/').replace(/^\.\//, '').replace(/^spirit\/run\//, '');
-  const VENDORED = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+  const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
   const WORD = SPIRIT.requireScript('spirit/type/string/word/script.js');
   const requestOf = function (rel) {
-    if (!/\.json$/.test(rel) || /(^|\/)(test|state)\//.test(rel) || VENDORED.holds(rel)) return null;
+    if (!/\.json$/.test(rel) || /(^|\/)(test|state)\//.test(rel) || isVendored(rel)) return null;
     let v = null;
     try { v = JSON.parse(fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8')); } catch (e) { return null; }
     return v && typeof v === 'object' && !Array.isArray(v) ? SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(v.request) : null;
@@ -46,7 +46,7 @@ function checks(scriptPath, tools) {
     const subs = function (rel) {
       let names = [];
       try { names = fs.readdirSync(path.join(RUN, ...rel.split('/')), { withFileTypes: true }); } catch (e) { return []; }
-      return names.filter(function (d) { return d.isDirectory() && d.name !== 'test' && d.name !== 'state' && !VENDORED.holds(rel + '/' + d.name); }).map(function (d) { return d.name; });
+      return names.filter(function (d) { return d.isDirectory() && d.name !== 'test' && d.name !== 'state' && !isVendored(rel + '/' + d.name); }).map(function (d) { return d.name; });
     };
     (function walk(dir) {
       subs(dir).forEach(function (name) {
@@ -74,7 +74,7 @@ function checks(scriptPath, tools) {
       try { names = fs.readdirSync(path.join(RUN, ...dir.split('/')), { withFileTypes: true }); } catch (e) { return; }
       names.forEach(function (d) {
         const rel = dir + '/' + d.name;
-        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED.holds(rel)) walk(rel); }
+        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !isVendored(rel)) walk(rel); }
         else if (d.name === 'script.js' && namesOf(rel)) out.push(rel);
       });
     }('spirit'));
@@ -110,7 +110,7 @@ function checks(scriptPath, tools) {
       }
       names.forEach(function (d) {
         const rel = dir + '/' + d.name;
-        if (d.isDirectory() && d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED.holds(rel)) walk(rel);
+        if (d.isDirectory() && d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !isVendored(rel)) walk(rel);
       });
     }('spirit'));
     return out.length ? out.sort() : null;

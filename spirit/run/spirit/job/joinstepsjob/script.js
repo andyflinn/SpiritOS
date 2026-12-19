@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 
 
 const auth = spirit.requireScript('spirit/relayAuth/script.js');

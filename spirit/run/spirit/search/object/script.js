@@ -4,7 +4,7 @@
 
 
 var stringMatch = typeof require === 'function'
-  ? require('../../script.js').requireScript('spirit/search/string/script.js').probabilityStringMatch
+  ? spirit.requireScript('spirit/search/string/script.js').probabilityStringMatch
   : null;
 if (!stringMatch && typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') {
   Promise.resolve(window.spirit.requireScript('spirit/search/string/script.js')).then(function (got) { stringMatch = got && got.probabilityStringMatch; }, function () {  });

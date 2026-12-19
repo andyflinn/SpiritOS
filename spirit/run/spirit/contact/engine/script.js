@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 
 
 const nodeCard = spirit.requireScript('spirit/nodeCard/script.js');

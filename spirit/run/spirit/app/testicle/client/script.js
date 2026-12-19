@@ -5,10 +5,10 @@
   var TABLES = ['script', 'suite', 'testicle'];
   var MONITOR = 'monitor/now';
   var PREFERENCES = 'preferences/now';
-  var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;
+  var D = typeof require === 'function' ? spirit.requireScript('spirit/client/script.js') : given;
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   var WORDS = null;
-  var asked = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/element/testicleWords/script.js') : window.spirit.requireScript('spirit/element/testicleWords/script.js');
+  var asked = spirit.requireScript('spirit/element/testicleWords/script.js');
   if (asked && typeof asked.then === 'function') asked.then(function (w) { WORDS = w; }, function () {  }); else WORDS = asked;
   function shown(p) { return WORDS && typeof WORDS.name === 'function' ? WORDS.name(p) : String(p == null ? '' : p); }
   D.makeStore(OUT, 'spirit.app.testicle', function (HOME) {

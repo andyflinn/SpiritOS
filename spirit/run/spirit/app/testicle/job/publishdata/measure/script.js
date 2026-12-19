@@ -1,7 +1,6 @@
 'use strict';
 
 
-require('../../../../../script.js');
 const fs = require('fs');
 const net = require('net');
 const path = require('path');

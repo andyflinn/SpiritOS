@@ -1,5 +1,4 @@
 'use strict';
-require('../script.js');
 
 
 var DEFAULT_MAX = 256;

@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 
 
 
@@ -10,7 +9,7 @@ function refusal(code, error) {
 const path = require('path');
 const fs = require('fs');
 const RUN_ROOT = path.join(__dirname, '..', '..', '..');
-const S = require('../../script.js');
+const S = spirit;
 const limits = S.requireScript('spirit/limits/script.js');
 const listLimiter = S.requireScript('spirit/listLimiter/script.js');
 const appServer = S.requireScript('spirit/server/app/script.js');

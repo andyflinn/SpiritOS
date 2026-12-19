@@ -8,7 +8,7 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 
 const FILE = path.join(__dirname, '..', 'script.js');
 
-function node(tag) {
+function createElement(tag) {
   const n = { tagName: tag, className: '', textContent: '', hidden: false, value: '', type: '', children: [], parentNode: null,
     isConnected: undefined, listeners: {} };
   n.appendChild = function (c) { c.parentNode = n; n.children.push(c); return c; };
@@ -19,8 +19,8 @@ function node(tag) {
   n.focus = function () {}; n.select = function () {};
   return n;
 }
-const doc = node('#document');
-doc.createElement = node;
+const doc = createElement('#document');
+doc.createElement = createElement;
 doc.removeEventListener = function (t, fn) { doc.listeners[t] = (doc.listeners[t] || []).filter(function (x) { return x !== fn; }); };
 global.document = doc;
 
@@ -44,7 +44,7 @@ window.spirit.requireScript = function (p) {
   return Promise.reject(new Error('no stand-in for ' + p));
 };
 let made = null;
-const make = function (o) { return made.create(node('div'), o); };
+const make = function (o) { return made.create(createElement('div'), o); };
 const tick = function () { return new Promise(function (r) { setTimeout(r, 0); }); };
 const textOf = function (root) { return root.children[0].textContent; };
 const whyOf = function (root) { return root.children[root.children.length - 1].textContent; };
@@ -58,7 +58,7 @@ test.run('it registers spirit.app.chat.element.contactLabel with a create, and c
   return (made && typeof made.create === 'function' && (((window.spirit.app || {}).chat || {}).element || {}).contactLabel === made && !('createContactLabel' in window.spirit)) ? true : false;
 }, test.limit.quick);
 test.run('create appends the label to the container it is given and answers it', 0.2, function () {
-  box = node('div');
+  box = createElement('div');
   boxed = made.create(box, { key: 'KA', caption: 'Anna' });
   return (box.children.length === 1 && box.children[0] === boxed && boxed.parentNode === box) ? true : false;
 }, test.limit.quick);

@@ -1,5 +1,4 @@
 'use strict';
-if (typeof module === 'object' && module && module.exports && typeof require === 'function') require('../../../../../script.js');
 (function (root) {
   var S0 = root && root.spirit;
   var DESC = null;

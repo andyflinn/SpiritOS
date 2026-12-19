@@ -1,5 +1,4 @@
 'use strict';
-const spirit = require('../../../../script.js');
 const fs = require('fs');
 const crypto = require('crypto');
 

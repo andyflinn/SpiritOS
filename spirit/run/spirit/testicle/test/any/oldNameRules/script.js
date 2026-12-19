@@ -25,8 +25,9 @@ if (!String(ARGS[0] || '')) {
   const shPath = require('path');
   const productCode = function () {
     const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+    const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
     return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
-      .filter(function (f) { return /\.js$/.test(f) && !underTest(f) && !(vendored && vendored.holds(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
+      .filter(function (f) { return /\.js$/.test(f) && !underTest(f) && !(vendored && isVendored(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };
   const codeText = function (f) {
     let t = '';
@@ -73,7 +74,8 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
     const old = '/' + ['api', ''].join('/');
     apiHits = grepped(['-I', '-E', '(^|[^:/])' + old.replace(/\//g, '\\/') + '(spirit|relay/)']);
     const vendoredFolders = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
-    return repoFiles().map(asRun).filter(function (f) { return !vendoredFolders.holds(f); });
+    const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
+    return repoFiles().map(asRun).filter(function (f) { return !isVendored(f); });
   }, function (f) { return !apiHits.has(f); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   const word = ['desk', 'Verify'].join('');
   let verifierHits = new Set();
@@ -87,7 +89,7 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
   test.over('no tracked file names one of the six folders in mixed case, by path or by content', 0.4, function () {
     sixHits = grepped(['-I', '-F'].concat(SIX.reduce(function (a, n) { return a.concat(['-e', n]); }, [])));
     const vendoredFolders = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
-    return repoFiles().map(asRun).filter(function (f) { return !vendoredFolders.holds(f); });
+    return repoFiles().map(asRun).filter(function (f) { return !isVendored(f); });
   }, function (f) { return (!sixHits.has(f) || quotedOnly(f, function (t) { return SIX.some(function (n) { return t.indexOf(n) !== -1; }); })) && !SIX.some(function (n) { return f.indexOf(n) !== -1; }); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   const OWN_RULE = ['spirit/testicle/test/any/oldNameRules/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.md', 'spirit/testicle/test/any/oldNameRules/test/script.json'];
   const aside = function (f) { return OWN_RULE.indexOf(f) !== -1 || f.indexOf('spirit/element/codeMirror/') === 0; };

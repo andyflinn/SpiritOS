@@ -1,11 +1,10 @@
 'use strict';
 (function () {
-if (typeof require === 'function') require('../../script.js');
 
 
 var PEER_FILE_HEX = '0123456789abcdef';
 
-function peerFileNameFromKey(publicKey) {
+function nameFromKey(publicKey) {
   var key = String(publicKey == null ? '' : publicKey);
   if (!key) return '';
   var out = '';
@@ -22,7 +21,7 @@ function peerFileNameFromKey(publicKey) {
   return out;
 }
 
-function peerFileKeyFromName(name) {
+function keyFromName(name) {
   var n = String(name == null ? '' : name).trim().toLowerCase();
   if (!n) return '';
   if (!/^[0-9a-f]+$/.test(n) || n.length % 2 !== 0) return '';
@@ -42,14 +41,14 @@ function peerFileKeyFromName(name) {
 
 var PEER_FILE_PREFIX = 'peerfile-';
 
-function peerFileFileName(publicKey, extension) {
-  var name = peerFileNameFromKey(publicKey);
+function fileName(publicKey, extension) {
+  var name = nameFromKey(publicKey);
   if (!name) return '';
   var ext = extension === undefined ? '.json' : String(extension || '');
   return PEER_FILE_PREFIX + name + ext;
 }
 
-function peerFileKeyFromFileName(fileName, extension) {
+function keyFromFileName(fileName, extension) {
   var f = String(fileName == null ? '' : fileName);
   var ext = extension === undefined ? '.json' : String(extension || '');
   if (ext && f.slice(-ext.length).toLowerCase() === ext.toLowerCase()) {
@@ -58,24 +57,24 @@ function peerFileKeyFromFileName(fileName, extension) {
   if (f.slice(0, PEER_FILE_PREFIX.length).toLowerCase() === PEER_FILE_PREFIX) {
     f = f.slice(PEER_FILE_PREFIX.length);
   }
-  return peerFileKeyFromName(f);
+  return keyFromName(f);
 }
 
 if (typeof process !== 'undefined' && process.versions && process.versions.node) {
   module.exports = {
     PREFIX: PEER_FILE_PREFIX,
-    nameFromKey: peerFileNameFromKey,
-    keyFromName: peerFileKeyFromName,
-    fileName: peerFileFileName,
-    keyFromFileName: peerFileKeyFromFileName,
+    nameFromKey: nameFromKey,
+    keyFromName: keyFromName,
+    fileName: fileName,
+    keyFromFileName: keyFromFileName,
   };
 } else if (typeof window !== 'undefined') {
   if (typeof module !== 'undefined' && module) module.exports = {
     PREFIX: PEER_FILE_PREFIX,
-    nameFromKey: peerFileNameFromKey,
-    keyFromName: peerFileKeyFromName,
-    fileName: peerFileFileName,
-    keyFromFileName: peerFileKeyFromFileName,
+    nameFromKey: nameFromKey,
+    keyFromName: keyFromName,
+    fileName: fileName,
+    keyFromFileName: keyFromFileName,
   };
 }
 }());

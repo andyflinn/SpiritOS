@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 
 
 function nameOf(host, faceDomain) {

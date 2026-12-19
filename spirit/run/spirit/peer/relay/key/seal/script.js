@@ -1,5 +1,4 @@
 'use strict';
-require('../../../../script.js');
 
 
 const relayKeys = spirit.requireScript('spirit/peer/relay/key/script.js');

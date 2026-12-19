@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 
 const PAYLOAD_MAX = spirit.requireScript('spirit/limits/script.js').PAYLOAD_MAX;
 const JOB = String(process.env.SPIRIT_JOB_ID || '');

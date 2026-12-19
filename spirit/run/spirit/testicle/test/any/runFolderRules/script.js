@@ -24,7 +24,7 @@ const path = require('path');
 const RUN = tools.run;
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }
 const REPO = path.join(RUN, '..', '..');
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const arg = String(ARGS[0] || '');
 let full = '';
 for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) {
@@ -36,7 +36,7 @@ function namesProcess(f) { try { return PROCESS_NAMED.test(unforbidden(f, fs.rea
 function processFiles() {
   const tracked = require('child_process').execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n');
   return tracked.filter(function (f) {
-    return /\.(js|html|json)$/.test(f) && !underTest(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(RUN, f));
+    return /\.(js|html|json)$/.test(f) && !underTest(f) && !isVendored(f) && fs.existsSync(path.join(RUN, f));
   });
 }
 const OLD_TEST = 'spirit/run/' + 'test/';
@@ -62,7 +62,7 @@ function every() {
   }, test.limit.quick);
   test.run('the files are read, tests and documents included', 0.2, function () {
     E.files = gitIn(RUN, ['ls-files']).filter(function (f) {
-      return /\.(js|md|html|json)$/.test(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(RUN, f));
+      return /\.(js|md|html|json)$/.test(f) && !isVendored(f) && fs.existsSync(path.join(RUN, f));
     });
     return E.files.length > 0 || false;
   }, test.limit.quick);

@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const NODE = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { providedNode, until } = NODE;
@@ -123,7 +123,7 @@ const filesIn = function (dir, keep) {
   (function walk(d) {
     let l = [];
     try { l = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
-    l.forEach(function (e) { const f = path.join(d, e.name); if (e.isDirectory()) { if (!VENDORED_FOLDERS.holds(f) && e.name !== '.git') walk(f); } else if (!keep || keep(f)) out.push(f); });
+    l.forEach(function (e) { const f = path.join(d, e.name); if (e.isDirectory()) { if (!isVendored(f) && e.name !== '.git') walk(f); } else if (!keep || keep(f)) out.push(f); });
   }(dir));
   return out;
 };

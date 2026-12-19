@@ -15,7 +15,7 @@ const path = require('path');
 const RUN = tools.run;
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }
 const REPO = path.join(RUN, '..', '..');
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const arg = String(ARGS[0] || '');
 let full = '';
 for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) {
@@ -31,7 +31,7 @@ function every() {
     let files = [];
     try { files = require('child_process').execFileSync('git', ['ls-files', '-z', '--', 'spirit/run/spirit'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter(Boolean); } catch (e) { return false; }
     if (!files.length) return false;
-    return !files.some(function (f) { const r = f.replace(/^spirit\/run\//, ''); return !VENDORED_FOLDERS.holds(r) && namesOf(r).some(function (n) { return OLD_NAME.test(n); }); }) || false;
+    return !files.some(function (f) { const r = f.replace(/^spirit\/run\//, ''); return !isVendored(r) && namesOf(r).some(function (n) { return OLD_NAME.test(n); }); }) || false;
   }, test.limit.quick);
   test.run('under spirit/element/search/ every name is a word, and every folder sits beside its <name>.js', 0.4, function () {
     const at = path.join(RUN, 'spirit', 'element', 'search');
@@ -42,7 +42,7 @@ function every() {
 }
 
 function oneFile() {
-  if (/^spirit\/.+\.js$/.test(rel) && !VENDORED_FOLDERS.holds(rel)) {
+  if (/^spirit\/.+\.js$/.test(rel) && !isVendored(rel)) {
     test.run('its file is named by its word, never by an old search part name', 0.4, function () {
       return !OLD_NAME.test(path.basename(rel, '.js')) || false;
     }, test.limit.quick);
@@ -57,7 +57,7 @@ function oneFile() {
   }
   const OLD_SEARCH = ['StringMatch', 'StringObjectMatch', 'Bucket'].map(function (w) { return 'probability' + w; });
   const OLD_SEARCH_RE = new RegExp('\\b(?:' + OLD_SEARCH.join('|') + ')\\.js\\b');
-  if (/^spirit\/.+\.js$/.test(rel) && !VENDORED_FOLDERS.holds(rel)) {
+  if (/^spirit\/.+\.js$/.test(rel) && !isVendored(rel)) {
     test.run('its file is not one of the three old probability files', 0.4, function () {
       return OLD_SEARCH.indexOf(path.basename(rel, '.js')) === -1 || false;
     }, test.limit.quick);

@@ -13,7 +13,7 @@ const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolde
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/testicle/testReport/test/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/testicle/testReport/test'), { recursive: true, force: true }); } catch (e) {  } });
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 
 const REPORTER_FROM = function (depth) { return "require(require('path').join(__dirname, " + new Array(depth + 1).join("'..', ") + "'spirit', 'testicle', 'testReport', 'script.js'))"; };
 const PROBE = [
@@ -150,7 +150,7 @@ function probeTree(port) {
     fs.mkdirSync(to, { recursive: true });
     fs.readdirSync(from, { withFileTypes: true }).forEach(function (d) {
       const f = path.join(from, d.name);
-      if (SKIP.indexOf(d.name) !== -1 || VENDORED_FOLDERS.holds(f)) return;
+      if (SKIP.indexOf(d.name) !== -1 || isVendored(f)) return;
       if (d.isDirectory()) copy(f, path.join(to, d.name));
       else if (d.isFile() && /\.(js|json)$/.test(d.name)) fs.copyFileSync(f, path.join(to, d.name));
     });

@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 Promise.resolve(spirit.requireScript('spirit/fs/script.js')).then(null, function () {  });
 const D = spirit.requireScript('spirit/client/script.js');
 

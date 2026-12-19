@@ -29,7 +29,7 @@ function appliesTo(scriptPath) {
 function checks(scriptPath, tools) {
   const test = tools.test;
   const RUN = tools.run;
-  const VENDORED = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+  const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
   function rootOf() {
     try { return gitOnce(tools, ['rev-parse', '--show-toplevel'], { cwd: RUN, encoding: 'utf8' }).trim(); }
     catch (e) { return path.join(RUN, '..', '..'); }
@@ -37,7 +37,7 @@ function checks(scriptPath, tools) {
   const ROOT = rootOf();
   const runRel = path.relative(ROOT, RUN).split(path.sep).join('/');
   const RUN_PREFIX = runRel ? runRel + '/' : '';
-  function spared(repoRel) { return VENDORED.holds(repoRel) || /(^|\/)node_modules\//.test(repoRel); }
+  function spared(repoRel) { return isVendored(repoRel) || /(^|\/)node_modules\//.test(repoRel); }
   function fileHolds(abs) {
     let text = '';
     try { text = fs.readFileSync(abs, 'utf8'); } catch (e) { return false; }

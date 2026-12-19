@@ -1,5 +1,4 @@
 'use strict';
-require('../script.js');
 
 
 var TRUE = true;

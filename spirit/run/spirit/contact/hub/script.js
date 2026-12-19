@@ -1,18 +1,17 @@
 'use strict';
 
-require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { URL } = require('url');
-const auth = require('../../script.js').requireScript('spirit/relayAuth/script.js');
-const ownerBadge = require('../../script.js').requireScript('spirit/contact/ownerBadge/script.js');
-const contactBook = require('../../script.js').requireScript('spirit/contact/engine/script.js');
-const relayKeys = require('../../script.js').requireScript('spirit/peer/relay/key/script.js');
-const seenPeers = require('../../script.js').requireScript('spirit/seenPeers/script.js');
-const nodeSettings = require('../../script.js').requireScript('spirit/nodeSettings/script.js');
-const spiritErrors = require('../../script.js').requireScript('spirit/error/script.js');
-const arrivals = require('../../script.js').requireScript('spirit/peer/arrivals/script.js');
-const nodeStore = require('../../script.js').requireScript('spirit/nodeStore/script.js');
+const auth = spirit.requireScript('spirit/relayAuth/script.js');
+const ownerBadge = spirit.requireScript('spirit/contact/ownerBadge/script.js');
+const contactBook = spirit.requireScript('spirit/contact/engine/script.js');
+const relayKeys = spirit.requireScript('spirit/peer/relay/key/script.js');
+const seenPeers = spirit.requireScript('spirit/seenPeers/script.js');
+const nodeSettings = spirit.requireScript('spirit/nodeSettings/script.js');
+const spiritErrors = spirit.requireScript('spirit/error/script.js');
+const arrivals = spirit.requireScript('spirit/peer/arrivals/script.js');
+const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 const shadows = new Map();
 function shadow(rootDir) {
   const key = path.resolve(rootDir);
@@ -37,13 +36,13 @@ function learnPresence(rootDir, toKey, answer) {
   try { shadow(rootDir).note(toKey, { present: present }); }
   catch (e) {  }
 }
-const peerFile = require('../../script.js').requireScript('spirit/peer/file/script.js');
-const nodeCard = require('../../script.js').requireScript('spirit/nodeCard/script.js');
-const limits = require('../../script.js').requireScript('spirit/limits/script.js');
-const probabilityStringObjectMatch = require('../../script.js').requireScript('spirit/search/object/script.js').probabilityStringObjectMatch;
-const createProbabilityBucket = require('../../script.js').requireScript('spirit/listLimiter/script.js').createProbabilityBucket;
+const peerFile = spirit.requireScript('spirit/peer/file/script.js');
+const nodeCard = spirit.requireScript('spirit/nodeCard/script.js');
+const limits = spirit.requireScript('spirit/limits/script.js');
+const probabilityStringObjectMatch = spirit.requireScript('spirit/search/object/script.js').probabilityStringObjectMatch;
+const createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.js').createProbabilityBucket;
 const MAX_SEARCHED_PEOPLE = 1000;
-const SPIRIT = require('../../script.js');
+const SPIRIT = spirit;
 const LABEL = SPIRIT.requireScript('spirit/type/string/label/script.js');
 function labelProblem(text) { try { LABEL.isValid(text); return ''; } catch (e) { return (e && e.message) || 'not a label'; } }
 function labelRefusal(text) {
@@ -51,9 +50,9 @@ function labelRefusal(text) {
 }
 
 
-const wire = require('../../script.js').requireScript('spirit/relayRequest/script.js');
+const wire = spirit.requireScript('spirit/relayRequest/script.js');
 const relayRequest = wire.relayRequest;
-const assertRelayUrl = require('../../script.js').requireScript('spirit/relayUrl/script.js').assertRelayUrl;
+const assertRelayUrl = spirit.requireScript('spirit/relayUrl/script.js').assertRelayUrl;
 
 
 function relayKeyAsk(router) {

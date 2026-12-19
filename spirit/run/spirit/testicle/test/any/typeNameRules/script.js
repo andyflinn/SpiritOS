@@ -24,8 +24,9 @@ if (!String(ARGS[0] || '')) {
   const shPath = require('path');
   const productCode = function () {
     const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+    const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
     return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
-      .filter(function (f) { return /\.js$/.test(f) && !underTest(f) && !(vendored && vendored.holds(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
+      .filter(function (f) { return /\.js$/.test(f) && !underTest(f) && !(vendored && isVendored(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };
   const codeText = function (f) {
     let t = '';
@@ -35,7 +36,7 @@ if (!String(ARGS[0] || '')) {
   const productJson = function () {
     const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
     return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
-      .filter(function (f) { return /\.json$/.test(f) && !underTest(f) && !(vendored && vendored.holds(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
+      .filter(function (f) { return /\.json$/.test(f) && !underTest(f) && !(vendored && isVendored(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };
   const rawText = function (f) { try { return shFs.readFileSync(shPath.join(SH.run, f), 'utf8'); } catch (e) { return ''; } };
   test.over('no product script or .json names a type by a dotted name, spirit.type.<...>', 0.6, function () {

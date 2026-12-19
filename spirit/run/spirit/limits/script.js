@@ -133,7 +133,6 @@ var limitsApi = {
 
 if (typeof process !== 'undefined' && process.versions && process.versions.node) {
   module.exports = limitsApi;
-  require('../script.js');
   nodeFs = require('fs');
   nodeOs = require('os');
 } else if (typeof window !== 'undefined') {

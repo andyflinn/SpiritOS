@@ -3,7 +3,7 @@
 
 
 var limits = (typeof process !== 'undefined' && process.versions && process.versions.node)
-  ? require('../../script.js').requireScript('spirit/limits/script.js')
+  ? spirit.requireScript('spirit/limits/script.js')
   : null;
 
 var nodeCrypto = (typeof process !== 'undefined' && process.versions && process.versions.node) ? require('crypto') : null;

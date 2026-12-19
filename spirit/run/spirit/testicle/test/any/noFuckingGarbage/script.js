@@ -15,12 +15,12 @@ const fs = require('fs');
 const path = require('path');
 
 const RUN = tools.run;
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const arg = String(ARGS[0] || '');
 const PATH = SPIRIT.requireScript('spirit/path/script.js');
 const SPIRIT_TEST_KEEPS = PATH.TOOLS.concat(['spirit/test/TEST_SYSTEM.md'], PATH.SPECIAL, PATH.SPECIAL.map(function (f) { return f.replace(/\.js$/, '.md'); }));
 
-function inTestFolder(rel) { return /(^|\/)test\/[^/]+$/.test(rel) && !VENDORED_FOLDERS.holds(rel); }
+function inTestFolder(rel) { return /(^|\/)test\/[^/]+$/.test(rel) && !isVendored(rel); }
 function exists(rel) { return fs.existsSync(path.join(RUN, rel)); }
 function modulesIn(dir) {
   try { return fs.readdirSync(path.join(RUN, dir)).filter(function (n) { return /\.js$/.test(n) && fs.statSync(path.join(RUN, dir, n)).isFile(); }).map(function (n) { return n.slice(0, -3); }); } catch (e) { return []; }
@@ -86,7 +86,7 @@ if (WHOLE) {
     return read().length === 1 || false;
   }, test.limit.quick);
 }
-const isProduction = function (rel) { return /\.js$/.test(rel) && !underTest(rel) && !VENDORED_FOLDERS.holds(rel) && exists(rel); };
+const isProduction = function (rel) { return /\.js$/.test(rel) && !underTest(rel) && !isVendored(rel) && exists(rel); };
 const ownTestOf = function (rel) { return rel.replace(/([^/]+)\.js$/, 'test/$1.js'); };
 const scriptsJudged = function () {
   const scripts = WHOLE ? tools.files().all.filter(isProduction) : [handed];

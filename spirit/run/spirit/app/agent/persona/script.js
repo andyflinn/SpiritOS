@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 
 const { rowTable } = spirit.requireScript('spirit/app/agent/row/script.js');
 

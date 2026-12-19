@@ -272,7 +272,7 @@
 
   var NODE_RANK = null;
   if (typeof require === 'function' && typeof module !== 'undefined' && module) {
-    var LOADER = require('../script.js');
+    var LOADER = spirit;
     NODE_RANK = { bucket: LOADER.requireScript('spirit/listLimiter/script.js').createProbabilityBucket, limits: LOADER.requireScript('spirit/limits/script.js') };
   }
   function ranking() { return NODE_RANK || PAGE_RANK; }
@@ -338,7 +338,7 @@
   }
   var followers = [];
   var following = false;
-  function follow(o) {
+  function followStream(o) {
     if (onPage) return;
     if (o && typeof o.onConnection === 'function') followers.push(o.onConnection);
     var s = root.spirit;
@@ -347,7 +347,7 @@
     s.eventStream.subscribe({ onUpdate: onJob, onDelete: function (id) { onGone(id); }, onContactRename: onRename, onRelayEvent: relayEvent,
       onConnection: function (up) { followers.slice().forEach(function (fn) { try { fn(up); } catch (e) {  } }); } });
   }
-  api.followStream = follow;
+  api.followStream = followStream;
   makeStore(api, 'spirit', function (HOME) {
     var CARD = 'nodeCard';
     return {

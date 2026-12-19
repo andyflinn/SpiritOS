@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 const contactHub = spirit.requireScript('spirit/contact/hub/script.js');
 
 function verbs(node) {

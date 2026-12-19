@@ -9,9 +9,9 @@ test.run('isVendored: a path inside a vendored folder, from the run folder or fu
   return P.isVendored('spirit/element/markdownIt/lib/markdown-it.umd.min.js') && P.isVendored('/home/x/spirit/run/spirit/fs/chokidar/index.js') && P.isVendored('C:\\run\\spirit\\fs\\readdirp\\index.js')
     && !P.isVendored('spirit/element/codeEditor/script.js') && !P.isVendored('spirit/element/markdownItX/script.js') && !P.isVendored('') && !P.isVendored(null) || false;
 }, test.limit.quick);
-test.run('VENDORED_FOLDERS lists the four vendored folders, frozen, and its holds is isVendored', 0.4, function () {
+test.run('VENDORED_FOLDERS lists the four vendored folders, frozen, and hands out no function: isVendored judges a path', 0.4, function () {
   const V = P.VENDORED_FOLDERS;
-  return V.length === 4 && Object.isFrozen(V) && V.holds === P.isVendored && V.indexOf('spirit/element/markdownIt') !== -1 || false;
+  return V.length === 4 && Object.isFrozen(V) && !Object.keys(V).some(function (k) { return typeof V[k] === 'function'; }) && typeof P.isVendored === 'function' && V.indexOf('spirit/element/markdownIt') !== -1 || false;
 }, test.limit.quick);
 test.run('isStateFolder and inStateFolder: state, app-state and .git, as a folder on the way, not as the file name', 0.4, function () {
   return P.isStateFolder('state') && P.isStateFolder('.git') && !P.isStateFolder('stateful')

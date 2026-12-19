@@ -1,7 +1,6 @@
 'use strict';
 
 
-require('../../script.js');
 const fs = require('fs');
 const path = require('path');
 function isVendored(p) { return spirit.requireScript('spirit/path/script.js').isVendored(p); }

@@ -13,10 +13,14 @@ test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: tr
 const PLANT = path.join(ROOT, 'spirit', 'run');
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
 
-const KEEPS = plant('spirit/zz/keeps/script.js', "'use strict';\nrequire('../../script.js');\nconst fs = require('fs');\nmodule.exports = { fs: fs };\n");
+const KEEPS = plant('spirit/zz/keeps/script.js', "'use strict';\nconst fs = require('fs');\nconst P = spirit.requireScript('spirit/path/script.js');\nmodule.exports = { fs: fs, P: P };\n");
 const BREAKS = plant('spirit/zz/breaks/script.js', "const fs = require('fs');\nmodule.exports = { fs: fs };\n");
+const CLIMBS = plant('spirit/zz/climbs/script.js', "'use strict';\nrequire('../../script.js');\nconst fs = require('fs');\nmodule.exports = { fs: fs };\n");
+const STARTED = plant('spirit/zz/started/script.js', "'use strict';\nrequire('../../script.js');\nconst fs = require('fs');\nif (require.main === module) fs.statSync('.');\nmodule.exports = { fs: fs };\n");
+const PLAIN = plant('spirit/zz/plain/script.js', "'use strict';\nconst other = require('../keeps/script.js');\nmodule.exports = { other: other };\n");
 
-const RULE_TITLE = 'it starts with \'use strict\', takes spirit first, and loads the tree only through spirit.requireScript';
+const RULE_TITLE = 'it starts with \'use strict\', loads no spirit/script.js unless node starts it, and loads the tree only through spirit.requireScript';
+const LOAD_TITLE = 'it loads no spirit/script.js itself unless node starts it; a test loads it first';
 async function verdict(scriptPath, title) {
   const kept = [];
   const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
@@ -32,7 +36,7 @@ test.run('it hands out appliesTo, its resource none, own false, its forbids and 
 test.run('it hands out codeOf and moduleRulesAt, the code reader and the module reading the other rule modules ask', 0.4, function () {
   if (typeof RULE.codeOf !== 'function' || typeof RULE.moduleRulesAt !== 'function') return false;
   const blanked = RULE.codeOf("var a = 'require(1)'; // b\n", true);
-  return (blanked === "var a = '          ';     \n" && RULE.moduleRulesAt(PLANT, KEEPS).early === false && RULE.moduleRulesAt(PLANT, BREAKS).early === true) || false;
+  return (blanked === "var a = '          ';     \n" && RULE.moduleRulesAt(PLANT, KEEPS).early === false && RULE.moduleRulesAt(PLANT, CLIMBS).early === true) || false;
 }, test.limit.quick);
 test.run('quotesTitles is true for a script record, test/<name>.json, and the four published files quoting titles, false for the rest', 0.4, function () {
   if (typeof RULE.quotesTitles !== 'function') return false;
@@ -56,11 +60,24 @@ test.run('a requireScript written inside a string, the text of a file a test pla
 test.run('a requireScript called in code with a written path no file stands at breaks the rule', 0.4, async function () {
   return (await verdict(CALLED, WRITTEN_TITLE)) === false;
 }, test.limit.quick);
-test.run('a planted script with use strict that takes spirit first keeps the shape', 0.4, async function () {
-  return (await verdict(KEEPS, RULE_TITLE)) === true;
+test.run('a planted script with use strict, a node module and spirit.requireScript, loading no spirit/script.js, keeps the shape and the load rule', 0.4, async function () {
+  return ((await verdict(KEEPS, RULE_TITLE)) === true && (await verdict(KEEPS, LOAD_TITLE)) === true) || false;
 }, test.limit.quick);
-test.run('a planted script that starts with a plain require is red', 0.4, async function () {
+test.run('a planted script without use strict is red on the shape', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === false;
+}, test.limit.quick);
+test.run('a planted script that climbs to spirit/script.js is red on the shape and the load rule', 0.4, async function () {
+  return ((await verdict(CLIMBS, RULE_TITLE)) === false && (await verdict(CLIMBS, LOAD_TITLE)) === false) || false;
+}, test.limit.quick);
+test.run('a planted script that node starts, asking require.main, may load spirit/script.js', 0.4, async function () {
+  return ((await verdict(STARTED, RULE_TITLE)) === true && (await verdict(STARTED, LOAD_TITLE)) === true) || false;
+}, test.limit.quick);
+test.run('the relay preload, which node loads before the server script, may load spirit/script.js', 0.4, async function () {
+  const at = plant('spirit/testicle/headLessChrome/relayPreload/script.js', "'use strict';\nconst SPIRIT = require('../../../script.js');\nmodule.exports = { SPIRIT: SPIRIT };\n");
+  return ((await verdict(at, RULE_TITLE)) === true && (await verdict(at, LOAD_TITLE)) === true) || false;
+}, test.limit.quick);
+test.run('a planted script loading a tree script by a plain require is red on the shape', 0.4, async function () {
+  return (await verdict(PLAIN, RULE_TITLE)) === false;
 }, test.limit.quick);
 
 const { execSync, execFileSync } = require('child_process');
@@ -104,17 +121,17 @@ test.run('the general rules pass spirit.js itself: it sets the global spirit bef
   const l = lineOf('spirit/script.js', 'it sets the global spirit before its first require');
   return (!!l && !l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
-test.run('a module whose first require is not spirit.js goes red', 0.2, function () {
+test.run('a module loading another file by a plain require goes red on the load rule', 0.2, function () {
   if (!run) return false;
-  const l = lineOf(LATE, 'it requires spirit.js first');
+  const l = lineOf(LATE, LOAD_TITLE);
   return (!!l && l.red && l.script.indexOf(LATE) !== -1) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
 
 const PRELOAD = 'spirit/testicle/hidden/script.js';
 const PRELOAD_TITLE = 'it is the preload every process testicle starts loads first: it takes no spirit object, so no lab node holds a second tree, and needs only child_process, fs and path';
-test.run('judged alone, the preload stands under its own check and under none that wants spirit first: plain, it is green', 0.6, async function () {
+test.run('judged alone, the preload stands under its own check and under no load rule: plain, it is green', 0.6, async function () {
   const at = plant(PRELOAD, "'use strict';\nconst cp = require('child_process');\nconst fs = require('fs');\nconst path = require('path');\nmodule.exports = { cp: cp, fs: fs, path: path };\n");
-  return ((await verdict(at, PRELOAD_TITLE)) === true && (await verdict(at, RULE_TITLE)) === null && (await verdict(at, 'it requires spirit.js first')) === null) || false;
+  return ((await verdict(at, PRELOAD_TITLE)) === true && (await verdict(at, RULE_TITLE)) === null && (await verdict(at, LOAD_TITLE)) === null) || false;
 }, test.limit.quick);
 test.run('a preload that takes anything beyond child_process, fs and path is red on its own check', 0.6, async function () {
   const at = plant(PRELOAD, "'use strict';\nconst os = require('os');\nmodule.exports = { os: os };\n");

@@ -1,6 +1,5 @@
 'use strict';
 (function () {
-require('../script.js');
 
 
 const fs = require('fs');

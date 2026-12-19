@@ -13,7 +13,7 @@ const test = tools.test;
 const fs = require('fs');
 const path = require('path');
 const RUN = tools.run;
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 
 const TOOLS = ['spirit/testicle/testReport/script.js', 'spirit/testicle/testModule/script.js', 'spirit/testicle/headLessChrome/script.js'];
 
@@ -133,7 +133,7 @@ function tree() {
   return tools.files().all.map(function (f) { return f.replace(/^spirit\/run\//, ''); })
     .filter(function (f) { try { return fs.statSync(path.join(RUN, f)).isFile(); } catch (e) { return false; } });
 }
-function isSuite(f) { return /\.js$/.test(f) && f.split('/').slice(0, -1).indexOf('test') !== -1 && TOOLS.indexOf(f) === -1 && !VENDORED_FOLDERS.holds(path.join(RUN, f)); }
+function isSuite(f) { return /\.js$/.test(f) && f.split('/').slice(0, -1).indexOf('test') !== -1 && TOOLS.indexOf(f) === -1 && !isVendored(path.join(RUN, f)); }
 function suitesFor(asked, files) {
   const all = files.filter(isSuite);
   if (!asked) return all;

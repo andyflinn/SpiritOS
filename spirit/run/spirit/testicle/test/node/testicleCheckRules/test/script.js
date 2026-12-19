@@ -26,16 +26,12 @@ async function verdict(side, rel, title) {
   try { return (await one.body()) === true; } catch (e) { return null; }
 }
 
-plant('good', 'spirit/run/spirit/app/testicle/zz/script.js', "'use strict';\nconst S = require('../../../script.js');\nmodule.exports = {};\n");
-plant('plainFirst', 'spirit/run/spirit/app/testicle/zz/script.js', "'use strict';\nconst fs = require('fs');\nmodule.exports = {};\n");
+plant('good', 'spirit/run/spirit/app/testicle/zz/script.js', "'use strict';\nconst P = spirit.requireScript('spirit/path/script.js');\nmodule.exports = { P: P };\n");
 plant('syntax', 'spirit/run/spirit/app/testicle/zz/script.js', "'use strict';\nconst = ;\n");
-plant('noRequire', 'spirit/run/spirit/app/testicle/zz/script.js', "'use strict';\nmodule.exports = {};\n");
-plant('spiritPath', 'spirit/run/spirit/app/testicle/zz/script.js', "'use strict';\nconst S = require('spirit/script.js');\n");
 plant('runtime', 'spirit/run/spirit/app/testicle/zz/script.js', "'use strict';\nthrow new Error('only when it runs');\n");
 plant('empty', 'spirit/run/spirit/app/testicle/zz/other.js', "'use strict';\n");
 plant('good', 'spirit/run/spirit/script.js', "module.exports = {};\n");
-plant('plainFirst', 'spirit/run/spirit/script.js', "module.exports = {};\n");
-const MADE = { good: gitTree('good'), plainFirst: gitTree('plainFirst'), syntax: gitTree('syntax'), noRequire: gitTree('noRequire'), spiritPath: gitTree('spiritPath'), runtime: gitTree('runtime'), empty: gitTree('empty') };
+const MADE = { good: gitTree('good'), syntax: gitTree('syntax'), runtime: gitTree('runtime'), empty: gitTree('empty') };
 const REL = 'spirit/app/testicle/zz/script.js';
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
@@ -51,10 +47,8 @@ test.run('a script node can read passes "node --check" even if it throws when ru
   const t = 'node reads it as a script: node --check passes';
   return ((await verdict('good', REL, t)) === true && (await verdict('syntax', REL, t)) === false && (await verdict('runtime', REL, t)) === true && (await verdict('empty', REL, t)) === false) || false;
 }, test.limit.quick);
-test.run('a script whose first plain require is the spirit object, by its relative path or as spirit/script.js, passes, and so does one that requires nothing', 0.8, async function () {
-  const t = 'its first plain require is the spirit object, spirit/script.js';
-  return ((await verdict('good', REL, t)) === true && (await verdict('spiritPath', REL, t)) === true && (await verdict('noRequire', REL, t)) === true) || false;
-}, test.limit.quick);
-test.run('a script whose first plain require is another module is red', 0.8, async function () {
-  return (await verdict('plainFirst', REL, 'its first plain require is the spirit object, spirit/script.js')) === false;
+test.run('node --check is its one check: how a script loads spirit/script.js is judged by the module rules alone', 0.4, function () {
+  const kept = [];
+  RULE.checks(REL, { test: { limit: test.limit, run: function (t) { kept.push(t); } }, run: runOf('good'), spirit: SPIRIT, node: { node: null }, forbids: {} });
+  return (kept.length === 1 && kept[0] === 'node reads it as a script: node --check passes') || false;
 }, test.limit.quick);

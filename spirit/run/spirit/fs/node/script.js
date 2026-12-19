@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 const FS = spirit.requireScript('spirit/fs/fileSystem/script.js');
 
 function path(args) { return String((args && args.path) || ''); }

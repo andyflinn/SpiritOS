@@ -47,7 +47,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     }).catch(function () { reading = null; return {}; });
     return reading;
   }
-  function readSet() { return Promise.resolve(cache).then(function () { return held() || load(); }, function () { return {}; }); }
+  function set() { return Promise.resolve(cache).then(function () { return held() || load(); }, function () { return {}; }); }
 
   function create(host, opts) {
     var o = opts || {};
@@ -94,5 +94,5 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return made;
   }
 
-  module.exports = { create: create, set: readSet, SET: SET };
+  module.exports = { create: create, set: set, SET: SET };
 }());

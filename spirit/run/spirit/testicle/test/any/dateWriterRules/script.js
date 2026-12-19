@@ -1,12 +1,12 @@
 'use strict';
 const SPIRIT = require('../../../../script.js');
 
-const VENDORED = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const SKIP_DIRS = ['test', 'state', 'temp', '.git'];
 const TIME = 'spirit/time/script.js';
 function inScope(rel) {
   const p = String(rel || '');
-  return /^spirit\/.*\.js$/.test(p) && !p.split('/').slice(0, -1).some(function (d) { return SKIP_DIRS.indexOf(d) !== -1; }) && !VENDORED.holds(p);
+  return /^spirit\/.*\.js$/.test(p) && !p.split('/').slice(0, -1).some(function (d) { return SKIP_DIRS.indexOf(d) !== -1; }) && !isVendored(p);
 }
 function appliesTo(scriptPath) {
   return !scriptPath || inScope(scriptPath);
@@ -22,7 +22,7 @@ function walk(dir, rel, out) {
   try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
   names.forEach(function (d) {
     const r = rel + '/' + d.name;
-    if (d.isDirectory()) { if (SKIP_DIRS.indexOf(d.name) === -1 && !VENDORED.holds(r)) walk(path.join(dir, d.name), r, out); } else out.push(r);
+    if (d.isDirectory()) { if (SKIP_DIRS.indexOf(d.name) === -1 && !isVendored(r)) walk(path.join(dir, d.name), r, out); } else out.push(r);
   });
   return out;
 }

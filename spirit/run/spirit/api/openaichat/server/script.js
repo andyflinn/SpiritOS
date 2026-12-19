@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 const provider = spirit.requireScript('spirit/provider/server/script.js');
 const offer = spirit.requireScript('spirit/provider/offer/server/script.js');
 

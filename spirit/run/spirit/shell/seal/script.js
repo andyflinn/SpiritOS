@@ -1,5 +1,4 @@
 'use strict';
-if (typeof require === 'function') require('../../script.js');
 
 (function (root) {
   'use strict';

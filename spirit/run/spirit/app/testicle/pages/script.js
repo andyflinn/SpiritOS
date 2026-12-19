@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 
 const PAGE = 'spirit/app/testicle/pages/mount.html';
 const MODULE = /^spirit(\/[A-Za-z0-9._-]+)+$/;

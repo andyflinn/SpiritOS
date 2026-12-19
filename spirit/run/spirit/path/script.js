@@ -73,7 +73,6 @@
   }
 
   var VENDORED = VENDORED_FOLDERS.slice();
-  VENDORED.holds = isVendored;
   var P = {
     STAND_IN: STAND_IN,
     VENDORED_FOLDERS: Object.freeze(VENDORED),

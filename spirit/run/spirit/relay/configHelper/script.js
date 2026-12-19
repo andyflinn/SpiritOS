@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 
 
 var relayLimits = spirit.requireScript('spirit/relay/limits/script.js');

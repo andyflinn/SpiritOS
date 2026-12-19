@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 
 function verbs(node) {
   const apps = node.appBranch;

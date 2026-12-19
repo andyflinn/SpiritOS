@@ -96,7 +96,7 @@ test.run('spirit/app/info/manifest.json says intrinsic true', 0.2, function () {
 test.run('spirit/app/grants/manifest.json says intrinsic true', 0.2, function () { return (core.appIntrinsic(path.resolve(RUN, '..', '..'), 'spirit/app/grants') === true) ? true : false; }, test.limit.quick);
 
 const REPO = path.join(RUN, '..', '..');
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const D = {};
 const depIsCore = function (rel) { return core.isCore('spirit/run/' + rel, REPO); };
 const exists = function (rel) { return fsx.existsSync(path.join(RUN, rel)) && fsx.statSync(path.join(RUN, rel)).isFile(); };
@@ -130,7 +130,7 @@ function loads(rel) {
 test.run('it reads more than fifty core files', 0.2, function () {
   D.tracked = require('child_process').execFileSync('git', ['ls-files', 'spirit/run'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean);
   D.coreFiles = D.tracked.map(function (f) { return f.replace(/^spirit\/run\//, ''); })
-    .filter(function (f) { return !/(^|\/)test\//.test(f) && !VENDORED_FOLDERS.holds(f) && /\.(js|html)$/.test(f) && exists(f) && depIsCore(f); });
+    .filter(function (f) { return !/(^|\/)test\//.test(f) && !isVendored(f) && /\.(js|html)$/.test(f) && exists(f) && depIsCore(f); });
   return D.coreFiles.length > 50 ? true : false;
 }, test.limit.quick);
 test.run('it asks more than fifty files loaded by core files', 0.2, function () {

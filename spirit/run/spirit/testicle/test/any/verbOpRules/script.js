@@ -9,7 +9,7 @@ function appliesTo(scriptPath) { return true; }
 function checks(scriptPath, tools) {
   const test = tools.test;
   const RUN = tools.run;
-  const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+  const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 
   function requestOf(rel) {
     let held = null;
@@ -20,7 +20,7 @@ function checks(scriptPath, tools) {
   function branches() {
     const out = new Map();
     tools.files().all.forEach(function (f) {
-      if (!/^spirit\/.*\.json$/.test(f) || underTest(f) || VENDORED_FOLDERS.holds(f)) return;
+      if (!/^spirit\/.*\.json$/.test(f) || underTest(f) || isVendored(f)) return;
       const script = path.posix.dirname(f) + '/script.js';
       if (!requestOf(f) || !fs.existsSync(path.join(RUN, script))) return;
       if (!out.has(script)) out.set(script, []);

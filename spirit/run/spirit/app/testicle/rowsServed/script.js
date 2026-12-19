@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 
 function status(test, outcome) {
   return test ? 'needs running' : outcome === 'red' ? 'still red' : outcome === 'green' ? 'green' : 'needs running';

@@ -15,12 +15,12 @@ let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/desk/test/desk/' + name + tempAsked); }
 const appClient = SPIRIT.requireScript('spirit/app/adapter/script.js');
 const packet = SPIRIT.requireScript('spirit/peer/packet/script.js');
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const SKIP = ['app-state', 'media', 'published', 'test'];
 function runCopy(dir, port) {
   fs.cpSync(RUN, dir, { recursive: true, filter: function (src) {
     const rel = path.relative(RUN, src).split(path.sep);
-    return !(rel.length === 1 && SKIP.indexOf(rel[0]) !== -1) && !/\.log$/.test(src) && !VENDORED_FOLDERS.holds(path.relative(RUN, src)) && rel.indexOf('state') === -1;
+    return !(rel.length === 1 && SKIP.indexOf(rel[0]) !== -1) && !/\.log$/.test(src) && !isVendored(path.relative(RUN, src)) && rel.indexOf('state') === -1;
   } });
   fs.mkdirSync(path.join(dir, 'spirit', 'state'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: port }));

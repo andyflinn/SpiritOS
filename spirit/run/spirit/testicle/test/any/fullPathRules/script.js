@@ -25,8 +25,9 @@ if (!String(ARGS[0] || '')) {
   const shPath = require('path');
   const productCode = function () {
     const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+    const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
     return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
-      .filter(function (f) { return /\.js$/.test(f) && !underTest(f) && !(vendored && vendored.holds(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
+      .filter(function (f) { return /\.js$/.test(f) && !underTest(f) && !(vendored && isVendored(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };
   const PATH_FUNCTIONS = ['slashedPath', 'dottedPath', 'statePath', 'requireOne', 'parentsFirst', 'isBranchPath', 'isAppPath', 'branchParts', 'nodeLoad', 'appParts'];
   const withoutPathFunctions = function (t) {

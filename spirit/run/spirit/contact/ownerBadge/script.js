@@ -3,8 +3,8 @@
 
 
 const isNode = typeof process !== 'undefined' && !!process.versions && !!process.versions.node;
-const auth = isNode ? require('../../script.js').requireScript('spirit/relayAuth/script.js') : null;
-const relayKeys = isNode ? require('../../script.js').requireScript('spirit/peer/relay/key/script.js') : null;
+const auth = isNode ? spirit.requireScript('spirit/relayAuth/script.js') : null;
+const relayKeys = isNode ? spirit.requireScript('spirit/peer/relay/key/script.js') : null;
 
 function normalizeUrl(u) {
   return String(u == null ? '' : u).trim().replace(/\/+$/, '');

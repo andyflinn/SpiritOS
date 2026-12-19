@@ -1,5 +1,4 @@
 'use strict';
-require('../script.js');
 
 
 const limits = spirit.requireScript('spirit/limits/script.js');

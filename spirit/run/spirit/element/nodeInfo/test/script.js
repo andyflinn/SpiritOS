@@ -474,8 +474,8 @@ function formsPart() {
     const S = win.spirit;
     Object.assign(S, { element: {} });
     const at = S.element;
-    const field = { create: function () { return { destroy: function () {} }; } };
-    at.changeMyLabel = field; at.changeMyDescription = field;
+    const standIn = { create: function () { return { destroy: function () {} }; } };
+    at.changeMyLabel = standIn; at.changeMyDescription = standIn;
     at.rowForm = { create: function (c, x) {
       const f = { opts: x || {}, root: node('<div>'), span: node('<span>'), button: node('<button>') };
       f.root.appendChild(f.span); f.root.appendChild(f.button);

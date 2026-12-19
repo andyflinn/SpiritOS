@@ -9,7 +9,7 @@
     return { peer: String(peer), sent: Number(l.sent), seq: Number(l.seq), created: Number(l.created || 0), text: String(l.text || ''),
       received: Number(l.received || 0), re: l.re || { writer: '', seq: 0 }, refused: String(l.refused || '') };
   }
-  var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;
+  var D = typeof require === 'function' ? spirit.requireScript('spirit/client/script.js') : given;
   if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
   D.makeStore(OUT, 'spirit.app.chat', function (HOME) {
     function put(V, peer, l) {

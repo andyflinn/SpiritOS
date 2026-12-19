@@ -135,12 +135,12 @@ test.run('a filter is refused at the door: there are none', 0.2, async function 
 
 function appsOnDisc(run) {
   const filter = { app: SPIRIT.isAppPath };
-  const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+  const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
   const has = function (p) { return fs.existsSync(path.join(run, p)); };
   const read = function (p) { try { return fs.readFileSync(path.join(run, p), 'utf8'); } catch (e) { return null; } };
   const out = [];
   (function walk(rel) {
-    if (vendored.holds(rel) || rel === 'spirit/state') return;
+    if (isVendored(rel) || rel === 'spirit/state') return;
     if (filter.app(rel, has, read)) out.push(SPIRIT.dottedPath(rel));
     fs.readdirSync(path.join(run, rel), { withFileTypes: true }).forEach(function (d) { if (d.isDirectory()) walk(rel + '/' + d.name); });
   }('spirit'));

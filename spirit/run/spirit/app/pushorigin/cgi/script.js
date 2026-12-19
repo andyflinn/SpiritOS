@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 
 const appServer = spirit.requireScript('spirit/server/app/script.js');
 const { pushorigin, ownClone } = spirit.requireScript('spirit/app/pushorigin/engine/script.js');

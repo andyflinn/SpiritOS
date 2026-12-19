@@ -34,7 +34,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   var STRETCH = 'width:100%;box-sizing:border-box';
   var ICON_FIELD = { field: 'icon', label: 'Icon', kind: 'icon' };
 
-  function createRow(container, options) {
+  function create(container, options) {
     var o = options || {};
     if (!o.table) return createRowNow(container, options);
     var real = null;
@@ -371,6 +371,6 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     return { destroy: function () { lastSave(); gone = true; unwatch(); dropIcons(); Object.keys(picks).forEach(function (k) { picks[k].destroy(); }); Object.keys(sliders).forEach(function (k) { sliders[k].destroy(); }); Object.keys(ranges).forEach(function (k) { ranges[k].destroy(); }); container.innerHTML = ''; } };
   }
 
-  module.exports = { create: createRow };
+  module.exports = { create: create };
 }());
 }());

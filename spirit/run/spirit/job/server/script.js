@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 const spiritErrors = spirit.requireScript('spirit/error/script.js');
 
 function verbs(node) {

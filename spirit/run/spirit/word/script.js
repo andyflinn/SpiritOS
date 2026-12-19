@@ -82,7 +82,6 @@
   }
 
   if (typeof require === 'function' && typeof module === 'object' && module && module.exports) {
-    require('../script.js');
     var fs = require('fs');
     var path = require('path');
     var PATH = spirit.requireScript('spirit/path/script.js');

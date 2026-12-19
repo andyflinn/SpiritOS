@@ -16,7 +16,7 @@ const path = require('path');
 const RUN = tools.run;
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }
 const REPO = path.join(RUN, '..', '..');
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const arg = String(ARGS[0] || '');
 let full = '';
 for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) {
@@ -58,7 +58,7 @@ function typedAttaches(file) {
 
 const RELAY_SERVED = ['spirit/script.js', 'spirit/shell/seal/script.js'];
 function oneFile() {
-  if (RELAY_SERVED.indexOf(rel) === -1 && /^spirit\/.+\.js$/.test(rel) && !underTest(rel) && !VENDORED_FOLDERS.holds(rel) && inputsMade(full) > 0) {
+  if (RELAY_SERVED.indexOf(rel) === -1 && /^spirit\/.+\.js$/.test(rel) && !underTest(rel) && !isVendored(rel) && inputsMade(full) > 0) {
     test.run('each input field it makes is handed to fieldInput.attach with the full path of its field\'s type file', 0.4, function () {
       const t = typedAttaches(full);
       return (t.typed >= inputsMade(full) && t.untyped === 0) || false;

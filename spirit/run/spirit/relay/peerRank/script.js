@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 
 
 var probabilityStringObjectMatch = spirit.requireScript('spirit/search/object/script.js').probabilityStringObjectMatch;

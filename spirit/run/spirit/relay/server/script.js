@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 
 const OWN = ['card', 'claim', 'join', 'join.confirm', 'face', 'search', 'rename', 'remove.peer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relay.label'];
 const MEMBER = ['card', 'face', 'remove.peer', 'rename', 'search', 'post', 'reply', 'stream', 'face.answer', 'face.feed'];

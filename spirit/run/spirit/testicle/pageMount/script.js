@@ -1,5 +1,5 @@
 'use strict';
-const SPIRIT = require('../../script.js');
+const SPIRIT = spirit;
 const { sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const LOADER_REL = 'spirit/script.js';
 const WAIT = 20000;

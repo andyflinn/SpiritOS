@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 
 
 var IN_FLIGHT_PER_RELAY = 1;

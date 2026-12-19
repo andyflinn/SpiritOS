@@ -8,7 +8,7 @@ const FACE_SCRIPTS = (function () {
   const m = /var FACE = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(RUN, 'spirit/script.js'), 'utf8'));
   return m ? (m[1].match(/'[^']+'/g) || []).map(function (q) { return q.slice(1, -1); }) : [];
 }());
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 
 function appliesTo(scriptPath) {
   return !scriptPath;
@@ -25,7 +25,7 @@ const { until, findChrome, providedPage } = SPIRIT.requireScript('spirit/testicl
 const PAGES = 4;
 function productScripts(run) {
   return require('child_process').execFileSync('git', ['ls-files'], { cwd: run, encoding: 'utf8' }).split('\n')
-    .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !underTest(f) && !VENDORED_FOLDERS.holds(f) && fs.existsSync(path.join(run, f)); });
+    .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !underTest(f) && !isVendored(f) && fs.existsSync(path.join(run, f)); });
 }
 function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
 const ELEMENT_PLACE = /^spirit\/(?:element\/|app\/.+\/element(?:\/|\.js$))/;

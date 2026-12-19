@@ -76,7 +76,7 @@ function unforbidden(rel, text) {
       try { names = fs.readdirSync(path.join(RUN, dir), { withFileTypes: true }); } catch (e) { return; }
       names.forEach(function (d) {
         const rel = dir + '/' + d.name;
-        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS.holds(rel)) each(rel); return; }
+        if (d.isDirectory()) { if (d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !SPIRIT.requireScript('spirit/path/script.js').isVendored(rel)) each(rel); return; }
         if (/\.js$/.test(d.name) && !underTest(rel) && rel.indexOf('/type/') === -1) { let text = ''; try { text = fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { text = ''; } (text.match(/spirit\/(?:[A-Za-z0-9]+\/)*type\/(?:[A-Za-z0-9]+\/)*script\.js/g) || []).forEach(function (p) { note(p, ownerOf(rel)); }); return; }
         if (/\.json$/.test(d.name) && d.name !== 'manifest.json') { let v = null; try { v = JSON.parse(fs.readFileSync(path.join(RUN, rel), 'utf8')); } catch (e) { v = null; } if (v && v.request !== undefined) scan([v.request, v.reply], ownerOf(rel)); }
       });

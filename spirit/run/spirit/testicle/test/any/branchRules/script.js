@@ -17,7 +17,7 @@ const { spawnSync } = require('child_process');
 const RUN = tools.run;
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { branchesOf } = SPIRIT.requireScript('spirit/testicle/testModule/script.js');
-const VENDORED_FOLDERS = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 
 const ASK_MS = 8000;
 const BATCH = 10;
@@ -29,7 +29,7 @@ const ALL = (function () {
   const old = branchesOf(RUN);
   const known = old.map(function (b) { return b.dir; });
   const inTree = function (rel) { return tracked.indexOf(rel) !== -1 && has(rel); };
-  const dirs = tracked.filter(function (f) { return /^spirit\/.+\/script\.js$/.test(f) && !underTest(f) && !VENDORED_FOLDERS.holds(f); })
+  const dirs = tracked.filter(function (f) { return /^spirit\/.+\/script\.js$/.test(f) && !underTest(f) && !isVendored(f); })
     .map(function (f) { return path.posix.dirname(f); });
   const fresh = dirs.filter(function (d, i) { return dirs.indexOf(d) === i && known.indexOf(d) === -1 && BRANCH_FILTER.branch(d, inTree) === true; })
     .map(function (d) { return { dir: d, name: path.posix.basename(d), kind: 'branch' }; });

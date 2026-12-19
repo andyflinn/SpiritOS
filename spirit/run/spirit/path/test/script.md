@@ -6,8 +6,7 @@ needs no fs and loads on the node and in a page; a change here re-tests only its
 it is not part of `spirit/script.js`.
 
 - `isVendored`: inside one of `VENDORED_FOLDERS` (chokidar, readdirp, codeMirror, markdownIt), matched by whole folder
-  names, from the run folder or a full path, `/` or `\`. `VENDORED_FOLDERS.holds` is the same function, kept for its
-  callers.
+  names, from the run folder or a full path, `/` or `\`. `VENDORED_FOLDERS` is the list alone: a path is judged by `isVendored` only, one name for one function (goal/G49.75).
 - `isStateFolder`: `state`, `app-state`, `.git`; `inStateFolder`: one of them on the way to the file.
 - `isUnderTest`: below a `test` folder, any depth. `isSuite`: directly in one (an own test); a rule module deeper below
   `spirit/testicle/test/` is under test but no suite. `isTestState`: a `.json` in a test folder.

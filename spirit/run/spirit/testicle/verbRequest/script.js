@@ -1,5 +1,5 @@
 'use strict';
-const SPIRIT = require('../../script.js');
+const SPIRIT = spirit;
 
 const TYPE = /^spirit\/(?:[A-Za-z0-9]+\/)*type\/(?:[A-Za-z0-9]+\/)*script\.js$/;
 

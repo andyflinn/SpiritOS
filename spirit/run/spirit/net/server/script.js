@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 const http = require('http');
 const https = require('https');
 const netFence = spirit.requireScript('spirit/net/fence/script.js');

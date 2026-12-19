@@ -1,5 +1,4 @@
 'use strict';
-require('../script.js');
 
 
 var FIRST_RETRY_MS = 1000;

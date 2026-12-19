@@ -1,5 +1,4 @@
 'use strict';
-require('../../../../script.js');
 const { spawn, execFile } = require('child_process');
 const { randomUUID } = require('crypto');
 

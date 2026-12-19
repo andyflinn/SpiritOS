@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 const { generateIdentity } = spirit.requireScript('spirit/relayAuth/script.js');
 const { createProbabilityBucket } = spirit.requireScript('spirit/listLimiter/script.js');

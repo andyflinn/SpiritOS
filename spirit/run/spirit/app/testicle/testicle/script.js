@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 
 const NOT_COGNITIVE = "NOT (suite LIKE '%.json' AND '/' || rtrim(suite, replace(suite, '/', '')) LIKE '%/cognitive/job/')";
 

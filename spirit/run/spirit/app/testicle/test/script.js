@@ -8,7 +8,7 @@ const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(RUN, 'spirit', 'app', 'testicle', 'script.js');
 const spirit = globalThis.spirit;
-const VENDORED_FOLDERS = spirit.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+const isVendored = spirit.requireScript('spirit/path/script.js').isVendored;
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
 
@@ -234,7 +234,7 @@ const manifestsUnder = function (dir) {
     let names = [];
     try { names = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
     names.forEach(function (e) {
-      if (e.isDirectory()) { if (e.name !== 'test' && !VENDORED_FOLDERS.holds(path.join(d, e.name))) walk(path.join(d, e.name)); } else if (e.name === 'manifest.json') out.push(path.join(d, e.name));
+      if (e.isDirectory()) { if (e.name !== 'test' && !isVendored(path.join(d, e.name))) walk(path.join(d, e.name)); } else if (e.name === 'manifest.json') out.push(path.join(d, e.name));
     });
   };
   walk(dir);
