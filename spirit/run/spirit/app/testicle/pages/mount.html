@@ -21,6 +21,7 @@
   Promise.resolve(spirit.startPage()).then(function () { report.requiring = true; return spirit.requireScript(file); }).then(function (el) {
     report.loaded = true;
     try { report.exposed = el && (typeof el === "object" || typeof el === "function") ? Object.keys(el).sort() : []; } catch (e) { report.exposed = []; }
+    if (file === "spirit/script.js") { try { Object.keys(window.spirit).forEach(function (k) { var v = window.spirit[k]; if (v && typeof v._spiritPath === "string") return; if (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).some(function (n) { var w = v[n]; return !!w && (typeof w === "object" || typeof w === "function") && typeof w._spiritPath === "string"; })) return; if (report.exposed.indexOf(k) === -1) report.exposed.push(k); }); report.exposed.sort(); } catch (e) {  } }
     if (!el || typeof el.create !== "function" || (el.verbs && typeof el.verbs === "object")) throw new Error(file + " hands back no element with a create");
     return Promise.resolve(el.create(box)).then(function (m) {
       if (m && typeof m.destroy === "function") report.destroy = function () { return m.destroy(); };

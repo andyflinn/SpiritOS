@@ -9,3 +9,7 @@ evaluated. Its test is `./script.js`.
 - **As a worker, a script that loads:** told `{ err: '', exposed }` and no requires: a script's requires come from what its code names (goal/G49.75), not from what its load pulled in.
 - **As a worker, a script that throws as it loads:** told `{ err }` with its error.
 - **`load(rel, tell)`** answers what it told, and tells it to the hearer handed (the worker's port by default).
+
+## The spirit object's members (goal/G49.75)
+
+For spirit/script.js it files the spirit object's own members beside what requireScript answers for it (its branch's verbs): the functions and values the core itself hands out, requireScript, runRoot, checkArgs and the like, and no script placed on it (a member holding a script, or a namespace of placed scripts, is left out). The mount page files the page's own members the same way, so wsl's exposed-names rule reads the spirit object from the one table.
