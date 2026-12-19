@@ -6,3 +6,4 @@ The one load of a script alone on the mount page, `spirit/app/testicle/pages/mou
 - `staged(P)`: what a load is: `mounted` when the report says mounted; `no element`, with `P.noElement`, when the script places or hands back no element with a create; otherwise `P` as it was.
 - `quietOf(page)`: a wait that ends when the watch counts no call still out, at most 2 s, and two frames after.
 - `WATCH`: the page script that counts the page's calls, watches and writes for the page rules, under `document["spirit/testicle/test/browser/pageRules"]`.
+  It records a path the element under test asks itself (the call stack names the element's own file) in `asked`, once; it walks the stack only for a path's first 20 asks and never again once the path is recorded as the element's own, and a path others asked 20 times before the element asked it goes to `unjudged` instead (goal/G49.75: every use calls requireScript, so a long list asks tens of thousands of times).
