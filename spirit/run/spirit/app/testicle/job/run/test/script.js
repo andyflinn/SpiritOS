@@ -9,7 +9,7 @@ const SUBJECT = 'spirit/app/testicle/job/run/script.js';
 const APP = path.resolve(__dirname, '..');
 const ROUTE = 'spirit/app/testicle/job/run/test/script';
 const ROOT = tempFolder(ROUTE);
-test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { } });
+test.after(function () { return until(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { } return Promise.resolve(!fs.existsSync(tempFolder.path(ROUTE))); }, 10000); });
 
 let J = null;
 const alive = function (pid) { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
