@@ -3,7 +3,6 @@
 The openaichat branch's client.
 
 - Loading the branch puts it at `spirit.api.openaichat.client`.
-- It keeps no rows: it has no `row`, `rows` or `watch`.
 
 ## What its test must try to break
 
