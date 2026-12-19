@@ -42,7 +42,7 @@ test.run('a heading, a list, a table, a quote, a link and a code block are drawn
   if (!X.ready) return false;
   const r = await ev('(function () { var c = document.getElementById("zzA"); if (!c) return null; var q = function (s) { return c.querySelector(s); };' +
     ' return { h1: q("h1") ? q("h1").textContent.trim() : "", li: c.querySelectorAll("ul li").length, th: c.querySelectorAll("table th").length, td: c.querySelectorAll("table td").length,' +
-    ' quote: !!q("blockquote"), link: q("a") ? q("a").getAttribute("href") : "", pre: !!q("pre code") }; }())');
+    ' quote: !!q("blockquote"), link: q("a") ? q("a").getAttribute("href") : "", pre: !!q("pre code") || (!!q(".md-code") && q(".md-code").textContent.indexOf("var x = 1") !== -1) }; }())');
   return (!!r && r.h1 === 'Heading one' && r.li === 2 && r.th === 2 && r.td === 2 && r.quote === true && r.link === 'https://example.com/a' && r.pre === true) || false;
 }, test.limit.quick);
 test.run('a code block is coloured by the CodeMirror mode of its language', 0.2, async function () {
