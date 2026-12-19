@@ -7,7 +7,6 @@ const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(RUN, 'spirit', 'app', 'testicle', 'script.js');
-const spirit = globalThis.spirit;
 const isVendored = spirit.requireScript('spirit/path/script.js').isVendored;
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };

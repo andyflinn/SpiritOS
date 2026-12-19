@@ -8,7 +8,6 @@ const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const VR = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
-const spirit = globalThis.spirit;
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
 const KEY = LOADER.requireScript('spirit/type/string/ID/script.js').defaultValue();
@@ -34,7 +33,8 @@ test.run('api.js loads as spirit.js runs it on a page: its text run with module,
   try {
     const m = { exports: {} };
     W.asked = [];
-    new Function('module', 'exports', 'window', fs.readFileSync(FILE, 'utf8'))(m, m.exports, { spirit: { requireScript: function (p) { W.asked.push(String(p)); return Promise.resolve({}); } } });
+    const asker = { requireScript: function (p) { W.asked.push(String(p)); return Promise.resolve({}); } };
+    new Function('module', 'exports', 'window', 'spirit', fs.readFileSync(FILE, 'utf8'))(m, m.exports, { spirit: asker }, asker);
     W.api = m.exports;
   } catch (e) { return false; }
   W.names = W.api && Array.isArray(W.api.verbs) ? W.api.verbs.slice() : [];

@@ -10,7 +10,6 @@ const VERB_SHAPE = S.requireScript('spirit/testicle/verbRequest/script.js');
 function shapeOf(side) { return VERB_SHAPE.shapeOf(side); }
 function shaped(j) { return VERB_SHAPE.shaped(j); }
 const FILE = fs.existsSync(path.join(__dirname, '..', 'script.js')) ? path.join(__dirname, '..', 'script.js') : path.join(__dirname, '..', 'api.js');
-const spirit = globalThis.spirit;
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
 

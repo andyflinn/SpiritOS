@@ -8,7 +8,6 @@ const RUN = path.resolve(__dirname, '..', '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const VR = S.requireScript('spirit/testicle/verbRequest/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
-const spirit = globalThis.spirit;
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
 
