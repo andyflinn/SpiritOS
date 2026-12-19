@@ -168,25 +168,13 @@ async function mountLoad(rel) {
   if (!got || P.debugStatus !== 200) return { page: { err: true, tool: true }, P: null };
   const r = P.report;
   MOUNT.staged(P);
-  const requires = await pageRequires(w.page, rel);
-  return { page: { err: r.loaded ? (r.loadErrors || []).join('; ') : String(r.error || 'not loaded'), exposed: Array.isArray(r.exposed) ? r.exposed : [], requires: requires }, P: P };
+  return { page: { err: r.loaded ? (r.loadErrors || []).join('; ') : String(r.error || 'not loaded'), exposed: Array.isArray(r.exposed) ? r.exposed : [] }, P: P };
 }
 
-const LOADED_SCRIPTS = "JSON.stringify((function (rel) { var es = performance.getEntriesByType('resource').filter(function (e) { return /\\.js$/.test(new URL(e.name).pathname); }); var me = es.filter(function (e) { return new URL(e.name).pathname === '/' + rel; })[0]; return me ? es.filter(function (e) { return e.startTime >= me.startTime; }).map(function (e) { return decodeURIComponent(new URL(e.name).pathname.slice(1)); }) : null; }(REL)))";
-function pageRequires(page, rel) {
-  if (!page || typeof page.evaluate !== 'function') return Promise.resolve(null);
-  return Promise.resolve(page.evaluate(LOADED_SCRIPTS.replace('REL', JSON.stringify(rel)))).then(function (s) {
-    const list = JSON.parse(String(s || 'null'));
-    if (!Array.isArray(list)) return null;
-    return list.filter(function (p, i) { return p !== rel && list.indexOf(p) === i && p.indexOf('spirit/') === 0 && !PATH.isUnderTest(p); });
-  }, function () { return null; });
-}
-function bothRequires(node, page) {
-  const lists = [node && Array.isArray(node.requires) ? node.requires : null, page && Array.isArray(page.requires) ? page.requires : null].filter(Boolean);
-  if (!lists.length) return {};
-  const all = [];
-  lists.forEach(function (l) { l.forEach(function (p) { if (all.indexOf(p) === -1) all.push(p); }); });
-  return { requires: JSON.stringify(all.sort()) };
+function namedRequires(rel) {
+  let text = '';
+  try { text = fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return {}; }
+  return { requires: JSON.stringify(PATH.scriptsNamedIn(text, rel).filter(function (p) { return fs.existsSync(path.join(RUN, p)); })) };
 }
 const REFUSED_BY_NODE = /^(?:Uncaught \(in promise\) )?(?:Error: )?no interface for the branch [\w.]+$/;
 function classOf(node, page) {
@@ -245,7 +233,7 @@ function classify(rel, broken, loaded) {
     } catch (e) { k = null; }
     if (!k) return false;
     let told = null;
-    try { told = await tell(Object.assign({ script: rel }, k, bothRequires(node, page))); } catch (e) { return false; }
+    try { told = await tell(Object.assign({ script: rel }, k, namedRequires(rel))); } catch (e) { return false; }
     const names = [];
     [node && !node.err ? node.exposed : null, page && !page.err ? page.exposed : null].forEach(function (l) { if (Array.isArray(l)) l.forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); }); });
     await handExposed(rel, told, names);

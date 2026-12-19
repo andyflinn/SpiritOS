@@ -28,6 +28,10 @@ test.run('isSuite: a script directly in a test folder; a rule module deeper belo
 test.run('isTestState: a json record in a test folder', 0.4, function () {
   return P.isTestState('spirit/word/test/script.json') && P.isTestState('spirit/word/test/other.json') && !P.isTestState('spirit/word/test/script.js') && !P.isTestState('spirit/word/manifest.json') || false;
 }, test.limit.quick);
+test.run('scriptsNamedIn: the scripts a script\'s code names by a written full spirit path, relative ones left out, constants and lists included, test files kept, its own name and other strings left out', 0.8, function () {
+  const code = "require('../../script.js'); const E = 'spirit/element/codeEditor/script.js'; ['spirit/app/script.js', 'spirit/x/test/script.js'].forEach(load); const n = 'notapath.js'; const me = 'spirit/search/string/script.js';";
+  return JSON.stringify(P.scriptsNamedIn(code, 'spirit/search/string/script.js')) === JSON.stringify(['spirit/app/script.js', 'spirit/element/codeEditor/script.js', 'spirit/x/test/script.js']) || false;
+}, test.limit.quick);
 test.run('ownTestOf and fileOfOwnTest turn a script into its own test and back', 0.8, function () {
   return P.ownTestOf('spirit/word/script.js') === 'spirit/word/test/script.js' && P.fileOfOwnTest('spirit/word/test/script.js') === 'spirit/word/script.js'
     && P.ownTestOf('spirit/a/b.js') === 'spirit/a/test/b.js' && P.fileOfOwnTest(P.ownTestOf('spirit/a/b.js')) === 'spirit/a/b.js' || false;

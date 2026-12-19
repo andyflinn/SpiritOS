@@ -1495,7 +1495,6 @@ function suiteSuccess(a) {
   if (!a.success && a.reason === 'duplicate') suiteTable.reason(script, suite, 'duplicate titles');
   if (ran && job && job.suite === suite && job.started && !job.killed && !broke && suite !== CLASSIFY) eraseUnreported(script, suite, job.started);
   if (job && job.whole && job.suite === suite && script === suite) { if (broke) job.wholeBroke = true; else job.wholeSuccess = true; }
-  if (suite === ownTestOf(script)) requiresOf(script, a.requires).forEach(function (r) { dependency.add(script, r); });
   tell('suite', serve.suite(suiteTable.get(script, suite)), 'updated');
   return { script: script, suite: suite, success: a.success };
 }

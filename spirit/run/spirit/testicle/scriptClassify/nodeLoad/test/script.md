@@ -6,7 +6,6 @@ tree's spirit object and the classifier loads no module of another tree (goal/G4
 evaluated. Its test is `./script.js`.
 
 - **Loaded any other way** (the classifier loads every script): it loads nothing, adds no handler, and hands out `load`.
-- **As a worker, a script that loads:** told `{ err: '', requires }`, `requires` the run paths that load pulled in, the
-  script itself and test folders left out.
+- **As a worker, a script that loads:** told `{ err: '', exposed }` and no requires: a script's requires come from what its code names (goal/G49.75), not from what its load pulled in.
 - **As a worker, a script that throws as it loads:** told `{ err }` with its error.
 - **`load(rel, tell)`** answers what it told, and tells it to the hearer handed (the worker's port by default).

@@ -141,13 +141,13 @@ test.run('the node script is reported classifyable and told node-only', 0.8, fun
   return (reportedOnce(NODE, true) && c.length === 1 && c[0].nodeOnly === true && c[0].browserOnly === false) || false;
 }, test.limit.quick);
 
-test.run('the page script, which fails to load on the node, has the scripts its page load fetched filed as its dependencies: its helper is among them', 0.8, function () {
+test.run('the page script, which fails to load on the node, has the scripts its code names filed as its requires: its helper, named in a call, is among them', 0.8, function () {
   const c = classOf(PAGE)[0];
   let got = null;
   try { got = JSON.parse(String((c && c.requires) || 'null')); } catch (e) { got = null; }
   return (Array.isArray(got) && got.indexOf(PAGE_HELPER) !== -1 && got.indexOf(PAGE) === -1) || false;
 }, test.limit.quick);
-test.run('a script that loads on the node and in a page has both loads\' dependencies filed, joined: the helper it requires on the node and the one its page fetches', 0.8, function () {
+test.run('a script that names one helper for the node and one for a page has both filed as its requires, though each load pulls in only one', 0.8, function () {
   const c = classOf(BOTH)[0];
   let got = null;
   try { got = JSON.parse(String((c && c.requires) || 'null')); } catch (e) { got = null; }

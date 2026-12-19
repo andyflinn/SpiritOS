@@ -1,24 +1,16 @@
 'use strict';
 const SPIRIT = require('../../../script.js');
-const path = require('path');
 const { isMainThread, parentPort, workerData } = require('worker_threads');
-
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 
 function load(rel, tell) {
   const say = typeof tell === 'function' ? tell : function (o) { try { parentPort.postMessage(o); } catch (e) {  } };
-  const before = new Set(Object.keys(require.cache));
-  const pulled = function () {
-    return Object.keys(require.cache).filter(function (k) { return !before.has(k); }).map(function (k) { return path.relative(RUN, k).split(path.sep).join('/'); })
-      .filter(function (r) { const P = SPIRIT.requireScript('spirit/path/script.js'); return /\.js$/.test(r) && P.inRun(r) && !P.isUnderTest(r) && r !== rel; });
-  };
   let told = null;
   try {
     let served = [];
     try { const A = SPIRIT.requireScript('spirit/server/app/script.js'); if (A && typeof A.serve === 'function') A.serve = function (verbs) { served = Object.keys(verbs && typeof verbs === 'object' ? verbs : {}); }; } catch (e) {  }
     const loaded = SPIRIT.requireScript(rel);
     const names = loaded !== null && (typeof loaded === 'object' || typeof loaded === 'function') ? Object.keys(loaded) : [];
-    told = { err: '', requires: pulled(), exposed: names.concat(served.filter(function (v) { return names.indexOf(v) === -1; })) };
+    told = { err: '', exposed: names.concat(served.filter(function (v) { return names.indexOf(v) === -1; })) };
   } catch (e) { told = { err: String(e && e.message || e) }; }
   say(told);
   return told;

@@ -55,6 +55,17 @@
     var s = slashed(p);
     return /\.js$/.test(s) && inRun(s) && !isUnderTest(s) && !isVendored(s) && !inStateFolder(s);
   }
+  var WRITTEN = /['"`]([^'"`\s]+\.js)['"`]/g;
+  function scriptsNamedIn(text, file) {
+    var out = [];
+    var m;
+    WRITTEN.lastIndex = 0;
+    while ((m = WRITTEN.exec(String(text === null || text === undefined ? '' : text)))) {
+      var name = slashed(m[1]);
+      if (name.indexOf('spirit/') === 0 && inRun(name) && name !== slashed(file) && out.indexOf(name) === -1) out.push(name);
+    }
+    return out.sort();
+  }
   function isCognitiveJob(p) { return COGNITIVE_JOB.test(slashed(p)); }
   function isProduction(p) {
     var s = slashed(p);
@@ -88,6 +99,7 @@
     inRun: inRun,
     isScript: isScript,
     isCognitiveJob: isCognitiveJob,
+    scriptsNamedIn: scriptsNamedIn,
   };
   if (typeof module === 'object' && module && module.exports) module.exports = P;
 }());

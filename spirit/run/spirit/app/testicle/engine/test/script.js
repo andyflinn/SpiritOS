@@ -995,6 +995,18 @@ test.run('the classifier saying none pulls in browser, testicle keeps that row i
   say(CLS, {});
   return linked || false;
 }, test.limit.slow, { why: 'it waits for a classifying run' });
+test.run('a script\'s own test run adds nothing to its requires: none\'s own test loads spirit/tempFolder, and none still lists no tempFolder after it ran', 0.8, async function () {
+  if (!up()) return false;
+  await idle(15000);
+  say(NONES, { stray: true });
+  const from = runlog().length;
+  await press(NONE, NONES);
+  const ran = await until(function () { return Promise.resolve(runlog().slice(from).some(function (l) { return l.ev === 'end' && l.suite === NONES; })); }, 15000);
+  await idle(15000);
+  say(NONES, {});
+  const added = depRows().filter(function (r) { return r.script === NONE && /tempFolder\/script\.js$/.test(String(r.requires)); });
+  return (!!ran && added.length === 0) || false;
+}, test.limit.long, { why: 'it runs none\'s own test and waits for testicle to be idle again' });
 test.run('a change to browser re-runs the own test of none, which depends on it', 0.8, async function () {
   if (!linked) return false;
   const from = runlog().length;

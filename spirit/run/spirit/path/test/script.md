@@ -11,6 +11,7 @@ it is not part of `spirit/script.js`.
 - `isStateFolder`: `state`, `app-state`, `.git`; `inStateFolder`: one of them on the way to the file.
 - `isUnderTest`: below a `test` folder, any depth. `isSuite`: directly in one (an own test); a rule module deeper below
   `spirit/testicle/test/` is under test but no suite. `isTestState`: a `.json` in a test folder.
+- `scriptsNamedIn(text, file)`: the scripts of the tree a script's code names by a written full spirit path, a relative one left out (requireScript takes only full paths), constants and lists included, test files kept, its own name left out; testicle takes a script's requires from it (goal/G49.75).
 - `ownTestOf` / `fileOfOwnTest`: a script and its own test, both ways.
 - `ownDocOf` / `ownRecordOf`: a script's own spec, `test/<name>.md`, and its record, `test/<name>.json`, whatever the script is called; `fileOfOwnRecord` turns a record back into its script.
 - `runnerKind` / `isRunner`: `spirit/testicle/run/<kind>/script.js`, also as a stand-in copy under `STAND_IN`.
