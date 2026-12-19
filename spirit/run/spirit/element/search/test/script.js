@@ -1029,15 +1029,20 @@ test.run('it requires spirit/search/string/script.js, spirit/search/object/scrip
   global.window = { spirit: { element: {} } };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
   wait = 60;
+  const standing = {};
   global.window.spirit.requireScript = function (p) {
     const rel = String(p).replace(/^\/+/, '');
     asked10.push(rel);
+    if (Object.prototype.hasOwnProperty.call(standing, rel)) return standing[rel];
     const delay = (wait = Math.max(0, wait - 20));
     return new Promise(function (resolve) {
       setTimeout(function () {
-        if (/^spirit\/(search\/(string|object)\/script\.js|listLimiter\/script\.js)$/.test(rel)) resolve(PAGE_LOAD.runAsPage(path.join(RUN, rel)));
-        else if (rel === 'spirit/client/script.js') resolve(new Proxy({}, { get: function (t, k) { const D = window.spirit.client; return D ? D[k] : undefined; } }));
-        else resolve(rel === 'spirit/element/fieldInput/script.js' ? { attach: function () {} } : {});
+        let got = {};
+        if (/^spirit\/(search\/(string|object)\/script\.js|listLimiter\/script\.js)$/.test(rel)) got = PAGE_LOAD.runAsPage(path.join(RUN, rel));
+        else if (rel === 'spirit/client/script.js') got = new Proxy({}, { get: function (t, k) { const D = window.spirit.client; return D ? D[k] : undefined; } });
+        else if (rel === 'spirit/element/fieldInput/script.js') got = { attach: function () {} };
+        standing[rel] = got;
+        resolve(got);
       }, delay);
     });
   };
@@ -1082,7 +1087,7 @@ async function publishedRemote(face) {
   const had = window.spirit.requireScript;
   window.spirit.requireScript = function (p) {
     if (p === file) return ({ client: reads, verbs: ["remote"] });
-    return p === "spirit/client/script.js" ? (D) : (new Error("no stand-in for " + p));
+    return p === "spirit/client/script.js" ? D : had.apply(this, arguments);
   };
   const item = function (k) { return { key: k, label: JSON.stringify({ key: k, label: k }) }; };
   const says = function (keys) { D.takeJob({ id: id, module: id, app: { remote: { current: "here", items: keys.map(function (k) { return { key: k, label: k }; }), more: false } } }); };
