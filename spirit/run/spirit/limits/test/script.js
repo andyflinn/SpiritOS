@@ -1,7 +1,7 @@
 'use strict';
 
 
-const S = require('../../script.js');
+const S = spirit;
 const crypto = require('crypto');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const L = S.requireScript('spirit/limits/script.js');

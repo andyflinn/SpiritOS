@@ -4,13 +4,12 @@
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = require('../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/nodeCard/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/nodeCard'), { recursive: true, force: true }); } catch (e) {  } });
-require(path.join(RUN, 'spirit', 'script.js'));
 const C = S.requireScript('spirit/nodeCard/script.js');
 const auth = spirit.requireScript('spirit/relayAuth/script.js');
 

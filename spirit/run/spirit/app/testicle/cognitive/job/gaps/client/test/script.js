@@ -1,7 +1,7 @@
 'use strict';
 
 
-const SPIRIT = require('../../../../../../../script.js');
+const SPIRIT = spirit;
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..', '..');

@@ -3,7 +3,7 @@
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
+const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 test.run('spirit/fs/filter/live/script.js exposes an object holding live, never a bare function', 0.2, function () {
   const P = require('path');

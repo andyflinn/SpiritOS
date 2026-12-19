@@ -3,7 +3,7 @@
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 test.run('spirit/app/desk/client/cacheRules/script.js exposes an object holding rules, never a bare function', 0.2, function () {
   const P = require('path');

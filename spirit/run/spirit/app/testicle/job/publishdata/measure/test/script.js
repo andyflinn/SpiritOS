@@ -1,7 +1,7 @@
 'use strict';
 
 
-const S = require('../../../../../../script.js');
+const S = spirit;
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');

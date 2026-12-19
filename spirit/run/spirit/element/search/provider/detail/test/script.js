@@ -6,7 +6,7 @@ const type = function (n, was, now) { return page('(function () { var i = T.show
 const arm = async function (n, words) { const first = await press(n, words); await soon(function () { return page('!!T.shown(' + JSON.stringify(n) + ', "button[data-armed]")[0]'); }); await page('(function () { var b = T.shown(' + JSON.stringify(n) + ', "button[data-armed]")[0]; if (b) b.click(); })()'); return first; };
 const held = function (id) { return call('spirit.provider.get', { id: id }); };
 
-const S = require('../../../../../script.js');
+const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 

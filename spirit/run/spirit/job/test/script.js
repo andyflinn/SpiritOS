@@ -1,14 +1,13 @@
 'use strict';
 
 
-const LOADER = require('../../script.js');
+const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const VR = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
-require(path.join(RUN, 'spirit', 'script.js'));
 const spirit = globalThis.spirit;
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };

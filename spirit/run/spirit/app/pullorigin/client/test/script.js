@@ -1,12 +1,12 @@
 'use strict';
 
 
-const SPIRIT = require('../../../../script.js');
+const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
+const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const SPIRIT_DATA = path.join(RUN, 'spirit', 'client', 'script.js');
@@ -48,7 +48,6 @@ test.run('it writes nothing: after it loads and a job of the app on the stream, 
 }, test.limit.quick);
 
 test.run('in node, requiring the interface spirit/app/pullorigin/script.js brings it, and it stands at its path, spirit.app.pullorigin.client', 0.2, async function () {
-  require(path.join(RUN, 'spirit', 'script.js'));
   const s = globalThis.spirit;
   try { await Promise.resolve(s.requireScript('spirit/app/pullorigin/script.js')); } catch (e) { return false; }
   const B = s.app && s.app.pullorigin && s.app.pullorigin.client;

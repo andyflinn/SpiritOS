@@ -1,7 +1,7 @@
 'use strict';
 
 
-const LOADER = require('../../../script.js');
+const LOADER = spirit;
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
@@ -34,7 +34,6 @@ function world() {
 let w = null;
 
 test.run('in node, requiring the interface spirit/net/script.js brings it, and it stands at spirit.net.client', 0.2, async function () {
-  require(path.join(RUN, 'spirit', 'script.js'));
   const S = globalThis.spirit;
   let threw = null;
   try { await Promise.resolve(S.requireScript('spirit/net/script.js')); } catch (e) { threw = e; }

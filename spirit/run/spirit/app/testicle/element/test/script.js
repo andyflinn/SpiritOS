@@ -1,7 +1,7 @@
 'use strict';
 
 
-const SPIRIT = require('../../../../script.js');
+const SPIRIT = spirit;
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const fs = require('fs');
 const os = require('os');

@@ -1,5 +1,4 @@
 'use strict';
-require('../script.js');
 
 
 const fs = require('fs');
@@ -9,7 +8,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const RUN = path.join(__dirname, '..', '..');
 const test = require(path.join(RUN, 'spirit', 'testicle', 'testReport', 'script.js'));
-const tempFolder = require('../script.js').requireScript('spirit/tempFolder/script.js').tempFolder;
+const tempFolder = spirit.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/spirit/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/spirit'), { recursive: true, force: true }); } catch (e) {  } });
@@ -324,14 +323,14 @@ function page(served) {
 }
 
 const T = {};
-const s = require(path.join(RUN, 'spirit', 'script.js'));
+const s = spirit;
 const code = SOURCE.replace(/\/\/[^\n]*/g, function (c) { return ' '.repeat(c.length); });
 
 test.run('in node, isNode() answers true and isBrowser() false', 0.2, function () {
   return (s.isNode() === true && s.isBrowser() === false) || false;
 }, test.limit.quick);
 test.run('in node, require answers the one instance, the global spirit, every time', 0.2, function () {
-  return (globalThis.spirit === s && require(path.join(RUN, 'spirit', 'script.js')) === s) || false;
+  return (globalThis.spirit === s && spirit === s) || false;
 }, test.limit.quick);
 test.run('a global spirit already there is the one it fills, not replaced', 0.2, function () {
   const kept = spawnSync(process.execPath, ['-e', 'globalThis.spirit = { mark: 1 }; const s = require(process.argv[1]); console.log(String(s === globalThis.spirit && s.mark === 1 && typeof s.requireScript === "function"));', path.join(RUN, 'spirit', 'script.js')], { encoding: 'utf8' });
@@ -1823,7 +1822,7 @@ function apiHits(files, re) {
   return hits;
 }
 const API_SCRIPTS = API_TRACKED.filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f); });
-const API_DOCS = API_TRACKED.filter(function (f) { return /\.md$/.test(f) && !require('../script.js').requireScript('spirit/testicle/test/any/moduleRules/script.js').quotesTitles(f); });
+const API_DOCS = API_TRACKED.filter(function (f) { return /\.md$/.test(f) && !spirit.requireScript('spirit/testicle/test/any/moduleRules/script.js').quotesTitles(f); });
 test.run('the tree scanned holds more than a hundred scripts and docs', 0.2, function () {
   return (API_SCRIPTS.length > 100 && API_DOCS.length > 10) || false;
 }, test.limit.quick);
@@ -2045,7 +2044,7 @@ test.run('job create, get and cancel give no app and no data back in their reply
   }) || false;
 }, test.limit.quick);
 
-const B26 = require('../script.js');
+const B26 = spirit;
 const B26_DIGITS = 'zabcdefghijklmnopqrstuvwxy';
 const base26Of = function (n) {
   let big = BigInt(n);

@@ -1,5 +1,5 @@
 'use strict';
-const SPIRIT = require('../../../../script.js');
+const SPIRIT = spirit;
 
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 

@@ -1,7 +1,7 @@
 'use strict';
 
 
-const LOADER = require('../../script.js');
+const LOADER = spirit;
 const http = require('http');
 const path = require('path');
 const { EventEmitter } = require('events');

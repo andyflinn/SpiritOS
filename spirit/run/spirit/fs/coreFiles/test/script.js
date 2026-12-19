@@ -1,7 +1,7 @@
 'use strict';
 
 
-const SPIRIT = require('../../../script.js');
+const SPIRIT = spirit;
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');

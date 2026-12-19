@@ -1,6 +1,6 @@
 'use strict';
-function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
-const SPIRIT = require('../../../../script.js');
+function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
+const SPIRIT = spirit;
 
 const READS = /\b(?:readFileSync|readFile|createReadStream|openSync|loadFile)\s*\(/g;
 const APP_PART = /\.\s*(?:cgi|face|server|script|client|element)\b/;

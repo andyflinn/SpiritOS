@@ -1,8 +1,7 @@
 'use strict';
-require('../../../script.js');
 
 
-const LOADER = require('../../../script.js');
+const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
 const test = require(path.join(path.resolve(__dirname, '..', '..', '..', '..'), 'spirit', 'testicle', 'testReport', 'script.js'));
@@ -11,7 +10,7 @@ const WORLDS = [];
 async function freeWorlds() { for (const free of WORLDS.splice(0)) { try { await free(); } catch (e) {  } } }
 
 const RUN = path.join(__dirname, '..', '..', '..', '..');
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
+const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const SHELL_CSS = fs.existsSync(path.join(RUN, 'spirit', 'shell', 'shell.css')) ? fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'shell.css'), 'utf8') : '';
 const docHeard = [];

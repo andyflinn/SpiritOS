@@ -1,7 +1,7 @@
 'use strict';
 
 
-const SPIRIT = require('../../../script.js');
+const SPIRIT = spirit;
 const fs = require('fs');
 const http = require('http');
 const path = require('path');

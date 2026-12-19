@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/type/string/relay/script.js';
 const FILE = path.join(RUN, SUBJECT);
@@ -15,7 +15,7 @@ const throws = function (v) { try { T.isValid(v); return false; } catch (e) { re
 
 test.run('spirit/type/string/relay/script.js exists and loads', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
-  try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
+  try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object') || false;
 }, test.limit.quick);
 test.run('isValid answers true, the boolean, for a key made just now, "https://example.com/a"', 0.4, function () {

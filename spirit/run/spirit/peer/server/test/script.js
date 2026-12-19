@@ -1,7 +1,7 @@
 'use strict';
 
 
-const LOADER = require('../../../script.js');
+const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const verbRequest = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
 const RUN = require('path').resolve(__dirname, '..', '..', '..', '..');

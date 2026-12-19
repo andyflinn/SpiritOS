@@ -3,7 +3,7 @@
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const G = LOADER.requireScript('spirit/testicle/garbageArguments/script.js');
 const limits = LOADER.requireScript('spirit/limits/script.js');

@@ -1,5 +1,5 @@
 'use strict';
-const LOADER = require('../../../../../script.js');
+const LOADER = spirit;
 const fs = require('fs');
 const http = require('http');
 const net = require('net');

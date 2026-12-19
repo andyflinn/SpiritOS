@@ -3,7 +3,7 @@
 const http = require('http');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
+const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = 'spirit/testicle/jobStream/script.js';
 

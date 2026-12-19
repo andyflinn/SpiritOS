@@ -1,12 +1,11 @@
 'use strict';
-require('../../../../../script.js');
 
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
+const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const ID = 'spirit.app.desk';

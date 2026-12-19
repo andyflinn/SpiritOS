@@ -1,11 +1,10 @@
 'use strict';
-require('../../../../script.js');
 
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const LOADER = require('../../../../script.js');
+const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/type/number/temperature/script.js';
 const FILE = path.join(RUN, SUBJECT);

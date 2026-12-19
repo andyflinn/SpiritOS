@@ -3,7 +3,7 @@
 
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 let api = null;
 
@@ -38,7 +38,6 @@ test.run('the branch has no getAnnotations among its kernel names', 0.2, functio
   return !('getAnnotations' in names(function () { return Promise.resolve({}); })) ? true : false;
 }, test.limit.quick);
 
-const spirit = require(path.join(RUN, 'spirit', 'script.js'));
 const CLIMBS = ['../x', 'a/../../x', '..\\x', '/etc/passwd', '\\x', 'C:/x', 'c:\\x', 'a\u0000b'];
 const FILE_VERBS = ['stat', 'load', 'save', 'delete'];
 test.run('every file verb asked for a path that climbs out, starts at the top or names a drive is refused by the path rule', 0.8, function () {

@@ -4,7 +4,7 @@
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const B = S.requireScript('spirit/listLimiter/script.js');
 

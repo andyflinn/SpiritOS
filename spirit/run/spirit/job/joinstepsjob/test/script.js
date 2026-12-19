@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = require('../../../tempFolder/script.js').tempFolder;
 let tempAsked = 0;
@@ -24,7 +24,6 @@ test.after(function () {
   closeStoresUnder(top);
   try { fs.rmSync(top, { recursive: true, force: true }); } catch (e) {  }
 });
-require(path.join(RUN, 'spirit', 'script.js'));
 const J = S.requireScript('spirit/job/joinstepsjob/script.js');
 const relayKeys = spirit.requireScript('spirit/peer/relay/key/script.js');
 const ownerBadge = spirit.requireScript('spirit/contact/ownerBadge/script.js');

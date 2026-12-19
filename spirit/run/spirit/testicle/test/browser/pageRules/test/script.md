@@ -177,10 +177,9 @@ box is its own check, named by the element's path and the box's id chain."*
   given no file over every product script. Andy: *"it will assert, the require path rule it will assert that the
   spirit-object becomes a global at the top of all modules"*; spirit.js itself: *"it must establish the global spirit
   object early in the code, it must follow the require-path restrictions we discussed."*
-  - **The spirit object is there**, judged in "it loads no spirit/script.js itself unless node starts it; a test loads it
-    first" (goal/G49.75 replaces G47.1's spirit-first rule): a product script loads no spirit/script.js, unless node starts
-    it; other modules come through spirit.requireScript, a plain require only for node's own modules. A test loads
-    spirit/script.js first. `spirit.js` sets the global before its first require.
+  - **The spirit object is there**, judged in "it loads only node's own modules by a plain require" (goal/G49.75
+    replaces G47.1's spirit-first rule): other modules come through spirit.requireScript; who loads spirit/script.js is
+    climbRules' to judge, only the two starters. `spirit.js` sets the global before its first require.
     Page code (no `module.exports`, speaks to `window`) is never loaded by node.
   - **The require rule** (goal/G40's box): *"a require path that starts with ../ may only add a file name, never descend
     into a subfolder of an ancestor; any other require path starts with <module>/, the module's own children. A sibling

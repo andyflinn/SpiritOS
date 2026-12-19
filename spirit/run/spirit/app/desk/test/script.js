@@ -1,17 +1,15 @@
 'use strict';
-require('../../../script.js');
 
 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '../../../..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const VERB_SHAPE = S.requireScript('spirit/testicle/verbRequest/script.js');
 function shapeOf(side) { return VERB_SHAPE.shapeOf(side); }
 function shaped(j) { return VERB_SHAPE.shaped(j); }
 const FILE = fs.existsSync(path.join(__dirname, '..', 'script.js')) ? path.join(__dirname, '..', 'script.js') : path.join(__dirname, '..', 'api.js');
-require(path.join(RUN, 'spirit', 'script.js'));
 const spirit = globalThis.spirit;
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };

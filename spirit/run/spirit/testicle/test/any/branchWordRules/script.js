@@ -1,5 +1,5 @@
 'use strict';
-const SPIRIT = require('../../../../script.js');
+const SPIRIT = spirit;
 const TITLES = { quotes: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').quotesTitles, out: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').titlesOut };
 function gitOnce(tools, args, opts) {
   const key = String(opts && opts.cwd) + ' ' + args.join(' ');

@@ -1,7 +1,7 @@
 'use strict';
 
 
-const LOADER = require('../../script.js');
+const LOADER = spirit;
 const path = require('path');
 const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..');

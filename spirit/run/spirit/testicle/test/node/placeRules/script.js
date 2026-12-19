@@ -1,6 +1,6 @@
 'use strict';
-function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
-const SPIRIT = require('../../../../script.js');
+function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
+const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');

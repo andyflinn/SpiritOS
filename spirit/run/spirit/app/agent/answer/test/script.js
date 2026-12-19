@@ -1,7 +1,7 @@
 'use strict';
 
 
-const S = require('../../../../script.js');
+const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 let A = null;
 const said = function (fn) { try { fn(); return ''; } catch (e) { return String(e.message); } };

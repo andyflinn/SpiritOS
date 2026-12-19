@@ -1,13 +1,12 @@
 'use strict';
-require('../../../../../script.js');
 
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-const PAGE_LOAD = require('../../../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
+const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
 const SHARED = 'spirit/element/table/list/script.js';

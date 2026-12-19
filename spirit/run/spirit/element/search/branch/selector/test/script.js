@@ -1,12 +1,12 @@
 'use strict';
 
 
-const LOADER = require('../../../../../script.js');
+const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
+const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 function placedAnswer(p, w) {
   const keys = String(p).replace(/\.js$/, '').split('/');

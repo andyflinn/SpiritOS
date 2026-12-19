@@ -1,6 +1,6 @@
 'use strict';
 const { spawn } = require('child_process');
-const SPIRIT = require('../../../../../script.js');
+const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const PROCESSES = SPIRIT.requireScript('spirit/app/testicle/engine/processes/script.js');
 

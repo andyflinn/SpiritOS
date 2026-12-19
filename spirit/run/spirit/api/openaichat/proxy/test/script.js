@@ -1,7 +1,7 @@
 'use strict';
 
 
-const S = require('../../../../script.js');
+const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const API = S.requireScript('spirit/api/openaichat/proxy/script.js');
 const BODY = { model: 'zmodel', messages: [{ role: 'user', content: 'a "quoted" line' }], temperature: 0.5 };

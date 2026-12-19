@@ -4,7 +4,7 @@
 const path = require('path');
 const crypto = require('crypto');
 const RUN = path.resolve(__dirname, '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
+const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const S = SPIRIT.requireScript('spirit/seal/script.js');
 

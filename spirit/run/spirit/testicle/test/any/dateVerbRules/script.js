@@ -1,5 +1,5 @@
 'use strict';
-const SPIRIT = require('../../../../script.js');
+const SPIRIT = spirit;
 
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const SKIP_DIRS = ['test', 'state', 'temp', '.git'];

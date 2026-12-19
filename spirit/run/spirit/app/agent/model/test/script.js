@@ -1,13 +1,12 @@
 'use strict';
 
 
-const SPIRIT = require('../../../../script.js');
+const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
-require(path.join(RUN, 'spirit', 'script.js'));
+const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const tableAt = function (D, p) { const s = String(p); const i = s.lastIndexOf('/'); const v = D.viewAt(s.slice(0, i)); return v ? v.branch(s.slice(i + 1)) : {}; };
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 test.run('spirit/app/agent/model/script.js exposes an object holding table, never a bare function', 0.2, function () {

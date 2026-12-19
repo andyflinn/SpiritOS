@@ -1,7 +1,7 @@
 'use strict';
 
 
-const LOADER = require('../../../../script.js');
+const LOADER = spirit;
 const vm = require('vm');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/bundle/entry/client/script.js';

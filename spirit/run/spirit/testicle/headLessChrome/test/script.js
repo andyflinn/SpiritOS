@@ -5,7 +5,7 @@ const os = require('os');
 const path = require('path');
 const { spawn, execFileSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
+const SPIRIT = spirit;
 const REPO = path.resolve(RUN, '..', '..');
 const LAB_NODES = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES;
 const HELPER = path.join(RUN, 'spirit', 'testicle', 'headLessChrome', 'script.js');
@@ -168,7 +168,7 @@ test.run('a node and a Chrome are ready to hand on', 0.2, async function () {
   const H = require(HELPER);
   HANDED.node = await H.scratchNode();
   if (!HANDED.node.up) return false;
-  const job = require('../../../script.js').requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
+  const job = spirit.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
   const b = await job.ensure().then(null, function () { return null; });
   if (!b || !b.port) return false;
   HANDED.chrome = { port: b.port, close: function () { return job.stop(); } };
@@ -308,7 +308,7 @@ test.run('a node reader on spirit.subscribe hears what publisher sends, on the a
   return heard || false;
 }, test.limit.slow, { why: 'it reads the node\'s stream while it publishes' });
 test.run('providedPage opens no browser: with no browser provided (SPIRIT_CHROME_PORT unset) it answers an error at once', 0.4, async function () {
-  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
   const was = process.env.SPIRIT_CHROME_PORT;
   delete process.env.SPIRIT_CHROME_PORT;
   const t0 = Date.now();
@@ -317,7 +317,7 @@ test.run('providedPage opens no browser: with no browser provided (SPIRIT_CHROME
   return (!!p && !!p.error && Date.now() - t0 < 500) || false;
 }, test.limit.quick);
 test.run('providedNode starts no node: with no node provided (SPIRIT_MOUNT_BASE unset) it answers a node that is not up, at once', 0.4, async function () {
-  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
   const was = process.env.SPIRIT_MOUNT_BASE;
   delete process.env.SPIRIT_MOUNT_BASE;
   const t0 = Date.now();
@@ -327,10 +327,10 @@ test.run('providedNode starts no node: with no node provided (SPIRIT_MOUNT_BASE 
 }, test.limit.quick);
 
 const RS = {};
-const pidOf = function (n) { const L = require('../../../script.js').requireScript('spirit/testicle/labNodes/script.js'); try { return require('fs').readFileSync(require('path').join(L.NODES, require('path').basename(n.root) + '.pid'), 'utf8').trim(); } catch (e) { return ''; } };
+const pidOf = function (n) { const L = spirit.requireScript('spirit/testicle/labNodes/script.js'); try { return require('fs').readFileSync(require('path').join(L.NODES, require('path').basename(n.root) + '.pid'), 'utf8').trim(); } catch (e) { return ''; } };
 const answersAt = function (base) { return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; }); };
 test.run('the provided node\'s stop leaves its address answering nothing', 0.4, async function () {
-  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
   RS.n = await H.providedNode({});
   if (!RS.n.up) return false;
   RS.pid = pidOf(RS.n);
@@ -379,7 +379,7 @@ test.run('the world, told reset, starts its node again on the same address with 
   const w = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'] });
   let buf = '';
   w.stdout.on('data', function (d) { buf += d; });
-  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
   const line = async function (re) { let m = null; await H.until(function () { m = re.exec(buf); return !!m; }, 60000); if (m) buf = buf.slice(m.index + m[0].length); return m ? m[1] : null; };
   try {
     const world = JSON.parse((await line(/@@WORLD (.*)\n/)) || 'null');
@@ -397,7 +397,7 @@ const ASKED = {};
 async function askedWorld() {
   if (ASKED.said) return ASKED;
   const path = require('path');
-  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
   const w = require('child_process').spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'] });
   ASKED.kid = w;
   ASKED.buf = '';
@@ -454,7 +454,7 @@ test.run('a node that does not come back is said on the world\'s output as one l
   return got.up === false && said.run === 'run three' && said.after === 'run two again';
 }, test.limit.long, { why: 'it waits until a node whose tree cannot be put back is given up' });
 test.run('standInOn stands an app\'s server in on the provided node and puts the real one back after: its verb answers the fixed answer, then the file is as before and the verb gone', 0.6, async function () {
-  const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+  const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
   const node = await H.providedNode({});
   if (!node.up) return false;
   const fs = require('fs');

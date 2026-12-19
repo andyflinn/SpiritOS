@@ -1,12 +1,11 @@
 'use strict';
 
 
-require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const S = require(path.join(RUN, 'spirit', 'script.js'));
+const S = spirit;
 const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const BASE = '8baa09c3';

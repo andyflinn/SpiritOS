@@ -1,6 +1,6 @@
 'use strict';
-function underTest(p) { return require('../../../../script.js').requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
-const SPIRIT = require('../../../../script.js');
+function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
+const SPIRIT = spirit;
 
 function appliesTo(scriptPath) {
   return true;
@@ -41,8 +41,6 @@ function codeOf(src, bare, noRegex) {
   }
   return out;
 }
-const NODE_PRELOADED = ['spirit/testicle/headLessChrome/relayPreload/script.js'];
-function startedByNode(rel, code) { return /\brequire\.main\b/.test(code) || NODE_PRELOADED.indexOf(rel) !== -1; }
 function moduleRulesAt(RUN, full) {
   const raw = fs.readFileSync(full, 'utf8');
   const code = codeOf(raw);
@@ -59,16 +57,13 @@ function moduleRulesAt(RUN, full) {
   const page = !isSpirit && !isTestFile && /\bwindow\b/.test(code) && !/\bmodule\.exports\b/.test(code);
   const native = function (p) { return BUILTIN.indexOf(p) !== -1 || BUILTIN.indexOf(p.replace(/^node:/, '')) !== -1; };
   const isCore = function (r) { return path.resolve(path.dirname(full), r.path) === path.join(RUN, 'spirit/script.js'); };
-  const started = startedByNode(path.relative(RUN, full).split(path.sep).join('/'), code);
   let early = false;
   if (page || !requires.length) early = false;
   else if (isSpirit) {
     const sets = code.search(/\broot\.spirit\s*=|\bglobalThis\.spirit\s*=|\bglobal\.spirit\s*=/);
     if (sets === -1 || (first && sets > first.at)) early = true;
-  } else if (isTestFile) {
-    early = !isCore(first) || requires.slice(1).some(function (r) { return !native(r.path) && !isCore(r); });
   } else {
-    early = requires.some(function (r) { return isCore(r) ? !started : !native(r.path); });
+    early = requires.some(function (r) { return !isCore(r) && !native(r.path); });
   }
   const bad = requires.filter(function (r) {
     const p = r.path;
@@ -106,14 +101,13 @@ function shapeBreaks(rel) {
   const bare = codeOf(src, true);
   const re = /(^|[^.\w$])(?:require|requireScript)\s*\(/g;
   let m;
-  const started = startedByNode(rel, code);
   while ((m = re.exec(bare))) {
     const open = m.index + m[0].length;
     const arg = (/^\s*([^)]*)\)/.exec(code.slice(open)) || ['', ''])[1].trim();
     const lit = /^(['"])([^'"]*)\1$/.exec(arg);
     const named = lit ? lit[2] : '';
     const spiritJs = (!!named && path.resolve(path.dirname(path.join(RUN, rel)), named) === path.join(RUN, 'spirit/script.js')) || /['"]spirit['"]\s*,\s*['"]script\.js['"]\s*\)\s*\)?$/.test(arg);
-    if (spiritJs && started) continue;
+    if (spiritJs) continue;
     if (!spiritJs && lit && (BUILTIN.indexOf(named) !== -1 || BUILTIN.indexOf(named.replace(/^node:/, '')) !== -1)) continue;
     return true;
   }
@@ -175,7 +169,7 @@ function every() {
     return all.length > 100 || false;
   }, test.limit.quick);
   const ruledFiles = function () { return floor((E.ruled || []).map(function (x) { return x.f; })); };
-  test.over('none loads spirit/script.js itself unless node starts it, or it is page code', 0.4, ruledFiles, function (f) {
+  test.over('every one loads only node\'s own modules by a plain require, or is page code', 0.4, ruledFiles, function (f) {
     return !ruleOf[f].early;
   }, test.limit.quick);
   test.over('none of their require paths breaks the require rule', 0.4, ruledFiles, function (f) {
@@ -202,14 +196,14 @@ function oneFile() {
 }
 function spiritFirst() {
   if (/^spirit\/.+\.js$/.test(rel) && !underTest(rel) && !isVendored(rel)) {
-    test.run('it starts with \'use strict\', loads no spirit/script.js unless node starts it, and loads the tree only through spirit.requireScript', 0.4, function () {
+    test.run('it starts with \'use strict\' and loads the tree only through spirit.requireScript', 0.4, function () {
       return !shapeBreaks(rel);
     }, test.limit.quick);
   }
   const mr = moduleRules(full);
   if (mr.page) test.run('it is page code: node never loads it', 0.4, function () { return moduleRules(full).page || false; }, test.limit.quick);
   else if (mr.spirit) test.run('it sets the global spirit before its first require', 0.4, function () { return !moduleRules(full).early; }, test.limit.quick);
-  else test.run('it loads no spirit/script.js itself unless node starts it; a test loads it first', 0.4, function () { return !moduleRules(full).early; }, test.limit.quick);
+  else test.run('it loads only node\'s own modules by a plain require', 0.4, function () { return !moduleRules(full).early; }, test.limit.quick);
 }
 
 if (!arg) every();

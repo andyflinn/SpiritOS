@@ -1,7 +1,7 @@
 'use strict';
 
 
-const S = require('../../../../script.js');
+const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const http = require('http');
 const { providedNode } = S.requireScript('spirit/testicle/headLessChrome/script.js');

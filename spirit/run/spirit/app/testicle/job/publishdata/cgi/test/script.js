@@ -1,7 +1,7 @@
 'use strict';
 
 
-const SP = require('../../../../../../script.js');
+const SP = spirit;
 const fs = require('fs');
 const os = require('os');
 const net = require('net');
@@ -1249,7 +1249,7 @@ test.run('the real tree\'s limits file is as it was when the suite loaded: no ru
   return now.equals(REAL_LIMITS) || false;
 }, test.limit.quick);
 test.run('started as the node starts it, through the launcher with --pipe, its server stays up and answers on its pipe', 0.8, async function () {
-  const pipe = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/app/adapter/script.js').pipePathFor(TMP, 'spirit/app/testicle/job/publishdata', process.platform);
+  const pipe = spirit.requireScript('spirit/app/adapter/script.js').pipePathFor(TMP, 'spirit/app/testicle/job/publishdata', process.platform);
   fs.mkdirSync(path.join(TMP, 'served'), { recursive: true });
   const env = Object.assign({}, process.env, { SPIRIT_CALLBACK_URL: 'http://localhost:1/spirit' });
   delete env.SPIRIT_JOB_ID;

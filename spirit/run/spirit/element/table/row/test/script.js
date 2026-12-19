@@ -1,7 +1,7 @@
 'use strict';
 
 
-const S = require('../../../../script.js');
+const S = spirit;
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
@@ -411,7 +411,7 @@ test.run('picking a model saves the persona, and nothing says Not saved', 0.2, a
   J.scratch = ownTemp('spirit-list');
   J.sctx = { db: new DatabaseSync(path.join(J.scratch, 'agent.db')), dbFile: path.join(J.scratch, 'agent.db'), tables: {}, publish: function () {} };
   const pageSpiritObj = global.spirit;
-  global.spirit = require(path.join(RUN, 'spirit', 'script.js'));
+  global.spirit = spirit;
   try {
     ['model', 'persona'].forEach(function (n) { J.sctx.tables[n] = S.requireScript('spirit/app/agent/' + n + '/script.js').table(J.sctx); });
   } finally { global.spirit = pageSpiritObj; }

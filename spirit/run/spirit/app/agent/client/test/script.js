@@ -1,12 +1,12 @@
 'use strict';
 
 
-const S = require('../../../../script.js');
+const S = spirit;
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const PAGE_LOAD = require(path.join(RUN, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js');
+const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const tableAt = function (D, p) { const s = String(p); const i = s.lastIndexOf('/'); const v = D.viewAt(s.slice(0, i)); return v ? v.branch(s.slice(i + 1)) : {}; };
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
@@ -141,7 +141,6 @@ test.run('a table\'s watch with no id and no function watches nothing and answer
 }, test.limit.quick);
 
 test.run('in node, requiring the agent interface brings its client/script.js, its reads with row and branch', 0.2, async function () {
-  require(path.join(RUN, 'spirit', 'script.js'));
   const s = globalThis.spirit;
   try { await Promise.resolve(s.requireScript('spirit/app/agent/script.js')); } catch (e) { return false; }
   const A = s.app && s.app.agent && s.app.agent.client;

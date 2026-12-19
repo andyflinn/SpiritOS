@@ -1,7 +1,7 @@
 'use strict';
 
 
-const LOADER = require('../../../script.js');
+const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -421,7 +421,7 @@ function putBackTheRealSpirit() {
   if (realPutBack) return;
   realPutBack = true;
   Module._load = realLoad;
-  globalThis.spirit = require(path.join(RUN, 'spirit', 'script.js'));
+  globalThis.spirit = spirit;
   process.argv = childArgv;
 }
 

@@ -1,7 +1,7 @@
 'use strict';
 
 
-const LOADER = require('../../../script.js');
+const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -33,7 +33,6 @@ function world() {
 let w = null;
 
 test.run('in node, loaded by requiring its api.js, spirit/job/script.js, it stands at spirit.job.client', 0.2, async function () {
-  require(path.join(RUN, 'spirit', 'script.js'));
   const S = globalThis.spirit;
   let threw = null;
   try { await S.requireScript('spirit/job/script.js'); } catch (e) { threw = e; }
@@ -230,7 +229,6 @@ test.run('running(id) follows the row: a row that goes from progress to end answ
   return (before === true && after === false && held === true && late === false) || false;
 }, test.limit.quick);
 const nodeWorld = function () {
-  require(path.join(RUN, 'spirit', 'script.js'));
   const S = globalThis.spirit;
   return Promise.resolve(S.requireScript('spirit/job/script.js')).then(function () { return { D: S.requireScript('spirit/client/script.js'), X: S.job && S.job.client }; });
 };

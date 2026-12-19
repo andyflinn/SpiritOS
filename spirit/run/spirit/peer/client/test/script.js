@@ -1,7 +1,7 @@
 'use strict';
 
 
-const LOADER = require('../../../script.js');
+const LOADER = spirit;
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
@@ -35,7 +35,6 @@ function world(clock, timers) {
 let w = null;
 
 test.run('in node, loaded by requiring its api.js, spirit/peer/script.js, it stands at spirit.peer.client', 0.2, async function () {
-  require(path.join(RUN, 'spirit', 'script.js'));
   const S = globalThis.spirit;
   let threw = null;
   try { await S.requireScript('spirit/peer/script.js'); } catch (e) { threw = e; }

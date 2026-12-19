@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 
 const ASSUMED = { requires: 'spirit/element/probabilitySlider/script.js', make: function (value, ends) {
   const o = { value: value }; if (ends) { o.never = ends[0]; o.always = ends[1]; } return JSON.stringify(o);
@@ -8,7 +7,7 @@ const ASSUMED = { requires: 'spirit/element/probabilitySlider/script.js', make: 
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const LOADER = require('../../../script.js');
+const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');

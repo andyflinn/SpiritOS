@@ -4,7 +4,7 @@
 const path = require('path');
 const vm = require('vm');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
+const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const M = LOADER.requireScript('spirit/search/string/script.js');
 const p = M.probabilityStringMatch;

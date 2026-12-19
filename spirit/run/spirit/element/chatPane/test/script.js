@@ -1,11 +1,10 @@
 'use strict';
 
 
-require('../../../script.js');
 const fs = require('fs');
 const path = require('path');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
-const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
+const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const FILE = path.join(__dirname, '..', 'script.js');
@@ -130,7 +129,7 @@ test.run('Shift+Enter is left to the line, which adds the newline', 0.2, functio
 }, test.limit.quick);
 
 {
-const NODE = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
+const NODE = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const { providedNode, providedPage, findChrome, until } = NODE;
 const N = { node: null, chrome: null, one: '', other: '', persona: '' };
 

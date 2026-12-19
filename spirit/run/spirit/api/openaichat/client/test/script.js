@@ -1,7 +1,7 @@
 'use strict';
 
 
-const S = require('../../../../script.js');
+const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const C = S.requireScript('spirit/api/openaichat/client/script.js');
 test.run('loading the branch puts the client at spirit.api.openaichat.client', 0.2, function () {
