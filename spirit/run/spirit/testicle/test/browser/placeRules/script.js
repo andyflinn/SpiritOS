@@ -39,7 +39,7 @@ function every(tools) {
   test.run('the node its runner hands it is there, with the servers it needs on', 0.2, async function () {
     const n = tools.node && tools.node.node;
     if (!n || !n.base) return false;
-    E.node = { base: n.base, run: n.run || (n.root ? path.join(n.root, 'spirit', 'run') : ''), root: n.root, up: true, debug: true };
+    E.node = { base: n.base, port: Number(new URL(n.base).port), run: n.run || (n.root ? path.join(n.root, 'spirit', 'run') : ''), root: n.root, up: true, debug: true };
     if (typeof tools.before === 'function' && E.node.run) await tools.before(E.node.run);
     for (const id of SERVERS.servers) await labCall(E.node.port, 'spirit.app.active', { key: id, active: true });
     return true;

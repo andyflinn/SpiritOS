@@ -73,3 +73,25 @@ test.run('given no file, it starts no runner on the page scripts again: their ow
   try { started = fs.readFileSync(mark, 'utf8'); } catch (e) { started = ''; }
   return (kept.length > 0 && started.length === 0) || false;
 }, test.limit.long, { why: 'it plants the script on the provided node and loads it in Chrome' });
+test.run('handed a node by its base alone, it turns on the servers it needs on that node', 0.4, async function () {
+  const calls = [];
+  const server = require('http').createServer(function (req, res) {
+    let body = '';
+    req.on('data', function (d) { body += d; });
+    req.on('end', function () {
+      let j = null; try { j = JSON.parse(body); } catch (e) { j = null; }
+      if (j) calls.push(j);
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end('{}');
+    });
+  });
+  await new Promise(function (r) { server.listen(0, '127.0.0.1', r); });
+  const kept = [];
+  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function () {}, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {} };
+  try {
+    RULE.checks('', { test: T, run: runOf(KEEPS), spirit: SPIRIT, runner: '', node: { node: { base: 'http://127.0.0.1:' + server.address().port } } });
+    const first = kept.filter(function (k) { return k.title === NEEDS[0]; })[0];
+    if (!first || (await first.body()) !== true) return false;
+  } finally { server.close(); }
+  return calls.some(function (c) { return c.call === 'spirit.app.active' && c.args && c.args.key === 'spirit.app.agent' && c.args.active === true; }) || false;
+}, test.limit.slow, { why: 'it waits on a stand-in node answering over http' });

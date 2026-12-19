@@ -236,3 +236,28 @@ test.run('the real tree\'s git status is as it was before this test began', 0.4,
   const now = gitStatus();
   return (STATUS_BEFORE !== null && now === STATUS_BEFORE) || false;
 }, test.limit.slow, { why: 'it asks git for the whole tree\'s status' });
+test.run('handed a node by its base alone, it turns on that node the servers a script of an app with a server needs, and asks it for the app\'s verbs', 0.4, async function () {
+  const calls = [];
+  const server = http.createServer(function (req, res) {
+    let body = '';
+    req.on('data', function (d) { body += d; });
+    req.on('end', function () {
+      let j = null; try { j = JSON.parse(body); } catch (e) { j = null; }
+      if (j) calls.push(j);
+      if (req.method !== 'POST') { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(j && j.call === 'spirit.verb' ? { verbs: ['busy'] } : {}));
+    });
+  });
+  await new Promise(function (r) { server.listen(0, '127.0.0.1', r); });
+  let P = null;
+  try {
+    P = await RULE.opened('spirit/app/testicle/element/script.js', { test: test, node: { node: { base: 'http://127.0.0.1:' + server.address().port } } });
+  } finally {
+    try { if (P && typeof P.close === 'function') await P.close(); } catch (e) {  }
+    server.close();
+  }
+  const on = function (key) { return calls.some(function (c) { return c.call === 'spirit.app.active' && c.args && c.args.key === key && c.args.active === true; }); };
+  const asked = calls.some(function (c) { return c.call === 'spirit.verb' && c.args && c.args.branch === 'spirit.app.testicle'; });
+  return (on('spirit.app.agent') && on('spirit.app.testicle') && asked) || false;
+}, test.limit.long, { why: 'it waits on a stand-in node answering over http and a page loaded from it' });

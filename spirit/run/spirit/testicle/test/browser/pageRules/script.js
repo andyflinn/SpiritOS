@@ -85,7 +85,7 @@ async function open(rel, tools) {
   } catch (e) {  }
   const given = tools && tools.node && tools.node.node;
   if (!given || !given.base) { P.fail = true; return P; }
-  const node = P.node = { base: given.base, run: given.run || (given.root ? path.join(given.root, 'spirit', 'run') : ''), root: given.root, shared: true, up: true, debug: true };
+  const node = P.node = { base: given.base, port: Number(new URL(given.base).port), run: given.run || (given.root ? path.join(given.root, 'spirit', 'run') : ''), root: given.root, shared: true, up: true, debug: true };
   for (const id of SERVERS.servers.concat(ownServer && SERVERS.servers.indexOf(ownId) === -1 ? [ownId] : []).concat(needed.filter(function (x) { return SERVERS.servers.indexOf(x) === -1; }))) {
     await labCall(node.port, 'spirit.app.active', { key: id, active: true });
   }
