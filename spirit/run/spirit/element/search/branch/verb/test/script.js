@@ -55,7 +55,7 @@ test.run('it adds the branch verb selector with a create to window.spirit.elemen
     spirit: { escapeHtml: function (s) { return String(s); }, element: {},
       requireScript: function (p) {
         w.required.push(String(p));
-        return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.reject(new Error('no stand-in for ' + p));
+        return Object.prototype.hasOwnProperty.call(STANDS, p) ? (STANDS[p]) : (new Error('no stand-in for ' + p));
       } },
     document: { createElement: function (t) { return node(t); } },
     Event: function (type) { this.type = type; },
@@ -128,7 +128,7 @@ test.run('show with no server hides it and clears the choice', 0.2, function () 
   return verbs.hidden === true && verbs.value === '' && rows().length === 0 ? true : false;
 }, test.limit.quick);
 
-test.run("shown a branch, it keeps that branch's own script.js verbs in the store at '<branch>/verbs', and its list is a view of them, no rows of its own", 0.2, async function () {
+test.run("shown a branch, its list is a view of that branch's own script.js verbs at '<branch>/verbs', kept in no store, no rows of its own", 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
   mine = made.create(node('div'), {});
   await settle();
@@ -137,7 +137,7 @@ test.run("shown a branch, it keeps that branch's own script.js verbs in the stor
   await settle();
   N = win.spirit.client;
   const kept = (N && N.getPath('spirit.fs/verbs')) || {};
-  return w.required.indexOf('spirit/fs/script.js') !== -1 && !w.required.some(function (p) { return /data\.js$/.test(p); }) && short(Object.keys(kept).sort()) === short(['loadFile', 'search']) && !!m.opts.data && typeof m.opts.data.whole === 'function' && m.opts.data.path === 'spirit.fs/verbs' && m.opts.rows === undefined ? true : false;
+  return w.required.indexOf('spirit/fs/script.js') !== -1 && !w.required.some(function (p) { return /data\.js$/.test(p); }) && Object.keys(kept).length === 0 && short(Object.keys(m.opts.data.whole()).sort()) === short(['loadFile', 'search']) && !!m.opts.data && typeof m.opts.data.whole === 'function' && m.opts.data.path === 'spirit.fs/verbs' && m.opts.rows === undefined ? true : false;
 }, test.limit.quick);
 test.run("shown a branch with no answer to narrow by, it lists every verb the branch's script.js hands out", 0.2, function () {
   if (!N || !m) return false;

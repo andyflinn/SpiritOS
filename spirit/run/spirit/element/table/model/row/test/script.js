@@ -26,7 +26,7 @@ function world() {
   global.window.spirit.requireScript = function (p) {
     W.required.push(String(p));
     if (p === ROW && W.held) return W.held.promise;
-    return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.reject(new Error('no stand-in for ' + p));
+    return Object.prototype.hasOwnProperty.call(STANDS, p) ? (STANDS[p]) : (new Error('no stand-in for ' + p));
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
 }

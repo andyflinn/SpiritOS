@@ -1,13 +1,7 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.resolve(keepAnswer('spirit/element/icon/script.js'));
+  var parts = Promise.resolve(window.spirit.requireScript('spirit/element/icon/script.js'));
 
   function create(container, options) {
     var o = options || {};
@@ -29,7 +23,7 @@
     parts.then(function () {
       if (gone) return;
       var holder = document.createElement('span');
-      ANSWER['spirit/element/icon/script.js'].create(holder, { glyph: o.icon == null ? '' : String(o.icon), size: 1.5 });
+      window.spirit.requireScript('spirit/element/icon/script.js').create(holder, { glyph: o.icon == null ? '' : String(o.icon), size: 1.5 });
       while (holder.firstChild) tile.insertBefore(holder.firstChild, value);
     });
     return {

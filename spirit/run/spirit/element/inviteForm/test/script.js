@@ -49,8 +49,8 @@ const LABEL = LOADER.requireScript('spirit/type/string/label/script.js');
 const WORD = LOADER.requireScript('spirit/type/string/word/script.js');
 const STANDS = { 'spirit/contact/script.js': contactBranch, 'spirit/type/string/label/script.js': LABEL, 'spirit/type/string/word/script.js': WORD };
 window.spirit.requireScript = function (p) {
-  if (Object.prototype.hasOwnProperty.call(STANDS, String(p))) return Promise.resolve(STANDS[String(p)]);
-  return Promise.reject(new Error('no stand-in for ' + p));
+  if (Object.prototype.hasOwnProperty.call(STANDS, String(p))) return (STANDS[String(p)]);
+  return (new Error('no stand-in for ' + p));
 };
 const tick = function () { return new Promise(function (r) { setTimeout(r, 0); }); };
 

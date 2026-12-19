@@ -1,54 +1,50 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fstat/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/time/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/word/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/fstat/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/time/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/word/script.js');
   if (window.spirit.requireScript) ['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/word/script.js', 'spirit/element/fstat/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
   var files = null;
 
   var storeReady = Promise.resolve(window.spirit.readyPromise);
-  function fsReads() { var b = ANSWER['spirit/fs/script.js']; return (b && b.client) || null; }
-  var fsReady = Promise.all([keepAnswer('spirit/fs/script.js'), storeReady]).then(function () { return fsReads(); });
+  function fsReads() { var b = window.spirit.requireScript('spirit/fs/script.js'); return (b && b.client) || null; }
+  var fsReady = Promise.all([window.spirit.requireScript('spirit/fs/script.js'), storeReady]).then(function () { return fsReads(); });
 
   function esc(s) {
     var f = window.spirit && spirit.escapeHtml;
     return f ? f(s) : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
   function iconHtml(glyph) {
-    var I = ANSWER['spirit/element/icon/script.js'];
+    var I = window.spirit.requireScript('spirit/element/icon/script.js');
+    if (I instanceof Error) I = null;
     if (!I || typeof I.create !== 'function' || typeof document === 'undefined') return esc(glyph);
     var hold = document.createElement('span');
     I.create(hold, { glyph: glyph });
     return hold.innerHTML;
   }
-  function iconOf(p) { return ANSWER['spirit/element/fstat/script.js'] && typeof ANSWER['spirit/element/fstat/script.js'].iconOf === 'function' ? ANSWER['spirit/element/fstat/script.js'].iconOf(p) : '❔'; }
+  function iconOf(p) { return window.spirit.requireScript('spirit/element/fstat/script.js') && typeof window.spirit.requireScript('spirit/element/fstat/script.js').iconOf === 'function' ? window.spirit.requireScript('spirit/element/fstat/script.js').iconOf(p) : '❔'; }
   function bytes(n) {
     var f = window.spirit && spirit.formatBytes;
     return typeof n !== 'number' ? '' : (f ? f(n) : n + ' B');
   }
   function when(ms) {
     if (!ms) return '';
-    var T = ANSWER['spirit/time/script.js'];
+    var T = window.spirit.requireScript('spirit/time/script.js');
+    if (T instanceof Error) T = null;
     return !T || !Number(ms) ? String(ms) : T.local(Number(ms));
   }
 
   var WORD_COLOUR = { holds: '#87cefa', red: '#d8b4fe' };
   function wordColours(p) {
     var parts = String(p || '').split('/');
-    if (parts[0] !== 'spirit' || !(ANSWER['spirit/word/script.js'] || {}).check) return Promise.resolve({});
+    if (parts[0] !== 'spirit' || !(window.spirit.requireScript('spirit/word/script.js') || {}).check) return Promise.resolve({});
     var out = { spirit: WORD_COLOUR.holds };
     return Promise.all(parts.slice(1).map(function (part, i) {
       var stem = part.split('.')[0];
-      return ANSWER['spirit/word/script.js'].check(parts.slice(0, i + 1).join('.'), stem).then(function (word) {
+      return window.spirit.requireScript('spirit/word/script.js').check(parts.slice(0, i + 1).join('.'), stem).then(function (word) {
         if (!word) return;
         var at = window.spirit;
         parts.slice(1, i + 1).forEach(function (up) { at = at ? at[up.split('.')[0]] : undefined; });
@@ -84,13 +80,13 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return function () { gone = true; if (typeof off === 'function') off(); };
   }
 
-  function index() { files = files || ANSWER['spirit/element/row/script.js'].index(dispatch); return files; }
+  function index() { files = files || window.spirit.requireScript('spirit/element/row/script.js').index(dispatch); return files; }
 
   function create(row) {
     var r = row || {};
     var p = String(r.path || '');
     var k = known(p) || {};
-    var el = ANSWER['spirit/element/row/script.js'].create({
+    var el = window.spirit.requireScript('spirit/element/row/script.js').create({
       kind: 'file',
       key: p,
       index: index(),
@@ -113,10 +109,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
           if (typeof ctx.launchApp === 'function') return ctx.launchApp('text-file-launcher', { path: el.row.path });
           return null;
         } },
-        { name: 'remove', label: 'Remove', run: function (el) { return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/fs/script.js'); }).then(function (s) { return s.delete({ path: el.row.path }); }); } },
+        { name: 'remove', label: 'Remove', run: function (el) { return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/fs/script.js'); }).then(function (s) { return s.delete({ path: el.row.path }); }); } },
       ],
       expand: function (el) {
-        return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/fs/script.js'); }).then(function (f) {
+        return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/fs/script.js'); }).then(function (f) {
           return f.stat({ path: el.row.path });
         }).then(function (stat) { return { stat: stat && typeof stat.size === 'number' ? stat : null }; });
       },
@@ -125,11 +121,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var paintWords = function () { wordColours(p).then(function (words) { if (live) el.apply({ words: words }); }); };
     var offWords = null;
     var listen = function () {
-      if (!live || !(ANSWER['spirit/word/script.js'] || {}).check) return;
-      offWords = ANSWER['spirit/word/script.js'].changed(paintWords);
+      if (!live || !(window.spirit.requireScript('spirit/word/script.js') || {}).check) return;
+      offWords = window.spirit.requireScript('spirit/word/script.js').changed(paintWords);
       paintWords();
     };
-    if ((ANSWER['spirit/word/script.js'] || {}).check) listen();
+    if ((window.spirit.requireScript('spirit/word/script.js') || {}).check) listen();
     else if (window.spirit.requireScript) Promise.resolve(window.spirit.requireScript('spirit/word/script.js')).then(listen, function () {  });
     var destroy = el.destroy;
     el.destroy = function () { live = false; if (offWords) offWords(); return destroy.apply(el, arguments); };

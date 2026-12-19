@@ -32,7 +32,7 @@ test.run('the grant list runs on a bare window', 0.2, async function () {
   global.spirit = global.window.spirit;
   global.document = { createElement: function () { return {}; } };
   const made = {};
-  global.window.spirit.requireScript = function (p) { required.push(String(p)); if (!STANDS[p]) return Promise.resolve({}); if (!(p in made)) made[p] = STANDS[p](); return Promise.resolve(made[p]); };
+  global.window.spirit.requireScript = function (p) { required.push(String(p)); if (!STANDS[p]) return ({}); if (!(p in made)) made[p] = STANDS[p](); return (made[p]); };
   PAGE_LOAD.runAsPage(FILE);
   await settle();
   E = global.window.spirit.element || {};
@@ -127,7 +127,7 @@ test.run('a list made with no row drawn is a view of the branch its first grant 
   if (noList()) return false;
   const DATA = PAGE_LOAD.runAsPage('spirit/client/script.js');
   const was = global.window.spirit.requireScript;
-  global.window.spirit.requireScript = function (q) { return q === 'spirit/client/script.js' ? Promise.resolve(DATA) : was(q); };
+  global.window.spirit.requireScript = function (q) { return q === 'spirit/client/script.js' ? (DATA) : was(q); };
   const C = PAGE_LOAD.runAsPage('spirit/grant/client/script.js');
   await settle();
   global.window.spirit.requireScript = was;

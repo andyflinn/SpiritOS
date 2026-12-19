@@ -39,14 +39,14 @@ test.run('the contact row runs on a window of its own, with the data set and the
   let contactData = false;
   window.spirit.requireScript = function (p) {
     required.push(p);
-    if (p === 'spirit/contact/script.js') { if (!contactData) { contactData = true; BRANCHES.contact.client = PAGE_LOAD.runAsPage(path.join(JS, '..', '..', 'spirit', 'contact', 'client', 'script.js')); } return Promise.resolve(BRANCHES.contact); }
-    if (p === 'spirit/peer/script.js') return Promise.resolve(BRANCHES.peer);
-    if (p === 'spirit/client/script.js') return Promise.resolve(window.spirit.client);
-    if (/^spirit\/type\/.+\/script\.js$/.test(p)) return Promise.resolve(LOADER.requireScript(p));
+    if (p === 'spirit/contact/script.js') { if (!contactData) { contactData = true; BRANCHES.contact.client = PAGE_LOAD.runAsPage(path.join(JS, '..', '..', 'spirit', 'contact', 'client', 'script.js')); } return (BRANCHES.contact); }
+    if (p === 'spirit/peer/script.js') return (BRANCHES.peer);
+    if (p === 'spirit/client/script.js') return (window.spirit.client);
+    if (/^spirit\/type\/.+\/script\.js$/.test(p)) return (LOADER.requireScript(p));
     const keys = String(p).replace(/\.js$/, '').split('/');
     if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
     const at = keys.slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit);
-    return at && (typeof at === 'object' || typeof at === 'function') ? Promise.resolve(at) : Promise.reject(new Error('no stand-in for ' + p));
+    return at && (typeof at === 'object' || typeof at === 'function') ? (at) : (new Error('no stand-in for ' + p));
   };
   load(path.join(JS, '..', '..', 'spirit', 'client', 'script.js'));
   const NODE_KEY = 'nOdE+key/one==';

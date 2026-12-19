@@ -2,7 +2,7 @@
 (function () {
 var chChatBranch = null;
 var chUse = null;
-function loaded(p) { return Promise.resolve(spirit.requireScript(p)).then(null, function (e) { throw new Error(p + ' could not be loaded: ' + ((e && e.message) || String(e))); }); }
+function loaded(p) { return Promise.resolve(spirit.requireScript(p)).then(function (m) { if (m instanceof Error) throw m; return m; }); }
 
 (function () {
 var chRoot = null;

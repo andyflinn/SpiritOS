@@ -1,11 +1,5 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   function relaysOf(c, name) {
     function said(e) { return { status: (e && e.status) || 0, text: '', body: (e && e.body) || { ok: false, error: String((e && e.message) || e) } }; }
     return Promise.resolve(c.search({ q: '*', relay: true, keep: true })).then(function (s) {
@@ -22,7 +16,7 @@
       });
     }, said);
   }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/string/label/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/type/string/label/script.js');
   var ndTime = null;
   if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/time/script.js')).then(function (m) { ndTime = m; }, function () {});
   function escaper() { return (typeof spirit !== 'undefined' && spirit && spirit.escapeHtml) || window.spirit.escapeHtml; }
@@ -55,12 +49,12 @@
     '</div>';
   }
 
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/contact/ownerBadge/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/contact/script.js');
-  function contacts() { var b = ANSWER['spirit/contact/script.js']; return (b && b.client) || null; }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/faceForm/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/joinForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/contact/ownerBadge/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/contact/script.js');
+  function contacts() { var b = window.spirit.requireScript('spirit/contact/script.js'); return (b && b.client) || null; }
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/faceForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/joinForm/script.js');
 
 function cdInstance(cdRoot) {
 function cdById(id) { return cdRoot.querySelector('[id="' + id + '"]'); }
@@ -72,7 +66,7 @@ var cdPerson = null;
 var cdChanged = false;
 
 function cdPost(apiPath, verb, body) {
-  return Promise.resolve(spirit.readyPromise).then(function () { return spirit.requireScript(apiPath); }).then(function (s) { return s[verb](body || {}); }).then(function (b) {
+  return Promise.resolve(spirit.readyPromise).then(function () { return window.spirit.requireScript(apiPath); }).then(function (s) { return s[verb](body || {}); }).then(function (b) {
     return { status: 200, text: JSON.stringify(b), body: b };
   }, function (e) {
     var b = (e && e.body) || { ok: false, error: String((e && e.message) || e) };
@@ -91,7 +85,7 @@ function cdStatus(text) {
 var cdClaim = null;
 function cdRelayClaim() {
   cdClaim = null;
-  return Promise.resolve(spirit.readyPromise).then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return relaysOf(s, ''); }).then(function (r) {
+  return Promise.resolve(spirit.readyPromise).then(function () { return window.spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return relaysOf(s, ''); }).then(function (r) {
     ((r.body && r.body.rows) || []).forEach(function (row) {
       if (row && (row.key === cdKey || (row.roll && row.roll.relayKey === cdKey))) cdClaim = { owned: !!row.owned, ownerLabel: String(row.ownerLabel || '') };
     });
@@ -141,7 +135,8 @@ function cdTitle() {
 
 function cdArming(id, label, armedLabel, run) {
   var button = cdById(id);
-  var E = ANSWER['spirit/element/armingButton/script.js'];
+  var E = window.spirit.requireScript('spirit/element/armingButton/script.js');
+  if (E instanceof Error) E = null;
   if (!button || !E) return;
   E.attach(button, { label: label, armedLabel: armedLabel, run: run });
 }
@@ -250,7 +245,8 @@ var iconReady = Promise.all(['spirit/element/icon/script.js', 'spirit/element/jo
 function panel(ndContainer, ndOptions) {
 var ndEscapeHtml = spirit.escapeHtml;
 function ndIconHtml(glyph) {
-  var I = ANSWER['spirit/element/icon/script.js'];
+  var I = window.spirit.requireScript('spirit/element/icon/script.js');
+  if (I instanceof Error) I = null;
   if (!I || typeof I.create !== 'function') return ndEscapeHtml(glyph);
   var hold = document.createElement('span');
   I.create(hold, { glyph: glyph });
@@ -271,7 +267,7 @@ function ndNoKey(out, cls) {
 }
 
 function ndLabelProblem(name) {
-  var T = (typeof window !== 'undefined' && window.spirit && ANSWER['spirit/type/string/label/script.js']) || null;
+  var T = (typeof window !== 'undefined' && window.spirit && window.spirit.requireScript('spirit/type/string/label/script.js')) || null;
   if (!T) return '';
   try { T.isValid(name); return ''; } catch (e) { return (e && e.message) || 'not a label'; }
 }
@@ -309,7 +305,7 @@ var ndAsked = false;
 var ndUnlisted = false;
 
 function ndPost(apiPath, verb, body) {
-  return Promise.resolve(spirit.readyPromise).then(function () { return spirit.requireScript(apiPath); }).then(function (s) { return s[verb](body || {}); }).then(function (b) {
+  return Promise.resolve(spirit.readyPromise).then(function () { return window.spirit.requireScript(apiPath); }).then(function (s) { return s[verb](body || {}); }).then(function (b) {
     return { status: 200, text: JSON.stringify(b), body: b };
   }, function (e) {
     var b = (e && e.body) || { ok: false, error: String((e && e.message) || e) };
@@ -328,7 +324,7 @@ function ndBody() { return ndContainer.querySelector('[id="nd-body"]'); }
 function ndLoad() {
   ndAsked = false;
   ndUnlisted = false;
-  return Promise.resolve(spirit.readyPromise).then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return relaysOf(s, ndLabel || ''); }).then(function (r) { return r && r.body; })
+  return Promise.resolve(spirit.readyPromise).then(function () { return window.spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return relaysOf(s, ndLabel || ''); }).then(function (r) { return r && r.body; })
     .then(function (data) {
       ndAsked = true;
       var rows = (data && data.rows) || [];
@@ -405,7 +401,7 @@ function ndRefusedHtml(refused) {
 }
 
 function ndRemoveRefusal() {
-  var badge = window.spirit && ANSWER['spirit/contact/ownerBadge/script.js'];
+  var badge = window.spirit && window.spirit.requireScript('spirit/contact/ownerBadge/script.js');
   if (!badge || typeof badge.removalRefusal !== 'function') return 'this page cannot tell whether it may be removed';
   return badge.removalRefusal(ndRows, ndUrl);
 }
@@ -556,12 +552,13 @@ function ndEmailHtml() {
 }
 
 function ndFaceHtml() {
-  var form = ANSWER['spirit/element/faceForm/script.js'];
+  var form = window.spirit.requireScript('spirit/element/faceForm/script.js');
+  if (form instanceof Error) form = null;
   if (!ndBadge || !form || !form.offers([ndBadge])) return '';
   return ndPanel('face', '🌐', 'A face name', '<div class="nd-face-form"></div>', 'natter-face');
 }
 
-function ndJoinForm() { return (ANSWER['spirit/element/joinForm/script.js']) || null; }
+function ndJoinForm() { return (window.spirit.requireScript('spirit/element/joinForm/script.js')) || null; }
 
 function ndInviteRowsHtml() {
   var report = ndBadge && ndBadge.report;
@@ -834,7 +831,8 @@ function ndSetTitle() {
 }
 
 function ndArming(body) {
-  var E = ANSWER['spirit/element/armingButton/script.js'];
+  var E = window.spirit.requireScript('spirit/element/armingButton/script.js');
+  if (E instanceof Error) E = null;
   if (!E) return;
   var each = function (selector, fn) { Array.prototype.forEach.call(body.querySelectorAll(selector), fn); };
   var attach = function (button, armedLabel, run) {
@@ -875,9 +873,9 @@ function ndRender() {
 function ndMountForms(body) {
   var here = Object.assign({ url: ndUrl, label: (ndBadge && ndBadge.label) || ndUrl, key: ndKey }, ndBadge || {});
   var claimed = function () { ndChanged = true; if (typeof ndLayer.close === 'function') ndLayer.close(); };
-  Array.prototype.forEach.call(body.querySelectorAll('.nd-join-form'), function (box) { if (ANSWER['spirit/element/joinForm/script.js']) ANSWER['spirit/element/joinForm/script.js'].mount(box, { relays: [here], fixed: ndUrl, claimed: claimed }); });
+  Array.prototype.forEach.call(body.querySelectorAll('.nd-join-form'), function (box) { if (window.spirit.requireScript('spirit/element/joinForm/script.js')) window.spirit.requireScript('spirit/element/joinForm/script.js').mount(box, { relays: [here], fixed: ndUrl, claimed: claimed }); });
   var face = body.querySelector('.nd-face-form');
-  if (face && ANSWER['spirit/element/faceForm/script.js']) ANSWER['spirit/element/faceForm/script.js'].mount(face, { relays: [here], fixed: ndUrl, reload: function () { return Promise.resolve(); } });
+  if (face && window.spirit.requireScript('spirit/element/faceForm/script.js')) window.spirit.requireScript('spirit/element/faceForm/script.js').mount(face, { relays: [here], fixed: ndUrl, reload: function () { return Promise.resolve(); } });
 }
 
 
@@ -949,11 +947,11 @@ var ndPage = ({
     ndLayer = layer || {};
     container.innerHTML = '<div id="nd-body" class="stack fill" style="overflow:auto"></div>';
 
-    ndStops.push(Promise.resolve(keepAnswer('spirit/contact/script.js')).then(function () {
+    ndStops.push(Promise.resolve(window.spirit.requireScript('spirit/contact/script.js')).then(function () {
       if (ndGone || !contacts()) return function () {};
       return contacts().watch(ndHearRow);
     }));
-    ndStops.push(Promise.resolve(keepAnswer('spirit/contact/script.js')).then(function () {
+    ndStops.push(Promise.resolve(window.spirit.requireScript('spirit/contact/script.js')).then(function () {
       if (ndGone || !contacts() || typeof contacts().hear !== 'function') return function () {};
       return contacts().hear(function (event) {
         if (ndGone || !event || event.kind !== 'status' || !event.report || !ndBadge || event.relay !== ndUrl) return;
@@ -1078,10 +1076,10 @@ return {
 return panel;
 }());
 
-if (window.spirit && window.spirit.requireScript) keepAnswer('spirit/element/armingButton/script.js');
-if (window.spirit && window.spirit.requireScript) keepAnswer('spirit/element/fieldInput/script.js');
+if (window.spirit && window.spirit.requireScript) window.spirit.requireScript('spirit/element/armingButton/script.js');
+if (window.spirit && window.spirit.requireScript) window.spirit.requireScript('spirit/element/fieldInput/script.js');
 if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/word/script.js'); window.spirit.requireScript('spirit/type/number/integer/script.js'); window.spirit.requireScript('spirit/type/number/float/script.js'); }
-function typedField() { return ANSWER['spirit/element/fieldInput/script.js'] || null; }
+function typedField() { return window.spirit.requireScript('spirit/element/fieldInput/script.js') || null; }
 function cdTypeFields(scope) {
   var FI = typedField();
   if (!FI || !scope) return;

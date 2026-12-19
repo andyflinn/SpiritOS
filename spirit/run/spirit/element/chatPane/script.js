@@ -29,12 +29,6 @@
     return kept.reduce(function (all, piece) { return all.concat(piece.messages); }, []);
   }
   function clock(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var made = 0;
   function whyOf(e) {
     var why = e && e.body && e.body.extra && e.body.extra.why;
@@ -73,15 +67,16 @@
       '</div>';
     container.appendChild(root);
     var gone = false;
-    Promise.all([keepAnswer('spirit/element/table/list/script.js'), keepAnswer('spirit/element/icon/script.js')]).then(function () {
+    Promise.all([window.spirit.requireScript('spirit/element/table/list/script.js'), window.spirit.requireScript('spirit/element/icon/script.js')]).then(function () {
       if (gone) return;
-      root.querySelector('#' + pre + 'title').innerHTML = ANSWER['spirit/element/table/list/script.js'].titleRow({ icon: '💬' }, ['Chat with ' + (persona.label || '')]);
+      root.querySelector('#' + pre + 'title').innerHTML = window.spirit.requireScript('spirit/element/table/list/script.js').titleRow({ icon: '💬' }, ['Chat with ' + (persona.label || '')]);
     });
     var line = root.querySelector('#' + pre + 'line');
     var sendButton = root.querySelector('#' + pre + 'send');
     var log = root.querySelector('#' + pre + 'log');
-    Promise.resolve(keepAnswer('spirit/element/fieldInput/script.js')).then(function () {
-      var F = ANSWER['spirit/element/fieldInput/script.js'];
+    Promise.resolve(window.spirit.requireScript('spirit/element/fieldInput/script.js')).then(function () {
+      var F = window.spirit.requireScript('spirit/element/fieldInput/script.js');
+      if (F instanceof Error) F = null;
       if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }
       if (!gone && F) F.attach(line, 'spirit/type/string/paragraph/script.js');
     }, function () {  });

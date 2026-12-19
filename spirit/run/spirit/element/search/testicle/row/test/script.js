@@ -28,7 +28,7 @@ test.run('the testicle row element runs on a bare window', 0.2, async function (
   };
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
-    return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.reject(new Error('no stand-in for ' + p));
+    return Object.prototype.hasOwnProperty.call(STANDS, p) ? (STANDS[p]) : (new Error('no stand-in for ' + p));
   };
   const answer = PAGE_LOAD.runAsPage(FILE);
   await settle();

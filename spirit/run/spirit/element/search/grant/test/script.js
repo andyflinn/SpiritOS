@@ -12,9 +12,8 @@ function placedAnswer(p, w) {
   const keys = String(p).replace(/\.js$/, '').split('/');
   if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
   const at = keys.slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, (w || global.window).spirit);
-  if (at && (typeof at === 'object' || typeof at === 'function')) return Promise.resolve(at);
-  const no = Promise.reject(new Error('no stand-in for ' + p));
-  no.catch(function () {});
+  if (at && (typeof at === 'object' || typeof at === 'function')) return (at);
+  const no = (new Error('no stand-in for ' + p));
   return no;
 }
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'grant', 'script.js');
@@ -29,7 +28,7 @@ test.run('the grant selector runs on a window of its own', 0.2, async function (
   const listStand = { create: function (host, opts) { W.made.push({ host: host, opts: opts }); return W.ANSWER; } };
   global.window = { spirit: { element: {}, requireScript: function (p) {
     W.required.push(String(p));
-    if (p === LIST) return Promise.resolve(listStand);
+    if (p === LIST) return (listStand);
     return placedAnswer(p);
   } } };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);

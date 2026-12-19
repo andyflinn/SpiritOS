@@ -52,12 +52,12 @@ test.run("the grant row runs on a bare window, with the page's data set real", 0
   DATA = PAGE_LOAD.runAsPage('spirit/client/script.js');
   global.window.spirit.app = { agent: { client: DATA.makeStore({}, 'spirit.app.agent', function () { return {}; }) } };
   const pageAsk = global.window.spirit.requireScript;
-  global.window.spirit.requireScript = function (p) { return p === 'spirit/client/script.js' ? Promise.resolve(DATA) : pageAsk(p); };
+  global.window.spirit.requireScript = function (p) { return p === 'spirit/client/script.js' ? (DATA) : pageAsk(p); };
   try { A = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'grant', 'client', 'script.js')); } finally { global.window.spirit.requireScript = pageAsk; }
   global.window.spirit.grant = Object.assign(global.window.spirit.grant || {}, { client: A });
   V = { set: function (p, v) { const view = DATA.viewAt('spirit.grant'); if (view) view.set(p, v); } };
   const made = {};
-  global.window.spirit.requireScript = function (p) { required.push(String(p)); if (!STANDS[p]) return Promise.resolve({}); if (!(p in made)) made[p] = STANDS[p](); return Promise.resolve(made[p]); };
+  global.window.spirit.requireScript = function (p) { required.push(String(p)); if (!STANDS[p]) return ({}); if (!(p in made)) made[p] = STANDS[p](); return (made[p]); };
   PAGE_LOAD.runAsPage(FILE);
   await settle();
   loaded = required.slice();

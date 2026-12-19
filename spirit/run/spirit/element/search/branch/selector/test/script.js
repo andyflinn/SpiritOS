@@ -12,9 +12,8 @@ function placedAnswer(p, w) {
   const keys = String(p).replace(/\.js$/, '').split('/');
   if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
   const at = keys.slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, (w || global.window).spirit);
-  if (at && (typeof at === 'object' || typeof at === 'function')) return Promise.resolve(at);
-  const no = Promise.reject(new Error('no stand-in for ' + p));
-  no.catch(function () {});
+  if (at && (typeof at === 'object' || typeof at === 'function')) return (at);
+  const no = (new Error('no stand-in for ' + p));
   return no;
 }
 const JS = path.join(spirit.runRoot, 'spirit/element');
@@ -63,7 +62,7 @@ function world() {
     setTimeout: setTimeout, Promise: Promise, JSON: JSON, Object: Object,
     console: { log: function () {}, error: function () {} },
   };
-  win.spirit.requireScript = function (p) { w.required.push(String(p)); if (STANDS[p] && !w['done' + p]) { w['done' + p] = true; STANDS[p](win); } if (Object.prototype.hasOwnProperty.call(ANSWERS, p)) return Promise.resolve(ANSWERS[p]); return placedAnswer(p, win); };
+  win.spirit.requireScript = function (p) { w.required.push(String(p)); if (STANDS[p] && !w['done' + p]) { w['done' + p] = true; STANDS[p](win); } if (Object.prototype.hasOwnProperty.call(ANSWERS, p)) return (ANSWERS[p]); return placedAnswer(p, win); };
   const ANSWERS = { 'spirit/fs/script.js': FS_SCRIPT, 'spirit/app/desk/script.js': DESK_SCRIPT, 'spirit/script.js': Object.defineProperty({}, 'client', { get: function () { return win.spirit.client; } }), 'spirit/element/search/branch/row/script.js': { create: function () { return {}; } }, 'spirit/element/search/branch/detail/script.js': { create: function () { return {}; } } };
   win.window = win;
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/client/script.js', SUBJECT] });

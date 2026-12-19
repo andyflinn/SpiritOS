@@ -1,14 +1,8 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  var parts = Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/search/branch/row/script.js'),
-    keepAnswer('spirit/element/search/branch/detail/script.js'), keepAnswer('spirit/fs/script.js')]);
-  function fsReads() { var b = ANSWER['spirit/fs/script.js']; return (b && b.client) || null; }
+  var parts = Promise.all([window.spirit.requireScript('spirit/element/search/script.js'), window.spirit.requireScript('spirit/element/search/branch/row/script.js'),
+    window.spirit.requireScript('spirit/element/search/branch/detail/script.js'), window.spirit.requireScript('spirit/fs/script.js')]);
+  function fsReads() { var b = window.spirit.requireScript('spirit/fs/script.js'); return (b && b.client) || null; }
   function isBranch(row) { return !!row && row.kind === 'folder' && row.branch === true; }
   function callable(row) { return row.app !== true || row.live === true; }
   function dotted(p) { return typeof window.spirit.dottedPath === 'function' ? window.spirit.dottedPath(String(p || '')) : String(p || '').split('/').join('.'); }
@@ -42,7 +36,7 @@
     var list = { redraw: function () {} };
     function nameOf(row, key) { return dotted(key || (row && (row.path || row.key))); }
     function makeList() {
-      list = ANSWER['spirit/element/search/script.js'].create(host, {
+      list = window.spirit.requireScript('spirit/element/search/script.js').create(host, {
         face: isPane ? 'pane' : 'dropdown',
         placeholder: isPane ? '' : (options.placeholder || 'choose a server…'),
         all: isPane ? undefined : options.all,
@@ -53,14 +47,14 @@
         } }],
         columns: [{ field: 'name' }],
         name: function (row) { return nameOf(row, row && (row.key || row.path)); },
-        element: function (row, key) { return ANSWER['spirit/element/search/branch/row/script.js'].create(Object.assign({}, row, { name: nameOf(row, key) })); },
+        element: function (row, key) { return window.spirit.requireScript('spirit/element/search/branch/row/script.js').create(Object.assign({}, row, { name: nameOf(row, key) })); },
         pick: function (row, key) {
           root.value = row ? nameOf(row, key || row.key) : '';
           root.dispatchEvent(new Event('change', { bubbles: true }));
         },
         details: isPane ? function (row, key) {
           clearDetail();
-          detail = ANSWER['spirit/element/search/branch/detail/script.js'].create(detailBox, { branch: nameOf(row, key) });
+          detail = window.spirit.requireScript('spirit/element/search/branch/detail/script.js').create(detailBox, { branch: nameOf(row, key) });
         } : undefined,
         empty: 'No server matches.',
       });

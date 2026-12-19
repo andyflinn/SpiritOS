@@ -1,23 +1,16 @@
 'use strict';
 (function () {
-var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/desk/script.js','spirit/job/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () {  }); });
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
+['spirit/app/desk/script.js','spirit/job/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
+function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }
 
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/time/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/time/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script.js');
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/job/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
-if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/desk/script.js')).catch(function () {});
-if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/element/fieldInput/script.js')).catch(function () {});
+if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/desk/script.js')).catch(function () {});
+if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/element/fieldInput/script.js')).catch(function () {});
 if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }
 var deskOpts = {};
 var deskStack = null;
@@ -38,7 +31,7 @@ function deskHear(fn) {
   var S = window.spirit;
   deskHeard.push(fn);
   if (!deskHearing) {
-    deskHearing = Promise.resolve(keepAnswer('spirit/app/desk/script.js')).then(function (b) {
+    deskHearing = Promise.resolve(window.spirit.requireScript('spirit/app/desk/script.js')).then(function (b) {
       var K = b && b.client;
       if (!K || typeof K.hear !== 'function') throw new Error('the desk branch has no client');
       K.hear(function (app) { deskHeard.slice().forEach(function (h) { try { h(app); } catch (e) {  } }); });
@@ -228,7 +221,7 @@ function deskGlyph(glyph, title) {
 }
 var deskIconReady = null;
 function deskPaintIcons(root) {
-  var I = typeof window !== 'undefined' && ANSWER['spirit/element/icon/script.js'];
+  var I = typeof window !== 'undefined' && window.spirit.requireScript('spirit/element/icon/script.js');
   if (!I || !root || typeof root.querySelectorAll !== 'function') return;
   Array.prototype.forEach.call(root.querySelectorAll('[data-icon]'), function (p) {
     if (p.querySelector('.shell-icon')) return;
@@ -324,8 +317,8 @@ function deskAddGoal() {
 var deskList = null;
 var deskListIndex = null;
 function deskListElement(row, key) {
-  deskListIndex = deskListIndex || ANSWER['spirit/element/row/script.js'].index(function () {  });
-  var el = ANSWER['spirit/element/row/script.js'].create({
+  deskListIndex = deskListIndex || window.spirit.requireScript('spirit/element/row/script.js').index(function () {  });
+  var el = window.spirit.requireScript('spirit/element/row/script.js').create({
     kind: 'deskRow', key: key, index: deskListIndex, row: row,
     fields: DESK_LIST_FIELDS.map(function (name, i) { return { name: name, paint: function (r) { return deskRowCellParts(r)[i] || ''; } }; }),
   });
@@ -366,7 +359,7 @@ function deskMountList() {
   if (!el || deskList) return;
   deskLoadSearch(function () {
     deskNeed(DESK_DATA).then(function () {
-    var P = ANSWER['spirit/element/search/script.js'] && ANSWER['spirit/element/search/script.js'].create ? ANSWER['spirit/element/search/script.js'] : null;
+    var P = window.spirit.requireScript('spirit/element/search/script.js') && window.spirit.requireScript('spirit/element/search/script.js').create ? window.spirit.requireScript('spirit/element/search/script.js') : null;
     var K = deskKept();
     if (!P || typeof P.create !== 'function' || deskList || !K) return;
     deskList = P.create(el, {
@@ -403,15 +396,16 @@ function deskMountList() {
 }
 
 function deskTime(ms) {
-  var T = ANSWER['spirit/time/script.js'];
+  var T = window.spirit.requireScript('spirit/time/script.js');
+  if (T instanceof Error) T = null;
   return deskEsc(T && Number(ms) ? T.clock(Number(ms)) : '');
 }
 var deskParts = Promise.resolve(typeof spirit !== 'undefined' && spirit.requireScript
-  ? keepAnswer('spirit/element/armingButton/script.js') : null);
+  ? window.spirit.requireScript('spirit/element/armingButton/script.js') : null);
 function deskArming(button, armedLabel, run) {
   if (!button) return;
   deskParts.then(function () {
-    var A = typeof window !== 'undefined' && ANSWER['spirit/element/armingButton/script.js'];
+    var A = typeof window !== 'undefined' && window.spirit.requireScript('spirit/element/armingButton/script.js');
     if (!A || typeof button.armed === 'function') return;
     A.attach(button, { label: button.textContent, armedLabel: armedLabel, run: run });
   }, function () {  });
@@ -455,11 +449,12 @@ function deskLoad() {
     });
 }
 function deskHeader() {
-  Promise.resolve(keepAnswer('spirit/app/desk/element/appHeader/script.js')).then(deskHeaderMove, function () {  });
+  Promise.resolve(window.spirit.requireScript('spirit/app/desk/element/appHeader/script.js')).then(deskHeaderMove, function () {  });
 }
 function deskHeaderMove() {
   var old = document.getElementById('desk-bars');
-  var AH = ANSWER['spirit/app/desk/element/appHeader/script.js'];
+  var AH = window.spirit.requireScript('spirit/app/desk/element/appHeader/script.js');
+  if (AH instanceof Error) AH = null;
   if (!old || !old.parentNode || !AH) return;
   var head = AH.create(old.parentNode);
   old.parentNode.insertBefore(head, old);
@@ -486,7 +481,8 @@ module.exports = { create: function (container, opts) {
           '<div id="desk-top" class="fill"><div id="desk-list-error"></div><div id="desk-list" class="fill"></div></div></div>' +
       '</div>' +
       '</div>';
-    var FI = ANSWER['spirit/element/fieldInput/script.js'];
+    var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
+    if (FI instanceof Error) FI = null;
     var goalTitle = FI ? container.querySelector('#desk-goal-title') : null;
     if (goalTitle) FI.attach(goalTitle, 'spirit/type/string/label/script.js');
     deskHeader();
@@ -535,7 +531,7 @@ module.exports = { create: function (container, opts) {
     deskSearchItems();
     deskLoad();
     }
-    if (typeof deskOpts.open !== 'function') Promise.resolve(keepAnswer('spirit/element/panel/script.js')).then(function () { if (!deskStack && container.firstElementChild && ANSWER['spirit/element/panel/script.js']) deskStack = ANSWER['spirit/element/panel/script.js'].create(container, container.firstElementChild); });
+    if (typeof deskOpts.open !== 'function') Promise.resolve(window.spirit.requireScript('spirit/element/panel/script.js')).then(function () { if (!deskStack && container.firstElementChild && window.spirit.requireScript('spirit/element/panel/script.js')) deskStack = window.spirit.requireScript('spirit/element/panel/script.js').create(container, container.firstElementChild); });
     return { destroy: function () {
       deskHeard = [];
       if (deskList && typeof deskList.destroy === 'function') deskList.destroy();

@@ -35,7 +35,7 @@ test.run('the row runs on a bare window', 0.2, async function () {
   };
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
-    return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.resolve({});
+    return Object.prototype.hasOwnProperty.call(STANDS, p) ? (STANDS[p]) : ({});
   };
   const answer = PAGE_LOAD.runAsPage(FILE, null, SRC);
   await settle();

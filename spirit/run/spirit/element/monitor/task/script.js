@@ -1,12 +1,6 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/rowForm/script.js');
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/rowForm/script.js', 'spirit/job/script.js'].map(function (p) { return S.requireScript(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
   var JOB = null;
@@ -89,7 +83,7 @@
         var it = r[1];
         if (gone || !it) return;
         label = String(it.label || name);
-        form = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: it.icon || '▶️', button: 'Run', press: press });
+        form = window.spirit.requireScript('spirit/element/rowForm/script.js').create(box, { icon: it.icon || '▶️', button: 'Run', press: press });
         form.button.setAttribute('data-part', 'run');
         if (options && options.fields && options.fields.nodeType === 1) form.span.appendChild(options.fields);
         lineEl = document.createElement('span');

@@ -1,12 +1,6 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  keepAnswer('spirit/element/icon/script.js');
+  window.spirit.requireScript('spirit/element/icon/script.js');
 
   function create(row, opts) {
     var r = row || {};
@@ -17,7 +11,8 @@
     n.setAttribute('data-key', key);
     var icon = document.createElement('span');
     icon.className = 'icon';
-    var I = ANSWER['spirit/element/icon/script.js'];
+    var I = window.spirit.requireScript('spirit/element/icon/script.js');
+    if (I instanceof Error) I = null;
     if (I && typeof I.create === 'function') I.create(icon, { glyph: String(r.icon || '') });
     else icon.textContent = String(r.icon || '');
     var bar = document.createElement('div');

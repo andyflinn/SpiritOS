@@ -1,30 +1,20 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  var parts = Promise.all([window.spirit.requireScript ? keepAnswer('spirit/element/search/script.js') : null,
-    keepAnswer('spirit/client/script.js'),
+  var parts = Promise.all([window.spirit.requireScript ? window.spirit.requireScript('spirit/element/search/script.js') : null,
     Promise.resolve(window.spirit.readyPromise)]);
 
-  function storeOf() { return ANSWER['spirit/client/script.js'] || null; }
-  function keepVerbs(branch) {
+  function verbsOf(branch) {
     var S = window.spirit;
-    var file = S.appParts(S.slashedPath(branch)).script;
-    return Promise.resolve(S.requireScript(file)).then(function (b) {
-      var store = storeOf();
-      var verbs = b && b.verbs && typeof b.verbs === 'object' ? Object.keys(b.verbs) : [];
-      if (store && typeof store.setPath === 'function') verbs.forEach(function (v) { store.setPath(branch + '/verbs/' + v, { name: v }); });
-    }, function () {  });
+    var b = S.requireScript(S.appParts(S.slashedPath(branch)).script);
+    var out = {};
+    if (b && !(b instanceof Error) && b.verbs && typeof b.verbs === 'object') Object.keys(b.verbs).forEach(function (v) { out[v] = { name: v }; });
+    return out;
   }
   function viewOf(branchOf) {
     var at = function () { return branchOf() + '/verbs'; };
     return {
       get path() { return at(); },
-      whole: function () { var s = storeOf(); return (s && branchOf() && s.getPath(at())) || {}; },
+      whole: function () { return branchOf() ? verbsOf(branchOf()) : {}; },
       rows: function () { var w = this.whole(); return Object.keys(w).map(function (k) { return Object.assign({ key: k }, w[k]); }); },
       seat: function () {},
       watch: function () { return function () {}; },
@@ -45,7 +35,7 @@
 
     var made = parts.then(makeList);
     function makeList() {
-      list = ANSWER['spirit/element/search/script.js'].create(root, {
+      list = window.spirit.requireScript('spirit/element/search/script.js').create(root, {
         face: 'dropdown',
         placeholder: options.placeholder || 'All Verbs',
         all: 'All Verbs',
@@ -66,7 +56,7 @@
       root.value = '';
       root.hidden = !next;
       server = next;
-      made = made.then(function () { return next ? keepVerbs(next) : null; }).then(function () { if (server === next) list.redraw(); });
+      made = made.then(function () { if (server === next) list.redraw(); });
     };
     root.destroy = function () { if (root.parentNode) root.parentNode.removeChild(root); made.then(function () { if (list && typeof list.destroy === 'function') list.destroy(); }); };
     return root;

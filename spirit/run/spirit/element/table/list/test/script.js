@@ -107,9 +107,9 @@ test.run('the shared element runs on a window of its own, over the real store, s
     w.required.push(String(p));
     if (p === AGENT && !ran[p]) { ran[p] = true; w.agentRows = load(path.join(RUN, 'spirit', 'app', 'agent', 'client', 'script.js'));
       { const sp = global.window.spirit; sp.app = sp.app || {}; sp.app.agent = sp.app.agent || {}; sp.app.agent.client = w.agentRows; } }
-    if (p === AGENT) return Promise.resolve(w.branch);
-    if (p === 'spirit/client/script.js') return Promise.resolve(D);
-    return Promise.resolve(Object.prototype.hasOwnProperty.call(STANDS, p) ? STANDS[p] : {});
+    if (p === AGENT) return (w.branch);
+    if (p === 'spirit/client/script.js') return (D);
+    return (Object.prototype.hasOwnProperty.call(STANDS, p) ? STANDS[p] : {});
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
   load(FILE);

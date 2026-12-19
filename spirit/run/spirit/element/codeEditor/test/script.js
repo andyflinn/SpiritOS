@@ -66,8 +66,8 @@ function world() {
     requireScript: function (p) {
       const q = String(p).replace(/^\/+/, '');
       w.required.push(q);
-      if (q === CM + 'lib/codemirror.js') { win.CodeMirror = CodeMirror; return Promise.resolve(CodeMirror); }
-      return Promise.resolve({});
+      if (q === CM + 'lib/codemirror.js') { win.CodeMirror = CodeMirror; return (CodeMirror); }
+      return ({});
     },
   };
   const own = win.spirit.requireScript;

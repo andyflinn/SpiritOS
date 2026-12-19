@@ -36,8 +36,8 @@ test.run('the row runs on a bare window', 0.2, async function () {
   E = { row: STANDS['spirit/element/row/script.js'], busyButton: STANDS['spirit/element/busyButton/script.js'] };
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
-    if (p === 'spirit/app/testicle/script.js' && refuseApi) return Promise.reject(new Error('no testicle on this node'));
-    return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.reject(new Error('no stand-in for ' + p));
+    if (p === 'spirit/app/testicle/script.js' && refuseApi) return (new Error('no testicle on this node'));
+    return Object.prototype.hasOwnProperty.call(STANDS, p) ? (STANDS[p]) : (new Error('no stand-in for ' + p));
   };
   const answer = PAGE_LOAD.runAsPage(FILE);
   await settle();

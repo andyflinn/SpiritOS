@@ -1,13 +1,7 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all(['spirit/element/monitor/task/script.js', 'spirit/element/introSpector/script.js', 'spirit/element/fieldInput/script.js'].map(function (p) { return keepAnswer(p); }));
+  var parts = Promise.all(['spirit/element/monitor/task/script.js', 'spirit/element/introSpector/script.js', 'spirit/element/fieldInput/script.js'].map(function (p) { return window.spirit.requireScript(p); }));
   window.spirit.requireScript('spirit/type/string/paragraph/script.js');
 
   function create(host, options) {
@@ -46,7 +40,8 @@
         if (!facePath) {
           var input = document.createElement('input');
           input.type = f.type === 'checkbox' ? 'checkbox' : f.type === 'number' ? 'number' : 'text';
-          var FI = ANSWER['spirit/element/fieldInput/script.js'];
+          var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
+          if (FI instanceof Error) FI = null;
           if (FI && typeof FI.attach === 'function') FI.attach(input, 'spirit/type/string/paragraph/script.js'); else input.maxLength = 2048;
           cell.appendChild(input);
           readers[f.key] = function () { return f.type === 'checkbox' ? input.checked : input.value; };
@@ -66,7 +61,7 @@
     function args() {
       var texts = {};
       fields.forEach(function (f) { texts[f.key] = readers[f.key] ? readers[f.key]() : ''; });
-      return ANSWER['spirit/element/introSpector/script.js'].argsOf(fields, texts);
+      return window.spirit.requireScript('spirit/element/introSpector/script.js').argsOf(fields, texts);
     }
 
     Promise.all([parts, S.readyPromise]).then(function () {
@@ -79,9 +74,9 @@
       var typePath = asked.replace(/\?$/, '');
       return Promise.resolve(S.requireScript(typePath)).then(function (T) { return (T && T.members) || {}; }, function () { return {}; });
     }).then(function (request) {
-      fields = ANSWER['spirit/element/introSpector/script.js'].fieldsOf(request).filter(function (f) { return !/\?$/.test(String(request[f.key])); });
+      fields = window.spirit.requireScript('spirit/element/introSpector/script.js').fieldsOf(request).filter(function (f) { return !/\?$/.test(String(request[f.key])); });
       if (gone) return null;
-      task = ANSWER['spirit/element/monitor/task/script.js'].create(taskBox, { id: dir.split('/').join('.'), args: args, fields: fieldsBox, button: options && options.button, quiet: options && options.quiet });
+      task = window.spirit.requireScript('spirit/element/monitor/task/script.js').create(taskBox, { id: dir.split('/').join('.'), args: args, fields: fieldsBox, button: options && options.button, quiet: options && options.quiet });
       return Promise.all(fields.map(function (f) { return drawField(f, request[f.key]); }));
     }).then(function (cells) {
       if (gone || !cells) return;

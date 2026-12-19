@@ -39,7 +39,7 @@ function world() {
     W.required.push(String(p));
     const answer = Object.prototype.hasOwnProperty.call(STANDS, p) ? STANDS[p] : {};
     if (W.held) return W.held.promise.then(function () { return answer; });
-    return Promise.resolve(answer);
+    return (answer);
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
 }

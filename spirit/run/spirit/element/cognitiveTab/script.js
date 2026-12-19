@@ -8,17 +8,11 @@
   var SURE = 0.75;
   var SURE_TITLE = '> 75%: gaps of the latest run with a confidence above 75%';
   var COLUMNS = [{ word: 'Severity', field: 'severity' }, { word: 'Confidence', field: 'confidence' }, { word: 'Quote and gap', field: '' }];
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   function loaded(paths) {
-    return Promise.all(paths.map(keepAnswer)).then(function (all) { paths.forEach(function (p, i) { ANSWER[p] = all[i]; }); });
+    return Promise.all(paths.map(function (p) { return window.spirit.requireScript(p); }));
   }
 
-  function isState(row) { return ANSWER[PATHS].isTestState(String((row && (row.path || row.key)) || '')); }
+  function isState(row) { return window.spirit.requireScript(PATHS).isTestState(String((row && (row.path || row.key)) || '')); }
 
   function sureOf(text) {
     var run = newestRun(text);
@@ -27,7 +21,7 @@
   }
 
   function rowWithSure(row) {
-    var el = ANSWER[FILE_ROW].create(row);
+    var el = window.spirit.requireScript(FILE_ROW).create(row);
     var file = String((row && row.path) || '');
     var gone = false;
     var release = null;
@@ -36,7 +30,7 @@
     cell.title = SURE_TITLE;
     cell.style.cssText = 'width:4em;text-align:right';
     function read() {
-      return Promise.resolve(ANSWER[FS].loadFile(file)).then(function (text) { if (!gone) cell.textContent = sureOf(text); }, function () { if (!gone) cell.textContent = ''; });
+      return Promise.resolve(window.spirit.requireScript(FS).loadFile(file)).then(function (text) { if (!gone) cell.textContent = sureOf(text); }, function () { if (!gone) cell.textContent = ''; });
     }
     var onScreen = false;
     var eye = null;
@@ -65,7 +59,7 @@
       release = null;
       return destroy.apply(el, arguments);
     };
-    var C = ANSWER[FS].client;
+    var C = window.spirit.requireScript(FS).client;
     if (C && typeof C.watch === 'function') release = C.watch(file, function () { if (onScreen) read(); });
     return el;
   }
@@ -81,7 +75,7 @@
 
     loaded([PANEL, FS, FILE_ROW, PATHS]).then(function () {
       if (gone) return;
-      panel = ANSWER[PANEL].create(box, {
+      panel = window.spirit.requireScript(PANEL).create(box, {
         face: 'pane',
         flat: true,
         accept: isState,
@@ -113,7 +107,7 @@
   function runLines(head) {
     var h = head && typeof head === 'object' ? head : {};
     var number = function (n) { return String(Number(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
-    var time = ANSWER[TIME];
+    var time = window.spirit.requireScript(TIME);
     return [
       ['Model', [h.model, h.provider, h.mode].filter(Boolean).join(' · ')],
       ['Run', typeof h.startTime === 'number' && time ? time.local(h.startTime) : ''],
@@ -200,13 +194,13 @@
       box.appendChild(table);
     }
     function read() {
-      return Promise.resolve(ANSWER[FS].loadFile(file)).then(function (text) { if (!gone) { run = newestRun(text); draw(); } }, function (e) { if (!gone) say(String((e && e.message) || e || 'the file could not be read')); });
+      return Promise.resolve(window.spirit.requireScript(FS).loadFile(file)).then(function (text) { if (!gone) { run = newestRun(text); draw(); } }, function (e) { if (!gone) say(String((e && e.message) || e || 'the file could not be read')); });
     }
 
     loaded([FS, TIME]).then(function () {
       if (gone) return;
       read();
-      var C = ANSWER[FS].client;
+      var C = window.spirit.requireScript(FS).client;
       if (C && typeof C.watch === 'function') release = C.watch(file, function () { read(); });
     }, function () { if (!gone) say('the files could not be loaded.'); });
 

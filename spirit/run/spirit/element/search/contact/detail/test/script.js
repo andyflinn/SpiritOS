@@ -177,8 +177,8 @@ function personWorld(person, relayRows) {
   win.spirit = {
     escapeHtml: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
     formatBytes: function (n) { return String(n) + ' B'; },
-    requireScript: function (p) { const at = String(p).replace(/^\/+/, ''); w.required.push(at); if (at === 'spirit/element/armingButton/script.js') return Promise.resolve(ARMING);
-      const b = branchAt(branches, p, w); return b ? Promise.resolve(b) : new Promise(function () {}); },
+    requireScript: function (p) { const at = String(p).replace(/^\/+/, ''); w.required.push(at); if (at === 'spirit/element/armingButton/script.js') return (ARMING);
+      const b = branchAt(branches, p, w); return b ? (b) : new Promise(function () {}); },
     readyPromise: Promise.resolve({}),
     relay: { status: function () { w.statusAsked += 1; w.statusAt = w.calls.length; return Promise.resolve({ body: { rows: relayRows || [] } }); } },
   };
@@ -192,7 +192,7 @@ function personWorld(person, relayRows) {
   win.spirit.requireScript = recorder;
   w.open = function (key) { const box = document.createElement('div'); document.body.appendChild(box); w.box = box; return w.detail.create(box, { key: key, layer: layer }); };
   vm.createContext(win);
-  pageRequire(SUBJECT).then(function (m) { w.detail = m; });
+  Promise.resolve(pageRequire(SUBJECT)).then(function (m) { w.detail = m; });
   w.win = win;
   return w;
 }
@@ -250,10 +250,10 @@ function relayWorld(rows, relayStatus) {
       w.required.push(at);
       if (at === 'spirit/contact/script.js' && !w.client) w.client = { watch: function (h) { (w.watches = w.watches || []).push(h); return function (){}; },
         hear: function (fn) { const h = { onRelayEvent: fn }; (w.streams = w.streams || []).push(h); return function () { w.streams.splice(w.streams.indexOf(h), 1); }; } };
-      if (at === 'spirit/element/armingButton/script.js') return Promise.resolve(ARMING);
-      if (at === 'spirit/contact/ownerBadge/script.js') return Promise.resolve({ removalRefusal: function () { return ''; } });
+      if (at === 'spirit/element/armingButton/script.js') return (ARMING);
+      if (at === 'spirit/contact/ownerBadge/script.js') return ({ removalRefusal: function () { return ''; } });
       const b = branchAt(branches, at, w);
-      return b ? Promise.resolve(b) : new Promise(function () {});
+      return b ? (b) : new Promise(function () {});
     },
     readyPromise: Promise.resolve({}),
     peerPost: function (peer, app, body, how) {
@@ -279,7 +279,7 @@ function relayWorld(rows, relayStatus) {
   win.spirit.requireScript = recorder;
   w.open = function (key) { const box = document.createElement('div'); document.body.appendChild(box); w.box = box; return w.detail.create(box, { key: key, layer: layer, relay: true }); };
   vm.createContext(win);
-  pageRequire(SUBJECT).then(function (m) { w.detail = m; });
+  Promise.resolve(pageRequire(SUBJECT)).then(function (m) { w.detail = m; });
   w.win = win;
   return w;
 }

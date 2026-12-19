@@ -39,8 +39,8 @@ test.run('the entry selector runs on a bare window', 0.2, async function () {
   global.spirit = global.window.spirit;
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
-    if (STANDS[p]) return Promise.resolve(STANDS[p].made = STANDS[p].made || STANDS[p]());
-    const no = Promise.reject(new Error('no stand-in for ' + p)); no.catch(function () {}); return no;
+    if (STANDS[p]) return (STANDS[p].made = STANDS[p].made || STANDS[p]());
+    const no = (new Error('no stand-in for ' + p)); return no;
   };
   PAGE_LOAD.runAsPage(FILE);
   await settle();

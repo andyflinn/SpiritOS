@@ -2,19 +2,13 @@
 
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/inviteForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/rowForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/inviteForm/script.js');
   var store = window.spirit && typeof window.spirit.requireScript === 'function' ? Promise.resolve(Promise.resolve(window.spirit.readyPromise)) : Promise.resolve();
-  function contacts() { var b = ANSWER['spirit/contact/script.js']; return (b && b.client) || null; }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
+  function contacts() { var b = window.spirit.requireScript('spirit/contact/script.js'); return (b && b.client) || null; }
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/fieldInput/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/email/script.js'); }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/string/email/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/type/string/email/script.js');
   function esc(s) { return window.spirit.escapeHtml(s == null ? '' : s); }
 
   function words(state) {
@@ -49,7 +43,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       '<div class="sp-join-form"></div>' +
       '<div class="job-manifest-note sp-join-out">' + (mail ? '' : 'This relay sends no mail, so it takes no join by email: claim a seat with an invite.') + '</div>' +
       '<div class="sp-join-invite"></div>';
-    var f = ANSWER['spirit/element/rowForm/script.js'].create(box.querySelector('.sp-join-form'), { icon: w.icon, button: w.button, press: function () {
+    var f = window.spirit.requireScript('spirit/element/rowForm/script.js').create(box.querySelector('.sp-join-form'), { icon: w.icon, button: w.button, press: function () {
       var go = box._spJoin && box._spJoin.press;
       return typeof go === 'function' ? go() : null;
     } });
@@ -60,9 +54,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       '</select>' +
       (mail ? '<input type="email" class="sp-join-email" placeholder="your email" autocomplete="email" value="' + escape(w.email) + '">' : '');
     if (!mail) f.button.hidden = true;
-    var FI = ANSWER['spirit/element/fieldInput/script.js'];
+    var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
+    if (FI instanceof Error) FI = null;
     if (FI && mail) FI.attach(f.span.querySelector('.sp-join-email'), 'spirit/type/string/email/script.js');
-    var IF = ANSWER['spirit/element/inviteForm/script.js'];
+    var IF = window.spirit.requireScript('spirit/element/inviteForm/script.js');
+    if (IF instanceof Error) IF = null;
     if (IF && typeof IF.create === 'function' && !mail && !(picked.claimed || picked.owned)) IF.create(box.querySelector('.sp-join-invite'), { claimed: o.claimed, key: function () {
       var u = (box.querySelector('.sp-join-relay') || {}).value;
       return (list.filter(function (r) { return r.url === u; })[0] || {}).key || '';
@@ -82,14 +78,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var joinLink = String(loc.origin || '') + String(loc.pathname || '') + '?app=join';
     var args = { key: key, email: email, code: '' };
     if (joinLink) args.link = joinLink;
-    return spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.join(args); }).then(function (said) {
+    return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.join(args); }).then(function (said) {
       said = said || {};
       if (said.url) return { ok: true, text: 'An email in your inbox at ' + email + ' holds a confirmation link. Open it on this computer within 10 minutes.' };
       return { ok: false, text: String(said.error || 'the relay did not answer') };
     }, function (e) { return { ok: false, text: String((e && e.message) || e) }; });
   }
 
-  function emailType() { return ANSWER['spirit/type/string/email/script.js'] || null; }
+  function emailType() { return window.spirit.requireScript('spirit/type/string/email/script.js') || null; }
   function picking(rows, pick) {
     var list = Array.isArray(rows) ? rows : [];
     return pick === 'seated' ? list.filter(function (r) { return r && (r.claimed || r.owned); }) : list;
@@ -129,7 +125,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       draw(box);
     }
     var left = false;
-    Promise.all([keepAnswer('spirit/contact/script.js'), store]).then(function () {
+    Promise.all([window.spirit.requireScript('spirit/contact/script.js'), store]).then(function () {
       if (!left && contacts()) stop = contacts().watch(take);
     });
     box._spJoinStop = function () { left = true; if (typeof stop === 'function') stop(); stop = null; };

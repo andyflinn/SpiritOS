@@ -1,13 +1,8 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var parts = keepAnswer('spirit/element/armingButton/script.js');
+  var parts = window.spirit.requireScript('spirit/element/armingButton/script.js');
+  if (parts instanceof Error) parts = null;
 
   function create(container) {
     var busy = false;
@@ -44,16 +39,16 @@
           : '<div class="start-job-form card"><button type="button" data-rotate' + (busy ? ' disabled' : '') + '>Rotate the key</button></div>') +
         '<div class="job-start-error">' + (failed ? esc(result.error || 'refused') : '') + '</div>';
       var b = body.querySelector('[data-rotate]');
-      if (b) parts.then(function () {
+      if (b) Promise.resolve(parts).then(function () {
         if (gone) return;
-        ANSWER['spirit/element/armingButton/script.js'].attach(b, { label: 'Rotate the key', armedLabel: 'Rotate the key: press again', run: rotate });
+        window.spirit.requireScript('spirit/element/armingButton/script.js').attach(b, { label: 'Rotate the key', armedLabel: 'Rotate the key: press again', run: rotate });
       });
     }
 
     function rotate() {
       busy = true;
       draw();
-      S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return keepAnswer('spirit/script.js'); }).then(function (s) { return s['rotate.cipher']({}); })).then(function (r) {
+      S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return window.spirit.requireScript('spirit/script.js'); }).then(function (s) { return s['rotate.cipher']({}); })).then(function (r) {
         busy = false;
         result = r && r.status === 200 && r.body ? Object.assign({ done: true }, r.body) : { done: false, error: (r && r.body && (r.body.error || r.body.code)) || 'no answer' };
         draw();

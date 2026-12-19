@@ -47,7 +47,7 @@ test.run('the picker runs on a bare window', 0.2, async function () {
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
     const answer = Object.prototype.hasOwnProperty.call(STANDS, p) ? STANDS[p] : {};
-    return hold ? hold.then(function () { return answer; }) : Promise.resolve(answer);
+    return hold ? hold.then(function () { return answer; }) : (answer);
   };
   const own = PAGE_LOAD.runAsPage(FILE, null, SRC);
   await settle();

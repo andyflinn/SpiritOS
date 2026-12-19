@@ -1,13 +1,7 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/list/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/contact/list/script.js');
   function createContactSelector(options) {
     var o = options || {};
     var isPane = o.face === 'pane';
@@ -28,7 +22,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     Promise.all(['spirit/element/search/contact/list/script.js', 'spirit/element/search/script.js', 'spirit/element/row/script.js',
       'spirit/element/search/contact/row/script.js'].map(function (p) { return window.spirit.requireScript(p); }).concat([window.spirit.requireScript('spirit/contact/script.js')])).then(function () {
       if (gone) return;
-      made = ANSWER['spirit/element/search/contact/list/script.js'].create(root, {
+      made = window.spirit.requireScript('spirit/element/search/contact/list/script.js').create(root, {
         face: isPane ? 'pane' : 'dropdown',
         placeholder: isPane ? '' : (o.placeholder || 'choose a contact…'),
         all: isPane ? undefined : o.all,

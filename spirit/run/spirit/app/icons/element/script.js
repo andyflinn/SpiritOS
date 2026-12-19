@@ -1,22 +1,15 @@
 'use strict';
 (function () {
-var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/icons/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () {  }); });
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
+['spirit/app/icons/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
+function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/fieldInput/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); window.spirit.requireScript('spirit/type/string/glyph/script.js'); }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/armingButton/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/panel/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/icon/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/armingButton/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/panel/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/rowForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/icon/row/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/icons/script.js')).catch(function () {});
   if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/icons/script.js')).catch(function () {});
   var S = window.spirit = window.spirit || {};
@@ -53,7 +46,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
           '<div data-icons="said" class="job-manifest-note"></div></div>';
         var said = host.querySelector('[data-icons="said"]');
         var field = host.querySelector('[data-icons="keywords"]');
-        ANSWER['spirit/element/fieldInput/script.js'].attach(field, 'spirit/type/string/description/script.js');
+        window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(field, 'spirit/type/string/description/script.js');
         var close = function () { if (layer) layer.hide(); };
         var off = keptRows('spirit/app/icons/script.js').watch(function (g, v) {
           if (g !== glyph) return;
@@ -64,7 +57,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
           icon('set', { glyph: glyph, keywords: JSON.stringify(words(field.value)) }).then(function (r) { said.textContent = r && r.changed ? 'saved' : 'not saved'; },
             function (e) { said.textContent = 'not saved: ' + ((e && e.message) || e); });
         });
-        ANSWER['spirit/element/armingButton/script.js'].attach(host.querySelector('[data-icons="remove"]'), { label: 'Remove this icon', run: function () {
+        window.spirit.requireScript('spirit/element/armingButton/script.js').attach(host.querySelector('[data-icons="remove"]'), { label: 'Remove this icon', run: function () {
           icon('delete', { glyph: glyph }).then(function (r) { if (r && r.deleted) close(); else said.textContent = 'not removed'; },
             function (e) { said.textContent = 'not removed: ' + ((e && e.message) || e); });
         } });
@@ -74,15 +67,15 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 
     parts.then(function () {
       if (gone) return;
-      if (typeof o.open !== 'function') stack = ANSWER['spirit/element/panel/script.js'].create(container, container.firstElementChild);
-      var form = ANSWER['spirit/element/rowForm/script.js'].create(part('form'), { icon: '➕', button: 'Add', press: add });
+      if (typeof o.open !== 'function') stack = window.spirit.requireScript('spirit/element/panel/script.js').create(container, container.firstElementChild);
+      var form = window.spirit.requireScript('spirit/element/rowForm/script.js').create(part('form'), { icon: '➕', button: 'Add', press: add });
       form.span.innerHTML =
         '<input type="text" data-icons="new-glyph" placeholder="an icon (paste it)" style="width:8em">' +
         '<input type="text" data-icons="new-keywords" placeholder="keywords, comma separated" style="flex:1">';
       form.button.setAttribute('data-icons', 'add');
-      ANSWER['spirit/element/fieldInput/script.js'].attach(part('new-keywords') || container.querySelector('[data-icons="new-keywords"]'), 'spirit/type/string/description/script.js');
-      ANSWER['spirit/element/fieldInput/script.js'].attach(container.querySelector('[data-icons="new-glyph"]'), 'spirit/type/string/glyph/script.js');
-      list = ANSWER['spirit/element/search/script.js'].create(part('pane'), {
+      window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(part('new-keywords') || container.querySelector('[data-icons="new-keywords"]'), 'spirit/type/string/description/script.js');
+      window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(container.querySelector('[data-icons="new-glyph"]'), 'spirit/type/string/glyph/script.js');
+      list = window.spirit.requireScript('spirit/element/search/script.js').create(part('pane'), {
         search: function (args) {
           return icon('search', { text: String((args && args.text) || '') }).then(function (b) {
             return { status: 200, body: { items: (b && b.items) || [], more: !!(b && b.more) } };
@@ -96,7 +89,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
         args: function (text) { return { text: text }; },
         name: function (row) { return String(row.glyph || '') + ' ' + String((row.keywords || [])[0] || ''); },
         columns: [{ field: 'glyph', label: '' }, { field: 'keywords', label: 'Keywords' }],
-        element: function (row, key) { return ANSWER['spirit/element/search/icon/row/script.js'].create(Object.assign({ glyph: key }, row)); },
+        element: function (row, key) { return window.spirit.requireScript('spirit/element/search/icon/row/script.js').create(Object.assign({ glyph: key }, row)); },
         details: function (row, key) { openIcon(String(key || (row && row.glyph) || '')); },
         empty: 'No icon matches.',
       });
@@ -106,7 +99,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       var glyph = String((container.querySelector('[data-icons="new-glyph"]') || {}).value || '').trim();
       var kw = words((container.querySelector('[data-icons="new-keywords"]') || {}).value);
       if (!glyph) { say('paste an icon first'); return; }
-      if (!ANSWER['spirit/element/fieldInput/script.js'].fits(kw.join(', '), 'spirit/type/string/description/script.js')) { say('too many keywords'); return; }
+      if (!window.spirit.requireScript('spirit/element/fieldInput/script.js').fits(kw.join(', '), 'spirit/type/string/description/script.js')) { say('too many keywords'); return; }
       return icon('add', { glyph: glyph, keywords: JSON.stringify(kw) }).then(function (r) {
         if (gone) return;
         if (r && r.added === false) { say(r.known + ' is in the set already: opened it'); openIcon(r.known); return; }

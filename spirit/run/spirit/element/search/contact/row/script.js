@@ -1,20 +1,14 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/string/label/script.js');
-  if (window.spirit.requireScript) keepAnswer('spirit/element/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/type/string/label/script.js');
+  if (window.spirit.requireScript) window.spirit.requireScript('spirit/element/row/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
-  var iconReady = Promise.resolve(window.spirit.requireScript ? keepAnswer('spirit/element/icon/script.js') : null).then(null, function () {  });
+  var iconReady = Promise.resolve(window.spirit.requireScript ? window.spirit.requireScript('spirit/element/icon/script.js') : null).then(null, function () {  });
   var contacts = null;
 
   var storeReady = Promise.resolve(window.spirit.readyPromise);
-  function contactReads() { var b = ANSWER['spirit/contact/script.js']; return (b && b.client) || null; }
-  var contactReady = Promise.all([keepAnswer('spirit/contact/script.js'), storeReady]).then(function () { return contactReads(); });
+  function contactReads() { var b = window.spirit.requireScript('spirit/contact/script.js'); return (b && b.client) || null; }
+  var contactReady = Promise.all([window.spirit.requireScript('spirit/contact/script.js'), storeReady]).then(function () { return contactReads(); });
 
   function esc(s) {
     var f = window.spirit && spirit.escapeHtml;
@@ -24,7 +18,8 @@
     return '<span data-icon="' + esc(glyph) + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(glyph) + '</span>';
   }
   function iconsIn(hosts) {
-    var I = ANSWER['spirit/element/icon/script.js'];
+    var I = window.spirit.requireScript('spirit/element/icon/script.js');
+    if (I instanceof Error) I = null;
     if (!hosts || !I || typeof I.create !== 'function') return;
     var p = hosts.presence;
     if (p && typeof p.querySelectorAll === 'function') {
@@ -39,7 +34,8 @@
     if (s && mark && !(typeof s.querySelector === 'function' && s.querySelector('.shell-icon'))) { s.textContent = ''; I.create(s, { glyph: mark }); }
   }
   function labelProblem(v) {
-    var T = ANSWER['spirit/type/string/label/script.js'];
+    var T = window.spirit.requireScript('spirit/type/string/label/script.js');
+    if (T instanceof Error) T = null;
     if (!T) return '';
     try { T.isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a label'; }
   }
@@ -62,7 +58,7 @@
     return function () { gone = true; if (typeof off === 'function') off(); };
   }
   function index() {
-    contacts = contacts || ANSWER['spirit/element/row/script.js'].index(dispatch);
+    contacts = contacts || window.spirit.requireScript('spirit/element/row/script.js').index(dispatch);
     return contacts;
   }
 
@@ -70,12 +66,12 @@
     if (typeof open !== 'function') return Promise.resolve(null);
     var layer = null;
     return Promise.resolve(open('contact/' + kind + '/' + key, { icon: '', label: kind === 'relay' ? 'Relay' : 'Contact', fill: function (pane) {
-      return Promise.resolve(keepAnswer('spirit/element/search/contact/detail/script.js')).then(function () {
+      return Promise.resolve(window.spirit.requireScript('spirit/element/search/contact/detail/script.js')).then(function () {
         var here = {
           close: function () { if (layer) layer.hide(); },
           setTitle: function (text) { if (layer) layer.set({ label: String(text || '') }); },
         };
-        return ANSWER['spirit/element/search/contact/detail/script.js'].create(pane, { key: key, layer: here, relay: kind === 'relay' });
+        return window.spirit.requireScript('spirit/element/search/contact/detail/script.js').create(pane, { key: key, layer: here, relay: kind === 'relay' });
       });
     } })).then(function (l) { layer = l; return l; });
   }
@@ -92,20 +88,20 @@
     ];
     var bookActions = [
       { name: 'open', label: 'Open', run: function (el) { return openDetails(co.open, 'contact', el.key); } },
-      { name: 'block', label: 'Block', run: function (el) { return spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.block({ publicKey: el.key }); }); } },
-      { name: 'unblock', label: 'Unblock', run: function (el) { return spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.unblock({ publicKey: el.key }); }); } },
-      { name: 'remove', label: 'Remove', run: function (el) { return spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.forget({ publicKey: el.key }); }); } },
+      { name: 'block', label: 'Block', run: function (el) { return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.block({ publicKey: el.key }); }); } },
+      { name: 'unblock', label: 'Unblock', run: function (el) { return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.unblock({ publicKey: el.key }); }); } },
+      { name: 'remove', label: 'Remove', run: function (el) { return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.forget({ publicKey: el.key }); }); } },
     ];
     var strangerActions = [
       { name: 'add', label: 'Add', run: function (el) {
         var ask = { publicKey: el.key, publicLabel: String(el.row.publicLabel || '') };
-        return spirit.readyPromise.then(function () { return keepAnswer('spirit/peer/script.js'); }).then(function (s) { return s.acquire(ask); });
+        return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/peer/script.js'); }).then(function (s) { return s.acquire(ask); });
       } },
     ];
     function offered(v) { return v.relay === true ? relayActions : bookOf(v) ? bookActions : strangerActions; }
     var actions = offered(Object.assign({}, r, { relay: relay })).slice();
     var made = null;
-    made = ANSWER['spirit/element/row/script.js'].create({
+    made = window.spirit.requireScript('spirit/element/row/script.js').create({
       kind: 'contact',
       key: key,
       index: index(),
@@ -128,7 +124,7 @@
             var wanted = spirit.normalizeString(String(text || ''));
             var bad = labelProblem(wanted);
             if (bad) return Promise.resolve({ ok: false, error: bad });
-            return spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.label({ publicKey: el.key, myLabel: wanted }); })
+            return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.label({ publicKey: el.key, myLabel: wanted }); })
               .then(function (body) { return { ok: true, body: body }; }, function (e) { return { ok: false, error: (e && e.message) || 'not renamed' }; });
           } },
         { name: 'add', from: ['keep', 'mine', 'blocked', 'relay'], paint: function (v) {
@@ -139,7 +135,7 @@
       actions: actions,
       expand: function (el) {
         if (relay || !bookOf(el.row)) return Promise.resolve(null);
-        return spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.get({ key: el.key }); });
+        return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.get({ key: el.key }); });
       },
     });
     var hosts = null;

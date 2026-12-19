@@ -1,18 +1,11 @@
 'use strict';
 (function () {
-var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/testicle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () {  }); });
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
+['spirit/app/testicle/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
+function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/suite/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});
-  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/suite/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});
+  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/search/suite/script.js', 'spirit/app/testicle/script.js'].map(function (p) { return S.requireScript(p); }));
   parts.catch(function () {});
@@ -109,7 +102,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
         ownLine.textContent = has ? '' : own;
       };
       var asked = function () {
-        return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['suite.search']({ script: file, text: '' })).then(function (b) {
+        return Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')['suite.search']({ script: file, text: '' })).then(function (b) {
           var T = keptRows('spirit/app/testicle/script.js');
           if (T) T.keep('suite', ((b && b.items) || []).map(function (i) { try { return JSON.parse(i.label); } catch (e) { return null; } }).filter(Boolean));
           loaded = true;
@@ -117,10 +110,10 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
         });
       };
       parts.then(function () {
-        return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['script.get']({ script: file }));
+        return Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')['script.get']({ script: file }));
       }).then(function () {
         if (gone) return;
-        made = ANSWER['spirit/element/search/suite/script.js'].create(below, { script: file });
+        made = window.spirit.requireScript('spirit/element/search/suite/script.js').create(below, { script: file });
         asked().then(function () { var T = keptRows('spirit/app/testicle/script.js'); if (!gone && T && T.suite) release = T.suite.watch(function () { drawOwn(); }); }, function () {  });
       }, function (e) {
         if (gone) return;

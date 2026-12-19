@@ -2,16 +2,10 @@
 
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/rowForm/script.js');
   var store = window.spirit && typeof window.spirit.requireScript === 'function' ? Promise.resolve(Promise.resolve(window.spirit.readyPromise)) : Promise.resolve();
-  function contacts() { var b = ANSWER['spirit/contact/script.js']; return (b && b.client) || null; }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
+  function contacts() { var b = window.spirit.requireScript('spirit/contact/script.js'); return (b && b.client) || null; }
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/fieldInput/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/word/script.js'); }
   function esc(s) { return window.spirit.escapeHtml(s == null ? '' : s); }
 
@@ -37,7 +31,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       '<div class="sp-face-form"></div>' +
       '<div class="job-manifest-note sp-face-now">' + escape(holds(picked)) + '</div>' +
       '<div class="job-start-error sp-face-out"></div>';
-    var f = ANSWER['spirit/element/rowForm/script.js'].create(box.querySelector('.sp-face-form'), { icon: '❓', button: 'Ask', press: function () {
+    var f = window.spirit.requireScript('spirit/element/rowForm/script.js').create(box.querySelector('.sp-face-form'), { icon: '❓', button: 'Ask', press: function () {
       var go = box._spFace && box._spFace.press;
       return typeof go === 'function' ? go() : null;
     } });
@@ -49,7 +43,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       '</select>' +
       '<input type="text" class="sp-face-name" placeholder="face name: one word, letters and digits" value="' +
         escape(o.name != null ? o.name : ((picked && picked.face && picked.face.name) || '')) + '">';
-    var FI = ANSWER['spirit/element/fieldInput/script.js'];
+    var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
+    if (FI instanceof Error) FI = null;
     if (FI) FI.attach(f.span.querySelector('.sp-face-name'), 'spirit/type/string/word/script.js');
     if (!picked) box.querySelector('.sp-face-out').textContent = String(o.none);
   }
@@ -104,7 +99,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       draw(pick ? pick.value : '', name && name.value !== name.defaultValue ? name.value : null);
     }
     var left = false;
-    Promise.all([keepAnswer('spirit/contact/script.js'), store]).then(function () {
+    Promise.all([window.spirit.requireScript('spirit/contact/script.js'), store]).then(function () {
       if (!left && contacts()) stop = contacts().watch(take);
     });
     box._spFaceStop = function () { left = true; if (typeof stop === 'function') stop(); stop = null; };
@@ -118,7 +113,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       busy = true;
       say('asking the relay…', false);
       var picked = (box._spFace.relays || []).filter(function (r) { return r && r.url === relay.value; })[0] || {};
-      return spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.face({ key: picked.key || '', name: name.value }); }).then(function (said) { return said || {}; }, function (e) { return { ok: false, error: (e && e.message) || 'the relay did not answer' }; }).then(function (said) {
+      return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.face({ key: picked.key || '', name: name.value }); }).then(function (said) { return said || {}; }, function (e) { return { ok: false, error: (e && e.message) || 'the relay did not answer' }; }).then(function (said) {
         box._faceSaid = said.url
           ? { text: 'the relay confirmed ' + said.name + ' for ' + said.email, bad: false }
           : { text: said.error || 'the relay did not answer', bad: true };

@@ -1,19 +1,12 @@
 'use strict';
 (function () {
-var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () {  }); });
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
+['spirit/fs/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
+function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all([keepAnswer('spirit/element/fstat/script.js'), keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/element/search/file/script.js'),
-    keepAnswer('spirit/element/codeEditor/script.js'), keepAnswer('spirit/fs/script.js')]);
+  var parts = Promise.all([window.spirit.requireScript('spirit/element/fstat/script.js'), window.spirit.requireScript('spirit/element/rowForm/script.js'), window.spirit.requireScript('spirit/element/search/file/script.js'),
+    window.spirit.requireScript('spirit/element/codeEditor/script.js'), window.spirit.requireScript('spirit/fs/script.js')]);
 
   function create(container, opts) {
     var o = opts || {};
@@ -32,7 +25,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     parts.then(function () {
       if (gone) return;
       var press = null;
-      var row = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: '✏️', button: 'Save', press: function () { return press ? press() : null; } });
+      var row = window.spirit.requireScript('spirit/element/rowForm/script.js').create(box, { icon: '✏️', button: 'Save', press: function () { return press ? press() : null; } });
       var status = document.createElement('div');
       status.className = 'job-manifest-note';
       status.setAttribute('data-text', 'status');
@@ -59,10 +52,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         shown = mine;
         mine.path = path;
         mine.destroy = function () { if (mine.view && typeof mine.view.destroy === 'function') mine.view.destroy(); };
-        ANSWER['spirit/element/fstat/script.js'].read(path).then(function (r) {
+        window.spirit.requireScript('spirit/element/fstat/script.js').read(path).then(function (r) {
           if (gone || shown !== mine) return null;
           if (r.status !== 200) { status.textContent = 'not loaded: ' + r.status; return null; }
-          return ANSWER['spirit/element/codeEditor/script.js'].create(place, { mode: 'edit', text: new TextDecoder().decode(r.bytes), words: words || '', line: line || 0, path: path });
+          return window.spirit.requireScript('spirit/element/codeEditor/script.js').create(place, { mode: 'edit', text: new TextDecoder().decode(r.bytes), words: words || '', line: line || 0, path: path });
         }).then(function (v) { if (v && shown === mine) { mine.view = v; status.textContent = 'loaded'; } }, function (e) {
           status.textContent = 'not loaded: ' + ((e && e.message) || e);
         });
@@ -72,12 +65,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         if (!shown || !shown.view) return null;
         status.textContent = 'saving…';
         saving = true;
-        return Promise.resolve(ANSWER['spirit/fs/script.js'].saveFile(shown.path, shown.view.value())).then(function (r) { if (r && r.ok === false) { saving = false; status.textContent = 'save failed: ' + (r.reason || 'refused'); } },
+        return Promise.resolve(window.spirit.requireScript('spirit/fs/script.js').saveFile(shown.path, shown.view.value())).then(function (r) { if (r && r.ok === false) { saving = false; status.textContent = 'save failed: ' + (r.reason || 'refused'); } },
           function (e) { saving = false; status.textContent = 'save failed: ' + ((e && e.message) || e); });
       };
 
       var placeholder = 'open a file…';
-      picker = ANSWER['spirit/element/search/file/script.js'].create(row.span, {
+      picker = window.spirit.requireScript('spirit/element/search/file/script.js').create(row.span, {
         face: 'dropdown',
         placeholder: placeholder,
         name: function () { return placeholder; },

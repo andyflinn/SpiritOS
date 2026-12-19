@@ -49,9 +49,9 @@ function world(o) {
   win.spirit = { element: page, app: {},
     requireScript: function (p) {
       w.required.push(String(p));
-      if (opt.refuse && opt.refuse.indexOf(p) !== -1) return Promise.reject(new Error());
+      if (opt.refuse && opt.refuse.indexOf(p) !== -1) return (new (vm.runInContext('Error', win))());
       const put = function () { const n = FILES[p]; return n ? E[n] : {}; };
-      return opt.held ? opt.held.then(put) : Promise.resolve(put());
+      return opt.held ? opt.held.then(put) : (put());
     } };
   SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit);
   if (SRC) PAGE_LOAD.runAsPage(FILE, win, SRC);

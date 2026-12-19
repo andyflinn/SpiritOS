@@ -36,7 +36,7 @@ test.run('the row runs on a bare window, with the page\'s real data set', 0.2, a
   global.window = { spirit: { readyPromise: Promise.resolve({}), element: {},
     MIME_TYPES: { '.html': 'text/html; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg' } } };
   global.spirit = global.window.spirit;
-  (function () { const real = spirit; ['formatBytes', 'escapeHtml'].forEach(function (k) { if (typeof global.window.spirit[k] !== 'function' && typeof real[k] === 'function') global.window.spirit[k] = real[k]; }); }());
+  (function () { const real = LOADER; ['formatBytes', 'escapeHtml'].forEach(function (k) { if (typeof global.window.spirit[k] !== 'function' && typeof real[k] === 'function') global.window.spirit[k] = real[k]; }); }());
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
   D = PAGE_LOAD.runAsPage('spirit/client/script.js');
   const NODE_KEY = 'nOdE+key/one==';
@@ -47,7 +47,7 @@ test.run('the row runs on a bare window, with the page\'s real data set', 0.2, a
     const f = branch ? path.join(RUN, branch, 'client', 'script.js') : '';
     if (f && !ran[f] && fs.existsSync(f)) { ran[f] = true; const out = PAGE_LOAD.runAsPage(f); if (branch === 'spirit/fs') fsBranch.client = out; }
   };
-  global.window.spirit.requireScript = function (p) { required.push(String(p)); dataScript(String(p)); if (p === 'spirit/fs/script.js') return Promise.resolve(fsBranch); if (!STANDS[p]) return Promise.resolve({}); if (!(p in made)) made[p] = STANDS[p](); return Promise.resolve(made[p]); };
+  global.window.spirit.requireScript = function (p) { required.push(String(p)); dataScript(String(p)); if (p === 'spirit/fs/script.js') return (fsBranch); if (!STANDS[p]) return ({}); if (!(p in made)) made[p] = STANDS[p](); return (made[p]); };
   PAGE_LOAD.runAsPage(FILE);
   await settle();
   E = global.window.spirit.element || {};

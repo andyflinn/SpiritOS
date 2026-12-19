@@ -1,11 +1,5 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   function createEntrySelector(options) {
     options = options || {};
     var isPane = options.face === 'pane';
@@ -23,9 +17,9 @@
       root.row = row || null;
       root.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    Promise.resolve(window.spirit.requireScript ? keepAnswer('spirit/element/search/bundle/entry/list/script.js') : null).then(function () {
+    Promise.resolve(window.spirit.requireScript ? window.spirit.requireScript('spirit/element/search/bundle/entry/list/script.js') : null).then(function () {
       if (gone) return;
-      made = ANSWER['spirit/element/search/bundle/entry/list/script.js'].create(root, {
+      made = window.spirit.requireScript('spirit/element/search/bundle/entry/list/script.js').create(root, {
         bundle: options.bundle,
         face: isPane ? 'pane' : 'dropdown',
         placeholder: isPane ? '' : (options.placeholder || 'choose an entry…'),

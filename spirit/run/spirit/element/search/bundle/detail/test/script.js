@@ -62,9 +62,9 @@ test.run('the detail runs on a bare window, with stand-ins for its parts', 0.2, 
   const made0 = {};
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
-    if (!Object.prototype.hasOwnProperty.call(STANDS, p)) return Promise.reject(new Error('no stand-in for ' + p));
+    if (!Object.prototype.hasOwnProperty.call(STANDS, p)) return (new Error('no stand-in for ' + p));
     if (!Object.prototype.hasOwnProperty.call(made0, p)) made0[p] = STANDS[p]();
-    return Promise.resolve(made0[p]);
+    return (made0[p]);
   };
   PAGE_LOAD.runAsPage(FILE);
   await settle();

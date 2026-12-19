@@ -1,21 +1,15 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/offer/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var BRANCH = 'spirit/provider/offer/script.js';
-  if (window.spirit && typeof window.spirit.requireScript === 'function') { keepAnswer('spirit/element/row/script.js'); keepAnswer('spirit/element/armingButton/script.js'); }
-  var ready = Promise.all([keepAnswer(BRANCH), Promise.resolve(window.spirit.readyPromise)]);
+  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/element/row/script.js'); window.spirit.requireScript('spirit/element/armingButton/script.js'); }
+  var ready = Promise.all([window.spirit.requireScript(BRANCH), Promise.resolve(window.spirit.readyPromise)]);
   function esc(s) { return window.spirit.escapeHtml(String(s == null ? '' : s)); }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');
   function iconHtml(glyph) {
-    if (!ANSWER['spirit/element/icon/script.js']) return esc(glyph);
+    if (!window.spirit.requireScript('spirit/element/icon/script.js')) return esc(glyph);
     var hold = document.createElement('span');
-    ANSWER['spirit/element/icon/script.js'].create(hold, { glyph: glyph });
+    window.spirit.requireScript('spirit/element/icon/script.js').create(hold, { glyph: glyph });
     return hold.innerHTML;
   }
   function view(v) {
@@ -27,7 +21,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var gone = false;
     ready.then(function () {
       if (gone) return;
-      off = ANSWER[BRANCH].client.watch(function (key, v) { if (key && v) idx.forKey(key).forEach(function (el) { el.apply(view(v)); }); });
+      off = window.spirit.requireScript(BRANCH).client.watch(function (key, v) { if (key && v) idx.forKey(key).forEach(function (el) { el.apply(view(v)); }); });
     });
     return function () { gone = true; if (off) off(); off = null; };
   }
@@ -35,8 +29,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var o = options || {};
     var r = view(row || {});
     function told(p) { return p.then(null, function (e) { if (typeof o.say === 'function') o.say(e); }); }
-    kind = kind || ANSWER['spirit/element/row/script.js'].index(dispatch);
-    var el = ANSWER['spirit/element/row/script.js'].create({
+    kind = kind || window.spirit.requireScript('spirit/element/row/script.js').index(dispatch);
+    var el = window.spirit.requireScript('spirit/element/row/script.js').create({
       kind: 'offer',
       key: r.id,
       index: kind,
@@ -49,8 +43,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         { name: 'delete', paint: function () { return '<button type="button" class="cancel-btn" data-action="delete">Delete</button>'; } },
       ],
       actions: [
-        { name: 'default', label: 'Make default', run: function (it) { return told(ANSWER[BRANCH].set({ id: it.row.id, default: true })); } },
-        { name: 'delete', label: 'Delete', run: function (it) { return told(ANSWER[BRANCH].delete({ id: it.row.id })); } },
+        { name: 'default', label: 'Make default', run: function (it) { return told(window.spirit.requireScript(BRANCH).set({ id: it.row.id, default: true })); } },
+        { name: 'delete', label: 'Delete', run: function (it) { return told(window.spirit.requireScript(BRANCH).delete({ id: it.row.id })); } },
       ],
     });
     var mount = el.mount;
@@ -58,7 +52,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       var h = hosts || {};
       mount(h);
       var del = h['delete'] && typeof h['delete'].querySelector === 'function' ? h['delete'].querySelector('[data-action="delete"]') : null;
-      if (del) ANSWER['spirit/element/armingButton/script.js'].attach(del, { label: 'Delete', run: function () { return el.act('delete', {}); } });
+      if (del) window.spirit.requireScript('spirit/element/armingButton/script.js').attach(del, { label: 'Delete', run: function () { return el.act('delete', {}); } });
       return el;
     };
     return el;

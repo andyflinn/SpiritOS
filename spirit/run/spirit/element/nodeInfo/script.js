@@ -1,12 +1,6 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/contact/script.js', 'spirit/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   function relaysOf(c, name) {
     function said(e) { return { status: (e && e.status) || 0, text: '', body: (e && e.body) || { ok: false, error: String((e && e.message) || e) } }; }
     return Promise.resolve(c.search({ q: '*', relay: true, keep: true })).then(function (s) {
@@ -23,14 +17,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       });
     }, said);
   }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/panel/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/changeMyLabel/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/changeMyDescription/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/panel/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/changeMyLabel/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/changeMyDescription/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/rowForm/script.js');
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/changeMyLabel/script.js', 'spirit/element/changeMyDescription/script.js', 'spirit/element/joinForm/script.js',
-    'spirit/element/faceForm/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/panel/script.js'].map(function (p) { return keepAnswer(p); })
-    .concat([Promise.resolve(window.spirit.readyPromise)]));
+    'spirit/element/faceForm/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/panel/script.js'].map(function (p) { return window.spirit.requireScript(p); })
+    .concat([Promise.resolve(window.spirit.readyPromise)])).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
 
   function create(container, opts) {
     var o = opts || {};
@@ -64,7 +58,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
     var forms = {};
     function drawForm(key, file, slotName, opts) {
-      var F = ANSWER[file];
+      var F = window.spirit.requireScript(file);
       if (!F) return;
       if (forms[key]) F.mount(slot(slotName), opts);
       else { forms[key] = F.create(slot(slotName), opts); made.push(forms[key]); }
@@ -75,7 +69,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       drawForm('face', 'spirit/element/faceForm/script.js', 'face', { relays: relays, reload: loadRelays });
     }
     function loadRelays() {
-      return Promise.resolve(S.readyPromise).then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return relaysOf(s, ''); }).then(function (r) {
+      return Promise.resolve(S.readyPromise).then(function () { return window.spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return relaysOf(s, ''); }).then(function (r) {
         var said = (r && r.body) || {};
         relays = Array.isArray(said.rows) ? said.rows : [];
       }, function () { relays = []; }).then(function () { return parts.then(drawForms, function () {  }); });
@@ -84,27 +78,27 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function openRotate() {
       var into = typeof o.open === 'function' ? o.open : function (k, spec) { return stack.open(k, spec); };
       return into('rotateKey', { icon: '🆘', label: 'Rotate this node\'s cipher key', fill: function (pane, closed) {
-        return Promise.resolve(keepAnswer('spirit/element/rotateKey/script.js')).then(function () {
+        return Promise.resolve(window.spirit.requireScript('spirit/element/rotateKey/script.js')).then(function () {
           if (closed()) return null;
-          return ANSWER['spirit/element/rotateKey/script.js'].create(pane, {});
+          return window.spirit.requireScript('spirit/element/rotateKey/script.js').create(pane, {});
         });
       } });
     }
 
     var fields = parts.then(function () {
       if (gone) return null;
-      if (typeof o.open !== 'function') stack = ANSWER['spirit/element/panel/script.js'].create(box, page);
-      made.push(ANSWER['spirit/element/changeMyLabel/script.js'].create(slot('name')));
-      made.push(ANSWER['spirit/element/changeMyDescription/script.js'].create(slot('description')));
-      var rotate = ANSWER['spirit/element/rowForm/script.js'].create(slot('rotate'), { icon: '🆘', button: 'Rotate this node\x27s cipher key' });
+      if (typeof o.open !== 'function') stack = window.spirit.requireScript('spirit/element/panel/script.js').create(box, page);
+      made.push(window.spirit.requireScript('spirit/element/changeMyLabel/script.js').create(slot('name')));
+      made.push(window.spirit.requireScript('spirit/element/changeMyDescription/script.js').create(slot('description')));
+      var rotate = window.spirit.requireScript('spirit/element/rowForm/script.js').create(slot('rotate'), { icon: '🆘', button: 'Rotate this node\x27s cipher key' });
       rotate.button.addEventListener('click', function () { openRotate(); });
-      return Promise.resolve(keepAnswer('spirit/script.js')).then(function () {
-        return S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return keepAnswer('spirit/script.js'); }).then(function (s) { return s.card({}); }));
+      return Promise.resolve(window.spirit.requireScript('spirit/script.js')).then(function () {
+        return S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return window.spirit.requireScript('spirit/script.js'); }).then(function (s) { return s.card({}); }));
       }).then(function (r) {
         if (gone) return;
         var card = r && r.body;
         if (!card || r.status !== 200) { say((card && card.error) || 'spirit.card did not answer'); return; }
-        ANSWER['spirit/script.js'].client.card.keep(card);
+        window.spirit.requireScript('spirit/script.js').client.card.keep(card);
       });
     }, function () { say('Info could not be loaded.'); });
     loadRelays();

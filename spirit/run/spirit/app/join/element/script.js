@@ -1,22 +1,17 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var parts = keepAnswer('spirit/element/joinList/script.js');
+  var parts = window.spirit.requireScript('spirit/element/joinList/script.js');
 
   function create(container) {
     var gone = false;
     var made = null;
     container.innerHTML = '';
-    parts.then(function () {
+    Promise.resolve(parts).then(function (m) {
+      if (m instanceof Error) throw m;
       if (gone) return;
-      made = ANSWER['spirit/element/joinList/script.js'].create(container, {});
-    }, function () { if (!gone) container.textContent = 'Join could not be loaded.'; });
+      made = window.spirit.requireScript('spirit/element/joinList/script.js').create(container, {});
+    }).then(null, function () { if (!gone) container.textContent = 'Join could not be loaded.'; });
     return {
       destroy: function () {
         gone = true;

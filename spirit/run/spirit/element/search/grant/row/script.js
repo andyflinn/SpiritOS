@@ -1,13 +1,7 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/armingButton/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/armingButton/script.js');
   var parts = Promise.all(['spirit/element/row/script.js', 'spirit/element/armingButton/script.js'].map(function (p) {
     return window.spirit.requireScript ? window.spirit.requireScript(p) : null;
   }));
@@ -28,7 +22,7 @@
   }
   function indexOf(g) {
     var t = tableOf(g);
-    t.index = t.index || ANSWER['spirit/element/row/script.js'].index(t.dispatch);
+    t.index = t.index || window.spirit.requireScript('spirit/element/row/script.js').index(t.dispatch);
     return t.index;
   }
 
@@ -45,7 +39,7 @@
     var key = configured ? r[g.key] : '';
     var label = configured ? r[g.label] : '';
     var revoke = configured ? [{ name: 'revoke', paint: function () { return '<button type="button" class="gr-revoke" data-action="revoke">Revoke</button>'; } }] : [];
-    var el = ANSWER['spirit/element/row/script.js'].create({
+    var el = window.spirit.requireScript('spirit/element/row/script.js').create({
       kind: 'grant',
       key: keyOf(key, r.path),
       index: configured ? indexOf(g) : null,
@@ -64,9 +58,9 @@
       mount(h);
       function controls() {
         var b = h.revoke && typeof h.revoke.querySelector === 'function' ? h.revoke.querySelector('[data-action="revoke"]') : null;
-        if (b) ANSWER['spirit/element/armingButton/script.js'].attach(b, { label: 'Revoke', run: function () { return el.act('revoke', {}); } });
+        if (b) window.spirit.requireScript('spirit/element/armingButton/script.js').attach(b, { label: 'Revoke', run: function () { return el.act('revoke', {}); } });
       }
-      if (ANSWER['spirit/element/armingButton/script.js']) controls(); else parts.then(controls);
+      if (window.spirit.requireScript('spirit/element/armingButton/script.js')) controls(); else parts.then(controls);
       return el;
     };
     return el;

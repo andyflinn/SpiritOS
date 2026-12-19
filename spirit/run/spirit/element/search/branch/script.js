@@ -1,13 +1,7 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var parts = Promise.all(['spirit/element/search/file/script.js', 'spirit/element/search/branch/verb/script.js']
-    .map(function (p) { return window.spirit.requireScript ? keepAnswer(p) : null; }).concat([Promise.resolve(window.spirit.readyPromise)]));
+    .map(function (p) { return window.spirit.requireScript ? window.spirit.requireScript(p) : null; }).concat([Promise.resolve(window.spirit.readyPromise)]));
   function isBranch(row) { return !!row && row.kind === 'folder' && row.branch === true; }
 
   function createBranchPane(o) {
@@ -21,7 +15,7 @@
     var gone = false;
     var made = parts.then(function () {
       if (gone) return;
-      folders = ANSWER['spirit/element/search/file/script.js'].create(root, {
+      folders = window.spirit.requireScript('spirit/element/search/file/script.js').create(root, {
         face: 'pane',
         all: o.all,
         folder: isBranch,
@@ -64,7 +58,7 @@
       if (gone) return;
       var span = document.createElement('span');
       root.appendChild(span);
-      folders = ANSWER['spirit/element/search/file/script.js'].create(span, {
+      folders = window.spirit.requireScript('spirit/element/search/file/script.js').create(span, {
         face: 'dropdown',
         placeholder: o.placeholder || 'choose a branch…',
         all: o.all,
@@ -80,7 +74,7 @@
           settle();
         },
       });
-      verbs = ANSWER['spirit/element/search/branch/verb/script.js'].create(root, {});
+      verbs = window.spirit.requireScript('spirit/element/search/branch/verb/script.js').create(root, {});
       verbs.addEventListener('change', function (event) {
         quiet(event);
         root.verb = verbs.value || '';

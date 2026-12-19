@@ -1,21 +1,15 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var BRANCH = 'spirit/provider/script.js';
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
-  var ready = Promise.all([keepAnswer(BRANCH), Promise.resolve(window.spirit.readyPromise)]);
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/row/script.js');
+  var ready = Promise.all([window.spirit.requireScript(BRANCH), Promise.resolve(window.spirit.readyPromise)]);
   function esc(s) { return window.spirit.escapeHtml(String(s == null ? '' : s)); }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');
   function iconHtml(glyph) {
-    if (!ANSWER['spirit/element/icon/script.js']) return esc(glyph);
+    if (!window.spirit.requireScript('spirit/element/icon/script.js')) return esc(glyph);
     var hold = document.createElement('span');
-    ANSWER['spirit/element/icon/script.js'].create(hold, { glyph: glyph });
+    window.spirit.requireScript('spirit/element/icon/script.js').create(hold, { glyph: glyph });
     return hold.innerHTML;
   }
   function view(v) {
@@ -27,14 +21,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var gone = false;
     ready.then(function () {
       if (gone) return;
-      off = ANSWER[BRANCH].client.watch(function (key, v) { if (key && v) idx.forKey(key).forEach(function (el) { el.apply(view(v)); }); });
+      off = window.spirit.requireScript(BRANCH).client.watch(function (key, v) { if (key && v) idx.forKey(key).forEach(function (el) { el.apply(view(v)); }); });
     });
     return function () { gone = true; if (off) off(); off = null; };
   }
   function create(row, mark) {
     var r = view(row || {});
-    kind = kind || ANSWER['spirit/element/row/script.js'].index(dispatch);
-    return ANSWER['spirit/element/row/script.js'].create({
+    kind = kind || window.spirit.requireScript('spirit/element/row/script.js').index(dispatch);
+    return window.spirit.requireScript('spirit/element/row/script.js').create({
       kind: 'provider',
       key: r.id,
       index: kind,

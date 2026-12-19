@@ -26,7 +26,7 @@ test.run('the row runs on a bare window, with a stand-in for the shared row elem
   const STANDS = { 'spirit/element/row/script.js': ROW };
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
-    return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.reject(new Error('no stand-in for ' + p));
+    return Object.prototype.hasOwnProperty.call(STANDS, p) ? (STANDS[p]) : (new Error('no stand-in for ' + p));
   };
   R = PAGE_LOAD.runAsPage(FILE);
   await settle();

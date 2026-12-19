@@ -1,15 +1,9 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js','spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  keepAnswer('spirit/element/search/app/rowFormToggle/script.js');
-  keepAnswer('spirit/app/script.js');
-  function readsOf(p) { var b = ANSWER[p]; return (b && b.client) || null; }
+  window.spirit.requireScript('spirit/element/search/app/rowFormToggle/script.js');
+  window.spirit.requireScript('spirit/app/script.js');
+  function readsOf(p) { var b = window.spirit.requireScript(p); return (b && b.client) || null; }
 
   function create(host, options) {
     var S = window.spirit;
@@ -20,9 +14,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function press() {
       var r = row();
       if (!r) return null;
-      return S.readyPromise.then(function () { return keepAnswer('spirit/app/script.js'); }).then(function (s) { return s.activeApp({ key: key, active: r.active !== true }); }).then(null, function () {  });
+      return S.readyPromise.then(function () { return window.spirit.requireScript('spirit/app/script.js'); }).then(function (s) { return s.activeApp({ key: key, active: r.active !== true }); }).then(null, function () {  });
     }
-    var t = ANSWER['spirit/element/search/app/rowFormToggle/script.js'].create(host, { on: false, words: '', press: press });
+    var t = window.spirit.requireScript('spirit/element/search/app/rowFormToggle/script.js').create(host, { on: false, words: '', press: press });
     t.root.hidden = true;
     function shown(on) { if (t.root.hidden === on) t.root.hidden = !on; }
     function paint() {
@@ -34,7 +28,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       shown(true);
     }
     function ask() {
-      S.readyPromise.then(function () { return keepAnswer('spirit/app/script.js'); }).then(function (s) { return s.searchApp({ q: '' }); }).then(function (got) {
+      S.readyPromise.then(function () { return window.spirit.requireScript('spirit/app/script.js'); }).then(function (s) { return s.searchApp({ q: '' }); }).then(function (got) {
         if (!gone) readsOf('spirit/app/script.js').handle('apps').seat(got.items);
       }, function () {  });
     }

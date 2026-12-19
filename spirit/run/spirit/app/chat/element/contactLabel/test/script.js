@@ -40,8 +40,8 @@ const contactBranch = {
 const labelType = { isValid: function (t) { if (t.length > 8) throw new Error('too long'); return true; } };
 const STANDS = { 'spirit/contact/script.js': contactBranch, 'spirit/type/string/label/script.js': labelType };
 window.spirit.requireScript = function (p) {
-  if (Object.prototype.hasOwnProperty.call(STANDS, String(p))) return Promise.resolve(STANDS[String(p)]);
-  return Promise.reject(new Error('no stand-in for ' + p));
+  if (Object.prototype.hasOwnProperty.call(STANDS, String(p))) return (STANDS[String(p)]);
+  return (new Error(p + ' could not be loaded: no stand-in for ' + p));
 };
 let made = null;
 const make = function (o) { return made.create(createElement('div'), o); };

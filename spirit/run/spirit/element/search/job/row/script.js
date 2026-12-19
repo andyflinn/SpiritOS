@@ -1,15 +1,9 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/progressBar/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/time/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/progressBar/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/time/script.js');
   var S = window.spirit = window.spirit || {};
   ['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/element/progressBar/script.js'].forEach(function (p) { S.requireScript(p); });
 
@@ -38,7 +32,7 @@
 
   function progressOf(job) {
     var c = job && job.app && typeof job.app === 'object' ? job.app.job : null;
-    var bar = (ANSWER['spirit/element/progressBar/script.js'] || {}).progressBar;
+    var bar = (window.spirit.requireScript('spirit/element/progressBar/script.js') || {}).progressBar;
     if (!c || typeof c !== 'object' || TERMINAL.indexOf(job.status) !== -1 || typeof bar !== 'function') return '';
     if (c.state === 'start') return bar(0, 0, String(c.name || ''));
     if (c.state === 'progress') return bar(Number(c.done) || 0, Number(c.total) || 0, String(c.text || ''));
@@ -46,7 +40,8 @@
   }
 
   function glyphOf(glyph) {
-    var I = ANSWER['spirit/element/icon/script.js'];
+    var I = window.spirit.requireScript('spirit/element/icon/script.js');
+    if (I instanceof Error) I = null;
     if (!I || typeof I.create !== 'function') return esc(glyph);
     var hold = document.createElement('span');
     I.create(hold, { glyph: glyph });
@@ -60,7 +55,8 @@
   }
   function create(row, options) {
     var o = options || {};
-    var R = ANSWER['spirit/element/row/script.js'];
+    var R = window.spirit.requireScript('spirit/element/row/script.js');
+    if (R instanceof Error) R = null;
     var job = row || {};
     var latest = typeof o.latest === 'function' ? o.latest : function () { return ''; };
     index = index || R.index(function () {});
@@ -75,7 +71,7 @@
         { name: 'name', paint: function (j) { return esc(nameOf(j)); } },
         { name: 'kind', paint: function (j) { return esc(kindOf(j)); } },
         { name: 'progress', paint: function (j) { return progressOf(j); } },
-        { name: 'updated', paint: function (j) { return j.updatedAt ? esc(ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(j.updatedAt)) : '') : ''; } },
+        { name: 'updated', paint: function (j) { return j.updatedAt ? esc(window.spirit.requireScript('spirit/time/script.js') ? window.spirit.requireScript('spirit/time/script.js').local(Number(j.updatedAt)) : '') : ''; } },
       ],
       actions: [],
     });

@@ -46,7 +46,7 @@ function world(rows) {
     'spirit/app/script.js': { activeApp: function (a) { w.asked.push(JSON.parse(JSON.stringify(a))); return Promise.resolve({ ok: true }); }, client: STORE.app.data } };
   const win = { spirit: {
     readyPromise: Promise.resolve({}),
-    requireScript: function (p) { w.required.push(String(p)); return Promise.resolve(BRANCHES[String(p)] || true); },
+    requireScript: function (p) { w.required.push(String(p)); return (BRANCHES[String(p)] || true); },
     escapeHtml: function (s) { return String(s); },
     dottedPath: LOADER.dottedPath, slashedPath: LOADER.slashedPath,
   }, setTimeout: setTimeout, Promise: Promise, JSON: JSON, console: { log: function () {}, error: function () {} } };

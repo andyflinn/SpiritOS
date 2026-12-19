@@ -1,27 +1,22 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/object/iconRow/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/type/object/iconRow/script.js');
   function iconRows(set) {
-    var T = ANSWER['spirit/type/object/iconRow/script.js'];
+    var T = window.spirit.requireScript('spirit/type/object/iconRow/script.js');
+    if (T instanceof Error) T = null;
     if (!T || typeof T.isValid !== 'function') return set;
     var kept = {};
     Object.keys(set).forEach(function (g) { try { if (T.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g]; } catch (e) {  } });
     return kept;
   }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/icon/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/icon/row/script.js');
   if (window.spirit.requireScript) ['spirit/element/search/icon/row/script.js', 'spirit/element/search/script.js', 'spirit/element/icon/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
   var SET = 'spirit/iconSet.json';
 
-  var cache = Promise.all([keepAnswer('spirit/fs/script.js'), Promise.resolve(window.spirit.readyPromise)]);
-  function F() { var b = ANSWER['spirit/fs/script.js']; return (b && b.client) || null; }
+  var cache = Promise.all([window.spirit.requireScript('spirit/fs/script.js'), Promise.resolve(window.spirit.readyPromise)]);
+  function F() { var b = window.spirit.requireScript('spirit/fs/script.js'); return (b && b.client) || null; }
 
   var reading = null;
   var readStamp = '';
@@ -36,7 +31,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   function load() {
     if (reading) return reading;
     var stamp = '';
-    reading = Promise.resolve(cache).then(function () { stamp = F() ? stampOf(F().file(SET)) : ''; return spirit.readyPromise; }).then(function () { return spirit.requireScript('spirit/fs/script.js'); }).then(function (f) { return f.loadFile(SET); }).then(function (text) {
+    reading = Promise.resolve(cache).then(function () { stamp = F() ? stampOf(F().file(SET)) : ''; return spirit.readyPromise; }).then(function () { return window.spirit.requireScript('spirit/fs/script.js'); }).then(function (f) { return f.loadFile(SET); }).then(function (text) {
       reading = null;
       readStamp = stamp;
       var set = JSON.parse(text);
@@ -70,7 +65,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       if (!held()) load();
     }, function () { if (!gone) host.textContent = 'The icons could not be loaded.'; });
     function make() {
-    list = ANSWER['spirit/element/search/script.js'].create(host, {
+    list = window.spirit.requireScript('spirit/element/search/script.js').create(host, {
       search: function () { return Promise.resolve({ status: 200, body: { items: [], more: false } }); },
       branch: 'spirit/fs/script.js',
       verb: 'search',
@@ -84,7 +79,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         { field: 'glyph', label: '' },
         { field: 'keywords', label: 'Keywords' },
       ],
-      element: function (row, key) { return ANSWER['spirit/element/search/icon/row/script.js'].create(Object.assign({ glyph: key }, row)); },
+      element: function (row, key) { return window.spirit.requireScript('spirit/element/search/icon/row/script.js').create(Object.assign({ glyph: key }, row)); },
       pick: function (row, key) { made.value = key; made.row = row; if (typeof o.pick === 'function') o.pick(row, key); },
       details: typeof o.details === 'function' ? function (row, key) { o.details(row, key); } : undefined,
       empty: o.empty || 'No icon matches.',

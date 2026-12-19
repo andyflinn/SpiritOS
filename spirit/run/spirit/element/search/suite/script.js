@@ -1,13 +1,7 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});
-  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});
+  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});
+  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});
   function createSuiteSelector(options) {
     var o = options || {};
     var root = document.createElement('div');
@@ -15,9 +9,9 @@
     root.style.overflow = 'hidden';
     var made = null;
     var gone = false;
-    Promise.resolve(keepAnswer('spirit/element/search/suite/list/script.js')).then(function () {
+    Promise.resolve(window.spirit.requireScript('spirit/element/search/suite/list/script.js')).then(function () {
       if (gone) return;
-      made = ANSWER['spirit/element/search/suite/list/script.js'].create(root, { script: o.script, face: o.face, placeholder: o.placeholder, all: o.all, pick: o.pick });
+      made = window.spirit.requireScript('spirit/element/search/suite/list/script.js').create(root, { script: o.script, face: o.face, placeholder: o.placeholder, all: o.all, pick: o.pick });
     });
     root.destroy = function () {
       gone = true;

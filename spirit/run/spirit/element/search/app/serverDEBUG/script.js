@@ -1,16 +1,10 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js','spirit/app/script.js','spirit/job/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  keepAnswer('spirit/element/search/app/rowFormToggle/script.js');
-  keepAnswer('spirit/app/script.js');
-  keepAnswer('spirit/job/script.js');
-  function readsOf(p) { var b = ANSWER[p]; return (b && b.client) || null; }
+  window.spirit.requireScript('spirit/element/search/app/rowFormToggle/script.js');
+  window.spirit.requireScript('spirit/app/script.js');
+  window.spirit.requireScript('spirit/job/script.js');
+  function readsOf(p) { var b = window.spirit.requireScript(p); return (b && b.client) || null; }
 
   var LIVE = { running: true, pending: true };
 
@@ -32,7 +26,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       var want = !on();
       return Promise.resolve(bound()).then(function (fam) { return fam.debug({ on: want }); }).then(null, function () {  });
     }
-    var t = ANSWER['spirit/element/search/app/rowFormToggle/script.js'].create(host, { on: false, words: '', press: press });
+    var t = window.spirit.requireScript('spirit/element/search/app/rowFormToggle/script.js').create(host, { on: false, words: '', press: press });
     t.root.hidden = true;
     function shown(on) { if (t.root.hidden === on) t.root.hidden = !on; }
     function paint() {
@@ -42,7 +36,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       t.set(now, 'turn ' + (now ? 'off' : 'on') + ' DEBUG ' + label());
       shown(true);
     }
-    Promise.resolve(keepAnswer('spirit/job/script.js')).then(function () {
+    Promise.resolve(window.spirit.requireScript('spirit/job/script.js')).then(function () {
       if (gone) return;
       offJobs = readsOf('spirit/job/script.js').watch(function (id, j) { if (j && j.module === module) asked = null; paint(); });
       paint();
@@ -64,7 +58,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         paint();
       }, function () {  });
     }
-    Promise.resolve(keepAnswer('spirit/app/script.js')).then(function () { if (!gone) readServes(); }, function () {  });
+    Promise.resolve(window.spirit.requireScript('spirit/app/script.js')).then(function () { if (!gone) readServes(); }, function () {  });
     return { destroy: function () { gone = true; offJobs(); offRow(); t.destroy(); } };
   }
 

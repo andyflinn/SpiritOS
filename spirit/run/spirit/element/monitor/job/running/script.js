@@ -1,15 +1,9 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/job/script.js', 'spirit/element/monitor/value/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all([keepAnswer('spirit/job/script.js'), keepAnswer('spirit/element/monitor/value/script.js'), Promise.resolve(window.spirit.readyPromise)]);
-  function jobs() { var b = ANSWER['spirit/job/script.js']; return (b && b.client) || null; }
+  var parts = Promise.all([window.spirit.requireScript('spirit/job/script.js'), window.spirit.requireScript('spirit/element/monitor/value/script.js'), Promise.resolve(window.spirit.readyPromise)]);
+  function jobs() { var b = window.spirit.requireScript('spirit/job/script.js'); return (b && b.client) || null; }
   function valueOf(d) { return String(((d.jobs || {}).byStatus || {}).running || 0); }
 
   function create(container, options) {
@@ -25,7 +19,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     }
     parts.then(function () {
       if (gone) return;
-      tile = ANSWER['spirit/element/monitor/value/script.js'].create(container, { icon: '🏃', label: 'Jobs running', mode: o.mode });
+      tile = window.spirit.requireScript('spirit/element/monitor/value/script.js').create(container, { icon: '🏃', label: 'Jobs running', mode: o.mode });
       paint();
       off = jobs().watch('spirit', paint);
     });

@@ -12,9 +12,8 @@ function placedAnswer(p, w) {
   const keys = String(p).replace(/\.js$/, '').split('/');
   if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
   const at = keys.slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, (w || global.window).spirit);
-  if (at && (typeof at === 'object' || typeof at === 'function')) return Promise.resolve(at);
-  const no = Promise.reject(new Error('no stand-in for ' + p));
-  no.catch(function () {});
+  if (at && (typeof at === 'object' || typeof at === 'function')) return (at);
+  const no = (new Error('no stand-in for ' + p));
   return no;
 }
 
@@ -48,7 +47,7 @@ test.run('the selector runs on a bare window', 0.2, async function () {
   global.spirit = global.window.spirit;
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
-    if (STANDS[p]) return Promise.resolve(STANDS[p].made = STANDS[p].made || STANDS[p]());
+    if (STANDS[p]) return (STANDS[p].made = STANDS[p].made || STANDS[p]());
     return placedAnswer(p);
   };
   PAGE_LOAD.runAsPage(FILE, null, SRC);

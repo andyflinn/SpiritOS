@@ -1,13 +1,7 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
-  keepAnswer('spirit/element/rowForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');
+  window.spirit.requireScript('spirit/element/rowForm/script.js');
 
   function create(host, options) {
     var o = options || {};
@@ -18,8 +12,8 @@
     host.appendChild(root);
     function draw() {
       root.innerHTML = '';
-      var f = ANSWER['spirit/element/rowForm/script.js'].create(root, { icon: on ? '🟢' : '🔴', button: '', press: function () { return typeof o.press === 'function' ? o.press() : undefined; } });
-      ANSWER['spirit/element/icon/script.js'].create(f.button, { glyph: on ? '🔴' : '🟢' });
+      var f = window.spirit.requireScript('spirit/element/rowForm/script.js').create(root, { icon: on ? '🟢' : '🔴', button: '', press: function () { return typeof o.press === 'function' ? o.press() : undefined; } });
+      window.spirit.requireScript('spirit/element/icon/script.js').create(f.button, { glyph: on ? '🔴' : '🟢' });
       f.span.textContent = words;
     }
     draw();

@@ -1,13 +1,7 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all([keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/element/icon/script.js')]);
+  var parts = Promise.all([window.spirit.requireScript('spirit/element/rowForm/script.js'), window.spirit.requireScript('spirit/element/icon/script.js')]);
 
   function create(host, under) {
     var layers = Object.create(null);
@@ -19,7 +13,7 @@
       var back = open;
       var box = document.createElement('div');
       box.className = 'app-container fill';
-      var bar = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: spec.icon || '', button: '✕' });
+      var bar = window.spirit.requireScript('spirit/element/rowForm/script.js').create(box, { icon: spec.icon || '', button: '✕' });
       bar.button.className = 'app-container-close';
       bar.button.title = 'Close';
       bar.span.textContent = String(spec.label || '');
@@ -60,7 +54,7 @@
           }).then(null, function () {  });
         }
         var unwatchRemote = null;
-        Promise.resolve(keepAnswer('spirit/element/search/script.js')).then(function () {
+        Promise.resolve(window.spirit.requireScript('spirit/element/search/script.js')).then(function () {
           if (dropped) return;
           var serverFile = S.appParts(S.slashedPath(server)).script;
           var branchFile = Promise.resolve(serverFile);
@@ -97,7 +91,7 @@
             },
             empty: 'No remote.',
           };
-          remoteList = ANSWER['spirit/element/search/script.js'].create(mid, opts);
+          remoteList = window.spirit.requireScript('spirit/element/search/script.js').create(mid, opts);
           mid.appendChild(said);
           nameCurrent();
           mid.addEventListener('click', function (e) {
@@ -136,7 +130,7 @@
           if (look.label !== undefined) bar.span.textContent = String(look.label);
           if (look.icon !== undefined) {
             var hold = document.createElement('span');
-            ANSWER['spirit/element/icon/script.js'].create(hold, { glyph: look.icon });
+            window.spirit.requireScript('spirit/element/icon/script.js').create(hold, { glyph: look.icon });
             if (hold.firstChild) bar.root.replaceChild(hold.firstChild, bar.root.firstChild);
           }
         },

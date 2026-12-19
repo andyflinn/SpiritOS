@@ -61,12 +61,12 @@ test.run("the entry list runs on a bare window, with the page's data set real", 
     if (recording) required.push(String(p));
     if (p === 'spirit/bundle/entry/script.js') {
       if (!entryBranch.client) { recording = false; try { entryBranch.client = PAGE_LOAD.runAsPage('spirit/bundle/entry/client/script.js'); } finally { recording = true; } }
-      return Promise.resolve(entryBranch);
+      return (entryBranch);
     }
-    if (p === 'spirit/client/script.js') return Promise.resolve(DATA);
-    if (!STANDS[p]) { const no = Promise.reject(new Error('no stand-in for ' + p)); no.catch(function () {}); return no; }
+    if (p === 'spirit/client/script.js') return (DATA);
+    if (!STANDS[p]) { const no = (new Error('no stand-in for ' + p)); return no; }
     if (!made0[p]) made0[p] = STANDS[p]();
-    return Promise.resolve(made0[p]);
+    return (made0[p]);
   };
   PAGE_LOAD.runAsPage(FILE);
   await settle();

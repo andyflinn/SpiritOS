@@ -1,18 +1,12 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/row/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/contact/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script.js');
   if (window.spirit.requireScript) ['spirit/element/search/contact/row/script.js', 'spirit/element/search/script.js', 'spirit/element/row/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
-  keepAnswer('spirit/contact/script.js');
-  function CONTACTS() { return ANSWER['spirit/contact/script.js'].client; }
+  window.spirit.requireScript('spirit/contact/script.js');
+  function CONTACTS() { return window.spirit.requireScript('spirit/contact/script.js').client; }
   function is(kind) {
     return function (row) { return !!row && row[kind] === true; };
   }
@@ -81,7 +75,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
     function tableApi(t) {
       var file = spirit.appParts(spirit.slashedPath(t.name)).script;
-      return spirit.requireScript(file);
+      return window.spirit.requireScript(file);
     }
     function search(args) {
       var q = String((args && (args.q != null ? args.q : args.text)) || '').trim();
@@ -91,7 +85,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
           return { status: 200, body: { items: items, more: !!(got && got.more) } };
         });
       }
-      return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.search({ q: q }); }).then(function (got) {
+      return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.search({ q: q }); }).then(function (got) {
         return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };
       });
     }
@@ -107,7 +101,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
     var idIndex = null;
     function idElement(row, key) {
-      var R = ANSWER['spirit/element/row/script.js'];
+      var R = window.spirit.requireScript('spirit/element/row/script.js');
+      if (R instanceof Error) R = null;
       idIndex = idIndex || R.index(function () {});
       var el = R.create({ kind: 'id', key: String(key), index: idIndex, row: Object.assign({ mark: 0 }, row, { key: String(key) }),
         fields: [
@@ -119,7 +114,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       return el;
     }
     function contactElement(row, key) {
-      var el = ANSWER['spirit/element/search/contact/row/script.js'].create(Object.assign({ key: key }, row), { open: o.open, mark: markOf });
+      var el = window.spirit.requireScript('spirit/element/search/contact/row/script.js').create(Object.assign({ key: key }, row), { open: o.open, mark: markOf });
       els[key] = el;
       return el;
     }
@@ -136,7 +131,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       el.act('open', {});
     };
 
-    list = ANSWER['spirit/element/search/script.js'].create(host, {
+    list = window.spirit.requireScript('spirit/element/search/script.js').create(host, {
       search: search,
       data: o.data || (table ? undefined : CONTACTS().handle('contacts')),
       face: o.face,

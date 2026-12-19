@@ -1,15 +1,9 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/offer/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var BRANCH = 'spirit/provider/offer/script.js';
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }
-  var parts = Promise.all(['spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', BRANCH].map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
+  var parts = Promise.all(['spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', BRANCH].map(function (p) { return window.spirit.requireScript(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
   function line(box, words, node) {
     var l = document.createElement('div');
     l.className = 'fact';
@@ -37,7 +31,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function make(v) {
       if (picker) picker.destroy();
       held = String(v || '');
-      picker = ANSWER['spirit/element/search/icon/script.js'].create(at, { value: held, placeholder: 'icon' });
+      picker = window.spirit.requireScript('spirit/element/search/icon/script.js').create(at, { value: held, placeholder: 'icon' });
       picker.addEventListener('change', function () { held = String(picker.value || ''); if (changed) changed(held); });
     }
     make('');
@@ -48,7 +42,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var id = String(o.id || '');
     host.innerHTML = '<div data-offer="detail" class="fill" style="overflow:auto"></div>';
     var box = host.firstElementChild;
-    var S = ANSWER[BRANCH];
+    var S = window.spirit.requireScript(BRANCH);
     var held = {};
     var inputs = {};
     function why(e) { return reason(e); }
@@ -67,7 +61,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function own(input, name) { input.addEventListener('change', function () { var change = {}; change[name] = input.value; save(change); }); }
     var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });
     var labelIn = field('label', 'Label');
-    ANSWER['spirit/element/fieldInput/script.js'].attach(labelIn, 'spirit/type/string/label/script.js');
+    window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(labelIn, 'spirit/type/string/label/script.js');
     own(labelIn, 'label');
     var api = line(box, 'Api', document.createElement('span'));
     var said = note(box);

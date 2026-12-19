@@ -51,9 +51,9 @@ function world(answer) {
       } },
       requireScript: function (p) {
         w.required.push(String(p));
-        if (p === 'spirit/script.js') return Promise.resolve(w.nodeApi);
-        if (Object.prototype.hasOwnProperty.call(w.stands, String(p))) return Promise.resolve(w.stands[String(p)]);
-        return Promise.reject(new Error('no stand-in for ' + p));
+        if (p === 'spirit/script.js') return (w.nodeApi);
+        if (Object.prototype.hasOwnProperty.call(w.stands, String(p))) return (w.stands[String(p)]);
+        return (new Error('no stand-in for ' + p));
       } },
     document: { createElement: function (t) { return node('<' + t + '>'); }, createTextNode: function (t) { const x = node('#text'); x.textContent = String(t); return x; } },
     setTimeout: setTimeout, Promise: Promise, JSON: JSON, Object: Object, Array: Array, String: String,

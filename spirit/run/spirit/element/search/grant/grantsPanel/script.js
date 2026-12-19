@@ -1,23 +1,17 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/bundle/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/armingButton/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/grant/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/contact/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/bundle/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/branch/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/rowForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/armingButton/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/grant/script.js');
   var parts = Promise.all(['spirit/element/search/contact/script.js', 'spirit/element/search/bundle/script.js', 'spirit/element/search/branch/script.js',
     'spirit/element/search/grant/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js'].map(function (p) { return window.spirit.requireScript ? window.spirit.requireScript(p) : null; })
     .concat([window.spirit.requireScript('spirit/grant/script.js'), window.spirit.requireScript('spirit/bundle/entry/script.js'),
       window.spirit.requireScript ? Promise.resolve(window.spirit.readyPromise) : null]));
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/grant/script.js');
-  function GRANTS() { return ANSWER['spirit/grant/script.js'].client; }
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/grant/script.js');
+  function GRANTS() { return window.spirit.requireScript('spirit/grant/script.js').client; }
 
   function ask(api, verb, args) {
     var S = window.spirit;
@@ -229,23 +223,23 @@
       if (gone) return;
       var idTable = { table: ids.table, key: ids.key, label: ids.label };
       var slot = function () { return document.createElement('span'); };
-      idSel = ANSWER['spirit/element/search/contact/script.js'].create(slot(), Object.assign({ placeholder: 'choose an ID…' }, idTable));
-      bundleSel = ANSWER['spirit/element/search/bundle/script.js'].create(slot(), { placeholder: 'choose a bundle…' });
-      filterId = ANSWER['spirit/element/search/contact/script.js'].create(slot(), Object.assign({ placeholder: 'every ID', all: 'every ID' }, idTable));
-      filterBranch = ANSWER['spirit/element/search/branch/script.js'].create(slot(), { placeholder: 'every branch', all: 'every branch' });
+      idSel = window.spirit.requireScript('spirit/element/search/contact/script.js').create(slot(), Object.assign({ placeholder: 'choose an ID…' }, idTable));
+      bundleSel = window.spirit.requireScript('spirit/element/search/bundle/script.js').create(slot(), { placeholder: 'choose a bundle…' });
+      filterId = window.spirit.requireScript('spirit/element/search/contact/script.js').create(slot(), Object.assign({ placeholder: 'every ID', all: 'every ID' }, idTable));
+      filterBranch = window.spirit.requireScript('spirit/element/search/branch/script.js').create(slot(), { placeholder: 'every branch', all: 'every branch' });
       [filterId, filterBranch].forEach(function (s) { if (s && typeof s.addEventListener === 'function') s.addEventListener('change', askAgain); });
-      form = ANSWER['spirit/element/rowForm/script.js'].create(slot(), { icon: '➕', button: 'Grant', press: function () { return grantBundle(); } });
+      form = window.spirit.requireScript('spirit/element/rowForm/script.js').create(slot(), { icon: '➕', button: 'Grant', press: function () { return grantBundle(); } });
       form.span.appendChild(idSel);
       form.span.appendChild(bundleSel);
-      del = ANSWER['spirit/element/rowForm/script.js'].create(slot(), { icon: '❌', button: 'Delete' });
-      delId = ANSWER['spirit/element/search/contact/script.js'].create(slot(), Object.assign({ placeholder: 'choose an ID…' }, idTable));
-      delBranch = ANSWER['spirit/element/search/branch/script.js'].create(slot(), { placeholder: 'every branch', all: 'every branch' });
+      del = window.spirit.requireScript('spirit/element/rowForm/script.js').create(slot(), { icon: '❌', button: 'Delete' });
+      delId = window.spirit.requireScript('spirit/element/search/contact/script.js').create(slot(), Object.assign({ placeholder: 'choose an ID…' }, idTable));
+      delBranch = window.spirit.requireScript('spirit/element/search/branch/script.js').create(slot(), { placeholder: 'every branch', all: 'every branch' });
       del.span.appendChild(delId);
       del.span.appendChild(delBranch);
-      ANSWER['spirit/element/armingButton/script.js'].attach(del.button, { label: 'Delete', run: deleteChosen });
+      window.spirit.requireScript('spirit/element/armingButton/script.js').attach(del.button, { label: 'Delete', run: deleteChosen });
       paint();
       watchGrants();
-      list = ANSWER['spirit/element/search/grant/script.js'].create(listHost, { grants: g, selectors: selectors() });
+      list = window.spirit.requireScript('spirit/element/search/grant/script.js').create(listHost, { grants: g, selectors: selectors() });
     });
 
     return {

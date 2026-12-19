@@ -146,9 +146,9 @@ test.run('the page files place spirit.element.table.persona.list and row', 0.2, 
   const ANSWERS = { 'spirit/element/table/list/script.js': STAND.agentTable, 'spirit/element/table/row/script.js': STAND.agentRow };
   global.window.spirit.requireScript = function (p) {
     made.required.push(String(p));
-    if (p === 'spirit/client/script.js') return Promise.resolve(STORE);
+    if (p === 'spirit/client/script.js') return (STORE);
     if (p === 'spirit/app/agent/script.js' && !made.agentData) { made.agentData = true; PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'app', 'agent', 'client', 'script.js')); }
-    return Promise.resolve(Object.prototype.hasOwnProperty.call(ANSWERS, p) ? ANSWERS[p] : {});
+    return (Object.prototype.hasOwnProperty.call(ANSWERS, p) ? ANSWERS[p] : {});
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
   STORE = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'client', 'script.js'));

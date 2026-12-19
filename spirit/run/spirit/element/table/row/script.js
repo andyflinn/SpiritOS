@@ -1,26 +1,19 @@
 'use strict';
 (function () {
-var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/agent/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () {  }); });
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
+['spirit/app/agent/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
+function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/icon/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeEditor/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/armingButton/script.js');
-  keepAnswer('spirit/element/table/list/script.js');
-  keepAnswer('spirit/element/fieldInput/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/icon/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/codeEditor/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/armingButton/script.js');
+  window.spirit.requireScript('spirit/element/table/list/script.js');
+  window.spirit.requireScript('spirit/element/fieldInput/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/description/script.js'); }
   var made = 0;
-  function A() { return ANSWER['spirit/element/table/list/script.js']; }
+  function A() { return window.spirit.requireScript('spirit/element/table/list/script.js'); }
   function esc(s) { return A().esc(s); }
   function call(table, action, args) { return A().call(table, action, args); }
   function needs(paths) { return A().needs(paths); }
@@ -39,7 +32,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     if (!o.table) return createRowNow(container, options);
     var real = null;
     var gone = false;
-    Promise.resolve(keepAnswer('spirit/element/table/list/script.js')).then(function (L) { return L && typeof L.whenBranch === 'function' ? L.whenBranch() : false; }, function () { return false; }).then(function (here) {
+    Promise.resolve(window.spirit.requireScript('spirit/element/table/list/script.js')).then(function (L) { return L && typeof L.whenBranch === 'function' ? L.whenBranch() : false; }, function () { return false; }).then(function (here) {
       if (gone) return;
       if (here) real = createRowNow(container, options);
       else container.innerHTML = '<div class="job-manifest-note" style="overflow:hidden">the agent server does not run on this node</div>';
@@ -147,8 +140,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       if (adding) { container.querySelector('#' + pre + 'addnew').addEventListener('click', addNew); return; }
       var del = container.querySelector('#' + pre + 'delete');
       needs(['spirit/element/armingButton/script.js']).then(function () {
-        if (gone || !del || !del.isConnected || !ANSWER['spirit/element/armingButton/script.js']) return;
-        ANSWER['spirit/element/armingButton/script.js'].attach(del, { label: 'Delete', run: remove });
+        if (gone || !del || !del.isConnected || !window.spirit.requireScript('spirit/element/armingButton/script.js')) return;
+        window.spirit.requireScript('spirit/element/armingButton/script.js').attach(del, { label: 'Delete', run: remove });
       });
     }
     function drawOutput(f, el) {
@@ -164,7 +157,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         if (gone || !el.isConnected) return;
         if (icons[f.field] && typeof icons[f.field].destroy === 'function') icons[f.field].destroy();
         el.innerHTML = '';
-        icons[f.field] = ANSWER['spirit/element/search/icon/script.js'].create(el, { value: row[f.field] || (o.look && o.look.icon) || '' });
+        icons[f.field] = window.spirit.requireScript('spirit/element/search/icon/script.js').create(el, { value: row[f.field] || (o.look && o.look.icon) || '' });
         if (icons[f.field] && typeof icons[f.field].addEventListener === 'function') icons[f.field].addEventListener('change', save);
       });
     }
@@ -210,7 +203,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     function drawCode(f, el) {
       needs(['spirit/element/codeEditor/script.js']).then(function () {
         if (gone || !el.isConnected) return null;
-        return ANSWER['spirit/element/codeEditor/script.js'].create(el, { mode: 'edit', text: String(row[f.field] || ''), path: f.field + '.md' });
+        return window.spirit.requireScript('spirit/element/codeEditor/script.js').create(el, { mode: 'edit', text: String(row[f.field] || ''), path: f.field + '.md' });
       }).then(function (cm) {
         if (!cm) return;
         editors[f.field] = cm;
@@ -230,7 +223,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       if (f.kind === 'code') { drawCode(f, el); return; }
       if (f.kind === 'probability') { drawProbability(f, el); return; }
       if (f.kind === 'slider') { drawRange(f, el); return; }
-      var FI = ANSWER['spirit/element/fieldInput/script.js'];
+      var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
+      if (FI instanceof Error) FI = null;
       if (f.kind === 'name' && FI) FI.attach(el, 'spirit/type/string/label/script.js');
       else if (f.kind === 'description' && FI) FI.attach(el, 'spirit/type/string/description/script.js');
       else if (f.kind !== 'number' && FI && el.tagName === 'INPUT' && el.type === 'text') FI.attach(el, 'spirit/type/string/label/script.js');

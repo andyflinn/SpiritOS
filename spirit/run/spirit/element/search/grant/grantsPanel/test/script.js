@@ -145,12 +145,12 @@ function world() {
       requireScript: function (p) {
         w.required.push(String(p));
         const server = Object.keys(servers).filter(function (k) { return appApi(k) === p; })[0];
-        if (server) return Promise.resolve(servers[server]);
-        if (p === 'spirit/fs/script.js') return Promise.resolve(branches.fs);
-        if (p === 'spirit/grant/script.js') { companionOf(p); return Promise.resolve(grantTable); }
-        if (p === 'spirit/bundle/entry/script.js') { companionOf(p); return Promise.resolve(entryTable); }
+        if (server) return (servers[server]);
+        if (p === 'spirit/fs/script.js') return (branches.fs);
+        if (p === 'spirit/grant/script.js') { companionOf(p); return (grantTable); }
+        if (p === 'spirit/bundle/entry/script.js') { companionOf(p); return (entryTable); }
         companionOf(p);
-        return Promise.resolve(FILES[p] ? FILES[p]() : {});
+        return (FILES[p] ? FILES[p]() : {});
       },
      
       apiTree: function () { w.treeAsked += 1; return Promise.resolve(w.tree || TREE); },

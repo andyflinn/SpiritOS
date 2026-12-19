@@ -74,17 +74,16 @@ function world(answer) {
     requireScript: function (p) {
       w.required.push(String(p));
       if (p === 'spirit/element/armingButton/script.js') {
-        return Promise.resolve(pageRequire('spirit/element/armingButton/script.js')).then(function (M) {
-          if (M && !M.zzRecorded) {
-            const real = M.attach;
-            M.attach = function (b, o) { w.attached.push({ button: b, opts: o || {} }); return real(b, o); };
-            M.zzRecorded = true;
-          }
-          return M;
-        });
+        const M = pageRequire('spirit/element/armingButton/script.js');
+        if (M && !M.zzRecorded) {
+          const real = M.attach;
+          M.attach = function (b, o) { w.attached.push({ button: b, opts: o || {} }); return real(b, o); };
+          M.zzRecorded = true;
+        }
+        return M;
       }
-      if (p === 'spirit/script.js') return Promise.resolve(win.spirit.zzSpiritBranch);
-      return w.hold ? w.hold : Promise.resolve({});
+      if (p === 'spirit/script.js') return (win.spirit.zzSpiritBranch);
+      return w.hold ? w.hold : ({});
     },
     escapeHtml: function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); },
     get readyPromise() { return Promise.resolve(win.spirit); },
@@ -124,8 +123,7 @@ test.run('rotateKey.js uses no spirit.shell.activateApp and no dialog of the old
   return (!/\bactivateApp\b|\bspirit\.shell\b|\bcallDialog\b|\bcloseDialog\b/.test(CODE)) ? true : false;
 }, test.limit.quick);
 test.run('rotateKey asks the node through the spirit object, by the spirit branch\'s rotateCipher, and never by api.verb', 0.2, function () {
-  const asks = /requireScript\(\s*['"]spirit\/script\.js['"]\s*\)/.test(CODE) ||
-    (/function keepAnswer\(p\)[\s\S]*?requireScript\(p\)/.test(CODE) && /keepAnswer\(\s*['"]spirit\/script\.js['"]\s*\)/.test(CODE));
+  const asks = /requireScript\(\s*['"]spirit\/script\.js['"]\s*\)/.test(CODE);
   return (!/\.verb\s*\(/.test(CODE) && asks && /\['rotate\.cipher'\]\s*\(/.test(CODE)) ? true : false;
 }, test.limit.quick);
 test.run('rotateKey loads spirit/element/armingButton/script.js itself, through spirit.requireScript', 0.2, function () {

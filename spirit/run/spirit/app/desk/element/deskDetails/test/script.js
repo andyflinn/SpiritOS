@@ -207,7 +207,7 @@ function ddWorld(facts, checks, o) {
       const q = String(p).replace(/^\/+/, '');
       required.push(q);
       if (q === 'spirit/element/workBench/script.js' && !STANDS[q]) STANDS[q] = workBenchStub(document, benches);
-      return Promise.resolve(Object.prototype.hasOwnProperty.call(STANDS, q) ? STANDS[q] : {});
+      return (Object.prototype.hasOwnProperty.call(STANDS, q) ? STANDS[q] : {});
     },
   };
   if (o && o.kept) STANDS['spirit/app/desk/script.js'] = Object.defineProperty({}, 'client', { enumerable: false, value: { part: function () { return null; }, items: function () { return o.kept; }, forget: function () {} } });

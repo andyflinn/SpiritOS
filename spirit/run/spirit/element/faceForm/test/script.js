@@ -14,8 +14,7 @@ let m = null;
 let code, rPane, rFixed, of, n;
 test.run('it loads the rowForm itself', 0.2, function () {
   code = fs.readFileSync(path.join(spirit.runRoot, 'spirit/element/faceForm/script.js'), 'utf8').replace(/\/\/.*$/gm, '');
-  return (/spirit\.requireScript\(\s*['"]spirit\/element\/rowForm\/script\.js['"]/.test(code) ||
-    (/function keepAnswer\(p\)[\s\S]*?spirit\.requireScript\(p\)/.test(code) && /keepAnswer\(\s*['"]spirit\/element\/rowForm\/script\.js['"]\s*\)/.test(code))) ? true : false;
+  return (/spirit\.requireScript\(\s*['"]spirit\/element\/rowForm\/script\.js['"]/.test(code)) ? true : false;
 }, test.limit.quick);
 test.run('Chrome is on this machine', 0.2, function () {
   W.chrome = H.findChrome();

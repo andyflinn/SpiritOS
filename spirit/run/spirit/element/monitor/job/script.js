@@ -1,11 +1,5 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
   var TILES = ['memory', 'cpu', 'uptime', 'delay', 'connections', 'running'];
   var parts = Promise.all(['spirit/element/monitor/job/memory/script.js', 'spirit/element/monitor/job/cpu/script.js', 'spirit/element/monitor/job/uptime/script.js', 'spirit/element/monitor/job/delay/script.js', 'spirit/element/monitor/job/connections/script.js', 'spirit/element/monitor/job/running/script.js'].map(function (p) { return S.requireScript(p); }));

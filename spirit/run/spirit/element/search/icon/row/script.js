@@ -1,30 +1,25 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/row/script.js');
   if (window.spirit.requireScript) ['spirit/element/row/script.js', 'spirit/element/icon/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
   var icons = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function iconHtml(glyph) {
-    var I = ANSWER['spirit/element/icon/script.js'];
+    var I = window.spirit.requireScript('spirit/element/icon/script.js');
+    if (I instanceof Error) I = null;
     if (!I || typeof I.create !== 'function' || typeof document === 'undefined') return esc(glyph);
     var hold = document.createElement('span');
     I.create(hold, { glyph: glyph });
     return hold.innerHTML;
   }
-  function index() { icons = icons || ANSWER['spirit/element/row/script.js'].index(function () {}); return icons; }
+  function index() { icons = icons || window.spirit.requireScript('spirit/element/row/script.js').index(function () {}); return icons; }
 
   function create(row) {
     var r = row || {};
     var glyph = String(r.glyph || r.key || '');
-    return ANSWER['spirit/element/row/script.js'].create({
+    return window.spirit.requireScript('spirit/element/row/script.js').create({
       kind: 'icon',
       key: glyph,
       index: index(),

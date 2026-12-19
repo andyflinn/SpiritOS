@@ -1,23 +1,18 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/bundle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/string/label/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/type/string/label/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/rowForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/fieldInput/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/bundle/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/bundle/script.js');
   var parts = Promise.all(['spirit/element/fieldInput/script.js', 'spirit/element/search/bundle/script.js', 'spirit/element/rowForm/script.js'].map(function (p) {
     return window.spirit.requireScript ? window.spirit.requireScript(p) : null;
-  }).concat([keepAnswer('spirit/bundle/script.js'),
+  }).concat([window.spirit.requireScript('spirit/bundle/script.js'),
     Promise.resolve(window.spirit.readyPromise)]));
   function labelOf(text) {
-    var T = ANSWER['spirit/type/string/label/script.js'];
+    var T = window.spirit.requireScript('spirit/type/string/label/script.js');
+    if (T instanceof Error) T = null;
     var v = window.spirit.normalizeString(String(text == null ? '' : text));
     var bad = '';
     if (!v) bad = 'a bundle needs a label';
@@ -37,22 +32,22 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       own.className = 'fill';
       own.style.overflow = 'hidden';
       box.appendChild(own);
-      var form = ANSWER['spirit/element/rowForm/script.js'].create(own, { icon: '➕', button: 'Add', press: function () { return addBundle(); } });
+      var form = window.spirit.requireScript('spirit/element/rowForm/script.js').create(own, { icon: '➕', button: 'Add', press: function () { return addBundle(); } });
       form.root.className += ' bundle-editor-add';
       var input = document.createElement('input');
       input.type = 'text';
       input.placeholder = 'label';
-      ANSWER['spirit/element/fieldInput/script.js'].attach(input, 'spirit/type/string/label/script.js');
+      window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(input, 'spirit/type/string/label/script.js');
       form.span.appendChild(input);
       var said = document.createElement('div');
       said.className = 'job-manifest-note';
       own.appendChild(said);
-      bundles = ANSWER['spirit/element/search/bundle/script.js'].create(own, { face: 'pane', columns: ['label', 'owner'], tabs: o.tabs, tabLabel: o.tabLabel });
+      bundles = window.spirit.requireScript('spirit/element/search/bundle/script.js').create(own, { face: 'pane', columns: ['label', 'owner'], tabs: o.tabs, tabLabel: o.tabLabel });
       bundles.className += ' fill';
 
       function say(text) { said.textContent = String(text || ''); }
       var waitingFor = '';
-      stop = ANSWER['spirit/bundle/script.js'].client.watch(function (key, v) {
+      stop = window.spirit.requireScript('spirit/bundle/script.js').client.watch(function (key, v) {
         if (!waitingFor || !v || String(v.label || '') !== waitingFor) return;
         waitingFor = '';
         input.value = '';
@@ -63,7 +58,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         if (got.why) { say(got.why); return null; }
         say('');
         waitingFor = got.value;
-        return spirit.readyPromise.then(function () { return spirit.requireScript('spirit/bundle/script.js'); }).then(function (s) { return s.add({ label: got.value }); }).then(null, function (e) {
+        return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/bundle/script.js'); }).then(function (s) { return s.add({ label: got.value }); }).then(null, function (e) {
           waitingFor = '';
           say((e && (e.message || e.refusal)) || 'not added');
         });

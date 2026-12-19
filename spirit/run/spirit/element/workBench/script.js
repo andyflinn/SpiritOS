@@ -1,17 +1,11 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var MIN_WIDTH = 120;
   var START_WIDTH = 240;
   var made = 0;
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   var iconReady = window.spirit && typeof window.spirit.requireScript === 'function'
-    ? Promise.resolve(keepAnswer('spirit/element/icon/script.js')).then(null, function () {  })
+    ? Promise.resolve(window.spirit.requireScript('spirit/element/icon/script.js')).then(null, function () {  })
     : Promise.resolve();
 
   function create(container, opts) {
@@ -31,7 +25,8 @@
         }).join('') + '</div>';
     }
     function paintIcons() {
-      var I = ANSWER['spirit/element/icon/script.js'];
+      var I = window.spirit.requireScript('spirit/element/icon/script.js');
+      if (I instanceof Error) I = null;
       ['left', 'right'].forEach(function (side) {
         var s = part('strip-' + side);
         if (!s) return;

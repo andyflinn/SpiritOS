@@ -42,7 +42,7 @@ const PS = { world: null, ran: 0, got: undefined, again: undefined, other: null 
 test.run('pageSpirit runs a path it was told to load in the world, at once, and answers what the script placed: fstat\'s factory', 0.4, function () {
   PS.world = { console: { log: function () {}, error: function () {} }, Promise: Promise, JSON: JSON, Object: Object, Array: Array, String: String };
   PS.world.window = PS.world;
-  PS.world.spirit = { requireScript: function (p) { PS.other = String(p); return Promise.resolve('own'); } };
+  PS.world.spirit = { requireScript: function (p) { PS.other = String(p); return ('own'); } };
   require(HELPER).pageSpirit(PS.world.spirit, null, { window: PS.world, real: ['spirit/element/fstat/script.js'] });
   PS.got = PS.world.spirit.requireScript('spirit/element/fstat/script.js');
   return (!!PS.got && typeof PS.got.create === 'function' && PS.got === PS.world.spirit.element.fstat) || false;

@@ -1,17 +1,11 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var BRANCH = 'spirit/provider/script.js';
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/URL/script.js'); window.spirit.requireScript('spirit/type/string/wordSelect/script.js'); window.spirit.requireScript('spirit/type/string/fileContent/script.js'); }
   var parts = Promise.all(['spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js',
     'spirit/element/search/provider/offer/script.js', 'spirit/fs/script.js', BRANCH]
-    .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
+    .map(function (p) { return window.spirit.requireScript(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
   function line(box, words, node) {
     var l = document.createElement('div');
     l.className = 'fact';
@@ -39,7 +33,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function make(v) {
       if (picker) picker.destroy();
       held = String(v || '');
-      picker = ANSWER['spirit/element/search/icon/script.js'].create(at, { value: held, placeholder: 'icon' });
+      picker = window.spirit.requireScript('spirit/element/search/icon/script.js').create(at, { value: held, placeholder: 'icon' });
       picker.addEventListener('change', function () { held = String(picker.value || ''); if (changed) changed(held); });
     }
     make('');
@@ -50,7 +44,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var id = String(o.id || '');
     host.innerHTML = '<div data-provider="detail" class="fill" style="height:100%;overflow:auto"></div>';
     var box = host.firstElementChild;
-    var S = ANSWER[BRANCH];
+    var S = window.spirit.requireScript(BRANCH);
     var inputs = {};
     var held = { plugin: '' };
     function why(e) { return reason(e); }
@@ -69,13 +63,13 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       return input;
     }
     var icon = iconPick(line(box, 'Icon', document.createElement('div')), function (v) { save({ icon: v }); });
-    ANSWER['spirit/element/fieldInput/script.js'].attach(field('label', 'Label', 30), 'spirit/type/string/label/script.js');
-    ANSWER['spirit/element/fieldInput/script.js'].attach(field('url', 'Url', 40), 'spirit/type/string/URL/script.js');
+    window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(field('label', 'Label', 30), 'spirit/type/string/label/script.js');
+    window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(field('url', 'Url', 40), 'spirit/type/string/URL/script.js');
     var plugin = document.createElement('select');
     plugin.appendChild(new Option('none', ''));
     inputs.plugin = line(box, 'Plugin', plugin);
     plugin.addEventListener('change', function () { save({ plugin: plugin.value }); });
-    Promise.resolve(ANSWER['spirit/fs/script.js'].search({ q: 'provider/plugin effort.json' })).then(function (r) {
+    Promise.resolve(window.spirit.requireScript('spirit/fs/script.js').search({ q: 'provider/plugin effort.json' })).then(function (r) {
       ((r && r.items) || []).forEach(function (it) {
         var m = /^spirit\/provider\/plugin\/([A-Za-z0-9._-]+)\/effort\.json$/.exec(String(it.key || ''));
         if (m && !Array.prototype.some.call(plugin.options, function (op) { return op.value === m[1]; })) plugin.appendChild(new Option(m[1], m[1]));
@@ -91,7 +85,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     key.maxLength = 1024;
     key.size = 40;
     key.style.maxWidth = '100%';
-    ANSWER['spirit/element/fieldInput/script.js'].attach(key, 'spirit/type/string/fileContent/script.js');
+    window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(key, 'spirit/type/string/fileContent/script.js');
     line(box, 'Key', key);
     key.addEventListener('change', function () {
       if (!key.value) return;
@@ -104,7 +98,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     removeBox.style.textAlign = 'center';
     removeBox.style.flex = '0 0 auto';
     box.appendChild(removeBox);
-    var remove = ANSWER['spirit/element/armingButton/script.js'].create(removeBox, { label: 'Remove key', run: function () { return save({ secrets: { key: '' } }); } });
+    var remove = window.spirit.requireScript('spirit/element/armingButton/script.js').create(removeBox, { label: 'Remove key', run: function () { return save({ secrets: { key: '' } }); } });
     var one = document.createElement('input');
     one.type = 'checkbox';
     line(box, 'One request at a time', one);
@@ -118,11 +112,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     pairingBox.style.display = 'flex';
     pairingBox.style.flexDirection = 'column';
     box.appendChild(pairingBox);
-    var pairings = ANSWER['spirit/element/search/provider/offer/script.js'].create(pairingBox, { face: 'pane', provider: id, open: o.open });
-    var del = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: '❌', button: 'Delete' });
+    var pairings = window.spirit.requireScript('spirit/element/search/provider/offer/script.js').create(pairingBox, { face: 'pane', provider: id, open: o.open });
+    var del = window.spirit.requireScript('spirit/element/rowForm/script.js').create(box, { icon: '❌', button: 'Delete' });
     del.span.textContent = 'Delete this provider';
     var delSaid = note(box);
-    ANSWER['spirit/element/armingButton/script.js'].attach(del.button, { label: 'Delete', run: function () {
+    window.spirit.requireScript('spirit/element/armingButton/script.js').attach(del.button, { label: 'Delete', run: function () {
       delSaid.textContent = '';
       return S.delete({ id: id }).then(null, function (e) { delSaid.textContent = why(e); });
     } });

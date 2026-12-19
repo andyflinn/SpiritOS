@@ -1,17 +1,11 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/bundle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit.requireScript) keepAnswer('spirit/element/row/script.js');
+  if (window.spirit.requireScript) window.spirit.requireScript('spirit/element/row/script.js');
 
   var storeReady = Promise.resolve(window.spirit.readyPromise);
-  function bundleReads() { var b = ANSWER['spirit/bundle/script.js']; return (b && b.client) || null; }
-  var authReady = Promise.all([keepAnswer('spirit/bundle/script.js'), storeReady]).then(function () { return bundleReads(); });
+  function bundleReads() { var b = window.spirit.requireScript('spirit/bundle/script.js'); return (b && b.client) || null; }
+  var authReady = Promise.all([window.spirit.requireScript('spirit/bundle/script.js'), storeReady]).then(function () { return bundleReads(); });
   var bundles = null;
   function dispatch(idx) {
     var off = null;
@@ -28,7 +22,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return function () { gone = true; if (off) off(); off = null; };
   }
   function index() {
-    bundles = bundles || ANSWER['spirit/element/row/script.js'].index(dispatch);
+    bundles = bundles || window.spirit.requireScript('spirit/element/row/script.js').index(dispatch);
     return bundles;
   }
 
@@ -41,7 +35,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var r = row || {};
     var owner = String(r.owner || 'node');
     var label = String(r.label || '');
-    return ANSWER['spirit/element/row/script.js'].create({
+    return window.spirit.requireScript('spirit/element/row/script.js').create({
       kind: 'bundle',
       key: owner + '\n' + label,
       index: index(),

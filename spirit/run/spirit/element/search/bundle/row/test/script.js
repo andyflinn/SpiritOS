@@ -80,9 +80,9 @@ test.run("the row runs on a bare window, with the page's data set and the bundle
   global.window.spirit.bundle = bundleBranch;
   global.window.spirit.requireScript = function (p) {
     if (recording) required.push(String(p));
-    if (!Object.prototype.hasOwnProperty.call(STANDS, p)) return Promise.reject(new Error('no stand-in for ' + p));
+    if (!Object.prototype.hasOwnProperty.call(STANDS, p)) return (new Error('no stand-in for ' + p));
     if (!Object.prototype.hasOwnProperty.call(made, p)) made[p] = STANDS[p]();
-    return Promise.resolve(made[p]);
+    return (made[p]);
   };
   PAGE_LOAD.runAsPage(FILE);
   await settle();

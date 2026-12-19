@@ -19,9 +19,10 @@ it is the verb half of the branch selector, `spirit/element/search/branch/select
   (DEPENDENCIES is gone, goal/G41.24), and shows the root; with no server it hides, lists nothing, and clears the choice.
 - A pick sets `value` and fires a bubbling `change`.
 
-- **This node's own verbs are the node branch's cache** (goal/G41.28; Andy, Q7: *"the branch, verb and app-server
-  selectors draw from it"*): it requires the store, `spirit/client/script.js`, and each branch's own script.js, which hands out its verbs (goal/G49.41), and no data.js itself; its list is a view of `spirit.required.spirit.data.node.data.verbsBranch`,
-  no rows of its own, and `show(tree, server)` narrows it to that branch's verbs, DEBUG among them.
+- **A branch's verbs come from that branch's own script.js** (goal/G49.41), required through the spirit object, the only
+  cache (goal/G49.75: no store in an element); it requires no client script and no data.js; its list is a view of
+  `<branch>/verbs` read from that script, no rows of its own, and `show(tree, server)` narrows it to that branch's verbs,
+  DEBUG among them.
 - **Another party's tree** (`own: false`) is listed from that tree: introSpector's deferral (the box: *"the only
   exception is introspector, deferred for network-scope design reasons."*).
 

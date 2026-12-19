@@ -48,7 +48,7 @@ test.run('the file list runs on a bare window, with the page\'s data set real', 
   const NODE_KEY = 'nOdE+key/one==';
   global.window.spirit.nodeFacts = { key: NODE_KEY };
   let ran = false;
-  global.window.spirit.requireScript = function (p) { required.push(String(p)); if (p === 'spirit/fs/script.js' && !ran) { ran = true; fsBranch.client = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'fs', 'client', 'script.js')); } if (p === 'spirit/fs/script.js') return Promise.resolve(fsBranch); if (!STANDS[p]) return Promise.resolve({}); if (!(p in made)) made[p] = STANDS[p](); return Promise.resolve(made[p]); };
+  global.window.spirit.requireScript = function (p) { required.push(String(p)); if (p === 'spirit/fs/script.js' && !ran) { ran = true; fsBranch.client = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'fs', 'client', 'script.js')); } if (p === 'spirit/fs/script.js') return (fsBranch); if (!STANDS[p]) return ({}); if (!(p in made)) made[p] = STANDS[p](); return (made[p]); };
   PAGE_LOAD.runAsPage(FILE);
   await settle();
   E = global.window.spirit.element || {};

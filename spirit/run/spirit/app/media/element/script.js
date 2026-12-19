@@ -1,18 +1,13 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all([keepAnswer('spirit/element/fstat/script.js'), keepAnswer('spirit/element/search/file/script.js'), keepAnswer('spirit/element/icon/script.js')]);
+  var parts = Promise.all([window.spirit.requireScript('spirit/element/fstat/script.js'), window.spirit.requireScript('spirit/element/search/file/script.js'), window.spirit.requireScript('spirit/element/icon/script.js')]);
 
   function tagFor(kind) { return kind === 'audio' ? 'audio' : kind === 'video' ? 'video' : 'img'; }
 
   function view(host, path) {
-    var FS = ANSWER['spirit/element/fstat/script.js'];
+    var FS = window.spirit.requireScript('spirit/element/fstat/script.js');
+    if (FS instanceof Error) FS = null;
     var body = host;
     var mime = FS.mimeOf(path);
     var tag = tagFor(FS.kindOf(mime));
@@ -78,10 +73,11 @@
     container.appendChild(box);
     parts.then(function () {
       if (gone) return;
-      var FS = ANSWER['spirit/element/fstat/script.js'];
+      var FS = window.spirit.requireScript('spirit/element/fstat/script.js');
+      if (FS instanceof Error) FS = null;
       var row = document.createElement('div');
       row.className = 'shell-bubble shell-row-form';
-      ANSWER['spirit/element/icon/script.js'].create(row, { glyph: '🎬' });
+      window.spirit.requireScript('spirit/element/icon/script.js').create(row, { glyph: '🎬' });
       var pick = document.createElement('span');
       pick.className = 'shell-row-form-span';
       row.appendChild(pick);
@@ -89,7 +85,7 @@
       area.className = 'fill';
       box.appendChild(row);
       box.appendChild(area);
-      picker = ANSWER['spirit/element/search/file/script.js'].create(pick, {
+      picker = window.spirit.requireScript('spirit/element/search/file/script.js').create(pick, {
         face: 'dropdown',
         placeholder: 'choose a picture, song or video…',
         name: function () { return 'choose a picture, song or video…'; },

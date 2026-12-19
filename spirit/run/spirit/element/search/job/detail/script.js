@@ -1,13 +1,7 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all([keepAnswer('spirit/element/codeEditor/script.js'), keepAnswer('spirit/job/script.js'), keepAnswer('spirit/element/search/job/row/script.js'), keepAnswer('spirit/time/script.js'), Promise.resolve(window.spirit.readyPromise)]);
+  var parts = Promise.all([window.spirit.requireScript('spirit/element/codeEditor/script.js'), window.spirit.requireScript('spirit/job/script.js'), window.spirit.requireScript('spirit/element/search/job/row/script.js'), window.spirit.requireScript('spirit/time/script.js'), Promise.resolve(window.spirit.readyPromise)]);
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
 
@@ -21,7 +15,7 @@
     error: '⚠️',
   };
 
-  function data() { var b = ANSWER['spirit/job/script.js']; return (b && b.client) || null; }
+  function data() { var b = window.spirit.requireScript('spirit/job/script.js'); return (b && b.client) || null; }
 
   function factRow(pairs) {
     return '<div class="fact-row">' + pairs.map(function (p) {
@@ -30,7 +24,7 @@
   }
 
   function buttonsHtml(job) {
-    var a = ANSWER['spirit/element/search/job/row/script.js'].actionOf(job);
+    var a = window.spirit.requireScript('spirit/element/search/job/row/script.js').actionOf(job);
     if (a === 'cancel') return '<button type="button" class="cancel-btn" data-job="cancel">Cancel</button>';
     if (a === 'delete') return '<button type="button" class="cancel-btn" data-job="delete">Delete</button>';
     return '';
@@ -60,7 +54,7 @@
       var l = lines();
       if (!l.length) return '<div class="job-log-empty">(no events heard yet)</div>';
       return l.map(function (e, i) {
-        return '<div class="job-log-entry" data-event="' + i + '" title="' + esc(ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(e.at) || 0) : '') +
+        return '<div class="job-log-entry" data-event="' + i + '" title="' + esc(window.spirit.requireScript('spirit/time/script.js') ? window.spirit.requireScript('spirit/time/script.js').local(Number(e.at) || 0) : '') +
           '" style="cursor:pointer;white-space:nowrap">' + esc(e.json) + '</div>';
       }).join('');
     }
@@ -80,7 +74,7 @@
         ['Status', (STATUS_ICON[j.status] || '') + ' ' + String(j.status || '')],
         ['Id', String(j.id)],
         ['Kind', String(j.kind || '') + (j.module ? ' (' + j.module + ')' : '')],
-        ['Updated', j.updatedAt && ANSWER['spirit/time/script.js'] ? ANSWER['spirit/time/script.js'].local(Number(j.updatedAt)) : ''],
+        ['Updated', j.updatedAt && window.spirit.requireScript('spirit/time/script.js') ? window.spirit.requireScript('spirit/time/script.js').local(Number(j.updatedAt)) : ''],
       ]) + '<div class="start-job-form card">' + buttonsHtml(j) + '</div>';
       var stick = log.scrollHeight - log.scrollTop - log.clientHeight < 20;
       var top = log.scrollTop;
@@ -108,11 +102,11 @@
       var what = event.target && typeof event.target.getAttribute === 'function' ? event.target.getAttribute('data-job') : '';
       function failed(word) { return function (e) { console.error(word + ' failed', e); }; }
       if (what === 'cancel') {
-        Promise.all([S.readyPromise, parts]).then(function () { return keepAnswer('spirit/job/script.js'); }).then(function (j) { return j.cancel({ id: id }); }).then(null, failed('cancel'));
+        Promise.all([S.readyPromise, parts]).then(function () { return window.spirit.requireScript('spirit/job/script.js'); }).then(function (j) { return j.cancel({ id: id }); }).then(null, failed('cancel'));
         return;
       }
       if (what === 'delete') {
-        Promise.all([S.readyPromise, parts]).then(function () { return keepAnswer('spirit/job/script.js'); }).then(function (j) { return j.delete({ id: id }); }).then(function () {
+        Promise.all([S.readyPromise, parts]).then(function () { return window.spirit.requireScript('spirit/job/script.js'); }).then(function (j) { return j.delete({ id: id }); }).then(function () {
           if (typeof o.close === 'function') o.close();
         }, failed('delete'));
       }
@@ -123,7 +117,7 @@
       var J = data();
       var win = part('window');
       if (win) win.textContent = 'Events (the last ' + ((J && J.eventWindow) || 256) + ')';
-      Promise.resolve(ANSWER['spirit/element/codeEditor/script.js'].create(part('extract'), { mode: 'read', text: '', path: 'event.json' })).then(function (v) {
+      Promise.resolve(window.spirit.requireScript('spirit/element/codeEditor/script.js').create(part('extract'), { mode: 'read', text: '', path: 'event.json' })).then(function (v) {
         if (gone) return;
         view = v;
         if (view && view.cm && typeof view.cm.setSize === 'function') view.cm.setSize('100%', '100%');

@@ -1,11 +1,5 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   function createSelector(options) {
     var o = options || {};
     var isPane = o.face === 'pane';
@@ -21,8 +15,8 @@
       root.row = row || null;
       root.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    Promise.resolve(keepAnswer('spirit/element/search/provider/list/script.js')).then(function () {
-      if (!gone) made = ANSWER['spirit/element/search/provider/list/script.js'].create(root, Object.assign({}, o, { face: isPane ? 'pane' : 'dropdown', pick: pick }));
+    Promise.resolve(window.spirit.requireScript('spirit/element/search/provider/list/script.js')).then(function () {
+      if (!gone) made = window.spirit.requireScript('spirit/element/search/provider/list/script.js').create(root, Object.assign({}, o, { face: isPane ? 'pane' : 'dropdown', pick: pick }));
     });
     root.refresh = function () { if (made && made.refresh) made.refresh(); };
     root.destroy = function () {

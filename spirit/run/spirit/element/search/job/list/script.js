@@ -1,21 +1,15 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/job/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/panel/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/job/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/panel/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script.js');
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/job/row/script.js', 'spirit/element/panel/script.js',
     'spirit/element/search/job/detail/script.js']
-    .map(function (p) { return S.requireScript(p); }).concat([keepAnswer('spirit/job/script.js'),
+    .map(function (p) { return S.requireScript(p); }).concat([window.spirit.requireScript('spirit/job/script.js'),
       Promise.resolve(window.spirit.readyPromise)]));
 
-  function J() { return ANSWER['spirit/element/search/job/script.js']; }
+  function J() { return window.spirit.requireScript('spirit/element/search/job/script.js'); }
 
   function create(container, options) {
     var o = options || {};
@@ -46,10 +40,10 @@
     parts.then(function () {
       if (gone) return;
       var box = container.firstElementChild;
-      if (typeof o.open !== 'function') stack = ANSWER['spirit/element/panel/script.js'].create(container, box);
-      var data = ANSWER['spirit/job/script.js'].client;
+      if (typeof o.open !== 'function') stack = window.spirit.requireScript('spirit/element/panel/script.js').create(container, box);
+      var data = window.spirit.requireScript('spirit/job/script.js').client;
       var kindOf = J().row.kindOf;
-      list = ANSWER['spirit/element/search/script.js'].create(box, {
+      list = window.spirit.requireScript('spirit/element/search/script.js').create(box, {
         data: data.handle('jobs'),
         columns: [
           { field: 'latest', label: '' },

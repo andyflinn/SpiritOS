@@ -1,23 +1,18 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});
-  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});
+  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});
+  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});
   var S = window.spirit = window.spirit || {};
-  keepAnswer('spirit/element/row/script.js');
-  keepAnswer('spirit/element/testicleWords/script.js');
+  window.spirit.requireScript('spirit/element/row/script.js');
+  window.spirit.requireScript('spirit/element/testicleWords/script.js');
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
-  function nameCell(p) { return '<span title="' + esc(p) + '">' + esc(ANSWER['spirit/element/testicleWords/script.js'].name(p)) + '</span>'; }
+  function nameCell(p) { return '<span title="' + esc(p) + '">' + esc(window.spirit.requireScript('spirit/element/testicleWords/script.js').name(p)) + '</span>'; }
 
   var index = null;
   function create(row) {
-    var R = ANSWER['spirit/element/row/script.js'];
+    var R = window.spirit.requireScript('spirit/element/row/script.js');
+    if (R instanceof Error) R = null;
     var r = row || {};
     index = index || R.index(function () {});
     return R.create({
@@ -26,7 +21,7 @@
       index: index,
       row: r,
       fields: [
-        { name: 'verified', paint: function (v) { return ANSWER['spirit/element/testicleWords/script.js'].result(!!v.verified); } },
+        { name: 'verified', paint: function (v) { return window.spirit.requireScript('spirit/element/testicleWords/script.js').result(!!v.verified); } },
         { name: 'severity', paint: function (v) { return esc((Number(v.severity) || 0).toFixed(2)); } },
         { name: 'test', paint: function (v) { return esc(v.test); } },
         { name: 'script', paint: function (v) { return nameCell(v.script); } },

@@ -1,14 +1,8 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  keepAnswer('spirit/app/script.js');
-  function apps() { return ANSWER['spirit/app/script.js'].client; }
+  window.spirit.requireScript('spirit/app/script.js');
+  function apps() { return window.spirit.requireScript('spirit/app/script.js').client; }
   function createAppSelector(options) {
     var o = options || { face: 'tiles' };
     var hide = ['app'].concat(Array.isArray(o.hide) ? o.hide : []);
@@ -74,10 +68,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         });
       }, look);
     }
-    function detailReady() { return keepAnswer('spirit/element/search/app/detail/script.js'); }
+    function detailReady() { return window.spirit.requireScript('spirit/element/search/app/detail/script.js'); }
     function panel(row) {
       open('detail', row, function (pane, closed) {
-        return detailReady().then(function () { return closed() ? null : ANSWER['spirit/element/search/app/detail/script.js'].create(pane, { row: row, panel: true }); });
+        return detailReady().then(function () { return closed() ? null : window.spirit.requireScript('spirit/element/search/app/detail/script.js').create(pane, { row: row, panel: true }); });
       });
     }
     function clearDetail() { if (detail) detail.destroy(); detail = null; }
@@ -93,7 +87,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       detailReady().then(function () {
         if (gone || root.row !== asked) return;
         clearDetail();
-        detail = ANSWER['spirit/element/search/app/detail/script.js'].create(detailBox, { row: row });
+        detail = window.spirit.requireScript('spirit/element/search/app/detail/script.js').create(detailBox, { row: row });
       });
     }
     function onFace(now) {
@@ -101,10 +95,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       clearDetail();
       if (stack) stack.close();
     }
-    Promise.all([keepAnswer('spirit/element/search/app/script.js'), keepAnswer('spirit/element/panel/script.js')]).then(function () {
+    Promise.all([window.spirit.requireScript('spirit/element/search/app/script.js'), window.spirit.requireScript('spirit/element/panel/script.js')]).then(function () {
       if (gone) return;
-      stack = ANSWER['spirit/element/panel/script.js'].create(root, listBox);
-      made = ANSWER['spirit/element/search/app/script.js'].create(listBox, { face: face, onFace: onFace, pick: pick,
+      stack = window.spirit.requireScript('spirit/element/panel/script.js').create(root, listBox);
+      made = window.spirit.requireScript('spirit/element/search/app/script.js').create(listBox, { face: face, onFace: onFace, pick: pick,
         visible: function (row) {
           if (row && hide.indexOf(String(row.key || '')) !== -1) return false;
           return face !== 'tiles' || (!!row && row.active === true);

@@ -39,8 +39,7 @@ test.after(function () {
 test.run('it loads the rowForm itself', 0.2, function () {
   if (!m) return false;
   code = fs.readFileSync(path.join(spirit.runRoot, 'spirit/element/joinForm/script.js'), 'utf8').replace(/\/\/.*$/gm, '');
-  return (/spirit\.requireScript\(\s*['"]spirit\/element\/rowForm\/script\.js['"]/.test(code) ||
-    (/function keepAnswer\(p\)[\s\S]*?spirit\.requireScript\(p\)/.test(code) && /keepAnswer\(\s*['"]spirit\/element\/rowForm\/script\.js['"]\s*\)/.test(code))) ? true : false;
+  return (/spirit\.requireScript\(\s*['"]spirit\/element\/rowForm\/script\.js['"]/.test(code)) ? true : false;
 }, test.limit.quick);
 test.run('with no seat it draws one rowForm, with the icon ➕ and the button Join', 0.2, function () {
   if (!m) return false;

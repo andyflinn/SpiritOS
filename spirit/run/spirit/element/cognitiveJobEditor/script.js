@@ -1,8 +1,7 @@
 'use strict';
 (function () {
-var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () {}); });
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
+['spirit/fs/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
+function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }
 var JOB = /\/cognitive\/job\/[^/]+\.json$/;
 var TYPE = 'spirit/type/object/cognitiveJob/script.js';
 if (window.spirit && typeof window.spirit.requireScript === 'function') {
@@ -10,15 +9,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') {
   Promise.resolve(window.spirit.requireScript('spirit/type/number/count/script.js')).catch(function () {});
 }
 var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/number/temperature/script.js', 'spirit/type/number/count/script.js'];
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var parts = null;
   function load() {
-    if (!parts) parts = Promise.all(['spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeEditor/script.js', 'spirit/fs/script.js'].concat(TYPES).map(keepAnswer));
+    if (!parts) parts = Promise.all(['spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeEditor/script.js', 'spirit/fs/script.js'].concat(TYPES).map(function (p) { return window.spirit.requireScript(p); }));
     return parts;
   }
   load();
@@ -47,7 +40,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
     load().then(function () {
       if (gone) return;
       var press = null;
-      var row = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: '🧠', button: 'Save', press: function () { return press ? press() : null; } });
+      var row = window.spirit.requireScript('spirit/element/rowForm/script.js').create(box, { icon: '🧠', button: 'Save', press: function () { return press ? press() : null; } });
       row.button.setAttribute('data-text', 'save');
       var fields = document.createElement('div');
       fields.className = 'job-manifest-note';
@@ -58,7 +51,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
       inputT.type = 'text';
       inputT.size = 8;
       inputT.setAttribute('data-text', 'temperature');
-      ANSWER['spirit/element/fieldInput/script.js'].attach(inputT, 'spirit/type/number/temperature/script.js');
+      window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(inputT, 'spirit/type/number/temperature/script.js');
       labelT.appendChild(inputT);
       fields.appendChild(labelT);
       inputs.temperature = inputT;
@@ -68,7 +61,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
       inputM.type = 'text';
       inputM.size = 8;
       inputM.setAttribute('data-text', 'maxTokens');
-      ANSWER['spirit/element/fieldInput/script.js'].attach(inputM, 'spirit/type/number/count/script.js');
+      window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(inputM, 'spirit/type/number/count/script.js');
       labelM.appendChild(inputM);
       fields.appendChild(labelM);
       inputs.maxTokens = inputM;
@@ -98,7 +91,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
           status.textContent = saving ? 'saved' : 'changed on disk';
           saving = false;
         }) : function () {};
-        Promise.resolve(ANSWER['spirit/fs/script.js'].loadFile(path)).then(function (text) {
+        Promise.resolve(window.spirit.requireScript('spirit/fs/script.js').loadFile(path)).then(function (text) {
           if (gone || current !== path) return null;
           if (text === null) { status.textContent = 'not loaded: no such file'; return null; }
           var job = null;
@@ -107,7 +100,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
           if (job.temperature !== undefined) inputs.temperature.value = String(job.temperature);
           if (job.maxTokens !== undefined) inputs.maxTokens.value = String(job.maxTokens);
           inputs.temperature.disabled = inputs.maxTokens.disabled = false;
-          return ANSWER['spirit/element/codeEditor/script.js'].create(place, { mode: 'edit', text: typeof job.prompt === 'string' ? job.prompt : '', path: 'prompt.txt' });
+          return window.spirit.requireScript('spirit/element/codeEditor/script.js').create(place, { mode: 'edit', text: typeof job.prompt === 'string' ? job.prompt : '', path: 'prompt.txt' });
         }).then(function (v) { if (v && current === path && !gone) { view = v; status.textContent = 'loaded'; } }, function (e) {
           status.textContent = 'not loaded: ' + ((e && e.message) || e);
         });
@@ -126,12 +119,12 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
         }
         status.textContent = 'saving…';
         saving = true;
-        return Promise.resolve(ANSWER['spirit/fs/script.js'].saveFile(current, JSON.stringify(job, null, 2) + '\n')).then(function (r) {
+        return Promise.resolve(window.spirit.requireScript('spirit/fs/script.js').saveFile(current, JSON.stringify(job, null, 2) + '\n')).then(function (r) {
           if (r && r.ok === false) { saving = false; status.textContent = 'save failed: ' + (r.reason || ''); }
         }, function (e) { saving = false; status.textContent = 'save failed: ' + ((e && e.message) || e); });
       };
 
-      picker = ANSWER['spirit/element/search/file/script.js'].create(row.span, {
+      picker = window.spirit.requireScript('spirit/element/search/file/script.js').create(row.span, {
         face: 'dropdown',
         placeholder: 'open a job…',
         name: function () { return 'open a job…'; },

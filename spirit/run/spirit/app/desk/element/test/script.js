@@ -25,8 +25,8 @@ test.run('a window of its own is made for the file to run on, with a stand-in De
   const placeAsLoader = function (p, v) { const keys = p.replace(/\.js$/, '').split('/').slice(1); if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop(); let o = global.window.spirit; keys.slice(0, -1).forEach(function (k) { o = o[k] = o[k] || {}; }); o[keys[keys.length - 1]] = v; };
   global.window.spirit.requireScript = function (p) {
     W.required.push(String(p));
-    if (p === DESK) { if (!W.page) { W.page = { create: function (container, opts) { const m = { container: container, opts: opts, destroy: function () { m.destroyed = true; } }; W.made.push(m); return m; } }; placeAsLoader(DESK, W.page); } return Promise.resolve(W.page); }
-    return Promise.resolve({});
+    if (p === DESK) { if (!W.page) { W.page = { create: function (container, opts) { const m = { container: container, opts: opts, destroy: function () { m.destroyed = true; } }; W.made.push(m); return m; } }; placeAsLoader(DESK, W.page); } return (W.page); }
+    return ({});
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
   W.up = true;

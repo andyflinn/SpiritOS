@@ -78,7 +78,7 @@ test.run('the bundle editor requires the field input and the bundle selector thr
     count(); Promise.resolve().then(count);
   };
   arrive = function (label) { STORE.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node', label: label } } }); };
-  global.window.spirit.requireScript = function (p) { if (recording) required.push(String(p)); if (p === 'spirit/client/script.js') return Promise.resolve(STORE); if (p === 'spirit/bundle/script.js') bringClient(); if (p === 'spirit/bundle/script.js') return Promise.resolve(bundle); if (STANDS[p]) { if (!(p in answered)) answered[p] = STANDS[p](); return Promise.resolve(answered[p]); } if (/^spirit\/type\/.+\/script\.js$/.test(p)) return Promise.resolve(LOADER.requireScript(p)); return Promise.resolve({}); };
+  global.window.spirit.requireScript = function (p) { if (recording) required.push(String(p)); if (p === 'spirit/client/script.js') return (STORE); if (p === 'spirit/bundle/script.js') bringClient(); if (p === 'spirit/bundle/script.js') return (bundle); if (STANDS[p]) { if (!(p in answered)) answered[p] = STANDS[p](); return (answered[p]); } if (/^spirit\/type\/.+\/script\.js$/.test(p)) return (LOADER.requireScript(p)); return ({}); };
   PAGE_LOAD.runAsPage(FILE);
   await settle();
   loaded = required.slice();

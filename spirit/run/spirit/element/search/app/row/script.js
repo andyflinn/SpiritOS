@@ -1,18 +1,12 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/row/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');
   ['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/element/search/app/rowFormAppActive/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
   var storeReady = Promise.resolve(window.spirit.readyPromise);
-  function appReads() { var b = ANSWER['spirit/app/script.js']; return (b && b.client) || null; }
-  var appReady = Promise.all([keepAnswer('spirit/app/script.js'), storeReady]).then(function () { return appReads(); });
+  function appReads() { var b = window.spirit.requireScript('spirit/app/script.js'); return (b && b.client) || null; }
+  var appReady = Promise.all([window.spirit.requireScript('spirit/app/script.js'), storeReady]).then(function () { return appReads(); });
 
   var apps = null;
   function dispatch(idx) {
@@ -30,21 +24,21 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     return function () { gone = true; if (off) off(); off = null; };
   }
   function index() {
-    apps = apps || ANSWER['spirit/element/row/script.js'].index(dispatch);
+    apps = apps || window.spirit.requireScript('spirit/element/row/script.js').index(dispatch);
     return apps;
   }
 
   function esc(s) { return window.spirit.escapeHtml(s); }
   function iconHtml(glyph) {
-    if (!ANSWER['spirit/element/icon/script.js']) return esc(glyph);
+    if (!window.spirit.requireScript('spirit/element/icon/script.js')) return esc(glyph);
     var hold = document.createElement('span');
-    ANSWER['spirit/element/icon/script.js'].create(hold, { glyph: glyph });
+    window.spirit.requireScript('spirit/element/icon/script.js').create(hold, { glyph: glyph });
     return hold.innerHTML;
   }
 
   function create(row) {
     var r = row || {};
-    var el = ANSWER['spirit/element/row/script.js'].create({
+    var el = window.spirit.requireScript('spirit/element/row/script.js').create({
       kind: 'app',
       key: String(r.key || ''),
       index: index(),
@@ -65,9 +59,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       var cell = hosts && hosts.active;
       if (cell) {
         cell.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('button')) e.stopPropagation(); });
-        var made = Promise.resolve(keepAnswer('spirit/element/search/app/rowFormAppActive/script.js')).then(function () {
+        var made = Promise.resolve(window.spirit.requireScript('spirit/element/search/app/rowFormAppActive/script.js')).then(function () {
           if (installer !== made) return;
-          installer = ANSWER['spirit/element/search/app/rowFormAppActive/script.js'].create(cell, { key: key });
+          installer = window.spirit.requireScript('spirit/element/search/app/rowFormAppActive/script.js').create(cell, { key: key });
         });
         installer = made;
       }

@@ -1,18 +1,12 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  keepAnswer('spirit/element/search/app/row/script.js');
-  keepAnswer('spirit/element/appInstaller/script.js');
-  keepAnswer('spirit/element/search/app/rowFormAppActive/script.js');
-  keepAnswer('spirit/element/search/app/serverDEBUG/script.js');
-  keepAnswer('spirit/element/search/app/changeAppIcon/script.js');
-  keepAnswer('spirit/element/search/app/changeAppLabel/script.js');
-  keepAnswer('spirit/element/monitor/task/script.js');
+  window.spirit.requireScript('spirit/element/search/app/row/script.js');
+  window.spirit.requireScript('spirit/element/appInstaller/script.js');
+  window.spirit.requireScript('spirit/element/search/app/rowFormAppActive/script.js');
+  window.spirit.requireScript('spirit/element/search/app/serverDEBUG/script.js');
+  window.spirit.requireScript('spirit/element/search/app/changeAppIcon/script.js');
+  window.spirit.requireScript('spirit/element/search/app/changeAppLabel/script.js');
+  window.spirit.requireScript('spirit/element/monitor/task/script.js');
 
   function createPanel(host, row) {
     var S = window.spirit;
@@ -31,14 +25,14 @@
     box.appendChild(debugBox);
     box.appendChild(runBox);
     host.appendChild(box);
-    var icon = ANSWER['spirit/element/search/app/changeAppIcon/script.js'].create(iconBox, { key: key });
-    var label = ANSWER['spirit/element/search/app/changeAppLabel/script.js'].create(labelBox, { key: key });
-    var active = ANSWER['spirit/element/search/app/rowFormAppActive/script.js'].create(activeBox, { key: key });
-    var debug = ANSWER['spirit/element/search/app/serverDEBUG/script.js'].create(debugBox, { key: key });
+    var icon = window.spirit.requireScript('spirit/element/search/app/changeAppIcon/script.js').create(iconBox, { key: key });
+    var label = window.spirit.requireScript('spirit/element/search/app/changeAppLabel/script.js').create(labelBox, { key: key });
+    var active = window.spirit.requireScript('spirit/element/search/app/rowFormAppActive/script.js').create(activeBox, { key: key });
+    var debug = window.spirit.requireScript('spirit/element/search/app/serverDEBUG/script.js').create(debugBox, { key: key });
     var task = null;
     var gone = false;
     var parts = S.appParts(S.slashedPath(key));
-    function plain() { if (!gone) task = ANSWER['spirit/element/monitor/task/script.js'].create(runBox, { id: key }); }
+    function plain() { if (!gone) task = window.spirit.requireScript('spirit/element/monitor/task/script.js').create(runBox, { id: key }); }
     Promise.resolve(S.requireScript('spirit/fs/script.js')).then(function (fs) { return fs.loadFile(parts.manifest); }).then(function (text) {
       if (gone) return null;
       var m = null;
@@ -52,7 +46,7 @@
   function create(host, opts) {
     if (!opts || !opts.row) return { destroy: function () { host.innerHTML = ''; } };
     if (opts.panel) return createPanel(host, opts.row);
-    var row = ANSWER['spirit/element/search/app/row/script.js'].create(opts.row);
+    var row = window.spirit.requireScript('spirit/element/search/app/row/script.js').create(opts.row);
     var box = document.createElement('div');
     box.className = 'app-detail';
     var hosts = {};
@@ -67,7 +61,7 @@
     var button = document.createElement('span');
     button.style.marginLeft = '0.5em';
     box.appendChild(button);
-    var installer = ANSWER['spirit/element/appInstaller/script.js'].create(button, { path: window.spirit.slashedPath(key) });
+    var installer = window.spirit.requireScript('spirit/element/appInstaller/script.js').create(button, { path: window.spirit.slashedPath(key) });
     host.appendChild(box);
     return {
       destroy: function () { installer.destroy(); row.destroy(); host.innerHTML = ''; },

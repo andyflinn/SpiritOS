@@ -40,11 +40,11 @@ function child() {
   fake.processJob = { report: function (r) { note({ reported: r }); return Promise.resolve({ ok: true }); } };
   fake.requireScript = function (p, peer) {
     const q = String(p);
-    if (peer) return Promise.resolve(face(String(peer), q));
+    if (peer) return (face(String(peer), q));
     if (/spirit\/contact\/script\.js$/.test(q)) {
-      return Promise.resolve({ search: function () { return Promise.resolve({ items: CONTACTS.map(function (k) { return { key: k, name: k.slice(16, 24) }; }), more: false }); } });
+      return ({ search: function () { return Promise.resolve({ items: CONTACTS.map(function (k) { return { key: k, name: k.slice(16, 24) }; }), more: false }); } });
     }
-    if (/spirit\/grant\/script\.js$/.test(q)) return Promise.resolve({ add: function () { return Promise.resolve({ ok: true }); }, search: function () { return Promise.resolve({ items: [], more: false }); } });
+    if (/spirit\/grant\/script\.js$/.test(q)) return ({ add: function () { return Promise.resolve({ ok: true }); }, search: function () { return Promise.resolve({ items: [], more: false }); } });
     if (/spirit\/job\/processjob\/script\.js$/.test(q)) {
       return { watch: function () {}, settled: function () { return Promise.resolve(); }, report: fake.processJob.report };
     }
@@ -60,6 +60,7 @@ function child() {
     }
     return realLoad.apply(this, arguments);
   };
+  LOADER.requireScript('spirit/job/processjob/script.js').report = fake.processJob.report;
   globalThis.spirit = fake;
   process.argv = [process.argv[0], CGI, '--pipe', pipe, '--state', path.join(tmp, 'state', 'job', 'peerbranchsearch', 'data')];
   require(CGI);

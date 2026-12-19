@@ -99,19 +99,19 @@ const fake = {
     const q = String(p);
     if (/spirit\/server\/app\/verbs\/script\.js$/.test(q)) return LOADER.requireScript('spirit/server/app/verbs/script.js');
     if (/spirit\/grant\/script\.js$/.test(q)) {
-      return Promise.resolve({
+      return ({
         add: function (a) { asked.push({ verb: 'spirit.grant.add', args: a }); return Promise.resolve({ ok: true }); },
         search: function () { return Promise.resolve({ items: [], more: false }); },
       });
     }
     if (/spirit\/job\/peerbranchsearch\/script\.js$/.test(q)) {
-      return Promise.resolve({ run: function (a) { search.runs.push(a); return search.refuse ? Promise.reject({ status: 409, body: { ok: false, code: 'already-running' } }) : Promise.resolve({ ok: true }); } });
+      return ({ run: function (a) { search.runs.push(a); return search.refuse ? Promise.reject({ status: 409, body: { ok: false, code: 'already-running' } }) : Promise.resolve({ ok: true }); } });
     }
     if (/spirit\/contact\/script\.js$/.test(q)) {
-      return Promise.resolve({ search: function () { return Promise.resolve({ items: [{ key: 'MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', name: 'Peer' }], more: false }); } });
+      return ({ search: function () { return Promise.resolve({ items: [{ key: 'MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', name: 'Peer' }], more: false }); } });
     }
     if (key === 'MCowBQYDK2VwAyEAKEYFLAKYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' && /\/script\.js$/.test(q)) {
-      return Promise.resolve({
+      return ({
         subscribe: function (a) { flaky.push(a); return flaky.length === 1 ? Promise.reject({ status: 0, body: { ok: false, code: 'no-answer' } }) : Promise.resolve({ subscribed: true }); },
         listener: function (a) { return deliver(a.json); },
         ping: function () { return Promise.resolve({ pong: 'flaky' }); },
@@ -131,7 +131,7 @@ const fake = {
       });
     }
     if (fs.existsSync(path.join(TREE, q))) return require(path.join(TREE, q));
-    return Promise.resolve({});
+    return ({});
   },
   callOutcome: function (p) { return Promise.resolve(p).then(function (b) { return { status: 200, body: b }; }, function (e) { return { status: (e && e.status) || 500, body: (e && e.body) || { ok: false } }; }); },
   eventStream: { published: [], publish: function (e) { fake.eventStream.published.push(e); }, subscribe: function () {} },
@@ -421,7 +421,7 @@ function putBackTheRealSpirit() {
   if (realPutBack) return;
   realPutBack = true;
   Module._load = realLoad;
-  globalThis.spirit = spirit;
+  globalThis.spirit = LOADER;
   process.argv = childArgv;
 }
 

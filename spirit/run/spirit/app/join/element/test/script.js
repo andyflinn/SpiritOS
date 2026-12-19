@@ -28,9 +28,9 @@ function world(o) {
   win.spirit = { element: els, app: {},
     requireScript: function (p) {
       w.required.push(String(p));
-      if (opt.refuse) return Promise.reject(new Error('not-found ' + p));
+      if (opt.refuse) return (new Error('not-found ' + p));
       const put = function () { return p === 'spirit/element/joinList/script.js' ? joinList : {}; };
-      return opt.held ? opt.held.then(put) : Promise.resolve(put());
+      return opt.held ? opt.held.then(put) : (put());
     } };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit);
   if (SRC) PAGE_LOAD.runAsPage(FILE, win, SRC);

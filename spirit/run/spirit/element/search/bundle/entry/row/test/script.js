@@ -55,13 +55,13 @@ test.run("the entry row runs on a bare window, with the page's data set and the 
     if (p === 'spirit/bundle/entry/script.js' && !entryBranch.client) {
       const was = recording; recording = false;
       try { entryBranch.client = PAGE_LOAD.runAsPage('spirit/bundle/entry/client/script.js'); } finally { recording = was; }
-      return Promise.resolve(entryBranch);
+      return (entryBranch);
     }
-    if (p === 'spirit/bundle/entry/script.js') return Promise.resolve(entryBranch);
-    if (p === 'spirit/client/script.js') return Promise.resolve(DATA);
-    if (!Object.prototype.hasOwnProperty.call(STANDS, p)) return Promise.reject(new Error('no stand-in for ' + p));
+    if (p === 'spirit/bundle/entry/script.js') return (entryBranch);
+    if (p === 'spirit/client/script.js') return (DATA);
+    if (!Object.prototype.hasOwnProperty.call(STANDS, p)) return (new Error('no stand-in for ' + p));
     if (!Object.prototype.hasOwnProperty.call(made, p)) made[p] = STANDS[p]();
-    return Promise.resolve(made[p]);
+    return (made[p]);
   };
   PAGE_LOAD.runAsPage(FILE);
   await settle();

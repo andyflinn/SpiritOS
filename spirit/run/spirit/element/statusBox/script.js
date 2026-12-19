@@ -1,14 +1,8 @@
 'use strict';
 (function () {
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all([keepAnswer('spirit/element/icon/script.js'), keepAnswer('spirit/app/testicle/script.js'), keepAnswer('spirit/job/script.js'), keepAnswer('spirit/fs/script.js')]);
+  var parts = Promise.all([window.spirit.requireScript('spirit/element/icon/script.js'), window.spirit.requireScript('spirit/app/testicle/script.js'), window.spirit.requireScript('spirit/job/script.js'), window.spirit.requireScript('spirit/fs/script.js')]);
   parts.catch(function () {});
 
   var JOBS = ['spirit.app.testicle.job.run', 'spirit.app.testicle.job.classify', 'spirit.app.testicle.cognitive.job.gaps', 'spirit.app.testicle.job.publishdata'];
@@ -38,7 +32,8 @@
     var icon = container.querySelector('.testicle-busy');
     var jobsBox = container.querySelector('.testicle-jobs');
     function paint(box, glyph) {
-      var I = ANSWER['spirit/element/icon/script.js'];
+      var I = window.spirit.requireScript('spirit/element/icon/script.js');
+      if (I instanceof Error) I = null;
       if (!I) return false;
       box.innerHTML = '';
       I.create(box, { glyph: glyph });
@@ -56,7 +51,7 @@
     function number(m, pick) { var n = pick(m); return typeof n === 'number' ? n : 0; }
     function draw() {
       if (gone) return;
-      var m = ANSWER['spirit/app/testicle/script.js'].client.monitor.get();
+      var m = window.spirit.requireScript('spirit/app/testicle/script.js').client.monitor.get();
       var busy = !!(m && m.busy);
       var glyph = busy ? '🚶‍➡️' : '🛌';
       if (glyph !== shown && paint(icon, glyph)) shown = glyph;
@@ -76,7 +71,7 @@
     var aliveTimer = null;
     function drawJobs() {
       if (gone) return;
-      var J = ANSWER['spirit/job/script.js'] && ANSWER['spirit/job/script.js'].client;
+      var J = window.spirit.requireScript('spirit/job/script.js') && window.spirit.requireScript('spirit/job/script.js').client;
       JOBS.forEach(function (id) {
         var j = J && typeof J.job === 'function' ? J.job(id) : null;
         var left = !!J && typeof J.aliveFor === 'function' ? J.aliveFor(id) : 0;
@@ -94,7 +89,8 @@
       });
     }
     function readFaces() {
-      var F = ANSWER['spirit/fs/script.js'];
+      var F = window.spirit.requireScript('spirit/fs/script.js');
+      if (F instanceof Error) F = null;
       JOBS.forEach(function (id) {
         Promise.resolve(F.loadFile(S.appParts(S.slashedPath(id)).manifest)).then(function (text) {
           var m = null;
@@ -107,13 +103,13 @@
     }
     parts.then(function () {
       if (gone) return;
-      var D = ANSWER['spirit/app/testicle/script.js'].client;
-      Promise.resolve(ANSWER['spirit/app/testicle/script.js'].preferences({})).then(function (p) { if (!gone) D.preferences.keep(p && p.preferences); }, function () {});
+      var D = window.spirit.requireScript('spirit/app/testicle/script.js').client;
+      Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js').preferences({})).then(function (p) { if (!gone) D.preferences.keep(p && p.preferences); }, function () {});
       draw();
       release = D.monitor.watch(draw);
       drawMode(D.preferences.get());
       releaseMode = D.preferences.watch(drawMode);
-      var J = ANSWER['spirit/job/script.js'] && ANSWER['spirit/job/script.js'].client;
+      var J = window.spirit.requireScript('spirit/job/script.js') && window.spirit.requireScript('spirit/job/script.js').client;
       if (J && typeof J.watch === 'function') releaseJobs = J.watch(function () { drawJobs(); });
       readFaces();
     }, function () {});

@@ -50,7 +50,7 @@ test.run("the bundle list runs on a bare window with the page's real data set", 
     if (recording) required.push(String(p));
     if (p === 'spirit/bundle/script.js' && !ran) { ran = true; recording = false; try { bundleBranch.client = PAGE_LOAD.runAsPage('spirit/bundle/client/script.js'); } finally { recording = true; } }
     if (STANDS[p] && !STANDS[p].done) { STANDS[p].done = true; STANDS[p]((global.window.spirit.element = global.window.spirit.element || {})); }
-    return Promise.resolve(p === 'spirit/bundle/script.js' ? bundleBranch : p === 'spirit/client/script.js' ? DATA : standIn(p));
+    return (p === 'spirit/bundle/script.js' ? bundleBranch : p === 'spirit/client/script.js' ? DATA : standIn(p));
   };
   PAGE_LOAD.runAsPage(FILE);
   await settle();

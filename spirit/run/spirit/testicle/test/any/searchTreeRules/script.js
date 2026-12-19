@@ -73,7 +73,7 @@ test.run('each search\'s selector draws its own list.js', 0.4, function () {
     const dir = SEARCH + '/' + n; const c = code(selectorOf(n)) + '\n' + (isFile(dir + '/selector/script.js') ? code(dir + '/selector/script.js') : '');
     const listPath = dir + '/list/script.js';
     const asked = new RegExp("['\"]" + listPath.replace(/\//g, '\\/').replace(/\./g, '\\.') + "['\"]").test(c);
-    const viaAnswer = new RegExp("\\[['\"]" + listPath.replace(/\//g, '\\/').replace(/\./g, '\\.') + "['\"]\\]\\.create\\(").test(c) || /\b(list|L)\.create\(/.test(c);
+    const viaAnswer = new RegExp("(?:\\[|requireScript\\()['\"]" + listPath.replace(/\//g, '\\/').replace(/\./g, '\\.') + "['\"](?:\\]|\\))\\.create\\(").test(c) || /\b(list|L)\.create\(/.test(c);
     return !(asked && viaAnswer);
   });
 }, test.limit.quick);

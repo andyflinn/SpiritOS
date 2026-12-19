@@ -1,18 +1,12 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/provider/offer/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var BRANCH = 'spirit/provider/offer/script.js';
   var API = 'spirit/api/openaichat';
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/glyph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); }
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/provider/offer/row/script.js', 'spirit/element/search/provider/offer/detail/script.js',
     'spirit/element/panel/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/icon/script.js', 'spirit/element/search/provider/script.js', BRANCH]
-    .map(function (p) { return keepAnswer(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
+    .map(function (p) { return window.spirit.requireScript(p); }).concat([Promise.resolve(window.spirit.readyPromise)]));
 
   function iconPick(host, changed) {
     var at = document.createElement('span');
@@ -22,7 +16,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function make(v) {
       if (picker) picker.destroy();
       held = String(v || '');
-      picker = ANSWER['spirit/element/search/icon/script.js'].create(at, { value: held, placeholder: 'icon' });
+      picker = window.spirit.requireScript('spirit/element/search/icon/script.js').create(at, { value: held, placeholder: 'icon' });
       picker.addEventListener('change', function () { held = String(picker.value || ''); if (changed) changed(held); });
     }
     make('');
@@ -37,7 +31,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         var ask = { text: String((args && args.text) || '').trim() };
         if (api) ask.api = api;
         if (provider) ask.provider = provider;
-        return ANSWER[BRANCH].search(ask).then(function (got) {
+        return window.spirit.requireScript(BRANCH).search(ask).then(function (got) {
           return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };
         });
       },
@@ -50,12 +44,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     if (!o.ofApi) {
       var holder = document.createElement('span');
       holder.value = '';
-      var handle = ANSWER[BRANCH].client.handle('rows');
+      var handle = window.spirit.requireScript(BRANCH).client.handle('rows');
       function firstOfItsApi(r) {
         var mine = String(r.id || r.key);
         return handle.rows().every(function (x) { return x.api !== r.api || String(x.id || x.key) >= mine; }) ? 1 : 0;
       }
-      var apis = ANSWER['spirit/element/search/script.js'].create(holder, {
+      var apis = window.spirit.requireScript('spirit/element/search/script.js').create(holder, {
         search: narrowed({}).search, data: handle, branch: BRANCH, verb: 'search', args: function (text) { return { text: text }; },
         filters: [{ name: 'once', when: function () { return false; }, test: function (r) { return r && r.api ? firstOfItsApi(r) : 0; } }],
         face: 'dropdown', placeholder: 'all apis', all: 'all apis',
@@ -69,7 +63,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       selectors.push({ name: 'api', element: holder, test: function (r) { return r && (!holder.value || r.api === holder.value) ? 1 : 0; } });
     }
     if (!o.provider) {
-      var root = ANSWER['spirit/element/search/provider/script.js'].create(document.createElement('span'), { placeholder: 'all providers', all: 'all providers', ofApi: o.ofApi });
+      var root = window.spirit.requireScript('spirit/element/search/provider/script.js').create(document.createElement('span'), { placeholder: 'all providers', all: 'all providers', ofApi: o.ofApi });
       made.push(root);
       selectors.push({ name: 'provider', element: root, test: function (r) { return r && (!root.value || r.provider === root.value) ? 1 : 0; } });
     }
@@ -78,8 +72,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   function drop(host, o) {
     var mine = narrowed(o);
     var theirs = usersFilters(o);
-    var list = ANSWER['spirit/element/search/script.js'].create(host, {
-      search: mine.search, filters: mine.filters, selectors: theirs.selectors, data: ANSWER[BRANCH].client.handle('rows'), branch: BRANCH, verb: 'search',
+    var list = window.spirit.requireScript('spirit/element/search/script.js').create(host, {
+      search: mine.search, filters: mine.filters, selectors: theirs.selectors, data: window.spirit.requireScript(BRANCH).client.handle('rows'), branch: BRANCH, verb: 'search',
       args: function (text) { return { text: text }; },
       face: 'dropdown', placeholder: o.placeholder || 'choose a pairing…', all: o.all,
       columns: [{ field: 'icon', label: '' }, { field: 'label', label: 'Pairing', sort: 'text' }],
@@ -98,9 +92,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var theirs = usersFilters(o);
     host.innerHTML = '<div data-offers="list" class="fill" style="overflow:hidden"></div>';
     var box = host.firstElementChild;
-    var stack = typeof o.open === 'function' ? null : ANSWER['spirit/element/panel/script.js'].create(host, box);
+    var stack = typeof o.open === 'function' ? null : window.spirit.requireScript('spirit/element/panel/script.js').create(host, box);
     var openOver = typeof o.open === 'function' ? o.open : function (k, spec) { return stack.open(k, spec); };
-    var form = ANSWER['spirit/element/rowForm/script.js'].create(box, { icon: '➕', button: 'Add', press: function () { return add(); } });
+    var form = window.spirit.requireScript('spirit/element/rowForm/script.js').create(box, { icon: '➕', button: 'Add', press: function () { return add(); } });
     var named = document.createElement('span');
     named.textContent = api;
     form.span.appendChild(named);
@@ -115,7 +109,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     }
     var icon = iconPick(form.span);
     var label = field('label', 14);
-    ANSWER['spirit/element/fieldInput/script.js'].attach(label, 'spirit/type/string/label/script.js');
+    window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(label, 'spirit/type/string/label/script.js');
     var said = document.createElement('div');
     said.className = 'job-manifest-note';
     said.style.overflow = 'hidden';
@@ -129,7 +123,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
     function add() {
       say(null);
-      return ANSWER[BRANCH].add({ api: api, provider: provider, icon: icon.value(), label: label.value }).then(function () {
+      return window.spirit.requireScript(BRANCH).add({ api: api, provider: provider, icon: icon.value(), label: label.value }).then(function () {
         icon.clear();
         label.value = '';
         list.refresh();
@@ -140,16 +134,16 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       if (!id) return;
       var layer = null;
       Promise.resolve(openOver('offer/' + id, { icon: String(row.icon || '🔗'), label: String(row.label || ''), fill: function (into) {
-        return ANSWER['spirit/element/search/provider/offer/detail/script.js'].create(into, {
+        return window.spirit.requireScript('spirit/element/search/provider/offer/detail/script.js').create(into, {
           id: id,
           title: function (t) { if (layer) layer.set(t); },
           close: function () { if (layer) layer.hide(); },
         });
       } })).then(function (l) { layer = l; });
     }
-    var list = ANSWER['spirit/element/search/script.js'].create(listBox, {
+    var list = window.spirit.requireScript('spirit/element/search/script.js').create(listBox, {
       search: mine.search,
-      data: ANSWER[BRANCH].client.handle('rows'),
+      data: window.spirit.requireScript(BRANCH).client.handle('rows'),
       branch: BRANCH,
       verb: 'search',
       args: function (text) { return { text: text }; },
@@ -162,7 +156,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       ],
       filters: mine.filters,
       selectors: theirs.selectors,
-      element: function (row) { return ANSWER['spirit/element/search/provider/offer/row/script.js'].create(row, { say: say }); },
+      element: function (row) { return window.spirit.requireScript('spirit/element/search/provider/offer/row/script.js').create(row, { say: say }); },
       details: openOne,
       empty: '(no pairings)',
     });

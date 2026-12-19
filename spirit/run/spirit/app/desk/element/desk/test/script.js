@@ -200,14 +200,14 @@ function deskWorld(goal, items) {
       required.push(rel);
       const run = Object.prototype.hasOwnProperty.call(REAL, rel) ? REAL[rel] : '';
       if (run && !ran[run]) { ran[run] = true; ran[run] = PAGE_LOAD.runAsPage(path.join(RUN, run), win); }
-      if (rel === 'spirit/client/script.js') return Promise.resolve(ran[run]);
+      if (rel === 'spirit/client/script.js') return (ran[run]);
       const b = /^spirit\/(app\/)?([^/]+)\/api\.js$/.exec(String(rel)) || /^spirit\/(app\/)([^/]+)\/script\.js$/.exec(String(rel));
       const bn = b ? (b[1] ? SPIRIT.dottedPath('spirit/app/' + b[2]) : b[2]) : '';
       const fresh = /\/script\.js$/.test(String(rel));
-      if (b) return Promise.resolve(new Proxy({}, { get: function (t2, rest) { const reads = run && ran[run] !== true ? ran[run] : null; if (rest === 'data') return fresh ? undefined : reads; if (rest === 'client') return fresh ? reads : undefined; return rest === 'then' ? undefined : function (args) { return api.verb(bn + '.' + String(rest), args); }; } }));
+      if (b) return (new Proxy({}, { get: function (t2, rest) { const reads = run && ran[run] !== true ? ran[run] : null; if (rest === 'data') return fresh ? undefined : reads; if (rest === 'client') return fresh ? reads : undefined; return rest === 'then' ? undefined : function (args) { return api.verb(bn + '.' + String(rest), args); }; } }));
       const keys = rel.replace(/\.js$/, '').split('/'); if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
       const at = keys.reduce(function (o, k) { return o == null ? undefined : o[k]; }, STOOD);
-      return Promise.resolve(at && (typeof at === 'object' || typeof at === 'function') ? at : {});
+      return (at && (typeof at === 'object' || typeof at === 'function') ? at : new (vm.runInContext('Error', win))(rel + ' could not be loaded: no stand-in'));
     },
     readyPromise: Promise.resolve({}),
     callOutcome: function (p) { return p; } };

@@ -44,9 +44,9 @@ function world(join) {
     escapeHtml: function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); },
     readyPromise: Promise.resolve({}),
     requireScript: function (p) {
-      if (p === 'spirit/job/script.js') return Promise.resolve({ client: jobs });
-      if (p === 'spirit/fs/script.js') return Promise.resolve({ loadFile: function () { return Promise.reject(new Error('no file is handed to the join list')); } });
-      return Promise.resolve({});
+      if (p === 'spirit/job/script.js') return ({ client: jobs });
+      if (p === 'spirit/fs/script.js') return ({ loadFile: function () { return Promise.reject(new Error('no file is handed to the join list')); } });
+      return ({});
     },
   };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: ['spirit/element/joinSteps/script.js', SUBJECT] });

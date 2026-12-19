@@ -161,10 +161,10 @@ test.run('list.js and row.js place the agent app\'s model list and model row ele
   const ran = {};
   global.window.spirit.requireScript = function (p) {
     made.required.push(String(p));
-    if (p === 'spirit/client/script.js') return Promise.resolve(STORE);
+    if (p === 'spirit/client/script.js') return (STORE);
     const branchOf = (/^(spirit\/(?:app\/)?[^/]+)\/script\.js$/.exec(String(p)) || [])[1];
     if (branchOf && !ran[branchOf] && fs.existsSync(path.join(RUN, branchOf, 'client', 'script.js'))) { ran[branchOf] = true; PAGE_LOAD.runAsPage(path.join(RUN, branchOf, 'client', 'script.js')); }
-    return Promise.resolve(Object.prototype.hasOwnProperty.call(ANSWERS, p) ? ANSWERS[p] : {});
+    return (Object.prototype.hasOwnProperty.call(ANSWERS, p) ? ANSWERS[p] : {});
   };
   SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
   STORE = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'client', 'script.js'));

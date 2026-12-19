@@ -577,13 +577,16 @@ const fam = function (name) {
     return name === 'desk' && verb === 'items' ? { search: function (args) { asked.push({ name: 'desk.items.search', args: args }); return Promise.resolve({ ok: true, items: [] }); } } : at;
   } });
 };
+let realRequire = null;
 test.run('typing asks search of the branch at its api path', 0.2, async function () {
   asked = [];
   refuse = null;
   bound = [];
   SP = window.spirit;
   SP.readyPromise = Promise.resolve(SP);
-  SP.requireScript = function (p) { bound.push(p); return Promise.resolve(fam(/^spirit\/app\/([^/]+)\//.exec(p)[1])); };
+  realRequire = realRequire || SP.requireScript;
+  const ownRequire = realRequire;
+  SP.requireScript = function (p) { const m = /^spirit\/app\/([^/]+)\//.exec(p); if (!m) return ownRequire.apply(this, arguments); bound.push(p); return fam(m[1]); };
   SP.callOutcome = function (c) {
     return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; },
       function (e) { return { status: (e && e.status) || 0, body: (e && e.body) || null }; });
@@ -642,7 +645,7 @@ test.run('with neither a source nor an api and verb it asks nobody', 0.2, async 
 test.run('with nothing to show it shows its empty words', 0.2, function () {
   Ln.destroy();
   delete SP.readyPromise;
-  delete SP.requireScript;
+  SP.requireScript = realRequire;
   delete SP.callOutcome;
   c2 = container();
   PS.create(c2, { data: branchOf([]), empty: 'No one.' });
@@ -933,7 +936,7 @@ test.run('over the real spirit.client, two rows filed apart in the branch but sh
   window.spirit.client = undefined;
   try { PAGE_LOAD.runAsPage('spirit/client/script.js'); } catch (e) { return false; }
   const hadRequire = Object.prototype.hasOwnProperty.call(window.spirit, 'requireScript') ? window.spirit.requireScript : undefined;
-  window.spirit.requireScript = function (p) { return p === 'spirit/client/script.js' ? Promise.resolve(window.spirit.client) : Promise.reject(new Error('no stand-in for ' + p)); };
+  window.spirit.requireScript = function (p) { return p === 'spirit/client/script.js' ? (window.spirit.client) : (new Error('no stand-in for ' + p)); };
   let ranGrant = true, X = null;
   const hadGrant = Object.prototype.hasOwnProperty.call(window.spirit, 'grant') ? window.spirit.grant : undefined;
   try { X = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'grant', 'client', 'script.js')); } catch (e) { ranGrant = false; }
@@ -1078,8 +1081,8 @@ async function publishedRemote(face) {
   D.makeStore(reads, id, function () { return {}; });
   const had = window.spirit.requireScript;
   window.spirit.requireScript = function (p) {
-    if (p === file) return Promise.resolve({ client: reads, verbs: ["remote"] });
-    return p === "spirit/client/script.js" ? Promise.resolve(D) : Promise.reject(new Error("no stand-in for " + p));
+    if (p === file) return ({ client: reads, verbs: ["remote"] });
+    return p === "spirit/client/script.js" ? (D) : (new Error("no stand-in for " + p));
   };
   const item = function (k) { return { key: k, label: JSON.stringify({ key: k, label: k }) }; };
   const says = function (keys) { D.takeJob({ id: id, module: id, app: { remote: { current: "here", items: keys.map(function (k) { return { key: k, label: k }; }), more: false } } }); };

@@ -31,7 +31,7 @@ function world() {
   global.window.spirit.requireScript = function (p) {
     W.required.push(String(p));
     if (W.held) return W.held.promise.then(function () { return answerOf(p); });
-    return Promise.resolve(answerOf(p));
+    return (answerOf(p));
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
 }

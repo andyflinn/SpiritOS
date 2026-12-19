@@ -1,16 +1,10 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/fieldInput/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/selector/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/list/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeEditor/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/branch/selector/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/contact/list/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/codeEditor/script.js');
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/search/branch/selector/script.js', 'spirit/element/search/contact/list/script.js', 'spirit/element/codeEditor/script.js', 'spirit/element/fieldInput/script.js']
     .map(function (p) { return S.requireScript(p); }));
@@ -121,7 +115,8 @@
             (f.type === 'json' ? '</textarea>' : '') + '</label>';
         }).join('') +
         '<button type="button" data-is="call">call</button>';
-      var FI = ANSWER['spirit/element/fieldInput/script.js'];
+      var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
+      if (FI instanceof Error) FI = null;
       Array.prototype.forEach.call(form.querySelectorAll('[data-is-field]'), function (x) {
         if (x.type === 'checkbox') return;
         if (x.type === 'number') { x.maxLength = 32; return; }
@@ -147,8 +142,8 @@
       var line = part('line');
       var hold = document.createElement('span');
       line.appendChild(hold);
-      var pick = branchPick = ANSWER['spirit/element/search/branch/selector/script.js'].create(line, { branchPlaceholder: 'choose a branch…' });
-      picker = ANSWER['spirit/element/search/contact/list/script.js'].create(hold, {
+      var pick = branchPick = window.spirit.requireScript('spirit/element/search/branch/selector/script.js').create(line, { branchPlaceholder: 'choose a branch…' });
+      picker = window.spirit.requireScript('spirit/element/search/contact/list/script.js').create(hold, {
         face: 'dropdown',
         placeholder: 'self (this node)',
         all: 'self (this node)',
@@ -161,7 +156,7 @@
           pick.load(function (branch) { return treeOf(party, branch); }, party.key || 'self');
         },
       });
-      Promise.resolve(ANSWER['spirit/element/codeEditor/script.js'].create(part('reply'), { mode: 'read', text: '', path: 'reply.json' }))
+      Promise.resolve(window.spirit.requireScript('spirit/element/codeEditor/script.js').create(part('reply'), { mode: 'read', text: '', path: 'reply.json' }))
         .then(function (view) { if (!gone) reply = view; }, function () {  });
       pick.addEventListener('tree', function () {
         var tree = pick.tree;

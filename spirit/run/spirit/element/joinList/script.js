@@ -1,12 +1,6 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/job/script.js','spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   function relaysOf(c, name) {
     function said(e) { return { status: (e && e.status) || 0, text: '', body: (e && e.body) || { ok: false, error: String((e && e.message) || e) } }; }
     return Promise.resolve(c.search({ q: '*', relay: true, keep: true })).then(function (s) {
@@ -23,12 +17,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       });
     }, said);
   }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/joinSteps/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/joinForm/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/list/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/joinSteps/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/joinForm/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/contact/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/contact/list/script.js');
   var S = window.spirit = window.spirit || {};
   var STEPS_OWN = [
     { until: 'email', name: 'Join', icon: '✉️', text: 'Join a relay with your email, or add your email to the relay you are on.' },
@@ -61,7 +55,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
     function mark(glyph) { return '<span data-icon="' + glyph + '">' + glyph + '</span>'; }
     function icons() {
-      var I = ANSWER['spirit/element/icon/script.js'];
+      var I = window.spirit.requireScript('spirit/element/icon/script.js');
+      if (I instanceof Error) I = null;
       if (!I || typeof I.create !== 'function') return;
       Array.prototype.forEach.call(host.querySelectorAll('[data-icon]'), function (p) {
         if (p.querySelector('.shell-icon')) return;
@@ -70,7 +65,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       });
     }
     function where() {
-      var J = ANSWER['spirit/element/joinSteps/script.js'];
+      var J = window.spirit.requireScript('spirit/element/joinSteps/script.js');
+      if (J instanceof Error) J = null;
       if (!J || !job || !steps) return null;
       var facts = J.fromJob(job, false);
       var open = J.current(steps, facts);
@@ -113,11 +109,11 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       }, function () { relays = []; }).then(function () { if (!gone) then(); });
     }
     function form(step, box, facts) {
-      if (step.until === 'email' && ANSWER['spirit/element/joinForm/script.js']) {
-        withRelays(function () { if (host.contains(box)) made.push(ANSWER['spirit/element/joinForm/script.js'].create(box, { relays: relays })); });
+      if (step.until === 'email' && window.spirit.requireScript('spirit/element/joinForm/script.js')) {
+        withRelays(function () { if (host.contains(box)) made.push(window.spirit.requireScript('spirit/element/joinForm/script.js').create(box, { relays: relays })); });
         return;
       }
-      var list = ANSWER['spirit/element/search/script.js'] && ANSWER['spirit/element/search/contact/script.js'] && ANSWER['spirit/element/search/contact/list/script.js'];
+      var list = window.spirit.requireScript('spirit/element/search/script.js') && window.spirit.requireScript('spirit/element/search/contact/script.js') && window.spirit.requireScript('spirit/element/search/contact/list/script.js');
       if (step.until === 'contact' && list) {
         box.innerHTML = '<div class="join-find-list"></div><div class="job-manifest-note join-find-said"></div>';
         made.push(list.create(box.querySelector('.join-find-list'), {

@@ -101,8 +101,8 @@ function load(w) {
       const m = /^spirit\/(.+)\/api\.js$/.exec(String(p));
       const companion = m ? 'spirit/' + m[1] + '/data.js' : '';
       if (companion && fs.existsSync(path.join(RUN, companion))) w.rows[p] = PAGE_LOAD.runAsPage(path.join(RUN, companion));
-      if (p === AGENT_BRANCH) return Promise.resolve(w.branch);
-      return Promise.resolve(Object.prototype.hasOwnProperty.call(w.stands, p) ? w.stands[p] : {});
+      if (p === AGENT_BRANCH) return (w.branch);
+      return (Object.prototype.hasOwnProperty.call(w.stands, p) ? w.stands[p] : {});
     } } };
   global.window.spirit.readyPromise = Promise.resolve(Object.assign(Object.create(global.window.spirit), { agent: w.branch }));
   global.spirit = global.window.spirit;
@@ -358,7 +358,7 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
   const w3 = world();
   const required = [];
   const def3 = load(w3);
-  global.window.spirit.requireScript = function (p) { required.push(String(p)); return Promise.resolve(p === 'spirit/element/workBench/script.js' ? w3.workBench : p === 'spirit/element/tabContainer/script.js' ? w3.tabContainer : {}); };
+  global.window.spirit.requireScript = function (p) { required.push(String(p)); return (p === 'spirit/element/workBench/script.js' ? w3.workBench : p === 'spirit/element/tabContainer/script.js' ? w3.tabContainer : {}); };
   def3.create(box('app3')); await settle();
   return required.indexOf('spirit/element/workBench/script.js') !== -1 && w3.created.length === 1 ? true : false;
 }, test.limit.quick);
@@ -380,7 +380,7 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
 
   const fs = require('fs');
   const path = require('path');
-  const RUN = spirit.runRoot;
+  const RUN = SPIRIT.runRoot;
   const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
   const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -635,7 +635,7 @@ async function tabOpens(kind, row) {
   const fs = require('fs');
   const path = require('path');
   const vm = require('vm');
-  const RUN = spirit.runRoot;
+  const RUN = SPIRIT.runRoot;
   const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
   const FILE = path.join(spirit.runRoot, 'spirit/app/agent/element/script.js');
@@ -786,12 +786,12 @@ async function tabOpens(kind, row) {
         if (rel === 'spirit/app/agent/script.js') {
           const cl = 'spirit/app/agent/client/script.js';
           if (!loaded[cl]) loaded[cl] = PAGE_LOAD.runAsPage(path.join(RUN, cl), win);
-          return Promise.resolve(branch);
+          return (branch);
         }
-        if (REAL.indexOf(rel) !== -1) { if (!Object.prototype.hasOwnProperty.call(loaded, rel) || loaded[rel] === true) loaded[rel] = PAGE_LOAD.runAsPage(path.join(RUN, rel), win); return Promise.resolve(loaded[rel]); }
+        if (REAL.indexOf(rel) !== -1) { if (!Object.prototype.hasOwnProperty.call(loaded, rel) || loaded[rel] === true) loaded[rel] = PAGE_LOAD.runAsPage(path.join(RUN, rel), win); return (loaded[rel]); }
         const keys = rel.replace(/\.js$/, '').split('/'); if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
         const at = keys.reduce(function (o, k) { return o == null ? undefined : o[k]; }, STOOD);
-        return Promise.resolve(at && (typeof at === 'object' || typeof at === 'function') ? at : {});
+        return (at && (typeof at === 'object' || typeof at === 'function') ? at : {});
       },
     };
     win.spirit.readyPromise = Promise.resolve(win.spirit);

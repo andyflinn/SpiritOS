@@ -1,18 +1,13 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var face = keepAnswer('spirit/element/introSpector/script.js');
+  var face = window.spirit.requireScript('spirit/element/introSpector/script.js');
+  if (face instanceof Error) face = null;
   module.exports = {
     create: function (container, options) {
       var made = null;
       var gone = false;
-      Promise.resolve(face).then(function () { if (!gone) made = ANSWER['spirit/element/introSpector/script.js'].create(container, options); });
+      Promise.resolve(face).then(function () { if (!gone) made = window.spirit.requireScript('spirit/element/introSpector/script.js').create(container, options); });
       return { destroy: function () { gone = true; if (made) made.destroy(); made = null; } };
     },
   };

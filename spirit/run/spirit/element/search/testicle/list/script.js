@@ -1,24 +1,17 @@
 'use strict';
 (function () {
-var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/testicle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () {  }); });
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
+['spirit/app/testicle/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
+function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/suite/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/file/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/path/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/testicleWords/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/testicle/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/suite/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/file/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/path/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/testicleWords/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/testicle/row/script.js');
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/testicle/row/script.js', 'spirit/element/search/file/script.js',
-    'spirit/element/search/suite/script.js', 'spirit/app/testicle/script.js', 'spirit/element/testicleWords/script.js'].map(function (p) { return S.requireScript(p); }).concat([keepAnswer('spirit/app/testicle/script.js')]));
+    'spirit/element/search/suite/script.js', 'spirit/app/testicle/script.js', 'spirit/element/testicleWords/script.js'].map(function (p) { return S.requireScript(p); }).concat([window.spirit.requireScript('spirit/app/testicle/script.js')]));
   parts.catch(function () {});
 
   function rowOfItem(i) {
@@ -37,7 +30,8 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   }
   function production(row) {
     var p = String((row && row.path) || '');
-    var P = ANSWER['spirit/path/script.js'];
+    var P = window.spirit.requireScript('spirit/path/script.js');
+    if (P instanceof Error) P = null;
     return !!P && P.isProduction(p);
   }
   var HELD_MAX = 100;
@@ -62,7 +56,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       suiteList = null;
       suiteSel.innerHTML = '';
       suiteSel.value = '';
-      suiteList = ANSWER['spirit/element/search/suite/script.js'].create(suiteSel, {
+      suiteList = window.spirit.requireScript('spirit/element/search/suite/script.js').create(suiteSel, {
         script: scriptSel.value, face: 'dropdown', placeholder: 'all suites', all: 'all suites',
         pick: function (row) { suiteSel.value = row && row.suite ? String(row.suite) : ''; changed(suiteSel); },
       });
@@ -81,17 +75,17 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
         return a;
       };
       var ask = function (args) {
-        return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['testicle.search'](Object.assign({}, args))).then(function (b) {
+        return Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')['testicle.search'](Object.assign({}, args))).then(function (b) {
           data.keep('testicle', rowsOf(b));
           return { items: (b && b.items) || [], more: !!(b && b.more) };
         });
       };
-      scriptList = ANSWER['spirit/element/search/file/script.js'].create(scriptSel, {
+      scriptList = window.spirit.requireScript('spirit/element/search/file/script.js').create(scriptSel, {
         face: 'dropdown', accept: production, flat: true, placeholder: 'all scripts', all: 'all scripts',
         pick: function (row, key) { scriptSel.value = row && key ? String(key) : ''; drawSuites(); changed(scriptSel); },
       });
       drawSuites();
-      list = ANSWER['spirit/element/search/script.js'].create(container.firstElementChild, {
+      list = window.spirit.requireScript('spirit/element/search/script.js').create(container.firstElementChild, {
         data: data.handle('testicle'),
         face: o.face === 'dropdown' ? 'dropdown' : 'pane',
         search: function (args) {
@@ -110,7 +104,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
         filters: [
           { name: 'current', when: function () { return false; }, test: function (row) { return row && row.current === true ? 1 : 0; } },
           { name: 'result', multi: true, keepOne: true, off: ['green'],
-            choices: [{ value: 'red', icon: ANSWER['spirit/element/testicleWords/script.js'].result(false), word: 'red' }, { value: 'green', icon: ANSWER['spirit/element/testicleWords/script.js'].result(true), word: 'green' }],
+            choices: [{ value: 'red', icon: window.spirit.requireScript('spirit/element/testicleWords/script.js').result(false), word: 'red' }, { value: 'green', icon: window.spirit.requireScript('spirit/element/testicleWords/script.js').result(true), word: 'green' }],
             test: function (row, off) { var o2 = off || {}; return row && (row.verified ? !o2.green : !o2.red) ? 1 : 0; } },
         ],
         selectors: [
@@ -119,7 +113,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
         ],
         order: function (a, b) { return (a.verified ? 1 : 0) - (b.verified ? 1 : 0) || Number(b.severity || 0) - Number(a.severity || 0); },
         most: HELD_MAX,
-        element: function (row) { return ANSWER['spirit/element/search/testicle/row/script.js'].create(row); },
+        element: function (row) { return window.spirit.requireScript('spirit/element/search/testicle/row/script.js').create(row); },
         pick: function (row, key) { if (row && typeof o.pick === 'function') o.pick(row, key); },
         empty: 'No test matches.',
       });

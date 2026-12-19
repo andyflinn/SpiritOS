@@ -67,7 +67,7 @@ test.run('script.js loads as spirit.js runs it on a page: its text run with modu
   try {
     const m = { exports: {} };
     W.asked = [];
-    const asker = { requireScript: function (p) { W.asked.push(String(p)); return Promise.resolve({}); } };
+    const asker = { requireScript: function (p) { W.asked.push(String(p)); return ({}); } };
     new Function('module', 'exports', 'window', 'spirit', fs.readFileSync(FILE, 'utf8'))(m, m.exports, { spirit: asker }, asker);
     W.api = m.exports;
   } catch (e) { return false; }

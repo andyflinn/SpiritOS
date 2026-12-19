@@ -1,13 +1,7 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/grant/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/grant/row/script.js');
   if (window.spirit.requireScript) ['spirit/element/search/script.js', 'spirit/element/search/grant/row/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
 
   function create(host, opts) {
@@ -27,7 +21,7 @@
         return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };
       });
     }
-    var list = ANSWER['spirit/element/search/script.js'].create(host, {
+    var list = window.spirit.requireScript('spirit/element/search/script.js').create(host, {
       search: search,
       data: g.branch,
       verb: 'search',
@@ -40,7 +34,7 @@
         { field: 'path', label: 'Path', sort: 'text' },
         { field: 'revoke', label: '', width: '6em', align: 'right' },
       ],
-      element: function (row) { return ANSWER['spirit/element/search/grant/row/script.js'].create(row, { grants: g }); },
+      element: function (row) { return window.spirit.requireScript('spirit/element/search/grant/row/script.js').create(row, { grants: g }); },
       filters: o.filters,
       selectors: o.selectors,
       empty: o.empty || 'No grant matches.',

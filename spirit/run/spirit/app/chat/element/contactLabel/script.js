@@ -6,7 +6,7 @@
   var asking = Object.create(null);
   function nameFor(key) {
     if (!asking[key]) {
-      asking[key] = spirit.readyPromise.then(function () { return spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.get({ key: key }); }).then(function (body) {
+      asking[key] = spirit.readyPromise.then(function () { return spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { if (s instanceof Error) throw s; return s.get({ key: key }); }).then(function (body) {
         var person = body && body.person;
         if (person && typeof person.caption === 'string') known[key] = person.caption;
         return known[key] || '';
@@ -52,10 +52,11 @@
       var name = String(typed || '').trim();
       if (!name) return;
       Promise.resolve(spirit.requireScript('spirit/type/string/label/script.js')).then(function (L) {
+        if (L instanceof Error) { why.textContent = L.message; return; }
         var bad = '';
         try { L.isValid(name); } catch (e) { bad = (e && e.message) || 'not a label'; }
         if (bad) { why.textContent = bad; return; }
-        spirit.readyPromise.then(function () { return spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.label({ publicKey: key, myLabel: name }); }).then(function (body) {
+        spirit.readyPromise.then(function () { return spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { if (s instanceof Error) throw s; return s.label({ publicKey: key, myLabel: name }); }).then(function (body) {
           caption = (body && typeof body.caption === 'string') ? body.caption : name;
           known[key] = caption;
           close();
@@ -71,7 +72,7 @@
       editing.className = 'contact-label-input';
       editing.value = caption;
       var input = editing;
-      Promise.resolve(spirit.requireScript('spirit/element/fieldInput/script.js')).then(function (FI) { if (editing === input) FI.attach(input, 'spirit/type/string/label/script.js'); }, function (e) { why.textContent = unloaded('spirit/element/fieldInput/script.js', e); });
+      Promise.resolve(spirit.requireScript('spirit/element/fieldInput/script.js')).then(function (FI) { if (FI instanceof Error) { why.textContent = FI.message; return; } if (editing === input) FI.attach(input, 'spirit/type/string/label/script.js'); }, function (e) { why.textContent = unloaded('spirit/element/fieldInput/script.js', e); });
       editing.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') {
           if (event.preventDefault) event.preventDefault();

@@ -1,20 +1,13 @@
 'use strict';
 (function () {
-var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/desk/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () {  }); });
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
+['spirit/app/desk/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
+function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }
 
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/string/label/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/time/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeEditor/script.js');
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/desk/script.js')).catch(function () {});
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/type/string/label/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/time/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/codeEditor/script.js');
+if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/desk/script.js')).catch(function () {});
 function ddInstance() {
 var ddRoot = null;
 function ddEl(id) { return ddRoot ? ddRoot.querySelector('#' + id) : null; }
@@ -71,12 +64,12 @@ function ddWrite(verb, args) {
 function ddPress(what) { return ddWrite('press.' + String(what).replace(/-/g, '.'), { id: ddId }); }
 
 var ddParts = Promise.resolve(typeof spirit !== 'undefined' && spirit.requireScript
-  ? Promise.all([keepAnswer('spirit/element/armingButton/script.js'), keepAnswer('spirit/element/fieldInput/script.js')]) : null);
+  ? Promise.all([window.spirit.requireScript('spirit/element/armingButton/script.js'), window.spirit.requireScript('spirit/element/fieldInput/script.js')]) : null);
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/app/desk/type/string/box/script.js'); }
 function ddArming() {
   return ddParts.then(function () {
-    var A = typeof window !== 'undefined' && ANSWER['spirit/element/armingButton/script.js'];
-    var F = typeof window !== 'undefined' && ANSWER['spirit/element/fieldInput/script.js'];
+    var A = typeof window !== 'undefined' && window.spirit.requireScript('spirit/element/armingButton/script.js');
+    var F = typeof window !== 'undefined' && window.spirit.requireScript('spirit/element/fieldInput/script.js');
     var say = ddEl('dd-say');
     if (F && say && !say.getAttribute('data-held')) { F.attach(say, 'spirit/type/string/paragraph/script.js'); say.setAttribute('data-held', 'paragraph'); }
     var myName = ddEl('dd-name');
@@ -112,7 +105,7 @@ function ddSecondPress(b) {
 }
 
 var ddBenchParts = typeof spirit !== 'undefined' && spirit.requireScript
-  ? Promise.all([keepAnswer('spirit/element/workBench/script.js'), keepAnswer('spirit/element/icon/script.js')])
+  ? Promise.all([window.spirit.requireScript('spirit/element/workBench/script.js'), window.spirit.requireScript('spirit/element/icon/script.js')])
   : Promise.resolve(null);
 var ddBench = null;
 var ddBenchBoxes = {};
@@ -149,13 +142,15 @@ function ddFrame() {
   ddReviewParts.then(function (parts) { if (parts) ddMakeReview(n); }, function () {  });
 }
 var ddReviewParts = typeof spirit !== 'undefined' && spirit.requireScript
-  ? Promise.all([keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/element/table/list/script.js')])
+  ? Promise.all([window.spirit.requireScript('spirit/element/rowForm/script.js'), window.spirit.requireScript('spirit/element/table/list/script.js')])
   : Promise.resolve(null);
 function ddDropReview() {  }
 function ddReviewSay(text) { var said = ddEl('dd-review-said'); if (said) said.textContent = text; }
 function ddMakeReview(n) {
-  var R = ANSWER['spirit/element/rowForm/script.js'];
-  var T = ANSWER['spirit/element/table/list/script.js'];
+  var R = window.spirit.requireScript('spirit/element/rowForm/script.js');
+  if (R instanceof Error) R = null;
+  var T = window.spirit.requireScript('spirit/element/table/list/script.js');
+  if (T instanceof Error) T = null;
   var row = ddEl('dd-review-row');
   if (n !== ddFrameN || !R || typeof R.create !== 'function' || !T || typeof T.whenBranch !== 'function' || !row || row.firstChild) return;
   R.create(row, { icon: '🔦', button: 'Review', press: function () { return ddReview(); } });
@@ -186,11 +181,13 @@ function ddReview() {
   });
 }
 var ddAddParts = typeof spirit !== 'undefined' && spirit.requireScript
-  ? Promise.all([keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/element/fieldInput/script.js')])
+  ? Promise.all([window.spirit.requireScript('spirit/element/rowForm/script.js'), window.spirit.requireScript('spirit/element/fieldInput/script.js')])
   : Promise.resolve(null);
 function ddMakeAdd(n) {
-  var R = ANSWER['spirit/element/rowForm/script.js'];
-  var F = ANSWER['spirit/element/fieldInput/script.js'];
+  var R = window.spirit.requireScript('spirit/element/rowForm/script.js');
+  if (R instanceof Error) R = null;
+  var F = window.spirit.requireScript('spirit/element/fieldInput/script.js');
+  if (F instanceof Error) F = null;
   var row = ddEl('dd-add-row');
   if (n !== ddFrameN || !R || typeof R.create !== 'function' || !row || row.firstChild) return;
   var form = R.create(row, { icon: '➕', button: 'Add', press: function () { return ddAdd(); } });
@@ -220,7 +217,8 @@ function ddShowLeft(name) {
   if (left && box && left.parentNode !== box) box.appendChild(left);
 }
 function ddMakeBench(n) {
-  var W = ANSWER['spirit/element/workBench/script.js'];
+  var W = window.spirit.requireScript('spirit/element/workBench/script.js');
+  if (W instanceof Error) W = null;
   var host = ddEl('dd-bench');
   var hold = ddEl('dd-hold');
   var centre = ddEl('dd-centre');
@@ -356,7 +354,7 @@ function ddBoxMount() {
       el.style.cssText = 'min-height:0;height:100%;display:flex;flex-direction:column';
       el.innerHTML = '<div style="display:flex;gap:1em;align-items:center;margin-bottom:0.25em"><span class="job-manifest-note" data-box-version></span>' +
         '</div><div data-box-editor style="flex:1 1 0;min-height:0;position:relative"></div>';
-      return ANSWER['spirit/element/codeEditor/script.js'].create(el.querySelector('[data-box-editor]'), { mode: 'edit', text: ddBox }).then(function (view) {
+      return window.spirit.requireScript('spirit/element/codeEditor/script.js').create(el.querySelector('[data-box-editor]'), { mode: 'edit', text: ddBox }).then(function (view) {
         if (ddId !== id || ddBoxFocused) { ddBoxViewAsked = ''; return; }
         view.cm.getWrapperElement().style.cssText += ';position:absolute;top:0;left:0;right:0;bottom:0;height:auto';
         view.cm.on('focus', ddBoxFocus);
@@ -390,7 +388,7 @@ function ddQuote(number) {
   if (typeof say.focus === 'function') say.focus();
 }
 
-function ddStamp(ms, how) { var T = ANSWER['spirit/time/script.js']; return T && Number(ms) ? T[how](Number(ms)) : ''; }
+function ddStamp(ms, how) { var T = window.spirit.requireScript('spirit/time/script.js'); return T && Number(ms) ? T[how](Number(ms)) : ''; }
 function ddTime(ms) { return ddEsc(ddStamp(ms, 'clock')); }
 function ddLineHtml(text) {
   var out = [];
@@ -554,7 +552,7 @@ function ddSay() {
   });
 }
 var DD_FIELD_ACTION = { 'dd-name': 'dd-name-save' };
-function ddFieldRule() { return (typeof window !== 'undefined' && window && window.spirit && ANSWER['spirit/type/string/label/script.js']) || null; }
+function ddFieldRule() { return (typeof window !== 'undefined' && window && window.spirit && window.spirit.requireScript('spirit/type/string/label/script.js')) || null; }
 function ddProblem(T, v) { try { T.isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a label'; } }
 function ddBytes(v) { return new TextEncoder().encode(window.spirit.normalizeString(v)).length; }
 function ddFieldWhy(id) {

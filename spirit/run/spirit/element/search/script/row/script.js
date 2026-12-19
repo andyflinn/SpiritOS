@@ -1,12 +1,6 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  keepAnswer('spirit/element/row/script.js');
+  window.spirit.requireScript('spirit/element/row/script.js');
   var S = window.spirit = window.spirit || {};
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
@@ -14,7 +8,8 @@
 
   var index = null;
   function create(row) {
-    var R = ANSWER['spirit/element/row/script.js'];
+    var R = window.spirit.requireScript('spirit/element/row/script.js');
+    if (R instanceof Error) R = null;
     var r = row || {};
     index = index || R.index(function () {});
     return R.create({

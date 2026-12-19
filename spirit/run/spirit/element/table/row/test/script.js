@@ -122,11 +122,11 @@ test.run('the shared element runs on a window of its own, over the real store, s
       w.agentData = true; w.agentRows = load(path.join(RUN, 'spirit', 'app', 'agent', 'client', 'script.js'));
       const sp = global.window.spirit; sp.app = sp.app || {}; sp.app.agent = sp.app.agent || {}; sp.app.agent.client = w.agentRows;
     }
-    if (p === AGENT) return Promise.resolve(w.branch);
-    if (p === 'spirit/client/script.js') return Promise.resolve(D);
-    if (p === 'spirit/element/table/list/script.js') return Promise.resolve(w.shared || {});
-    if (Object.prototype.hasOwnProperty.call(STANDS, p)) return Promise.resolve(STANDS[p]);
-    return Promise.resolve({});
+    if (p === AGENT) return (w.branch);
+    if (p === 'spirit/client/script.js') return (D);
+    if (p === 'spirit/element/table/list/script.js') return (w.shared || {});
+    if (Object.prototype.hasOwnProperty.call(STANDS, p)) return (STANDS[p]);
+    return ({});
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
   w.shared = load(SHARED);
@@ -411,7 +411,7 @@ test.run('picking a model saves the persona, and nothing says Not saved', 0.2, a
   J.scratch = ownTemp('spirit-list');
   J.sctx = { db: new DatabaseSync(path.join(J.scratch, 'agent.db')), dbFile: path.join(J.scratch, 'agent.db'), tables: {}, publish: function () {} };
   const pageSpiritObj = global.spirit;
-  global.spirit = spirit;
+  global.spirit = S;
   try {
     ['model', 'persona'].forEach(function (n) { J.sctx.tables[n] = S.requireScript('spirit/app/agent/' + n + '/script.js').table(J.sctx); });
   } finally { global.spirit = pageSpiritObj; }

@@ -49,10 +49,10 @@ function world() {
         const m = /^spirit\/(.+)\/api\.js$/.exec(String(p));
         const companion = m ? 'spirit/' + m[1] + '/data.js' : '';
         if (companion && fs.existsSync(path.join(RUN, companion))) win.spirit.requireScript(companion);
-        if (p === 'spirit/fs/script.js') return Promise.resolve({ client: { handle: function (name) { return name === 'files' ? FILES : null; } } });
-        if (p === 'spirit/script.js') { const b = {}; Object.defineProperty(b, 'client', { get: function () { return win.spirit.client; } }); return Promise.resolve(b); }
-        if (m) { const b = {}; Object.defineProperty(b, 'data', { get: function () { const at = m[1].split('/').reduce(function (o, k) { return o == null ? undefined : o[k]; }, win.spirit); return at ? at.data : undefined; } }); return Promise.resolve(b); }
-        return Promise.resolve(p === 'spirit/element/search/script.js' ? E.search : {});
+        if (p === 'spirit/fs/script.js') return ({ client: { handle: function (name) { return name === 'files' ? FILES : null; } } });
+        if (p === 'spirit/script.js') { const b = {}; Object.defineProperty(b, 'client', { get: function () { return win.spirit.client; } }); return (b); }
+        if (m) { const b = {}; Object.defineProperty(b, 'data', { get: function () { const at = m[1].split('/').reduce(function (o, k) { return o == null ? undefined : o[k]; }, win.spirit); return at ? at.data : undefined; } }); return (b); }
+        return (p === 'spirit/element/search/script.js' ? E.search : {});
       } },
     document: { createElement: function (t) { return node(t); } },
     Event: function (type) { this.type = type; },

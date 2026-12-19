@@ -101,7 +101,7 @@ test.run('a key whose value is false is never matched', 0.2, function () {
 test.run('in a page, run as the loader runs it, it puts out measureObject and probabilityStringObjectMatch, matching through the string match spirit.requireScript hands it', 0.2, async function () {
   const asked = [];
   const stub = { probabilityStringMatch: function (a, b) { return a === b ? 1 : 0; } };
-  const ctx = vm.createContext({ spirit: { requireScript: function (p) { asked.push(p); return Promise.resolve(p === 'spirit/search/string/script.js' ? stub : {}); } } });
+  const ctx = vm.createContext({ spirit: { requireScript: function (p) { asked.push(p); return (p === 'spirit/search/string/script.js' ? stub : {}); } } });
   ctx.window = ctx;
   const P = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').runAsPage(SUBJECT, ctx);
   if (!P || typeof P.probabilityStringObjectMatch !== 'function' || typeof P.measureObject !== 'function') return false;

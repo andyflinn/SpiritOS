@@ -1,14 +1,8 @@
 'use strict';
 
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/list/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/verb/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/branch/list/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/branch/verb/script.js');
   var parts = Promise.all(['spirit/element/search/branch/list/script.js', 'spirit/element/search/branch/verb/script.js'].map(function (p) {
     return window.spirit.requireScript ? window.spirit.requireScript(p) : null;
   }));
@@ -24,7 +18,7 @@
     var gone = false;
     parts.then(function () {
       if (gone) return;
-      branches = ANSWER['spirit/element/search/branch/list/script.js'].create(root, { face: 'pane', tree: options.tree, party: options.party });
+      branches = window.spirit.requireScript('spirit/element/search/branch/list/script.js').create(root, { face: 'pane', tree: options.tree, party: options.party });
       branches.addEventListener('change', function (event) {
         if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
         root.branch = root.value = branches.value || '';
@@ -59,8 +53,8 @@
     }
     function quiet(event) { if (event && typeof event.stopPropagation === 'function') event.stopPropagation(); }
     var made = parts.then(function () {
-      branches = ANSWER['spirit/element/search/branch/list/script.js'].create(root, { placeholder: options.branchPlaceholder, all: options.all, tree: options.tree, party: options.party });
-      verbs = ANSWER['spirit/element/search/branch/verb/script.js'].create(root, { party: branches.party });
+      branches = window.spirit.requireScript('spirit/element/search/branch/list/script.js').create(root, { placeholder: options.branchPlaceholder, all: options.all, tree: options.tree, party: options.party });
+      verbs = window.spirit.requireScript('spirit/element/search/branch/verb/script.js').create(root, { party: branches.party });
       branches.addEventListener('change', function (event) {
         quiet(event);
         if (branches.value === root.branch) return;

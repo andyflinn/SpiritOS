@@ -23,12 +23,13 @@ test.run('the icon row element runs on a bare window', 0.2, async function () {
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
   global.spirit = global.window.spirit;
   ROW = { index: function (sub) { indexes.push(sub); return { id: indexes.length }; }, create: function (spec) { specs.push(spec); return { spec: spec }; } };
-  const iconHeld = new Promise(function (r) { iconIn = r; });
+  let icon = new Error('spirit/element/icon/script.js could not be loaded: not yet');
+  iconIn = function (m) { icon = m; };
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
-    if (p === 'spirit/element/row/script.js') return Promise.resolve(ROW);
-    if (p === 'spirit/element/icon/script.js') return iconHeld;
-    return Promise.reject(new Error('no stand-in for ' + p));
+    if (p === 'spirit/element/row/script.js') return (ROW);
+    if (p === 'spirit/element/icon/script.js') return icon;
+    return (new Error('no stand-in for ' + p));
   };
   const answer = PAGE_LOAD.runAsPage(FILE);
   await settle();
@@ -71,7 +72,7 @@ test.run('the keywords are drawn joined by a comma, escaped', 0.2, function () {
   const h = paint('keywords', s.row);
   return h === 'smile, happy &lt;face&gt;' || false;
 }, test.limit.quick);
-test.run('while the icon element has not loaded, the glyph is drawn as plain text', 0.2, function () {
+test.run('while the icon element answers an Error, the glyph is drawn as plain text', 0.2, function () {
   if (!s) return false;
   const h = paint('glyph', { glyph: '<b>' });
   return (h.indexOf('&lt;b&gt;') !== -1 && h.indexOf('<b>') === -1) || false;

@@ -1,21 +1,16 @@
 'use strict';
 if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/word/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); }
   if (window.spirit && typeof window.spirit.requireScript === 'function') {
-    keepAnswer('spirit/element/fieldInput/script.js');
-    keepAnswer('spirit/type/string/word/script.js');
-    keepAnswer('spirit/type/string/label/script.js');
+    window.spirit.requireScript('spirit/element/fieldInput/script.js');
+    window.spirit.requireScript('spirit/type/string/word/script.js');
+    window.spirit.requireScript('spirit/type/string/label/script.js');
   }
   function esc(s) { return window.spirit.escapeHtml(s == null ? '' : s); }
   function labelProblem(name) {
-    var T = ANSWER['spirit/type/string/label/script.js'];
+    var T = window.spirit.requireScript('spirit/type/string/label/script.js');
+    if (T instanceof Error) T = null;
     if (!T) return '';
     try { T.isValid(name); return ''; } catch (e) { return (e && e.message) || 'not a label'; }
   }
@@ -34,7 +29,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var body = { key: key, name: wanted };
     if (token) body.invite = token;
     if (onInvite) body.inviteLabel = onInvite;
-    return Promise.resolve(keepAnswer('spirit/contact/script.js')).then(function (c) { return c.claim(body); }).then(function (said) {
+    return Promise.resolve(window.spirit.requireScript('spirit/contact/script.js')).then(function (c) { return c.claim(body); }).then(function (said) {
       said = said || {};
       if (said.ok === false) return { ok: false, text: String(said.error || 'the relay did not take the claim') };
       return { ok: true, said: said, text: said.mine ? 'already yours here, as ' + wanted : 'claimed — this relay calls you ' + wanted };
@@ -63,7 +58,8 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       '<div class="job-manifest-note">If you own this relay, claim the owner name with no token.</div>' +
       '<div class="job-manifest-note sp-invite-out"></div>' +
       '</div>';
-    var FI = ANSWER['spirit/element/fieldInput/script.js'];
+    var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
+    if (FI instanceof Error) FI = null;
     var one = function (sel) { return container.querySelector(sel); };
     if (FI) {
       FI.attach(one('.sp-invite-label'), 'spirit/type/string/word/script.js');

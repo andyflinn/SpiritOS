@@ -37,7 +37,7 @@ test.run('the detail runs on a bare window, the branch scripts it asks stood in'
   const STANDS = { 'spirit/fs/script.js': FS_SCRIPT, 'spirit/empty/script.js': EMPTY_SCRIPT, '<b>/script.js': ODD_SCRIPT };
   global.window.spirit.requireScript = function (p) {
     required.push(String(p));
-    return Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.reject(new Error('no stand-in for ' + p));
+    return Object.prototype.hasOwnProperty.call(STANDS, p) ? (STANDS[p]) : (new Error('no stand-in for ' + p));
   };
   const answer = PAGE_LOAD.runAsPage(FILE);
   await settle();

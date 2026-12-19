@@ -2,14 +2,9 @@
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
 if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  keepAnswer('spirit/app/agent/script.js');
-  var OFFER = keepAnswer('spirit/provider/offer/script.js');
+  window.spirit.requireScript('spirit/app/agent/script.js');
+  var OFFER = window.spirit.requireScript('spirit/provider/offer/script.js');
+  if (OFFER instanceof Error) OFFER = null;
   function pairingName(id) {
     return Promise.resolve(OFFER).then(function (offer) { return offer.get({ id: id }); })
       .then(function (r) { return (r.icon ? r.icon + ' ' : '') + r.label; }, function () { return 'gone from Providers'; });
@@ -20,9 +15,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     create: function (container, id, added, detail) {
       var made = null;
       var gone = false;
-      Promise.resolve(keepAnswer('spirit/element/table/row/script.js')).then(function () {
+      Promise.resolve(window.spirit.requireScript('spirit/element/table/row/script.js')).then(function () {
         if (gone) return;
-        made = ANSWER['spirit/element/table/row/script.js'].create(container, {
+        made = window.spirit.requireScript('spirit/element/table/row/script.js').create(container, {
           table: 'model', id: id, added: added === true, look: detail && detail.look ? detail.look('model') : null, fields: FIELDS,
         });
       });

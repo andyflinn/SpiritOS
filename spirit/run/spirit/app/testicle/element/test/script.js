@@ -184,7 +184,7 @@ test.run('it asks the node only through spirit: no peerPost, no fetch', 0.2, fun
   return (src !== '' && !/\.peerPost\(|\bfetch\(|XMLHttpRequest/.test(src)) || false;
 }, test.limit.quick);
 test.run('it draws the script search in its left pane, by create', 0.2, function () {
-  return (/ANSWER\['spirit\/element\/search\/script\/script\.js'\]\.create\(/).test(src) || false;
+  return (/spirit\.requireScript\('spirit\/element\/search\/script\/script\.js'\)\.create\(/).test(src) || false;
 }, test.limit.quick);
 
 test.run('the provided node comes up again for this suite, over a testicle state of its own and its plants', 0.2, async function () {

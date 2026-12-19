@@ -1,24 +1,18 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/icon/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/fieldInput/script.js');
   var DRAW_GAP_MS = 50;
   function viewOf(d) { return d && typeof d === 'object' && typeof d.whole === 'function' ? d : null; }
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); }
   var fieldInputIn = null;
   if (window.spirit && typeof window.spirit.requireScript === 'function') {
     ['spirit/search/string/script.js', 'spirit/search/object/script.js', 'spirit/listLimiter/script.js', 'spirit/element/icon/script.js',
-      'spirit/element/fieldInput/script.js', 'spirit/limits/script.js'].forEach(function (p) { var got = keepAnswer(p); if (p === 'spirit/element/fieldInput/script.js') fieldInputIn = got; });
+      'spirit/element/fieldInput/script.js', 'spirit/limits/script.js'].forEach(function (p) { var got = window.spirit.requireScript(p); if (p === 'spirit/element/fieldInput/script.js') fieldInputIn = got; });
   }
   function P() {
-    var o = ANSWER['spirit/search/object/script.js'] || {};
-    return { probabilityStringObjectMatch: o.probabilityStringObjectMatch, measureObject: o.measureObject, createProbabilityBucket: (ANSWER['spirit/listLimiter/script.js'] || {}).createProbabilityBucket };
+    var o = window.spirit.requireScript('spirit/search/object/script.js') || {};
+    return { probabilityStringObjectMatch: o.probabilityStringObjectMatch, measureObject: o.measureObject, createProbabilityBucket: (window.spirit.requireScript('spirit/listLimiter/script.js') || {}).createProbabilityBucket };
   }
   function viaSpirit(branch, verb, args) {
     var S = window.spirit;
@@ -143,7 +137,8 @@
     }
     var ROW = 'display:flex;flex-wrap:wrap;align-items:center;';
     function iconHtml(glyph) {
-      var I = ANSWER['spirit/element/icon/script.js'];
+      var I = window.spirit.requireScript('spirit/element/icon/script.js');
+      if (I instanceof Error) I = null;
       if (!I || typeof I.create !== 'function' || typeof document === 'undefined') return '<span>' + esc(glyph) + '</span>';
       var hold = document.createElement('span');
       I.create(hold, { glyph: glyph });
@@ -188,7 +183,8 @@
     if (dropdown) { var p0 = el('popup'); if (p0) p0.hidden = true; }
     var own = container.firstElementChild || container;
     function holdWords() {
-      var FI = ANSWER['spirit/element/fieldInput/script.js'];
+      var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
+      if (FI instanceof Error) FI = null;
       if (FI && live && el('text')) { FI.attach(el('text'), 'spirit/type/string/description/script.js'); return true; }
       return false;
     }

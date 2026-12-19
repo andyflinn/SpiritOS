@@ -46,7 +46,7 @@ function world(card, hold) {
       return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; },
         function (e) { return { status: 500, body: { ok: false, error: e.message } }; });
     },
-    requireScript: function (p) { w.required.push(String(p)); return Promise.resolve(String(p) === 'spirit/script.js' ? branch : {}); },
+    requireScript: function (p) { w.required.push(String(p)); return (String(p) === 'spirit/script.js' ? branch : {}); },
   };
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit);
   if (SRC) PAGE_LOAD.runAsPage(FILE, win, SRC);

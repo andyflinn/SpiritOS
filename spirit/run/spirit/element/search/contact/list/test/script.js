@@ -22,6 +22,7 @@ const added = [];
 let searchAnswer = { items: [{ key: 'K1' }], more: true };
 let made = null;
 let atLoad = null;
+let face = null;
 let L = null, F = null, dataSubscribed = 0, pane = null, o = null, CD = null, el = null, r0 = 0, mo = null, to = null, tg = null, trow = null;
 
 test.run('the contacts list runs on a window of its own, with its row element and the data set real', 0.2, function () {
@@ -30,7 +31,7 @@ test.run('the contacts list runs on a window of its own, with its row element an
   window.spirit.slashedPath = LOADER.slashedPath;
   window.spirit.appParts = LOADER.appParts;
   global.spirit = window.spirit;
-  window.spirit.readyPromise = Promise.resolve({
+  face = {
     spirit: { contact: { search: function (b) { asked.push({ verb: 'spirit.contact.search', body: b }); return Promise.resolve(searchAnswer); } } },
     peer: { acquire: function (b) { asked.push({ verb: 'peer.acquire', body: b }); return Promise.resolve({ publicLabel: b.publicLabel }); },
       post: function (b) {
@@ -38,7 +39,8 @@ test.run('the contacts list runs on a window of its own, with its row element an
         asked.push({ verb: 'peer.post', key: b.to, body: sent.body, app: sent.app, legacy: sent.legacy });
         return Promise.resolve(b.to === 'KW' ? { ok: true, card: { ok: false, why: 'wrong key' } } : { ok: true, card: { ok: true, name: 'zed', description: 'hi' } });
       } },
-  });
+  };
+  window.spirit.readyPromise = Promise.resolve(face);
   (window.spirit.peer = window.spirit.peer || {}); window.spirit.peer.packet = LOADER.requireScript('spirit/peer/packet/script.js');
   Object.assign(window.spirit, {
     peerPost: function (peer, app, body, how) {
@@ -69,15 +71,15 @@ test.run('the contacts list runs on a window of its own, with its row element an
     const ns = NEW_SHAPE[String(p)];
     if (ns) {
       if (!ran[ns.client]) { ran[ns.client] = PAGE_LOAD.runAsPage(path.join(JS, '..', '..', ns.client)); }
-      return Promise.resolve(window.spirit.readyPromise).then(function (f) { const b = ns.at.reduce(function (o, k) { return o == null ? undefined : o[k]; }, f); if (!b) throw new Error('not-found ' + p); if (!b.client) b.client = ran[ns.client]; return b; });
+      const b = ns.at.reduce(function (o, k) { return o == null ? undefined : o[k]; }, face); if (!b) return new Error('not-found ' + p); if (!b.client) b.client = ran[ns.client]; return b;
     }
     const b = /^spirit\/(?:app\/)?([^/]+)\/script\.js$/.exec(String(p));
     const keys = String(p).replace(/\.js$/, '').split('/');
     if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();
     const at = keys.slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit);
     const placed = at && (typeof at === 'object' || typeof at === 'function') ? at : null;
-    if (b) return Promise.resolve(window.spirit.readyPromise).then(function (f) { if (f && f[b[1]]) return f[b[1]]; if (placed) return placed; throw new Error('not-found ' + p); });
-    return placed ? Promise.resolve(placed) : Promise.reject(new Error('no stand-in for ' + p));
+    if (b) return face[b[1]] || placed || new Error('not-found ' + p);
+    return placed ? (placed) : (new Error('no stand-in for ' + p));
   };
   window.spirit.eventStream = { subscribe: function (h) { subscribers.push(h); return function () {}; } };
   load(path.join(JS, '..', '..', 'spirit', 'client', 'script.js'));
@@ -266,11 +268,11 @@ test.run('marking a row with a status gives it that status\'s glyph, and the fir
 }, test.limit.quick);
 
 const tableAsked = [];
-let realReady = null;
+let realReady = null, realFace = null;
 test.run('a table names its branch and verb, has no contact filters, nothing to open, and one column, the label', 0.2, function () {
   if (!L) return false;
-  realReady = window.spirit.readyPromise;
-  window.spirit.readyPromise = Promise.resolve({ agent: { job: function (b) { tableAsked.push(b); return Promise.resolve({ items: [{ key: 'row1', label: JSON.stringify({ id: 'KJ', title: 'Night job' }) }] }); } },
+  realReady = window.spirit.readyPromise; realFace = face;
+  window.spirit.readyPromise = Promise.resolve(face = { agent: { job: function (b) { tableAsked.push(b); return Promise.resolve({ items: [{ key: 'row1', label: JSON.stringify({ id: 'KJ', title: 'Night job' }) }] }); } },
     spirit: { contact: { search: function (b) { tableAsked.push({ contact: b }); return Promise.resolve({ items: [] }); } } } });
   global.spirit = window.spirit;
   L.create({ isConnected: true, addEventListener: function () {} }, { table: 'spirit.app.agent.job', key: 'id', label: 'title', face: 'dropdown' });
@@ -297,7 +299,7 @@ test.run('naming the contacts\' own table is the same as naming none', 0.2, func
   if (!L) return false;
   L.create({ isConnected: true, addEventListener: function () {} }, { table: 'spirit.contact.search' });
   const res = !!made.opts.data && typeof made.opts.data.whole === 'function' && made.opts.data.path === CD.branch && made.opts.filters.length === L.filters.length ? true : false;
-  window.spirit.readyPromise = realReady;
+  window.spirit.readyPromise = realReady; face = realFace;
   global.spirit = window.spirit;
   return res;
 }, test.limit.quick);

@@ -128,16 +128,16 @@ function world(o) {
   S.callOutcome = function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function (e) { return { status: (e && e.status) || 0, body: (e && e.body) || null }; }); };
   S.requireScript = function (p) {
     w.required.push(String(p));
-    if (opt.refuse && opt.refuse.indexOf(p) !== -1) return Promise.reject(new Error('not-found ' + p));
+    if (opt.refuse && opt.refuse.indexOf(p) !== -1) return (new (vm.runInContext('Error', win))('not-found ' + p));
     const fam = /^spirit\/([^/]+)\/api\.js$/.exec(String(p));
     if (fam && !(S[fam[1]] && S[fam[1]].data)) pageRequire('spirit/' + fam[1] + '/data.js');
-    if (FILES[p]) { els[FILES[p][0]] = E[FILES[p][0]]; return Promise.resolve(E[FILES[p][0]]); }
-    if (p === 'spirit/element/panel/script.js') { els.panel = panel; return Promise.resolve(panel); }
-    if (p === 'spirit/element/rotateKey/script.js') return Promise.resolve(rotateKey);
-    if (p === 'spirit/contact/script.js') return Promise.resolve(S.contact);
-    if (p === 'spirit/script.js') return Promise.resolve(w.spiritBranch);
-    if (p === 'spirit/client/script.js') return Promise.resolve(S.client);
-    return Promise.resolve({});
+    if (FILES[p]) { els[FILES[p][0]] = E[FILES[p][0]]; return (E[FILES[p][0]]); }
+    if (p === 'spirit/element/panel/script.js') { els.panel = panel; return (panel); }
+    if (p === 'spirit/element/rotateKey/script.js') return (rotateKey);
+    if (p === 'spirit/contact/script.js') return (S.contact);
+    if (p === 'spirit/script.js') return (w.spiritBranch);
+    if (p === 'spirit/client/script.js') return (S.client);
+    return ({});
   };
   const recorder = S.requireScript;
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(S, null, { window: win, real: REAL });
@@ -492,18 +492,18 @@ function formsPart() {
     LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(S, null, { window: win, real: REAL2 });
     const pageRequire = S.requireScript;
     S.requireScript = function (p) {
-      if (real[p]) { delete real[p]; return pageRequire(p); }
+      if (real[p]) return pageRequire(p);
       const fam = /^spirit\/([^/]+)\/api\.js$/.exec(String(p));
       if (fam && !(S[fam[1]] && S[fam[1]].data)) pageRequire('spirit/' + fam[1] + '/data.js');
-      if (p === 'spirit/element/rowForm/script.js') return Promise.resolve(at.rowForm);
-      if (p === 'spirit/element/changeMyLabel/script.js' || p === 'spirit/element/changeMyDescription/script.js') return Promise.resolve(field);
-      if (p === 'spirit/element/panel/script.js') { at.panel = { create: function () { return { open: function () { return Promise.resolve({}); }, destroy: function () {} }; } }; return Promise.resolve(at.panel); }
-      if (p === 'spirit/element/rotateKey/script.js') return Promise.resolve({ create: function () { return { destroy: function () {} }; } });
-      if (p === 'spirit/contact/script.js') return Promise.resolve(S.contact);
-      if (p === 'spirit/script.js') return Promise.resolve(spiritBranch);
-      if (p === 'spirit/element/fieldInput/script.js') return Promise.reject(new Error('not loaded here: ' + p));
-      if (p === 'spirit/client/script.js') return Promise.resolve(S.client);
-      return Promise.resolve({});
+      if (p === 'spirit/element/rowForm/script.js') return (at.rowForm);
+      if (p === 'spirit/element/changeMyLabel/script.js' || p === 'spirit/element/changeMyDescription/script.js') return (standIn);
+      if (p === 'spirit/element/panel/script.js') { at.panel = { create: function () { return { open: function () { return Promise.resolve({}); }, destroy: function () {} }; } }; return (at.panel); }
+      if (p === 'spirit/element/rotateKey/script.js') return ({ create: function () { return { destroy: function () {} }; } });
+      if (p === 'spirit/contact/script.js') return (S.contact);
+      if (p === 'spirit/script.js') return (spiritBranch);
+      if (p === 'spirit/element/fieldInput/script.js') return (new (vm.runInContext('Error', win))('not loaded here: ' + p));
+      if (p === 'spirit/client/script.js') return (S.client);
+      return ({});
     };
     pageRequire(SUBJECT);
     const host = node('<div>');

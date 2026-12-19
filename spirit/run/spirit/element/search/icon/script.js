@@ -1,12 +1,6 @@
 'use strict';
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  keepAnswer('spirit/element/search/icon/list/script.js');
+  window.spirit.requireScript('spirit/element/search/icon/list/script.js');
   function create(container, options) {
     var o = options || {};
     var exclude = Array.isArray(o.exclude) ? o.exclude.map(String) : [];
@@ -16,7 +10,7 @@
     root.value = String(o.value || '');
     root.row = null;
     container.appendChild(root);
-    var list = ANSWER['spirit/element/search/icon/list/script.js'].create(root, {
+    var list = window.spirit.requireScript('spirit/element/search/icon/list/script.js').create(root, {
       face: o.face === 'pane' ? 'pane' : 'dropdown',
       placeholder: root.value || o.placeholder,
       all: o.all,

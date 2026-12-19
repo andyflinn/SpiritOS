@@ -1,20 +1,13 @@
 'use strict';
 (function () {
-var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/testicle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () {  }); });
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
+['spirit/app/testicle/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
+function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/suite/row/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/suite/row/script.js');
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all(['spirit/element/search/script.js', 'spirit/element/search/suite/row/script.js', 'spirit/app/testicle/script.js']
-    .map(function (p) { return S.requireScript(p); }).concat([keepAnswer('spirit/app/testicle/script.js')]));
+    .map(function (p) { return S.requireScript(p); }).concat([window.spirit.requireScript('spirit/app/testicle/script.js')]));
   parts.catch(function () {});
 
   function rowsOf(body) {
@@ -32,12 +25,12 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       if (gone) return;
       var data = keptRows('spirit/app/testicle/script.js');
       var ask = function (text) {
-        return Promise.resolve(ANSWER['spirit/app/testicle/script.js']['suite.search']({ script: script, text: String(text || '') })).then(function (b) {
+        return Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')['suite.search']({ script: script, text: String(text || '') })).then(function (b) {
           data.keep('suite', rowsOf(b));
           return b;
         });
       };
-      list = ANSWER['spirit/element/search/script.js'].create(container.firstElementChild, {
+      list = window.spirit.requireScript('spirit/element/search/script.js').create(container.firstElementChild, {
         data: data.handle('suite'),
         search: function (args) {
           return ask((args && args.text) || '').then(function (b) { return { status: 200, body: { items: (b && b.items) || [], more: !!(b && b.more) } }; });
@@ -51,7 +44,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
           { field: 'status', label: 'Status', sort: 'text' },
         ],
         filters: [{ name: 'script', when: function () { return false; }, test: function (row) { return row && row.script === script && !row.deleted ? 1 : 0; } }],
-        element: function (row) { return ANSWER['spirit/element/search/suite/row/script.js'].create(row); },
+        element: function (row) { return window.spirit.requireScript('spirit/element/search/suite/row/script.js').create(row); },
         face: o.face,
         placeholder: o.placeholder,
         all: o.all,

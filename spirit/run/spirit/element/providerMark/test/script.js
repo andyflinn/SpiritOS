@@ -10,8 +10,8 @@ const file = path.join(spirit.runRoot, 'spirit/element/providerMark/script.js');
 function loaded(offers, models, failing) {
   const saw = [];
   global.window = { spirit: { requireScript: function (p) {
-    if (p === 'spirit/provider/offer/script.js') return Promise.resolve({ search: function () { return { items: offers.map(function (o) { return { key: o.id, label: JSON.stringify({ provider: o.provider }) }; }) }; } });
-    return Promise.resolve({ 'model.search': function (a) {
+    if (p === 'spirit/provider/offer/script.js') return ({ search: function () { return { items: offers.map(function (o) { return { key: o.id, label: JSON.stringify({ provider: o.provider }) }; }) }; } });
+    return ({ 'model.search': function (a) {
       saw.push(a.offer);
       if (failing && failing === a.offer) return Promise.reject(new Error('down'));
       return { items: (models[a.offer] || []).map(function (u, i) { return { key: 'm' + i, label: JSON.stringify({ useProbability: u }) }; }) };

@@ -1,17 +1,10 @@
 'use strict';
 (function () {
-var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () {  }); });
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
+['spirit/app/script.js'].forEach(function (p) { window.spirit.requireScript(p); });
+function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all([keepAnswer('spirit/element/search/file/script.js'), keepAnswer('spirit/element/search/file/detail/script.js'), keepAnswer('spirit/element/fstat/script.js'), keepAnswer('spirit/element/panel/script.js'), keepAnswer('spirit/app/script.js')]);
+  var parts = Promise.all([window.spirit.requireScript('spirit/element/search/file/script.js'), window.spirit.requireScript('spirit/element/search/file/detail/script.js'), window.spirit.requireScript('spirit/element/fstat/script.js'), window.spirit.requireScript('spirit/element/panel/script.js'), window.spirit.requireScript('spirit/app/script.js')]);
   var OPENERS = { code: 'spirit/app/text', image: 'spirit/app/media', audio: 'spirit/app/media', video: 'spirit/app/media' };
 
   function create(container, opts) {
@@ -34,7 +27,8 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       return { icon: (t && t.icon) || app.icon || '', label: (app.label ? app.label + ': ' : '') + name };
     }
     function open(key, words, line) {
-      var FS = ANSWER['spirit/element/fstat/script.js'];
+      var FS = window.spirit.requireScript('spirit/element/fstat/script.js');
+      if (FS instanceof Error) FS = null;
       var name = String(key).split('/').pop();
       var opener = OPENERS[FS.kindOf(FS.mimeOf(key))];
       var layer = null;
@@ -43,7 +37,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       var look = opener ? barOf(opener, name, null) : { icon: FS.iconOf(key), label: name };
       var into = typeof o.open === 'function' ? o.open : function (k, spec) { return stack.open(k, spec); };
       Promise.resolve(into(key, { icon: look.icon, label: look.label, fill: function (pane, closed) {
-        if (!opener) return ANSWER['spirit/element/search/file/detail/script.js'].create(pane, { path: key });
+        if (!opener) return window.spirit.requireScript('spirit/element/search/file/detail/script.js').create(pane, { path: key });
         var faceFile = S.appParts(opener).face;
         return Promise.resolve(S.requireScript(faceFile)).then(function (made) {
           if (closed()) return null;
@@ -59,8 +53,8 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
 
     parts.then(function () {
       if (gone) return;
-      stack = ANSWER['spirit/element/panel/script.js'].create(box, listBox);
-      list = ANSWER['spirit/element/search/file/script.js'].create(listBox, {
+      stack = window.spirit.requireScript('spirit/element/panel/script.js').create(box, listBox);
+      list = window.spirit.requireScript('spirit/element/search/file/script.js').create(listBox, {
         face: 'pane',
         pick: function (row, key) {
           if (!row || row.kind !== 'file') return;
