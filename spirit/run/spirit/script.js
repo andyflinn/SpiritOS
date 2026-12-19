@@ -569,7 +569,9 @@
     var mod = null;
     try {
       if (!NODE_FS.existsSync(NODE_PATH.join(RUN_ROOT, p))) throw refusal('not-found', p + ' is not there');
-      mod = nodeLoad(p);
+      var was = root.spirit;
+      root.spirit = self;
+      try { mod = nodeLoad(p); } finally { if (root.spirit === self) root.spirit = was; }
       if (!placeable(mod)) throw refusal('not-placeable', p + ' exposes ' + typeof mod + ': a script exposes an object');
     } catch (e) { throw isSuitePath(p) ? notLoaded(p, e) : standsFailed(p, e); }
     if (isSuitePath(p)) return mod;

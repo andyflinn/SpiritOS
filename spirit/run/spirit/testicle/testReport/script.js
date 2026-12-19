@@ -1,38 +1,10 @@
 'use strict';
 
 
-function spiritObject(asGlobal, inside) {
-  const own = globalThis.spirit;
-  const ownWindow = globalThis.window;
-  globalThis.spirit = undefined;
-  globalThis.window = undefined;
-  let real = null;
-  let got;
-  try { real = require('../../script.js'); got = typeof inside === 'function' ? inside(real) : real; }
-  finally { globalThis.spirit = own !== undefined ? own : ((asGlobal && real) || undefined); globalThis.window = ownWindow; }
-  return got;
-}
+const SPIRIT = spirit;
 const path = require('path');
-const reporterOwn = new Set();
-function loadedNow() { return Object.keys(require.cache); }
-let PATHS = null;
-function paths() {
-  if (!PATHS) {
-    const before = new Set(loadedNow());
-    PATHS = require('../../script.js').requireScript('spirit/path/script.js');
-    loadedNow().forEach(function (k) { if (!before.has(k)) reporterOwn.add(k); });
-  }
-  return PATHS;
-}
-let TITLE_TYPE = null;
-function titleType() {
-  if (!TITLE_TYPE) {
-    const before = new Set(loadedNow());
-    TITLE_TYPE = spiritObject(false, function (real) { return real.requireScript('spirit/type/string/description/script.js'); });
-    loadedNow().forEach(function (k) { if (!before.has(k)) reporterOwn.add(k); });
-  }
-  return TITLE_TYPE;
-}
+function paths() { return SPIRIT.requireScript('spirit/path/script.js'); }
+function titleType() { return SPIRIT.requireScript('spirit/type/string/description/script.js'); }
 function titleProblem(v) { try { titleType().isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a valid title'; } }
 
 const STARS = '**************************************************************************';
@@ -43,7 +15,6 @@ const PAD_STARS = '*'.repeat(INDENT_LENGTH);
 const PAD_SPACES = ' '.repeat(INDENT_LENGTH);
 const ICON = { SUCCESS: '✅', ERROR: '❌' };
 
-const RECORD_WAIT_MS = 10000;
 function line(text) { console.log(PAD_STARS + PAD_SPACES + text); }
 function titleLine(title) {
   let t = String(title);
@@ -81,7 +52,7 @@ const test = {
   },
 };
 
-const RUN_ROOT = path.join(__dirname, '..', '..', '..');
+const RUN_ROOT = SPIRIT.runRoot;
 function runRel(f) {
   const r = path.relative(RUN_ROOT, f);
   const slashed = r.split(path.sep).join('/');
@@ -102,30 +73,9 @@ const SCRIPT = (function () {
   return paths().isSuite(SUITE_FILE) ? paths().fileOfOwnTest(SUITE_FILE) : SUITE_FILE;
 }());
 
-let testicle = null;
-(function warm() {
-  try {
-    spiritObject(true, function (real) {
-      globalThis.spirit = real;
-      real.requireScript('spirit/app/testicle/script.js');
-      ['testicle.result', 'suite.set'].forEach(function (verb) {
-        let held = null;
-        try { held = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'app', 'testicle', verb + '.json'), 'utf8')); } catch (e) { held = null; }
-        const seen = {};
-        (function walk(v) {
-          if (typeof v === 'string') { const p = v.replace(/\?$/, ''); if (/^spirit\/.*\/script\.js$/.test(p) && !seen[p]) { seen[p] = true; let m = null; try { m = real.requireScript(p); } catch (e) { m = null; } if (m && typeof m.then !== 'function' && m.members && typeof m.members === 'object') walk(m.members); } }
-          else if (Array.isArray(v)) v.forEach(walk);
-          else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k]); });
-        }(held && [held.request, held.reply]));
-      });
-    });
-  } catch (e) {  }
-}());
 let reportsOut = 0;
-let lastSent = null;
-let sentOnce = false;
-const LANDING_MS = 5;
-const FIRST_LANDING_MS = 2000;
+let firstSent = null;
+let firstLanded = false;
 const REPORTS_AHEAD = 200;
 let reportGate = Promise.resolve();
 const reportsLanded = [];
@@ -135,30 +85,21 @@ let nowhere = process.env.SPIRIT_NO_TESTICLE === '1';
 const lostReports = [];
 function unreachable(e) { return !!e && (e.code === 'no-node' || (!!e.cause && e.cause.code === 'ECONNREFUSED')); }
 function reportToTesticle(rec, verb, after) {
-  const before = new Set(loadedNow());
-  try {
-    const real = spiritObject(true);
-    testicle = testicle || real.requireScript('spirit/app/testicle/script.js');
-    if (testicle && typeof testicle.then === 'function') testicle.then(null, function () {  });
-    loadedNow().forEach(function (k) { if (!before.has(k)) reporterOwn.add(k); });
-    reportsOut += 1;
-    const once = function () {
-      if (nowhere) return Promise.resolve();
-      testicle = testicle || real.requireScript('spirit/app/testicle/script.js');
-      if (testicle && typeof testicle.then === 'function') testicle.then(null, function () {  });
-      return Promise.resolve(testicle).then(function (f) { return f[verb || 'testicle.result'](Object.assign({}, rec)); }, function (e) { testicle = null; throw e; });
-    };
-    const wait = function () { return new Promise(function (r) { ownTimeout(r, 1000); }); };
-    const sent = Promise.resolve(after).then(function () {
-      const again = function (e) { if (unreachable(e)) { nowhere = true; return undefined; } return wait().then(once); };
-      return once().catch(again).catch(again)
-        .catch(function (e) { if (nowhere || unreachable(e)) return; lostReports.push(String((e && (e.message || e)) || e).slice(0, 300)); });
-    }).then(function () { reportsOut -= 1; });
-    reportsLanded.push(sent);
-    const key = String(rec.script || '');
-    (pendingOf[key] = pendingOf[key] || []).push(sent);
-    return sent;
-  } catch (e) {  }
+  reportsOut += 1;
+  const sent = Promise.resolve(after).then(function () {
+    if (nowhere) return undefined;
+    return Promise.resolve(SPIRIT.requireScript('spirit/app/testicle/script.js')).then(function (f) {
+      if (f instanceof Error) throw f;
+      return f[verb || 'testicle.result'](Object.assign({}, rec));
+    });
+  }).then(null, function (e) {
+    if (unreachable(e)) { nowhere = true; return; }
+    lostReports.push(String((e && (e.message || e)) || e).slice(0, 300));
+  }).then(function () { reportsOut -= 1; });
+  reportsLanded.push(sent);
+  const key = String(rec.script || '');
+  (pendingOf[key] = pendingOf[key] || []).push(sent);
+  return sent;
 }
 
 function takesRow(rel) {
@@ -347,11 +288,6 @@ function one(t) {
   }).then(function () { current = null; });
 }
 
-function requiresOfSuite(script) {
-  return loadedNow().filter(function (k) { return !reporterOwn.has(k); }).map(runRel)
-    .filter(function (r) { return r && /\.js$/.test(r) && r !== script && !paths().isUnderTest(r) && r.indexOf('node_modules/') === -1; });
-}
-
 const TITLE_MAX_BYTES = 128;
 function cutTitle(title) {
   const s = String(title).trim();
@@ -400,7 +336,7 @@ async function runAll() {
       slept.forEach(function (s) { process.stderr.write(ICON.ERROR + ' ' + script + ' | slept ' + s.ms + ' ms, set in ' + s.at + ', in the test: ' + s.test + '\n'); });
     }
     const testHash = require('crypto').createHash('sha256').update(SLEEP_TITLE).digest('hex').slice(0, 32);
-    lastSent = reportToTesticle({ script: script, suite: SUITE_FILE, test: cutTitle(SLEEP_TITLE), verified: pass, severity: 0.5, testHash: testHash }, undefined, reportGate);
+    reportToTesticle({ script: script, suite: SUITE_FILE, test: cutTitle(SLEEP_TITLE), verified: pass, severity: 0.5, testHash: testHash }, undefined, reportGate);
   };
   const succeeded = function (script) {
     sleepRow(script);
@@ -411,7 +347,6 @@ async function runAll() {
     const rec = { script: script, suite: SUITE_FILE, success: held[script] !== false };
     if (!rec.success && dupTitles[script]) rec.reason = 'duplicate';
     else if (!rec.success && reasonOf[script]) rec.reason = reasonOf[script];
-    if (SUITE_FILE === paths().ownTestOf(script)) rec.requires = JSON.stringify(requiresOfSuite(script));
     reportChain = reportToTesticle(rec, 'suite.set', Promise.all(pendingOf[script] || [])) || reportChain;
   };
   for (let i = 0; ; i++) {
@@ -430,7 +365,7 @@ async function runAll() {
     since[script] = (since[script] || 0) + 1;
     const once = script + '|' + title;
     if (seen[once]) { dupTitles[script] = true; held[script] = false; }
-    if (lastSent) { const landed = lastSent; lastSent = null; await Promise.race([landed, new Promise(function (r) { ownTimeout(r, sentOnce ? LANDING_MS : FIRST_LANDING_MS); })]); sentOnce = true; }
+    if (firstSent && !firstLanded) { await firstSent; firstLanded = true; } else await new Promise(function (r) { ownImmediate(r); });
     if (titleProblem(title) || typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function') t.verdict = { pass: false, crash: true };
     else { await one(t); ranHere[script] = true; }
     seen[once] = true;
@@ -448,7 +383,8 @@ async function runAll() {
       else if (!pass) held[rowScript] = false;
       const result = { script: rowScript, suite: rowSuite, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash };
       if (pass && t.tookMs > 0) result.ms = t.tookMs;
-      lastSent = reportToTesticle(result, undefined, reportGate);
+      const sent = reportToTesticle(result, undefined, reportGate);
+      if (!firstSent) firstSent = sent;
     };
     const perFile = !!t.over && !v.pass && !v.crash && Array.isArray(t.failing) && t.failing.length > 0;
     const ownRows = perFile ? t.failing.filter(takesRow) : [];
@@ -471,12 +407,7 @@ async function runAll() {
   if (doing !== null) { succeeded(doing); await reportChain; }
   await runAfters();
   test.reportSuccessFailureCount();
-  for (;;) {
-    const left = reportsOut;
-    if (left <= 0) break;
-    await Promise.race([Promise.all(reportsLanded), new Promise(function (r) { ownTimeout(r, RECORD_WAIT_MS); })]);
-    if (reportsOut <= 0 || reportsOut >= left) break;
-  }
+  await Promise.all(reportsLanded);
   if (lostReports.length) { process.stderr.write('\n' + lostReports.length + ' report(s) to testicle were refused and are lost, the first: ' + lostReports[0] + '\n'); }
   process.exit(test.failureCount > 0 || lostReports.length ? 1 : 0);
 }

@@ -14,13 +14,13 @@ function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/testicle/test
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/testicle/testReport/test'), { recursive: true, force: true }); } catch (e) {  } });
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 
-const REPORTER_FROM = function (depth) { return "require(require('path').join(__dirname, " + new Array(depth + 1).join("'..', ") + "'spirit', 'testicle', 'testReport', 'script.js'))"; };
+const REPORTER = "spirit.requireScript('spirit/testicle/testReport/script.js')";
 const PROBE = [
   "'use strict';",
   "const fs = require('fs');",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER + ";",
   "test.run('it passes', 0.2, function () { return true; }, 1000);",
-  "test.run('the spirit object stays global after a report', 0.2, function () { require(require('path').join(__dirname, '..', '..', 'spirit', 'script.js')); return (!!globalThis.spirit && typeof globalThis.spirit === 'object') || false; }, 1000);",
+  "test.run('the spirit object stays global after a report', 0.2, function () { return (!!globalThis.spirit && typeof globalThis.spirit === 'object') || false; }, 1000);",
   "test.run('it fails with false', 0.2, function () { return false; }, 1000);",
   "test.run('it throws', 0.2, function () { throw new Error(); }, 1000);",
   "test.run('it rejects', 0.2, async function () { await null; throw new Error(); }, 1000);",
@@ -35,7 +35,7 @@ const PROBE = [
 ].join('\n');
 const TWICE = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER + ";",
   "test.run('one title', 0.2, function () { return true; }, 1000);",
   "test.run('one title', 0.2, function () { return true; }, 1000);",
   "test.run('a severity out of range', 2, function () { return true; }, 1000);",
@@ -48,13 +48,13 @@ const STOPPED = [
   "'use strict';",
   "const fs = require('fs');",
   "const path = require('path');",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER + ";",
   "test.run('it waits to be stopped', 0.2, function () { fs.writeFileSync(path.join(__dirname, 'stopped-started.txt'), 'started'); return new Promise(function () {}); }, 60000, { why: 'it waits until it is stopped' });",
   "test.after(function () { fs.writeFileSync(path.join(__dirname, 'stopped-after.txt'), 'after ran'); });",
 ].join('\n');
 const TIMED = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER + ";",
   "const wait = function (ms) { return new Promise(function (r) { setTimeout(function () { r(true); }, ms); }); };",
   "test.run('timed, as long as its best time', 0.2, function () { return wait(100); }, 5000, { why: 'it waits as long as its best time' });",
   "test.run('timed, well past its best time', 0.2, function () { return wait(2400); }, 4000, { why: 'it waits past five times its best time and past 2 s' });",
@@ -69,14 +69,14 @@ const TIMES = { 'timed, as long as its best time': 100, 'timed, well past its be
   'timed, inside the floor of a tiny best time': 5, 'timed, waiting half its fixed number on something': 5, 'timed, a best time above its fixed number': 4000 };
 const WAITED = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER + ";",
   "const wait = function (ms) { return new Promise(function (r) { setTimeout(function () { r(true); }, ms); }); };",
   "test.run('waited, on the world longer than its limit', 0.2, function () { return test.waits(wait(1500)); }, test.limit.quick);",
   "test.run('waited, and then past its limit itself', 0.2, function () { return test.waits(wait(300)).then(function () { return wait(1400); }); }, test.limit.quick);",
 ].join('\n');
 const STEPPED = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER + ";",
   "const wait = function (ms) { return new Promise(function (r) { setTimeout(function () { r(true); }, ms); }); };",
   "test.run('stepped, a fast one', 0.2, function () { return wait(50); }, test.limit.quick);",
   "test.run('stepped, takes 1500 ms', 0.2, function () { return wait(1500); }, test.limit.quick);",
@@ -87,42 +87,53 @@ const STEPPED = [
 ].join('\n');
 const SLEEPY = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER + ";",
   "test.run('sleepy, sleeps 150 ms on a timer', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 150); }); }, test.limit.quick);",
 ].join('\n');
 const AWAKE = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER + ";",
   "test.run('awake, waits for a condition under a cleared limit', 0.2, function () { return new Promise(function (r) { const cap = setTimeout(function () { r(false); }, 2000); setImmediate(function () { clearTimeout(cap); r(true); }); }); }, test.limit.quick);",
   "test.run('awake, a short pause of 50 ms', 0.2, function () { return new Promise(function (r) { setTimeout(r, 50); }).then(function () { return true; }); }, test.limit.quick);",
 ].join('\n');
 const BURST = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER + ";",
   "test.run('burst, a quick one', 0.2, function () { return true; }, test.limit.quick);",
   "test.run('burst, blocks three seconds', 0.2, function () { const t = Date.now() + 3000; while (Date.now() < t) {} process.stdout.write('zzBlockEnded ' + Date.now() + '\\n'); return true; }, test.limit.slow, { why: 'it blocks the process for three seconds' });",
 ].join('\n');
+const STANDIN = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "globalThis.spirit = { zzStandIn: true };",
+  "test.run('stand-in, it passes', 0.2, function () { return globalThis.spirit.zzStandIn === true; }, test.limit.quick);",
+].join('\n');
+const REFUSED = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "test.run('refused, sent once', 0.2, function () { return true; }, test.limit.quick);",
+].join('\n');
 const GENERAL = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(4) + ";",
+  "const test = " + REPORTER + ";",
   "test.run('a general rule holds', 0.4, function () { return false; }, 1000);",
 ].join('\n');
 
 const GENERAL_TWO = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(4) + ";",
-  "test.forScript('probe/probe.js', function () { test.run('a rule per script', 0.4, function () { return true; }, 1000); });",
-  "test.forScript('probe/twice.js', function () { test.run('a rule per script', 0.4, function () { return false; }, 1000); });",
+  "const test = " + REPORTER + ";",
+  "test.forScript('spirit/zzprobe/probe.js', function () { test.run('a rule per script', 0.4, function () { return true; }, 1000); });",
+  "test.forScript('spirit/zzprobe/twice.js', function () { test.run('a rule per script', 0.4, function () { return false; }, 1000); });",
 ].join('\n');
 
 const OWN_SUITE = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
-  "test.forScript('probe/probe.js', function () {",
+  "const test = " + REPORTER + ";",
+  "test.forScript('spirit/zzprobe/probe.js', function () {",
   "  test.run('a row with a suite of its own', 0.4, function () { return false; }, 1000, { suite: 'spirit/zz/ownSuite/script.js' });",
   "  test.run('a row with none', 0.4, function () { return false; }, 1000);",
   "});",
-  "test.forScript('probe/twice.js', function () {",
+  "test.forScript('spirit/zzprobe/twice.js', function () {",
   "  test.run('a red row under a suite of its own', 0.4, function () { return false; }, 1000, { suite: 'spirit/zz/ownSuite/script.js' });",
   "  test.run('a green row of its own', 0.4, function () { return true; }, 1000);",
   "});",
@@ -130,15 +141,15 @@ const OWN_SUITE = [
 
 const OVER = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
-  "test.over('over, two of three files fail', 0.4, ['probe/probe.js', 'probe/twice.js', 'probe/third.js'], function (f) { return f === 'probe/probe.js'; }, test.limit.quick);",
-  "test.over('over, every file holds', 0.4, function () { return ['probe/probe.js', 'probe/twice.js']; }, async function (f) { await null; return true; }, test.limit.quick);",
-  "test.over('over, a judge that throws', 0.4, ['probe/probe.js', 'probe/twice.js'], function (f) { if (f === 'probe/twice.js') throw new Error(); return true; }, test.limit.quick);",
-  "test.over('over, a longer limit with no why', 0.4, ['probe/probe.js'], function () { return true; }, test.limit.slow);",
-  "test.over('over, a longer limit that says why', 0.4, ['probe/probe.js'], function () { return true; }, test.limit.slow, { why: 'it walks a planted list' });",
+  "const test = " + REPORTER + ";",
+  "test.over('over, two of three files fail', 0.4, ['spirit/zzprobe/probe.js', 'spirit/zzprobe/twice.js', 'spirit/zzprobe/third.js'], function (f) { return f === 'spirit/zzprobe/probe.js'; }, test.limit.quick);",
+  "test.over('over, every file holds', 0.4, function () { return ['spirit/zzprobe/probe.js', 'spirit/zzprobe/twice.js']; }, async function (f) { await null; return true; }, test.limit.quick);",
+  "test.over('over, a judge that throws', 0.4, ['spirit/zzprobe/probe.js', 'spirit/zzprobe/twice.js'], function (f) { if (f === 'spirit/zzprobe/twice.js') throw new Error(); return true; }, test.limit.quick);",
+  "test.over('over, a longer limit with no why', 0.4, ['spirit/zzprobe/probe.js'], function () { return true; }, test.limit.slow);",
+  "test.over('over, a longer limit that says why', 0.4, ['spirit/zzprobe/probe.js'], function () { return true; }, test.limit.slow, { why: 'it walks a planted list' });",
   "test.over('over, a list that is no list', 0.4, function () { return null; }, function () { return true; }, test.limit.quick);",
-  "test.over('over, a file testicle refuses fails', 0.4, ['probe/notes.md', 'probe/test/probe.js', 'probe/probe.js'], function (f) { return false; }, test.limit.quick);",
-  "test.over('over, a walk past its limit', 0.4, ['probe/probe.js', 'probe/twice.js'], function () { const end = Date.now() + 1300; while (Date.now() < end) { /* busy */ } return true; }, test.limit.quick);",
+  "test.over('over, a file testicle refuses fails', 0.4, ['spirit/zzprobe/notes.md', 'spirit/zzprobe/test/probe.js', 'spirit/zzprobe/probe.js'], function (f) { return false; }, test.limit.quick);",
+  "test.over('over, a walk past its limit', 0.4, ['spirit/zzprobe/probe.js', 'spirit/zzprobe/twice.js'], function () { const end = Date.now() + 1300; while (Date.now() < end) { /* busy */ } return true; }, test.limit.quick);",
 ].join('\n');
 
 function probeTree(port) {
@@ -161,23 +172,25 @@ function probeTree(port) {
     fs.writeFileSync(path.join(run, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: port }));
   }
   const put = function (rel, text) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.writeFileSync(path.join(run, rel), text); };
-  put('probe/probe.js', "'use strict';\n// the production script the probe tests\n");
-  put('probe/test/probe.js', PROBE);
-  put('probe/test/twice.js', TWICE);
-  put('probe/twice.js', "'use strict';\n");
-  put('probe/test/stopped.js', STOPPED);
-  put('probe/over.js', "'use strict';\n");
-  put('probe/notes.md', '# notes\n');
-  put('probe/third.js', "'use strict';\n");
-  put('probe/test/over.js', OVER);
-  put('probe/test/timed.js', TIMED);
-  put('probe/times.json', JSON.stringify(TIMES));
-  put('probe/test/stepped.js', STEPPED);
-  put('probe/test/waited.js', WAITED);
-  put('probe/test/burst.js', BURST);
-  put('probe/test/sleepy.js', SLEEPY);
-  put('probe/test/awake.js', AWAKE);
-  put('probe/steppedTimes.json', JSON.stringify({ 'stepped, a timed one takes 1500 ms': 100 }));
+  put('spirit/zzprobe/probe.js', "'use strict';\n// the production script the probe tests\n");
+  put('spirit/zzprobe/test/probe.js', PROBE);
+  put('spirit/zzprobe/test/twice.js', TWICE);
+  put('spirit/zzprobe/twice.js', "'use strict';\n");
+  put('spirit/zzprobe/test/stopped.js', STOPPED);
+  put('spirit/zzprobe/over.js', "'use strict';\n");
+  put('spirit/zzprobe/notes.md', '# notes\n');
+  put('spirit/zzprobe/third.js', "'use strict';\n");
+  put('spirit/zzprobe/test/over.js', OVER);
+  put('spirit/zzprobe/test/timed.js', TIMED);
+  put('spirit/zzprobe/times.json', JSON.stringify(TIMES));
+  put('spirit/zzprobe/test/stepped.js', STEPPED);
+  put('spirit/zzprobe/test/waited.js', WAITED);
+  put('spirit/zzprobe/test/burst.js', BURST);
+  put('spirit/zzprobe/test/standin.js', STANDIN);
+  put('spirit/zzprobe/test/refused.js', REFUSED);
+  put('spirit/zzprobe/test/sleepy.js', SLEEPY);
+  put('spirit/zzprobe/test/awake.js', AWAKE);
+  put('spirit/zzprobe/steppedTimes.json', JSON.stringify({ 'stepped, a timed one takes 1500 ms': 100 }));
   put('spirit/testicle/run/none/script.js', GENERAL);
   put('spirit/testicle/run/node/script.js', GENERAL_TWO);
   put('spirit/test/zzProbeOwn.js', OWN_SUITE);
@@ -204,6 +217,7 @@ function fakeNode() {
       if (req.method !== 'POST' || req.url !== '/spirit' || !msg) return send(404, { ok: false, code: 'not-found' });
       const setOf = function (verb) { return msg.call === TESTICLE + '.' + verb && !!msg.args; };
       const rec = function () { return Object.assign({}, msg.args); };
+      if (setOf('testicle.result') && msg.args.test === 'refused, sent once') { const a = rec(); sets.push(a); return send(500, { ok: false, code: 'zz-refused', error: 'zz refused' }); }
       if (setOf('testicle.result')) { const a = rec(); landed[a.suite + '|' + a.test] = Date.now(); sets.push(a); order.push({ verb: 'set', args: a }); return send(200, rowOf(a)); }
       if (setOf('suite.set')) { const a = rec(); successes.push(a); order.push({ verb: 'success', args: a }); return send(200, successReply(a)); }
       return send(404, { ok: false, code: 'no-such-verb' });
@@ -219,8 +233,7 @@ function runSuite(run, rel, args, extraEnv) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
     Object.assign(env, extraEnv || {});
-    const file = path.join(run, rel);
-    const kid = spawn(process.execPath, [file].concat(args || []), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const kid = spawn(process.execPath, spirit.requireScript('spirit/path/script.js').startArgs(rel, args || []), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
     kid.stdout.on('data', function (c) { out += c; });
     kid.stderr.on('data', function (c) { out += c; });
@@ -230,7 +243,7 @@ function runSuite(run, rel, args, extraEnv) {
 }
 
 const W = { timed: null, node: null, tree: null, probe: null, alone: null, twice: null, general: null, two: null, quiet: null, quietTree: null };
-const setOf = function (title) { return ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'probe/test/probe.js' && s.test === title; }); };
+const setOf = function (title) { return ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/zzprobe/test/probe.js' && s.test === title; }); };
 const markIn = function (out, title) {
   let mark = '';
   String(out || '').split('\n').forEach(function (l) { const t = l.replace(/^\*+\s*/, '').trim(); if (t === title + ' ✅' || t === title + ' ❌') mark = t.slice(-1); });
@@ -243,11 +256,11 @@ const failed = function (title) { return !!W.probe && markIn(W.probe.out, title)
 test.run('a fake node and a scratch tree with planted suites stand up', 0.2, async function () {
   W.node = await fakeNode();
   W.tree = probeTree(W.node.port);
-  return fs.existsSync(path.join(W.tree.run, 'probe', 'test', 'probe.js')) && W.node.port > 0 || false;
+  return fs.existsSync(path.join(W.tree.run, 'spirit', 'zzprobe', 'test', 'probe.js')) && W.node.port > 0 || false;
 }, test.limit.slow, { why: 'it copies the tree and starts a fake node' });
 
 test.run('the probe suite runs to its end', 0.2, async function () {
-  W.probe = await runSuite(W.tree.run, 'probe/test/probe.js');
+  W.probe = await runSuite(W.tree.run, 'spirit/zzprobe/test/probe.js');
   return /Test completed\./.test(W.probe.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 
@@ -283,22 +296,22 @@ test.run('a check given no limit is held to one second', 0.4, function () {
   return failed('no limit given and past a second');
 }, test.limit.quick);
 
-const NOTHING = ["'use strict';", "const test = " + REPORTER_FROM(2) + ";", "// no test.run: it asks for nothing"];
-const LOST = ["'use strict';", "const test = " + REPORTER_FROM(2) + ";", "try { throw new Error('lost at load'); test.run('never asked', 0.2, function () { return true; }, 1000); } catch (e) { /* swallowed */ }"];
+const NOTHING = ["'use strict';", "const test = " + REPORTER + ";", "// no test.run: it asks for nothing"];
+const LOST = ["'use strict';", "const test = " + REPORTER + ";", "try { throw new Error('lost at load'); test.run('never asked', 0.2, function () { return true; }, 1000); } catch (e) { /* swallowed */ }"];
 test.run('a suite that asks for no test ends red, saying nothing was judged, its exit not 0', 0.4, async function () {
   if (!W.tree) return false;
-  const at = path.join(W.tree.run, 'nothing', 'test', 'nothing.js');
+  const at = path.join(W.tree.run, 'spirit', 'zznothing', 'test', 'nothing.js');
   fs.mkdirSync(path.dirname(at), { recursive: true });
   fs.writeFileSync(at, NOTHING.join('\n') + '\n');
-  const r = await runSuite(W.tree.run, 'nothing/test/nothing.js');
+  const r = await runSuite(W.tree.run, 'spirit/zznothing/test/nothing.js');
   return (r.code !== 0 && /nothing was judged/.test(r.out)) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a suite whose checks are lost to a throw it caught ends red, saying nothing was judged', 0.4, async function () {
   if (!W.tree) return false;
-  const at = path.join(W.tree.run, 'lost', 'test', 'lost.js');
+  const at = path.join(W.tree.run, 'spirit', 'zzlost', 'test', 'lost.js');
   fs.mkdirSync(path.dirname(at), { recursive: true });
   fs.writeFileSync(at, LOST.join('\n') + '\n');
-  const r = await runSuite(W.tree.run, 'lost/test/lost.js');
+  const r = await runSuite(W.tree.run, 'spirit/zzlost/test/lost.js');
   return (r.code !== 0 && /nothing was judged/.test(r.out)) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a module loading the spirit object after a report finds it global', 0.2, function () {
@@ -308,15 +321,15 @@ test.run('the tests after a crash and a hang still run', 0.2, function () {
   return passed('it passes after a hang');
 }, test.limit.quick);
 test.run('test.after runs once every test has run', 0.2, function () {
-  return fs.existsSync(path.join(W.tree.run, 'probe', 'test', 'after.txt')) || false;
+  return fs.existsSync(path.join(W.tree.run, 'spirit', 'zzprobe', 'test', 'after.txt')) || false;
 }, test.limit.quick);
 const stopProbe = async function (stop, file) {
   if (!W.tree) return false;
-  const dir = path.join(W.tree.run, 'probe', 'test');
+  const dir = path.join(W.tree.run, 'spirit', 'zzprobe', 'test');
   ['stopped-started.txt', 'stopped-after.txt'].forEach(function (f) { try { fs.rmSync(path.join(dir, f), { force: true }); } catch (e) {  } });
   const env = Object.assign({}, process.env);
   Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
-  const kid = spawn(process.execPath, [path.join(dir, file)], { cwd: W.tree.run, env: env, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  const kid = spawn(process.execPath, spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/' + file, []), { cwd: W.tree.run, env: env, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
   let ended = false;
   kid.on('exit', function () { ended = true; });
   const started = await until(function () { return Promise.resolve(fs.existsSync(path.join(dir, 'stopped-started.txt'))); }, 20000);
@@ -345,7 +358,7 @@ test.run('each test is reported to spirit.app.testicle.testicle.result of the no
 }, test.limit.quick);
 test.run('a report carries the tested script and the suite, scoped to run://', 0.2, function () {
   const s = setOf('it passes')[0] || {};
-  return (s.script === 'probe/probe.js' && s.suite === 'probe/test/probe.js') || false;
+  return (s.script === 'spirit/zzprobe/probe.js' && s.suite === 'spirit/zzprobe/test/probe.js') || false;
 }, test.limit.quick);
 test.run('a report carries the title as the test, and the result', 0.2, function () {
   const p = setOf('it passes')[0] || {};
@@ -372,95 +385,95 @@ test.run('a crash and a hang are reported at 0.7', 0.2, function () {
 }, test.limit.quick);
 
 test.run('a general test runs with the file it judges', 0.2, async function () {
-  W.general = await runSuite(W.tree.run, 'spirit/testicle/run/none/script.js', ['probe/probe.js']);
+  W.general = await runSuite(W.tree.run, 'spirit/testicle/run/none/script.js', ['spirit/zzprobe/probe.js']);
   return /Test completed\./.test(W.general.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a general test reports the file it judges as its script', 0.4, function () {
   const g = ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/testicle/run/none/script.js' && s.test !== SLEEP_ROW; });
-  return (g.length === 1 && g[0].script === 'probe/probe.js' && g[0].test === 'a general rule holds' && g[0].severity === 0.4) || false;
+  return (g.length === 1 && g[0].script === 'spirit/zzprobe/probe.js' && g[0].test === 'a general rule holds' && g[0].severity === 0.4) || false;
 }, test.limit.quick);
 
 const successOf = function (suite) { return ((W.node && W.node.successes) || []).filter(function (x) { return x && x.suite === suite; }); };
 test.run('a suite reports its success or failure for its script once, through spirit.app.testicle.suite.set', 0.4, function () {
-  const got = successOf('probe/test/probe.js');
-  return (got.length === 1 && got[0].script === 'probe/probe.js' && got[0].success === false) || false;
+  const got = successOf('spirit/zzprobe/test/probe.js');
+  return (got.length === 1 && got[0].script === 'spirit/zzprobe/probe.js' && got[0].success === false) || false;
 }, test.limit.quick);
 test.run('a general test judging two scripts runs, handed both', 0.2, async function () {
-  W.two = await runSuite(W.tree.run, 'spirit/testicle/run/node/script.js', ['probe/probe.js', 'probe/twice.js']);
+  W.two = await runSuite(W.tree.run, 'spirit/testicle/run/node/script.js', ['spirit/zzprobe/probe.js', 'spirit/zzprobe/twice.js']);
   return /Test completed\./.test(W.two.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a general test reports success once per script: the one that held true, the one that failed false', 0.4, function () {
   const got = successOf('spirit/testicle/run/node/script.js');
-  const a = got.filter(function (x) { return x.script === 'probe/probe.js'; }), b = got.filter(function (x) { return x.script === 'probe/twice.js'; });
+  const a = got.filter(function (x) { return x.script === 'spirit/zzprobe/probe.js'; }), b = got.filter(function (x) { return x.script === 'spirit/zzprobe/twice.js'; });
   return (a.length === 1 && a[0].success === true && b.length === 1 && b[0].success === false) || false;
 }, test.limit.quick);
 test.run('a general test reports the first script\'s success at the time it knows, before any result of the second script', 0.4, function () {
   const o = ((W.node && W.node.order) || []).filter(function (x) { return x.args && x.args.suite === 'spirit/testicle/run/node/script.js'; });
-  const first = o.findIndex(function (x) { return x.verb === 'success' && x.args.script === 'probe/probe.js'; });
-  const second = o.findIndex(function (x) { return x.verb === 'set' && x.args.script === 'probe/twice.js'; });
+  const first = o.findIndex(function (x) { return x.verb === 'success' && x.args.script === 'spirit/zzprobe/probe.js'; });
+  const second = o.findIndex(function (x) { return x.verb === 'set' && x.args.script === 'spirit/zzprobe/twice.js'; });
   return (first !== -1 && second !== -1 && first < second) || false;
 }, test.limit.quick);
 
 const ownSets = function (title) { return ((W.node && W.node.sets) || []).filter(function (x) { return x && x.test === title; }); };
 test.run('a general test with a row that has a suite of its own runs', 0.2, async function () {
-  W.own = await runSuite(W.tree.run, 'spirit/test/zzProbeOwn.js', ['probe/probe.js', 'probe/twice.js']);
+  W.own = await runSuite(W.tree.run, 'spirit/test/zzProbeOwn.js', ['spirit/zzprobe/probe.js', 'spirit/zzprobe/twice.js']);
   return /Test completed\./.test(W.own.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a row run with opts.suite is reported under that suite', 0.4, function () {
   const got = ownSets('a row with a suite of its own');
-  return (got.length === 1 && got[0].suite === 'spirit/zz/ownSuite/script.js' && got[0].script === 'probe/probe.js') || false;
+  return (got.length === 1 && got[0].suite === 'spirit/zz/ownSuite/script.js' && got[0].script === 'spirit/zzprobe/probe.js') || false;
 }, test.limit.quick);
 test.run('a row run with no opts.suite is reported under the suite file that ran it, as before', 0.4, function () {
   const got = ownSets('a row with none');
   return (got.length === 1 && got[0].suite === 'spirit/test/zzProbeOwn.js') || false;
 }, test.limit.quick);
 test.run('a red row filed under a suite of its own makes that suite\'s verdict red, and leaves the verdict of the suite file that ran it green', 0.4, function () {
-  const of = function (suite) { return ((W.node && W.node.successes) || []).filter(function (x) { return x && x.script === 'probe/twice.js' && x.suite === suite; }); };
+  const of = function (suite) { return ((W.node && W.node.successes) || []).filter(function (x) { return x && x.script === 'spirit/zzprobe/twice.js' && x.suite === suite; }); };
   const foreign = of('spirit/zz/ownSuite/script.js');
   const own = of('spirit/test/zzProbeOwn.js');
   return (foreign.length === 1 && foreign[0].success === false && own.length === 1 && own[0].success === true) || false;
 }, test.limit.quick);
 
-const overOf = function (title) { return ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'probe/test/over.js' && s.test === title; }); };
+const overOf = function (title) { return ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/zzprobe/test/over.js' && s.test === title; }); };
 const rowsSay = function (title, want) {
   const got = overOf(title).map(function (s) { return s.script + ' ' + s.verified; }).sort();
   return JSON.stringify(got) === JSON.stringify(want.slice().sort());
 };
 test.run('a suite of whole-tree checks over lists of files runs', 0.2, async function () {
-  W.over = await runSuite(W.tree.run, 'probe/test/over.js');
+  W.over = await runSuite(W.tree.run, 'spirit/zzprobe/test/over.js');
   return /Test completed\./.test(W.over.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('test.over reports one red row under each file its judge answers false for, and none for a file it holds', 0.4, function () {
-  return rowsSay('over, two of three files fail', ['probe/twice.js false', 'probe/third.js false']) || false;
+  return rowsSay('over, two of three files fail', ['spirit/zzprobe/twice.js false', 'spirit/zzprobe/third.js false']) || false;
 }, test.limit.quick);
 test.run('test.over whose judge holds every file reports one green row under the suite\'s own script', 0.4, function () {
-  return rowsSay('over, every file holds', ['probe/over.js true']) || false;
+  return rowsSay('over, every file holds', ['spirit/zzprobe/over.js true']) || false;
 }, test.limit.quick);
 test.run('test.over counts a judge that throws as false for that file', 0.4, function () {
-  return rowsSay('over, a judge that throws', ['probe/twice.js false']) || false;
+  return rowsSay('over, a judge that throws', ['spirit/zzprobe/twice.js false']) || false;
 }, test.limit.quick);
 test.run('test.over given a longer limit and no why is red, and with its why is green', 0.4, function () {
-  return (rowsSay('over, a longer limit with no why', ['probe/over.js false']) && rowsSay('over, a longer limit that says why', ['probe/over.js true'])) || false;
+  return (rowsSay('over, a longer limit with no why', ['spirit/zzprobe/over.js false']) && rowsSay('over, a longer limit that says why', ['spirit/zzprobe/over.js true'])) || false;
 }, test.limit.quick);
 test.run('test.over whose files answer no list is one red under the suite\'s own script, at its severity', 0.4, function () {
   const r = overOf('over, a list that is no list');
-  return (rowsSay('over, a list that is no list', ['probe/over.js false']) && r[0].severity === 0.4) || false;
+  return (rowsSay('over, a list that is no list', ['spirit/zzprobe/over.js false']) && r[0].severity === 0.4) || false;
 }, test.limit.quick);
 test.run('test.over reports a failing file testicle refuses as one red under the suite\'s own script, and a file it takes under that file', 0.4, function () {
-  return rowsSay('over, a file testicle refuses fails', ['probe/over.js false', 'probe/probe.js false']) || false;
+  return rowsSay('over, a file testicle refuses fails', ['spirit/zzprobe/over.js false', 'spirit/zzprobe/probe.js false']) || false;
 }, test.limit.quick);
 test.run('test.over times its whole walk under its one limit: a walk past it is a red under the suite\'s own script', 0.4, function () {
-  return rowsSay('over, a walk past its limit', ['probe/over.js false']) || false;
+  return rowsSay('over, a walk past its limit', ['spirit/zzprobe/over.js false']) || false;
 }, test.limit.quick);
 test.run('test.over prints each failing file\'s row under that file, and counts each red row', 0.4, function () {
   const out = String((W.over && W.over.out) || '').split('\n').map(function (l) { return l.replace(/^\*+\s*/, '').trim(); });
-  const at = out.indexOf('probe/third.js');
+  const at = out.indexOf('spirit/zzprobe/third.js');
   return (at !== -1 && out[at + 1] === 'over, two of three files fail ❌' && /✅:3\s+❌:8/.test(W.over.out)) || false;
 }, test.limit.quick);
 
 test.run('the probe suite runs with one test named', 0.2, async function () {
   const before = W.node.sets.length;
-  W.alone = await runSuite(W.tree.run, 'probe/test/probe.js', ['--test', 'it fails with false']);
+  W.alone = await runSuite(W.tree.run, 'spirit/zzprobe/test/probe.js', ['--test', 'it fails with false']);
   W.alone.sets = W.node.sets.slice(before);
   return /Test completed\./.test(W.alone.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
@@ -470,13 +483,13 @@ test.run('one test named runs the sequence up to it, and no test after it', 0.2,
 }, test.limit.quick);
 
 test.run('a suite that says a title twice runs', 0.2, async function () {
-  W.twice = await runSuite(W.tree.run, 'probe/test/twice.js');
+  W.twice = await runSuite(W.tree.run, 'spirit/zzprobe/test/twice.js');
   return /Test completed\./.test(W.twice.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a title said twice in a suite runs both times, and the suite reports success false with the reason duplicate', 0.2, function () {
   const lines = W.twice.out.split('\n').map(function (l) { return l.replace(/^\*+\s*/, '').trim(); }).filter(function (t) { return t === 'one title ✅' || t === 'one title ❌'; });
-  const said = ((W.node && W.node.successes) || []).filter(function (s) { return s && s.suite === 'probe/test/twice.js'; });
-  return (lines.length === 2 && lines[0] === 'one title ✅' && lines[1] === 'one title ✅' && said.some(function (s) { return s.success === false && s.reason === 'duplicate' && SPIRIT.checkArgs('spirit.app.testicle.suite.set', JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'suite.set.json'), 'utf8')).request, { script: 'probe/twice.js', suite: s.suite, success: false, reason: s.reason }) === null; })) || false;
+  const said = ((W.node && W.node.successes) || []).filter(function (s) { return s && s.suite === 'spirit/zzprobe/test/twice.js'; });
+  return (lines.length === 2 && lines[0] === 'one title ✅' && lines[1] === 'one title ✅' && said.some(function (s) { return s.success === false && s.reason === 'duplicate' && SPIRIT.checkArgs('spirit.app.testicle.suite.set', JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'suite.set.json'), 'utf8')).request, { script: 'spirit/zzprobe/twice.js', suite: s.suite, success: false, reason: s.reason }) === null; })) || false;
 }, test.limit.quick);
 test.run('a severity outside 0.0 to 1.0 fails its test', 0.2, function () {
   return markIn(W.twice.out, 'a severity out of range') === '❌';
@@ -491,7 +504,7 @@ test.run('an empty title fails its test', 0.2, function () {
 
 test.run('a checkout with no node runs the probe suite', 0.2, async function () {
   W.quietTree = probeTree(0);
-  W.quiet = await runSuite(W.quietTree.run, 'probe/test/probe.js');
+  W.quiet = await runSuite(W.quietTree.run, 'spirit/zzprobe/test/probe.js');
   return true;
 }, test.limit.slow, { why: 'it copies a second tree and runs a planted suite in it' });
 test.run('with no node a suite reports nowhere and still prints its lines', 0.2, function () {
@@ -500,7 +513,7 @@ test.run('with no node a suite reports nowhere and still prints its lines', 0.2,
 
 const FLOOD = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
+  "const test = " + REPORTER + ";",
   "for (let i = 0; i < 100; i++) test.run('flood ' + i, 0.2, function () { process.stdout.write('ENDED ' + i + ' ' + Date.now() + '\\n'); return true; }, 1000);",
 ].join('\n') + '\n';
 function slowNode(ms) {
@@ -529,10 +542,10 @@ const F = {};
 test.run('a planted suite of 100 quick tests runs against a node that takes 60 ms to answer each report', 0.2, async function () {
   F.node = await slowNode(60);
   F.tree = probeTree(F.node.port);
-  fs.mkdirSync(path.join(F.tree.run, 'flood', 'test'), { recursive: true });
-  fs.writeFileSync(path.join(F.tree.run, 'flood', 'flood.js'), "'use strict';\n");
-  fs.writeFileSync(path.join(F.tree.run, 'flood', 'test', 'flood.js'), FLOOD);
-  const r = await runSuite(F.tree.run, 'flood/test/flood.js');
+  fs.mkdirSync(path.join(F.tree.run, 'spirit', 'zzflood', 'test'), { recursive: true });
+  fs.writeFileSync(path.join(F.tree.run, 'spirit', 'zzflood', 'flood.js'), "'use strict';\n");
+  fs.writeFileSync(path.join(F.tree.run, 'spirit', 'zzflood', 'test', 'flood.js'), FLOOD);
+  const r = await runSuite(F.tree.run, 'spirit/zzflood/test/flood.js');
   F.ended = {};
   String(r.out).split('\n').forEach(function (l) { const m = /^ENDED (\d+) (\d+)$/.exec(l.trim()); if (m) F.ended['flood ' + m[1]] = Number(m[2]); });
   return Object.keys(F.ended).length === 100 || false;
@@ -554,7 +567,7 @@ test.run('the suite\'s success reaches the node only after every report of its t
 }, test.limit.quick);
 
 test.run('a suite given its tests best times runs to its end', 0.4, async function () {
-  W.timed = await runSuite(W.tree.run, 'probe/test/timed.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'probe', 'times.json') });
+  W.timed = await runSuite(W.tree.run, 'spirit/zzprobe/test/timed.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'times.json') });
   return /Test completed\./.test(W.timed.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a test that takes as long as its best time passes', 0.4, function () {
@@ -583,7 +596,7 @@ test.run('a best time above the fixed number never loosens it: 1500 ms past a 10
 }, test.limit.quick);
 
 test.run('a suite whose tests have no time, or a long one, runs to its end', 0.4, async function () {
-  W.stepped = await runSuite(W.tree.run, 'probe/test/stepped.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'probe', 'steppedTimes.json') });
+  W.stepped = await runSuite(W.tree.run, 'spirit/zzprobe/test/stepped.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'steppedTimes.json') });
   return /Test completed\./.test(W.stepped.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite whose tests wait seconds, as a process' });
 test.run('a test with no time that takes 1500 ms against its fixed 1000 is red at once: one try, no doubled limit', 0.4, function () {
@@ -604,7 +617,7 @@ test.run('a test inside its fixed limit passes and says nothing of needing more'
   return (/✅/.test(l) && !/needed/.test(l)) || false;
 }, test.limit.quick);
 test.run('a suite whose tests wait for the world runs to its end', 0.4, async function () {
-  W.waited = await runSuite(W.tree.run, 'probe/test/waited.js', []);
+  W.waited = await runSuite(W.tree.run, 'spirit/zzprobe/test/waited.js', []);
   return /Test completed\./.test(W.waited.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite whose tests wait, as a process' });
 test.run('what a test waits for the world is not its own time: 1500 ms of it against a limit of 1000 is green', 0.6, function () {
@@ -619,16 +632,27 @@ test.run('a test with a best time gets no step: 1500 ms against a best of 100 ms
 }, test.limit.quick);
 
 test.run('a test\'s result reaches the node before the next test, blocking the process for three seconds, ends', 0.6, async function () {
-  const run = await runSuite(W.tree.run, 'probe/test/burst.js');
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/burst.js');
   const m = /zzBlockEnded (\d+)/.exec(run.out);
-  const at = W.node.landed['probe/test/burst.js|burst, a quick one'];
+  const at = W.node.landed['spirit/zzprobe/test/burst.js|burst, a quick one'];
   return (!!m && Number(at) > 0 && Number(at) < Number(m[1]) - 1000) || false;
 }, test.limit.slow, { why: 'it runs a planted suite whose second test blocks the process for three seconds' });
 
+test.run('a suite that sets a stand-in global spirit object still gets its results recorded on the node', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/standin.js');
+  const got = (W.node.sets || []).filter(function (a) { return a.suite === 'spirit/zzprobe/test/standin.js' && a.test === 'stand-in, it passes'; });
+  return got.length === 1 && got[0].verified === true && run.code === 0;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+test.run('a report the node refuses is sent once, never again, counted lost, and the suite ends red', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/refused.js');
+  const sent = (W.node.sets || []).filter(function (a) { return a.suite === 'spirit/zzprobe/test/refused.js' && a.test === 'refused, sent once'; });
+  return sent.length === 1 && run.code !== 0 && /refused and are lost/.test(run.out);
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+
 const MANY = [
   "'use strict';",
-  "const test = " + REPORTER_FROM(2) + ";",
-  "for (let k = 0; k < 5; k++) test.forScript('many/s' + k + '.js', function () { for (let i = 0; i < 10; i++) test.run('many ' + k + ' ' + i, 0.2, function () { process.stdout.write('ENDED ' + k + ' ' + Date.now() + '\\n'); return true; }, 1000); });",
+  "const test = " + REPORTER + ";",
+  "for (let k = 0; k < 5; k++) test.forScript('spirit/zzmany/s' + k + '.js', function () { for (let i = 0; i < 10; i++) test.run('many ' + k + ' ' + i, 0.2, function () { process.stdout.write('ENDED ' + k + ' ' + Date.now() + '\\n'); return true; }, 1000); });",
 ].join('\n') + '\n';
 function heldNode(ms) {
   const results = {};
@@ -655,10 +679,10 @@ const M = {};
 test.run('a planted suite of five scripts, ten quick tests each, runs against a node that takes 90 ms to answer each report, under the bar for a sleep', 0.2, async function () {
   M.node = await heldNode(90);
   M.tree = probeTree(M.node.port);
-  fs.mkdirSync(path.join(M.tree.run, 'many', 'test'), { recursive: true });
-  for (let k = 0; k < 5; k++) fs.writeFileSync(path.join(M.tree.run, 'many', 's' + k + '.js'), "'use strict';\n");
-  fs.writeFileSync(path.join(M.tree.run, 'many', 'test', 'many.js'), MANY);
-  const r = await runSuite(M.tree.run, 'many/test/many.js');
+  fs.mkdirSync(path.join(M.tree.run, 'spirit', 'zzmany', 'test'), { recursive: true });
+  for (let k = 0; k < 5; k++) fs.writeFileSync(path.join(M.tree.run, 'spirit', 'zzmany', 's' + k + '.js'), "'use strict';\n");
+  fs.writeFileSync(path.join(M.tree.run, 'spirit', 'zzmany', 'test', 'many.js'), MANY);
+  const r = await runSuite(M.tree.run, 'spirit/zzmany/test/many.js');
   M.ended = {};
   String(r.out).split('\n').forEach(function (l) { const m = /^ENDED (\d) (\d+)$/.exec(l.trim()); if (m) { const k = Number(m[1]); M.ended[k] = M.ended[k] || []; M.ended[k].push(Number(m[2])); } });
   return [0, 1, 2, 3, 4].every(function (k) { return (M.ended[k] || []).length === 10; }) || false;
@@ -671,7 +695,7 @@ test.run('the next script does not wait for the reports of the one before it: th
 test.run('each script\'s suite.set reaches the node after every result of that script, and once', 0.6, function () {
   if (!M.node) return false;
   return [0, 1, 2, 3, 4].every(function (k) {
-    const script = 'many/s' + k + '.js';
+    const script = 'spirit/zzmany/s' + k + '.js';
     const got = M.node.results[script] || {};
     const at = Object.keys(got).map(function (t) { return got[t]; });
     const set = M.node.sets[script] || [];
@@ -696,12 +720,12 @@ test.after(function () {
 const SLEEP_ROW = 'no test sleeps on a fixed timer: every wait ends when what it waits for comes';
 const sleepRowOf = function (suite) { return ((W.node && W.node.sets) || []).filter(function (a) { return a && a.suite === suite && a.test === SLEEP_ROW; }); };
 test.run('a suite whose test waits out a timer of 150 ms, whatever its callback, gets the reporter\'s own test row, no test sleeps on a fixed timer, red, and fails', 0.6, async function () {
-  const run = await runSuite(W.tree.run, 'probe/test/sleepy.js');
-  const rows = sleepRowOf('probe/test/sleepy.js');
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/sleepy.js');
+  const rows = sleepRowOf('spirit/zzprobe/test/sleepy.js');
   return (run.code !== 0 && markIn(run.out, SLEEP_ROW) === '❌' && rows.length === 1 && rows[0].verified === false) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a suite that waits only for conditions under limits it clears, and pauses under 100 ms, gets that row green', 0.6, async function () {
-  const run = await runSuite(W.tree.run, 'probe/test/awake.js');
-  const rows = sleepRowOf('probe/test/awake.js');
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/awake.js');
+  const rows = sleepRowOf('spirit/zzprobe/test/awake.js');
   return (run.code === 0 && markIn(run.out, SLEEP_ROW) === '✅' && rows.length === 1 && rows[0].verified === true) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });

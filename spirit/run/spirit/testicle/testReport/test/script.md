@@ -42,7 +42,7 @@ process, its exit code 1 when a test failed.
   reported at 0.7.
 - `test.after` runs once every test has run. The completion line counts every test; the exit code is 1 when one failed.
 - **The report**: each test to `testicle.testicle.result` of the node of its checkout (spirit.js reads the port from that
-  checkout's `spirit/state/environment.json`), once, a send that fails tried again up to three times, a second apart, `{script, suite, test, verified, severity}`: the script tested and
+  checkout's `spirit/state/environment.json`), once, as a plain branch call through the spirit object the reporter was loaded with (goal/G49.75: no retry, timer, warm-up or snapshot of its own); a send the node refuses is not sent again, it is counted lost and the suite ends red, saying so; `{script, suite, test, verified, severity}`: the script tested and
   the suite scoped to run://, the title as the test, the result, the severity the test gives. A failure's words never go
   into the title.
 - **A general test** reports the file it judges, its argument, as its script.
@@ -56,7 +56,9 @@ process, its exit code 1 when a test failed.
   a world's node runs no testicle, and each report refused there had failed a green suite.
 - With no node, a suite reports nowhere and still prints its lines. Once the node is found not there at all (its door
   refuses the connection, or no port is named), the reports after are not sent, so a suite in a checkout with no node
-  ends when its tests do, not ten seconds later; a refusal for any other cause is tried again as above.
+  ends when its tests do; a refusal for any other cause is lost, as above.
+- A suite that sets a stand-in global spirit object still gets its results recorded: the reporter keeps the spirit object it was loaded with, and a script the spirit object loads sees that spirit object while it loads.
+- Every suite starts as the server script with `--run`, which loads the spirit object first; the reporter loads nothing of the core itself, and the run folder is `spirit.runRoot`.
 
 ## How it is tried
 
@@ -100,7 +102,7 @@ The classifier runs the browser rules on the page it already loaded and files th
 
 ## Results leave as they come (goal/G49.70, Andy: "the need running count decrements with a burst")
 
-- Before the next test starts, the reporter waits for the result just sent to land, at most 5 ms (2 s for the first send of a run, which loads the module and connects), so a result is on the wire before a test that blocks the process; a suite of synchronous checks no longer holds its sends until its script or batch ends, and a slow node still never holds a suite back more than those 5 ms a test.
+- Before the next test starts, the reporter waits for the first result of a run to land (it binds testicle's branch and connects), and after that gives the process one turn before each test, so a result is on the wire before a test that blocks the process; it never waits on a timer, and a slow node holds a suite back only for that first result.
 
 - No test sleeps on a fixed timer (goal/G49.70, Andy: *"enforce this"*, *"accepted wsl's way"*, *"a test cannot report a result description"*): the reporter adds one test row of its own for every script a suite tests, titled *no test sleeps on a fixed timer: every wait ends when what it waits for comes*, green or red like any test, nothing more. It is red when, during one of that script's tests, a timer of 100 ms or more ran out, whatever its callback (wsl: a timer that runs out while the test waits is a sleep), set by test code (a file under a test folder, or under spirit/testicle). A limit cleared when its condition comes never runs out, so it stays green; a timer that runs out after its test has ended counts for nothing. Which wait slept is printed on the suite's own stderr when it is run by hand, never stored.
 
