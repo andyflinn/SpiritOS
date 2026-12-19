@@ -100,8 +100,8 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "ebe648906df47c42b9c20930b64e5fbcc38dc19cfa89ebd795f2854625403600",
-      "size": 41330
+      "hash": "10593214625f6d941f07c70c90a2c0b00a24741cad4ba16e2ead3dd16833fd5e",
+      "size": 43033
     },
     "tests": [
       {
@@ -395,62 +395,7 @@
         "severity": 0.2
       },
       {
-        "title": "the Grants app's tile is pressed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its Bundles tab is pressed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the pane lists the bundles",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the bundles pane shows no Edit button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the bundles pane shows no Delete button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the app has its two tabs",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "zzOne is pressed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a tab for zzOne opens and is active",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the tab is named owner-bundle, node-zzOne",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the tab's close button is small and on the tab's right side",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the bundle's tab says \"Delete zzOne bundle and entries\"",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "those words stand in a rowForm below the others, with ❌, the words and a button",
         "green": true,
         "severity": 0.2
       },
@@ -543,6 +488,71 @@
         "title": "a server's bundle is planted in the node's database",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "the Grants app's tile is pressed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its Bundles tab is pressed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the pane lists the bundles",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the bundles pane shows no Edit button",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the app has its two tabs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "zzOne is pressed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a tab for zzOne opens and is active",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tab is named owner-bundle, node-zzOne",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tab's close button is small and on the tab's right side",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the bundle's tab says \"Delete zzOne bundle and entries\"",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "those words stand in a rowForm below the others, with ❌, the words and a button",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a contact the node knows only by the name it gives itself is planted, and a grant to it is added",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in the Grants tab the row of that grant shows the contact's own name, with no reload (Andy: \"I WANT TO SEE THE LABEL, IT IS VISI",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no temp folder behind",
@@ -695,7 +705,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -1187,6 +1197,11 @@
             "title": "there are production scripts to judge for the dates they write",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },

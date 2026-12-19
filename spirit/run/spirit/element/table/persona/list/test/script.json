@@ -277,7 +277,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -672,6 +672,11 @@
           },
           {
             "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
           }

@@ -166,12 +166,12 @@
         "severity": 0.2
       },
       {
-        "title": "Files has no title line and is named only once, in its bar",
+        "title": "the pane has the Name, Size and Changed headers, each a sort",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the pane has the Name, Size and Changed headers, each a sort",
+        "title": "Files has no title line and is named only once, in its bar",
         "green": true,
         "severity": 0.2
       },
@@ -201,21 +201,6 @@
         "severity": 0.2
       },
       {
-        "title": "the list has the toggle",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the toggle turns the rows into tiles",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the toggle turns the tiles back into the pane",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a folder's press opens nothing over the list",
         "green": true,
         "severity": 0.2
@@ -231,12 +216,72 @@
         "severity": 0.2
       },
       {
+        "title": "the list has the toggle",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the toggle turns the rows into tiles",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "the tiles show the same icons as the pane",
         "green": true,
         "severity": 0.2
       },
       {
+        "title": "the toggle turns the tiles back into the pane",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "a name is found while its folder is shut",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in contents both files holding the word are found, ranked above the files it misses",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the file with two matches ranks above the one with one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the text opens with the words marked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "what is marked is the word searched",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the opened text covers all of Files, with one bar in view reading ✏️ Text Editor: notes.txt",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the list is out of view while the file is over it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the opened text shows its whole self, the file picker too, also when launched from Files",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its ✕ shows the list again",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the list is as it was left, its words kept",
         "green": true,
         "severity": 0.2
       },
@@ -266,16 +311,6 @@
         "severity": 0.2
       },
       {
-        "title": "song.mp3 shows its whole self, the file picker too, and no text",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the 2400 by 1600 picture pic.png is opened and drawn",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "clip.mp4 has one bar, 📹 Media Viewer: clip.mp4, with the file's own icon",
         "green": true,
         "severity": 0.2
@@ -297,6 +332,16 @@
       },
       {
         "title": "song.mp3 has one bar, 🔊 Media Viewer: song.mp3, with the file's own icon",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "song.mp3 shows its whole self, the file picker too, and no text",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the 2400 by 1600 picture pic.png is opened and drawn",
         "green": true,
         "severity": 0.2
       },
@@ -392,51 +437,6 @@
       },
       {
         "title": "the page throws no uncaught error, all the way through",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in contents both files holding the word are found, ranked above the files it misses",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the file with two matches ranks above the one with one",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the text opens with the words marked",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "what is marked is the word searched",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the opened text covers all of Files, with one bar in view reading ✏️ Text Editor: notes.txt",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the list is out of view while the file is over it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the opened text shows its whole self, the file picker too, also when launched from Files",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its ✕ shows the list again",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the list is as it was left, its words kept",
         "green": true,
         "severity": 0.2
       },
@@ -591,7 +591,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -1083,6 +1083,11 @@
             "title": "there is a module to judge for its searches",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },

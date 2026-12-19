@@ -96,8 +96,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/pageMount/script.js",
-      "hash": "156da0165ba861ff75bec8c3dd246eb78a0c24015de444ecc65dedbc8a3b32e5",
-      "size": 25367
+      "hash": "6ddc1656d8df5d3d1ac73d9d65181a4e83216dac447cab626172243cd0c04e18",
+      "size": 25788
     },
     "reds": 0,
     "browser": false,
@@ -217,53 +217,7 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": [
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",

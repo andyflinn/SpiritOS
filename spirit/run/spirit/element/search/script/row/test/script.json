@@ -13,7 +13,34 @@
       "spirit.element.search.script.row.create"
     ],
     "requires": [
-      "spirit/element/row/script.js"
+      "spirit/app/testicle/client/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
+      "spirit/element/row/script.js",
+      "spirit/element/testicleWords/script.js",
+      "spirit/fs/fileSystem/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
+      "spirit/script.js",
+      "spirit/server/app/verbs/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
       "spirit/app/testicle/element/script.js",
@@ -160,7 +187,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -637,6 +664,11 @@
             "title": "there are production scripts to judge for the dates they paint",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },

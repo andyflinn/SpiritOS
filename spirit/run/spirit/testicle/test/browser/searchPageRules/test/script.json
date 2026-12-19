@@ -11,13 +11,11 @@
     "exposed": [],
     "requires": [
       "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headLessBrowser/script.js",
       "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
       "spirit/client/script.js",
       "spirit/element/testicleWords/script.js",
       "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
       "spirit/job/processjob/script.js",
       "spirit/job/run/script.js",
       "spirit/limits/script.js",
@@ -126,47 +124,11 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": [
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {

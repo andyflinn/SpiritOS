@@ -5,7 +5,7 @@
       "hash": "d7199c163cbdf74979ac6bdc51aee449710ee3efcf6f760792fc88aa876060df",
       "size": 440
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
@@ -67,7 +67,8 @@
       "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
-      "spirit/app/manager/script.js"
+      "spirit/app/manager/script.js",
+      "spirit/app/pushorigin/client/script.js"
     ],
     "testFile": {
       "hash": "0a3ad729597e39c6f673683859f743e2db330f217e5df56d1372dc34a47e2ad4",
@@ -128,14 +129,9 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "276c3769ba0562c324292760d1120ed5f5bdff29568833651b97e73c88fcc9ea",
+        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
         "size": 4358,
         "tests": [
-          {
-            "title": "mounted alone with its app's server on, it loaded its own app's script.js and client/script.js",
-            "green": false,
-            "severity": 0.8
-          },
           {
             "title": "it leaves nothing new in the run folder",
             "green": true,
@@ -175,6 +171,11 @@
             "title": "the node answers its DEBUG page for it",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },
@@ -182,157 +183,11 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": [
-          {
-            "title": "the folder handed is a branch folder",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "each verb of its script.js has its <verb>.json, each .json a verb but manifest.json",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "each verb's <verb>.json describes its request and its reply, every field by a type path",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "its script.js lists its verbs by name alone: a verb's request and reply are described in its <verb>.json",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "every branch holds its AGENTS.md, and it is not empty",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its manifest names its icon and its label",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its manifest has no kind or operated: the node operates the server",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its name is no verb of the app branch",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a scratch node comes up for this suite",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "its app is switched on",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "its script.js, required on the node, stands at its folder's path on the spirit object with its verbs bound",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the node's api list names its branch, and the branch answers its verbs",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it serves exactly the verbs of its script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its branch carries no FS set",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every broken call to its branch on /spirit is refused at the door with a 4xx and a code",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the shell downloads its client/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "every garbage call to its branch is refused by the sender and by the node with the same code and the same words",
-            "green": true,
-            "severity": 0.6
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -829,6 +684,11 @@
             "title": "every verb file asks one defined type: its request is the path of a spirit/type script that is there, never a list of fields",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },

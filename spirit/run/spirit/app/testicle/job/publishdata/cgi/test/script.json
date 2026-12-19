@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/job/publishdata/cgi/script.js",
-      "hash": "6c48033f93da709a8fc00a3a6cfee8d204f5e8fa4d971d811cace566eaf8a46c",
-      "size": 36460
+      "hash": "7527da2b690f782f5fd5d1eb9439bccfb3f1ee0b59ecf4f68155648df16efbb0",
+      "size": 35897
     },
-    "reds": 0,
+    "reds": 28,
     "browser": false,
     "node": true,
     "exposed": [
@@ -66,8 +66,8 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "e7439e292943518bf96965115b6c234ac94a6c13e8b22742ff582a05c8c0aa92",
-      "size": 106047
+      "hash": "d2dbd810ddd09d49c1a674788e10d4ccc09f30bf3be960c5f972f4274d1941aa",
+      "size": 105954
     },
     "tests": [
       {
@@ -326,16 +326,6 @@
         "severity": 0.4
       },
       {
-        "title": "published while another machine pushed its platform's line to platform/README.md, publishdata exits 0",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "published from a clone on another branch, publishdata exits 0",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the job's progress names each of the seven rounds in order, with its pairs or nodes and its 180 requests a sender",
         "green": true,
         "severity": 0.4
@@ -419,16 +409,6 @@
         "title": "the same when it finds testicle in auto: the clear of the hold is its first act",
         "green": true,
         "severity": 0.9
-      },
-      {
-        "title": "the clone is still on its other branch when the run ends",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "platform/README.md is titled \"Measurements exists for the following platforms\"",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "a whole run prints nothing: nothing on its stdout or its stderr",
@@ -586,11 +566,6 @@
         "severity": 0.9
       },
       {
-        "title": "platform/README.md then links each platform folder's README.md, this machine's and the other's, one bullet each, nothing else",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a throw at once in the measuring ends the job failed with its message",
         "green": true,
         "severity": 0.4
@@ -642,16 +617,6 @@
       },
       {
         "title": "packets.json counts as posts the closing rows since it began: replies in, and requests out refused or unanswered",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the origin's master then holds the publish commit made on the other branch",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the origin holds no branch named after the clone's other branch",
         "green": true,
         "severity": 0.2
       },
@@ -717,11 +682,6 @@
       },
       {
         "title": "published again, publishdata exits 0 though the origin moved on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the origin then holds the new commit on top of the other clone's",
         "green": true,
         "severity": 0.2
       },
@@ -836,114 +796,14 @@
         "severity": 0.5
       },
       {
-        "title": "the whole run exits 0 saying it published platform/<platform>/",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a finished full run writes times.json: its ms a positive number and its steps five numbers, one for each step of the job",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "README.md says the day and the UTC time it was made, a minute within the run",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "packets.md says the day and the UTC time it was made, a minute within the run",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "generalTests.md says the day and the UTC time it was made, a minute within the run",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "relayMemory.md says the day and the UTC time it was made, a minute within the run",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "platform.md says the day and the UTC time it was made, a minute within the run",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "testState.md says the day and the UTC time it was made, a minute within the run",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the whole run has no harness step, so nothing runs measurePlatform",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "ownSuites.md says the day and the UTC time it was made, a minute within the run",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a count of zero posts is published, and said aloud",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the whole run makes one commit on its clone",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the commit carries the standing grant's message",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the commit's files all lie in platform/<platform>/, but for platform/README.md and the limits file, and none in a folder named a",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a whole run leaves the limits file of the tree it runs from as it was, byte for byte",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a whole run writes this platform's member figure into the limits file of the clone it publishes",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the clone's limits file is committed with the run",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the commit's files include packets, platform and README",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "platform/README.md is committed with the platform's files",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the commit is pushed, so the origin is at it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the origin's platform/README.md then lists every platform folder the origin holds",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a node whose key is not the repo owner's publishes its platform's data all the same: it commits and pushes platform files and fi",
         "green": true,
         "severity": 0.9
+      },
+      {
+        "title": "the origin then holds the new commit on top of the other clone's",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
@@ -954,6 +814,146 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "the whole run exits 0 saying it published platform/<platform>/",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "testState.md says the day and the UTC time it was made, a minute within the run",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a finished full run writes times.json: its ms a positive number and its steps five numbers, one for each step of the job",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "README.md says the day and the UTC time it was made, a minute within the run",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "packets.md says the day and the UTC time it was made, a minute within the run",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "platform.md says the day and the UTC time it was made, a minute within the run",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "relayMemory.md says the day and the UTC time it was made, a minute within the run",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the whole run has no harness step, so nothing runs measurePlatform",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "generalTests.md says the day and the UTC time it was made, a minute within the run",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "ownSuites.md says the day and the UTC time it was made, a minute within the run",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a count of zero posts is published, and said aloud",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the whole run makes one commit on its clone",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the commit carries the standing grant's message",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the commit's files all lie in platform/<platform>/, but for platform/README.md and the limits file, and none in a folder named a",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a whole run leaves the limits file of the tree it runs from as it was, byte for byte",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "a whole run writes this platform's member figure into the limits file of the clone it publishes",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "the clone's limits file is committed with the run",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "the commit's files include packets, platform and README",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "platform/README.md is committed with the platform's files",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "platform/README.md is titled \"Measurements exists for the following platforms\"",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "platform/README.md then links each platform folder's README.md, this machine's and the other's, one bullet each, nothing else",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the commit is pushed, so the origin is at it",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "published while another machine pushed its platform's line to platform/README.md, publishdata exits 0",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "the origin's platform/README.md then lists every platform folder the origin holds",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "published from a clone on another branch, publishdata exits 0",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the origin holds no branch named after the clone's other branch",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the origin's master then holds the publish commit made on the other branch",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the clone is still on its other branch when the run ends",
+        "green": false,
+        "severity": 0.2
       }
     ],
     "generalTests": [
@@ -961,78 +961,7 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": [
-          {
-            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",

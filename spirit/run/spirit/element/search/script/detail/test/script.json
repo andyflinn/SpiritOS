@@ -92,21 +92,6 @@
         "severity": 0.4
       },
       {
-        "title": "for a name that is no production script, the error script.get gives shows below the title, and no search",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "for a script with no own test on disc, the own test's name shows in red right under its title",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "when the script's own test is written while the detail is open, the red name goes by itself, with no new mount",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "for a script whose own test is on disc, nothing shows in that place",
         "green": true,
         "severity": 0.4
@@ -122,14 +107,29 @@
         "severity": 0.2
       },
       {
-        "title": "once script.get has answered, the suite search of that script shows below the title",
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "for a name that is no production script, the error script.get gives shows below the title, and no search",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "title": "for a script with no own test on disc, the own test's name shows in red right under its title",
         "green": true,
-        "severity": 0.5
+        "severity": 0.4
+      },
+      {
+        "title": "when the script's own test is written while the detail is open, the red name goes by itself, with no new mount",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "once script.get has answered, the suite search of that script shows below the title",
+        "green": true,
+        "severity": 0.4
       },
       {
         "title": "it leaves no temp folder behind",
@@ -247,7 +247,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -722,6 +722,11 @@
           },
           {
             "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
           }

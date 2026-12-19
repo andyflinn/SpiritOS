@@ -5,7 +5,7 @@
       "hash": "d0e86127b571b2ff556c805fa74ad08baba46a1eb2d80ce98a08000f8c9b562c",
       "size": 2243
     },
-    "reds": 0,
+    "reds": 32,
     "browser": false,
     "node": true,
     "exposed": [
@@ -120,166 +120,6 @@
         "severity": 0.5
       },
       {
-        "title": "a scratch relay and a scratch node come up, the node's own key read from its card",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "add puts the scratch relay on the list by its url once its card answers, a contactLink {url, relayKey}, its key the relay's",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "add of a url whose relay gives no card is refused 502",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "block of a key with no row makes one, named by publicLabel, answering {publicKey, keep, blocked: true}",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "block of this node's own key is refused 400",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "get answers a row by its key, a contactRow {key, person}, the person with every field its description names",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "get of a relay's row also answers the relay's row, and no report (its owner hears that on the stream)",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "get of a key with no row is refused 404",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "search with no q answers the one table as a contactPage {items, more}, each label the row as JSON, its name and flags",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "search with the relay yes-filter answers relay rows alone, the scratch relay among them with its url",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "search with the blocked yes-filter answers blocked rows alone",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "unblock takes the block off and nothing more: a person never added stays out of the contacts",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "unblock of this node's own key is refused 400",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "accept adds a key with a row to the contacts, kept and unblocked",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "accept of this node's own key is refused 400",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "label sets your own name for a key, answering {publicKey, myLabel, caption}, the caption that name",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "label empty writes the peer's public label as your name for it, the caption the same",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "label of this node's own key is refused 400",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "faceable on, for a row that is no relay, is refused 403 not-a-relay",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "faceable on, for a relay this node holds no seat on, is refused 403 no-seat",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "faceable off answers {key, faceable: false}",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "claim on the relay's row answers the relay's own answer under its status, with mine",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "claim with a key naming no relay row is refused 404",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "face on the relay's row is the relay's answer, a refusal for a node it holds no email of",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "face with a key naming no relay on the list is refused 404",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "join by email at a relay that sends no mail is the relay's own refusal under its status",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "join with a key naming no relay row is refused 404",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "leave of a relay this node holds no seat on is refused 404",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "forget takes a person out, answering {publicKey, forgotten: true, stillBlocked: false}: get then refuses it 404",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "forget of a blocked key keeps its row, blocked, answering stillBlocked: true",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "forget of a relay's row takes it off the node's list: get then refuses it 404",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "forget of this node's own key is refused 400",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -288,6 +128,166 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "a scratch relay and a scratch node come up, the node's own key read from its card",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "add puts the scratch relay on the list by its url once its card answers, a contactLink {url, relayKey}, its key the relay's",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "add of a url whose relay gives no card is refused 502",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "block of a key with no row makes one, named by publicLabel, answering {publicKey, keep, blocked: true}",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "get answers a row by its key, a contactRow {key, person}, the person with every field its description names",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "search with no q answers the one table as a contactPage {items, more}, each label the row as JSON, its name and flags",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "block of this node's own key is refused 400",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "search with the blocked yes-filter answers blocked rows alone",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "get of a relay's row also answers the relay's row, and no report (its owner hears that on the stream)",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "get of a key with no row is refused 404",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "accept adds a key with a row to the contacts, kept and unblocked",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "search with the relay yes-filter answers relay rows alone, the scratch relay among them with its url",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "label of this node's own key is refused 400",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "faceable on, for a relay this node holds no seat on, is refused 403 no-seat",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "unblock takes the block off and nothing more: a person never added stays out of the contacts",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "faceable off answers {key, faceable: false}",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "unblock of this node's own key is refused 400",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "claim on the relay's row answers the relay's own answer under its status, with mine",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "claim with a key naming no relay row is refused 404",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "accept of this node's own key is refused 400",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "face on the relay's row is the relay's answer, a refusal for a node it holds no email of",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "label sets your own name for a key, answering {publicKey, myLabel, caption}, the caption that name",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "join by email at a relay that sends no mail is the relay's own refusal under its status",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "join with a key naming no relay row is refused 404",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "forget of a blocked key keeps its row, blocked, answering stillBlocked: true",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "label empty writes the peer's public label as your name for it, the caption the same",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "faceable on, for a row that is no relay, is refused 403 not-a-relay",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "face with a key naming no relay on the list is refused 404",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "leave of a relay this node holds no seat on is refused 404",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "forget takes a person out, answering {publicKey, forgotten: true, stillBlocked: false}: get then refuses it 404",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "forget of a relay's row takes it off the node's list: get then refuses it 404",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "forget of this node's own key is refused 400",
+        "green": false,
+        "severity": 0.8
       }
     ],
     "generalTests": [
@@ -295,52 +295,11 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": [
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -695,6 +654,11 @@
           },
           {
             "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
           }

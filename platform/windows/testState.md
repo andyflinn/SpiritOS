@@ -6,20 +6,20 @@ A red is a check that failed. Each row is one file: how many reds it has, and it
 
 | | File | Reds | Highest severity | Its most severe red | Checked |
 |---|---|---|---|---|---|
-| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 4 | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/desk/type/object/change/script.js` | 1 | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Thursday, December 17, 2026, 20:22 UTC |
-| ❌ | `spirit/app/desk/type/object/chatReplyAsk/script.js` | 1 | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Thursday, December 17, 2026, 20:22 UTC |
-| ❌ | `spirit/app/desk/type/string/deskId/script.js` | 1 | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/desk/type/string/deskIdSelect/script.js` | 1 | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/desk/type/string/paragraph/script.js` | 1 | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/desk/type/string/paragraphSelect/script.js` | 1 | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/desk/type/string/replyMode/script.js` | 1 | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/desk/type/string/statusTone/script.js` | 1 | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/desk/type/string/word/script.js` | 1 | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 2 | 0.90 | `spirit/app/testicle/engine/test/script.js` in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti | Friday, December 18, 2026, 21:44 UTC |
+| ❌ | `spirit/contact/server/script.js` | 32 | 0.80 | `spirit/contact/server/test/script.js` block of this node's own key is refused 400 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 22 | 0.80 | `spirit/app/agent/engine/test/script.js` getting a persona answers the row without the private halves of its keys | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 28 | 0.70 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` published while another machine pushed its platform's line to platform/README.md, publishdata exits 0 | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/testicle/test/any/noFuckingGarbage/script.js` | 8 | 0.70 | `spirit/testicle/test/any/noFuckingGarbage/test/script.js` over the whole tree, with a script missing its own test, the check is red | Friday, December 18, 2026, 20:05 UTC |
+| ❌ | `spirit/element/search/contact/row/script.js` | 7 | 0.70 | `spirit/element/search/contact/row/test/script.js` a real node has a real face, logged in | Friday, December 18, 2026, 21:00 UTC |
+| ❌ | `spirit/element/search/suite/list/script.js` | 7 | 0.70 | `spirit/element/search/suite/list/test/script.js` it lists the script's own suite rows: its own test and the general suite | Friday, December 18, 2026, 20:55 UTC |
+| ❌ | `spirit/testicle/run/none/script.js` | 7 | 0.70 | `spirit/testicle/run/none/script.js` every spirit.requireScript of a written path names a file that exists | Friday, December 18, 2026, 21:45 UTC |
+| ❌ | `spirit/app/testicle/lab/script.js` | 6 | 0.70 | `spirit/app/testicle/lab/test/script.js` a hand with every slot held waits, and is answered the slot a give frees | Friday, December 18, 2026, 20:02 UTC |
+| ❌ | `spirit/app/agent/server/script.js` | 2 | 0.70 | `spirit/app/agent/server/test/script.js` after the restart, the agent's tile opens the app | Friday, December 18, 2026, 20:53 UTC |
 
-**Written Friday, December 18, 2026, 01:18 UTC on Andy Flinn, the Monster by publishdata at `6aa648abc`, from this node's testicle.db; no suite was re-run.**
+**Written Saturday, December 19, 2026, 02:11 UTC on Andy Flinn, the Monster by publishdata at `b33f5e325`, from this node's testicle.db; no suite was re-run.**
 
-81386 tests, 81266 green, 120 red.
+76642 tests, 76497 green, 145 red.
 
 ## Cognitive
 
@@ -31,6 +31,19 @@ Each file below does not pass this check: a language model read the script, its 
 
 | | File | Highest confidence | Highest severity | Checked |
 |---|---|---|---|---|
+| 🔵 | `spirit/limits/script.js` | 0.90 | 0.80 | Friday, December 18, 2026, 21:48 UTC |
+| 🔵 | `spirit/app/testicle/job/publishdata/cgi/script.js` | 1.00 | 0.80 | Friday, December 18, 2026, 18:13 UTC |
+| 🔵 | `spirit/testicle/test/any/elementHomeRules/script.js` | 0.70 | 0.70 | Friday, December 18, 2026, 16:09 UTC |
+| 🔵 | `spirit/grant/auth/script.js` | 0.70 | 0.60 | Friday, December 18, 2026, 16:08 UTC |
+| 🔵 | `spirit/app/testicle/server/script.js` | 0.80 | 0.70 | Friday, December 18, 2026, 16:08 UTC |
+| 🔵 | `spirit/app/testicle/script.js` | 0.80 | 0.70 | Friday, December 18, 2026, 16:07 UTC |
+| 🔵 | `spirit/app/testicle/job/publishdata/scriptRecord/script.js` | 0.90 | 0.80 | Friday, December 18, 2026, 16:07 UTC |
+| 🔵 | `spirit/app/testicle/job/publishdata/agentReadme/script.js` | 0.80 | 0.70 | Friday, December 18, 2026, 15:55 UTC |
+| 🔵 | `spirit/app/testicle/engine/script.js` | 1.00 | 0.90 | Friday, December 18, 2026, 15:54 UTC |
+| 🔵 | `spirit/app/testicle/element/script.js` | 1.00 | 0.80 | Friday, December 18, 2026, 15:51 UTC |
+| 🔵 | `spirit/testicle/test/node/placeRules/script.js` | 0.90 | 0.70 | Friday, December 18, 2026, 03:14 UTC |
+| 🔵 | `spirit/testicle/test/browser/pageRules/script.js` | 0.80 | 0.60 | Friday, December 18, 2026, 03:14 UTC |
+| 🔵 | `spirit/testicle/pageMount/script.js` | 0.80 | 0.60 | Friday, December 18, 2026, 03:13 UTC |
 | 🔵 | `spirit/word/script.js` | 0.90 | 0.80 | Thursday, December 17, 2026, 22:38 UTC |
 | 🔵 | `spirit/type/string/wordSelect/script.js` | 0.60 | 0.60 | Thursday, December 17, 2026, 22:37 UTC |
 | 🔵 | `spirit/type/string/word/script.js` | 0.60 | 0.50 | Thursday, December 17, 2026, 22:36 UTC |
@@ -237,8 +250,6 @@ Each file below does not pass this check: a language model read the script, its 
 | 🔵 | `spirit/type/boolean/script.js` | 0.90 | 0.80 | Thursday, December 17, 2026, 20:52 UTC |
 | 🔵 | `spirit/testicle/verbRequest/script.js` | 0.60 | 0.50 | Thursday, December 17, 2026, 20:52 UTC |
 | 🔵 | `spirit/testicle/testReport/script.js` | 0.85 | 0.70 | Thursday, December 17, 2026, 20:51 UTC |
-| 🔵 | `spirit/testicle/test/node/placeRules/script.js` | 1.00 | 1.00 | Thursday, December 17, 2026, 20:51 UTC |
-| 🔵 | `spirit/testicle/test/browser/pageRules/script.js` | 0.70 | 0.70 | Thursday, December 17, 2026, 20:50 UTC |
 | 🔵 | `spirit/testicle/test/browser/formRules/script.js` | 0.60 | 0.60 | Thursday, December 17, 2026, 20:49 UTC |
 | 🔵 | `spirit/testicle/test/app/any/appTreeRules/script.js` | 0.60 | 0.50 | Thursday, December 17, 2026, 20:48 UTC |
 | 🔵 | `spirit/testicle/test/any/verbOpRules/script.js` | 0.70 | 0.60 | Thursday, December 17, 2026, 20:48 UTC |
@@ -255,27 +266,22 @@ Each file below does not pass this check: a language model read the script, its 
 | 🔵 | `spirit/testicle/test/any/movedFileRules/script.js` | 0.80 | 0.70 | Thursday, December 17, 2026, 20:36 UTC |
 | 🔵 | `spirit/testicle/test/any/moduleRules/script.js` | 0.60 | 0.60 | Thursday, December 17, 2026, 20:35 UTC |
 | 🔵 | `spirit/testicle/test/any/hashFieldRules/script.js` | 0.60 | 0.50 | Thursday, December 17, 2026, 20:35 UTC |
-| 🔵 | `spirit/testicle/test/any/elementHomeRules/script.js` | 0.90 | 0.60 | Thursday, December 17, 2026, 20:34 UTC |
 | 🔵 | `spirit/testicle/test/any/branchWordRules/script.js` | 0.80 | 0.70 | Thursday, December 17, 2026, 20:33 UTC |
 | 🔵 | `spirit/testicle/labNodes/script.js` | 0.85 | 0.70 | Thursday, December 17, 2026, 20:32 UTC |
 | 🔵 | `spirit/testicle/headLessChrome/script.js` | 0.90 | 0.70 | Thursday, December 17, 2026, 20:32 UTC |
 | 🔵 | `spirit/server/script.js` | 0.90 | 0.80 | Thursday, December 17, 2026, 20:31 UTC |
-| 🔵 | `spirit/limits/script.js` | 0.95 | 0.80 | Thursday, December 17, 2026, 18:19 UTC |
 | 🔵 | `spirit/job/peerbranchsearch/cgi/script.js` | 0.80 | 0.60 | Thursday, December 17, 2026, 18:19 UTC |
 | 🔵 | `spirit/element/search/script.js` | 0.98 | 0.95 | Thursday, December 17, 2026, 18:18 UTC |
 | 🔵 | `spirit/element/search/bundle/script.js` | 0.60 | 0.60 | Thursday, December 17, 2026, 18:10 UTC |
 | 🔵 | `spirit/element/introSpector/script.js` | 0.70 | 0.70 | Thursday, December 17, 2026, 18:09 UTC |
 | 🔵 | `spirit/element/cognitiveJobEditor/script.js` | 0.70 | 0.60 | Thursday, December 17, 2026, 18:09 UTC |
 | 🔵 | `spirit/console/command/script.js` | 0.80 | 0.60 | Thursday, December 17, 2026, 18:08 UTC |
-| 🔵 | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.98 | 0.90 | Thursday, December 17, 2026, 18:08 UTC |
-| 🔵 | `spirit/app/testicle/engine/script.js` | 1.00 | 0.90 | Thursday, December 17, 2026, 18:00 UTC |
 | 🔵 | `spirit/app/testicle/engine/repair/script.js` | 0.60 | 0.50 | Thursday, December 17, 2026, 17:55 UTC |
 | 🔵 | `spirit/app/adapter/script.js` | 0.70 | 0.60 | Thursday, December 17, 2026, 17:55 UTC |
 | 🔵 | `spirit/testicle/test/any/inputFieldRules/script.js` | 0.85 | 0.70 | Thursday, December 17, 2026, 15:20 UTC |
 | 🔵 | `spirit/testicle/test/any/branchRules/script.js` | 0.70 | 0.60 | Thursday, December 17, 2026, 15:19 UTC |
 | 🔵 | `spirit/testicle/scriptClassify/script.js` | 0.70 | 0.60 | Thursday, December 17, 2026, 15:18 UTC |
 | 🔵 | `spirit/testicle/run/none/script.js` | 0.70 | 0.60 | Thursday, December 17, 2026, 15:17 UTC |
-| 🔵 | `spirit/testicle/pageMount/script.js` | 0.70 | 0.60 | Thursday, December 17, 2026, 15:17 UTC |
 | 🔵 | `spirit/script.js` | 0.90 | 0.80 | Thursday, December 17, 2026, 15:15 UTC |
 | 🔵 | `spirit/job/run/script.js` | 0.80 | 0.70 | Thursday, December 17, 2026, 15:13 UTC |
 | 🔵 | `spirit/job/engine/script.js` | 0.90 | 0.70 | Thursday, December 17, 2026, 15:13 UTC |
@@ -345,7 +351,6 @@ Each file below does not pass this check: a language model read the script, its 
 | 🔵 | `spirit/app/testicle/pages/script.js` | 0.50 | 0.50 | Thursday, December 17, 2026, 07:48 UTC |
 | 🔵 | `spirit/app/testicle/job/headlessbrowser/script.js` | 0.90 | 0.70 | Thursday, December 17, 2026, 07:47 UTC |
 | 🔵 | `spirit/app/testicle/engine/processes/script.js` | 0.90 | 0.70 | Thursday, December 17, 2026, 07:41 UTC |
-| 🔵 | `spirit/app/testicle/element/script.js` | 0.95 | 0.95 | Thursday, December 17, 2026, 07:40 UTC |
 | 🔵 | `spirit/app/testicle/client/script.js` | 0.85 | 0.70 | Thursday, December 17, 2026, 07:31 UTC |
 | 🔵 | `spirit/testicle/test/app/any/appAppRules/script.js` | 0.60 | 0.60 | Wednesday, December 16, 2026, 22:12 UTC |
 | 🔵 | `spirit/testicle/test/any/twigRules/script.js` | 0.60 | 0.50 | Wednesday, December 16, 2026, 22:06 UTC |
@@ -446,7 +451,6 @@ Each file below does not pass this check: a language model read the script, its 
 | 🔵 | `spirit/grant/server/script.js` | 0.50 | 0.50 | Wednesday, December 16, 2026, 20:21 UTC |
 | 🔵 | `spirit/grant/script.js` | 0.70 | 0.60 | Wednesday, December 16, 2026, 20:21 UTC |
 | 🔵 | `spirit/grant/client/script.js` | 0.60 | 0.70 | Wednesday, December 16, 2026, 20:20 UTC |
-| 🔵 | `spirit/grant/auth/script.js` | 0.60 | 0.60 | Wednesday, December 16, 2026, 20:20 UTC |
 | 🔵 | `spirit/git/push/script.js` | 0.70 | 0.60 | Wednesday, December 16, 2026, 20:19 UTC |
 | 🔵 | `spirit/fs/server/script.js` | 0.90 | 0.80 | Wednesday, December 16, 2026, 20:18 UTC |
 | 🔵 | `spirit/fs/script.js` | 0.90 | 0.70 | Wednesday, December 16, 2026, 20:18 UTC |
@@ -582,21 +586,17 @@ Each file below does not pass this check: a language model read the script, its 
 | 🔵 | `spirit/app/text/element/script.js` | 0.80 | 0.60 | Wednesday, December 16, 2026, 18:36 UTC |
 | 🔵 | `spirit/app/testicle/titleRename/script.js` | 0.60 | 0.60 | Wednesday, December 16, 2026, 18:35 UTC |
 | 🔵 | `spirit/app/testicle/suite/script.js` | 0.90 | 0.70 | Wednesday, December 16, 2026, 18:33 UTC |
-| 🔵 | `spirit/app/testicle/server/script.js` | 0.90 | 0.70 | Wednesday, December 16, 2026, 18:33 UTC |
 | 🔵 | `spirit/app/testicle/scriptJsonClear/script.js` | 0.60 | 0.60 | Wednesday, December 16, 2026, 18:32 UTC |
 | 🔵 | `spirit/app/testicle/script/script.js` | 0.70 | 0.60 | Wednesday, December 16, 2026, 18:32 UTC |
-| 🔵 | `spirit/app/testicle/script.js` | 0.90 | 0.80 | Wednesday, December 16, 2026, 18:31 UTC |
 | 🔵 | `spirit/app/testicle/runLimit/script.js` | 0.50 | 0.50 | Wednesday, December 16, 2026, 18:31 UTC |
 | 🔵 | `spirit/app/testicle/runAllResults/script.js` | 0.60 | 0.60 | Wednesday, December 16, 2026, 18:30 UTC |
 | 🔵 | `spirit/app/testicle/job/classify/script.js` | 0.60 | 0.60 | Wednesday, December 16, 2026, 18:24 UTC |
 | 🔵 | `spirit/app/testicle/preferences/script.js` |  | 0.50 | Wednesday, December 16, 2026, 07:31 UTC |
 | 🔵 | `spirit/app/testicle/job/run/script.js` |  | 0.53 | Wednesday, December 16, 2026, 07:29 UTC |
 | 🔵 | `spirit/app/testicle/job/publishdata/times/script.js` |  | 0.63 | Wednesday, December 16, 2026, 07:29 UTC |
-| 🔵 | `spirit/app/testicle/job/publishdata/scriptRecord/script.js` |  | 0.57 | Wednesday, December 16, 2026, 07:28 UTC |
 | 🔵 | `spirit/app/testicle/job/publishdata/script.js` |  | 0.57 | Wednesday, December 16, 2026, 07:28 UTC |
 | 🔵 | `spirit/app/testicle/job/publishdata/measure/script.js` |  | 0.70 | Wednesday, December 16, 2026, 07:27 UTC |
 | 🔵 | `spirit/app/testicle/job/publishdata/client/script.js` |  | 0.50 | Wednesday, December 16, 2026, 07:27 UTC |
-| 🔵 | `spirit/app/testicle/job/publishdata/agentReadme/script.js` |  | 0.70 | Wednesday, December 16, 2026, 07:25 UTC |
 | 🔵 | `spirit/app/testicle/job/analyze/script.js` |  | 0.53 | Wednesday, December 16, 2026, 07:24 UTC |
 | 🔵 | `spirit/app/testicle/exposed/script.js` |  | 0.57 | Wednesday, December 16, 2026, 07:23 UTC |
 | 🔵 | `spirit/app/testicle/dependency/script.js` |  | 0.50 | Wednesday, December 16, 2026, 07:13 UTC |
@@ -683,113 +683,138 @@ Every other red, one row each, the most severe first. The ones in the table abov
 
 | | File | Severity | Red | Checked |
 |---|---|---|---|---|
-| ❌ | `spirit/app/desk/type/string/wordSelect/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/icons/client/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/icons/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/info/element/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/introspector/element/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/job/element/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/join/element/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/monitor/element/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/provider/element/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/pullorigin/client/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/pushorigin/client/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/pushorigin/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/starter/element/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/testicle/client/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/testicle/cognitive/job/gaps/client/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/testicle/dependency/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` a change to browser, red only in the general suite whose slot is none's, during none's slow run waits its turn | Thursday, December 17, 2026, 19:57 UTC |
-| ❌ | `spirit/app/testicle/exposed/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/testicle/job/publishdata/client/script.js` | 0.80 | `spirit/testicle/run/browser/script.js` mounted alone with its app's server on, it loaded its own app's script.js and client/script.js | Wednesday, December 16, 2026, 01:01 UTC |
-| ❌ | `spirit/app/testicle/scriptJsonClear/script.js` | 0.80 | `spirit/app/testicle/scriptJsonClear/test/script.js` a file it cannot clear is told to fail with its path and the error, is not in the answer, and the others are still cleared | Thursday, December 17, 2026, 19:52 UTC |
-| ❌ | `spirit/app/agent/engine/script.js` | 0.70 | `spirit/testicle/run/node/script.js` loaded in a node, it adds nothing to the global object or to process but spirit | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/agent/engine/script.js` | 0.70 | `spirit/testicle/run/node/script.js` the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/agent/script.js` | 0.70 | `spirit/app/agent/test/script.js` a persona keeps the temperature it is added with and set to, 0 and -1 included, and get and search answer it | Thursday, December 17, 2026, 20:06 UTC |
-| ❌ | `spirit/app/agent/script.js` | 0.70 | `spirit/app/agent/test/script.js` no file names spirit/app/agent/api/ | Thursday, December 17, 2026, 20:05 UTC |
-| ❌ | `spirit/app/agent/script.js` | 0.70 | `spirit/app/agent/test/script.js` the agent answers no provider verb any more | Thursday, December 17, 2026, 20:06 UTC |
-| ❌ | `spirit/app/agent/server/script.js` | 0.70 | `spirit/app/agent/server/test/script.js` after the restart, the agent's tile opens the app | Thursday, December 17, 2026, 20:05 UTC |
-| ❌ | `spirit/app/desk/engine/script.js` | 0.70 | `spirit/testicle/run/node/script.js` loaded in a node, it adds nothing to the global object or to process but spirit | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/desk/engine/script.js` | 0.70 | `spirit/testicle/run/node/script.js` on the node, the script loads, answers at once and stands at spirit.<path minus spirit> | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/icons/engine/script.js` | 0.70 | `spirit/testicle/run/node/script.js` loaded in a node, it adds nothing to the global object or to process but spirit | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/icons/engine/script.js` | 0.70 | `spirit/testicle/run/node/script.js` on the node, the script loads, answers at once and stands at spirit.<path minus spirit> | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/pushorigin/cgi/script.js` | 0.70 | `spirit/testicle/run/node/script.js` loaded in a node, it adds nothing to the global object or to process but spirit | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/pushorigin/cgi/script.js` | 0.70 | `spirit/testicle/run/node/script.js` on the node, loading it leaves nothing new in run:// beside spirit/ | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/pushorigin/cgi/script.js` | 0.70 | `spirit/testicle/run/node/script.js` on the node, the script loads, answers at once and stands at spirit.<path minus spirit> | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/testicle/cognitive/job/gaps/judgedHash/script.js` | 0.70 | `spirit/testicle/run/none/script.js` node reads it as a script: node --check passes | Thursday, December 17, 2026, 00:25 UTC |
-| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.70 | `spirit/testicle/run/none/script.js` node reads it as a script: node --check passes | Wednesday, December 16, 2026, 23:48 UTC |
-| ❌ | `spirit/app/testicle/job/analyze/script.js` | 0.70 | `spirit/testicle/run/node/script.js` loaded in a node, it adds nothing to the global object or to process but spirit | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/testicle/job/analyze/script.js` | 0.70 | `spirit/testicle/run/node/script.js` on the node, the script loads, answers at once and stands at spirit.<path minus spirit> | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/testicle/job/analyze/script.js` | 0.70 | `spirit/testicle/run/none/script.js` node reads it as a script: node --check passes | Thursday, December 17, 2026, 00:26 UTC |
-| ❌ | `spirit/app/testicle/job/classify/script.js` | 0.70 | `spirit/testicle/run/none/script.js` node reads it as a script: node --check passes | Thursday, December 17, 2026, 01:09 UTC |
-| ❌ | `spirit/app/testicle/job/publishdata/measure/script.js` | 0.70 | `spirit/app/testicle/job/publishdata/measure/test/script.js` the node is watched at rest for 20 s at least, before any other lab node is asked for | Thursday, December 17, 2026, 20:17 UTC |
-| ❌ | `spirit/app/testicle/job/publishdata/measure/script.js` | 0.70 | `spirit/testicle/run/none/script.js` node reads it as a script: node --check passes | Thursday, December 17, 2026, 00:53 UTC |
-| ❌ | `spirit/app/testicle/lab/script.js` | 0.70 | `spirit/app/testicle/lab/test/script.js` a file whose path leaves the slot folder is refused bad-request and no slot stays held | Thursday, December 17, 2026, 19:52 UTC |
-| ❌ | `spirit/app/testicle/lab/script.js` | 0.70 | `spirit/app/testicle/lab/test/script.js` a hand with every slot held waits, and is answered the slot a give frees | Thursday, December 17, 2026, 19:52 UTC |
-| ❌ | `spirit/app/testicle/lab/script.js` | 0.70 | `spirit/app/testicle/lab/test/script.js` a held slot has a node up: a port that answers, and give ends it | Thursday, December 17, 2026, 19:53 UTC |
-| ❌ | `spirit/app/testicle/lab/script.js` | 0.70 | `spirit/app/testicle/lab/test/script.js` each hand answers a slot of its own, and give frees it and empties its folder | Thursday, December 17, 2026, 19:52 UTC |
-| ❌ | `spirit/app/testicle/lab/script.js` | 0.70 | `spirit/app/testicle/lab/test/script.js` reap takes back the slot of a holder whose process has ended, and leaves a living holder its slot | Thursday, December 17, 2026, 19:53 UTC |
-| ❌ | `spirit/app/testicle/lab/script.js` | 0.70 | `spirit/app/testicle/lab/test/script.js` restart keeps the folder and its files, starts a new process on a new port, and the old port is closed | Thursday, December 17, 2026, 19:53 UTC |
-| ❌ | `spirit/app/testicle/script.js` | 0.70 | `spirit/testicle/run/node/script.js` every broken call to its branch on /spirit is refused at the door with a 4xx and a code | Thursday, December 17, 2026, 20:08 UTC |
-| ❌ | `spirit/app/testicle/server/script.js` | 0.70 | `spirit/testicle/run/node/script.js` loaded in a node, it adds nothing to the global object or to process but spirit | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/testicle/server/script.js` | 0.70 | `spirit/testicle/run/node/script.js` on the node, loading it leaves nothing new in run:// beside spirit/ | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/testicle/server/script.js` | 0.70 | `spirit/testicle/run/node/script.js` on the node, the script loads, answers at once and stands at spirit.<path minus spirit> | Wednesday, December 16, 2026, 23:54 UTC |
-| ❌ | `spirit/app/testicle/server/script.js` | 0.70 | `spirit/testicle/run/none/script.js` node reads it as a script: node --check passes | Thursday, December 17, 2026, 01:11 UTC |
-| ❌ | `spirit/app/testicle/suite/script.js` | 0.70 | `spirit/testicle/run/none/script.js` node reads it as a script: node --check passes | Thursday, December 17, 2026, 01:11 UTC |
-| ❌ | `spirit/bundle/entry/server/script.js` | 0.70 | `spirit/bundle/entry/server/test/script.js` adding a wider entry takes out the narrower ones it covers | Thursday, December 17, 2026, 06:20 UTC |
-| ❌ | `spirit/client/script.js` | 0.70 | `spirit/client/test/script.js` no file in the repo names a replaced way, neither running uncached nor the two-level desk branches | Thursday, December 17, 2026, 19:51 UTC |
-| ❌ | `spirit/contact/script.js` | 0.70 | `spirit/contact/test/script.js` the one server, spirit/server/script.js, mounts the contact branch it finds in the fs cache as spirit.contact | Thursday, December 17, 2026, 16:32 UTC |
-| ❌ | `spirit/grant/server/script.js` | 0.70 | `spirit/grant/server/test/script.js` add of spirit.fs, or a verb of it, grants it as any path | Thursday, December 17, 2026, 06:20 UTC |
-| ❌ | `spirit/job/server/script.js` | 0.70 | `spirit/job/server/test/script.js` each job search lists is labelled with its id and its status, as get answers them | Thursday, December 17, 2026, 06:20 UTC |
-| ❌ | `spirit/testicle/run/node/script.js` | 0.70 | `spirit/testicle/run/node/script.js` some of the product scripts load on the node | Thursday, December 17, 2026, 20:21 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.70 | `spirit/testicle/run/none/script.js` every spirit.requireScript of a written path names a file that exists | Thursday, December 17, 2026, 20:19 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.70 | `spirit/testicle/run/none/script.js` no code skips node_modules by its own name: every walker reads fileSystem.js's VENDORED_FOLDERS | Thursday, December 17, 2026, 20:20 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.70 | `spirit/testicle/run/none/script.js` no tracked file of the repository names spirit/run/node_modules | Thursday, December 17, 2026, 20:20 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.70 | `spirit/testicle/run/none/script.js` none of them names the old run://test/, in code, comment or document | Thursday, December 17, 2026, 20:20 UTC |
-| ❌ | `spirit/testicle/test/any/noFuckingGarbage/script.js` | 0.70 | `spirit/testicle/test/any/noFuckingGarbage/test/script.js` over the whole tree, with a script missing its own test, the check is red | Thursday, December 17, 2026, 19:51 UTC |
-| ❌ | `spirit/testicle/test/any/oldNameRules/script.js` | 0.70 | `spirit/testicle/test/any/oldNameRules/test/script.js` the word backup inside a file, a comment too, is red for the backup rule | Thursday, December 17, 2026, 19:50 UTC |
-| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.70 | `spirit/testicle/test/app/browser/mountRules/test/script.js` the general test is run on six elements, the hang among them, and watched from outside | Thursday, December 17, 2026, 19:50 UTC |
-| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.60 | `spirit/testicle/run/none/script.js` every verb file answers one defined type: its reply is the path of a spirit/type script that is there, never a list of fields | Wednesday, December 16, 2026, 23:48 UTC |
-| ❌ | `spirit/testicle/run/node/script.js` | 0.60 | `spirit/testicle/run/node/script.js` on the node, every connection a script opens as it loads goes through spirit | Thursday, December 17, 2026, 20:21 UTC |
-| ❌ | `spirit/testicle/run/node/script.js` | 0.60 | `spirit/testicle/run/node/script.js` on the node, loading a script leaves nothing new in run:// beside spirit/ | Thursday, December 17, 2026, 20:21 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.60 | `spirit/testicle/run/none/script.js` every path a document names stands in the repository | Thursday, December 17, 2026, 20:19 UTC |
-| ❌ | `spirit/element/search/branch/script.js` | 0.50 | `spirit/testicle/run/browser/script.js` no test sleeps on a fixed timer: every wait ends when what it waits for comes | Wednesday, December 16, 2026, 23:32 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.50 | `spirit/testicle/run/none/script.js` no tracked file mentions backup, in any case, by path or by content (this rule's own three files and the third-party codeMirror  | Thursday, December 17, 2026, 20:20 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.50 | `spirit/testicle/run/none/script.js` no tracked file says the old word for a branch, in any case, by path or by content: CSS's font property and node's address optio | Thursday, December 17, 2026, 20:20 UTC |
-| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` a field left after typing shows its old value again at once, the new one only when the node's data brings it | Thursday, December 17, 2026, 05:02 UTC |
-| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field typed into reaches the node, saved when it is left or sent by the button beside it | Thursday, December 17, 2026, 05:02 UTC |
-| ❌ | `spirit/app/agent/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every pictograph it draws lies inside the icon element | Thursday, December 17, 2026, 05:24 UTC |
-| ❌ | `spirit/app/chat/element/contactLabel/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every field typed into reaches the node, saved when it is left or sent by the button beside it | Thursday, December 17, 2026, 03:18 UTC |
-| ❌ | `spirit/app/icons/element/script.js` | 0.40 | `spirit/testicle/run/browser/script.js` every row its searches draw is a row their branch of the store holds | Wednesday, December 16, 2026, 16:50 UTC |
-| ❌ | `spirit/app/testicle/cognitive/job/gaps/judgedHash/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Thursday, December 17, 2026, 00:25 UTC |
-| ❌ | `spirit/app/testicle/cognitive/job/gaps/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Wednesday, December 16, 2026, 23:48 UTC |
-| ❌ | `spirit/app/testicle/job/analyze/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Thursday, December 17, 2026, 00:26 UTC |
-| ❌ | `spirit/app/testicle/job/classify/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Thursday, December 17, 2026, 01:09 UTC |
-| ❌ | `spirit/app/testicle/job/publishdata/measure/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Thursday, December 17, 2026, 00:53 UTC |
-| ❌ | `spirit/app/testicle/server/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Thursday, December 17, 2026, 01:11 UTC |
-| ❌ | `spirit/app/testicle/suite/script.js` | 0.40 | `spirit/testicle/run/none/script.js` the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/ | Thursday, December 17, 2026, 01:11 UTC |
-| ❌ | `spirit/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Thursday, December 17, 2026, 20:08 UTC |
-| ❌ | `spirit/testicle/run/node/script.js` | 0.40 | `spirit/testicle/run/node/script.js` on the node, a script that loads leaves no timer running | Thursday, December 17, 2026, 20:21 UTC |
-| ❌ | `spirit/testicle/run/node/script.js` | 0.40 | `spirit/testicle/run/node/script.js` on the node, a script that loads prints nothing | Thursday, December 17, 2026, 20:21 UTC |
-| ❌ | `spirit/testicle/run/node/script.js` | 0.40 | `spirit/testicle/run/node/script.js` on the node, every script that loads answers at once and stands at spirit.<path minus spirit> | Thursday, December 17, 2026, 20:21 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Thursday, December 17, 2026, 20:19 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.40 | `spirit/testicle/run/none/script.js` it holds the old word for a branch nowhere, in any case, in code, comments or documents | Thursday, December 17, 2026, 20:19 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.40 | `spirit/testicle/run/none/script.js` no code, test or document names shell/js | Thursday, December 17, 2026, 20:19 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.40 | `spirit/testicle/run/none/script.js` no file of the repository outside spirit/run holds the old word for a branch, in any case | Thursday, December 17, 2026, 20:19 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.40 | `spirit/testicle/run/none/script.js` no tracked file names one of the six folders in mixed case, by path or by content | Thursday, December 17, 2026, 20:20 UTC |
-| ❌ | `spirit/testicle/test/any/oldNameRules/script.js` | 0.40 | `spirit/testicle/test/any/oldNameRules/test/script.js` a mixed-case folder in a planted repository is red for the names rule | Thursday, December 17, 2026, 19:50 UTC |
-| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` after the run the provided node answers again, its environment.json as it was | Thursday, December 17, 2026, 19:50 UTC |
-| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` every element after the hung script is judged, its results standing in testicle from this run | Thursday, December 17, 2026, 19:50 UTC |
-| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` the first element's result stands in testicle while the run still goes | Thursday, December 17, 2026, 19:50 UTC |
-| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` the hung script is judged red | Thursday, December 17, 2026, 19:50 UTC |
-| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` the real tree holds no plant after the run: the planted path is not there | Thursday, December 17, 2026, 19:50 UTC |
-| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` the run ends by itself, within four minutes | Thursday, December 17, 2026, 19:50 UTC |
-| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts no Chrome: it takes the one provided | Thursday, December 17, 2026, 19:50 UTC |
-| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts one node | Thursday, December 17, 2026, 19:50 UTC |
-| ❌ | `spirit/testicle/test/browser/pageRules/script.js` | 0.40 | `spirit/testicle/test/browser/pageRules/test/script.js` a change written into a row of true or false fields alone redraws the element that draws it | Thursday, December 17, 2026, 18:48 UTC |
-| ❌ | `spirit/testicle/test/browser/pageRules/script.js` | 0.40 | `spirit/testicle/test/browser/pageRules/test/script.js` the same element with every name inside its one function is judged green | Thursday, December 17, 2026, 18:49 UTC |
-| ❌ | `spirit/app/agent/server/script.js` | 0.20 | `spirit/app/agent/server/test/script.js` the persona row made before the restart is there | Thursday, December 17, 2026, 20:05 UTC |
-| ❌ | `spirit/element/search/contact/detail/script.js` | 0.20 | `spirit/element/search/contact/detail/test/script.js` Opened, the "A face name" fold holds the face form's field and its button | Thursday, December 17, 2026, 19:11 UTC |
-| ❌ | `spirit/element/search/testicle/detail/script.js` | 0.20 | `spirit/testicle/run/browser/script.js` the shared scratch node comes up | Tuesday, December 15, 2026, 23:21 UTC |
-| ❌ | `spirit/provider/plugin/anthropic/script.js` | 0.20 | `spirit/provider/plugin/anthropic/test/script.js` the name extraHigh is sent as Anthropic's xhigh, and low, medium and max as they are | Thursday, December 17, 2026, 05:42 UTC |
-| ❌ | `spirit/testicle/test/browser/testiclePageRules/script.js` | 0.20 | `spirit/testicle/test/browser/testiclePageRules/test/script.js` the planted repositories are git trees | Thursday, December 17, 2026, 16:32 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.80 | `spirit/app/agent/engine/test/script.js` searching personas answers items and more, as every search does, with the row among them and no private key | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.80 | `spirit/app/agent/engine/test/script.js` setting a persona changes the field it names, keeps the rest, and answers no private key | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.80 | `spirit/app/agent/engine/test/script.js` the add's answer carries no private key | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.80 | `spirit/app/testicle/engine/test/script.js` runAll runs the own suites fastest first: the quickest of last time first, the slowest last | Friday, December 18, 2026, 21:41 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.80 | `spirit/contact/server/test/script.js` faceable on, for a relay this node holds no seat on, is refused 403 no-seat | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.80 | `spirit/contact/server/test/script.js` faceable on, for a row that is no relay, is refused 403 not-a-relay | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.80 | `spirit/contact/server/test/script.js` forget of this node's own key is refused 400 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/api/openaichat/script.js` | 0.70 | `spirit/api/openaichat/test/script.js` the branch holds the verbs complete and models | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.70 | `spirit/app/agent/engine/test/script.js` the agent server starts and answers on its pipe | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/script.js` | 0.70 | `spirit/app/agent/test/script.js` no file names spirit/app/agent/api/ | Friday, December 18, 2026, 20:13 UTC |
+| ❌ | `spirit/app/agent/server/script.js` | 0.70 | `spirit/app/agent/server/test/script.js` the persona row made before the restart is there | Friday, December 18, 2026, 20:53 UTC |
+| ❌ | `spirit/app/icons/cgi/script.js` | 0.70 | `spirit/app/icons/cgi/test/script.js` switched off, nothing runs icons.js | Friday, December 18, 2026, 20:50 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.70 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the whole run exits 0 saying it published platform/<platform>/ | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/run/script.js` | 0.70 | `spirit/app/testicle/job/run/test/script.js` it leaves no temp folder behind | Friday, December 18, 2026, 20:02 UTC |
+| ❌ | `spirit/app/testicle/lab/script.js` | 0.70 | `spirit/app/testicle/lab/test/script.js` a held slot has a node up: a port that answers, and give ends it | Friday, December 18, 2026, 20:03 UTC |
+| ❌ | `spirit/app/testicle/lab/script.js` | 0.70 | `spirit/app/testicle/lab/test/script.js` each hand answers a slot of its own, and give frees it and empties its folder | Friday, December 18, 2026, 20:02 UTC |
+| ❌ | `spirit/app/testicle/lab/script.js` | 0.70 | `spirit/app/testicle/lab/test/script.js` reap takes back the slot of a holder whose process has ended, and leaves a living holder its slot | Friday, December 18, 2026, 20:03 UTC |
+| ❌ | `spirit/app/testicle/lab/script.js` | 0.70 | `spirit/app/testicle/lab/test/script.js` restart keeps the folder and its files, starts a new process on a new port, and the old port is closed | Friday, December 18, 2026, 20:03 UTC |
+| ❌ | `spirit/bundle/entry/server/script.js` | 0.70 | `spirit/bundle/entry/server/test/script.js` adding a wider entry takes out the narrower ones it covers | Friday, December 18, 2026, 20:06 UTC |
+| ❌ | `spirit/client/script.js` | 0.70 | `spirit/client/test/script.js` no file in the repo names a replaced way, neither running uncached nor the two-level desk branches | Friday, December 18, 2026, 20:06 UTC |
+| ❌ | `spirit/contact/engine/script.js` | 0.70 | `spirit/contact/engine/test/script.js` spirit.contact.own is no verb | Friday, December 18, 2026, 20:06 UTC |
+| ❌ | `spirit/contact/hub/script.js` | 0.70 | `spirit/contact/hub/test/script.js` on a scratch node that once heard a route for a peer, chooseRoute for that peer with one relay held sends the post there | Friday, December 18, 2026, 20:32 UTC |
+| ❌ | `spirit/contact/script.js` | 0.70 | `spirit/contact/test/script.js` the one server, spirit/server/script.js, mounts the contact branch it finds in the fs cache as spirit.contact | Friday, December 18, 2026, 20:29 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.70 | `spirit/contact/server/test/script.js` a scratch relay and a scratch node come up, the node's own key read from its card | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/element/search/suite/script.js` | 0.70 | `spirit/element/search/suite/test/script.js` its list in its root shows the suites of the script it is given, and of no other | Friday, December 18, 2026, 20:58 UTC |
+| ❌ | `spirit/job/server/script.js` | 0.70 | `spirit/job/server/test/script.js` each job search lists is labelled with its id and its status, as get answers them | Friday, December 18, 2026, 20:06 UTC |
+| ❌ | `spirit/relay/server/script.js` | 0.70 | `spirit/relay/server/test/script.js` the relay serves /spirit/shell/boot/script.js as the node does | Friday, December 18, 2026, 20:07 UTC |
+| ❌ | `spirit/relay/server/script.js` | 0.70 | `spirit/relay/server/test/script.js` the relay serves /spirit/shell/seal/script.js as the node does | Friday, December 18, 2026, 20:07 UTC |
+| ❌ | `spirit/script.js` | 0.70 | `spirit/test/script.js` no script or doc names spirit.apiTree, spirit.relay.api, or an ask { api: { branch } } | Friday, December 18, 2026, 21:16 UTC |
+| ❌ | `spirit/testicle/run/none/script.js` | 0.70 | `spirit/testicle/run/none/script.js` no code skips node_modules by its own name: every walker reads fileSystem.js's VENDORED_FOLDERS | Friday, December 18, 2026, 21:46 UTC |
+| ❌ | `spirit/testicle/run/none/script.js` | 0.70 | `spirit/testicle/run/none/script.js` no tracked file of the repository names spirit/run/node_modules | Friday, December 18, 2026, 21:46 UTC |
+| ❌ | `spirit/testicle/run/none/script.js` | 0.70 | `spirit/testicle/run/none/script.js` none of them names the old run://test/, in code, comment or document | Friday, December 18, 2026, 21:46 UTC |
+| ❌ | `spirit/testicle/test/any/oldNameRules/script.js` | 0.70 | `spirit/testicle/test/any/oldNameRules/test/script.js` the forbidden word in capitals inside a file is red | Friday, December 18, 2026, 20:01 UTC |
+| ❌ | `spirit/testicle/scriptClassify/script.js` | 0.60 | `spirit/testicle/scriptClassify/test/script.js` the classifier classifies a script as soon as its own load on the node is done, not after every handed script has loaded: handed | Friday, December 18, 2026, 20:10 UTC |
+| ❌ | `spirit/testicle/run/node/script.js` | 0.50 | `spirit/testicle/run/node/script.js` no test sleeps on a fixed timer: every wait ends when what it waits for comes | Friday, December 18, 2026, 20:01 UTC |
+| ❌ | `spirit/testicle/run/none/script.js` | 0.50 | `spirit/testicle/run/none/script.js` no tracked file mentions backup, in any case, by path or by content (this rule's own three files and the third-party codeMirror  | Friday, December 18, 2026, 21:46 UTC |
+| ❌ | `spirit/testicle/test/any/noFuckingGarbage/script.js` | 0.50 | `spirit/testicle/test/any/noFuckingGarbage/test/script.js` no test sleeps on a fixed timer: every wait ends when what it waits for comes | Friday, December 18, 2026, 20:05 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.40 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` a finished full run writes times.json: its ms a positive number and its steps five numbers, one for each step of the job | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.40 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` a whole run leaves the limits file of the tree it runs from as it was, byte for byte | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.40 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` a whole run writes this platform's member figure into the limits file of the clone it publishes | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.40 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the clone's limits file is committed with the run | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/lab/script.js` | 0.40 | `spirit/app/testicle/lab/test/script.js` a file whose path leaves the slot folder is refused bad-request and no slot stays held | Friday, December 18, 2026, 20:02 UTC |
+| ❌ | `spirit/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 18, 2026, 20:01 UTC |
+| ❌ | `spirit/testicle/run/none/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Friday, December 18, 2026, 21:46 UTC |
+| ❌ | `spirit/testicle/run/none/script.js` | 0.40 | `spirit/testicle/run/none/script.js` no tracked file names one of the six folders in mixed case, by path or by content | Friday, December 18, 2026, 21:46 UTC |
+| ❌ | `spirit/testicle/test/any/oldNameRules/script.js` | 0.40 | `spirit/testicle/test/any/oldNameRules/test/script.js` a mixed-case folder in a planted repository is red for the names rule | Friday, December 18, 2026, 20:01 UTC |
+| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts no Chrome: it takes the one provided | Friday, December 18, 2026, 20:01 UTC |
+| ❌ | `spirit/testicle/test/app/browser/mountRules/script.js` | 0.40 | `spirit/testicle/test/app/browser/mountRules/test/script.js` the whole run starts one node | Friday, December 18, 2026, 20:01 UTC |
+| ❌ | `spirit/testicle/test/browser/pageRules/script.js` | 0.40 | `spirit/testicle/test/browser/pageRules/test/script.js` a change written into a row of true or false fields alone redraws the element that draws it | Friday, December 18, 2026, 20:11 UTC |
+| ❌ | `spirit/testicle/test/browser/pageRules/script.js` | 0.40 | `spirit/testicle/test/browser/pageRules/test/script.js` the same element with every name inside its one function is judged green | Friday, December 18, 2026, 20:12 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` a model row holds useProbability, 0 when none was given | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` a persona row holds temperature, -1 when none was given | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` adding a model keys its own row | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` adding a persona answers the new row's id, an ed25519 public key as the shadow-roll keys a row | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` agent.db is created in the agent's state folder as an SQLite database | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` appServer's debug switches the agent, as for any server | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` deleting a persona removes its row | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` no agent table has a description column | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` no config.json is written in the agent's state folder | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` the model table is keyed by its id alone | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` the persona table is keyed by its id alone | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` the persona's row holds its fields and the private halves of its key set | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` the server serves a verb for each action of each table | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` there is a model table, with its keys, label, offer, capabilities and useProbability | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` there is a persona table, with its keys, label, persona, model and temperature | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` there is no job table: a job is a file <branch>/cognitive/job/<name>.json | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/agent/engine/script.js` | 0.20 | `spirit/app/agent/engine/test/script.js` there is no provider table | Friday, December 18, 2026, 20:43 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` README.md says the day and the UTC time it was made, a minute within the run | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` a count of zero posts is published, and said aloud | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` generalTests.md says the day and the UTC time it was made, a minute within the run | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` ownSuites.md says the day and the UTC time it was made, a minute within the run | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` packets.md says the day and the UTC time it was made, a minute within the run | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` platform.md says the day and the UTC time it was made, a minute within the run | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` platform/README.md is committed with the platform's files | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` platform/README.md is titled "Measurements exists for the following platforms" | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` platform/README.md then links each platform folder's README.md, this machine's and the other's, one bullet each, nothing else | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` published from a clone on another branch, publishdata exits 0 | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` relayMemory.md says the day and the UTC time it was made, a minute within the run | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` testState.md says the day and the UTC time it was made, a minute within the run | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the clone is still on its other branch when the run ends | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the commit carries the standing grant's message | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the commit is pushed, so the origin is at it | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the commit's files all lie in platform/<platform>/, but for platform/README.md and the limits file, and none in a folder named a | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the commit's files include packets, platform and README | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the origin holds no branch named after the clone's other branch | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the origin's master then holds the publish commit made on the other branch | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the origin's platform/README.md then lists every platform folder the origin holds | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the whole run has no harness step, so nothing runs measurePlatform | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/app/testicle/job/publishdata/cgi/script.js` | 0.20 | `spirit/app/testicle/job/publishdata/cgi/test/script.js` the whole run makes one commit on its clone | Friday, December 18, 2026, 21:31 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` accept adds a key with a row to the contacts, kept and unblocked | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` accept of this node's own key is refused 400 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` add of a url whose relay gives no card is refused 502 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` add puts the scratch relay on the list by its url once its card answers, a contactLink {url, relayKey}, its key the relay's | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` block of a key with no row makes one, named by publicLabel, answering {publicKey, keep, blocked: true} | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` claim on the relay's row answers the relay's own answer under its status, with mine | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` claim with a key naming no relay row is refused 404 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` face on the relay's row is the relay's answer, a refusal for a node it holds no email of | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` face with a key naming no relay on the list is refused 404 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` faceable off answers {key, faceable: false} | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` forget of a blocked key keeps its row, blocked, answering stillBlocked: true | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` forget of a relay's row takes it off the node's list: get then refuses it 404 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` forget takes a person out, answering {publicKey, forgotten: true, stillBlocked: false}: get then refuses it 404 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` get answers a row by its key, a contactRow {key, person}, the person with every field its description names | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` get of a key with no row is refused 404 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` get of a relay's row also answers the relay's row, and no report (its owner hears that on the stream) | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` join by email at a relay that sends no mail is the relay's own refusal under its status | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` join with a key naming no relay row is refused 404 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` label empty writes the peer's public label as your name for it, the caption the same | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` label of this node's own key is refused 400 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` label sets your own name for a key, answering {publicKey, myLabel, caption}, the caption that name | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` leave of a relay this node holds no seat on is refused 404 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` search with no q answers the one table as a contactPage {items, more}, each label the row as JSON, its name and flags | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` search with the blocked yes-filter answers blocked rows alone | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` search with the relay yes-filter answers relay rows alone, the scratch relay among them with its url | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` unblock of this node's own key is refused 400 | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/contact/server/script.js` | 0.20 | `spirit/contact/server/test/script.js` unblock takes the block off and nothing more: a person never added stays out of the contacts | Friday, December 18, 2026, 20:56 UTC |
+| ❌ | `spirit/element/search/contact/row/script.js` | 0.20 | `spirit/element/search/contact/row/test/script.js` Contacts opens, 📡 Relays is chosen, and the relay's row is pressed | Friday, December 18, 2026, 21:00 UTC |
+| ❌ | `spirit/element/search/contact/row/script.js` | 0.20 | `spirit/element/search/contact/row/test/script.js` the browser holds the login | Friday, December 18, 2026, 21:00 UTC |
+| ❌ | `spirit/element/search/contact/row/script.js` | 0.20 | `spirit/element/search/contact/row/test/script.js` the face's desktop is drawn with Contacts on it | Friday, December 18, 2026, 21:00 UTC |
+| ❌ | `spirit/element/search/contact/row/script.js` | 0.20 | `spirit/element/search/contact/row/test/script.js` the relay is starred at home, so its face is whole | Friday, December 18, 2026, 21:00 UTC |
+| ❌ | `spirit/element/search/contact/row/script.js` | 0.20 | `spirit/element/search/contact/row/test/script.js` the relay's panel is not the person's page | Friday, December 18, 2026, 21:00 UTC |
+| ❌ | `spirit/element/search/contact/row/script.js` | 0.20 | `spirit/element/search/contact/row/test/script.js` the relay's panel opens with its folds | Friday, December 18, 2026, 21:00 UTC |
+| ❌ | `spirit/element/search/suite/list/script.js` | 0.20 | `spirit/element/search/suite/list/test/script.js` a row pressed is handed to pick, by its key | Friday, December 18, 2026, 20:55 UTC |
+| ❌ | `spirit/element/search/suite/list/script.js` | 0.20 | `spirit/element/search/suite/list/test/script.js` each row shows its suite as testicleWords names it and its status, the server's word | Friday, December 18, 2026, 20:55 UTC |
+| ❌ | `spirit/element/search/suite/list/script.js` | 0.20 | `spirit/element/search/suite/list/test/script.js` it lists each suite once | Friday, December 18, 2026, 20:55 UTC |
+| ❌ | `spirit/element/search/suite/list/script.js` | 0.20 | `spirit/element/search/suite/list/test/script.js` it lists no suite row of another script | Friday, December 18, 2026, 20:55 UTC |
+| ❌ | `spirit/element/search/suite/list/script.js` | 0.20 | `spirit/element/search/suite/list/test/script.js` its columns are the run button first with no sort, then Suite and Status, each a sort trigger | Friday, December 18, 2026, 20:55 UTC |
+| ❌ | `spirit/element/search/suite/list/script.js` | 0.20 | `spirit/element/search/suite/list/test/script.js` its rows are sorted by suite, ascending | Friday, December 18, 2026, 20:55 UTC |
+| ❌ | `spirit/testicle/test/any/noFuckingGarbage/script.js` | 0.20 | `spirit/testicle/test/any/noFuckingGarbage/test/script.js` handed a script with its own test, the check is green | Friday, December 18, 2026, 20:05 UTC |
+| ❌ | `spirit/testicle/test/any/noFuckingGarbage/script.js` | 0.20 | `spirit/testicle/test/any/noFuckingGarbage/test/script.js` handed a script with no own test, the check is red, under that script | Friday, December 18, 2026, 20:05 UTC |
+| ❌ | `spirit/testicle/test/any/noFuckingGarbage/script.js` | 0.20 | `spirit/testicle/test/any/noFuckingGarbage/test/script.js` handed another ./<name>.js, the script.js name check is red under it | Friday, December 18, 2026, 20:05 UTC |
+| ❌ | `spirit/testicle/test/any/noFuckingGarbage/script.js` | 0.20 | `spirit/testicle/test/any/noFuckingGarbage/test/script.js` handed spirit.js, it judges the whole tree the same | Friday, December 18, 2026, 20:05 UTC |
+| ❌ | `spirit/testicle/test/any/noFuckingGarbage/script.js` | 0.20 | `spirit/testicle/test/any/noFuckingGarbage/test/script.js` handed spirit/element/codeMirror.js, the script.js name check is not made | Friday, December 18, 2026, 20:05 UTC |
+| ❌ | `spirit/testicle/test/any/noFuckingGarbage/script.js` | 0.20 | `spirit/testicle/test/any/noFuckingGarbage/test/script.js` it starts no git for the tree: it reads the files it is handed in tools.files | Friday, December 18, 2026, 20:05 UTC |
+| ❌ | `spirit/testicle/test/browser/testiclePageRules/script.js` | 0.20 | `spirit/testicle/test/browser/testiclePageRules/test/script.js` the planted repositories are git trees | Friday, December 18, 2026, 20:02 UTC |

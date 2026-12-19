@@ -5,7 +5,7 @@
       "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
       "size": 10461
     },
-    "reds": 12,
+    "reds": 7,
     "browser": false,
     "node": true,
     "exposed": [
@@ -177,52 +177,11 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": [
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -602,12 +561,12 @@
           },
           {
             "title": "it holds the old word for a branch nowhere, in any case, in code, comments or documents",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "no file of the repository outside spirit/run holds the old word for a branch, in any case",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
@@ -642,7 +601,7 @@
           },
           {
             "title": "every path a document names stands in the repository",
-            "green": false,
+            "green": true,
             "severity": 0.6
           },
           {
@@ -667,7 +626,7 @@
           },
           {
             "title": "no code, test or document names shell/js",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
@@ -816,6 +775,11 @@
             "severity": 0.4
           },
           {
+            "title": "spirit/job/client/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "spirit/job/engine/script.js is there",
             "green": true,
             "severity": 0.2
@@ -826,7 +790,7 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/job/client/script.js is there",
+            "title": "spirit/job/api.js is gone",
             "green": true,
             "severity": 0.2
           },
@@ -836,22 +800,7 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/job/api.js is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/job/data.js is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "spirit/joinStepsJob is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/app/manager/script.js is there",
             "green": true,
             "severity": 0.2
           },
@@ -861,22 +810,12 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/app/data.js is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/fuckingGarbage/apiTreeIndex/script.js is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/grant/auth/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "spirit/app/api.js is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/job/data.js is gone",
             "green": true,
             "severity": 0.2
           },
@@ -886,37 +825,17 @@
             "severity": 0.2
           },
           {
+            "title": "spirit/app/manager/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/grant/auth/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "spirit/grant/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/grant/client/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/bundle/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/bundle/client/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/branch is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/authTableInterface is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/grant/tables is gone",
             "green": true,
             "severity": 0.2
           },
@@ -926,27 +845,22 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/client/packet.js is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/client/apiTreeIndex.js is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/boxes is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/apiAuth is gone",
+            "title": "spirit/app/data.js is gone",
             "green": true,
             "severity": 0.2
           },
           {
             "title": "spirit/client/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/peer/relay/key/seal/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/fuckingGarbage/apiTreeIndex/script.js is gone",
             "green": true,
             "severity": 0.2
           },
@@ -966,52 +880,27 @@
             "severity": 0.2
           },
           {
+            "title": "spirit/grant/client/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/bundle/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "spirit/console/command/script.js is there",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "spirit/contact/engine/script.js is there",
+            "title": "spirit/bundle/client/script.js is there",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "spirit/contact/client/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/answerRelay is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/peer/relay/key/seal/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/appClient is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/peer/relay/key/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/coreFiles is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/peer/arrivals/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/console/command.js is gone",
+            "title": "spirit/branch is gone",
             "green": true,
             "severity": 0.2
           },
@@ -1021,12 +910,72 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/contact/data.js is gone",
+            "title": "spirit/boxes is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/authTableInterface is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/peer/arrivals/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/grant/tables is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/contact/client/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/apiDoor is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/appClient is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/apiAuth is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/coreFiles is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/console/loop.js is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/console/command.js is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/contact/api.js is gone",
             "green": true,
             "severity": 0.2
           },
           {
             "title": "spirit/contact/script.js is the contact branch's interface: the same thirteen verbs as before",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/client/apiTreeIndex.js is gone",
             "green": true,
             "severity": 0.2
           },
@@ -1046,12 +995,17 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/apiDoor is gone",
+            "title": "spirit/job/script.js is the interface: it names the verbs search, get, create, cancel and delete, and holds no installJobs",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "spirit/job/script.js is the interface: it names the verbs search, get, create, cancel and delete, and holds no installJobs",
+            "title": "spirit/contact/engine/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/client/packet.js is gone",
             "green": true,
             "severity": 0.2
           },
@@ -1061,12 +1015,12 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/relayKeys is gone",
+            "title": "spirit/script.js requires spirit/job/processjob/script.js by its path",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "spirit/script.js requires spirit/job/processjob/script.js by its path",
+            "title": "spirit/app/testicle/job/publishdata/script.js is there",
             "green": true,
             "severity": 0.2
           },
@@ -1076,32 +1030,12 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/console/loop.js is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "spirit/app/testicle/job/publishdata/cgi/script.js is there",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "spirit/contact/api.js is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "spirit/app/testicle/job/publishdata/client/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/app/publishdata is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/app/testicle/cognitive/job/gaps/script.js is there",
             "green": true,
             "severity": 0.2
           },
@@ -1116,12 +1050,12 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/app/cognitive is gone",
+            "title": "spirit/peer/relay/key/script.js is there",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "spirit/arrivals is gone",
+            "title": "spirit/app/testicle/cognitive/job/gaps/element/script.js is there",
             "green": true,
             "severity": 0.2
           },
@@ -1131,7 +1065,22 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/app/testicle/job/publishdata/script.js is there",
+            "title": "spirit/relayKeys is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/answerRelay is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/contact/data.js is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/arrivals is gone",
             "green": true,
             "severity": 0.2
           },
@@ -1141,7 +1090,17 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/app/testicle/cognitive/job/gaps/element/script.js is there",
+            "title": "spirit/app/cognitive is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/app/testicle/cognitive/job/gaps/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/app/publishdata is gone",
             "green": true,
             "severity": 0.2
           },
@@ -1207,7 +1166,7 @@
           },
           {
             "title": "no tracked file says the old word for a branch, in any case, by path or by content: CSS's font property and node's address optio",
-            "green": false,
+            "green": true,
             "severity": 0.5
           },
           {
@@ -1351,11 +1310,6 @@
             "severity": 0.4
           },
           {
-            "title": "no script of the tree names spirit.type.string.line or spirit.type.string.lineSelect",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every <type>Select.js has its <type>.js beside it and requires it",
             "green": true,
             "severity": 0.4
@@ -1396,14 +1350,14 @@
             "severity": 0.4
           },
           {
-            "title": "no tracked file of the repository names spirit/run/node_modules",
-            "green": false,
-            "severity": 0.7
-          },
-          {
             "title": ".gitignore holds no exception for spirit/run/node_modules",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "no tracked file of the repository names spirit/run/node_modules",
+            "green": false,
+            "severity": 0.7
           },
           {
             "title": "no code skips node_modules by its own name: every walker reads fileSystem.js's VENDORED_FOLDERS",
@@ -1496,17 +1450,17 @@
             "severity": 0.4
           },
           {
+            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
+            "green": true,
+            "severity": 0.4
+          },
+          {
             "title": "the app's manifest is valid",
             "green": true,
             "severity": 0.4
           },
           {
             "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
             "green": true,
             "severity": 0.4
           },
@@ -1556,22 +1510,22 @@
             "severity": 0.4
           },
           {
-            "title": "the job branch, spirit/job/, holds api.js and data.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "the job branch's face is spirit/app/job/",
+            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
+            "title": "the job branch, spirit/job/, holds api.js and data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the job branch's face is spirit/app/job/",
             "green": true,
             "severity": 0.4
           },
@@ -1582,6 +1536,11 @@
           },
           {
             "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script of the tree names spirit.type.string.line or spirit.type.string.lineSelect",
             "green": true,
             "severity": 0.4
           }

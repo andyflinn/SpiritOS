@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/grant/auth/script.js",
-      "hash": "a351e5688343cfa2f8b4a422ca7475d9ccfa2e6b0222e8c7b698d6f1621fe63d",
-      "size": 10824
+      "hash": "c11dcc05e784836459154366b875e95fbc3eb450ab66337e780143316723258c",
+      "size": 10491
     },
     "reds": 0,
     "browser": false,
@@ -75,8 +75,8 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "7a9cde4ec291857b69a571812bd653e7e57dcd469a9305d1ec198503d1f0a6c0",
-      "size": 49052
+      "hash": "15d3a56fea9f00618c3fd6b64d8c8ffa921dd01323d01cd6f8f0efa7c59e40bd",
+      "size": 51398
     },
     "tests": [
       {
@@ -575,6 +575,26 @@
         "severity": 0.5
       },
       {
+        "title": "a grant to a contact with no label of yours names it by the label it gives itself, as the contact picker does, in its told row a",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a second grant to that contact leaves your label of it empty: a grant never writes the contact's own label in as yours",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a label of yours given to that contact later names its grants in the search at once, and a later grant to it is told with it",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a grant to a key in no contact row is named with nothing, never the key",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -590,52 +610,11 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": [
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -992,6 +971,11 @@
             "title": "there are production scripts to judge for the dates they paint",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },

@@ -109,17 +109,102 @@
         "severity": 0.2
       },
       {
-        "title": "gamma's 2 failed tests are set on the node before the page opens",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "it loads through spirit.requireScript and mounts with create(container), answering destroy",
         "green": true,
         "severity": 0.2
       },
       {
+        "title": "the provided node comes up again with testicle on and its data set aside",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "gamma's 2 failed tests are set on the node before the page opens",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "the node holds 110 passing tests of beta at severity 1, 25 failing tests of alpha at 0.3, and alpha's quiet pass at 0",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a fresh page opens the search again with no words and no selector",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when opened with no words and no selector, the reds one answer holds show, and no success",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when opened, the reds show the most severe first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "green is pressed on the fresh page, and both filters are on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with both filters on, the reds show first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with both filters on, one answer shows, far fewer than the 171 tests, and the page asks for no more",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with green off, the failures one answer holds show, and no success",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with red off and green on, the successes one answer holds show, and no failure",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "choosing a script asks the server again, so with alpha chosen and green alone, alpha's quiet pass shows",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the script unselected, alpha's own suite chosen and green alone, alpha's quiet pass shows",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the suite is unselected, and red and green are both on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "typed words show the tests they find: \"quokka\" shows the quiet pass",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "typed words show the tests they find: \"fails\" shows failures",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the words cleared, the reds show first again",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "destroy leaves the fresh search's container empty",
         "green": true,
         "severity": 0.2
       },
@@ -144,12 +229,12 @@
         "severity": 0.2
       },
       {
-        "title": "green is pressed, and both filters are on",
+        "title": "the list draws the planted tests",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the list draws the planted tests",
+        "title": "green is pressed, and both filters are on",
         "green": true,
         "severity": 0.2
       },
@@ -169,6 +254,16 @@
         "severity": 0.2
       },
       {
+        "title": "the second column is the severity with two decimals, 0.00 and 1.00 too",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the third column is the title, shown in full",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "each row has five columns",
         "green": true,
         "severity": 0.2
@@ -179,37 +274,7 @@
         "severity": 0.2
       },
       {
-        "title": "the second column is the severity with two decimals, 0.00 and 1.00 too",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "hovering over a script name shows its full name",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on the severity header sorts the rows by it, a second press the other way",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the third column is the title, shown in full",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the fourth column is the script as testicleWords names it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the fifth column is the suite as testicleWords names it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on the title header sorts the rows by it, a second press the other way",
         "green": true,
         "severity": 0.2
       },
@@ -219,12 +284,32 @@
         "severity": 0.2
       },
       {
-        "title": "a press on the script header sorts the rows by it, a second press the other way",
+        "title": "every one of its five column headers is a sort trigger",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "every one of its five column headers is a sort trigger",
+        "title": "a press on the severity header sorts the rows by it, a second press the other way",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the fifth column is the suite as testicleWords names it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "hovering over a script name shows its full name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a press on the title header sorts the rows by it, a second press the other way",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a press on the script header sorts the rows by it, a second press the other way",
         "green": true,
         "severity": 0.2
       },
@@ -337,91 +422,6 @@
         "title": "destroy leaves its container empty",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "a fresh page opens the search again with no words and no selector",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "when opened with no words and no selector, the reds one answer holds show, and no success",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "when opened, the reds show the most severe first",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "green is pressed on the fresh page, and both filters are on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with both filters on, the reds show first",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with both filters on, one answer shows, far fewer than the 171 tests, and the page asks for no more",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with green off, the failures one answer holds show, and no success",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with red off and green on, the successes one answer holds show, and no failure",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "choosing a script asks the server again, so with alpha chosen and green alone, alpha's quiet pass shows",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the script unselected, alpha's own suite chosen and green alone, alpha's quiet pass shows",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the suite is unselected, and red and green are both on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "typed words show the tests they find: \"quokka\" shows the quiet pass",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "typed words show the tests they find: \"fails\" shows failures",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the words cleared, the reds show first again",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "destroy leaves the fresh search's container empty",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the provided node comes up again with testicle on and its data set aside",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
       },
       {
         "title": "it leaves no temp folder behind",
@@ -624,7 +624,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -1096,6 +1096,11 @@
             "title": "there are production scripts to judge for the dates they write",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },

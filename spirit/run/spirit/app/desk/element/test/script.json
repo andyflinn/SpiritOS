@@ -143,6 +143,16 @@
             "severity": 0.7
           },
           {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "mounted alone with its app's server on, it loaded its own app's script.js and client/script.js",
+            "green": true,
+            "severity": 0.8
+          },
+          {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
             "green": true,
             "severity": 0.2
@@ -173,72 +183,7 @@
             "severity": 0.4
           },
           {
-            "title": "it does not pollute the window namespace: no name of its own lands on the window",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "mounted empty, every input it draws has a maxlength",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "destroyed, its box is empty",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it never grows its box, and the page never scrolls sideways",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its searches are each made with a branch of the store, no rows of their own",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the page it is mounted on holds no name on the window but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "every field it draws stops at its limit, typed past it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every pictograph it draws lies inside the icon element",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "destroyed, it lets every subscription it made go",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every call it puts on the wire goes through spirit",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
             "green": true,
             "severity": 0.4
           },
@@ -248,14 +193,79 @@
             "severity": 0.4
           },
           {
+            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "destroyed, it lets every subscription it made go",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it does not pollute the window namespace: no name of its own lands on the window",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "the page it is mounted on holds no name on the window but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, every input it draws has a maxlength",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
+            "green": true,
+            "severity": 0.6
+          },
+          {
             "title": "it keeps its height and its width when given far more than it holds",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
+            "title": "every pictograph it draws lies inside the icon element",
             "green": true,
-            "severity": 0.8
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its searches are each made with a branch of the store, no rows of their own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it never grows its box, and the page never scrolls sideways",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every field it draws stops at its limit, typed past it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "destroyed, its box is empty",
+            "green": true,
+            "severity": 0.4
           },
           {
             "title": "the shared scratch node comes up",
@@ -273,11 +283,6 @@
             "severity": 0.2
           },
           {
-            "title": "every field typed into reaches the node, saved when it is left or sent by the button beside it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a save or a send replaces no field on screen",
             "green": true,
             "severity": 0.4
@@ -288,25 +293,20 @@
             "severity": 0.4
           },
           {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
             "title": "a field left after typing shows its old value again at once, the new one only when the node's data brings it",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "mounted alone with its app's server on, it loaded its own app's script.js and client/script.js",
+            "title": "every field typed into reaches the node, saved when it is left or sent by the button beside it",
             "green": true,
-            "severity": 0.8
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -813,6 +813,11 @@
             "title": "the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },

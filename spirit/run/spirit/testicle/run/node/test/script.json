@@ -5,7 +5,7 @@
       "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
       "size": 1491
     },
-    "reds": 6,
+    "reds": 1,
     "browser": false,
     "node": true,
     "exposed": [
@@ -126,64 +126,9 @@
             "severity": 0.7
           },
           {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
             "title": "the shared scratch node comes up",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves no temp folder behind",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it leaves no process behind",
-            "green": true,
-            "severity": 0.7
           },
           {
             "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
@@ -286,16 +231,6 @@
             "severity": 0.4
           },
           {
-            "title": "every broken call to its branch on /spirit is refused at the door with a 4xx and a code",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every garbage call to its branch is refused by the sender and by the node with the same code and the same words",
-            "green": true,
-            "severity": 0.6
-          },
-          {
             "title": "the shell downloads its client/script.js",
             "green": true,
             "severity": 0.4
@@ -316,45 +251,75 @@
             "severity": 0.4
           },
           {
+            "title": "the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "more than a hundred product scripts are found, each to be required alone on the node and on a page",
             "green": true,
             "severity": 0.2
           },
           {
             "title": "some of the product scripts load on the node",
-            "green": false,
-            "severity": 0.7
+            "green": true,
+            "severity": 0.2
           },
           {
             "title": "on the node, every script that loads answers at once and stands at spirit.<path minus spirit>",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "on the node, loading a script leaves nothing new in run:// beside spirit/",
-            "green": false,
+            "green": true,
             "severity": 0.6
           },
           {
-            "title": "on the node, a script that loads prints nothing",
-            "green": false,
+            "title": "on the node, a script that loads leaves no timer running",
+            "green": true,
             "severity": 0.4
           },
           {
-            "title": "on the node, a script that loads leaves no timer running",
-            "green": false,
+            "title": "on the node, a script that loads prints nothing",
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "on the node, every connection a script opens as it loads goes through spirit",
-            "green": false,
+            "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": false,
+            "severity": 0.5
+          },
+          {
+            "title": "every broken call to its branch on /spirit is refused at the door with a 4xx and a code",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every garbage call to its branch is refused by the sender and by the node with the same code and the same words",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it leaves no temp folder behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves no process behind",
+            "green": true,
+            "severity": 0.7
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -711,6 +676,11 @@
             "title": "there are production scripts to judge for the dates they paint",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },

@@ -1,6 +1,6 @@
 # Info and Measurements on windows
 
-Measurements were taken on **Friday, December 18, 2026, 01:21 UTC**, by **Andy Flinn, the Monster**, for repository commit **6aa648abc**
+Measurements were taken on **Saturday, December 19, 2026, 02:14 UTC**, by **Andy Flinn, the Monster**, for repository commit **b33f5e325**
 
 ## The Machine the Measurements come from
 
@@ -13,23 +13,23 @@ Measurements were taken on **Friday, December 18, 2026, 01:21 UTC**, by **Andy F
 
 ## Summary
 
-- A SpiritOS relay given 512 MB of RAM serves at least 1,718 members with every stream full, and up to 5,456 idle ones.
+- A SpiritOS relay given 512 MB of RAM serves at least 1,667 members with every stream full, and up to 5,127 idle ones.
 - A SpiritOS node at rest uses 121 MB of RAM.
-- A call to a node on its own machine answers in 15.6 ms, the slowest in 26.5 ms.
-- A card request through a relay takes 35.8 ms, the slowest 59.5 ms; sealing and signing take 1.1 ms of it.
-- One relay, given one full core of this machine, could carry about 452 requests a second (2.2 ms of its processor time per request, in the six-node round).
+- A call to a node on its own machine answers in 15.6 ms, the slowest in 29.7 ms.
+- A card request through a relay takes 35 ms, the slowest 152.6 ms; sealing and signing take 1.1 ms of it.
+- One relay, given one full core of this machine, could carry about 440 requests a second (2.3 ms of its processor time per request, in the six-node round).
 
 Through one relay, a request:
 
 | Round | Per-sender | Total | Runtime | Slowest | Fastest | Average | Wait | Flight | Relay | Refused |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ✅ 1 pair at once | 180 | 180 | 6.1 s | 78 ms | 5 ms | 6.8 ms | 1 ms | 5.8 ms | 2.9 ms | 0 |
-| ✅ 2 pairs at once | 180 | 360 | 7.2 s | 86 ms | 5 ms | 7.3 ms | 1.5 ms | 5.9 ms | 3.5 ms | 0 |
-| ✅ 3 pairs at once | 180 | 540 | 8.1 s | 257 ms | 4 ms | 8.5 ms | 1.7 ms | 6.8 ms | 2.7 ms | 0 |
-| ✅ 3 nodes each to all the others | 180 | 540 | 8.6 s | 166 ms | 4 ms | 10 ms | 1 ms | 9 ms | 2.8 ms | 0 |
-| ✅ 4 nodes each to all the others | 180 | 720 | 10.4 s | 192 ms | 4 ms | 13.2 ms | 1.2 ms | 12 ms | 2.8 ms | 0 |
-| ✅ 5 nodes each to all the others | 180 | 900 | 11.6 s | 201 ms | 4 ms | 14.7 ms | 1.9 ms | 12.8 ms | 2.2 ms | 0 |
-| ✅ 6 nodes each to all the others | 180 | 1,080 | 12.6 s | 226 ms | 4 ms | 12.9 ms | 1.6 ms | 11.3 ms | 2.2 ms | 0 |
+| ✅ 1 pair at once | 180 | 180 | 6.4 s | 177 ms | 4 ms | 7.6 ms | 0.6 ms | 7 ms | 3.1 ms | 0 |
+| ✅ 2 pairs at once | 180 | 360 | 6.7 s | 33 ms | 4 ms | 6.5 ms | 0.8 ms | 5.7 ms | 2.5 ms | 0 |
+| ✅ 3 pairs at once | 180 | 540 | 8.5 s | 174 ms | 5 ms | 8.2 ms | 1.2 ms | 7 ms | 3.6 ms | 0 |
+| ✅ 3 nodes each to all the others | 180 | 540 | 9.6 s | 155 ms | 4 ms | 12.1 ms | 1.1 ms | 11 ms | 3.1 ms | 0 |
+| ✅ 4 nodes each to all the others | 180 | 720 | 11.3 s | 199 ms | 4 ms | 14.4 ms | 2 ms | 12.4 ms | 3 ms | 0 |
+| ✅ 5 nodes each to all the others | 180 | 900 | 11.5 s | 287 ms | 4 ms | 13.2 ms | 1.4 ms | 11.8 ms | 2.3 ms | 0 |
+| ✅ 6 nodes each to all the others | 180 | 1,080 | 13 s | 215 ms | 4 ms | 13.6 ms | 1.3 ms | 12.3 ms | 2.3 ms | 0 |
 
 <sub>Round: who sends at the same time.</sub><br>
 <sub>Per-sender: requests each sender sends.</sub><br>
@@ -43,9 +43,9 @@ Through one relay, a request:
 <sub>Relay: the relay's own processor time per request, read from the operating system before and after the round, in milliseconds.</sub><br>
 <sub>Refused: requests the relay turned away, or that needed a second try.</sub><br>
 
-- The product tree, right now, has 120 outstanding issues in the test database.
-- The leading module responsible for that count is spirit/testicle/run/none/script.js, with 12 of them.
-- The leading test suite contributing to the error count is spirit/testicle/run/browser/script.js, with 35 of them.
+- The product tree, right now, has 145 outstanding issues in the test database.
+- The leading module responsible for that count is spirit/contact/server/script.js, with 32 of them.
+- The leading test suite contributing to the error count is spirit/contact/server/test/script.js, with 32 of them.
 
 ## Cognitive
 

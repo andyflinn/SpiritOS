@@ -5,7 +5,7 @@
       "hash": "4931c2afafe81275d6d07858440c884aecb963cc78e38337af0fea63486580ad",
       "size": 8463
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
@@ -77,11 +77,6 @@
         "severity": 0.7
       },
       {
-        "title": "the test flips three times, passing, failing and passing, and another test of its suite is set",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the provided node comes up again with testicle on and its data set aside",
         "green": true,
         "severity": 0.2
@@ -102,7 +97,7 @@
         "severity": 0.2
       },
       {
-        "title": "below the title, every row of the test shows, current or not, the newest flip first",
+        "title": "the test flips three times, passing, failing and passing, and another test of its suite is set",
         "green": true,
         "severity": 0.2
       },
@@ -122,17 +117,12 @@
         "severity": 0.4
       },
       {
-        "title": "each column heading is aligned as the cells of its column",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a flip set on the node shows at the top with no press",
+        "title": "below the title, every row of the test shows, current or not, the newest flip first",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "row 2, right under the title's run form, is the row form holding the title input",
+        "title": "each column heading is aligned as the cells of its column",
         "green": true,
         "severity": 0.4
       },
@@ -157,6 +147,21 @@
         "severity": 0.2
       },
       {
+        "title": "a flip set on the node shows at the top with no press",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the detail shows its full script path and its full suite path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the full script path and then the full suite path come under the limit form that follows the rename form",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "after that flip, its row is the bold one, and the row it replaced is no longer bold",
         "green": true,
         "severity": 0.4
@@ -167,22 +172,27 @@
         "severity": 0.4
       },
       {
-        "title": "the title input holds the test's title and takes no more than 128 bytes",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "a press of the detail's run button asks spirit.app.testicle.run for its script and suite",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "the full script path and then the full suite path come under the limit form that follows the rename form",
+        "title": "row 2, right under the title's run form, is the row form holding the title input",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "the detail shows its full script path and its full suite path",
+        "title": "row 2 reads ✏️, the word Title, the input, then its Change button",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the title input holds the test's title and takes no more than 128 bytes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a press of Change asks spirit.app.testicle.testicle.rename with the script, the suite, the old title and the typed one",
         "green": true,
         "severity": 0.4
       },
@@ -202,19 +212,9 @@
         "severity": 0.2
       },
       {
-        "title": "a press of Change asks spirit.app.testicle.testicle.rename with the script, the suite, the old title and the typed one",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "once the detail is destroyed, a flip set on the node draws nothing in its container",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "row 2 reads ✏️, the word Title, the input, then its Change button",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "it leaves no temp folder behind",
@@ -309,11 +309,6 @@
             "severity": 0.4
           },
           {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
-            "green": true,
-            "severity": 0.8
-          },
-          {
             "title": "destroyed, its box is empty",
             "green": true,
             "severity": 0.4
@@ -344,19 +339,9 @@
             "severity": 0.4
           },
           {
-            "title": "the shared scratch node comes up",
-            "green": false,
-            "severity": 0.2
-          },
-          {
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
-          },
-          {
-            "title": "the shared Chrome comes up",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
@@ -377,7 +362,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -857,6 +842,11 @@
           },
           {
             "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
           }

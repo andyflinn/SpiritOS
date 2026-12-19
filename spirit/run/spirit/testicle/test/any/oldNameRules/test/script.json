@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/test/any/oldNameRules/script.js",
-      "hash": "2513f3ca4d7effa8bffdc622c305752d7864ba8fb561ec67cfd5a5e6542ef6f7",
-      "size": 9847
+      "hash": "5ead413d0be391d16ec2f093514e157dd0bf665e2bff7f201097b8911ef175fc",
+      "size": 10770
     },
     "reds": 2,
     "browser": false,
@@ -15,7 +15,6 @@
       "spirit/client/script.js",
       "spirit/element/testicleWords/script.js",
       "spirit/fs/fileSystem/script.js",
-      "spirit/job/processJob/script.js",
       "spirit/job/processjob/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
@@ -86,11 +85,6 @@
         "severity": 0.2
       },
       {
-        "title": "a file requiring the path of commitSelect is red for the commit rule",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "a planted repository missing one lower-case folder is red for the stand-in-lower-case rule",
         "green": true,
         "severity": 0.4
@@ -131,11 +125,6 @@
         "severity": 0.4
       },
       {
-        "title": "a planted repository with no commit type keeps the commit rule green",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "six lower-case folders keep the stand-in-lower-case rule green",
         "green": true,
         "severity": 0.4
@@ -151,29 +140,24 @@
         "severity": 0.6
       },
       {
-        "title": "it leaves no temp folder behind",
+        "title": "a file naming spirit.type.string.commit with dots is red for the commit rule",
         "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "the forbidden word inside a file, a comment too, is red",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the forbidden word in capitals inside a file is red",
-        "green": true,
-        "severity": 0.6
+        "severity": 0.4
       },
       {
         "title": "the word backup inside a file, a comment too, is red for the backup rule",
         "green": true,
         "severity": 0.4
+      },
+      {
+        "title": "a planted repository with no commit type keeps the commit rule green",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the forbidden word inside a file, a comment too, is red",
+        "green": true,
+        "severity": 0.6
       },
       {
         "title": "six lower-case folders and no mixed-case name keep the names rule green",
@@ -186,7 +170,22 @@
         "severity": 0.4
       },
       {
-        "title": "a file naming spirit.type.string.commit with dots is red for the commit rule",
+        "title": "a file requiring the path of commitSelect is red for the commit rule",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the forbidden word in capitals inside a file is red",
         "green": false,
         "severity": 0.7
       }
@@ -196,43 +195,7 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": [
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",

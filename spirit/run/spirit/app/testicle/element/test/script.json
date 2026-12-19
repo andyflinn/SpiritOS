@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/element/script.js",
-      "hash": "b283caaa6014123fc962528585587a074f278750b4d3c3c5fbd1560530c9e903",
-      "size": 23654
+      "hash": "ab3df459f394869a640b216090aef4d51ce7318a44ef7e624d51d3b8b6c3ed07",
+      "size": 24021
     },
     "reds": 0,
     "browser": true,
@@ -51,7 +51,6 @@
       "spirit/element/search/script/row/script.js",
       "spirit/element/search/script/script.js",
       "spirit/element/search/suite/list/script.js",
-      "spirit/element/search/suite/row/script.js",
       "spirit/element/search/suite/script.js",
       "spirit/element/search/testicle/detail/script.js",
       "spirit/element/search/testicle/list/script.js",
@@ -90,7 +89,6 @@
       "spirit/type/object/pathAsk/script.js",
       "spirit/type/object/preferencesAnswer/script.js",
       "spirit/type/object/preferencesAsk/script.js",
-      "spirit/type/object/suiteSearchAsk/script.js",
       "spirit/type/object/suiteSetAsk/script.js",
       "spirit/type/object/suiteVerdict/script.js",
       "spirit/type/object/testRow/script.js",
@@ -114,8 +112,8 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "29687e8e5310212df0f53803051a2f2477084bfb388da834f264e3bc5ddd7e11",
-      "size": 155400
+      "hash": "dc9a0822ffe3e0747cf14268e21522643ba547253d27f852a41ba9e833b4f6d4",
+      "size": 157210
     },
     "tests": [
       {
@@ -994,16 +992,6 @@
         "severity": 0.2
       },
       {
-        "title": "pressing the run icon opens a panel in the left pane in auto holding three row forms, one to start runAll, one to start the cogn",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the run panel as drawn: the rows Run All Suites, Publish Data and Identify Gaps as buttons, and no dropdown, no select, no field",
-        "green": true,
-        "severity": 0.9
-      },
-      {
         "title": "the run panel holds a button Publish Data in a row form beside Run All Suites: an icon and the button, and no line of words whil",
         "green": true,
         "severity": 0.8
@@ -1069,11 +1057,6 @@
         "severity": 0.8
       },
       {
-        "title": "the run panel holds the rows Run All Suites, Publish Data, Identify Gaps and Erase All Data in that order, in manual",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "no row of the run panel shows a line of words while idle, and no row says Run all, Clear generated info or Gaps",
         "green": true,
         "severity": 0.8
@@ -1109,6 +1092,36 @@
         "severity": 0.9
       },
       {
+        "title": "the Publish data row of the status tab lives by the node's ticks of its job: with no new row it stays while ticks keep coming, a",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the Gaps row of the status tab lives by the node's ticks of its job: with no new row it stays while ticks keep coming, and goes ",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "pressing the run icon opens a panel in the left pane in auto holding four row forms, one to start runAll, one to run the red pai",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the run panel as drawn: the rows Run All Suites, Run Red, Publish Data and Identify Gaps as buttons, and no dropdown, no select,",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the run panel holds the rows Run All Suites, Run Red, Publish Data, Identify Gaps and Erase All Data in that order, in manual",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "before any test of the suite reports, the suite running alone shows the walker",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "one press of Erase All Data clears nothing: the files are as they were, and the button says it is armed, its words changed",
         "green": true,
         "severity": 0.6
@@ -1122,11 +1135,6 @@
         "title": "the first press disarms after ten seconds: a press after them only arms again and clears nothing",
         "green": true,
         "severity": 0.6
-      },
-      {
-        "title": "before any test of the suite reports, the suite running alone shows the walker",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
@@ -1231,22 +1239,12 @@
             "severity": 0.6
           },
           {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
-            "green": true,
-            "severity": 0.8
-          },
-          {
             "title": "destroyed, its box is empty",
             "green": true,
             "severity": 0.4
           },
           {
             "title": "it never grows its box, and the page never scrolls sideways",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "while its writes were out it changed only busy marks, disabled buttons and fine print",
             "green": true,
             "severity": 0.4
           },
@@ -1261,17 +1259,7 @@
             "severity": 0.4
           },
           {
-            "title": "every pictograph it draws lies inside the icon element",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "it keeps its height and its width when given far more than it holds",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it sent writes and watches the store's paths for them",
             "green": true,
             "severity": 0.4
           },
@@ -1284,12 +1272,17 @@
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "every pictograph it draws lies inside the icon element",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {

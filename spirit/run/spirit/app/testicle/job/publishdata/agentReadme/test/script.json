@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/job/publishdata/agentReadme/script.js",
-      "hash": "fa7748459187afd651a4fd049bcf8b2c36c1ffa18ec763d392aa15e101bf780d",
-      "size": 8823
+      "hash": "e6d9f26ac11e0d5609876b4cdd43285e94f0d34bd98c80c40db6c2e9237132c4",
+      "size": 8556
     },
     "reds": 0,
     "browser": false,
@@ -15,30 +15,56 @@
       "spirit.app.testicle.job.publishdata.agentReadme.machineOf",
       "spirit.app.testicle.job.publishdata.agentReadme.nodeLabel",
       "spirit.app.testicle.job.publishdata.agentReadme.summaryOf",
-      "spirit.app.testicle.job.publishdata.agentReadme.write",
-      "spirit.app.testicle.job.publishdata.agentReadme.writeList"
+      "spirit.app.testicle.job.publishdata.agentReadme.write"
     ],
     "requires": [
+      "spirit/app/testicle/client/script.js",
       "spirit/app/testicle/job/publishdata/client/script.js",
+      "spirit/app/testicle/script.js",
+      "spirit/client/script.js",
+      "spirit/element/testicleWords/script.js",
       "spirit/error/script.js",
       "spirit/fs/coreFiles/script.js",
+      "spirit/fs/fileSystem/script.js",
       "spirit/grant/client/script.js",
       "spirit/grant/script.js",
       "spirit/introSpector/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/limits/script.js",
+      "spirit/listLimiter/script.js",
       "spirit/peer/client/script.js",
+      "spirit/script.js",
       "spirit/search/object/script.js",
       "spirit/search/string/script.js",
       "spirit/server/app/script.js",
       "spirit/server/app/verbs/script.js",
-      "spirit/streamBundle/script.js"
+      "spirit/streamBundle/script.js",
+      "spirit/tempFolder/script.js",
+      "spirit/testicle/hidden/script.js",
+      "spirit/testicle/testReport/script.js",
+      "spirit/time/script.js",
+      "spirit/type/boolean/script.js",
+      "spirit/type/number/count/script.js",
+      "spirit/type/number/integer/script.js",
+      "spirit/type/number/probability/script.js",
+      "spirit/type/object/suiteSetAsk/script.js",
+      "spirit/type/object/suiteVerdict/script.js",
+      "spirit/type/object/testRow/script.js",
+      "spirit/type/object/testicleResultAsk/script.js",
+      "spirit/type/string/description/script.js",
+      "spirit/type/string/file/script.js",
+      "spirit/type/string/fileContent/script.js",
+      "spirit/type/string/fileSelect/script.js",
+      "spirit/type/string/hex/script.js",
+      "spirit/type/string/json/script.js",
+      "spirit/type/string/word/script.js"
     ],
     "requiredBy": [
-      "spirit/app/testicle/job/publishData/cgi/script.js",
       "spirit/app/testicle/job/publishdata/cgi/script.js"
     ],
     "testFile": {
-      "hash": "b41e11491b63face80a4144a2f4a83d634841d7afef1cee8a1eaf6ac286a7dfb",
-      "size": 14950
+      "hash": "722dbd942b9239080e9d29a28611ab3067d8d54034f436f53b68029a4f444147",
+      "size": 15650
     },
     "tests": [
       {
@@ -118,11 +144,6 @@
       },
       {
         "title": "more memory at rest is fewer members",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "write puts the members a 512 MB relay serves with every stream full, and idle, in the Summary",
         "green": true,
         "severity": 0.2
       },
@@ -212,6 +233,16 @@
         "severity": 0.5
       },
       {
+        "title": "write puts the members a 512 MB relay serves with every stream full, and idle, in the Summary",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "listOf links every platform it is given, each once, sorted by name, whatever the system calls itself",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -227,77 +258,11 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": [
-          {
-            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {

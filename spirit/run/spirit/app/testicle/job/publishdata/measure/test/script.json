@@ -5,7 +5,7 @@
       "hash": "d6d588288c3185c04a303843dc36ac3a923f6dd6dd0f1cd31760211c03447430",
       "size": 20936
     },
-    "reds": 3,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -113,26 +113,6 @@
       },
       {
         "title": "round 7 of 7 is measured",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "measure starts with a lab node at rest",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "then two lab nodes stand on a lab relay",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "round 1 of 7 is measured",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "round 2 of 7 is measured",
         "green": true,
         "severity": 0.2
       },
@@ -252,6 +232,31 @@
         "severity": 0.2
       },
       {
+        "title": "measure starts with a lab node at rest",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "then two lab nodes stand on a lab relay",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "round 1 of 7 is measured",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the node is watched at rest for 20 s at least, before any other lab node is asked for",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "round 2 of 7 is measured",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -260,11 +265,6 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "the node is watched at rest for 20 s at least, before any other lab node is asked for",
-        "green": false,
-        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -272,77 +272,11 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": [
-          {
-            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "18167a5a38a140f79d48f393073cf5619bed90b10ba158d11ad396b1881eada4",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -611,11 +545,6 @@
             "severity": 0.2
           },
           {
-            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
-            "green": false,
-            "severity": 0.4
-          },
-          {
             "title": "every test gives its severity, a number from 0.0 to 1.0",
             "green": true,
             "severity": 0.2
@@ -861,9 +790,14 @@
             "severity": 0.5
           },
           {
+            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
             "title": "node reads it as a script: node --check passes",
-            "green": false,
-            "severity": 0.7
+            "green": true,
+            "severity": 0.2
           }
         ]
       },

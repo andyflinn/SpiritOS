@@ -5,7 +5,7 @@
       "hash": "ee5c61d2e03cfa0710858184f6c24b5e3d9ec86810c83d9783e4449e0b6ed657",
       "size": 9149
     },
-    "reds": 0,
+    "reds": 7,
     "browser": true,
     "node": false,
     "exposed": [
@@ -301,41 +301,6 @@
         "severity": 0.2
       },
       {
-        "title": "a real node has a real face, logged in",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the browser holds the login",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay is starred at home, so its face is whole",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the face's desktop is drawn with Contacts on it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Contacts opens, 📡 Relays is chosen, and the relay's row is pressed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay's panel opens with its folds",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay's panel is not the person's page",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -344,12 +309,47 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "a real node has a real face, logged in",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "the relay is starred at home, so its face is whole",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the browser holds the login",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the face's desktop is drawn with Contacts on it",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "Contacts opens, 📡 Relays is chosen, and the relay's row is pressed",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay's panel opens with its folds",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay's panel is not the person's page",
+        "green": false,
+        "severity": 0.2
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "276c3769ba0562c324292760d1120ed5f5bdff29568833651b97e73c88fcc9ea",
+        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
         "size": 4358,
         "tests": [
           {
@@ -423,24 +423,9 @@
             "severity": 0.7
           },
           {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself",
-            "green": true,
-            "severity": 0.8
-          },
-          {
             "title": "destroyed, it lets every subscription it made go",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "the shared scratch node comes up",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the shared Chrome comes up",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "its search keeps the search rules",
@@ -451,12 +436,22 @@
             "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
             "green": true,
             "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -926,6 +921,11 @@
           },
           {
             "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
           }

@@ -5,7 +5,7 @@
       "hash": "0157b9d824c9ee341f02e104892a4fe16f29a07f3a9c456f1d5b668edca31b7c",
       "size": 9294
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
@@ -283,16 +283,6 @@
             "severity": 0.8
           },
           {
-            "title": "destroyed, it lets every subscription it made go",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every file it asks for is there",
             "green": true,
             "severity": 0.4
@@ -363,6 +353,11 @@
             "severity": 0.4
           },
           {
+            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
+            "green": true,
+            "severity": 0.8
+          },
+          {
             "title": "its searches are each made with a branch of the store, no rows of their own",
             "green": true,
             "severity": 0.4
@@ -373,20 +368,20 @@
             "severity": 0.4
           },
           {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
+            "title": "destroyed, it lets every subscription it made go",
             "green": true,
-            "severity": 0.8
+            "severity": 0.4
           },
           {
-            "title": "every row its searches draw is a row their branch of the store holds",
-            "green": false,
+            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
+            "green": true,
             "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "644ff729869cba337e63d3e11c2013a66c2bc694e8f3f7cf4a55e1de604c3589",
+        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10461,
         "tests": [
           {
@@ -898,6 +893,11 @@
             "title": "the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
           }
         ]
       },

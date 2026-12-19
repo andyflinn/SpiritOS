@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/engine/script.js",
-      "hash": "40a708111c846aaef7fc0418688eb50ad57b6cf5d15c4e7ac2b550f728fb0115",
-      "size": 86982
+      "hash": "bace1a4c9c02d346677e5a3bc64444012723fbead07b04af1b62a424033cedfa",
+      "size": 87962
     },
-    "reds": 1,
+    "reds": 2,
     "browser": false,
     "node": true,
     "exposed": [
@@ -25,6 +25,7 @@
       "spirit.app.testicle.engine.runAllCancel",
       "spirit.app.testicle.engine.runLimitGet",
       "spirit.app.testicle.engine.runLimitSet",
+      "spirit.app.testicle.engine.runRed",
       "spirit.app.testicle.engine.scriptGet",
       "spirit.app.testicle.engine.scriptSearch",
       "spirit.app.testicle.engine.setPreferences",
@@ -114,8 +115,8 @@
       "spirit/app/testicle/server/script.js"
     ],
     "testFile": {
-      "hash": "734f17de43ddaab1655ad505838fa30b36fd4778dcfc0236e5b947410612e6a7",
-      "size": 157969
+      "hash": "b260cfc6118edf7da2bb949f73a2db4e728ea4707c4e0de12c1e9258ff7e98f5",
+      "size": 159728
     },
     "tests": [
       {
@@ -764,11 +765,6 @@
         "severity": 0.8
       },
       {
-        "title": "runAll runs the own suites fastest first: the quickest of last time first, the slowest last",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "in manual, run.all.cancel ends the running suite of a Run All, answers cancelled true, and starts no other suite",
         "green": true,
         "severity": 0.9
@@ -874,16 +870,6 @@
         "severity": 0.8
       },
       {
-        "title": "a change to browser, red only in the general suite whose slot is none's, during none's slow run waits its turn",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti",
-        "green": true,
-        "severity": 0.9
-      },
-      {
         "title": "with the labs held the queue is not counted: scripts changed in auto while labsHeld is set, no ttl above zero is heard",
         "green": true,
         "severity": 0.9
@@ -979,6 +965,31 @@
         "severity": 0.9
       },
       {
+        "title": "a change to browser, red only in the general suite whose slot is none's, during none's slow run waits its turn",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "run.red runs again a pair that holds a red row, though nothing changed, and starts no suite that held no red row (Andy: \"runRed\"",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "run.red.json sits beside run.all.json in testicle's folder, names a description, takes no argument and answers started",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "runAll runs the own suites fastest first: the quickest of last time first, the slowest last",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti",
+        "green": false,
+        "severity": 0.9
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -994,88 +1005,7 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1491,
-        "tests": [
-          {
-            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "the shared scratch node comes up",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in",
-            "green": true,
-            "severity": 0.2
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
