@@ -63,11 +63,12 @@ function oneFile() {
       const t = typedAttaches(full);
       return (t.typed >= inputsMade(full) && t.untyped === 0) || false;
     }, test.limit.quick);
-    test.run('it requires, by its full path, the type file of every field it hands to fieldInput.attach', 0.4, function () {
+    test.run('its requires list names, by its full path, the type file of every field it hands to fieldInput.attach', 0.4, function () {
       const t = typedAttaches(full);
-      const c = fieldCode(full);
       if (!t.rules.length) return false;
-      const written = (c.match(/requireScript\((['"])[^'"]*\1\)/g) || []).map(function (q) { return q.slice(15, -2); });
+      let src = '';
+      try { src = fs.readFileSync(full, 'utf8'); } catch (e) { src = ''; }
+      const written = SPIRIT.requireScript('spirit/path/script.js').scriptsNamedIn(src, rel);
       return t.rules.every(function (r) {
         const p = String(r).replace(/\?$/, '');
         return /^spirit\/([A-Za-z][A-Za-z0-9]*\/)*type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(p) && written.indexOf(p) !== -1;

@@ -1,13 +1,7 @@
 'use strict';
 
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/contact/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });
+function loaded(p) { return spirit.requireScript(p).then(null, function (e) { throw new Error(p + ' could not be loaded: ' + ((e && e.message) || String(e))); }); }
 var contactsEscapeHtml = spirit.escapeHtml;
 
 
@@ -26,8 +20,7 @@ function contactsRefresh() {
 }
 
 
-var contactsParts = Promise.all([keepAnswer('spirit/element/search/contact/list/script.js'), keepAnswer('spirit/element/icon/script.js'), keepAnswer('spirit/element/panel/script.js'), keepAnswer('spirit/element/fieldInput/script.js')]);
-if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/URL/script.js'); }
+var contactsParts = Promise.all(['spirit/element/search/contact/list/script.js', 'spirit/element/panel/script.js', 'spirit/element/fieldInput/script.js', 'spirit/type/string/label/script.js', 'spirit/type/string/URL/script.js'].map(loaded));
 
 function create(container, options) {
     var gone = false;
@@ -50,8 +43,6 @@ function create(container, options) {
       '<div class="job-manifest-note" id="contacts-status"></div>' +
       '</div>';
 
-    ANSWER['spirit/element/fieldInput/script.js'].attach(document.getElementById('contacts-relay-label'), 'spirit/type/string/label/script.js');
-    ANSWER['spirit/element/fieldInput/script.js'].attach(document.getElementById('contacts-relay-url'), 'spirit/type/string/URL/script.js');
     document.getElementById('contacts-relay-add').addEventListener('click', function () {
       var out = document.getElementById('contacts-relay-add-out');
       var label = String(document.getElementById('contacts-relay-label').value || '').trim();
@@ -65,21 +56,23 @@ function create(container, options) {
       } catch (e) { ok = false; }
       if (!ok) { out.textContent = 'a relay must be https — http is allowed only to 127.0.0.1'; return; }
       out.textContent = 'adding ' + url + '…';
-      spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.add({ url: url, label: label }); }).then(function (said) {
+      spirit.readyPromise.then(function () { return spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.add({ url: url, label: label }); }).then(function (said) {
         out.textContent = said && said.url ? 'added ' + url : 'not added: ' + ((said && said.error) || 'no answer');
       }, function (e) { out.textContent = 'not added: ' + ((e && e.message) || 'no answer'); });
     });
 
     var book = document.getElementById('contacts-book');
-    contactsParts.then(function () {
+    contactsParts.then(function (got) {
       if (gone) return;
-      if (typeof o.open !== 'function') stack = ANSWER['spirit/element/panel/script.js'].create(container, container.firstElementChild);
-      contactsList = ANSWER['spirit/element/search/contact/list/script.js'].create(book, {
+      got[2].attach(document.getElementById('contacts-relay-label'), 'spirit/type/string/label/script.js');
+      got[2].attach(document.getElementById('contacts-relay-url'), 'spirit/type/string/URL/script.js');
+      if (typeof o.open !== 'function') stack = got[1].create(container, container.firstElementChild);
+      contactsList = got[0].create(book, {
         open: openOver,
         say: contactsStatus,
         empty: 'Nobody matches: the network is searched as you type.',
       });
-    }, function () { book.textContent = 'The contacts list could not be loaded.'; });
+    }, function (e) { book.textContent = e.message; });
     return {
       destroy: function () {
         gone = true;
