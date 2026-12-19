@@ -44,12 +44,12 @@ test.run('a test/script.json with a spec root is written back as exactly the spe
   E.open(dir, never, function () {}).clear();
   return readIn(dir, 'a/test/script.json') === J({ spec: spec }) || false;
 }, test.limit.quick);
-test.run('the record of a script not called script.js, test/codeMirror.json beside codeMirror.js, is cleared the same way', 0.8, function () {
+test.run('the record of a script not called script.js, test/b.json beside b.js, is cleared the same way', 0.8, function () {
   if (!E) return false;
   const spec = { title: 'a loader spec' };
-  const dir = treeWith({ 'a/test/codeMirror.json': J({ spec: spec, fact: { exposed: ['x'] } }) });
+  const dir = treeWith({ 'a/test/b.json': J({ spec: spec, fact: { exposed: ['x'] } }) });
   E.open(dir, never, function () {}).clear();
-  return readIn(dir, 'a/test/codeMirror.json') === J({ spec: spec }) || false;
+  return readIn(dir, 'a/test/b.json') === J({ spec: spec }) || false;
 }, test.limit.quick);
 test.run('a test/script.json with no spec root is deleted: no spec, a list, a number, text, an empty file, not JSON', 0.8, function () {
   if (!E) return false;
