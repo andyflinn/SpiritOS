@@ -1106,113 +1106,131 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c4d3a0d0402044715306c1c70efd50ba8a1bd39539597914149b992695131cec",
+    "hash": "9dbfe2ae866a373b77ad7557c4dedf222fdb6be0cdd2c7191574afb73902f15d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453634933,
-      "executionTime": 32806,
-      "tokensIn": 19938,
-      "tokensOut": 1861
+      "startTime": 1797701800954,
+      "executionTime": 32127,
+      "tokensIn": 24408,
+      "tokensOut": 1813
     },
     "gaps": [
       {
-        "sentence": "The doc says nothing of post, status, close, watch, whenFree or LIFE_MAX_MS. Exposed functions are undocumented (only peer.post and peer.acquire are mentioned).",
+        "sentence": "The doc never mentions the exposed API (post, status, close, watch, whenFree, LIFE_MAX_MS); the script's whole behavior is undocumented",
         "severity": 0.9,
         "confidence": 0.9,
-        "quote": "peer.post carries a packet and peer.acquire files a key, whose row the contact branch's manager keeps."
+        "quote": "OUT.post = post; OUT.status = status; OUT.close = ...; OUT.watch = ...; OUT.whenFree = ...; OUT.LIFE_MAX_MS"
       },
       {
-        "sentence": "The doc mentions peer.acquire, but the script exposes no acquire. The claim is untrue about the script.",
-        "severity": 0.7,
-        "confidence": 0.85,
-        "quote": "peer.acquire files a key"
+        "sentence": "The 409 post-open refusal and its test are undocumented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "a second post to a peer whose post is open is refused 409 post-open naming its hash, the node not asked"
       },
       {
-        "sentence": "The 409 post-open refusal, one open post per peer, and the 10-minute LIFE_MAX_MS expiry are undocumented, though several tests cover them.",
-        "severity": 0.8,
-        "confidence": 0.85,
-        "quote": "return Promise.resolve({ status: 409, body: { ok: false, code: 'post-open'"
+        "sentence": "The 10-minute LIFE_MAX_MS expiry (post and whenFree timer) and its tests are undocumented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "a post open 10 minutes no longer holds its peer: the next is asked, by the client's own clock"
       },
       {
-        "sentence": "The watch and whenFree tests are not documented.",
-        "severity": 0.7,
-        "confidence": 0.85,
+        "sentence": "Watch and whenFree and their tests are undocumented",
+        "severity": 0.5,
+        "confidence": 0.8,
         "quote": "watch hears open as a post to its peer opens and closed as it ends, and nothing once released"
       },
       {
-        "sentence": "The status handling is undocumented: the end statuses delivered, failed and expired close a post, while 'try' does not. The tests for this are not in the doc.",
-        "severity": 0.7,
+        "sentence": "Status handling (delivered/failed/expired closes; try does not) and tests are undocumented",
+        "severity": 0.5,
         "confidence": 0.8,
-        "quote": "function isEnd(ev) { return !!ev && (ev.status === 'delivered' || ev.status === 'failed' || ev.status === 'expired'); }"
+        "quote": "an end heard, delivered, closes the post: the next to that peer is asked"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments: a null or missing `to`, a non-function poster, a non-function watch callback, or a malformed status event. Nothing documents this.",
-        "severity": 0.6,
-        "confidence": 0.75,
-        "quote": "var to = String((args && args.to) || '');"
+        "sentence": "The close function and its tests are undocumented",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "close of a hash no post holds leaves an open post as it was"
       },
       {
-        "sentence": "The early-end buffer (endedEarly, capped at 64) is undocumented and untested. An end heard before the post's 202 returns is never exercised, and neither is the 64-entry eviction.",
-        "severity": 0.6,
+        "sentence": "The exposed-surface test (nothing else exposed) is undocumented",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "it puts out post, status, close, watch and whenFree, functions, and LIFE_MAX_MS, 10 minutes, and nothing else"
+      },
+      {
+        "sentence": "The doc says peer.post carries a packet and peer.acquire files a key, but the script has no acquire and post is a one-open-post-per-peer guard that returns 409",
+        "severity": 0.7,
         "confidence": 0.7,
-        "quote": "while (endedOrder.length > 64) delete endedEarly[endedOrder.shift()];"
+        "quote": "peer.post carries a packet and peer.acquire files a key, whose row the contact branch's manager keeps."
       },
       {
-        "sentence": "The subscription to window.spirit.eventStream via hear() is undocumented and untested. Every test calls status directly, so the real onPeerStatus wiring is never checked.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "sp.eventStream.subscribe({ onPeerStatus: status })"
-      },
-      {
-        "sentence": "The poster-rejection path, where a poster that throws or rejects clears the open slot and rethrows, is not tested or documented.",
+        "sentence": "The endedEarly buffer (an end heard before the post answers; cap of 64) is untested and undocumented",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "}, function (e) {\n      if (openTo[to] && !openTo[to].hash) { delete openTo[to]; tellTo(to, 'closed'); }\n      throw e;"
+        "quote": "endedEarly[ev.hash] = true; endedOrder.push(ev.hash); while (endedOrder.length > 64)"
       },
       {
-        "sentence": "The doc says the script 'has no reads yet' and keeps nothing. In fact it holds open-post state: openTo, endedEarly and watchers.",
-        "severity": 0.6,
+        "sentence": "No test calls the functions with garbage arguments (null args, non-function poster, non-string to, non-function watcher)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function post(args, poster) { var to = String((args && args.to) || '');"
+      },
+      {
+        "sentence": "Poster rejection path (throw e releases the open slot) is not tested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "}, function (e) { if (openTo[to] && !openTo[to].hash) { delete openTo[to]; tellTo(to, 'closed'); } throw e; });"
+      },
+      {
+        "sentence": "Doc says it 'has no reads yet' and names spirit.required.spirit.data, but the script exposes functions and the test uses spirit.client",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "it has no reads yet."
+        "quote": "Run beside spirit.required.spirit.data it makes its branch there; it has no reads yet."
       },
       {
-        "sentence": "Tests in facts are not in the doc or in the test file: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. They come from general tests and are not documented.",
+        "sentence": "Generic tests (no leftovers in run folder, no temp folder, no process, no fixed timer) in facts are not in the test file nor in doc; facts/test mismatch",
         "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.6,
         "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The doc says the script 'writes into' spirit/client/script.js and that D.makeStore creates a store. makeStore(OUT, 'spirit.peer') is undocumented. The doc also says the script is 'run beside spirit.required.spirit.data', which is a stale name; the test uses spirit.client.",
+        "sentence": "The hear() subscription to window.spirit.eventStream onPeerStatus is never tested; tests call status directly",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "sp.eventStream.subscribe({ onPeerStatus: status })"
+      },
+      {
+        "sentence": "The fallback branch when D is not available (async requireScript, re-calling client) is untested and undocumented, and may be dead code",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "Run beside spirit.required.spirit.data it makes its branch there"
+        "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function')"
       },
       {
-        "sentence": "The async fallback, where window.spirit.requireScript re-invokes client(got, OUT) when D is missing, is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
-      },
-      {
-        "sentence": "The doc's 'what its test must try to break' list ignores the post-lock behaviour. The tests are thin on concurrent posts: a second post made while the first is still being asked, with an empty hash, is never exercised.",
-        "severity": 0.4,
-        "confidence": 0.45,
-        "quote": "openTo[to] = { hash: '', at: Date.now() };"
-      },
-      {
-        "sentence": "The expiry path in whenFree, where the timer fires on a post that has been replaced and so takes the else branch, is not tested. The expiry of a stale entry in post (`if (o) close(o.hash)`) is also untested beyond the one boundary case.",
+        "sentence": "The whenFree timer branch where the post was replaced (else off(); resolve()) is untested",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "else { off(); resolve(); }"
       },
       {
-        "sentence": "The doc cites the test 'a job of every kind...' as verifying that the cache is empty. That check is weak: it only counts rows via _store, and returns -1 if there is no store.",
+        "sentence": "Watcher exceptions are swallowed silently, not tested nor documented",
         "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "return T ? Object.keys(T).reduce(function (n, t) { return n + Object.keys(T[t]).length; }, 0) : -1;"
+        "confidence": 0.5,
+        "quote": "try { fn(state); } catch (e) {  }"
+      },
+      {
+        "sentence": "Doc says it adds nothing; the script does keep module state, and the doc's 'keeps nothing' claim is contradicted by the openTo state",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It keeps nothing, and names no branch"
+      },
+      {
+        "sentence": "Test for a stale-open post expiring in post (if (o) close(o.hash)) checks only that the next is asked, not watchers receiving 'closed'",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (o) close(o.hash);"
       }
     ]
   }

@@ -566,95 +566,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "06c358fcce36a49ee285eea61a6892d8929983a682be2966afcd62375c930f75",
+    "hash": "80310504a6f71ab1ca5d7a1be493d08a2b876bbf52d696405e1f9bd19f109682",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797454459417,
-      "executionTime": 28929,
-      "tokensIn": 11095,
-      "tokensOut": 1400
+      "startTime": 1797702599464,
+      "executionTime": 29412,
+      "tokensIn": 11833,
+      "tokensOut": 1326
     },
     "gaps": [
       {
-        "sentence": "normalizeDays has dead code: the `d < 1` branch is unreachable because d <= 0 already returns 7 and d is a floored integer. The doc does not mark it for removal.",
+        "sentence": "normalizeDays has unreachable dead code: after the d<=0 guard, `d < 1` can never be true, and the doc does not mark it for removal",
         "severity": 0.4,
         "confidence": 0.8,
         "quote": "if (d < 1) return 1;"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments such as null opts, a non-object opts, a non-string label, or a null rootDir. add with no opts at all is untested.",
-        "severity": 0.5,
+        "sentence": "The doc says `match` answers 'invite required' but does not state that a missing token OR a missing label both trigger it; the test only tries an empty token, never an empty label",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "const label = String((opts && opts.label) || '').trim();"
+        "quote": "I.match(ROOT, '', 'john')"
       },
       {
-        "sentence": "The doc lists `load` among the exposed functions only indirectly; it has no doc line of its own, and it is only tested as a helper inside other tests.",
+        "sentence": "No test passes garbage arguments (null/undefined opts, non-string label, non-numeric expiresAt, null rootDir) to add, match, consume, revokeInvite or sweepExpired; the doc does not mention this",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "I.add(ROOT, { label: '   ' })"
+      },
+      {
+        "sentence": "`load` is exposed and used by the tests only as a helper; the doc has no line for load",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "function load(rootDir) {"
       },
       {
-        "sentence": "The doc does not mention that add accepts an explicit expiresAt, and no test covers it with a junk value. A non-numeric expiresAt silently falls back to days.",
+        "sentence": "Facts list tests (leaves nothing in run folder, no fixed timer, no temp folder, no process left) that are absent from the test file and not in the doc; facts/test mismatch",
         "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc claims 'a day count stored other than the one normalized' is tried, but the test only checks days:99 -> 15 with a 60s tolerance; the 1-day or default 7 expiry path through add is never tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a day count stored other than the\none normalized"
+      },
+      {
+        "sentence": "The doc says 'an expired invite ... left after a sweep' is broken by the test, but the first sweep test mixes tokens from other tests and the sweep return value is never checked; the doc does not mention the count returned",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "I.sweepExpired(ROOT);"
+      },
+      {
+        "sentence": "Expiry boundary (expiresAt equal to now) is untested and undocumented; match uses `<` strictly. Also a non-numeric expiresAt makes Number() NaN, so the invite never expires — this is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (Number(row.expiresAt) < Date.now())"
+      },
+      {
+        "sentence": "add takes an explicit expiresAt that overrides days, and an invalid expiresAt falls back silently to days; the doc mentions only 'no expiry' and the behaviour is undocumented",
+        "severity": 0.3,
         "confidence": 0.5,
         "quote": "expiresAt: Number(opts && opts.expiresAt) || (Date.now() + days * 86400000)"
       },
       {
-        "sentence": "The doc claims sweepExpired answers nothing particular, but the script returns the store's count and no test checks the return value. The doc does not state it.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return nodeStore.open(rootDir).invites.sweepExpired(Number(now));"
-      },
-      {
-        "sentence": "The doc does not document that match and consume trim the token differently: match trims, consume passes the raw token. The test does not check consume with a padded token, which would not be found.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "const row = store.invites.get(token);"
-      },
-      {
-        "sentence": "Match for an expired invite is not tested at the boundary, and an expired invite is not shown to stay in the store after match. Nothing is tested for match with a missing label (only a missing token).",
+        "sentence": "Tests depend on shared ROOT state and on earlier tests (ROOT null returns false, 'match-token' and 'expired-token' reused across tests); this sloppiness is undocumented",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (!t || !n) return { ok: false, status: 403, error: 'invite required' };"
-      },
-      {
-        "sentence": "The tests share a ROOT across tests and depend on order; each test returns false if ROOT is null. The doc does not mention the order dependence, and the sloppy sweepExpired test asserts on tokens left over from other tests.",
-        "severity": 0.4,
         "confidence": 0.5,
         "quote": "if (!ROOT) return false;"
       },
       {
-        "sentence": "The facts list three tests (leaves nothing in run folder, no temp folder, no process left) that are not in the test file, as they are injected by the runner. The doc does not mention them.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "\"it leaves no process behind\""
-      },
-      {
-        "sentence": "The doc says `add` mints a token and lives the normalized days, but the doc does not mention that opts.days and opts.expiresAt exist as inputs. The test passes days only as 99, so the junk-days default of 7 through add is unverified.",
+        "sentence": "consume does not trim or normalize the token (unlike match), and consume with an empty or undefined token is untested and undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "with no expiry, lives the normalized days."
+        "quote": "const row = store.invites.get(token);"
       },
       {
-        "sentence": "The doc's 'What its test must try to break' says a stored day count other than the normalized one must be caught. The test checks only days 99 to 15 within a 60s tolerance, and the stored row is never read back.",
+        "sentence": "Duplicate token on add (same token added twice, overwrite or error) is not tested or documented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "a day count stored other than the one normalized"
+        "quote": "nodeStore.open(rootDir).invites.add(row);"
       },
       {
-        "sentence": "The doc does not say the `invitedBy` default is an empty string, and no test checks it. Duplicate tokens in add (overwrite or error) are undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "invitedBy: (opts && opts.invitedBy) || '',"
-      },
-      {
-        "sentence": "The doc claims the spec's Andy quote that the label is deleted upon claim and moved to the key, but no test in this file verifies that behaviour; it is outside the script.",
+        "sentence": "The doc does not mention that match checks label mismatch before expiry, nor that a revoked label with an unmatched label is tried; the 'invite label mismatch' test uses a live token only",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "as soon as that label\nclaims itself and deposits its key, the label must be deleted from invites"
+        "quote": "if (row.label !== n) return"
       }
     ]
   }

@@ -648,95 +648,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "7384818c1534151b1f5a5442baaa8180efb42a0782d72629cfdb188b62dae57a",
+    "hash": "a3e2e8afc78efc277fff4acaf67838cf4ca941a78c1e8086acfb083c0bd400f0",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797454068291,
-      "executionTime": 27631,
-      "tokensIn": 9679,
-      "tokensOut": 1175
+      "startTime": 1797702234530,
+      "executionTime": 31752,
+      "tokensIn": 10870,
+      "tokensOut": 1503
     },
     "gaps": [
       {
-        "sentence": "No test calls the verbs with garbage arguments (missing id, wrong types, unknown id for get/set/delete)",
+        "sentence": "The script file only declares verbs and requires the client; the doc never says which verbs are exposed (search, get, add, set, delete), nor the exposed items client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "verbs: ['search', 'get', 'add', 'set', 'delete'],"
+      },
+      {
+        "sentence": "The doc does not document the get and set verbs, though tests exercise them (get returns api, provider, icon, label, default; set moves the default)",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "const refused = function (r)"
+        "quote": "`delete {id}` answers `{id}`."
       },
       {
-        "sentence": "The test file title says 'openaichat' while facts lists 'openaiChat' – mismatch between facts and test titles",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "a pairing of openaichat takes no model and no price"
+        "sentence": "No test calls with garbage arguments (wrong types, missing api, empty id, unknown id for get/set/delete, non-string text)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500"
       },
       {
-        "sentence": "Doc never documents the exposed verbs get and set, although tests exercise them",
+        "sentence": "Exposed items client, debug, listener, remote, replies, subscribe, unsubscribe, verb and verbs are neither documented nor tested",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "- `add {api, provider, icon, label, default?}` answers `{id}`"
+        "quote": "\"spirit.provider.offer.subscribe\", \"spirit.provider.offer.unsubscribe\""
       },
       {
-        "sentence": "Exposed items (client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs) are undocumented and untested",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "spirit.provider.offer.subscribe"
-      },
-      {
-        "sentence": "Exposed subscribe/unsubscribe have no test and no doc line",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "spirit.provider.offer.unsubscribe"
-      },
-      {
-        "sentence": "The model/price test passes vacuously when add is refused (returns !!W.first), so the claim is sloppily tested and this is not documented",
+        "sentence": "Doc says a pairing takes no model and no price, but the test accepts either refusal or silent dropping and passes when refused merely because W.first is set. The test is sloppy and the doc does not say so",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "if (refused(r)) return !!W.first || false;"
       },
       {
-        "sentence": "The doc says search takes text, but the test only searches with empty text; text matching is unverified, and `more` true is never tested",
+        "sentence": "Tests are not listed in the doc: get answers fields, a pairing holds no spent/spentSince, the default swap, search narrowing by provider, delete removes the pairing, and the provider row is deletable once unpaired. The doc has requirements but no test list",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "## What its test must try to break"
+      },
+      {
+        "sentence": "The refusal test accepts any 4xx and does not check which error was provoked; the refusal reason is unverified and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "refused(await ask('add', full(W.first)))"
+      },
+      {
+        "sentence": "Search is tested only with empty text; text matching and the more flag being true (limits/paging) are never tested, and the doc says nothing about them",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "`search {text, api?, provider?}` answers `{items, more}`."
       },
       {
-        "sentence": "The set verb is only tested for default; updating other fields, setting a nonexistent id, or set default false is untested and undocumented",
+        "sentence": "Facts list tests (run folder, temp folder, process, no fixed timer) that are not in the test file, so facts and test mismatch; the doc does not mention them",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "const r = await ask('set', { id: W.second, default: true });"
+        "quote": "\"it leaves no temp folder behind\""
       },
       {
-        "sentence": "The script file only declares verbs; the doc describes branch behaviour (default, refusal, no model) that lives in another file, so the claims are not about this script",
+        "sentence": "The test 'add naming a provider row that is not there' uses a pairing id (W.first) as the provider, not a missing id, so it refuses for a different reason than the doc claims",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "verbs: ['search', 'get', 'add', 'set', 'delete'],"
-      },
-      {
-        "sentence": "The doc does not say that the 'no spent' test and the cleanup tests (no temp folder, no process, run folder) exist; the general tests are undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "## What its test must try to break"
-      },
-      {
-        "sentence": "Doc says delete answers {id} but nothing about deleting a missing id; the refusal tests only check the 4xx status, not the error code, so errors are not properly provoked",
-        "severity": 0.3,
         "confidence": 0.4,
         "quote": "refused(await ask('add', full(W.first)))"
       },
       {
-        "sentence": "The doc claims a pairing left naming a gone provider must be broken, but only the delete-refused case is tested; no test of deleting provider after its pairing removed while pairing stands elsewhere or provider deleted concurrently",
+        "sentence": "The 'a pairing of openaichat takes no model' check refers to a single api; the doc does not say how other apis are handled, and no other api is tested",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "a pairing left naming a provider that is gone"
+        "quote": "No model and no price: openaichat's pairing takes none."
       },
       {
-        "sentence": "Test 'two default rows for one api' only checks two rows; adding a second row with default:true is not tested, and the add path of default taking is undocumented",
+        "sentence": "Doc's 'what the test must try to break' claims a pairing left naming a deleted provider; the test checks only deleting the provider while paired, not deleting the provider through other routes. The doc gives no test for 'two default rows' beyond one swap",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "an api has one default row"
+        "quote": "Two default rows for one api; a pairing left naming a provider that is gone"
+      },
+      {
+        "sentence": "The tests are mutually dependent through shared state W and run in sequence; a failure early cascades. The doc does not say so",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const W = { node: null, one: '', two: '', first: '', second: '' };"
+      },
+      {
+        "sentence": "The script requires spirit/provider/offer/client/script.js but its own verb implementation, the server side, isn't part of this script. The doc doesn't clarify where the add/get/set/delete logic lives",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "spirit.requireScript('spirit/provider/offer/client/script.js');"
       }
     ]
   }

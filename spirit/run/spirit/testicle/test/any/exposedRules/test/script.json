@@ -1,0 +1,108 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "aaf60f7e82405de50745512e9a11b0bce71bc2c984bb36b8bebcfdc4c9834d0f",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797705342930,
+      "executionTime": 42768,
+      "tokensIn": 10322,
+      "tokensOut": 3319
+    },
+    "gaps": [
+      {
+        "sentence": "The spec says a script testicle filed for an older text (stale) is red. The script turns stale or failed filings into null, and no test plants a stale or erroring filing.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "return r && !r.stale ? namesIn(p, r.exposed) : null; });"
+      },
+      {
+        "sentence": "The spec says that handed no script, the rule judges every .js file under spirit/, leaving out vendored folders, state folders and the stand-in folder. No test exercises the files()/scripts() walk or those exclusions.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (!scriptPath) { const all = scripts(); return all.length ? all : null; }"
+      },
+      {
+        "sentence": "The spec says `then` on a held variable is not judged. No test covers that exemption.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (next && next.name !== 'then') uses.push"
+      },
+      {
+        "sentence": "The script accepts bracket access with a quoted name (`T['x']`) as a named use. The spec and the tests do not mention this.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const quoted = /^\\s*\\[\\s*(['\"])([A-Za-z_$][\\w$]*)\\1\\s*\\]/.exec(rest);"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null, undefined, non-string, non-array) to appliesTo, usesOf, namesIn, judgeFile or checks. The String() and `|| ''` coercions and the null-entries handling are unverified.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return /\\.js$/.test(String(scriptPath || ''));"
+      },
+      {
+        "sentence": "The spec says a variable set to the spirit object counts as the spirit object. Only the negative shadow case is tested; no test shows an alias such as `const o = spirit; o.missing` going red.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function spiritHolders(code) {"
+      },
+      {
+        "sentence": "The holder and destructuring detection has undocumented limits: a 200-character lookback, no nested braces or defaults in destructuring, and `await` and `Promise.resolve(` wrappers. None of this is in the spec, and the wrappers and the limit are untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const before = code.slice(Math.max(0, at - 200), at);"
+      },
+      {
+        "sentence": "The spec says a computed name on a loaded script is red, but only the variable form is tested. A computed access on a spirit path (`spirit.x[k]`), which chainUse handles, has no test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return computed ? { path: path, computed: true } : null;"
+      },
+      {
+        "sentence": "The usesOf tests only check that some use is present; they never check for false positives. The spec's claims are verified loosely through a single `some` assertion per case.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "has(at(HELD_PAST), 'spirit/zzTool/script.js', 'hidden') &&"
+      },
+      {
+        "sentence": "Spec says the rule exports `forbids`, but the test only checks that it is an array. Its content is not verified, and the spec does not describe it.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "Array.isArray(RULE.forbids)"
+      },
+      {
+        "sentence": "The check is registered with severity 0.6 and test.limit.slow, and a lookup failure of the testicle app silently becomes null (red). The spec documents none of this behaviour.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "}, test.limit.slow);"
+      },
+      {
+        "sentence": "The spec says a use of the script's own path is not judged. The `u.path !== rel` filter is never tested, because no planted script loads itself.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "filter(function (u) { return u.path !== rel; })"
+      },
+      {
+        "sentence": "Optional chaining and other access forms (`T?.x`) are not detected by `after`, so they slip past the rule. This is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const dot = /^\\s*\\.\\s*([A-Za-z_$][\\w$]*)/.exec(rest);"
+      },
+      {
+        "sentence": "The window/globalThis/root/self prefixes for spirit are handled in the script. Only the `window.spirit` assignment is tested, and the spec does not list these prefixes.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(?:(?:window|globalThis|root|self)\\s*\\.\\s*)?"
+      },
+      {
+        "sentence": "The script depends on moduleRules `codeOf` for comment and string stripping, and the `bare` mode is undocumented. Comment handling is not tested; only a string is.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "spirit.requireScript('spirit/testicle/test/any/moduleRules/script.js').codeOf(String(text), !!bare)"
+      }
+    ]
+  }
+}

@@ -511,77 +511,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ff5cc43b663e3ff32abd8439690f824ccb0912071da9880a7f1effa6314e40a0",
+    "hash": "c9b9a083e3ed7d0facb60533053d46164d0d47776b8347e1ecade4efdafc8abb",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453606299,
-      "executionTime": 27101,
-      "tokensIn": 8289,
-      "tokensOut": 1206
+      "startTime": 1797701769151,
+      "executionTime": 30685,
+      "tokensIn": 9094,
+      "tokensOut": 1479
     },
     "gaps": [
       {
-        "sentence": "None of the four exposed functions (createArrivals, createFanOut, envelopeOf, relayWordOf) is exercised by any test; the test only greps the source text for 'admit'.",
+        "sentence": "None of the four exposed functions (createArrivals, createFanOut, envelopeOf, relayWordOf) has any test in the test file. Test only scans for the word 'admit' and the presence of module.exports.",
         "severity": 0.9,
         "confidence": 0.9,
-        "quote": "module.exports = { createArrivals: createArrivals, createFanOut: createFanOut, envelopeOf: envelopeOf, relayWordOf: relayWordOf, };"
+        "quote": "module.exports = {\n  createArrivals: createArrivals,\n  createFanOut: createFanOut,\n  envelopeOf: envelopeOf,\n  relayWordOf: relayWordOf,\n};"
       },
       {
-        "sentence": "The doc documents none of the exposed functions (createArrivals, createFanOut, envelopeOf, relayWordOf); it only states that no admitted mark exists.",
-        "severity": 0.9,
-        "confidence": 0.9,
+        "sentence": "The doc does not document any exposed function: createArrivals, createFanOut, envelopeOf, relayWordOf are absent from the doc.",
+        "severity": 0.8,
+        "confidence": 0.85,
         "quote": "The code of `spirit/peer/arrivals/script.js` names no admitted mark."
       },
       {
-        "sentence": "relayWordOf parses JSON and rejects non-objects, but it has no test and no doc line, and no garbage input is tried.",
+        "sentence": "relayWordOf is exposed and reachable but never tested or documented; no garbage arguments (non-string, invalid JSON, arrays) are exercised.",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "function relayWordOf(text) { if (typeof text !== 'string' || text.charAt(0) !== '{') return null;"
+        "quote": "function relayWordOf(text) {\n  if (typeof text !== 'string' || text.charAt(0) !== '{') return null;"
       },
       {
-        "sentence": "createArrivals subscribe delivers the backlog and marks it taken, and note, witness, pending and count are also untested and undocumented. The backlog path calls traffic.taken without checking it is a function.",
-        "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "traffic.taken(backlog.map(function (row) { return row.hash; }));"
+        "sentence": "No test calls the script's functions with garbage arguments (null, non-function subscribers, non-string text, throwing traffic).",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (typeof fn !== 'function') return function () {};"
       },
       {
-        "sentence": "The test file has only 2 tests, but facts lists 3 more (no new files in the run folder, no temp folder, no process left behind) that do not appear in the test file. The facts and test file do not match, and the doc does not mention them.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "\"title\": \"it leaves no process behind\""
-      },
-      {
-        "sentence": "The test is sloppy: the regex /admit/i on code lines only checks the word, so a renamed admitted mark, or the word inside a string, would be missed. The code stripper regex also mishandles URLs and strings, and the doc does not say so.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": ".replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1');"
-      },
-      {
-        "sentence": "The doc claims a stripper that ate the code is red, but the only check is that 'module.exports' appears. A stripper that ate other code would still pass, so the claim is only weakly verified.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "its code still holding a line that is surely code"
-      },
-      {
-        "sentence": "The empty catch blocks swallow subscriber and traffic errors silently. These error paths are never provoked by any test, and the doc does not mention them.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "Errors swallowed in empty catch blocks are never provoked by any test (throwing subscribers, throwing traffic.untaken/taken/read); undocumented.",
+        "severity": 0.55,
+        "confidence": 0.75,
         "quote": "try { fn(row); delivered += 1; }\n      catch (e) {  }"
       },
       {
-        "sentence": "In createArrivals, the `asMessage` function is a hoisted helper, and the `traffic.untaken` fallback to `traffic.read` is a second reachable path. Neither is documented nor tested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (traffic && typeof traffic.untaken === 'function')"
+        "sentence": "The backlog-draining behaviour in subscribe (marks rows taken, replays them to a new subscriber) and the taken-marking in note are reachable but untested and undocumented.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "traffic.taken(backlog.map(function (row) { return row.hash; }));"
       },
       {
-        "sentence": "The doc says the test is `./script.js` and was moved from the nodeStore test, but the test file is in a test folder and the doc does not name its two tests. The test is not described.",
-        "severity": 0.2,
+        "sentence": "The asMessage function and the waiting fallback branch (reading traffic.read) are only reachable via traffic and are neither tested nor documented; the pending/count/witness API returned by createArrivals is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return { note: note, subscribe: subscribe, witness: witness, count: count, pending: pending };"
+      },
+      {
+        "sentence": "Test for 'no admitted mark' is sloppy: it only regex-matches /admit/i per line after a crude comment stripper; the stripper regex can eat code after '//' in strings, and the sloppiness is not documented. It does not check for 'hold' (the quoted requirement mentions admit and hold).",
+        "severity": 0.45,
+        "confidence": 0.55,
+        "quote": ".replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1');"
+      },
+      {
+        "sentence": "The doc does not list the generic/shared tests (leaves no new run folder, no temp folder, no process, no fixed timer) that facts show are green for this script, nor the tests in the test file beyond a general description.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc says the first test shows a line 'surely code', but the test only checks for the text module.exports, which can pass vacuously and is weaker than claimed.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "return /module\\.exports/.test(c) || false;"
+      },
+      {
+        "sentence": "The doc states the stripper makes missing file red, but the doc does not mention that the second test returns false for a missing file; the claim 'never a vacuous green' is only checked by one regex.",
+        "severity": 0.25,
         "confidence": 0.3,
-        "quote": "Its test is `./script.js`, moved here from the old nodeStore-noAdmitHold test"
+        "quote": "so a missing file or a stripper that ate the code is red, never a vacuous green."
+      },
+      {
+        "sentence": "The doc test file reference says the test is moved here, but the test file is tiny and the doc's mention of 'old nodeStore-noAdmitHold test' is unverifiable; also doc says 'first shown read' while test is only one of two.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "moved here from the old nodeStore-noAdmitHold test (goal/G43.28)"
       }
     ]
   }

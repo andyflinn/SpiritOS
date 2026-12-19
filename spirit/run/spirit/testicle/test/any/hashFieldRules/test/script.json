@@ -481,89 +481,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c808860e63c5999526e2de40fbb475db1f4bc2647625480b67bd2d52abaa9c75",
+    "hash": "4e6e0be2b167cbb51e4bd21d776092e2a6097cdb6fd864e2307e2a91b8910294",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660014439,
-      "executionTime": 32126,
-      "tokensIn": 11694,
-      "tokensOut": 1432
+      "startTime": 1797705430077,
+      "executionTime": 48057,
+      "tokensIn": 11664,
+      "tokensOut": 3721
     },
     "gaps": [
       {
-        "sentence": "The test for a type with no hash member only asserts that the verdict is not false, so it also passes on true or on a thrown error. This is sloppy and undocumented.",
-        "severity": 0.4,
+        "sentence": "The test for a type with no hash member accepts both true and null. It cannot tell 'not judged' from 'judged green', so it is sloppy and the sloppiness is not documented.",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "(await verdict(TYPE_NONE, TYPES)) !== false"
+        "quote": "return (await verdict(TYPE_NONE, TYPES)) !== false;"
       },
       {
-        "sentence": "The spec says a verb file with no row at all is 'not judged, which is red'. The script's test.over returns null for an empty list, and the test only checks that a null verdict is not green. Nothing verifies that the null result is red.",
+        "sentence": "The script skips state folders, vendored folders and dot folders when walking. The spec mentions test, state and vendored folders for verbs only and does not mention dot folders. Only the test-folder case is tested, and the state, vendored and dot cases are not.",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "with no row at all the test is not judged, which is red"
+        "confidence": 0.55,
+        "quote": "d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !isVendored(rel)"
       },
       {
-        "sentence": "The module exposes appliesTo, which always returns true, and the spec does not say so. No test calls appliesTo with any argument, only typeof is checked.",
-        "severity": 0.4,
+        "sentence": "The spec says a run with no row at all is not judged, which is red. The script only returns null from the file list, and no test shows the runner turning that into red. The tests assert only null or `!== false`.",
+        "severity": 0.6,
         "confidence": 0.5,
-        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+        "quote": "return out.length ? out : null;"
       },
       {
-        "sentence": "The spec says the types test covers every script.js under a folder named type. In the script, membersOf requires the module, and a load error silently returns null so the file is skipped. This is undocumented and untested for broken modules.",
+        "sentence": "The `verdict` helper swallows every exception and returns null. A crashing check therefore looks like 'not judged', and the 'no row, no verdict' assertions would pass on a crash. This is undocumented.",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "try { delete require.cache[require.resolve(path.join(RUN, ...rel.split('/')), m = require(path.join(RUN, ...rel.split('/'))); } catch (e) { return null; }"
-      },
-      {
-        "sentence": "No test passes garbage, such as non-string or null scriptPath values, malformed JSON, arrays or non-object roots, or a missing tools object. The script's String(scriptPath || '') coercion and its JSON parse failure paths are not exercised or documented.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "const asked = String(scriptPath || '').split(path.sep).join('/')"
-      },
-      {
-        "sentence": "The spec does not mention that the walk skips dot folders, state folders and test folders, nor the VENDORED_FOLDERS handling. Only a file in a test folder is tested, and no test covers state, dot or vendored folders.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED.holds(rel)"
-      },
-      {
-        "sentence": "A request or reply given as a type path with a trailing '?' is handled by stripping the '?'. The spec mentions the path form but not the optional form, and only the reply side is tested with '?'.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "membersOf(v[side].replace(/\\?$/, ''))"
-      },
-      {
-        "sentence": "The verdict helper turns any thrown exception into null. Tests that expect null (not judged) therefore cannot tell a genuine no-row result from a crash.",
-        "severity": 0.4,
         "confidence": 0.5,
         "quote": "try { return await one.body(); } catch (e) { return null; }"
       },
       {
-        "sentence": "The spec does not document the match on the type-path regex /^spirit\\/[\\w/.-]+\\/script\\.js$/. A request string that is not a path matching it is silently ignored and never tested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!/^spirit\\/[\\w/.-]+\\/script\\.js$/.test(rel)) return null;"
+        "sentence": "The script accepts a single file path and normalizes it (separators, leading './', a 'spirit/run/' prefix). A verb file asked for by path is also resolved only when it has hash fields. The spec does not document this and no test calls it with a normalized path. The tests use only direct paths or ''.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": ".split(path.sep).join('/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
       },
       {
-        "sentence": "A test file in the facts, 'it leaves nothing new in the run folder' and the other general tests, is not in the test file and is not documented. The mismatch between facts and the test file is not explained.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves no process behind"
+        "sentence": "No test calls the module with garbage arguments, such as a nonexistent path, a null or undefined scriptPath, or malformed tools. Unreadable or invalid JSON, and type scripts that throw on load, are silently skipped and untested.",
+        "severity": 0.55,
+        "confidence": 0.5,
+        "quote": "try { v = JSON.parse(fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8')); } catch (e) { return null; }"
       },
       {
-        "sentence": "The test suite's spec line says the test plants types for the same cases as verbs. The test does not cover a type whose hash member is optional ('?') or whose member is typed in upper case in the types test.",
+        "sentence": "`appliesTo` always returns true and ignores its argument. The spec and test do not describe this behaviour, and the test checks only that `appliesTo` is a function.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "Several tests are not described in the spec: the exports test, the 'verbs test and types test, and no other' test, and the two 'handed no file' tests that judge the whole planted tree. The spec also does not state the test severities.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "it says the verbs test and the types test, and no other"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file: 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind' and 'it leaves no process behind'. The spec documents none of them, which is a mismatch between the facts and the test file.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "When a request or reply names a type by path, the type is loaded via `require` with the cache deleted. Only paths that match a strict regex are followed. A path that does not match, or a type that fails to load, makes the field silently disappear and is not judged. The spec and tests do not cover this, and it executes type code as a side effect.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "delete require.cache[require.resolve(path.join(RUN, ...rel.split('/')))]; m = require("
+      },
+      {
+        "sentence": "Facts list no exposed functions, yet the script exports appliesTo, resource, own, forbids and checks. The spec describes them only in a single line and does not document the contract of `forbids` (an empty array).",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
+      },
+      {
+        "sentence": "A request or reply given as an array is silently ignored, and nested or object-typed hash fields are not recursed into. Non-string types simply fail `typedHex`. None of this is documented or tested.",
+        "severity": 0.35,
+        "confidence": 0.35,
+        "quote": "if (o && typeof o === 'object' && !Array.isArray(o))"
+      },
+      {
+        "sentence": "The spec says a type member typed otherwise is red but does not mention that an optional `?` hex type is accepted for types. The types tests never exercise an optional hex member, and no type-case test uses capitals ('HASH').",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "typeof t === 'string' && t.replace(/\\?$/, '') === HEX"
+      },
+      {
+        "sentence": "The spec says the types test covers every script.js under a folder named type. The test checks only a few planted cases, and the state and vendored exclusions for types are not verified. The state and vendored exclusion claims for verbs are also untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "outside test and state folders and vendored folders"
+      },
+      {
+        "sentence": "`verbFields` repeats the test/state/vendored exclusion that `walk` already applies, so the check is duplicated. `appliesTo` has an unused parameter. Neither is marked as cleanup in the spec.",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "typeFile({ sealedHash: WORD })"
-      },
-      {
-        "sentence": "The spec says nothing about the module cache being deleted and the type modules re-required in membersOf. This is a side effect reachable through the interface.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "delete require.cache[require.resolve("
+        "confidence": 0.2,
+        "quote": "if (/(^|\\/)(test|state)\\//.test(rel) || isVendored(rel)) return null;"
       }
     ]
   }

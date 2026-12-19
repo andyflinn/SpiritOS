@@ -526,161 +526,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "bc699a99340c37d5f1ac66c5d6afc41f8498fb9293fb3ea3a7613db9e7d4725b",
+    "hash": "9e8650d99253e6566eb5a5048c9fd17c85008a1ca793786c5bd1580119dc4d48",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659773952,
-      "executionTime": 87632,
-      "tokensIn": 15286,
-      "tokensOut": 4091
+      "startTime": 1797705197478,
+      "executionTime": 49462,
+      "tokensIn": 15304,
+      "tokensOut": 4064
     },
     "gaps": [
       {
-        "sentence": "The facts list four tests that are absent from the test file: 'it leaves no temp folder behind', 'it leaves no process behind', 'it leaves nothing new in the run folder' and 'no test sleeps on a fixed timer'. The first two appear in no listed general test either.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "\"title\": \"it leaves no process behind\""
-      },
-      {
-        "sentence": "The facts declare nothing exposed, yet the module exports appliesTo, resource, own, forbids and checks.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "\"exposed\": []"
-      },
-      {
-        "sentence": "The vendored-folder exclusion is claimed in the doc but no vendored file is planted, so it is never tested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "filter(function (f) { return !(vendored && vendored.holds(f))"
-      },
-      {
-        "sentence": "The doc claims platform/README.md and the windows/ubuntu platform .md files are skipped; only platform/wsl/testState.md is tested.",
+        "sentence": "The doc says a platform folder's own .md files are not judged. The script exempts only the windows, wsl and ubuntu folders, and the test plants only platform/wsl. platform/README.md, windows/ and ubuntu/ are untested.",
         "severity": 0.4,
-        "confidence": 0.8,
+        "confidence": 0.5,
         "quote": "^platform\\/README\\.md$|^platform\\/(windows|wsl|ubuntu)\\/[^/]+\\.md$"
       },
       {
-        "sentence": "The relay-state/ and lab/relay/ exclusions are documented but untested; RUNTIME.md covers only spirit/state, the lab node tree and node_modules.",
+        "sentence": "The doc says names handed out as forbids are skipped in a rule module's own script.js and test/. The test covers only script.js (oneRule). The test/ branch of unforbidden, and documents under it, are never exercised.",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "(^|\\/)relay-state(\\/|$)|^lab\\/(node|relay)(\\/|$)"
+        "confidence": 0.5,
+        "quote": "rel.indexOf(dir + '/test/') === 0"
       },
       {
-        "sentence": "Forbids are documented as honoured in a rule module's test/ folder, but only its script.js is tested.",
+        "sentence": "The doc says vendored libraries are left aside for both documents and scripts. No test plants a vendored file, so the vendored exclusion is unverified.",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "|| rel.indexOf(dir + '/test/') === 0"
+        "confidence": 0.5,
+        "quote": "!(vendored && isVendored(f))"
       },
       {
-        "sentence": "There is no test calling appliesTo or checks with garbage arguments, such as undefined tools, a non-string path, or missing tools.test or tools.run.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const test = tools.test;"
-      },
-      {
-        "sentence": "appliesTo always returns true, ignoring its argument. This is undocumented, and the test only checks its type.",
+        "sentence": "No test passes garbage arguments (null or non-string text, an odd scriptPath, an unterminated string or comment) to namedPaths, commentsOf, appliesTo or checks. The doc is silent on this.",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "function appliesTo(scriptPath) {\n  return true;"
+        "confidence": 0.5,
+        "quote": "const t = String(text || '')"
       },
       {
-        "sentence": "The early return of checks when a file is given is undocumented and untested; the doc only says 'Given no file'.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "if (String(scriptPath || '')) return;"
-      },
-      {
-        "sentence": "The test of the exported shape is sloppy: forbids is only checked to be an array, and appliesTo's result is never checked.",
+        "sentence": "The appliesTo test only checks typeof. appliesTo ignores its scriptPath and always returns true. The doc does not describe this and no test checks its behaviour.",
         "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "Array.isArray(RULE.forbids) && typeof RULE.checks === 'function'"
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "Paths preceded by ./ or ../ or other characters are never judged. This is undocumented; the doc itself names ../script.js.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "(?:^|[\\s`'\"(\\[])((?:spirit|bash|lab|platform)\\/"
-      },
-      {
-        "sentence": "Stripping of trailing punctuation from a named path is undocumented.",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "m[1].replace(/[.,;:]+$/, '')"
-      },
-      {
-        "sentence": "A *\"...\"* quote stops at a blank line. This is undocumented, since the doc says only 'up to the first \"*', and multi-line doc quotes are untested.",
+        "sentence": "The doc lists relay-state/, lab/node/, lab/relay/ and node_modules/ as not judged. The RUNTIME.md test plants no relay-state path and no explicit lab/node or lab/relay path (only a computed LAB_TREE).",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "\\*\"(?:[^\\n]|\\n(?![ \\t]*\\n))*?\"\\*"
+        "confidence": 0.4,
+        "quote": "|(^|\\/)relay-state(\\/|$)|^lab\\/(node|relay)(\\/|$)|(^|\\/)node_modules(\\/|$)"
       },
       {
-        "sentence": "The git failure and empty-repository paths return null and are neither provoked by tests nor documented.",
+        "sentence": "Both git-failure fallbacks (returning null, so no rows) are undocumented and untested. A missing git tree silently yields no judgment.",
         "severity": 0.4,
-        "confidence": 0.7,
+        "confidence": 0.4,
         "quote": "catch (e) { return null; }"
       },
       {
-        "sentence": "An unreadable file judged false is an error path that is neither provoked nor documented.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "catch (e) { return false; }"
-      },
-      {
-        "sentence": "The doc does not mention that both rows run at severity 0.6 on the slow limit with a why.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "test.limit.slow, { why: 'it reads every tracked document of the repository' }"
-      },
-      {
-        "sentence": "The limits of the comment scanner's regex heuristic are undocumented: ${} inside template literals and regexes after ) are not handled.",
+        "sentence": "The doc claims one row per document and one row per tracked .js. The test replaces test.over with a stub that ignores severity, limit and the why option, so the row count, severity 0.6 and test.limit.slow are never verified.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const REGEX_AFTER = /[(,=:[!&|?{};+\\-*%<>~^]/;"
-      },
-      {
-        "sentence": "The internal helpers namedPaths, commentsOf, blank, unforbidden and stands are reachable through checks but not described as functions in the doc.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "function commentsOf(src) {"
-      },
-      {
-        "sentence": "In the test, the judged() cache stays empty when git fails, and errors become null. Its sloppiness is undocumented: every test then fails without a cause.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (!one) return V;"
-      },
-      {
-        "sentence": "The doc's 'what its test must try to break' omits the tests that every planted script is judged under the comments' title and that the planted tree is a git tree with judged paths.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "every planted script is judged under the comments' title"
-      },
-      {
-        "sentence": "The exported forbids is always empty, which is undocumented: the doc lists forbids without saying it is [].",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "forbids: [], checks: checks"
-      },
-      {
-        "sentence": "A path standing 'from the repository's root' is implemented as RUN/../.., an assumption the doc does not state.",
-        "severity": 0.2,
         "confidence": 0.4,
-        "quote": "const REPO = path.join(RUN, '..', '..');"
+        "quote": "over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); }"
       },
       {
-        "sentence": "Comments in scripts are also matched for forbids, and documents too, through unforbidden. Forbids applying to .md files inside a rule folder are untested.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "namedPaths(unforbidden(doc, text), DOC_QUOTE)"
-      },
-      {
-        "sentence": "The doc says the module is run by spirit/testicle/run/none/script.js, but the facts give an empty requiredBy, so the claim is unverified.",
+        "sentence": "The doc says a line starting `> ` is skipped. The script blanks every line starting with `>`, with or without a space, so the doc is imprecise about what is skipped.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "run by `spirit/testicle/run/none/script.js`"
+        "quote": "replace(/^>.*$/gm, blank)"
+      },
+      {
+        "sentence": "The test does not check that the script's own title and severity match. In judged(), a thrown error becomes null and is never treated as a pass or a fail except through === false or === true, so the red tests can pass for an unintended reason.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "try { v = (await one.judge(d)) === true; } catch (e) { v = null; }"
+      },
+      {
+        "sentence": "The path detector only matches a path preceded by whitespace, a quote, a backtick, ( or [. Paths after other characters, such as run://spirit/..., are silently missed. The doc and tests do not mention this limit.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "(?:^|[\\s`'\"(\\[])((?:spirit|bash|lab|platform)\\/"
+      },
+      {
+        "sentence": "The comment scanner's regex-versus-division heuristics (REGEX_AFTER, REGEX_WORD) and its handling of template ${} and escaped quotes are undocumented. Tests cover only a few cases, and an escaped quote inside a comment's Andy quote is untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const REGEX_WORD = /(?:^|[^\\w$])(?:return|typeof|case|in|of|void|delete|throw|new|else|do|yield|await)\\s*$/;"
+      },
+      {
+        "sentence": "The facts list general tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are absent from the test file and from the doc. They are not marked as covered elsewhere.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not mention that the document check falls back to a file in the repository root when the path is not in the run. The repository-root fallback for documents is untested apart from bash/tool. The doc also omits that the two checks are registered at test.limit.slow with a reason.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "const inRepo = function (f) { return fs.existsSync(path.join(RUN, f)) ? path.join(RUN, f) : path.join(REPO, f); };"
       }
     ]
   }

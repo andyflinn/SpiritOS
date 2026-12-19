@@ -1572,125 +1572,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "883f136a12edb6eb19daf2f90e5a9983c9e295f3f9f766cf025ddd0717cbc358",
+    "hash": "77737581f3f6eb81232a33f0f38ad8d7fe64f05ef766de2fe51a5d49acef1c0a",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659093852,
-      "executionTime": 46448,
-      "tokensIn": 29357,
-      "tokensOut": 3980
+      "startTime": 1797704490528,
+      "executionTime": 34606,
+      "tokensIn": 29406,
+      "tokensOut": 1885
     },
     "gaps": [
       {
-        "sentence": "The spec documents tools.seed, but no test hands a seed, so the claim that the seeded value replaces make() is unverified. Closing shared values with close() is also untested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const handed = typeof tools.seed === 'function' ? tools.seed(key) : undefined;"
-      },
-      {
-        "sentence": "runRel and givenOf are exposed and drive the CLI argument handling. The spec describes `[<script or folder> ...]`, but no test calls either, and neither is documented. Folder arguments are never expanded, so the folder claim is untrue or unverified.",
+        "sentence": "Exposed functions runRel and givenOf have no test and are not documented, including their path normalization and '--test' filtering",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "function givenOf(argv) {\n  return argv.filter(function (a, i) { return a.indexOf('--') !== 0 && argv[i - 1] !== '--test'; }).map(runRel);"
       },
       {
-        "sentence": "files and filesOf are exposed and honour SPIRIT_SCRIPT_LIST. They are neither tested in this file nor documented in the spec.",
-        "severity": 0.5,
+        "sentence": "filesOf and files, exposed, are neither documented nor tested here (SPIRIT_SCRIPT_LIST, state and vendored folder skipping)",
+        "severity": 0.6,
         "confidence": 0.7,
         "quote": "function filesOf(run, listFile) {"
       },
       {
-        "sentence": "The `order` argument of runModules ('script' and 'module' modes), together with the staged sort by `stage`, the shared() cache, dropShared and the tools.seed hook, is reachable but undocumented. Only the default mode is tested.",
+        "sentence": "The tools.seed feature is documented but no test exercises it",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "tools.seed(key), when the caller gives it, hands tools.shared the value for that key instead of making it"
+      },
+      {
+        "sentence": "The order parameter ('script' and 'module' orderings, stage sorting) of runModules is undocumented and untested",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "if (order === 'script') {\n    const staged = mine.slice().sort("
       },
       {
-        "sentence": "threw() is exposed and maps about 15 directories to fixed titles. The spec only mentions 'the titles the old runners said' vaguely, and the test checks only the default title for a broken module in an unrelated directory.",
+        "sentence": "threw is exposed, with a long chain of fixed titles per module dir, and is not tested; the doc only mentions the fixed titles vaguely",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.6,
         "quote": "if (dir === 'spirit/testicle/test/any/generalRules') t.run('its general rules make their tests without throwing'"
       },
       {
-        "sentence": "The spec says a module whose checks throw is red, but only a module that fails to load is tested. A module whose checks() throws or rejects is never provoked.",
+        "sentence": "tools.shared, dropShared (closing shared values) and the files tool handed to modules are undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const dropShared = async function () {"
+      },
+      {
+        "sentence": "reporterFor is exposed and undocumented; only tested indirectly through 'names its module'; its over wrapper is never tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "own.over = function (title, severity, files, judge, limit, opts)"
+      },
+      {
+        "sentence": "Doc says a module whose checks throw is red under a fixed title; no test provokes a throwing checks (only a load failure) nor the async rejection path",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "return Promise.resolve(r.module.checks(one || '', toolsFor(r))).then(null, said);"
       },
       {
-        "sentence": "reporterFor, forbidsOf and the exposed constants GENERAL and RUN are not documented. reporterFor's `over` wrapper is never tested, and its `run` wrapper only indirectly.",
-        "severity": 0.4,
+        "sentence": "Test file has no calls with garbage arguments (null, non-string, malformed lists) to the exposed functions",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "own.over = function (title, severity, files, judge, limit, opts) {"
+        "quote": "function runRel(a) {\n  const abs = path.isAbsolute(String(a))"
       },
       {
-        "sentence": "The spec says each red is said on stderr as `❌ <script> | <module> | <title>`. The test uses a keeper reporter that discards output, so this claim is untested here.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "run: function (title, severity, body, limit, opts) { kept.push({ title: title, body: body, script: forScript, module: (opts && opts.module) || '' }); }"
+        "sentence": "Doc says each red is said on stderr as '❌ <script> | <module> | <title>', but the script never writes to stderr itself, and no test checks it",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "Each red is said on stderr the moment it ends"
       },
       {
-        "sentence": "The process-watch test is vacuous if the ps/PowerShell call fails: processRows returns [] and 0 nodes and 0 chromes pass. Only one app script (desk) is used, and polling every 50ms can miss short-lived processes. This sloppiness is not documented.",
-        "severity": 0.6,
-        "confidence": 0.6,
+        "sentence": "The t.feed/t.drained streaming path for many scripts is undocumented and untested; the keeper has neither, so the fallback is exercised only",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (typeof t.feed !== 'function') return turn();"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no test sleeps...') that are not found in the test file and are not documented; the 'stderr' title is also truncated",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "In the given-scripts case a thrown module is reported via forScript; the test only checks the handed-nothing case for load failure",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (one) t.forScript(one, function () { threw(r.dir, t); }); else threw(r.dir, t);"
+      },
+      {
+        "sentence": "The doc says the runner takes 'cheapest first' and a run narrows by SPIRIT_RULE_MODULES to 'that one alone', while forbidsOf combines list with every module found; the 'every' flag of found is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const only = every ? '' : String(process.env.SPIRIT_RULE_MODULES"
+      },
+      {
+        "sentence": "Doc says node and browser runners take found, runModules, needed and timed; no test verifies this, and the exports GENERAL, RUN are undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "module.exports = { RUN: RUN, GENERAL: GENERAL, runRel: runRel,"
+      },
+      {
+        "sentence": "The process-tree test is heavy and reliant on timing: it silently reports false when processes cannot be listed (processRows returns [] on error), a vacuous check on node and chrome counts",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "} catch (e) { return []; }"
       },
       {
-        "sentence": "No test calls any function with garbage arguments (non-string given, null list, non-array argv, bad limit in timed). The spec does not mention input validation.",
+        "sentence": "Main-run section at the bottom (isStarted) is untested and the command line usage `[<script or folder> ...]`, folder arguments aren't handled by givenOf",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "function timed(boot, limitMs) {"
-      },
-      {
-        "sentence": "A module that fails to load is passed through the filter for every resource, so it is reported red by every runner (none, node, browser). This is undocumented and tested only for the none runner.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const mine = list.filter(function (r) { return !r.module || r.module.resource === resource; });"
-      },
-      {
-        "sentence": "The spec says every module is handed the run root and the spirit object. The test modules only record node and forbids, so run and spirit are never checked. The `module` and `test` fields of the tools are not checked either.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "push({ name: '\" + name + \"', path: p, node: tools.node, forbids: tools.forbids });"
-      },
-      {
-        "sentence": "The 'cheapest first' ordering and the t.feed/t.drained sequencing for many scripts are not tested. The many-scripts test uses a keeper without feed, so the feed(true/false) and drained path is never exercised.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (typeof t.feed !== 'function') return turn();\n  t.feed(true);"
-      },
-      {
-        "sentence": "The spec says the test plants six modules, 'one of each resource', including one in a test folder. The test actually plants seven files (six modules plus one in test/), and two modules share the node resource, so the description does not match.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "plant(G + 'zzNone/test/script.js', rule('zzInTest', 'none', false));"
-      },
-      {
-        "sentence": "The facts list general tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') as tests of this script. None of them appears in the test file, and the spec does not mention them.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "\"title\": \"it leaves nothing new in the run folder\""
-      },
-      {
-        "sentence": "The exclusion of GENERAL's own script.js (`rel === GENERAL ? null`) and the `every` flag of found are untested and undocumented. The case where SPIRIT_RULE_MODULES filters by dir prefix is only tested with an exact name.",
-        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "const own = rel === GENERAL ? null :"
+        "quote": "runModules('none', list, given, { test: test, run: RUN, spirit: SPIRIT, node: { node: null }, forbids: forbidsOf(list) });"
       },
       {
-        "sentence": "The needed test depends on W.list set by an earlier test, so it is order-coupled. The `own` parameter semantics of needed are not documented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!W.list) return false;\n  return (NONE.needed('node', W.list, [], false)"
-      },
-      {
-        "sentence": "The tools.run field in runModules is passed through but never used by the script itself. The CLI main block hard-codes tools without `seed` or `order`. Neither is documented.",
+        "sentence": "The test for many scripts checks only the first script's checks before return, but the 60s limit rationale is not verified",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "runModules('none', list, given, { test: test, run: RUN, spirit: SPIRIT, node: { node: null }, forbids: forbidsOf(list) });"
+        "quote": "early.every(function (p) { return p === 'spirit/zzOne.js'; })"
       }
     ]
   }

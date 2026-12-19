@@ -624,95 +624,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "1f51ffd24a6fcda53c417ef93ed84cb96e3de5ffa741777f573f46c0427cf4bd",
+    "hash": "9ba226923718c1e05a2ed278abac789c092b05fa6d99599dea199748179d8ff0",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797455262666,
-      "executionTime": 30195,
-      "tokensIn": 15657,
-      "tokensOut": 1431
+      "startTime": 1797702943850,
+      "executionTime": 31492,
+      "tokensIn": 16647,
+      "tokensOut": 1610
     },
     "gaps": [
       {
-        "sentence": "The doc says pipeRequest never throws, but no test passes garbage arguments (null pipePath, non-string method, non-object opts). Only the missing-pipe path is tested.",
+        "sentence": "relayUpload discards the relay's response (res.resume()) and the returned request has no deadline or size bound; the doc does not mention that the answer is thrown away or that no timeout exists",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "}, function (res) { res.resume(); });"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null/number relayUrl, non-string method, non-object opts, non-string body, bad pipePath) to any function, and the doc does not say so",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "socketPath: String(pipePath || ''),"
+        "quote": "var o = opts && typeof opts === 'object' ? opts : {};"
       },
       {
-        "sentence": "The doc does not list the pipeRequest default timeout of 10000 ms. The test never checks it.",
-        "severity": 0.4,
+        "sentence": "The doc says nothing about the default pipeRequest timeout (10 s) and the default answerMax of Infinity (unbounded); neither default is tested",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "Number(o.timeoutMs) > 0 ? Number(o.timeoutMs) : 10000"
+        "quote": "Number(o.timeoutMs) > 0 ? Number(o.timeoutMs) : 10000;"
       },
       {
-        "sentence": "The doc says nothing about pipeRequest's default answerMax of Infinity (an unbounded answer). No test covers it, and it is a risk.",
+        "sentence": "pipeRequest's non-'app-answer-too-large' readBody failure maps to app-not-running; this branch is never provoked by a test and not documented",
         "severity": 0.5,
         "confidence": 0.55,
-        "quote": "Number(o.answerMax) > 0 ? Number(o.answerMax) : Infinity"
-      },
-      {
-        "sentence": "relayUpload discards the relay's response with res.resume(). Neither doc nor test mentions this, and the caller cannot read the answer except through the 'response' event, which is lost.",
-        "severity": 0.5,
-        "confidence": 0.45,
-        "quote": "function (res) { res.resume(); });"
-      },
-      {
-        "sentence": "The relayUpload test sends no body larger than a few bytes and has no deadline or size limit. The doc does not say relayUpload has no timeout, which makes it sloppily tested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.45,
-        "quote": "relayUpload(relayUrl, pathname, extraHeaders)"
-      },
-      {
-        "sentence": "A pipeRequest that fails for a reason other than size (a read error mid-body) is reported as app-not-running. This branch is not documented or tested.",
-        "severity": 0.4,
-        "confidence": 0.45,
         "quote": "else finish({ refused: 'app-not-running' });"
       },
       {
-        "sentence": "The doc does not mention that relayRequest's timeoutMs option is configurable, or that a non-positive value falls back to the default. The test does not cover invalid values.",
-        "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "Number(o.timeoutMs) > 0 ? Number(o.timeoutMs) : RELAY_ANSWER_DEADLINE_MS"
+        "sentence": "The doc does not claim the pipeRequest defaults, and the test never checks them. The unbounded pipe answer default is a risk and is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var answerMax = Number(o.answerMax) > 0 ? Number(o.answerMax) : Infinity;"
       },
       {
-        "sentence": "The doc says extra headers ride along but does not say they can override Content-Type, Content-Length or Host. The test does not try an override.",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "}, extraHeaders || {})"
-      },
-      {
-        "sentence": "The relayRequest tests never test an HTTPS relay. The https branch is dead as far as the tests go, and the doc is silent on it.",
-        "severity": 0.35,
-        "confidence": 0.4,
+        "sentence": "relayUpload's doc says writes arrive whole, but the test never verifies the returned stream when assertRelayUrl refuses beyond error message, nor https path; https branch is never exercised in any test",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "var lib = target.protocol === 'https:' ? https : http;"
       },
       {
-        "sentence": "The pipeRequest option `type` and the headers merge (stringified values, caller headers may override Host or Content-Length) are not documented in detail. The 'only the content type crosses' claim is contradicted by the caller headers option.",
+        "sentence": "The doc does not mention the opts.type and the opts.headers options of pipeRequest nor the opts parameter names timeoutMs/answerMax; the doc describes only 'the caller's headers' loosely. The doc is silent on the invalid-timeoutMs fallback to default behaviour",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (o.type) headers['Content-Type'] = String(o.type);"
+      },
+      {
+        "sentence": "The relayRequest error path where readBody fails with a non-size error is not tested. The req 'error' after the response started is untested, and the deadline is not cleared",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "}, function (e) { finish(e); });"
+      },
+      {
+        "sentence": "The relayRequest timeout leaves the req destroyed after finish; a refused (loopback-only) address check via assertRelayUrl is delegated and the doc names it only by function; the pipe test of 'method upper-cased' covers only 'post' and the defaults (method GET, path '/') are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "method: String(method || 'GET').toUpperCase(),"
+      },
+      {
+        "sentence": "The doc claims the answer of relayRequest is exactly { status, text }, and the relayRequest answer omits the content type unlike pipeRequest; the difference is not documented. The RELAY_ANSWER_DEADLINE_MS export is not in the doc's function list",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "finish(null, { status: res.statusCode, text: text });"
+      },
+      {
+        "sentence": "The doc's 'What its test must try to break' lists items that are not all tested: e.g. a second size figure beside limits.BODY_MAX is only verified at boundary BODY_MAX+1, and the test for the 30 s default only checks the constant, not that it is used",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return R.RELAY_ANSWER_DEADLINE_MS === 30000 || false;"
+      },
+      {
+        "sentence": "Test 'refuses an app that does not finish in time' is weak: it only checks the refused code, and the 'does not throw' claim is only verified for a missing pipe. The relayRequest 'extra headers' test can override Host/Content-Type, which is undocumented and untested",
         "severity": 0.3,
         "confidence": 0.35,
-        "quote": "if (o.headers) Object.keys(o.headers).forEach"
+        "quote": "}, extraHeaders || {})"
       },
       {
-        "sentence": "The pipeRequest test checks the answer-too-large refusal only through the /big route. The dribble-until-too-large path and the req.destroy path are not tested, and the doc does not mention this.",
-        "severity": 0.25,
+        "sentence": "Test suite uses fixed-timer sleeps (setTimeout 30 ms) and the relayUpload error test waits 1000 ms with a timer, while the facts list a test claiming no test sleeps on a fixed timer; the doc does not mention this sloppiness",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "finish({ refused: 'app-answer-too-large', bytes: e.bytes, max: e.max }); req.destroy();"
-      },
-      {
-        "sentence": "The doc does not describe relayRequest's handling of a null body (empty payload, but still sent with a JSON content type). The test only partly covers it, through the GET with null.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "var payload = bodyObj == null ? '' : JSON.stringify(bodyObj);"
-      },
-      {
-        "sentence": "The doc claims a test must try to break a second size figure and a dropped Host. The test only shows Host as present, not that a rewrite dropped it, and nothing checks that the answerMax default is a single figure.",
-        "severity": 0.2,
-        "confidence": 0.25,
-        "quote": "A second size figure beside `limits.BODY_MAX`"
+        "quote": "await new Promise(function (r) { setTimeout(r, 30); });"
       }
     ]
   }

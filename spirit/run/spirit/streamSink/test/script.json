@@ -561,83 +561,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "edc64eeb82ba6d8c51fd6af1729c9fae49580fb7eede8ef96af4207fe24b1793",
+    "hash": "87b4b9cc48d42dbe6d300810c9e0afdcc68363abc57d3d65196f838a070be779",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797456641788,
-      "executionTime": 27930,
-      "tokensIn": 9629,
-      "tokensOut": 1259
+      "startTime": 1797704073959,
+      "executionTime": 30320,
+      "tokensIn": 10352,
+      "tokensOut": 1395
     },
     "gaps": [
       {
-        "sentence": "No test calls createStreamSink or sayGoingAway with garbage arguments (null res, non-function onStall, non-numeric backInMs, non-array sinkList); the garbage-argument tolerance is undocumented",
+        "sentence": "The cap-exceeded write throws and destroys the response, but the packet that tipped it was already written to res (res.write precedes the check). The doc/test title says 'not delivered', yet the test even asserts chunks.length === 2, so it was written.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "res.write(chunk);\n      const backlog = res.writableLength || 0;"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null res, non-function onStall, non-numeric backInMs, non-array sinkList, a string chunk that is not a string). The doc does not mention this.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "var ms = Math.max(0, Math.min(3600000, Math.round(backInMs || 0)));"
       },
       {
-        "sentence": "Script has an unreachable no-op: the try/catch around res.destroy() and res.end() swallows errors silently, and no test provokes a throw from destroy or end",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "The doc does not document that a throwing or missing res.destroy/res.end is swallowed, and no test provokes these error branches (res.destroy throwing, res.end throwing, close throwing in sayGoingAway).",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "try { res.destroy(); } catch (e) {  }"
       },
       {
-        "sentence": "A custom onStall callback that is not a function is silently replaced by a no-op; untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const onStall = typeof opts.onStall === 'function' ? opts.onStall : function () {};"
-      },
-      {
-        "sentence": "Facts list generic tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') not present in the test file nor in the doc; mismatch between facts and test file",
+        "sentence": "The doc does not say that close() swallows errors from res.end; no test provokes it.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "\"it leaves no temp folder behind\""
+        "quote": "close: function () { try { res.end(); } catch (e) {  } },"
       },
       {
-        "sentence": "Doc does not document that sayGoingAway treats sinks without write/close functions (null, {}) as skipped, nor that a sink whose write throws is still closed; the test covers it only in one combined check",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!sink || typeof sink.write !== 'function') return;"
-      },
-      {
-        "sentence": "Doc does not mention the `|| 0` fallback of res.writableLength nor that a falsy backlogMax (0) falls back to the limit; untested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const backlog = res.writableLength || 0;"
-      },
-      {
-        "sentence": "Several tests are sloppy: `A.heads.length === 0 || false` is checked after construction at a time when it is only trivially true; the 'write is made' test always returns true and the stall-triggering test does not itself assert anything; sloppiness undocumented",
+        "sentence": "Tests list shows 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', and 'it leaves no process behind', which are absent from the test file and from the doc; the facts and test file disagree.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "toldAtOnce = told.length;\n  return true;"
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "Doc describes the sink's close but does not document that close swallows errors from res.end, and that close after a stall still calls res.end; untested",
-        "severity": 0.3,
+        "sentence": "The doc does not mention that a stalled sink's close() still calls res.end on a destroyed response, nor that close does not mark the sink closed so a write after close still writes to res.",
+        "severity": 0.4,
         "confidence": 0.4,
         "quote": "close: function () { try { res.end(); } catch (e) {  } },"
       },
       {
-        "sentence": "The test for the default cap only checks that a write at the cap does not throw and one past throws, but the doc claim that the cap is exactly the limits value is tested with a single sink; cut-on-cap behavior for explicit backlogMax is not tested at the boundary",
+        "sentence": "The sayGoingAway test does not check a sink with a write but no close, nor a sink with a close but no write. The non-function skipping guards are only weakly exercised ({} and null) and the doc is silent on them.",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "if (backlog > backlogMax) {"
+        "confidence": 0.4,
+        "quote": "if (!sink || typeof sink.close !== 'function') return;"
       },
       {
-        "sentence": "Doc says the test 'must try to break' a goodbye hint written after close, but the test's order check only covers the write-then-close order for one sink; the interleaved order across several sinks (all writes before all closes) is not proven nor documented",
+        "sentence": "The doc does not describe the default of backlogMax and onStall (a non-function onStall is ignored; a falsy backlogMax falls back to the limit). The opts defaults are untested for a non-function onStall.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const onStall = typeof opts.onStall === 'function' ? opts.onStall : function () {};"
+      },
+      {
+        "sentence": "The doc lists 'a goodbye hint written after the close' as something the test must try to break, but the test checks order only with a single well-behaved sink. Multi-sink order (all writes before all closes) is not checked.",
         "severity": 0.3,
         "confidence": 0.3,
         "quote": "short(order) === short(['write retry: 3000\\n\\n', 'close'])"
       },
       {
-        "sentence": "The doc does not document the 'stream cut: the reader stopped reading' error message or that the `stalled` accessor is part of the API; the `stalled()` is only partly mentioned",
+        "sentence": "The doc claims a cut on the cap itself must be tested; the test checks this only through the default-limit sink, not the explicit backlogMax:100 case. Also the 'onStall called more than once' check is only weakly covered by two ticks.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "C.writableLength = max;"
+      },
+      {
+        "sentence": "A `|| false` in the first test makes it vacuous: it only checks that the head list is empty before any write, and the sink's headed state is not otherwise probed. Several assertions are weak (the 'write is made' test always returns true).",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return A.heads.length === 0 || false;"
+      },
+      {
+        "sentence": "The doc does not document the rounding of backInMs or the handling of NaN/undefined to 0 (Math.round); the test does not cover a fractional or NaN value.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "throw new Error('stream cut: the reader stopped reading');"
+        "quote": "Math.round(backInMs || 0)"
       }
     ]
   }

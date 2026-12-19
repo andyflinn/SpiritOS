@@ -427,89 +427,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "fe06c4b0651c74ad64f87a6e3862f9aba5209f31c5bebd74c64b61b6f6593da9",
+    "hash": "826a43f7e949bdf1d1cab509b3786f34340a9a08976e868f0cfef8885d110e62",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659337218,
-      "executionTime": 29946,
-      "tokensIn": 9548,
-      "tokensOut": 1319
+      "startTime": 1797704594074,
+      "executionTime": 30938,
+      "tokensIn": 9502,
+      "tokensOut": 1414
     },
     "gaps": [
       {
-        "sentence": "Spec claims the every-file mode (no file given) judges every product file, but no test calls checks without a file, so the test.over rules are unverified",
-        "severity": 0.6,
+        "sentence": "The spec claims the no-file mode judges every product file with 'no branch keeps an api.js or a data.js', but the test never calls checks with no script path, so the 'every' mode is untested.",
+        "severity": 0.7,
         "confidence": 0.8,
-        "quote": "Given no file, \"no branch keeps an api.js or a data.js: its reads are its client/script.js\" judges every product file."
+        "quote": "if (!arg) every();"
       },
       {
-        "sentence": "The second every() rule (no product file loads a branch file by branch name) is not documented in the spec and not tested",
+        "sentence": "The 'no product file loads a branch file by the branch name' test.over in every() is neither documented in the spec nor tested.",
         "severity": 0.6,
-        "confidence": 0.8,
+        "confidence": 0.7,
         "quote": "test.over('no product file loads a branch file by the branch name: each is required by its full path'"
       },
       {
-        "sentence": "The spec does not mention that the by-name loader rule is skipped for files under test (underTest), and no test covers that branch",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (!underTest(rel)) test.run('it loads no branch file by the branch name"
-      },
-      {
-        "sentence": "The `forbids` option / unforbidden masking logic is reachable but undocumented and untested (the test passes empty forbids); FORBIDS_NAMES is an empty array",
+        "sentence": "The unforbidden/FORBIDS logic (blanking forbidden names per directory) is reachable, undocumented and untested; the test always passes forbids: {}.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "function unforbidden(rel, text) {"
       },
       {
-        "sentence": "No test passes garbage arguments (nonexistent file, non-js file, undefined tools, empty path), and the non-js, missing-file and nonexistent-path branches are untested and undocumented",
+        "sentence": "The test never passes garbage arguments (undefined, nonexistent path, non-string, non-js file) to checks. The nonexistent-file branch `else if (full)` silently does nothing and is undocumented.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "else if (full) oneFile();"
       },
       {
-        "sentence": "Facts list no exposed functions, yet the module exports appliesTo, checks, resource, own, forbids. appliesTo (always true) is only type-checked, never called",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-      },
-      {
-        "sentence": "The old-file-name check contains dead code: `|| false` is pointless and the OLD_BRANCH_FILE test is redundant",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "return !OLD_BRANCH_FILE.test(rel) || false;"
-      },
-      {
-        "sentence": "The by-name rule is tested only with one cacheManager('zz') pattern; the bare regex /\\bcacheManager\\s*\\(/ and the use of codeOf (comments excluded) is not tested or documented, e.g. commented-out use or a space before the paren",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const BY_NAME_LOADER = /\\bcacheManager\\s*\\(/;"
-      },
-      {
-        "sentence": "The 'floor' threshold of 100 product files, git ls-files dependence, and the VENDORED_FOLDERS exclusion are undocumented, and an error in git leaves the elementFiles undefined silently",
+        "sentence": "The spec says the module is exposed without exported items, but the facts list none exposed. The doc says nothing about the `every()` floor of 100 product files, which is untested and undocumented.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "return floor(products(), 100);"
       },
       {
-        "sentence": "Tests in facts not in the test file (leaves nothing new in run folder, no fixed timer, no temp folder, no process behind) are general tests and are not documented in the spec",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves nothing new in the run folder"
+        "sentence": "The rule skips the by-name check for files under test (underTest), a behavior undocumented and untested (no planted test file).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!underTest(rel)) test.run('it loads no branch file by the branch name"
       },
       {
-        "sentence": "The spec says the test uses a planted script, but the test's fake tools stub (test.over judge, the run path) means the real test runner is not exercised; the over variant's behavior is sloppily tested with no mention",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "over: function (t, severity, files, judge) { kept.push("
+        "sentence": "The by-name detection is tested only with one planted form (cacheManager('zz')); comments, strings, and html files are untested although the code strips comments via codeOf. These behaviors are not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const BY_NAME_LOADER = /\\bcacheManager\\s*\\(/;"
       },
       {
-        "sentence": "The spec says handed a script.js the old-file rule is green, but the test only checks one script.js (KEEPS); the data.js/api.js 'red' result could be a false from missing files, since no check proves a failure is provoked properly",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "(await verdict('one', KEEPS, OLD_TITLE)) === true"
+        "sentence": "The spec says the rule is green for 'a script.js' for the api check; the test checks KEEPS, but the by-name rule is not checked on api.js/data.js, and the spec doesn't say anything about the by-name rule being tested only on 'spirit/zz' files. Tests with a plant in the repo dir (plantRepo) are unused dead helper code.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }"
+      },
+      {
+        "sentence": "The 'no api.js/data.js' per-file check can never be red for a non-api file, and it has `|| false`. The `|| false` is a redundant fallback, a sloppy leftover.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return !OLD_BRANCH_FILE.test(rel) || false;"
+      },
+      {
+        "sentence": "The module's elementRuleFiles uses git ls-files and the product-file listing, with try/catch fallback to undefined; this fallback is untested and undocumented. The script also declares an empty FORBIDS_NAMES.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { ELEMENT_FILES = elementRuleFiles(); } catch (e) { ELEMENT_FILES = undefined; }"
+      },
+      {
+        "sentence": "The spec does not document general tests (leaves nothing new in run folder, no temp folder, no process left, no fixed timer) that facts list for this script's test, and the spec's claim of the 'appliesTo' returning true for every script is not stated or tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The first test checks only type of exports, not that appliesTo returns true, and verdict returns null swallowing errors; a failing body counts the same as no test found, sloppy.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
       }
     ]
   }

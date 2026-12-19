@@ -603,113 +603,131 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "65d285ca31831a6a41e3a06246148f6f7b72ff014cdbdc511402ee42b0798c31",
+    "hash": "d849891cf378df0da5e4760716a035ec66d7fcc956a7d640e1b3004fc204b86e",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659302431,
-      "executionTime": 34038,
-      "tokensIn": 27930,
-      "tokensOut": 1823
+      "startTime": 1797704558228,
+      "executionTime": 34553,
+      "tokensIn": 27179,
+      "tokensOut": 2255
     },
     "gaps": [
       {
-        "sentence": "The spec says the stand-in keeps `script.classify` and the classifier is told script.classify; the test stand-in implements `script.set`, and the script calls `script.set`. The spec is stale.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "return f['script.set'](Object.assign({}, row));"
-      },
-      {
-        "sentence": "The spec claims the page script gets no exposed.set and then says it is handed names; this is self-contradictory, and the test requires exposed.set for the page script.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "and the page script no `exposed.set`."
-      },
-      {
-        "sentence": "The spec says four planted scripts and three handed scripts; the test plants many more (BOTH, BUILT, CAMEL, DIGIT, FOLDER, SERVED, NEVER, QUICK, SLOW) and hands ten.",
+        "sentence": "Doc says the lab tree holds four planted scripts; the test plants many more (BOTH, BUILT, DIGIT, CAMEL, FOLDER, SERVED, NEVER, QUICK, SLOW, helpers).",
         "severity": 0.4,
         "confidence": 0.7,
         "quote": "holding this tree's classifier and four planted scripts"
       },
       {
-        "sentence": "The facts list the slow-classify test as red (green:false), yet the spec describes it as holding; the spec does not note the known failure.",
+        "sentence": "Doc says 'handed the three scripts', but the test hands ten scripts (HANDED).",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "The classifier handed the three scripts runs to its end"
+      },
+      {
+        "sentence": "Doc says the classifier is told via `script.classify`; the test stand-in and script use `script.set`/`testicle.result`/`suite.set` verbs. The doc names the wrong verbs.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it keeps every `testicle.result`, `suite.set` and `script.classify`"
+      },
+      {
+        "sentence": "The timing test is red (green:false) in facts, and the doc does not mark it as failing; it also relies on a wall-clock threshold of 2.5 s, which is flaky.",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "\"green\": false,\n        \"severity\": 0.6"
+        "quote": "told.at - began < 2500"
       },
       {
-        "sentence": "The script's exported or command-line behaviours are undocumented in the test spec: command-line arguments, exit code TOOL_DOWN (3), and exit on IPC disconnect are not tested at all.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "process.on('disconnect', function () { process.exit(TOOL_DOWN); });"
+        "sentence": "Error and failure paths are not provoked: a Chrome that is missing, a node that fails to come up (TOOL_DOWN exit 3), a hung page (freshPage), a hung node load (LOAD_MS), and a classOf() returning null are not tested, nor documented as untested.",
+        "severity": 0.6,
+        "confidence": 0.55,
+        "quote": "const TOOL_DOWN = 3;"
       },
       {
-        "sentence": "The tool-down paths are untested (world error, Chrome not found, node not up, the late timeout, exit code 3), and the spec does not mention them.",
+        "sentence": "The doc says the page script gets no `exposed.set`, contradicting the later section where the page script is handed by exposed.set.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (w.error) toolDown();"
+        "confidence": 0.55,
+        "quote": "and the page script no `exposed.set`"
       },
       {
-        "sentence": "The handed scratch path (SPIRIT_MOUNT_BASE/RUN, handedScratch) is never tested because the test clears SPIRIT_* env; the spec says 'nothing handed' without noting this is untested.",
+        "sentence": "Facts list titles for requires/dependencies tests that differ from the test file titles (\"page load fetched ... dependencies\" vs \"scripts its code names ... requires\"), a mismatch between facts and test; the doc says requires come from code, while the facts titles say dependencies come from loads.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "has the scripts its code names filed as its requires: its helper, named in a call, is among them"
+      },
+      {
+        "sentence": "Tests for the requires of a script (code-named scripts, relative resolution, test files kept) and for the both-sides exposed join are not described in the doc checks list. Only the prose mentions requires; the BOTH tests are undocumented.",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.5,
+        "quote": "A script that names one helper for the node and one for a page has both filed as its requires"
+      },
+      {
+        "sentence": "The doc claims the requires are 'a relative one resolved, test files kept', but no test verifies relative resolution or test-file retention. namedRequires is only tested for absolute helper names.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a relative one resolved, test files kept"
+      },
+      {
+        "sentence": "Dead or unreachable code: the loadOnNode fallback `w.nodeR[rel] || loadOnNode`, the handedScratch path (SPIRIT_MOUNT_BASE handed) and the Windows pipe branch are never exercised by the tests (the test strips SPIRIT_ env), and the doc doesn't mention them.",
+        "severity": 0.5,
+        "confidence": 0.5,
         "quote": "async function handedScratch() {"
       },
       {
-        "sentence": "The classOf logic (REFUSED_BY_NODE refusal, hung, tool errors, null result for an unclassifiable script) is only partly tested; the hung and timeout (LOAD_MS, MOUNT_MS) and freshPage branches have no test.",
+        "sentence": "No test passes garbage arguments (nonexistent script paths, non-script files, '--' flags, '--test' args) to the classifier; given-argument parsing is unverified.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (got === null || (got && P.debugStatus === 200 && !P.report)) { freshPage(w); return { page: { err: true, hung: true }, P: null }; }"
+        "confidence": 0.5,
+        "quote": "const given = process.argv.slice(2).filter("
       },
       {
-        "sentence": "No test calls the classifier with garbage arguments (nonexistent file, non-script paths, empty list), although the code has branches for a missing file and for productScripts default.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "const SCRIPTS = given.length ? given : productScripts();"
-      },
-      {
-        "sentence": "The spec does not document the 'nothing is reported for a script it was not handed' test as sloppy: it checks only the HANDED scripts and never verifies that UNHANDED was ignored, since the classifier is never given it.",
+        "sentence": "The classOf logic for the REFUSED_BY_NODE regex ('no interface for the branch') and the LACKS_NODE/LACKS_BROWSER regexes is not documented, and only some of its branches are tested.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "all.every(function (r) { return r && HANDED.indexOf(r.script) !== -1; })"
+        "quote": "const REFUSED_BY_NODE = /^(?:Uncaught \\(in promise\\) )?(?:Error: )?no interface for the branch [\\w.]+$/;"
       },
       {
-        "sentence": "The spec does not say whether a script that loads in neither place (the compiles() syntax-error check) is tested. A broken script that throws on load is tested, but a syntax error is not (BROKEN throws at runtime).",
-        "severity": 0.4,
+        "sentence": "The doc says the broken script is told no class, but the script's `compiles` pre-check (syntax errors reported as broken without loading) is not documented; the planted BROKEN script throws at runtime, so the syntax-error path is untested.",
+        "severity": 0.5,
         "confidence": 0.5,
         "quote": "function compiles(rel) {"
       },
       {
-        "sentence": "Defaulting to productScripts via git ls-files, the `--test` option filter and path normalisation are undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "all[i - 1] !== '--test'"
-      },
-      {
-        "sentence": "The code that gives each server app an active node.json and the serverApps enabling are claimed ('node with every app on') but the spec admits this is not checked.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "fs.writeFileSync(path.join(dir, 'node.json'), JSON.stringify({ active: true }));"
-      },
-      {
-        "sentence": "The unused NODE_ONLY server script and neverLoaded logic: the NODE_ONLY list entry is not tested; only test-folder scripts are tested.",
+        "sentence": "NODE_ONLY ('spirit/server/script.js') and the neverLoaded special case are undocumented beyond the test-folder case; the server script special case has no test.",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.45,
         "quote": "const NODE_ONLY = ['spirit/server/script.js'];"
       },
       {
-        "sentence": "The UNHANDED script planted in the test is never used in assertions; the 'not handed' check is vacuous. Dead code in the script: duplicate LABH require and unused `exposed` handling pieces such as `IS_APP`; the spec does not mark removal.",
-        "severity": 0.2,
+        "sentence": "No test provokes the 'hung' node load; the slow test only checks timing, not that the hung script is reported as unclassifiable. Sloppy and undocumented.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');"
+        "quote": "finish(told || { err: true, hung: true })"
       },
       {
-        "sentence": "The 'no test sleeps on a fixed timer' and 'leaves no temp folder/process' general tests are present in the facts but not documented in the spec.",
-        "severity": 0.3,
+        "sentence": "The doc claims the stand-in answers `preferences` and that testicle's interface is never asked of the node, but the script never calls preferences, so the stand-in's scriptJson switch tests are vacuous.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "quote": "if (verb === 'preferences') return send(200, { preferences: { interactive: true, scriptJson: kept.scriptJson } });"
+      },
+      {
+        "sentence": "The process test is sloppy: it only checks counts, polls ps every 50 ms, and can miss short-lived processes. The doc admits nothing of this.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return (r.chromes === 1 && r.nodes === 1) || false;"
+      },
+      {
+        "sentence": "The doc says the classifier writes no file, but ownScratch writes node.json state files and copies scripts into the scratch tree, and the process.env SPIRIT_MOUNT_* variables are set. This is not documented.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "fs.writeFileSync(path.join(dir, 'node.json'), JSON.stringify({ active: true }))"
+      },
+      {
+        "sentence": "The doc says the 'tester' hands a node with every app enabled, unverified ('not checked here'), and that Chrome's 20 s MOUNT_MS limit is undocumented.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "const MOUNT_MS = 20000;"
       }
     ]
   }

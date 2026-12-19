@@ -573,95 +573,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "2b7caf29757687eb49f838c5a74ebd800ff57fa1cba74f2be726fe56007750d8",
+    "hash": "5b249e7ac5ace3571fb5d2fc80314e947a680a264bcadccebc429ec1723675bc",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797454330795,
-      "executionTime": 31187,
-      "tokensIn": 12130,
-      "tokensOut": 1570
+      "startTime": 1797702489766,
+      "executionTime": 30882,
+      "tokensIn": 12839,
+      "tokensOut": 1456
     },
     "gaps": [
       {
-        "sentence": "No test calls parse, asked or fileText with garbage arguments (undefined text, NaN or Infinity figures, null config, a non-string text, a null box)",
+        "sentence": "No test calls parse/asked/fileText with garbage arguments (e.g. NaN, objects, undefined measured, Infinity, null config for fileText/asked); asked(undefined) and fileText(undefined) branches are untested",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "function asked(config) {\n  var c = config || {};"
+        "quote": "var c = config || {};"
       },
       {
-        "sentence": "The doc says the running-relay check is judged against the host's free memory, but it does not mention the fallback to availableMB when hostAvailableMB is absent or non-finite. No test exercises that fallback.",
+        "sentence": "Non-finite host memory fallback (hostAvailableMB missing, falling back to availableMB) is untested and undocumented",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "var hostMB = isFinite(Number(box.hostAvailableMB)) ? Number(box.hostAvailableMB) : Number(box.availableMB);"
       },
       {
-        "sentence": "The doc does not say that a disc overflow at boot clamps to the disc ceiling. The test checks the disc clamp only together with the ram clamp, never on its own, and the doc mentions only 'a ceiling'.",
+        "sentence": "The doc says nothing of the atBoot option and runningRamMB option names, nor that atBoot takes precedence over runningRamMB; the precedence is untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var atBoot = !!(opts && opts.atBoot);"
+      },
+      {
+        "sentence": "The disc ceiling clamp at boot is only partly tested: the case where only disc overflows, and RAM does not, is not isolated, and the disc clamp value 8976 is a magic number the doc never explains",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "if (isFinite(caps.discMaxMB) && disc > caps.discMaxMB) {"
       },
       {
-        "sentence": "The running-relay raise path never tests a disc figure above the ceiling, so the disc refusal is not provoked while runningRamMB is set.",
+        "sentence": "The doc does not mention the disc ceiling during a running-relay raise: a disc figure above the ceiling is still refused when runningRamMB is given, and no test covers it",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "if (isFinite(caps.discMaxMB) && config.discLimitMB > caps.discMaxMB) {"
       },
       {
-        "sentence": "The doc does not mention opts.atBoot or opts.runningRamMB as an options interface, nor the fact that runningRamMB wins over the plain ceiling check. The doc also says nothing about positive validation applying at boot.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "var running = opts && typeof opts.runningRamMB === 'number' ? opts.runningRamMB : null;"
-      },
-      {
-        "sentence": "The doc claims 'a lowering always passes', but the test checks it only for RAM. A running relay's disc figure above the ceiling is still refused, so 'always' is untrue or unverified.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "a lowering always passes"
-      },
-      {
-        "sentence": "Sloppy test: the bare-number test asserts only r[0].ok and ramLimitMB. It does not check that the discLimitMB default is applied, and the refusal check for r[1] does not look at the error message.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return (r[0].ok && r[0].config.ramLimitMB === 200 && r[1].ok === false) || false;"
-      },
-      {
-        "sentence": "Sloppy test: 'the raise is judged against host free memory' asserts only r.ok === true. It does not show that the cgroup-cut availableMB is ignored for the running figure, nor test a refusal on that path.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "return r.ok === true || false;"
-      },
-      {
-        "sentence": "The overflow object of the boot clamp is tested for ram and disc only together. The doc says a figure that fits carries none, but a case with only one of them over, which should carry a partial overflow, is untested.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "over.discAsked = disc;"
-      },
-      {
-        "sentence": "Sloppy test: the doc says the refusal is 'with an owner's sentence', but the disc ceiling and the 'more' message of the running raise are matched only by a partial regex. The 'safety margin' wording is not checked for disc.",
+        "sentence": "A bare number measurement is only lightly tested (one default and one refusal); the doc says 'the box's total' but the script sets both totalMB and availableMB",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "/discLimitMB 8977 is more than this disc can give/"
+        "confidence": 0.4,
+        "quote": "if (typeof measured === 'number') return { totalMB: measured, availableMB: measured };"
       },
       {
-        "sentence": "The doc says an omitted key takes its default, but a key set to null is not defaulted: it is refused as not a number. No test covers this, and the doc is silent.",
+        "sentence": "The doc claims all refusals carry an owner's sentence, but the tests check only fragments of the messages; the running raise error's tail ('Raise it by less, or free memory') and the disc message are not verified",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Raise it by less, or free memory."
+      },
+      {
+        "sentence": "Boot-time validation: a non-positive or non-number figure at boot is refused (positive check precedes the clamp), but this is untested for atBoot and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "bad = positive('discLimitMB', config.discLimitMB);"
+      },
+      {
+        "sentence": "Raising with a running relay is tested only on a RAM raise; the case where more <= 0 (equal figure) and where room is non-finite is not tested; the doc does not mention the exact boundary",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "raw.ramLimitMB === undefined ? fallback.ramLimitMB : raw.ramLimitMB"
+        "quote": "if (more > 0 && isFinite(room) && more > room) {"
       },
       {
-        "sentence": "The doc's 'What its test must try to break' lists 'a relay kept down at boot by a figure nobody typed', but no test provokes that case, such as a default figure that exceeds the ceiling at boot.",
+        "sentence": "The test file has no test of a non-numeric JSON null for text, or an empty string; text == null path versus an empty text is undocumented, and an empty string yields invalid JSON",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (text == null) {"
+      },
+      {
+        "sentence": "The doc does not document that the exposed 'asked' recovers figures from overflow, nor that overflow carries only ramAsked/discAsked; asked partial overflow (only disc) is untested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "over.ramAsked === undefined ? c.ramLimitMB : over.ramAsked"
+      },
+      {
+        "sentence": "The doc and its 'what its test must try to break' list claim a relay is kept down at boot by an untyped figure, but no test covers the defaults being clamped at boot with a missing file",
         "severity": 0.3,
         "confidence": 0.3,
         "quote": "a relay kept down at boot by a figure nobody typed"
       },
       {
-        "sentence": "The script requires '../../script.js' and does not use many of the required modules listed in facts. The doc says nothing about this load side effect, and the 'Pure' claim is not verified.",
+        "sentence": "The ceiling boundary test mentions an unchecked disc boundary (8976 vs 8977); only the refusal is tested, with no accept case at the boundary",
         "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "Pure: text and a planted measurement in."
+        "confidence": 0.3,
+        "quote": "discLimitMB 8977 is more than this disc can give"
       }
     ]
   }

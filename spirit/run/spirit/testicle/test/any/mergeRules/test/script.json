@@ -436,101 +436,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "309b114e5718712cb7f6a1e7f1ab840d7674174a9e85771f715580e02b6183bd",
+    "hash": "8481174eabe4892aac5cc69d794205a86155dd66a5466cf0a249e8c29f0ff1df",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797458155827,
-      "executionTime": 31156,
-      "tokensIn": 9564,
-      "tokensOut": 1540
+      "startTime": 1797705657714,
+      "executionTime": 29697,
+      "tokensIn": 9076,
+      "tokensOut": 1385
     },
     "gaps": [
       {
-        "sentence": "Spec does not document the directories skipped when searching for test/script.json (state, app-state, .git, lab), nor that the walk silently ignores unreadable directories",
+        "sentence": "appliesTo always returns false and takes an unused argument. It is dead-looking code that the doc does not mention, and the test only checks that it is a function, never its result.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {\n  return false;\n}"
+      },
+      {
+        "sentence": "The doc does not describe the SKIP directories (state, app-state, .git, lab) the held() walk ignores, and no test exercises them.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "const SKIP = ['state', 'app-state', '.git', 'lab'];"
       },
       {
-        "sentence": "No test covers the skipped directories: a test/script.json under state, app-state, .git or lab should not count as committed, and none is planted",
+        "sentence": "The script only runs when scriptPath is falsy (`if (scriptPath) return;`). The doc does not say so, and no test calls checks with a non-empty path.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (SKIP.indexOf(d.name) === -1) walk(path.join(dir, d.name))"
-      },
-      {
-        "sentence": "The script's checks function returns early when a scriptPath is given, a branch neither tested nor documented",
-        "severity": 0.4,
         "confidence": 0.6,
         "quote": "if (scriptPath) return;"
       },
       {
-        "sentence": "The whitespace and CRLF tolerance of the line match (trim, collapse spaces, split on \\r?\\n) is not tested or documented; no test plants a line with extra spaces or CRLF",
-        "severity": 0.4,
+        "sentence": "No test calls checks or appliesTo with garbage arguments (null tools, a non-string path, a missing tools.run), and no test provokes the readdir or readFile error paths.",
+        "severity": 0.5,
         "confidence": 0.6,
+        "quote": "try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }"
+      },
+      {
+        "sentence": "The doc never says that the walk finds script.json only inside a folder named test. No test plants a script.json outside a test folder, one in a skipped folder, or a nested one.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "d.name === 'script.json' && path.basename(dir) === 'test'"
+      },
+      {
+        "sentence": "The doc claims the line is matched exactly. The script normalizes whitespace and trims, and the doc does not mention this. No test covers extra whitespace, CRLF endings, or a commented line.",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "l.trim().replace(/\\s+/g, ' ') === LINE"
       },
       {
-        "sentence": "The script's appliesTo always returns false and the spec does not document this; the rule is never applied to a specific script, so only the scriptPath-empty path runs",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "function appliesTo(scriptPath) {\n  return false;\n}"
+        "sentence": "The test replaces test.run and test.over with stubs and passes fake tools, so the real reporter, severity and time limit (0.8, quick) are never verified. The doc does not note this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }"
       },
       {
-        "sentence": "Test passes '' as scriptPath, so the scriptPath-given branch is never exercised; no garbage arguments are passed to appliesTo or checks",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "RULE.checks('', { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });"
-      },
-      {
-        "sentence": "The spec says the test's merge check is the red that fails when the merge breaks, but the merge result is computed at load time and silently becomes null (test fails) if .gitattributes is missing or git errors, so the failure cause is not distinguished",
+        "sentence": "The merge test returns null and fails silently whenever the repository has no .gitattributes or git fails. The doc claims it is a red that fails when the merge breaks, but it does not document this weakness.",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "if (!fs.existsSync(path.join(REPO, '.gitattributes'))) return null;"
       },
       {
-        "sentence": "The test file stubs test.over and the T harness and ignores severity; this is not documented. Spec also does not describe the test's cleanup via test.after or the 'it leaves...' general tests",
+        "sentence": "The doc does not list the tests: the planted trees are git trees, and the generic leaves-nothing-behind tests (run folder, temp folder, process, no fixed timer). The facts list them.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { return true; } }); }"
+        "quote": "test.run('the planted repositories are git trees', 0.2"
       },
       {
-        "sentence": "Facts list a test title truncated/differing from the test file, and general tests (leaves nothing new, no temp folder, no process) are not in the test file nor documented in the spec",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Spec says the sync git starts are timed and the process rule is unconfirmed; the test's git call uses timeout 20000 and the doc claim is unverified by any test",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "The doc says the sync git starts are timed. The test's git helper sets timeout 20000, but the doc says the process rule is not yet confirmed. The claim is vague and unverified by any test.",
+        "severity": 0.2,
+        "confidence": 0.3,
         "quote": "the sync `git` starts here are timed (the process rule's line for sync starts is not yet confirmed)"
       },
       {
-        "sentence": "The test 'the planted repositories are git trees' is weak: it only checks that git init/add succeeded, and the 'missing' tree has no commit, so 'committed' is not truly tested (only added)",
+        "sentence": "The doc says the rule holds with no committed test/script.json. The script's held() check and `if (!held()) return true` are tested only by one 'plain' tree, with no script.json anywhere. A script.json under a skipped folder is not planted.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function gitTree(side) { return gitOk(side, ['init', '-q']) && gitOk(side, ['add', '-A']); }"
+        "confidence": 0.3,
+        "quote": "if (!held()) return true;"
       },
       {
-        "sentence": "The held() walk finds any test/script.json by file presence, not by being committed in git; the doc says 'committed' but the script just scans the filesystem",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "d.name === 'script.json' && path.basename(dir) === 'test'"
-      },
-      {
-        "sentence": "The unreadable .gitattributes case in the script (readFileSync catch returns false) is conflated with 'missing'; an unreadable-file error is not provoked",
+        "sentence": "A mismatch between the facts and the test: the facts list a truncated merge test title, and the generic tests are not in the test file. The test order also differs from the facts order.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "catch (e) { return false; }"
-      },
-      {
-        "sentence": "The verdict helper returns null for a missing title or a thrown error, and the tests tolerate it only through strict comparisons; the failure modes are not documented",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "if (!one) return null;"
+        "quote": "the .gitattributes of the repository, with the theirs driver set in the test repository's own config, merges branch b into a: tw"
       }
     ]
   }

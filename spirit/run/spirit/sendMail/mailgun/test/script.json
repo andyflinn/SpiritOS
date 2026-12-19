@@ -544,83 +544,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "94db6d3f3e04c911d8c79660d1cbef80acf1735f55f69d28de52aba088d3cad6",
+    "hash": "989696f5ef9287c756633e6f01f2e3b8b77b3947eb13e806b7d6d0053c45f14f",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797455731013,
-      "executionTime": 28555,
-      "tokensIn": 9531,
-      "tokensOut": 1165
+      "startTime": 1797703340905,
+      "executionTime": 40692,
+      "tokensIn": 10224,
+      "tokensOut": 2894
     },
     "gaps": [
       {
-        "sentence": "Garbage arguments are not tested: create with non-string url/domain/key (numbers, objects), a non-function fetchImpl falling back to the platform fetch, send with a non-object message",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "const doFetch = typeof fetchImpl === 'function' ? fetchImpl : fetch;"
-      },
-      {
-        "sentence": "Fallback to global fetch when fetchImpl is not a function is reachable but undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "typeof fetchImpl === 'function' ? fetchImpl : fetch"
-      },
-      {
-        "sentence": "The doc lists no 'leaves nothing in run folder / no temp folder / no process behind' tests that facts shows for the script's own suite; the test file holds none of them (mismatch between facts and test file)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The refusal test with null response only checks status 502, not the error text; the 'refused' branch for a response with ok:false and no status is not checked separately (sloppy, undocumented)",
-        "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "r && r.ok === false && r.status === 502) || false;"
-      },
-      {
-        "sentence": "The doc does not say that the script requires '../../script.js' (pulling in many modules) at load, a side effect never documented nor tested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "require('../../script.js');"
-      },
-      {
-        "sentence": "Several tests depend on shared state A and R from an earlier test (order coupling), which is undocumented sloppiness",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!A) return false;"
-      },
-      {
-        "sentence": "A synchronously throwing fetch is reachable through the doFetch call inside send, which would throw rather than answer 502; not tested nor documented, contradicting 'never a throw'",
-        "severity": 0.5,
-        "confidence": 0.35,
+        "sentence": "The doc says a send is 'never a throw'. A fetch that throws synchronously escapes the promise chain, so send throws. Every test plants a rejected promise, never a synchronous throw.",
+        "severity": 0.6,
+        "confidence": 0.6,
         "quote": "return Promise.resolve(doFetch(url + '/v3/' + domain + '/messages', {"
       },
       {
-        "sentence": "The doc claims the platform fetch refuses anything past the loopback, but the last test only checks that netFetched is empty and A not null; it is weak, and the fetch override is permanent, undocumented",
+        "sentence": "The fetch fallback is untested and undocumented. When fetchImpl is not a function the script uses the platform fetch. Every test plants a fetch, so this path never runs and the 'no send reached the platform fetch' test passes vacuously.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const doFetch = typeof fetchImpl === 'function' ? fetchImpl : fetch;"
+      },
+      {
+        "sentence": "The doc says 502 is used 'with no status'. The test only plants a null answer, not a refusal object { ok: false } without a status. The `|| 502` branch for a missing status on a real refusal, and for status 0, is not exercised.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "test.run('a refusal with no status is 502'"
+      },
+      {
+        "sentence": "The facts list four unique tests that are absent from the test file: run folder, temp folder, process, and the no-timer-sleep test. They are not in the doc either. The facts and the test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "No test calls create or send with garbage arguments. Non-string url, domain or key, a non-function fetchImpl, a non-object mail, and numbers, arrays or null as fields are all untried. The String() coercions are unchecked and the doc does not mention them.",
+        "severity": 0.45,
+        "confidence": 0.5,
+        "quote": "form.set('to', String((m && m.to) || ''));"
+      },
+      {
+        "sentence": "The doc says each field is empty 'when not given'. The test only calls send() with no argument. A mail with some fields present and others missing is not tested.",
         "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "return (netFetched.length === 0 && A !== null) || false;"
+        "confidence": 0.4,
+        "quote": "await G.create(SETTINGS, p.fetch).send();"
       },
       {
-        "sentence": "A whitespace-only or untrimmed url/key and a url with multiple trailing slashes are not tested; the regexp strips many slashes but the test uses only one",
-        "severity": 0.2,
-        "confidence": 0.35,
-        "quote": ".replace(/\\/+$/, '')"
+        "sentence": "The domain is not validated or escaped before it goes into the URL path. A domain containing '/', '?' or '#' alters the request URL. A url such as 'https://' with no host is also accepted. The doc and tests are silent on this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "form.set('from', 'postmaster@' + domain);"
       },
       {
-        "sentence": "The doc says the key is trimmed and the test claims it, but url and domain trimming/lowercasing is not tested apart from a combined case; the trimmed key is only tested through the auth header",
-        "severity": 0.2,
+        "sentence": "Several url and domain normalizations are untested and undocumented. These are several trailing slashes, surrounding whitespace on the url or domain, and an uppercase 'HTTPS://' scheme, which the case-sensitive regex rejects. Only one trailing slash and a domain case change are tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const url = String(v.url || '').trim().replace(/\\/+$/, '');"
+      },
+      {
+        "sentence": "The tests share mutable state (A, R) and depend on run order. Later tests return false when A is null. The 'no send reached the platform fetch' test also depends on A. This coupling and its fragility are not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "let A = null;\nlet R = null;"
+      },
+      {
+        "sentence": "The doc does not mention that create falls back to the global fetch, uses Node's Buffer (node only), or that the refusal status is passed through. The facts list the script as exposing only create.",
+        "severity": 0.25,
         "confidence": 0.3,
-        "quote": "const key = String(v.key || '').trim();"
+        "quote": "const auth = 'Basic ' + Buffer.from('api:' + key).toString('base64');"
       },
       {
-        "sentence": "The key-leak test uses a rejection and refusal whose error never contains the key from the response body; the 'even when the failure's own error names it' claim is checked only loosely, as the refusal path never inspects the response body",
+        "sentence": "The doc says a send is 'one HTTPS post per mail', but the tests only verify one fetch call and the method. A request without a body error check and the non-ok response body are never examined. The 'ok' check accepts any truthy r.ok. The doc claims 'ok: true when taken' without a test for this edge.",
         "severity": 0.2,
-        "confidence": 0.25,
-        "quote": "await G.create(SETTINGS, planted(function () { return Promise.reject(new Error(KEY)); }).fetch).send({})"
+        "confidence": 0.2,
+        "quote": "return r && r.ok ? { ok: true } :"
+      },
+      {
+        "sentence": "The doc does not mention the general tests that cover the script, such as 'every production script has its own test' and the comment and strict-mode rules. The tests it does cite are not mapped to doc claims.",
+        "severity": 0.15,
+        "confidence": 0.2,
+        "quote": "Owed since the rule *\"every production script has its own test\"*"
       }
     ]
   }

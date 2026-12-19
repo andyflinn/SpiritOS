@@ -1,95 +1,101 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b7c30068d5984e357f0b51175b55435512ef29c27ee7925d3ff960ec09f91377",
+    "hash": "f1e45d03cb3fb5b2eb1497c6b7a212dc146c52ef03679659405ccd97698160d7",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797563595655,
-      "executionTime": 30936,
-      "tokensIn": 19610,
-      "tokensOut": 1485
+      "startTime": 1797704356508,
+      "executionTime": 30911,
+      "tokensIn": 19131,
+      "tokensOut": 1575
     },
     "gaps": [
       {
-        "sentence": "The doc claims loadMount hands P back at once when hung with answerMs, but no test provokes the hung path (answerMs, P.hung, P.report null).",
+        "sentence": "The hung path of loadMount (answerMs elapsed, P.hung true, P.report null) is documented but no test exercises it; the test passes no answerMs",
         "severity": 0.6,
         "confidence": 0.8,
         "quote": "if (P.hung) { P.report = null; return P; }"
       },
       {
-        "sentence": "quietOf has no direct test (2 s limit, two frames after); the doc claim is unverified.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "while (Date.now() - t0 < QUIET_LIMIT_MS && await page.evaluate("
-      },
-      {
-        "sentence": "WATCH is only tested as a non-empty string; none of its behaviours (counting calls, watches, writes, probe, drawnOutside, press, settle) are tested, though the doc claims it counts them.",
+        "sentence": "The doc claims WATCH counts calls, watches and writes, but no test runs WATCH in a page to verify any of its behaviour; the test only checks it is a non-empty string",
         "severity": 0.6,
-        "confidence": 0.8,
+        "confidence": 0.75,
         "quote": "typeof M.WATCH === 'string' && M.WATCH.length > 0"
       },
       {
-        "sentence": "loadMount is tested only on the happy path with one script. Doc claims about pageNames, pageLexical, thrown, missing, leaked and report fields are never asserted.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "P.debugStatus === 200 && !!P.report && P.report.state === 'mounted' && Array.isArray(P.errors) && P.errors.length === 0 && watchGone"
+        "sentence": "quietOf is exposed and documented but has no direct test; only used indirectly through loadMount",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function quietOf(page) {"
       },
       {
-        "sentence": "The non-200 mount page path (returns P with only debugStatus) is untested.",
-        "severity": 0.4,
+        "sentence": "loadMount with a non-200 mount page (early return) is documented but untested",
+        "severity": 0.5,
         "confidence": 0.7,
         "quote": "if (mountPage.status !== 200) return P;"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments, e.g. staged(undefined), staged with a null report, loadMount with a bad rel, or quietOf with no page.",
+        "sentence": "The loadMount test is sloppy: it checks only errors empty and state mounted for one script, never verifies thrown, missing, leaked, pageNames, pageLexical, or exposed; the sloppiness is undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "P.debugStatus === 200 && !!P.report && P.report.state === 'mounted' && Array.isArray(P.errors) && P.errors.length === 0 && watchGone"
+      },
+      {
+        "sentence": "Doc claims leaked names are computed (via an iframe probe) and thrown/missing counted from this load only; no test verifies leaked, pageLeaked, thrown or missing. pageLeaked is written onto P but not documented",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "function staged(P) {\n  if (P.debugStatus !== 200) return P;"
-      },
-      {
-        "sentence": "The doc does not describe the extra exports in the WATCH page API (W.press, W.settle, W.probe, W.drawnOutside, held, selfCalls, branches) or the page-side objects stored on the document for the page rules.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "W.press = function (i) {"
-      },
-      {
-        "sentence": "The doc says `leaked` is the names the script alone puts on a bare window. The code also sets pageLeaked, watchId and stage, and the doc omits them. The test checks no leak result.",
-        "severity": 0.4,
-        "confidence": 0.6,
         "quote": "P.pageLeaked = (Array.isArray(P.pageNames)"
       },
       {
-        "sentence": "The code counts thrown, errors and missing as arrays of true, not counts, and filters out spirit/relay and favicon noise; the doc says nothing about this filter. The test checks only the errors array length.",
+        "sentence": "No test calls any function with garbage arguments (null P, missing page, non-string rel, undefined report)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "M.staged(P)"
+      },
+      {
+        "sentence": "Doc does not mention P.stage 'debug page', P.watchId, or P.pageLeaked written onto P, nor that P.stage is set by loadMount",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "const notFile = function (url) { return /\\/spirit(\\?|$)|\\/spirit\\/relay\\/|\\/favicon\\.ico$/"
+        "quote": "P.stage = 'debug page';"
       },
       {
-        "sentence": "The doc says WATCH is taken off the page before answering, but the code only removes the on-new-document registration. The test checks it by navigating away, while the doc does not say so.",
+        "sentence": "The spec says WATCH is a page script, but it also hooks fetch, XHR, WebSocket, sendBeacon, listeners, intervals, probe, drawnOutside and press/settle helpers (W.probe, W.drawnOutside, W.press, W.settle) that are undocumented and untested here",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "W.probe = function () {"
+      },
+      {
+        "sentence": "The staged test for 'no element' only checks the 'places no element' wording, not 'hands back no element'; and a failed report with null report is untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: P.watchId });"
+        "quote": "error: 'it places no element with a create'"
       },
       {
-        "sentence": "The loadMount test is sloppy: it depends on Chrome and the node being up and returns false otherwise. It injects a fake error before the load and does not verify the errors are excluded by assertion beyond length 0. Its title is cut off in facts.",
+        "sentence": "Doc says quietOf waits at most 2 s; the constant QUIET_LIMIT_MS and 20ms poll are untested and the poll interval is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const QUIET_LIMIT_MS = 2000;"
+      },
+      {
+        "sentence": "The loadMount test depends on live Chrome and returns false if node is not up, so failure to provision is not distinguishable; the test is only on a single script (busyButton)",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "if (!node.up || !page || page.error || typeof M.loadMount !== 'function') return false;"
       },
       {
-        "sentence": "The failed branch of staged matches only a regex on the error text. A failed state with a hung or missing report and the 'hands back' wording are untested. The doc is vague about this.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "/(?:places|hands back) no element with a create/.test(report.error)"
+        "sentence": "Dead/unreachable code: the stray `along(els, ['search'], wrap);` sits oddly after W.drawnOutside, and `notFile`/unused constants; PASSING/READ_OPS handling and unused variables like `spirits`, `opened` paths are not flagged for removal",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "function spirits(f) { return SPIRIT.test(file(f)); }"
       },
       {
-        "sentence": "The doc cites a 2 s limit and a frame wait, but a timeout of WAIT=20000 for the report is undocumented.",
+        "sentence": "Doc says the doc references goal/G49.70 and that the classifier no longer takes it from page rules, yet the script's requiredBy lists include pageRules; facts list many requires not used by script (only headLessChrome used)",
         "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "const WAIT = 20000;"
+        "confidence": 0.3,
+        "quote": "const { sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');"
       }
     ]
   },

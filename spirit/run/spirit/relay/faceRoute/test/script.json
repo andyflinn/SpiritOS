@@ -615,101 +615,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9f3b56d37f138b2aafb4edb2406ce38ca52e195999b5d4d2887bb360ab4b1a80",
+    "hash": "dbf182b2623338056d23278ffa40e067731ba7846f25b48d1c33f03b839d6030",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797454411722,
-      "executionTime": 46128,
-      "tokensIn": 13295,
-      "tokensOut": 3317
+      "startTime": 1797702551448,
+      "executionTime": 47444,
+      "tokensIn": 14021,
+      "tokensOut": 3719
     },
     "gaps": [
       {
-        "sentence": "The cache's handling of garbage arguments is untested and undocumented: lookup/drop with undefined or non-string names, nameOf/faceLabel with numbers or objects, take with a non-object answer other than null. Only faceLabel(null/undefined) and take(null) are tried.",
-        "severity": 0.5,
+        "sentence": "The spec says a route handed to another face is refused because the face's key is signed in. The cache never receives or compares its own face key. A route validly signed by the owner for a different face is accepted. The test only tampers with `face` after signing, so it never covers a validly signed route for another face.",
+        "severity": 0.7,
         "confidence": 0.6,
-        "quote": "function lookup(name) {\n    var h = held[String(name || '')];"
+        "quote": "routeMessage(ownerKey, route.name, route.to, route.until, route.face), route.sig)"
       },
       {
-        "sentence": "routeSignatureHolds swallows verify exceptions and rejects a missing sig, but no test provokes either path (no verify function, a throwing verify, a missing or garbage sig), and the doc does not mention it.",
+        "sentence": "No test passes garbage arguments. Missing: non-string or object hosts for nameOf, non-object answers (a string or number) for take, undefined or odd names for lookup and drop, a non-numeric `until` on a signed route, and names such as '__proto__'. Only null and undefined are tried for faceLabel, and only a null answer for take.",
         "severity": 0.5,
         "confidence": 0.6,
+        "quote": "var h = String(host || '').trim().toLowerCase().replace(/:\\d+$/, '').replace(/\\.$/, '');"
+      },
+      {
+        "sentence": "The catch branch in routeSignatureHolds is untested. No test covers a `verify` that throws, a missing `verify` option, or a signed `to` route with no `sig`. The spec does not mention these refusals.",
+        "severity": 0.5,
+        "confidence": 0.5,
         "quote": "try { return !!verify(ownerKey, routeMessage(ownerKey, route.name, route.to, route.until, route.face), route.sig); }\n  catch (e) { return false; }"
       },
       {
-        "sentence": "storeAs is tested only with an 'owner' answer. It is untested for none, mine and signed 'to' answers. For a signed route the cache key (storeAs) may differ from the signed name, and the doc does not say so.",
+        "sentence": "The expiry tests are asymmetric. The `none` and `owner` tests check only the exact expiry instant and never that the entry is still held 1 ms earlier. The signed-route cap test checks only that the entry is gone at one hour and never that it is still held just before. A signed route shorter than an hour is never shown to expire at its own `until`. The spec does not document this looseness.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "var name = String(storeAs || answer.name || '');"
-      },
-      {
-        "sentence": "The cache grows without bound. Entries are removed only when looked up after expiry, never swept or capped, so many distinct names can fill memory. Neither doc nor test mentions it.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "var held = Object.create(null);"
-      },
-      {
-        "sentence": "The 're' and askedHash check is tested only with an 'owner' answer. It is not tested for signed 'to', none or mine answers. The test for a cache with no owner key also uses only an 'owner' answer.",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "if (!askedHash || re !== askedHash) return false;"
-      },
-      {
-        "sentence": "The unused top-level require pulls in the whole tree (11 modules in facts) but the script never uses it. It is dead code, and the doc does not mark it for removal.",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "require('../../script.js');"
-      },
-      {
-        "sentence": "The 'none' expiry is tested only at exactly 60000 ms, not just before. The boundary is sloppily checked, unlike the 'mine' test, and the doc does not note it.",
-        "severity": 0.25,
-        "confidence": 0.4,
         "quote": "clock.t += 60 * 1000;\n  return (r === true && short(at) === short({ none: true }) && c.lookup('ghost') === null)"
       },
       {
-        "sentence": "The doc says the host parser refuses a label, but only an underscore case is tested. A leading or trailing hyphen, a 64-character label, an empty label, or whitespace in nameOf is not tried.",
-        "severity": 0.25,
+        "sentence": "The 'no name' refusal is tested only for a `none` answer. `mine`, `owner` and signed `to` answers with no name are not tried. `storeAs` is tested only with an `owner` answer, not with `none`, `mine` or signed routes. It is also untested with a name that differs from the signed name.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var name = String(storeAs || answer.name || '');\n    if (!name) return false;"
+      },
+      {
+        "sentence": "The `lookup` function and its return shapes ({none:true}, {mine:true}, {to,route}) are not documented as their own item. Neither are its deletion of expired entries or the fact that the returned cache object has exactly take, lookup and drop. The spec describes lookup only in passing.",
+        "severity": 0.3,
         "confidence": 0.4,
+        "quote": "return { take: take, lookup: lookup, drop: drop };"
+      },
+      {
+        "sentence": "Dead or redundant code is not marked for removal. routeSignatureHolds re-checks `route.route !== 'to'` after take has already checked it. nameOf re-trims and lowercases a label that has already been normalised.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "if (!route || route.route !== 'to' || !route.sig) return false;"
+      },
+      {
+        "sentence": "The spec says a label the host parser refuses is no name, but the test exercises only an underscore. Other refused forms (a leading or trailing hyphen, a 64-character label, an empty label, a space) are not tried through nameOf.",
+        "severity": 0.25,
+        "confidence": 0.35,
         "quote": "F.nameOf('bad_name.face.spirit.x', 'face.spirit.x') === null"
       },
       {
-        "sentence": "The doc says 'no name is not taken', but the test provokes this only for a 'none' answer. A missing name on mine, to and owner answers is not tried, nor is an empty-string storeAs.",
-        "severity": 0.25,
-        "confidence": 0.35,
-        "quote": "c.take({ route: 'none' }, OWNER.publicKey, 'h', 'h')"
+        "sentence": "`owner` and signed `to` routes are stored inconsistently. `owner` stores `String(answer.to)`, while a signed route stores `answer.to` unconverted. An `owner` answer is also taken on the owner's word with no signature or expiry. The spec does not flag this inconsistency.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "held[name] = { to: String(answer.to), route: answer, until: now() + ROUTE_MS };"
       },
       {
-        "sentence": "A signed 'to' route with a non-numeric, NaN or missing 'until' is treated as expired, which is untested and undocumented. The returned 'to' of a signed route is not String-coerced while an owner route's is, an undocumented inconsistency.",
+        "sentence": "The 'another key' and 'no question' refusals are tested in narrow ways. The test never calls take with an undefined sender key while an owner key is set. It never calls take with an undefined askedHash.",
         "severity": 0.25,
         "confidence": 0.3,
-        "quote": "var until = Math.min(Number(answer.until) || 0, now() + ROUTE_MS);\n    if (until <= now()) return false;\n    held[name] = { to: answer.to, route: answer, until: until };"
+        "quote": "if (!answer || !o.ownerKey || fromKey !== o.ownerKey) return false;"
       },
       {
-        "sentence": "The doc does not describe the signed message format (routeMessage fields and order). It is internal and not exported, but it defines the signature contract, and only the face-route prefix is mentioned.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "return 'face-route' + NL + String(ownerKey || '') + NL + String(name || '') + NL +"
-      },
-      {
-        "sentence": "The doc calls the three pieces 'pure', but createRouteCache holds state. It also does not name lookup or its expiry-deletion behavior, and it does not describe nameOf's whitespace trimming.",
+        "sentence": "The exported ROUTE_MS and NONE_MS constants are tested only by literal value, and the spec gives only 'an hour' and 'a minute'. The test never ties them to the behaviour of the cache. Exports and internals such as routeMessage are not documented.",
         "severity": 0.15,
         "confidence": 0.25,
-        "quote": "Three pure pieces."
-      },
-      {
-        "sentence": "'owner' answers are accepted on the owner's word and are not bounded by any answer-supplied expiry. The doc covers this, but the test does not check that a different 're' or other fields on owner routes are ignored. The cache also lets a later 'none' answer overwrite a valid route, which is undocumented.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "if (answer.route === 'none') { held[name] = { none: true, until: now() + NONE_MS }; return true; }"
-      },
-      {
-        "sentence": "The generic tests in facts (leaves nothing in the run folder, no temp folder, no process behind) are not documented in the doc.",
-        "severity": 0.1,
-        "confidence": 0.2,
-        "quote": "it leaves no process behind"
+        "quote": "var ROUTE_MS = 60 * 60 * 1000;\nvar NONE_MS = 60 * 1000;"
       }
     ]
   }

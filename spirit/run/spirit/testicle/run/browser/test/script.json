@@ -537,107 +537,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ff7bcad4a40ac52bdf3ec0d074d0f21e39142fd7b1e1c4b858c5f3421b1a668f",
+    "hash": "390ba8b9aed58984255d4f9aca6bc1ec028e399f511cf91d0a66dde5b3e5c381",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797456988993,
-      "executionTime": 34698,
-      "tokensIn": 13258,
-      "tokensOut": 1921
+      "startTime": 1797704420976,
+      "executionTime": 34883,
+      "tokensIn": 14031,
+      "tokensOut": 2422
     },
     "gaps": [
       {
-        "sentence": "Facts list tests ('each module draws them one after the other', 'leaves nothing new in the run folder', 'leaves no temp folder behind', 'leaves no process behind') that are not in the test file; the test file's title for the several-scripts test differs, and the test file has an unlisted process-watching test",
+        "sentence": "bootNode is exposed but no test calls it directly: its readiness polling (spirit.verb per server, 30000 ms timeout, false on failure) and the false return when node.up/debug is missing are never exercised, and the doc gives it no line",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "handed several scripts, each module draws them one after the other, and in a batch"
+        "confidence": 0.6,
+        "quote": "const answers = await Promise.all(servers.map(function (name) {"
       },
       {
-        "sentence": "The doc does not mention the exposed bootNode function (its polling of spirit.verb for each server, 30000 ms) and it has no direct test",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "async function bootNode(W, servers, scratch)"
+        "sentence": "wantNode is always equal to the outer condition, so the false branches of `wantNode ? ... : Promise.resolve(null)` and `if (wantNode)` are dead code; not marked for removal in the doc",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "wantNode ? NONE.timed(function () { return bootNode(W, serversFor(given), o.scratch); }, test.limit.slow) : Promise.resolve(null)"
       },
       {
-        "sentence": "The doc does not describe the exposed bootChrome (SPIRIT_CHROME_PORT short-circuit, findChrome, BROWSER.ensure) and it has no direct test; the env short-circuit path is untested",
+        "sentence": "Doc claims the Chrome is closed and the node let go once the run ends (test.after). The test's keeper stubs after() as a no-op, so the release/close path (letGo, release, errors swallowed) is never verified",
         "severity": 0.6,
-        "confidence": 0.8,
+        "confidence": 0.6,
+        "quote": "test.after(async function () {\n    try { if (W.chrome && W.chrome.close) W.chrome.close(); } catch (e) {  }"
+      },
+      {
+        "sentence": "bootChrome is exposed and undocumented as a function; its SPIRIT_CHROME_PORT early return, the null-find path and the default startChrome (BROWSER.ensure) are not tested directly (tests inject find/share stubs). The doc says only 'what testicle hands its run is taken in place of either'",
+        "severity": 0.6,
+        "confidence": 0.55,
         "quote": "if (process.env.SPIRIT_CHROME_PORT) return true;"
       },
       {
-        "sentence": "Doc claims Chrome closed and node let go at the end of the run; no test verifies the test.after cleanup (the keeper's after is a no-op)",
+        "sentence": "serversFor is tested only for one app with a mounted manifest; the script-source scan for 'spirit/app/X/script.js' references, de-duplication, unmounted apps, unreadable files, and garbage arguments are not tested or documented. The test asserts s.length === 2 on the real tree",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "test.after(async function () {\n    try { if (W.chrome && W.chrome.close) W.chrome.close(); }"
-      },
-      {
-        "sentence": "serversFor is exposed but its doc coverage is only indirect; the behaviors of scanning the script source for spirit/app/X/script.js references and skipping unmounted apps are undocumented and untested",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.55,
         "quote": "const seen = /spirit\\/app\\/[A-Za-z0-9_-]+(?=\\/script\\.js)/g;"
       },
       {
-        "sentence": "Doc claims the node and Chrome are booted side by side, each limited to test.limit.slow, but the test never checks the timing/limit, and it never checks the env vars being set (SPIRIT_MOUNT_BASE/RUN) when the node is up",
+        "sentence": "startChrome error path (returns {error}) and the real BROWSER.ensure/stop are never tested; tests always stub share. Not documented",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.5,
+        "quote": "function (e) { return { error: String((e && e.message) || e) }; }"
+      },
+      {
+        "sentence": "The doc says the node is booted only when any browser module applies and the Chrome likewise; the test never runs with no browser module applying, so the skip branch (no steps reported) is untested. The script also computes needed('browser') twice, redundant code",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const wantNode = NONE.needed('browser', list, given);\n  if (NONE.needed('browser', list, given)) {"
+      },
+      {
+        "sentence": "Doc claims the node and Chrome are booted side by side with each step limited to test.limit.slow, and reported with limit quick. No test checks the slow timing limit or that the boot is concurrent",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "NONE.timed(function () { return bootChrome(W, o.find, o.share); }, test.limit.slow)"
+      },
+      {
+        "sentence": "Environment variables SPIRIT_MOUNT_BASE, SPIRIT_MOUNT_RUN, SPIRIT_CHROME_PORT are set when up; the test uses a scratch stub returning up:false and never checks that the variables are set when the node comes up (success path of bootNode untested)",
+        "severity": 0.5,
+        "confidence": 0.5,
         "quote": "if (up[0]) { process.env.SPIRIT_MOUNT_BASE = W.node.base; process.env.SPIRIT_MOUNT_RUN = W.node.run; }"
       },
       {
-        "sentence": "Doc says handed nothing, placeRules runs each page script alone through this file with SPIRIT_RULE_MODULES; the script has no such code and no test verifies it, so the claim is untrue about this script or unverified",
+        "sentence": "No test calls main, serversFor, bootNode or bootChrome with garbage arguments (null, non-array argv, non-string given entries, throwing scratch/find/share)",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "Handed nothing, placeRules runs each page script alone through this file (`tools.runner`), with `SPIRIT_RULE_MODULES`"
+        "confidence": 0.5,
+        "quote": "function serversFor(given) {"
       },
       {
-        "sentence": "Redundant condition: wantNode is computed as the same call as the guard, so the guard duplicates it; the ternary for wantNode is always true inside the block (dead branch Promise.resolve(null)), undocumented dead code",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "wantNode ? NONE.timed(function () { return bootNode(W, serversFor(given), o.scratch); }, test.limit.slow) : Promise.resolve(null),"
-      },
-      {
-        "sentence": "No test calls the exposed functions with garbage arguments (null argv, non-array given, unknown paths); errors are swallowed silently by empty catches",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "try { src = fs.readFileSync(path.join(RUN, one), 'utf8'); } catch (e) {  }"
-      },
-      {
-        "sentence": "bootNode failure paths (node up but no debug, a server never answering verbs within 30000ms) are not provoked by tests; the test only stubs {up:false}; startChrome's error return is untested",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "if (!(W.node && W.node.up && W.node.debug)) return false;"
-      },
-      {
-        "sentence": "Doc describes own:true modules starting their own node, fresh page per module, waiting for promises, and 'success sent again' for scripts judged by later modules; none is tested (the test stub uses own:false)",
+        "sentence": "Doc states a module with own:true starts its own node and that its loads stay on the shared node; the test's planted modules all have own:false, so this claim is not verified",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "own: false, forbids: []"
+        "quote": "A module with `own: true` (mountRules: it turns servers on and apps active) starts a node of its own"
       },
       {
-        "sentence": "The doc's process-watching test is described but the test is sloppy: it returns green if no processes are seen (processRows returns [] on error), a vacuous pass not documented",
+        "sentence": "Doc says the node/Chrome are taken from what testicle hands (env vars) in place of booting. The script only checks SPIRIT_CHROME_PORT in bootChrome; nothing in main skips bootNode when SPIRIT_MOUNT_BASE is set. Doc claim is not backed by the script for the node, and no unit test verifies it",
+        "severity": 0.6,
+        "confidence": 0.45,
+        "quote": "what testicle hands its run is taken in place of either."
+      },
+      {
+        "sentence": "Doc says the test plants 'two browser modules' and runs; it does not mention the tests listed in facts as generalTests (no leftovers in run folder, temp folder, no process, no fixed-timer sleep) which apply to this script and are undocumented",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "} catch (e) { return []; }"
+        "confidence": 0.45,
+        "quote": "it leaves no process behind"
       },
       {
-        "sentence": "Doc says the node is needed when any browser module applies and the Chrome likewise, but the script uses a single NONE.needed('browser') for both; the 'node only when' distinction is dead code and the doc claim of separate conditions is untrue",
-        "severity": 0.3,
+        "sentence": "The doc says 'Handed nothing, placeRules runs each page script alone through this file (tools.runner) with SPIRIT_RULE_MODULES' — no test in this file verifies SPIRIT_RULE_MODULES or the placeRules-alone behavior; only tools.runner equality is checked",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "with `SPIRIT_RULE_MODULES` naming the page rules"
+      },
+      {
+        "sentence": "The process-leak test is slow and weak: it samples processes every 50 ms, so short-lived node or Chrome starts can be missed (a vacuous green). The doc claims 'watches every process' without noting this",
+        "severity": 0.5,
         "confidence": 0.4,
-        "quote": "const wantNode = NONE.needed('browser', list, given);"
+        "quote": "setTimeout(look, 50);"
       },
       {
-        "sentence": "The test for a node not coming up only checks the setup step is red; the 'green' case for the node, and the env var restore, are not tested; the serversFor test relies on the real tree (desk app), fragile",
+        "sentence": "The doc says the test runs on desk and contact elements; the test only checks counts of node/chrome processes, not that the rules actually ran. A runner that exits immediately would be green",
+        "severity": 0.4,
+        "confidence": 0.35,
+        "quote": "return (!r.cut && r.nodes === 0 && r.chromes === 0) || false;"
+      },
+      {
+        "sentence": "The doc says that a module whose checks answer a promise is waited for; and that a script judged again has its success sent again — the latter is not tested here",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "BROWSER.serversFor(['spirit/app/desk/server/script.js', 'spirit/fs/script.js'])"
+        "confidence": 0.35,
+        "quote": "A script judged again by a later module has its success sent again"
       },
       {
-        "sentence": "The doc claims the world test runs on the desk and contact elements; test depends on external chrome and a timeout, and this is undocumented about the cut/limit behavior of kill",
+        "sentence": "The module runs itself when started directly (isStarted), a reachable entry path that the test does not call and the doc mentions only through the command line",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "test.limit.long - (Date.now() - began) - 2000"
+        "confidence": 0.25,
+        "quote": "if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/run/browser/script.js')) main(process.argv.slice(2));"
       }
     ]
   }

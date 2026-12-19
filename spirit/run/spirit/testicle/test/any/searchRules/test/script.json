@@ -420,95 +420,23 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "1b811e66bba8c7f4fa1885736eeb95df92305e4590f2d23935f4445918bd8282",
+    "hash": "2707b91fdc6a5d5d877f2515c3f4e56b1918527d272823cf687b9a4093f426b0",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797458515217,
-      "executionTime": 29884,
-      "tokensIn": 8795,
-      "tokensOut": 1361
+      "startTime": 1797706061512,
+      "executionTime": 32025,
+      "tokensIn": 8661,
+      "tokensOut": 1532
     },
     "gaps": [
       {
-        "sentence": "The doc says each offending call is named by its line, but the rule only returns a boolean and the line numbers from picked() are discarded",
+        "sentence": "The spec says each offending call is named by its line. The script computes line numbers in picked() but judge() only checks whether the list is empty. No line is reported and nothing uses the numbers.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "function judge(file) {\n  return !picked(file).length;\n}"
-      },
-      {
-        "sentence": "The doc says a comment naming such a call must not be counted, but the planted tests never try a commented call",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "A comment that names such a call counted as one."
-      },
-      {
-        "sentence": "The doc says an object literal must be caught on one line or over several, but the test plants only a single-line breaker",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "on one line or over several"
-      },
-      {
-        "sentence": "Tests run the planted file only through the stubbed harness. The no-argument branch that uses testModule.testsFor is never tested, although the doc claims it judges every module testModule.js gives it",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "reach = SPIRIT.requireScript('spirit/testicle/testModule/script.js').testsFor('')"
-      },
-      {
-        "sentence": "No test passes garbage arguments, such as a nonexistent file, a directory, or a non-string. The rule's file-resolution failure path (arg && !full returns false) is untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (arg && !full) return false;"
-      },
-      {
-        "sentence": "The test never checks the 'there is a module to judge for its searches' test (the first check). It is not in the doc or in the tests, and the facts list the title 'there is a module to judge' without 'for its searches'.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "test.run('there is a module to judge for its searches', 0.2"
-      },
-      {
-        "sentence": "The doc says the rule judges a script's code with comments stripped, but the comment-stripping regexp in code() is crude. It mishandles // inside strings or regex literals, and the doc does not mention this or test it.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": ".replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1');"
-      },
-      {
-        "sentence": "The script exposes appliesTo (always true, scriptPath unused). The doc does not describe its behaviour, and the test checks only its type.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-      },
-      {
-        "sentence": "The test's verdict helper swallows errors and returns null, so it only distinguishes true from false. A crashed rule would pass the 'is red' test only if it returned false, which is sloppy. This is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "try { v = (await t.body()) === true; } catch (e) { v = null; }"
-      },
-      {
-        "sentence": "The parser picked() ignores calls whose second argument is not an object literal, such as a variable built beforehand. The doc admits this in part, but it ignores the test file's lack of any check on it.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "if (rest[0] === '{') out.push("
-      },
-      {
-        "sentence": "The doc says the rule runs 'node spirit/testicle/run/none/script.js <file>' and that the rule's own tests are general tests. The facts list the three tests, including 'leaves nothing' tests, but the doc does not mention them.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The FORBIDS_NAMES export is always empty, and the 'forbids' field is documented only as being handed out. Dead or unused field with no documented purpose.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const FORBIDS_NAMES = [];"
-      },
-      {
-        "sentence": "The script requires a lot of modules according to the facts (requires list) but the script file loads only script.js. The doc is silent on this mismatch.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "const SPIRIT = require('../../../../script.js');"
+        "quote": "out.push(src.slice(0, m.index).split('\\n').length); ... return !picked(file).length;"
       }
     ]
   }

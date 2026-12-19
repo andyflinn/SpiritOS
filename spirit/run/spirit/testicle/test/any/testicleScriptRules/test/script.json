@@ -431,101 +431,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "41cda24c346dfadc7e69bc2cd854910431c5701fbfd7c9d4d197d4991e2266e5",
+    "hash": "bdbabb87b8390abedd47d4a2d27598979426d8e448394fee3184df3349a2589b",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797458677041,
-      "executionTime": 41529,
-      "tokensIn": 8596,
-      "tokensOut": 2853
+      "startTime": 1797706198864,
+      "executionTime": 28469,
+      "tokensIn": 8105,
+      "tokensOut": 1214
     },
     "gaps": [
       {
-        "sentence": "The test of the exports (appliesTo, resource none, own false, forbids, checks) is not in the doc. The doc also never states those exported values.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "it hands out appliesTo, its resource none, own false, its forbids and checks"
-      },
-      {
-        "sentence": "The test 'the planted repositories are git trees' is not documented.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "the planted repositories are git trees"
-      },
-      {
-        "sentence": "Facts list three tests (nothing new in run folder, no temp folder left, no process left) that are not in the test file. The facts and the test file disagree, and the doc mentions none of them.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "\"it leaves no temp folder behind\" / \"it leaves no process behind\""
-      },
-      {
-        "sentence": "No test calls the rule with garbage arguments, such as null, undefined, numbers or objects for appliesTo, or an empty or missing scriptPath for checks. The empty-path early return is never exercised.",
+        "sentence": "Doc does not mention the exported items resource 'none', own false, forbids [] and checks; the test 'it hands out appliesTo, its resource none, own false...' is undocumented",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "if (!rel) return;"
+        "quote": "test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4"
       },
       {
-        "sentence": "The doc says 'a comment line may come first', but only // lines are skipped. A /* block comment is treated as code and goes red. This is untested and undocumented.",
+        "sentence": "The test 'the planted repositories are git trees' is a setup sanity test and is not documented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "test.run('the planted repositories are git trees', 0.2"
+      },
+      {
+        "sentence": "Facts list further tests (leaves nothing new in run folder, no fixed timer sleeps, no temp folder, no process left behind) that are neither in the test file nor in the doc; the facts and the test file do not match",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "!/^\\s*\\/\\//.test(l)"
+        "quote": "\"title\": \"it leaves no process behind\""
       },
       {
-        "sentence": "The doc says the rule applies to a product script, but the script applies to any .js under spirit/app/testicle. It does not require the name script.js. The test only plants other.js in the 'empty' case, and never asserts appliesTo on it.",
+        "sentence": "Nothing tests garbage arguments: appliesTo is not called with null, undefined, numbers or objects, and checks is not called with an empty path or a missing tools argument",
         "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "RULE.appliesTo('') === false) || false;"
+      },
+      {
+        "sentence": "The exposed function appliesTo is only partly documented. The doc does not name it or say that it takes a path, coerces non-strings, or returns false for empty/null input",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function appliesTo(scriptPath) {\n  return SCOPE.test(String(scriptPath || ''));"
+      },
+      {
+        "sentence": "The doc says the rule applies to scripts under spirit/app/testicle but omits that the test/ and temp/ subfolders are excluded by regex, and that all nested .js files match, not only script.js",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "const SCOPE = /^spirit\\/app\\/testicle\\/(?!test\\/|temp\\/).+\\.js$/;"
       },
       {
-        "sentence": "The doc says the checks are judged on planted git trees, but the script only reads the disc and never uses git. The git planting is irrelevant to the claim and is not explained.",
+        "sentence": "The checks function returns early for an empty scriptPath, registering no tests. This branch is never tested and the doc does not mention it",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "function gitTree(side) { return gitOk(side, ['init', '-q']) && gitOk(side, ['add', '-A']); }"
+        "quote": "if (!rel) return;"
       },
       {
-        "sentence": "The general test 'it requires spirit.js first' is red for this script. It uses a bare relative require, and the doc does not mention this.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "require('../../../../script.js');"
-      },
-      {
-        "sentence": "Sloppy testing: the scope exclusions (test/ and temp/) are only checked at the top level of testicle. Nested test or temp folders, backslash paths and a .js suffix inside a name are not covered. The doc does not say so.",
+        "sentence": "The 'use strict' check accepts double quotes and a missing semicolon, and it skips only whole-line // comments, not block comments. The doc does not say so, and the test uses only single quotes with semicolons and // comments",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "RULE.appliesTo('spirit/app/testicle/temp/x/script.js') === false"
+        "quote": "/^\\s*['\"]use strict['\"];?\\s*$/"
       },
       {
-        "sentence": "The test stubs tools.test with a fake T whose `run` and `over` ignore severity, time limit and judge. It never checks that checks registers exactly two tests with the right severity and limit. T.over is a stub that always returns true. This sloppiness is not documented.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { return true; } }); }"
-      },
-      {
-        "sentence": "Untested error provocations: a directory in place of a file (isFile false), an unreadable file, a file with only comments or blank lines, a double-quoted or semicolon-less 'use strict', and a use strict line with trailing code. The doc claims 'any other first line of code is red' without full verification.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "/^\\s*['\"]use strict['\"];?\\s*$/.test(s) || false"
-      },
-      {
-        "sentence": "Dead code in the test: the REPO constant is computed but never used. It is not marked for removal. The catch blocks are empty.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "const REPO = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..', '..');"
-      },
-      {
-        "sentence": "Facts show no exposed functions, yet the script exports appliesTo and checks. The doc describes only appliesTo behaviour and the two titles, and says nothing about the checks function or the exported properties as an interface.",
+        "sentence": "The test replaces test.run with a stub, ignores the severity and the time limit, and swallows exceptions into null. This weak harness is undocumented. The test.over stub always returns true",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
+        "quote": "} catch (e) { return null; }"
       },
       {
-        "sentence": "Facts list many requires, but the script requires only one file. The doc does not explain the mismatch, and the facts' requires list is not verified.",
-        "severity": 0.15,
+        "sentence": "The 'it is a script on disc' check treats a directory as red and an unreadable path as red. The test does not cover the directory case, and the empty-side test only covers a missing file",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "isFile() || false"
+      },
+      {
+        "sentence": "The test's appliesTo case for a non-.js file and for another branch is bundled into one assertion, so a failure is not localised. The temp/test exclusions are not tested with nested paths. This is not documented",
+        "severity": 0.2,
         "confidence": 0.2,
-        "quote": "require('../../../../script.js');"
+        "quote": "RULE.appliesTo('spirit/app/testicle/zz/note.md') === false"
       }
     ]
   }

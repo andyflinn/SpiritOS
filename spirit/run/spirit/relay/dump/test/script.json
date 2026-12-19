@@ -542,167 +542,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ec6cc81ce52cd05f6a1c3c40d122e19ddbfde8f8540cb3d2cc68860c8f792190",
+    "hash": "3429dcf3a15246d06894d45c804e7ff14f405e0406005e0ca9d85a81202b1422",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797454363493,
-      "executionTime": 47747,
-      "tokensIn": 10199,
-      "tokensOut": 2220
+      "startTime": 1797702521719,
+      "executionTime": 28722,
+      "tokensIn": 10943,
+      "tokensOut": 1302
     },
     "gaps": [
       {
-        "sentence": "The doc says the label verb prints at most 10 holders with '(first 10 shown)'; the script prints every holder, and the test asserts more than 10 rows with no such line.",
-        "severity": 0.9,
-        "confidence": 1,
-        "quote": "at most 10 holders and \"(first 10 shown)\""
-      },
-      {
-        "sentence": "The doc's 'what to break' item, 'A label lookup that prints the whole roll', contradicts the test, which demands the whole roll (G49.61: fill the list).",
+        "sentence": "Doc says label prints at most 10 holders with '(first 10 shown)'; script prints every holder with no limit, and the test requires more than 10 rows",
         "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "A label lookup that prints the whole roll"
+        "confidence": 0.95,
+        "quote": "rows.forEach(function (m) {"
       },
       {
-        "sentence": "The doc says node.db is made with 'relayStore.js'; the test builds it with spirit/nodeStore/script.js.",
-        "severity": 0.5,
+        "sentence": "Doc claims a cap of 10 holders; the test asserts rows.length > 10 and no '(first 10 shown)', contradicting the doc",
+        "severity": 0.7,
         "confidence": 0.9,
-        "quote": "with this tree's relayStore.js"
+        "quote": "rows.length > 10 && r.lines.indexOf('(first 10 shown)') === -1"
       },
       {
-        "sentence": "The sqlite-unavailable branch (message, exit 2) is neither documented nor tested.",
+        "sentence": "Doc says a label lookup that prints the whole roll must be broken; the test now requires the whole roll (goal/G49.61), which the doc does not mention",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "return 2;"
-      },
-      {
-        "sentence": "Facts list 'it leaves no temp folder behind' and 'it leaves no process behind' as unique tests, but they are not in the test file.",
-        "severity": 0.4,
         "confidence": 0.8,
-        "quote": "\"title\": \"it leaves no process behind\""
+        "quote": "the label verb prints every holder of the label, none left out (goal/G49.61: fill the list)"
       },
       {
-        "sentence": "The JSON fields printed by the key verb (label, claimedAt, card, face, email, emailVerified) are not documented, and the test checks only publicKey and label.",
+        "sentence": "Doc does not mention the exit code 2 when node:sqlite is unavailable; the script has that branch and no test covers it",
         "severity": 0.5,
         "confidence": 0.8,
-        "quote": "card: r.card, face: r.face, email: r.email, emailVerified: !!r.emailVerified"
+        "quote": "if (!nodeStore.available()) {\n    out('node:sqlite is not available in Node '"
       },
       {
-        "sentence": "No test passes garbage arguments (non-array args, null rootDir, non-string key).",
+        "sentence": "The key verb prints email, emailVerified, card, face fields; doc says only 'the member as JSON' and the test checks only publicKey and label",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "const verb = args[0];"
+        "confidence": 0.6,
+        "quote": "return { publicKey: r.publicKey, label: r.label, claimedAt: r.claimedAt, card: r.card, face: r.face, email: r.email, emailVerified: !!r.emailVerified };"
       },
       {
-        "sentence": "The label matching trims whitespace on the argument and the column; this is undocumented and untested.",
+        "sentence": "Doc does not say the label is trimmed/matched on trimmed value and the key lookup is member-only; no test covers whitespace labels or non-member contacts",
         "severity": 0.4,
-        "confidence": 0.8,
+        "confidence": 0.6,
         "quote": "WHERE trim(label) = ? AND member = 1').all(String(args[1]).trim())"
       },
       {
-        "sentence": "Only member=1 rows count and match; non-member contacts are never seeded, so the filter is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "FROM contact WHERE member = 1"
-      },
-      {
-        "sentence": "The CLI entry (require.main) and its exitCode are undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "process.exitCode = run(path.join(__dirname, '..', '..', '..'), process.argv.slice(2), console.log);"
-      },
-      {
-        "sentence": "Facts list 'it leaves nothing new in the run folder' among the unique tests, but it is not in the test file; it is a general test.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "\"title\": \"it leaves nothing new in the run folder\""
-      },
-      {
-        "sentence": "The email exposure in the key output (a privacy-relevant field) is undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "email: r.email"
-      },
-      {
-        "sentence": "The no-node.db test checks only the line count, not the message wording, which is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "return (r.code === 1 && r.lines.length === 1 && !fs.existsSync(DB(W.empty)))"
-      },
-      {
-        "sentence": "The label crowd test checks rows.length > 10 rather than exactly 12; this sloppiness is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "rows.length > 10"
-      },
-      {
-        "sentence": "Behaviour with a missing or corrupt owner.json in the label verb is undocumented and untested; errors from auth.loadOwner are not provoked.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "const ownerKey = ownerKeyOf(rootDir);"
-      },
-      {
-        "sentence": "The busy_timeout pragma and the behaviour when the database is locked are undocumented and untested.",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "db.exec('PRAGMA busy_timeout = 100');"
-      },
-      {
-        "sentence": "The exported run function is not named as an export; the doc mentions it only in passing, not the module.exports or the spirit.relay.dump.run exposure.",
+        "sentence": "Facts list tests (leaves nothing in run folder, no temp folder, no process behind, no fixed timer) that are not in the test file and not documented; mismatch between facts and test",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "module.exports = { run: run };"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The usage line contents are undocumented, and the test checks only the 'usage: ' prefix.",
-        "severity": 0.2,
+        "sentence": "No test passes garbage arguments (non-string, null args, empty string, extra args, corrupt db, missing owner.json)",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "out('usage: node spirit/relay/dump/script.js [key <publicKey> | label <label>]');"
+        "quote": "const got = [said(W.root, ['roll']), said(W.root, ['key']), said(W.root, ['label'])];"
       },
       {
-        "sentence": "The setup and cleanup tests (seeding a scratch node.db, removing scratch roots) are not documented as tests.",
+        "sentence": "The 'no invite token printed' test is weak: the key verb with a token as key and the label verb with an invite label only show not-found; no member/invite relationship is exercised, and invites are never reachable through any verb",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "said(W.root, ['key', 'secret-token-1'])"
+      },
+      {
+        "sentence": "Main-script entry (isStarted) and process.exitCode path are untested and undocumented; the doc speaks only of run()",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "process.exitCode = run(spirit.runRoot, process.argv.slice(2), console.log);"
+      },
+      {
+        "sentence": "The owner marking depends on auth.loadOwner, with no test for a missing or invalid owner.json and no doc of that dependency; busy_timeout also undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return auth.loadOwner(rootDir);"
+      },
+      {
+        "sentence": "The test's 'no node.db' check does not verify message text; the 'scratch roots removed' test is a cleanup step rather than a behaviour test and is undocumented",
         "severity": 0.2,
-        "confidence": 0.6,
+        "confidence": 0.4,
         "quote": "the scratch roots are removed at the end"
-      },
-      {
-        "sentence": "The doc says the setup seeds 12 crowd members, one solo and the owner, but the test also seeds m-andy; the test title is inaccurate too.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "s.members.put({ publicKey: key('m-andy'), publicLabel: 'andy'"
-      },
-      {
-        "sentence": "Errors raised when the database file exists but is corrupt or has the wrong schema are never provoked by a test.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "db.prepare('SELECT COUNT(*) AS n FROM invites').get().n"
-      },
-      {
-        "sentence": "The token test is weak: it checks no command prints a token but never looks up a label matching an invite; this is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "said(W.root, ['label', 'ann'])"
-      },
-      {
-        "sentence": "The doc says the database is opened read-only, but the script opens it read-write; read-only-ness is only checked byte for byte.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const db = new sqlite.DatabaseSync(file);"
-      },
-      {
-        "sentence": "The helpers ownerKeyOf and shown are reachable through run but are not documented.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "function ownerKeyOf(rootDir) {"
-      },
-      {
-        "sentence": "The doc says the database's label is publicLabel in the test setup, but the script reads m.label; the mapping is untested and undocumented.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "publicLabel: 'crowd'"
       }
     ]
   }

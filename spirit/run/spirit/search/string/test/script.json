@@ -1189,47 +1189,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "af5ea7e366683ea55a7fdec8827374e6dd17a43399463cfba208f292c0b21fee",
+    "hash": "006ea011d836dbf8a24f43400e40c2fb9cad30fb1e8b1881e3d3669b8dc86bdf",
     "head": {
       "job": "gaps",
-      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
-      "provider": "Unsloth Studio",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797455469730,
-      "executionTime": 228313,
-      "tokensIn": 17550,
-      "tokensOut": 10209
+      "startTime": 1797703248531,
+      "executionTime": 48791,
+      "tokensIn": 26470,
+      "tokensOut": 3649
     },
     "gaps": [
       {
-        "sentence": "the facts list tests like 'it leaves no temp folder behind' and 'it leaves no process behind' which are not in the test file",
-        "severity": 0.7,
-        "confidence": 1,
-        "quote": "\"it leaves no temp folder behind\""
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that do not appear in the test file, so facts and test disagree. The doc mentions none of them.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
       },
       {
-        "sentence": "the test 'a case miss alone keeps an exact match all but 1.0, never above another match' is not documented in the spec",
-        "severity": 0.2,
-        "confidence": 1,
-        "quote": "test.run('a case miss alone keeps an exact match all but 1.0, never above another match'"
+        "sentence": "The doc never names the exposed function probabilityStringMatch, its signature, or the module.exports shape. It only talks about the module in general terms.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "How likely two strings mean the same thing, as a number from 0 to 1"
       },
       {
-        "sentence": "the doc claims the test must try to break things that are not actually tested in the test file",
-        "severity": 0.8,
-        "confidence": 1,
-        "quote": "A weight change that lets order outweigh distance"
+        "sentence": "The doc claims the page load lands at spirit.required.spirit.search.string. The test only checks the object that runAsPage returns and never that path.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "In a page alike: at `spirit.required.spirit.search.string`, leaking no name."
       },
       {
-        "sentence": "the doc contains a typo 'spirit.required.spirit.search.string' instead of the correct requireScript mechanism",
+        "sentence": "No test calls the function with garbage string arguments, and the doc does not say so. Missing cases are separator-only strings, combining marks only, regex characters, very long strings, surrogates and NaN/Symbol. Only wrong types are tried.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const got = [p(1, '1'), p('1', 1), p(null, 'a'), p('a', undefined), p({}, '[object Object]'), p(['a'], 'a')];"
+      },
+      {
+        "sentence": "The signal weights, the match ranks 0-3, the not-found fallback (FACTOR 0.5 with edit distance and shared letters), and the separator handling are reachable behaviour. The doc does not describe them and the tests only check orderings, not values.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var FACTOR = 0.5;"
+      },
+      {
+        "sentence": "The swap-symmetry test uses only 5 pairs, all of different lengths. When A and B have equal length, the 'shorter' choice falls to A, so the result could depend on argument order. This is untested and the doc says nothing about it.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "const pairs = [['relay', 'relay server'], ['desk', 'desk server'], ['alpha beta', 'beta alpha gamma'], ['reLay', 'Relay box'], ['café', 'my cafe']];"
+      },
+      {
+        "sentence": "The rank-3 path (only some query tokens found) and the token-match fallback in caseMisses are reachable but poorly tested. Tests give only ordering for a single pair, and no test covers case misses on a token-only match.",
         "severity": 0.3,
-        "confidence": 0.9,
-        "quote": "at spirit.required.spirit.search.string"
+        "confidence": 0.4,
+        "quote": "var words = tokens(longer);"
       },
       {
-        "sentence": "the doc describes the function's behavior but does not explicitly name the exported function 'probabilityStringMatch'",
-        "severity": 0.1,
-        "confidence": 0.8,
-        "quote": "module.exports = { probabilityStringMatch: probabilityStringMatch };"
+        "sentence": "caseMisses returns 0 when lowercasing changes the string length (e.g. 'İ'). Case folding is also applied to the original strings, not the accent-folded ones. Neither behaviour is documented or tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (ll.length !== longer.length || sl.length !== shorter.length) return 0;"
+      },
+      {
+        "sentence": "There are defensive branches that look dead or nearly unreachable: `queryTokens[i] &&` is always truthy, the clamping in graded, the `!q || !l` check in coverage, and `total > 0`. None is marked for removal in the doc.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (queryTokens[i] && label.indexOf(queryTokens[i]) !== -1) return true;"
+      },
+      {
+        "sentence": "The doc says closer lengths rank higher and that no weight change may let order outweigh distance. Each is checked with one or two pairs only, so the tests are sloppy and the doc does not admit it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const a = p('alpha beta', 'beta alpha zz');"
+      },
+      {
+        "sentence": "The 'no letter shared gives 0' claim is tested with only 3 ASCII pairs. Accent-only or separator-only differences, and queries made only of separators, are not tested.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "const got = [p('cat', 'ouse'), p('abc', 'xyz'), p('ab', 'xy')];"
+      },
+      {
+        "sentence": "The doc says the empty string once scored as a prefix of everything. The test checks only three empty-string pairs. It does not check separator-only or whitespace-only strings, which also give an empty token list.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "const got = [p('', 'x'), p('x', ''), p('', 'relay server')];"
+      },
+      {
+        "sentence": "The doc says a case miss costs 0.000001 and 'nothing more'. The test checks only ASCII, one case position, and prefix matches. Multiple matching positions and clamping at 0 are not tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (Math.abs(one - 0.000001) < 1e-12 && Math.abs(two - 0.000002) < 1e-12) || false;"
       }
     ]
   }

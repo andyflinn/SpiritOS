@@ -672,95 +672,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "5351b22841f274cebde60dbae5c3bb80b380a87bb890c4ba6e52538977bb4fe0",
+    "hash": "5c542f866efc0c4788110ea433dcc097fd3cca0620ff7721e1f30cd2cc3db653",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797454676174,
-      "executionTime": 37599,
-      "tokensIn": 10964,
-      "tokensOut": 2626
+      "startTime": 1797702768524,
+      "executionTime": 30619,
+      "tokensIn": 12368,
+      "tokensOut": 1426
     },
     "gaps": [
       {
-        "sentence": "The doc says the branch's `verbs` table holds each verb's arguments as spirit.type rules. The script's `verbs` is a flat array of names with no arguments, so the doc and the test's argument-based checks do not match the script.",
-        "severity": 0.8,
-        "confidence": 0.6,
-        "quote": "verbs: ['post', 'reply', 'stream', 'face.answer', ..."
-      },
-      {
-        "sentence": "Many exposed items are not documented at all: the camelCase aliases (faceAnswer, joinConfirm, removePeer, relayLabel), listener, remote, subscribe, unsubscribe, replies, verb and verbs. The doc names only the verbs table and the client.",
+        "sentence": "Facts list many exposed items (faceAnswer, faceCall, joinConfirm, relayLabel, removePeer, listener, remote, replies, subscribe, unsubscribe, verb, verbs) that the script does not declare and the doc never mentions. They are camelCase aliases or helpers, not covered by any test or doc line.",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "spirit.relay.listener / spirit.relay.remote / spirit.relay.subscribe / spirit.relay.unsubscribe / spirit.relay.replies / spirit.relay.verb"
+        "quote": "spirit.relay.faceAnswer ... spirit.relay.listener, spirit.relay.remote, spirit.relay.subscribe, spirit.relay.unsubscribe, spirit.relay.replies"
       },
       {
-        "sentence": "No test calls any verb with garbage arguments (wrong types, unknown arguments, malformed bodies). Every call uses `{}`, and the upload sends the body 'x'. The doc does not note this gap.",
+        "sentence": "Spec says 'Called with no arguments' every required verb is refused 400, but the test only calls with {} and never with garbage or wrongly typed arguments.",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "await ask(W.relay.base, name, {})"
+        "quote": "let r = await ask(W.relay.base, name, {});"
       },
       {
-        "sentence": "The doc does not mention the three framework tests that run for this script (nothing new in the run folder, no temp folder left, no process left). They are in facts but not in the test file, and the doc does not say they are inherited.",
+        "sentence": "No test exercises any verb's success path or behaviour. They are only called with empty args to check they exist and are refused. The doc does not say the tests are shallow.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "every verb it declares is a verb at the relay's one door"
+      },
+      {
+        "sentence": "The doc does not list the 24 verbs or their purposes (post, reply, stream, face.*, card, claim, join, search, rename, invite, revoke, config, debug, monitor, relay.label). Arguments are only said to be read from the script, so a reader cannot tell what each verb does.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "quote": "verbs: ['post', 'reply', 'stream', 'face.answer', ... 'relay.label']"
       },
       {
-        "sentence": "The 'required argument refused 400' check only runs each verb with empty args. It never checks that a verb works when given valid arguments. The doc does not admit that no verb's behaviour is tested, only its presence at the door.",
-        "severity": 0.6,
-        "confidence": 0.5,
-        "quote": "return !!r && r.status === 400 && !!r.body && r.body.code === 'bad-request'"
-      },
-      {
-        "sentence": "The 'declared verb is at the door' check passes on any nonzero status other than no-such-verb. A 500 or crash counts as success. The doc's 'never no-such-verb' hides how weak this is.",
+        "sentence": "The test file contains tests listed in facts (leaves nothing new in run folder, no temp folder, no process behind, no fixed timer sleeps) that are absent from the test file shown, and the doc does not mention them.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "if (!r.status || noVerb(r)) return false;"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The verbs the relay mounts are only compared with the declared verbs by key names. The mounting is done with a Proxy stub that returns no-op functions, so handler wiring is never exercised. The doc does not mention this.",
+        "sentence": "The doc says each argument is checked as a spirit.type, but the test only checks that isValid(defaultValue()) is true. It does not check that isValid rejects bad values.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "T.isValid(T.defaultValue()) === true"
+      },
+      {
+        "sentence": "The 'relay.label' verb yields the exposed path spirit.relay.relay.label, an odd doubled name. It is undocumented and untested beyond existence.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'relay.label'"
+      },
+      {
+        "sentence": "The 400 refusal test is weak: it only checks that the refusal names one required argument, not that missing each one is refused. The weakness is undocumented.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "const hand = new Proxy({}, { get: function () { return function () { return function () {}; }; } });"
+        "quote": "required(verbs[v]).indexOf(r.body.argument) !== -1"
       },
       {
-        "sentence": "The doc claims the fs watcher never marks spirit.relay as a branch when !IS_RELAY. The test only calls the verbs on a node and does not check the watcher or branch registration.",
+        "sentence": "The doc says a node answers 'no such verb', but the test only checks that the status is 400 and the error text matches /no such verb/. It does not check the code field, unlike the relay test, which uses code 'no-such-verb'.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "r.status === 400 && r.body && /no such verb/.test(String(r.body.error || ''))"
+      },
+      {
+        "sentence": "The doc claims the fs watcher never marks spirit.relay as a branch on a node. The test only calls verbs at the node's door and does not check the watcher or the branch registration.",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "the fs watcher, when !spirit.IS_RELAY, will never mark spirit.relay as a branch"
       },
       {
-        "sentence": "Later tests depend on state (W.at) from an earlier test, so they are order-coupled. If the earlier test fails early, W.at is incomplete and the later ones fail. The doc does not mention this.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const r = W.at[v]; return !!r && r.status === 400"
-      },
-      {
-        "sentence": "The doc says the verbs 'face', 'face.login' and 'debug' (and others) are reachable. It does not describe what any verb does, and none of them have per-verb tests or doc lines.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "'face.login', 'face.logout', 'card', 'claim', 'join', 'join.confirm', 'face', 'search'"
-      },
-      {
-        "sentence": "The node check matches the text 'no such verb' with status 400. The relay check uses the code 'no-such-verb'. The two refusal shapes differ, and the doc calls both simply 'no such verb'.",
+        "sentence": "The 'never refused for an argument' check passes whenever body.argument is absent, so a refusal for another reason also passes. The test is loose, and the doc does not say so.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "r.status === 400 && r.body && /no such verb/.test(String(r.body.error || ''))"
+        "quote": "!(r.body && r.body.argument)"
       },
       {
-        "sentence": "The script loads the client by a relative `require('../script.js')` and also calls `window.spirit.requireScript`, a browser branch. The doc and tests only cover the node and Chrome-less path, and the browser path is not documented or tested.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "else window.spirit.requireScript('spirit/relay/client/script.js')"
-      },
-      {
-        "sentence": "The test that checks the client sits at spirit.relay.client compares only object identity. It does not check that the client's own verbs match those of the branch.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "W.branch.client === S.relay.client"
+        "sentence": "The doc references goal/box numbers that cannot be verified from the script or test. The browser flag in facts is true, but the doc and test never address browser behaviour.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "goal/G49.25, box v25"
       }
     ]
   }

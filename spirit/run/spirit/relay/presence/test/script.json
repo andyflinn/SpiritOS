@@ -572,101 +572,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "3348234fba70e712888aae97194c1b2cf60dd4b76425eaa70c4b979044ef331f",
+    "hash": "e9756478cfb4d12bbfcabe1b895b919d0d436fe02dbcc1ae27be3e694615fee9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797454550491,
-      "executionTime": 31618,
-      "tokensIn": 11825,
-      "tokensOut": 1514
+      "startTime": 1797702693725,
+      "executionTime": 30764,
+      "tokensIn": 12562,
+      "tokensOut": 1502
     },
     "gaps": [
       {
-        "sentence": "No test calls registry functions with garbage arguments (non-string ids, non-function keep/spare, non-object opts, NaN n for evictIdlest)",
+        "sentence": "No test passes garbage arguments (non-string ids, non-function sinks, NaN or negative n, non-numeric perMin) to the registry functions.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "function evictIdlest(n, spare, lastActive) {"
+        "quote": "function connect(id, sink, always) {\n    if (!id || !sink) return { ok: false, status: 403 };"
       },
       {
-        "sentence": "The rate-limit counts refused/full attempts: rateOk is consumed before the full check, so a 503 refusal burns a rate slot; undocumented and untested",
+        "sentence": "The evictIdlest test does not cover the default spare and lastActive arguments, n of 0 or negative or non-integer, or tie ordering. The doc does not note this thin coverage.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (!rateOk(id)) return { ok: false, status: 429 };"
+        "quote": "var keep = typeof spare === 'function' ? spare : function () { return false; };"
       },
       {
-        "sentence": "evictIdlest tests do not verify the 'later of last activity and open' rule precisely, the n clamp (n|0, negatives), nor default no-spare/no-lastActive behavior; spec claim only partly verified",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": ".slice(0, Math.max(0, n | 0))"
-      },
-      {
-        "sentence": "Spec says the test must break 'a dead sink kept present forever' but send() with a throwing sink returns false and leaves the dead sink present; send never drops it, untested and undocumented",
+        "sentence": "The test for a dead sink that never takes a write only covers broadcast. It does not cover send to a sink that throws, which returns false but leaves the id present, so the relay keeps lying. The doc names this risk under 'What its test must try to break' but nothing tests it.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "return write(sinks[id], event, data);"
+        "quote": "function send(id, event, data) {\n    return write(sinks[id], event, data);"
       },
       {
-        "sentence": "A test is titled 'a reconnect needs no room' but the sloppy check only asserts ok flags and present length; the same-sink reconnect (replaced false, no close of the same sink) path is untested and undocumented",
+        "sentence": "The returned fields allowed() and perMin are exposed on the registry but not documented. The doc does not mention allowed(), full() or perMin as public API. Only the tests touch them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "allowed: function () { return allowed; },\n    full: full,"
+      },
+      {
+        "sentence": "The evictIdlest test's lastActive function is only ever nonzero for 'a', so the 'later of last activity and open' rule is barely tested. Whether openedAt beats an older activity is never checked.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "if (old && old !== sink) close(old);"
+        "quote": "function since(id) { return Math.max(active(id) || 0, openedAt[id] || 0); }"
       },
       {
-        "sentence": "goingAway: the test checks only the retry line; the backInMs argument defaults and the sink-closing behavior depend on sayGoingAway, which is not documented here; test does not check a sink that throws",
+        "sentence": "A broadcast to a dead sink deletes it silently without closing it. The doc says only 'dropping', and the test does not check that the dead sink is not closed.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "else { delete sinks[id]; delete openedAt[id]; }"
+      },
+      {
+        "sentence": "The doc says the registry closes all members on goingAway, but the script never closes the sinks itself. It relies on sayGoingAway in streamSink, and the doc lacks detail on that dependency, which is only tested indirectly.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "var told = sayGoingAway(Object.keys(sinks).map(function (id) { return sinks[id]; }), backInMs);"
       },
       {
-        "sentence": "The exposed members allowed(), full(), perMin and the opts (now, perMin, allowed, others) are not all documented as API; allowed() and full() are only touched incidentally, the 'others' returning falsy fallback is untested",
+        "sentence": "The case where the same sink is connected twice (replaced false, not closed) is untested and undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "allowed: function () { return allowed; },"
+        "quote": "if (old && old !== sink) close(old);"
       },
       {
-        "sentence": "The write/close helpers silently swallow errors and accept sinks lacking write/close; the swallowing of close errors and a sink without write function are not tested or documented (only throwing close covered)",
+        "sentence": "The sink writing and closing contract is not documented: a sink without write or close is silently ignored. The doc says only 'a sink is anything with write and close', and no test passes a sink without those functions.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (!sink || typeof sink.write !== 'function') return false;"
+        "quote": "if (!sink || typeof sink.close !== 'function') return;"
       },
       {
-        "sentence": "Spec does not document that disconnect of a sink with a mismatched id returns false, nor that disconnect does not close the sink",
+        "sentence": "The doc claims a refusal is never a drop and that a reconnect needs no room. The test for a reconnect never checks a replacement at full capacity with a different sink on the same id, and the rate limit's effect on the 429 vs 503 order is untested.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "if (sink && sinks[id] !== sink) return false;"
+        "quote": "if (!rateOk(id)) return { ok: false, status: 429 };"
       },
       {
-        "sentence": "Spec claims the 503 answer carries `full`; also says 'refusal never a drop', but evictIdlest/setAllowed lowering below the current count are untested; setAllowed lowering does not drop anyone, unverified",
+        "sentence": "A refused connect (403, 429, 503) still consumes rate quota. A 503 refusal counts as a hit, which is undocumented and untested.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "function setAllowed(n) {"
+        "quote": "if (!rateOk(id)) return { ok: false, status: 429 };\n    var old = sinks[id];"
       },
       {
-        "sentence": "Test for broadcast only checks counts; dead sink also removed from openedAt, and the broadcast data/format and closing of dropped sink are not verified (dropped sink is not closed)",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "else { delete sinks[id]; delete openedAt[id]; }"
-      },
-      {
-        "sentence": "Facts list generic tests (run folder, temp folder, process) not covered in the spec; the spec does not mention them",
+        "sentence": "The doc lacks the 'replaced' field in the result and the 'full' flag only partly. The test checks replaced but the doc does not mention it.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "it leaves no process behind"
+        "quote": "replaced: !!(old && old !== sink)"
       },
       {
-        "sentence": "Hits pruning/memory: hits entries for ids are never cleaned except reset; the hits array grows unbounded per id across ids, undocumented",
+        "sentence": "The test file has no test for the 'others' function returning a falsy value, or for allowed of 0.",
         "severity": 0.2,
         "confidence": 0.2,
-        "quote": "hits[id] = seen;"
-      },
-      {
-        "sentence": "Spec claim about 'Andy' quote and goal references cannot be verified by tests; the claim of 'its own test' rule isn't verified",
-        "severity": 0.1,
-        "confidence": 0.2,
-        "quote": "Andy: *\"shedding longest-idle connections\"*"
+        "quote": "function full() { return Object.keys(sinks).length + (others() || 0) >= allowed; }"
       }
     ]
   }

@@ -440,113 +440,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9c8f7a997f4810718ab8b0e865f806cbc76324072bdfcc0ff2794675cedef632",
+    "hash": "f2e14c3fb9b45424c1d33e21994064bb28e4220dfad59d1056c0b2ac4a602aba",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660267015,
-      "executionTime": 42078,
-      "tokensIn": 10560,
-      "tokensOut": 3282
+      "startTime": 1797705910796,
+      "executionTime": 40039,
+      "tokensIn": 10509,
+      "tokensOut": 2968
     },
     "gaps": [
       {
-        "sentence": "The doc says 'Two planted node scripts' in spirit/zzglobal/, but the test plants three (leaky, clean, ownTemp), and its own title says 'three scripts'. The doc is inconsistent with the test.",
-        "severity": 0.3,
+        "sentence": "The doc never says which scripts the global-object check skips (page scripts, non-spirit paths, underTest files, NODE_NEVER_LOADED, vendored files). No test covers any of these skips.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "Two planted node scripts in `spirit/zzglobal/`: `leaky.js`"
+        "quote": "if (!mr.page && /^spirit\\/.+\\.js$/.test(rel) && !underTest(rel) && NODE_NEVER_LOADED.indexOf(rel) === -1 && !isVendored(rel))"
       },
       {
-        "sentence": "The process.* leak branch is never exercised by any test, and the doc only vaguely mentions 'process'. The planted leaky script only assigns onto global.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": ".concat((r.p || []).filter(function (n) { return assigns('process', n); }).map(function (n) { return 'process.' + n; }))"
-      },
-      {
-        "sentence": "The skip conditions of the global check are undocumented and untested: mr.page, underTest, NODE_NEVER_LOADED (the server scripts) and VENDORED_FOLDERS. The doc says nothing about which scripts are exempt.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (!mr.page && /^spirit\\/.+\\.js$/.test(rel) && !underTest(rel) && NODE_NEVER_LOADED.indexOf(rel) === -1 && !VENDORED_FOLDERS.holds(rel))"
-      },
-      {
-        "sentence": "The TEMP_DOOR exemption (tempFolder and headLessChrome test scripts) and the spirit/ path restriction on the temp check are undocumented and untested.",
+        "sentence": "The TEMP_DOOR exemption (tempFolder, its test, and headLessChrome test) is neither documented nor tested. Likewise the vendored exemption on the temp check.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "TEMP_DOOR.indexOf(rel) === -1"
       },
       {
-        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file, and the doc does not mention them. The facts and the test file do not match.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder"
+        "sentence": "The script detects leaks onto `process` and via defineProperty, bracket assignment and globalThis. The doc and tests only cover `global.zzLeaked = 1`, so the process.* leak path, defineProperty, bracket and globalThis forms are untested and undocumented.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "(r.p || []).filter(function (n) { return assigns('process', n); }).map(function (n) { return 'process.' + n; })"
       },
       {
-        "sentence": "The temp check only matches a literal 'tmpdir(' call. It misses aliased calls, mkdtemp and a hard-coded '/tmp'. The doc claims 'nothing else builds a temp path', which is broader than what is checked, and the weakness is not documented. The test covers a single os.tmpdir() case.",
+        "sentence": "`readSource` is defined and never used, so it is dead code. The doc does not mark it for removal.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\\r\\n?/g, '\\n'); }"
+      },
+      {
+        "sentence": "The facts list tests (leaves nothing new in the run folder, leaves no temp folder behind, leaves no process behind, no test sleeps on a fixed timer) that are not in the test file or the doc. The facts and the test file do not match.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "return !/\\btmpdir\\s*\\(/.test(src) || false;"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The leak detection is a regex over comment-stripped source. It handles global/globalThis assignment, bracket assignment and defineProperty, but only the plain `global.x =` form is tested. The comment stripping and the other forms are untested, and the heuristic is undocumented.",
+        "sentence": "The exports test is sloppy: it only checks types, and `forbids` is an always-empty array (FORBIDS_NAMES). The doc does not mention this, and `appliesTo` is never tested against any path.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "defineProperty\\s*\\(\\s*(' + on + ')\\s*,\\s*[\\'\"]' + e + '[\\'\"]"
+        "quote": "Array.isArray(RULE.forbids) && typeof RULE.checks === 'function'"
       },
       {
-        "sentence": "The failure paths (no node, file copy fails, load fails, null result) make the check red, which is the `|| false` path. None of them are provoked by a test or documented. errText is returned but never used.",
-        "severity": 0.4,
+        "sentence": "The failure path (no node, load error, null result) makes the global check fail silently. No test provokes it, and the doc does not mention it.",
+        "severity": 0.5,
         "confidence": 0.5,
         "quote": "if (!r) return null;"
       },
       {
-        "sentence": "appliesTo always returns true and ignores its argument. This is untested beyond typeof, and the doc does not say it applies to everything.",
-        "severity": 0.3,
+        "sentence": "No test calls the module with garbage arguments, such as no script path, a non-file, or missing tools. checks silently does nothing when arg or full is empty, and this is undocumented.",
+        "severity": 0.4,
         "confidence": 0.5,
+        "quote": "if (arg && full) oneFile();"
+      },
+      {
+        "sentence": "The temp check is a bare regex on `tmpdir(`. It misses mkdtemp, '/tmp' literals and an aliased tmpdir, and the doc does not admit this weakness. The tests plant only os.tmpdir().",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return !/\\btmpdir\\s*\\(/.test(src) || false;"
+      },
+      {
+        "sentence": "The leak detection reads the source with a regex after stripping comments. It misses Object.assign(global, ...) and mis-strips '//' inside strings. This is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "replace(/(^|[^:\\'\"])\\/\\/.*$/gm, '$1')"
+      },
+      {
+        "sentence": "The doc claims the planter puts the tree back at suite's end, and that the checks were moved from the old general module (191 checks). No test verifies either claim.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "which puts it back at the suite's end"
+      },
+      {
+        "sentence": "`appliesTo` always returns true and ignores its argument. The doc never says the module applies to every script.",
+        "severity": 0.2,
+        "confidence": 0.4,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "The shape test checks only types, not behaviour. No test calls checks with garbage arguments (no scriptPath, a nonexistent file, a non-string, missing tools), and the doc is silent on this.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "typeof RULE.checks === 'function'"
-      },
-      {
-        "sentence": "There is dead code in the script: readSource is defined and never used, and ARGS and `n.run || n.root` fallbacks are only partly used. The doc does not mark them for removal.",
+        "sentence": "The leak tests check only that the check is red under the right script. They never check that the leaked name (zzLeaked) is the one reported.",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\\r\\n?/g, '\\n'); }"
+        "confidence": 0.3,
+        "quote": "return (!!l && l.red && l.script.indexOf(LEAKY) !== -1) || false;"
       },
       {
-        "sentence": "The global check copies the script under test into the node's run tree, overwriting a differing file there. This side effect is not documented, and it is not tested apart from the planted files.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "fs.mkdirSync(path.dirname(there), { recursive: true }); fs.writeFileSync(there, mine);"
-      },
-      {
-        "sentence": "The forbids list is an always-empty array. The doc and test do not state that it is empty; the test only checks Array.isArray.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "const FORBIDS_NAMES = [];"
-      },
-      {
-        "sentence": "The doc claims the planter 'puts it back at the suite's end', and that own false means the module starts no node. No test in this file verifies either claim. The only check is the own === false flag.",
+        "sentence": "The doc does not mention the script's fallback for finding the node run folder, which uses n.run or n.root/spirit/run. It also leaves out that the script copies the file into the node's tree before loading it. Neither is tested.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "the scripts are planted in that tree through the planter, which puts it back at the suite's end"
+        "confidence": 0.3,
+        "quote": "const run = n ? n.run || (n.root ? path.join(n.root, 'spirit', 'run') : '') : '';"
       },
       {
-        "sentence": "The green tests only assert 'not red'. They do not check that the check ran, because a null line yields false but a different green line is accepted. They are weak, and nothing in the doc says so.",
+        "sentence": "The doc does not give the test severities or time limits, such as the 0.7 and 0.4 severities and the slow and quick limits the script's checks use.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "return (!!l && !l.red) || false;"
-      },
-      {
-        "sentence": "The facts list many required modules (headlessbrowser, server verbs, types and others) that the script itself does not require. The script only requires moduleRules, path, testicle/loadProbe and fs. The requires in the facts therefore do not match the script.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const LOAD = SPIRIT.requireScript('spirit/testicle/loadProbe/script.js');"
+        "quote": "0.7, async function () {"
       }
     ]
   }

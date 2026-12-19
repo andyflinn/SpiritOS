@@ -441,95 +441,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "be839c131325a245d19653804d4dc815f1bc43ff904b5762e662f7d573ab5a39",
+    "hash": "b62ba395d7942ba89190a2b9911014aeaf4a6b6209a3d30662a0b54fde362715",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797494974850,
-      "executionTime": 31600,
-      "tokensIn": 13465,
-      "tokensOut": 1616
+      "startTime": 1797706126200,
+      "executionTime": 33161,
+      "tokensIn": 12641,
+      "tokensOut": 1659
     },
     "gaps": [
       {
-        "sentence": "Doc claims the other titles (selector, list, row, detail placed by path, grants panel, no loose panel) are 'covered through these', but no test plants a tree and checks any of them; they are unverified",
+        "sentence": "Doc claims the other rule titles (selector, list, row, detail placed by path, grants panel, loose panel) are 'covered through these' but no test exercises them with planted trees; the planted trees have no detail, grants panel or selector draws list checks",
         "severity": 0.8,
         "confidence": 0.8,
         "quote": "The other titles of the module (each search's selector, list, row and detail placed by path, the grants panel, no loose panel beside the searches) stand on the same reading of the tree and are covered through these."
       },
       {
-        "sentence": "No test verifies 'each search's selector draws its own list.js' or 'makes no list of its own'; the first check also uses a contradictory condition (asked && viaAnswer) that looks sloppy",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "return !(asked && viaAnswer);"
+        "sentence": "Titles such as 'each search's selector draws its own list.js' and 'makes no list of its own' are never provoked red or green by any test",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "test.run('each search\\'s selector makes no list of its own', 0.4"
       },
       {
-        "sentence": "The doc does not mention the tests 'it hands out appliesTo, resource none, own false...', 'the planted repositories are git trees', nor the three generic leak tests (nothing new in run folder, no temp folder, no process left)",
+        "sentence": "The NO_DETAIL branch (icon, suite) and the 'detail placed by its path' rules are untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "const NO_DETAIL = ['icon', 'suite'];"
+      },
+      {
+        "sentence": "The grants panel, relay panel gone and astray job files rules are untested; planted trees lack grantsPanel so the rule would be red, never checked",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "the grants panel stands in the grant search, placed by its path"
+      },
+      {
+        "sentence": "Doc does not mention the rule 'the job list and its detail no longer stand in spirit/element/' nor the 'more than ten modules are read' check; no test covers them",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "more than ten modules are read"
+      },
+      {
+        "sentence": "Test file has tests (leaves nothing in run folder, no temp folder, no process, no sleeps) listed in facts that are not in the test file and not documented: a mismatch between facts and test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Test 'the planted repositories are git trees' is not documented in the spec",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "test.run('the planted repositories are git trees', 0.2"
+      },
+      {
+        "sentence": "Test 'it hands out appliesTo, resource none, own false, forbids and checks' (module interface) is not documented",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "it hands out appliesTo, its resource none, own false, its forbids and checks"
       },
       {
-        "sentence": "The planted trees never include a selector, so placed-by-path titles are red in every planted tree; the sloppy coverage is not documented",
+        "sentence": "No tests pass garbage arguments (non-string, null, undefined, nonexistent file) to appliesTo or checks; a missing file would make across() throw via readFileSync",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "function searches(side, names) { names.forEach(function (n) { plant(side, EL + n + '/script.js', MOD);"
+        "confidence": 0.6,
+        "quote": "const text = code(fs.readFileSync(path.join(RUN, rel), 'utf8'));"
       },
       {
-        "sentence": "Doc does not mention the 'more than ten modules are read' check (no-argument path); never tested, and the 'ten modules' threshold is untested",
+        "sentence": "Other document.* lookups (querySelector, getElementsByClassName etc.) in the across rule are only tested with getElementById; the code-stripping handling of block comments and strings is untested",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "test.run('more than ten modules are read', 0.2"
+        "quote": "const ACROSS = /\\bdocument\\s*\\.\\s*(getElementById|querySelectorAll|querySelector"
       },
       {
-        "sentence": "The title 'no module looks across the page' is only tested with getElementById; querySelector, querySelectorAll, getElementsBy* variants are untested, so test coverage is sloppy and undocumented",
+        "sentence": "The verdict helper swallows errors and returns null, and the fake T.over/T.run discard severity; the test would hide thrown errors; sloppy and undocumented",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "getElementById|querySelectorAll|querySelector|getElementsByClassName|getElementsByTagName|getElementsByName"
-      },
-      {
-        "sentence": "Verdict helper swallows errors and returns null; a missing title gives null, and 'false' expectations would not be distinguished from a crash only because strict equality; also the test replaces test.over, not documented. There are no garbage-argument tests (null, non-string paths, nonexistent file for checks)",
-        "severity": 0.5,
-        "confidence": 0.5,
+        "confidence": 0.4,
         "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
       },
       {
-        "sentence": "A nonexistent module path argument makes across() or fs.readFileSync possibly throw; untested garbage input; also the path-resolution branch with an absolute path is not tested",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "fs.existsSync(path.join(RUN, arg)) ? path.join(RUN, arg) : path.resolve(arg)"
-      },
-      {
-        "sentence": "Script has dead/unused code: required 'path' at top is unused, and the 'rel' of appliesTo; NAMES excludes 'script' ; `|| false` redundancy; not marked for removal",
+        "sentence": "The code() helper in folderRules is a crude comment stripper (regex) duplicated with a different implementation in listRowsOwnTheirPanel; undocumented, the duplicated logic is not tested; unused 'path' require at top and unused variables are dead code",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "const path = require('path');\n\nfunction appliesTo"
       },
       {
-        "sentence": "Facts lists 'exposed' empty while the script exports appliesTo/resource/own/forbids/checks; doc doesn't document the exports (own, forbids, resource) or the checks entry point's arguments",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
-      },
-      {
-        "sentence": "Doc says the searches branch tested with 'eight and seven searches' but the test also checks the contact relay row and the job-less tree; the doc is silent on grants panel/relay panel title and on 'job list and detail no longer in spirit/element' rules, which have no test",
+        "sentence": "Doc does not mention the no-argument mode versus argument mode (module-asked vs more than ten modules) fully; the 'more than ten' branch is untested; the case of a git-less tree errors with execFileSync",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "'the job list and its detail no longer stand in spirit/element/'"
+        "quote": "const TREE = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard']"
       },
       {
-        "sentence": "The test only checks appliesTo with few inputs, no garbage (null, undefined, numbers, backslashes), though script uses String(scriptPath || '')",
+        "sentence": "Doc does not state the exported module metadata, nor that checks is the sole entry combining two rule groups (folderRules, listRowsOwnTheirPanel)",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "RULE.appliesTo('') === false"
+        "quote": "[folderRules, listRowsOwnTheirPanel].forEach"
       },
       {
-        "sentence": "The facts tests list shows generic tests with red results (requires spirit.js first; script reaches another only through requireScript) that apply to this script (it uses require('../../../../script.js') and require('path')) – undocumented known failures",
-        "severity": 0.5,
+        "sentence": "Doc says test 'refuses a script outside the searches' but the test only checks one rule title; also the test for a single script does not check the folderRules narrowing by askedName (TARGETS)",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "require('../../../../script.js');"
+        "quote": "Given one script it judges that script alone"
       }
     ]
   }

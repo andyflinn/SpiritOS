@@ -555,155 +555,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "2540649a1331af33e46be63722a9f208822c09adc961f2f32537b9d7c8f7d8e6",
+    "hash": "a24a2ca0353b40804f70b4673d84dc070ebd68d418d11b0979e31b2ed41f7cde",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797456558368,
-      "executionTime": 49869,
-      "tokensIn": 11774,
-      "tokensOut": 2018
+      "startTime": 1797704011511,
+      "executionTime": 30936,
+      "tokensIn": 12471,
+      "tokensOut": 1444
     },
     "gaps": [
       {
-        "sentence": "The parser's retry: field, which overrides the wait, is neither tested nor documented.",
+        "sentence": "The doc does not document the POST behaviour: a body option (function or value) makes it a JSON POST with a Content-Type header. No test covers it.",
         "severity": 0.6,
-        "confidence": 0.9,
+        "confidence": 0.7,
+        "quote": "{ method: 'POST', body: JSON.stringify(body) }"
+      },
+      {
+        "sentence": "The server-sent 'retry:' field changes the backoff wait. It is neither documented nor tested, and parseChunk's retry bounds are untested.",
+        "severity": 0.6,
+        "confidence": 0.7,
         "quote": "if (typeof msg.retry === 'number') retryMs = msg.retry;"
       },
       {
-        "sentence": "POST mode, used when opts.body is set (JSON body, Content-Type header), is reachable through connect but is untested and undocumented.",
+        "sentence": "No test passes garbage arguments (no opts, no url, non-function callbacks, non-JSON or oversized refusal bodies, malformed retry values); the doc does not mention this.",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "body !== undefined ? { method: 'POST', body: JSON.stringify(body) } : {}"
-      },
-      {
-        "sentence": "The 'no fetch' path, taken when no fetch is available, is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "if (!doFetch) { scheduleRetry('no fetch'); return; }"
-      },
-      {
-        "sentence": "No test calls connect with garbage arguments (no url, null opts, non-function callbacks), and the doc does not say so.",
-        "severity": 0.5,
-        "confidence": 0.8,
+        "confidence": 0.6,
         "quote": "opts = opts || {};"
       },
       {
-        "sentence": "Refusal bodies longer than 2048 characters, or bodies that are not JSON, are dropped from the detail; this is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "if (raw.length <= MAX_REFUSAL_CHARS) said = JSON.parse(raw);"
+        "sentence": "A 'no fetch' path (no fetch implementation available) schedules a retry. It is neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!doFetch) { scheduleRetry('no fetch'); return; }"
       },
       {
-        "sentence": "Callback errors are swallowed by say(); this is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "try { fn(arg, detail); } catch (e) {  }"
-      },
-      {
-        "sentence": "The 'read failed' error path is only loosely asserted: the idle test accepts either 'read failed' or 'ended'.",
-        "severity": 0.4,
-        "confidence": 0.8,
+        "sentence": "The 'read failed' path, when a read throws, is not tested directly. The idle test accepts either 'read failed' or 'ended', so it is sloppy and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "/read failed|ended/.test(said.closes[0].reason)"
       },
       {
-        "sentence": "The idle wait duration (65 s default, opts.idleMs) is never tested and is not documented.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "var idleMs = opts.idleMs || IDLE_MS;"
-      },
-      {
-        "sentence": "Many options are undocumented: retryMs, idleMs, body, headers as an object, onOpen/onClose/onEvent, and the timer implementations.",
+        "sentence": "The refusal body limit (2048 chars), non-JSON bodies and non-string code/error fields are untested and undocumented.",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "var firstRetry = opts.retryMs || FIRST_RETRY_MS;"
+        "confidence": 0.6,
+        "quote": "if (raw.length <= MAX_REFUSAL_CHARS) said = JSON.parse(raw);"
       },
       {
-        "sentence": "Retry-After values outside 0–3600 s are ignored; this is untested.",
-        "severity": 0.3,
-        "confidence": 0.7,
+        "sentence": "The doc says the wait for a 429 is 'at least 20 s'. The test only checks >= 20000, and the Retry-After upper bound (<1 h) and invalid values are untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "if (after > 0 && after < 3600000) retryMs = after;"
       },
       {
-        "sentence": "Handling of CRLF event separators is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "buffer.split(/\\r?\\n\\r?\\n/)"
-      },
-      {
-        "sentence": "A chunk split across reads (buffer carry-over) is never tested.",
+        "sentence": "The return value of connect (the close handle) is documented only in passing. Idempotent close, and aborting the in-flight request, are untested; the test only checks that a due retry fetches nothing.",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "buffer = parts.pop();"
+        "confidence": 0.5,
+        "quote": "close: function () {\n      stopped = true;"
       },
       {
-        "sentence": "The ok response with no body path, refused with status 200, is untested.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "if (!res || !res.ok || !res.body) {"
-      },
-      {
-        "sentence": "The 429 test only checks for at least 20 s; the exact 20000 ms value and Math.max are not pinned, and the doc does not note this.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "return (said.timers[0] || {}).ms >= 20000 || false;"
-      },
-      {
-        "sentence": "The facts list three general tests (run folder, temp folder, process) as the script's own tests, but they are not in the test file.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "The doc claims 'a closed client that reconnects' is tried, but close during an open stream (the abort path) is never tested.",
+        "sentence": "Options (retryMs, idleMs, fetchImpl, timer injection) and their defaults (65 s idle) are not documented. The idle default and the idle timer reset by touch() are untested; the test replaces idleTimeoutImpl.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "if (controller) { try { controller.abort(); } catch (e) {  } }"
-      },
-      {
-        "sentence": "The doc claims each event comes 'with its name', but the default event name 'message' is untested.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "var event = 'message';"
-      },
-      {
-        "sentence": "The facts list the tests in a different order from the test file (the refusal test comes before the 'data lines' test).",
-        "severity": 0.1,
         "confidence": 0.5,
-        "quote": "\"title\": \"a refusal is said with its status, and the code and error of its JSON body\""
+        "quote": "var IDLE_MS = 65000;"
       },
       {
-        "sentence": "The doc's claim of half-open detection is only partly verified: the test calls the idle function by hand rather than checking that the timer is armed and renewed on each byte.",
+        "sentence": "parseChunk edge cases (CRLF separators, an event split across chunks, a colon-less field, a retry-only chunk, non-JSON data falling back to a string, a custom event name) are untested and undocumented. The chunk-split buffering is not tested either.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var parts = buffer.split(/\\r?\\n\\r?\\n/);"
+      },
+      {
+        "sentence": "Callback errors are swallowed (say). onEvent throwing and non-function callbacks are untested and undocumented.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "idleTimeoutImpl: function (fn) { idle = fn; return 1; }"
+        "quote": "try { fn(arg, detail); } catch (e) {  }"
       },
       {
-        "sentence": "A non-JSON data value falling back to a string is only indirectly tested and is not documented as a fallback.",
+        "sentence": "The jitter test uses random=0 and the backoff tests use random=1. The mid-range is untested, and the 'half and all' claim is checked at only one end.",
         "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "catch (e) { parsed = data.join('\\n'); }"
+        "confidence": 0.3,
+        "quote": "randomImpl: function () { return 0; }"
       },
       {
-        "sentence": "The doc says 'Retry-After waited', but the test only checks the first timer; the effect of Retry-After on the later backoff (doubling from it) is untested.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "if (after > 0 && after < 3600000) retryMs = after;"
-      },
-      {
-        "sentence": "The script requires '../script.js' without using it; this unused dependency is not flagged.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "require('../script.js');"
-      },
-      {
-        "sentence": "The 'unreachable' reason has a non-Error fallback branch that is untested.",
-        "severity": 0.1,
-        "confidence": 0.4,
-        "quote": "(e && e.message ? e.message : e)"
+        "sentence": "The doc is silent on tests that actually exist in the test file's facts (the run folder, temp folder and process checks, and the no-fixed-timer check). The test file also uses a fixed 50 ms settle timer, which violates the 'no test sleeps on a fixed timer' rule.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "setTimeout(r, 50)"
       }
     ]
   }

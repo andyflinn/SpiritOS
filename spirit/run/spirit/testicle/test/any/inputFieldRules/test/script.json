@@ -432,107 +432,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c305528af9d83cefc606fae74d3f00df38afa56a9a626ba321f06931aa31d438",
+    "hash": "1b2f3ec1a19b9260d21c9ecca5dfdc19f5c97592842a9695637e36984537fbfc",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660047199,
-      "executionTime": 39646,
-      "tokensIn": 9423,
-      "tokensOut": 3027
+      "startTime": 1797705479229,
+      "executionTime": 30694,
+      "tokensIn": 9501,
+      "tokensOut": 1693
     },
     "gaps": [
       {
-        "sentence": "The script registers a second rule, 'it requires, by its full path, the type file of every field it hands to fieldInput.attach'. The spec does not document it and no test exercises it. The test only looks up the first title.",
+        "sentence": "The second rule (requires list names the type file) is claimed in the doc but no test in the test file exercises it; the planted scripts are only checked against the first title",
         "severity": 0.7,
-        "confidence": 0.85,
-        "quote": "test.run('it requires, by its full path, the type file of every field it hands to fieldInput.attach', 0.4"
+        "confidence": 0.8,
+        "quote": "its requires list names, by its full path, the type file of every field it hands to fieldInput.attach"
       },
       {
-        "sentence": "The spec names two exempt relay files, but the test only plants spirit/script.js. The exemption of spirit/shell/seal/script.js is untested.",
+        "sentence": "The exemption for spirit/shell/seal/script.js is documented but never tested; only spirit/script.js is planted",
         "severity": 0.5,
         "confidence": 0.7,
         "quote": "const RELAY_SERVED = ['spirit/script.js', 'spirit/shell/seal/script.js'];"
       },
       {
-        "sentence": "The script also skips files that are tests (underTest), vendored folders, files outside spirit/*.js, and scripts that make no input. None of this is in the spec or the tests.",
+        "sentence": "The doc says the type file is under spirit/type/string/, but the script accepts any spirit/**/type/**/script.js path (e.g. spirit/type/number/...). The doc is untrue about the script.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "/^spirit\\/.+\\.js$/.test(rel) && !underTest(rel) && !VENDORED_FOLDERS.holds(rel) && inputsMade(full) > 0"
+        "confidence": 0.6,
+        "quote": "/^spirit\\/([A-Za-z][A-Za-z0-9]*\\/)*type(\\/[A-Za-z][A-Za-z0-9]*)+\\/script\\.js$/"
       },
       {
-        "sentence": "The input counting is undocumented and untested. It covers textarea, markup '<input' strings, and the NOT_A_FIELD exclusion of checkbox, radio, button, submit and hidden. The tests only use createElement('input').",
+        "sentence": "No test calls checks with garbage arguments (no path, nonexistent file, non-string path, missing tools)",
         "severity": 0.5,
-        "confidence": 0.65,
+        "confidence": 0.6,
+        "quote": "function checks(scriptPath, tools) {"
+      },
+      {
+        "sentence": "Several conditions that skip the rule are untested and undocumented: a script that already has its own test (underTest), vendored scripts, files that make no inputs, and paths outside spirit/*.js",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "!underTest(rel) && !isVendored(rel) && inputsMade(full) > 0"
+      },
+      {
+        "sentence": "Input detection is undocumented and untested: textarea, markup-string inputs, and the exclusion of checkbox/radio/button/submit/hidden inputs (NOT_A_FIELD)",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "const NOT_A_FIELD = /^<input\\b[^>]*\\btype\\s*=\\s*\\\\?[\"']?(checkbox|radio|button|submit|hidden)\\b/i;"
       },
       {
-        "sentence": "The spec says the type file must be under spirit/type/string/. The script accepts any spirit/.../type/.../script.js path (number, object and so on), so the doc claim is untrue about the script and the test never probes it.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "/^spirit\\/([A-Za-z][A-Za-z0-9]*\\/)*type(\\/[A-Za-z][A-Za-z0-9]*)+\\/script\\.js$/.test(rule[1])"
-      },
-      {
-        "sentence": "readSource is dead code, defined and never called. ARGS and the RUN/REPO resolution are also convoluted. The spec does not mark any of it for removal.",
-        "severity": 0.35,
-        "confidence": 0.6,
-        "quote": "function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\\r\\n?/g, '\\n'); }"
-      },
-      {
-        "sentence": "The verdict helper turns a thrown error or a missing title into null. The relay-exemption test asserts null, so it passes if the rule crashes or registers nothing. This sloppiness is not documented.",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
-      },
-      {
-        "sentence": "No test calls checks or appliesTo with garbage arguments: no scriptPath, a nonexistent file, a directory, non-string input or null tools. The 'arg && full' guard silently registers nothing.",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "if (arg && full) oneFile();"
-      },
-      {
-        "sentence": "The facts list tests that are absent from the test file: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer'. The spec does not mention them.",
+        "sentence": "appliesTo always returns true and is only checked for type; the doc and test never check its behaviour. Its unused scriptPath parameter is not documented.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "The interface test only checks typeof and the shape of the exports. It does not check that appliesTo(anything) returns true, which is not documented either.",
-        "severity": 0.3,
         "confidence": 0.5,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "The red and green cases are thin. There is no test for a mix of typed and untyped attaches, multiple fields, a field with no attach, a textarea, or a '?' optional rule suffix. This is not documented as a limit.",
+        "sentence": "The test for exports checks only types, not that forbids is empty or that appliesTo returns true. The sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Array.isArray(RULE.forbids) && typeof RULE.checks === 'function'"
+      },
+      {
+        "sentence": "The typedAttaches parser (nested parens, quotes, optional '?' suffix on rules) is undocumented and untested; the untyped count, the multiple-fields count comparison and the mixed case are never provoked",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "return (t.typed >= inputsMade(full) && t.untyped === 0) || false;"
       },
       {
-        "sentence": "FORBIDS_NAMES is an always-empty array, and the spec does not say what forbids means or that it is empty. The 'forbids' export is never exercised beyond Array.isArray.",
-        "severity": 0.25,
-        "confidence": 0.45,
-        "quote": "const FORBIDS_NAMES = [];"
+        "sentence": "The doc claims requires may be named directly or through a list it loads; the test never verifies this, and the code only relies on scriptsNamedIn",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "whether it is handed to spirit.requireScript directly or through a list it loads"
       },
       {
-        "sentence": "Path resolution tries the absolute path, the run folder and the repo root in that order. The spec does not document it and no test exercises the alternatives. Only the run-relative planted path is used.",
+        "sentence": "The doc does not mention the general/shared tests (no comment, leaves nothing in the run folder, no process, no sleeps) that cover this script, nor the test-file helpers",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The test's verdict helper swallows exceptions and returns null, so a crashing body looks like 'rule not run'; the relay test then passes for the wrong reason. The sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The path resolution of the argument (absolute, run-relative, repo-relative) and the fallback with no file are undocumented. The resolution code can be reached via the exported checks without documentation.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)])"
       },
       {
-        "sentence": "The module depends on moduleRules codeOf, which strips comments and strings, so attach calls in comments are ignored. This behaviour is not documented or tested.",
-        "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "return codeOf(t, false, true);"
-      },
-      {
-        "sentence": "The spec's claim that the 'rule makes no field check' for the relay page is checked only through a missing-title null. The spec does not say the rule must also not register any check. The 'other script is red' test does not verify that it is the typed-path rule that fails.",
-        "severity": 0.25,
+        "sentence": "The test claims 'a word of its own' is red, but the doc says it is handed 'text', and the test's keep case is not verified to belong to a type under spirit/type/string only; the doc/test wording differs on 'bare input' vs createElement. In addition, the doc's 'a bare input' is tested with createElement, not markup.",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "return (await verdict('one', other, RULE_TITLE)) === false;"
+        "quote": "Handed a planted `spirit/script.js` with a bare input, the rule makes no field check"
       }
     ]
   }

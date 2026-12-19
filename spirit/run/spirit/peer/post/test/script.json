@@ -562,125 +562,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "3032144588ab8c5aedc002a51ce62c5d513b57ed20ad5d39270998a48a771d0c",
+    "hash": "f6ad0ecaf803f385c79521fc8e4963448f6c6e7746eb104cdf7140b6043c45c8",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453834300,
-      "executionTime": 33578,
-      "tokensIn": 30746,
-      "tokensOut": 2057
+      "startTime": 1797701998188,
+      "executionTime": 47778,
+      "tokensIn": 31429,
+      "tokensOut": 3741
     },
     "gaps": [
       {
-        "sentence": "The doc is about 'no admitted mark' plus a few features, and does not describe createPeerPost's public API (post, onRequest, onReply, relayKey, claim, join, holdStreams, etc.). The exposed API is undocumented.",
-        "severity": 0.8,
-        "confidence": 0.8,
-        "quote": "var self = {\n    post: post,\n    onRequest: onRequest,\n    onReply: onReply,"
-      },
-      {
-        "sentence": "claim() and join() have no tests and no doc, even though they are reachable and handle sealed first-contact flows with relays",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "function claim(relayUrl, name, invite, inviteLabel, known) {"
-      },
-      {
-        "sentence": "onRequest (inbound handling: unsealed refusal, replay, door/judge, rate floor, arrival) is untested and undocumented",
+        "sentence": "The doc never describes onRequest. It covers unsealed refusal, will-not-open, replay verdicts, the unknown-sender floor, door/judge and the card answer. Only two receipt-refusal notes are tested, both through a card ask, so the rest is untested and undocumented.",
         "severity": 0.7,
         "confidence": 0.7,
         "quote": "function onRequest(relayUrl, body) {"
       },
       {
-        "sentence": "The unknown-sender rate floor (6 per minute, 64 KB per minute) is untested and undocumented",
-        "severity": 0.6,
+        "sentence": "claim and join are exposed and carry a security-relevant guard (the 'first-contact' or pinned-key requirement). They have no test and no doc.",
+        "severity": 0.65,
         "confidence": 0.7,
-        "quote": "var UNKNOWN_PER_MIN = 6;"
+        "quote": "'claim needs to know whether this relay is already pinned: pass '"
       },
       {
-        "sentence": "Presence/stream functions (holdStreams, startStreams, heard, relaysNaming, relaysHeld, relayStatus, handOverCardEverywhere) and the refusal/unseat logic are untested and undocumented",
+        "sentence": "holdStreams, startStreams, heard, relaysNaming, relaysHeld, relayStatus, handOverCardEverywhere, the refusal and unseat logic, and arrived/outstanding/servicesOf/labelOf/ownerLabelOf/ownerKeyOf are exposed. None has a test or doc line.",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "holdStreams: function (presenceOpts) {"
       },
       {
-        "sentence": "No test calls post, onRequest, onReply or other functions with garbage arguments (null toKey, non-string text, malformed bodies, bad signatures)",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "if (typeof text !== 'string' || !text) {"
-      },
-      {
-        "sentence": "The queue, retry/backoff, park and persistence logic (store restore, persistPair) is untested and undocumented",
+        "sentence": "onReply, settle and sealed-answer opening are exposed and have no direct test or doc line. Receipt verification, the too-late note and the relayed-failure path are all unverified.",
         "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "function afterAttempt(seq, hash, answer) {"
+        "confidence": 0.65,
+        "quote": "function onReply(body) {\n    if (!body || !body.hash || !body.from || !body.sig) return false;"
       },
       {
-        "sentence": "Sealing and unsealing, stale-card retry (askAgain, will-not-open) and the 428 no-cipher-key path are untested apart from one case, and undocumented",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "function staleCard(answer, sealKey) {"
+        "sentence": "No test calls the script with garbage arguments. Missing 'to', empty or non-string text, a malformed body and bad signatures in onRequest/onReply are not tested. The 400 'to required' and 'text required' paths are unprovoked.",
+        "severity": 0.55,
+        "confidence": 0.65,
+        "quote": "if (!toKey) return Promise.resolve({ ok: false, status: 400, error: 'to required' });"
       },
       {
-        "sentence": "The error paths (400 to/text required, 503 queueFull, 413 too big to tunnel, 403 not-a-sender refusal) are not provoked by any test and the doc does not mention them",
+        "sentence": "The persistence and restore path (store.queue, store.backoff, store.replay) is reachable through opts.store. It is neither tested nor documented.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "error: 'this node has too much waiting to send',"
+        "quote": "store.queue.all().forEach(function (row) {"
       },
       {
-        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, and neither the test file nor the doc mentions them. The test file also has a 'test.after' cleanup the doc does not cover.",
-        "severity": 0.4,
+        "sentence": "The doc is titled and scoped to 'no admitted mark'. It does not describe the module's real contract: post, sealing, the queue, retries and backoff, tunnel-size checks, the 413/428/503 results, or relay card and key handling.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "\"title\": \"it leaves no process behind\""
+        "quote": "# peerPost.js marks no admitted"
       },
       {
-        "sentence": "The facts list an exposed function 'spirit.peer.post.queue' that the script does not define; the script only exports createPeerPost, and the doc does not mention it",
+        "sentence": "The 'no hints' tests pass vacuously. The script has no hint handling, and the test hands post() an array as its 4th argument, which the script reads as `how`. The doc claim about hints is therefore not meaningfully verified, and it misdescribes the 4th parameter.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "pp.post('https://relay.example', ..., 'hello', ['https://heard.example'])"
+      },
+      {
+        "sentence": "The reachable unknown-sender rate floor (6 per minute, 64 KB per minute, drop verdicts) and the door/remember hooks are neither documented nor tested.",
+        "severity": 0.45,
+        "confidence": 0.55,
+        "quote": "if (mine.length >= UNKNOWN_PER_MIN) return false;"
+      },
+      {
+        "sentence": "The retry, park, backoff, give-up and tunnel-size paths (checkTunnel 413, queueFull 503, budgetMs, 'gave up after N attempts') are reachable through post and have no test or doc line. The test only exercises the no-answer path.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "error: 'gave up after ' + it.attempts + ' attempt(s)',"
+      },
+      {
+        "sentence": "Facts list 'spirit.peer.post.queue' as an exposed function, but the script exports only createPeerPost. The exposed list does not match the script, and the doc mentions neither.",
         "severity": 0.5,
         "confidence": 0.5,
         "quote": "module.exports = {\n  createPeerPost: createPeerPost,\n};"
       },
       {
-        "sentence": "The tests run with sealsPosts:false and a stub request, so the real sealed path is rarely exercised. The hints test passes an array as the 4th arg 'how', which the script treats as an options object. This is sloppy and not documented.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "pp.post('https://relay.example', auth.generateIdentity('peer').publicKey, 'hello', ['https://heard.example'])"
-      },
-      {
-        "sentence": "The hints test's stub request returns a body field, not a text field, and the test race swallows timeouts; the only check is that 'hints' is undefined, which is vacuous because the script has no hints code at all",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "return posted.hints === undefined || false;"
-      },
-      {
-        "sentence": "The doc says the 'no-answer' grant behaviour and the second-post-goes-out behaviour exist, but it does not document the grantedMs shortening logic or the no-answer tests",
+        "sentence": "Facts list tests that do not appear in the test file: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer'. The doc does not explain them.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (granted > 0 && granted < waitMs && slotNow && slotNow.timer) {"
+        "quote": "\"it leaves nothing new in the run folder\""
       },
       {
-        "sentence": "The doc says a relay's card is 'kept on its row', but the script does this only through the optional onRelayCard callback; this injection is undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (typeof opts.onRelayCard === 'function')"
+        "sentence": "The suite sleeps on fixed timers (pause(50) after onRequest, and a 3000 ms race). A general test claims no test sleeps on a fixed timer. This is sloppy and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "await pause(50);"
       },
       {
-        "sentence": "The doc claims a card ask gives 428 'no cipher key', and the test checks it, but the doc gives ASK_AGAIN_MS as one minute and no test exercises that throttle. The patience cap of 30 s is undocumented.",
+        "sentence": "The relay-card test never asserts the doc's claim that services and payloadMax are returned beside the card, nor ownerLabel or ownerKey. Only the stored card and sealKey are checked.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "services: { sendMail: false, face: true } } });"
+      },
+      {
+        "sentence": "refusedAnswer is called without its hash argument in post(), so the refused answer has hash undefined. This path is untested and the doc does not mention it.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "var ASK_AGAIN_MS = 60000;\n  var CARD_ASK_PATIENCE_MS = 30000;"
+        "quote": "if (refusedHere) return Promise.resolve(refusedAnswer(refusedHere));"
       },
       {
-        "sentence": "The doc says a card whose signature fails is not kept, but the test uses a mutated name only; the wrong-key card path (card-wrong-key) and cardKeeper in keepCard are untested and undocumented",
+        "sentence": "Dead or unused code: the `inFlight` field is set but never read, and the VERDICTS/judge, `kept` and `closedByRefusal` bookkeeping is thin. The doc does not mark any of it for removal.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "answer.card = { ok: false, why: 'wrong key', signedBy: fields.publicKey };"
-      },
-      {
-        "sentence": "Dead or odd code: the 'inFlight' field is never used, ARRIVED.get is used on a copied body, and the 'hashes' and 'current' duplication is never covered by tests. The doc does not mark this for removal.",
-        "severity": 0.3,
-        "confidence": 0.3,
+        "confidence": 0.35,
         "quote": "inFlight: !!(body && body.inFlight),"
+      },
+      {
+        "sentence": "The card-ask test checks only the card-ask count and the first post's 428. It does not check the second post's result, and it does not cover the stale-card re-ask (will-not-open) path or card verification on reply (keepCard).",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return (!!one && one.status === 428 && !!two && asks.length === 2) || false;"
+      },
+      {
+        "sentence": "The doc says the body leaves as `{ call: 'spirit.relay.post', args }`. The script lets how.call override the call name, which is undocumented. publicPost also sends calls such as spirit.relay.claim and spirit.relay.join.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "call: it.payload.call || 'spirit.relay.post'"
       }
     ]
   }

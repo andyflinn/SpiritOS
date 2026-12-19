@@ -1,0 +1,90 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3ad920cb8ca9b29970bc8ab10c0c041fce08965922169a3a967f2368d10aff66",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797705879094,
+      "executionTime": 31038,
+      "tokensIn": 4385,
+      "tokensOut": 1575
+    },
+    "gaps": [
+      {
+        "sentence": "checks swallows a file read error and reports green, so an unreadable script passes. The doc says it is green when aliasesIn finds nothing and does not mention this; no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { text = fs.readFileSync(path.join(tools.run, rel), 'utf8'); } catch (e) { text = null; } return text === null || !aliasesIn(text).length;"
+      },
+      {
+        "sentence": "No test calls aliasesIn, appliesTo or checks with garbage arguments such as null, undefined, numbers or objects, although the script coerces with String(src || ''). Only appliesTo('') is tried.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "String(src || '')"
+      },
+      {
+        "sentence": "The module.exports entry parsing handles quoted keys ('name': fn and \"name\": fn), but no test covers them and the doc does not mention them.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "ENTRY = /^\\s*(?:([A-Za-z_$][\\w$]*)|'([^']+)'|\"([^\"]+)\")\\s*:"
+      },
+      {
+        "sentence": "The check is documented as applying to every .js of the tree, but the script requires the path to start with 'spirit/' and match /^spirit\\/.+\\.js$/. Scripts outside that prefix are silently skipped, which the doc does not say.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!/^spirit\\/.+\\.js$/.test(rel)) return false;"
+      },
+      {
+        "sentence": "checks returns silently for an empty path and registers no test. The doc does not describe this and no test covers it.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!rel) return;"
+      },
+      {
+        "sentence": "The EXPORTS regex only matches an object literal with no nested braces, and ENTRY only matches simple identifier values. Multi-line exports, shorthand entries and nested objects are skipped, and this limit is not documented or tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "/\\bmodule\\.exports\\s*=\\s*\\{([^{}]*)\\}/g"
+      },
+      {
+        "sentence": "The test for the combined QUOTED and VALUE cases asserts only green results in a single test, so the two cases are not separated and aliasesIn is never asserted directly. This is sloppy and undocumented. Comments, which the doc says are not read, are never tested either.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return ((await verdict(QUOTED)) === true && (await verdict(VALUE)) === true) || false;"
+      },
+      {
+        "sentence": "MEMBER matches chained member assignments such as a.b.c = fn, and its lookahead only accepts ; , newline or ). The doc only mentions 'a member set to it', and neither the chained form nor the lookahead is tested. A trailing assignment at end of file with no newline would be missed.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "(?=[;,\\n)])"
+      },
+      {
+        "sentence": "The check runs at severity 0.5 and limit quick, which the doc does not state. The test harness's fake test.run ignores severity and limit, so these are never verified.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "test.run('it hands out every function under the name it is declared with', 0.5,"
+      },
+      {
+        "sentence": "Declarations are collected only through `function name(`. Arrow functions, function expressions, classes and async or generator forms are not handled, and aliasing them is ignored. This limit is undocumented and untested. Because the DECLARED set is global to the file, a function declared in any scope counts.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const DECLARED = /\\bfunction\\s+([A-Za-z_$][\\w$]*)\\s*\\(/g;"
+      },
+      {
+        "sentence": "The doc says the module hands out { appliesTo, resource, own, forbids, checks } and then aliasesIn, but does not state forbids as an empty array. The test only checks Array.isArray, not that it is empty.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "forbids: []"
+      },
+      {
+        "sentence": "The verdict helper in the test returns null on error, and the planted-file tests compare with === true or === false. A mocked test.run replaces the real one, so the real severity and limit are never exercised. The 'tests too' claim is tested only through appliesTo, not through checks.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); } };"
+      }
+    ]
+  }
+}

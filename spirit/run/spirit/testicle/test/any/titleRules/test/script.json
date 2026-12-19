@@ -441,185 +441,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "5bb8203845ecc4f43087176aabf00d8d77d58fb99f0fd1d4145571a5458577e7",
+    "hash": "018cb89638c8eb82caafe200fc7d5baa6215f596ce25b788036e13611bfa6026",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660411956,
-      "executionTime": 63606,
-      "tokensIn": 16536,
-      "tokensOut": 3980
+      "startTime": 1797706228693,
+      "executionTime": 51065,
+      "tokensIn": 16476,
+      "tokensOut": 3883
     },
     "gaps": [
       {
-        "sentence": "The doc says the planted run is a git tree read from git. The script reads tools.files(), and the test asserts that no git is started.",
-        "severity": 0.8,
-        "confidence": 0.9,
+        "sentence": "The spec says every test gives a time limit that is a number of milliseconds. The script rejects numbers and accepts only test.limit.quick, slow or long.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "Every test gives its severity, a number from 0.0 to 1.0, and its time limit, a number of milliseconds."
+      },
+      {
+        "sentence": "The spec says the module reads its suites from git on a planted git tree. The script lists suites from tools.files, and a test asserts that no git is started.",
+        "severity": 0.6,
+        "confidence": 0.85,
         "quote": "The planted run is a git tree, since the module reads its suites from git."
       },
       {
-        "sentence": "The doc says the time limit is a number of milliseconds. The script rejects numbers and accepts only the named limits quick, slow and long.",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "and its time limit, a number of milliseconds."
-      },
-      {
-        "sentence": "The fields-list exception ('cognitive: ' + e.title is allowed when the module exports fields) is in the script and is tested, but it is not documented.",
-        "severity": 0.6,
-        "confidence": 0.9,
+        "sentence": "The spec does not document the fields-list exemption. A title of the form 'cognitive: ' + x.title is allowed when the module exports a fields list. The script special-cases it with FROM_LIST and handsOutFields, and three tests cover it.",
+        "severity": 0.5,
+        "confidence": 0.8,
         "quote": "const FROM_LIST = /^'cognitive: '\\s*\\+\\s*[A-Za-z_$][\\w$]*\\.title$/;"
       },
       {
-        "sentence": "Three fields-list tests are undocumented.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "a module handing out a fields list may name its title from the list as cognitive:"
-      },
-      {
-        "sentence": "The test 'it starts no git for the tree' is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.9,
-        "quote": "it starts no git for the tree: it reads the files it is handed in tools.files"
-      },
-      {
-        "sentence": "Facts lists 'it leaves nothing new in the run folder' as a unique test, but the test file has no such test.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "\"title\": \"it leaves nothing new in the run folder\""
-      },
-      {
-        "sentence": "Facts lists 'it leaves no temp folder behind' and 'it leaves no process behind' as unique tests, but neither is in the test file.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "The doc names the tools as testReport.js, testModule.js and headLessChrome.js under spirit/test/. The script excludes spirit/testicle/<name>/script.js paths instead.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const TOOLS = ['spirit/testicle/testReport/script.js'"
-      },
-      {
-        "sentence": "The no-git test swallows every error from checks and from the bodies, so it passes even if the rule throws. This sloppiness is undocumented.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "try { RULE.checks(one, tools); } catch (e) {  }"
-      },
-      {
-        "sentence": "appliesTo always returns true and ignores its argument. Its behaviour is untested (only its typeof is checked) and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "function appliesTo(scriptPath) {\n  return true;"
-      },
-      {
-        "sentence": "No test calls checks or appliesTo with garbage arguments, such as missing tools, a non-string path or a nonexistent path.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "RULE.checks(scriptPath, { test: T, run: PLANT"
-      },
-      {
-        "sentence": "Two suitesFor branches are untested: the folder argument and a production-file .js argument mapped to test/. Only exact suite paths are planted.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const own = asked.replace(/([^/]+)$/, 'test/$1');"
-      },
-      {
-        "sentence": "Excluding the tool files and vendored folders from the suite set is not exercised by any test.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "TOOLS.indexOf(f) === -1 && !VENDORED_FOLDERS.holds(path.join(RUN, f))"
-      },
-      {
-        "sentence": "Facts lists the no-fixed-timer test as unique, but it is a general test and is absent from the test file.",
-        "severity": 0.4,
+        "sentence": "The test file never exercises any rule except 'every title is one plain string'. The twice, severity, limit, oldCall, noTest and quickPage rules are not checked by planting a breaking and a keeping suite through the module, although the spec's box demands both.",
+        "severity": 0.55,
         "confidence": 0.7,
-        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
-      },
-      {
-        "sentence": "Facts says nothing is exposed, yet the module exports appliesTo, resource, own, forbids and checks.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "\"exposed\": []"
-      },
-      {
-        "sentence": "forbids is an always-empty array whose meaning is not documented.",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "const FORBIDS_NAMES = [];"
-      },
-      {
-        "sentence": "The doc claims the rule's own titles name no file and no count, but no test verifies this.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "Its own titles name no file and no count"
-      },
-      {
-        "sentence": "The claim that an opener asked only to fail (providedPage with no browser) is not a page load is untested.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "An opener asked only to fail, as `providedPage` with no browser provided, drives nothing and is not one."
-      },
-      {
-        "sentence": "Error paths are not provoked: an unreadable suite falls to empty src, and a failing statSync is filtered out.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "try { src = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { src = ''; }"
-      },
-      {
-        "sentence": "The claim that a comma inside a condition does not split arguments is untested; only commas in a body and in a regex are planted.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "a comma inside a condition, a call or a regular expression never"
-      },
-      {
-        "sentence": "The stale doc claims the tree is red with 573 built titles, while facts shows the rule green. The claim is unverified.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "On today's tree it is red: 573 titles built from values in 101 suites"
-      },
-      {
-        "sentence": "The doc says 'there are suites and checks to judge', but only the presence of suites is tested.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "there are suites and checks to judge"
-      },
-      {
-        "sentence": "The doc lists the test.over handling and the over limit position (argument 4) only implicitly; the test.over form is undocumented in 'What it reads'.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "limit: namedLimit(args[m[1] === 'over' ? 4 : 3])"
-      },
-      {
-        "sentence": "The claim that words inside a string are never taken for checks is not exercised, because no planted string contains test.run.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "Words inside a string (a planted suite, a page\n  script sent to Chrome) are never taken for checks"
-      },
-      {
-        "sentence": "suitesJudged's asked branch returns the same list as SUITES, which is redundant dead logic not marked for removal.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "return asked ? results.map(function (x) { return x.file; }) : SUITES;"
-      },
-      {
-        "sentence": "The test file never verifies the quickPage, severity, limit, twice or oldCall rules on planted files through checks; it relies on the in-script self-tests. This is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
         "quote": "const RULE_TITLE = 'every title is one plain string, nothing built into it';"
       },
       {
-        "sentence": "The doc says 'its test is itself', reading suites planted in memory, but there is a separate test file that plants suites on disk.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "Its test\nis itself: it reads suites planted in memory before it judges any real one."
+        "sentence": "The facts list four tests that are not in the test file: 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind' and 'it leaves no process behind'. The facts and the test file disagree, and the spec documents none of them.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves nothing new in the run folder\""
       },
       {
-        "sentence": "The fallback catch in plainValue is unreachable in practice, is not marked for removal, and is untested.",
-        "severity": 0.1,
+        "sentence": "The spec calls the old-runner claim 'On today's tree it is red: 573 titles... 26 titles said twice in 8'. This is a stale claim no test verifies, and the facts show the module green (reds 0).",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "On today's tree it is red: 573 titles built from values in 101 suites, and 26 titles said twice in 8. It is green on itself."
+      },
+      {
+        "sentence": "The suitesFor selection is untested by this test file: asking for a folder, for a production file mapped to its test/ sibling, excluding the three TOOLS and skipping vendored files. The spec's 'judges that folder's suites alone' is unverified here.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function suitesFor(asked, files) {"
+      },
+      {
+        "sentence": "The script also reads test.over calls as tests, with the limit as the fifth argument. The spec defines a test only as test.run and never mentions test.over.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const re = /\\btest\\.(run|over)\\s*\\(/g;"
+      },
+      {
+        "sentence": "The 'it starts no git' test is sloppy. It swallows every exception from checks and bodies and only asserts that no git was asked and that the tree was listed. It is documented neither in the spec nor as sloppy.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "try { RULE.checks(one, tools); } catch (e) {  }"
+      },
+      {
+        "sentence": "No test feeds the module garbage: a null or non-string scriptPath, empty or unbalanced source, an unterminated call, or an unreadable file. An unreadable file is silently read as an empty source.",
+        "severity": 0.45,
+        "confidence": 0.55,
+        "quote": "try { src = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { src = ''; }"
+      },
+      {
+        "sentence": "loadsPage is always false for test.over (m[1] === 'run'). A Chrome-page check written as test.over on the quick limit escapes the rule, and this is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "loadsPage: m[1] === 'run' && loadsPage(args[2])"
+      },
+      {
+        "sentence": "The export test only checks types. It does not check that forbids is empty or that appliesTo returns true. appliesTo ignores its argument and is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The spec says 'Its own titles name no file and no count', but no test verifies it. The module's own titles are checked only by the general rules.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "Its own titles name no file and no count: which suites and how many are its failure details, never its titles."
+      },
+      {
+        "sentence": "The spec's Chrome-page rule says an opener asked only to fail is not a page load. The planted tests cover only a vm page and the slow limit, not a providedPage-fails case. Other opener forms (pageSpirit, startPage, Page.reload, .send) are untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const PAGE_LOADS = /Page\\.navigate|Page\\.reload|providedPage\\(|pageSpirit\\(|startPage\\(|readyPromise/;"
+      },
+      {
+        "sentence": "The empty FORBIDS_NAMES and the unused scriptPath parameter are dead code. The spec does not mark them for removal.",
+        "severity": 0.2,
+        "confidence": 0.35,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "The self-tests inside checks use '|| false' and a fixed count of 17 over a hand-built planted string. The planted regex-heuristic in blankComments (division versus regex) is untested beyond one comma case, and this weakness is undocumented.",
+        "severity": 0.25,
         "confidence": 0.3,
-        "quote": "catch (e) { return a.slice(1, -1); }"
+        "quote": "return P.titles.length === 17 || false;"
       }
     ]
   }

@@ -551,89 +551,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "a523de65ffabb0fbba6b89078f0d50db26c46feed88fd179c3e61a180c53c92c",
+    "hash": "218bb9cde90bc770d358a9e2b77009279e01e5cee4fec0f28552870f131bb325",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453899035,
-      "executionTime": 31084,
-      "tokensIn": 10251,
-      "tokensOut": 1290
+      "startTime": 1797702079040,
+      "executionTime": 29671,
+      "tokensIn": 10994,
+      "tokensOut": 1413
     },
     "gaps": [
       {
-        "sentence": "The script requires auth but never uses it: dead import not marked for removal",
+        "sentence": "The script requires spirit/relayAuth as `auth` but never uses it: dead import not marked for removal in the doc.",
         "severity": 0.3,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "const auth = spirit.requireScript('spirit/relayAuth/script.js');"
       },
       {
-        "sentence": "No test calls createAnswerer with garbage arguments (no opts, missing askKey, non-string url, non-string key); an absent askKey is silently turned into 'unreachable'",
+        "sentence": "No test calls createAnswerer or relayKey with garbage arguments, such as no opts, no askKey, a non-string url, or a non-string key. The doc does not mention this.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "opts = opts || {};"
       },
       {
-        "sentence": "The refused relay is not cached, so every later call asks the relay again, contradicting the 'one fetch per run' claim; the test 'a refused relay stays refused' does not check the ask count and the doc does not mention it",
+        "sentence": "A missing askKey option is handled only through the catch that returns 'unreachable'. No test covers it, and the doc does not say it.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "keyOf[url] = key;"
+        "quote": "return opts.askKey(url);"
       },
       {
-        "sentence": "Doc claims 'the reader hands' a card verified by nodeCard, but the script reads only relayPublicKey and never touches the card or relaySealKey; the test's card plumbing is unused by the script",
+        "sentence": "Several tests are guarded by `if (!W) return false`. They depend on state set by earlier tests, so they are order-dependent and sloppy, and the doc does not say so. The 'a relay never met before' test also asserts only that one ask was made, not that the card was answered.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "var key = answer && answer.relayPublicKey;"
+        "quote": "return W.asked.length === 1 || false;"
       },
       {
-        "sentence": "The doc does not document the createAnswerer export, its options (rootDir, askKey, onKeyChanged) or its return shape; it only describes relayKey",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "module.exports = { createAnswerer: createAnswerer };"
-      },
-      {
-        "sentence": "Doc says onKeyChanged is told once on refusal, but a refused relay is not cached so each re-ask re-fetches and re-fires; the test checks only the first ask's count",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (verdict === 'changed') {"
-      },
-      {
-        "sentence": "The script's askKey wrapper and fetchKey are redundant layers (double Promise wrapping), and the extra catch in relayKey is unreachable; dead code is not documented",
+        "sentence": "The doc says onKeyChanged is told once. The test checks only the first call, and only for a single ask. A second ask on a refused relay is not shown to avoid calling it again, so the 'once' claim is weakly tested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": ".catch(function () { return ''; });"
+        "quote": "R.changed.length === 1"
       },
       {
-        "sentence": "The doc says the pin-first short-circuit was backed out, but the test only checks the ask count after a restart, not that the pin is not used first; the test is sloppy because the first-run tests are conditional on shared state W and return false when it is missing, making them order-dependent",
+        "sentence": "The doc says a relay that does not answer yields '' and relayKey never rejects, but the test only covers a rejecting or throwing askKey. An answer of undefined or null, or a key that is not a string, is not tested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (!W) return false;"
+        "quote": "if (typeof key !== 'string' || !key) return null;"
       },
       {
-        "sentence": "Doc says the tests should fail if a changed key is accepted silently, but the 'throwing onKeyChanged' test does not check that the callback was called; a non-function onKeyChanged is ignored without being tested or documented",
+        "sentence": "The doc describes the planted answer as the card the reader hands over, with cipher key, label and card built by nodeCard. But the script reads only relayPublicKey, and the card and seal key are ignored. The doc and the test fixtures overstate what is used.",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "var onKeyChanged = typeof opts.onKeyChanged === 'function' ? opts.onKeyChanged : null;"
+        "confidence": 0.4,
+        "quote": "relayPublicKey: id.publicKey, relaySealKey: id.sealPublicKey, relayLabel: label, ownerKey: '', card:"
       },
       {
-        "sentence": "The doc says the card signature failure is judged elsewhere, but it is not tested here; the test's card building is irrelevant noise. The claim is untested in this file",
-        "severity": 0.2,
-        "confidence": 0.3,
+        "sentence": "The doc claims that a card whose signature fails never reaches here. That is not verified by any test in this file; it is deferred to another suite. The script also does no card verification itself.",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "A card whose signature fails never reaches here"
       },
       {
-        "sentence": "The facts list the general tests 'it leaves nothing new in the run folder', 'no temp folder behind' and 'no process behind', which the test file does not contain and the doc does not mention",
+        "sentence": "The doc names only createAnswerer's relayKey. It does not document the exported createAnswerer's options (rootDir, askKey, onKeyChanged) or the return shape.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "module.exports = { createAnswerer: createAnswerer };"
+      },
+      {
+        "sentence": "fetchKey wraps askKey in a redundant Promise chain and returns an object {key}, and askKey already catches errors. This duplicated, layered code is not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return { key: key };"
+      },
+      {
+        "sentence": "The empty catch around onKeyChanged is not documented, and the doc says only that a throwing callback changes nothing.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "catch (e) {  }"
+      },
+      {
+        "sentence": "The doc says that after a restart the relay is asked again, but the test shows no unchanged-key re-check against the pin. The 'accepted' verdict path, where the key equals the pin, is covered only indirectly. The check verdict values other than new and changed are not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (verdict === 'new') relayKeys.accept(rootDir, url, key);"
+      },
+      {
+        "sentence": "The facts list the general tests ('it leaves no temp folder behind', 'it leaves no process behind') and the doc does not mention them. The test file does not contain them.",
         "severity": 0.2,
         "confidence": 0.3,
         "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Cases where the verdict is neither 'new', 'changed' nor 'same' (such as a pin-check error) are not tested or documented. The key is cached after any other verdict",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "if (verdict === 'new') relayKeys.accept(rootDir, url, key);"
       }
     ]
   }

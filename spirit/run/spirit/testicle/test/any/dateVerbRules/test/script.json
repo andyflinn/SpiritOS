@@ -466,107 +466,167 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "bfe2fc801294de409b70c62734e458c38ca6bae104cc4b690d28d5e220211ace",
+    "hash": "2981297ea0824f64891a57a63e15ed81830873badfe54ed7c704fa2f7a4866f2",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659649008,
-      "executionTime": 41258,
-      "tokensIn": 12574,
-      "tokensOut": 3193
+      "startTime": 1797705039693,
+      "executionTime": 77402,
+      "tokensIn": 12544,
+      "tokensOut": 3398
     },
     "gaps": [
       {
-        "sentence": "The spec lists `since` as a time field that must be typed UTC. In the script `since` does not match TIMEY, and the test KEEPS explicitly keeps `since` as a plain integer, so the spec is untrue.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "(or `modifiedAt`, `mtimeMs`, `since`...) is typed spirit/type/number/UTC"
+        "sentence": "The doc claims `since` is a time field that must be UTC. The script's TIMEY regex does not match `since`, and the KEEPS test plants `since` as an integer and stays green.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "whose field `at` (or `modifiedAt`, `mtimeMs`, `since`...) is typed spirit/type/number/UTC"
       },
       {
-        "sentence": "The second rule (claimed, and created on the desk chat and checks, must be UTC) is not in the spec. Its EXPECTED table of hard-coded verb files and its second test.over are undocumented.",
-        "severity": 0.6,
-        "confidence": 0.7,
+        "sentence": "The second rule (claimed, chat created and checks created must have the UTC number) is undocumented.",
+        "severity": 0.7,
+        "confidence": 0.9,
         "quote": "const EXPECTED = { 'spirit/app/desk/item.chat.json': ['reply.chat.created']"
       },
       {
-        "sentence": "`code()` is defined but never called, so it is dead code. The spec does not mark it for removal.",
-        "severity": 0.4,
-        "confidence": 0.7,
+        "sentence": "The function `code` (comment stripper) is never called, so it is dead code. The doc does not mark it for removal.",
+        "severity": 0.6,
+        "confidence": 0.9,
         "quote": "function code(src) {"
       },
       {
-        "sentence": "`appliesTo` and `inScope` are exported and reachable. Their scope logic (spirit/**/script.js, SKIP_DIRS, VENDORED) is not in the spec. The tests only check `typeof RULE.appliesTo === 'function'` and never call it.",
-        "severity": 0.55,
-        "confidence": 0.7,
-        "quote": "function appliesTo(scriptPath) {\n  return !scriptPath || inScope(scriptPath);"
+        "sentence": "The appliesTo/inScope scoping (script.js only, skipping test/state/temp/.git and vendored paths) is undocumented. The test only checks its typeof.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "return /^spirit\\/(.*\\/)?script\\.js$/.test(p) && !p.split('/')"
       },
       {
-        "sentence": "The second rule is only tested as red on an empty run. No test shows a green case, or a red case where claimed or created holds the wrong type, so it is sloppily tested and this is not documented.",
-        "severity": 0.55,
-        "confidence": 0.6,
-        "quote": "a run holding none of the new numbers is red on the rule that asks for them"
-      },
-      {
-        "sentence": "The single-script mode (`scriptPath` given) is not in the spec. Neither are the folder-walk mode, the 'there are verb files to judge' test (never run by the test), or the skipping of test, state, temp and .git folders.",
-        "severity": 0.45,
-        "confidence": 0.6,
-        "quote": "if (!scriptPath) test.run('there are verb files to judge', 0.2"
-      },
-      {
-        "sentence": "`forbids` is an always-empty array (FORBIDS_NAMES). It is exported but its role is neither documented nor behaviourally tested. The test only checks that it is an array.",
-        "severity": 0.35,
-        "confidence": 0.55,
-        "quote": "const FORBIDS_NAMES = [];"
-      },
-      {
-        "sentence": "No test calls the module with garbage arguments, such as non-string or null scriptPath, missing tools, malformed JSON files, non-object request or reply, or unreadable dirs. The error branches are not provoked and the spec does not say so.",
+        "sentence": "The per-script mode (scriptPath reads only the files beside it) is tested but undocumented.",
         "severity": 0.5,
-        "confidence": 0.55,
+        "confidence": 0.9,
+        "quote": "handed one script, it reads no file and no folder of the tree but the verb files beside it"
+      },
+      {
+        "sentence": "The doc says the module exports `options...`. It actually exports appliesTo, resource, own, forbids and checks, and has no options.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "It hands out `{ appliesTo, resource, options... }`"
+      },
+      {
+        "sentence": "Facts lists 'it leaves nothing new in the run folder' as a unique test, but the test file has no such test.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "No test calls appliesTo or checks with garbage arguments (non-string paths, a missing tools object).",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const p = String(rel || '');"
+      },
+      {
+        "sentence": "The test 'there are verb files to judge' is registered in full-tree mode but is neither tested nor documented.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "test.run('there are verb files to judge', 0.2"
+      },
+      {
+        "sentence": "The 'never green on nothing' behaviour is tested but undocumented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "a run whose verb files hold no time field has nothing to judge, and the rule is red: never green on nothing"
+      },
+      {
+        "sentence": "The seen and expires tests are not documented.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "a verb field called seen as text, or expires as any other number, is red on the rule"
+      },
+      {
+        "sentence": "The claim-verb tests (claimed, claimedAt) are not documented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "the claim verb that still holds its old string claimedAt is red on the rule"
+      },
+      {
+        "sentence": "membersOf, which resolves a type-script request/reply into its members, is reachable but untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "try { const T = require(path.join(RUN, p)); return T && T.members"
+      },
+      {
+        "sentence": "The second rule is only tested red on an empty run. It is never tested green, and chat/checks created are never planted.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "verdict('every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks', EMPTY)"
+      },
+      {
+        "sentence": "walk's skipping of SKIP_DIRS and vendored folders is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (SKIP_DIRS.indexOf(d.name) === -1 && !isVendored(r)) walk("
+      },
+      {
+        "sentence": "Facts lists 'it leaves no temp folder behind' and 'it leaves no process behind' as unique tests, but they are not in the test file.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Error paths (unreadable folder, bad JSON, a file without request) are silently swallowed. They are not provoked by tests and not documented.",
+        "severity": 0.4,
+        "confidence": 0.7,
         "quote": "try { j = JSON.parse(read(f)); } catch (e) { return; }"
       },
       {
-        "sentence": "Resolving a request or reply given as a type-script path through `members` (with the optional `?`) is reachable but undocumented and untested. The test only plants inline objects.",
+        "sentence": "The full TIMEY name list (date, ts, when, until, born, stamp...) is undocumented, and most of the names are untested.",
         "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "const membersOf = function (spec) {"
+        "confidence": 0.7,
+        "quote": "const TIMEY = /^(at|time|date|ts|when|until|modified|created|updated|claimed|received|born|seen|expires|stamp)$/"
       },
       {
-        "sentence": "The test file's tests do not match facts. Facts lists tests that are not in the test file: 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind' and 'it leaves no process behind'. The spec documents none of them.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder"
+        "sentence": "The forbids export (an empty list) is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.7,
+        "quote": "const FORBIDS_NAMES = [];"
       },
       {
-        "sentence": "The TIMEY name list and the SPAN exclusion list are mostly untested. Names such as time, date, ts, when, until, created, expires, ttl, interval, duration and delay are never planted. Substring matches like 'age' could wrongly exclude time fields. The spec only gives examples.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "The SPAN regex is sloppy: substrings like 'age' or 'limit' exclude real time names (e.g. pageAt, messageAt). This is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "const SPAN = /execution|timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;"
       },
       {
-        "sentence": "Nested objects and arrays in request or reply (walkType recursion) are reachable but never tested or documented. Only flat objects are planted.",
+        "sentence": "Walking into arrays and nested objects in verb fields is untested.",
         "severity": 0.3,
-        "confidence": 0.45,
+        "confidence": 0.6,
         "quote": "if (Array.isArray(o)) { o.forEach(function (e) { walkType(e, at); }); return; }"
       },
       {
-        "sentence": "The spec says the rule is red when there is nothing to judge ('never green on nothing'). This is a behaviour the spec omits. The spec also does not say that the optional '?' suffix on UTC is accepted.",
+        "sentence": "Facts lists no exposed items, yet the module exports appliesTo, resource, own, forbids and checks.",
         "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "return scriptPath || all.length ? all.map(function (x) { return x.key; }) : null;"
+        "confidence": 0.6,
+        "quote": "\"exposed\": []"
       },
       {
-        "sentence": "The spec says a time-length field is 'left out', but the claim is only partly tested. Only timeoutMs, grantedMs and patienceMs are tried. The 'changed' and 'since' cases are not documented either.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "a field that names a length of time (`timeoutMs`) is no time and is left out."
+        "sentence": "The optional '?' type suffix being accepted is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "/^spirit\\/type\\/number\\/UTC\\/script\\.js\\??$/"
       },
       {
-        "sentence": "The spec only says 'resource none, own false' and 'options...'. It does not document `forbids` or `checks`, nor the rule titles it registers.",
-        "severity": 0.3,
+        "sentence": "The doc's list of things to break omits the change numbers (changed, since) and the scoping, which the tests do cover.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "A time field with another number type; a duration taken for a moment."
+      },
+      {
+        "sentence": "The test ROUTE names a folder path that differs from the script's real location (test/any/dateVerbRules).",
+        "severity": 0.1,
         "confidence": 0.4,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
+        "quote": "const ROUTE = 'spirit/testicle/test/dateVerbRules/test/script';"
       }
     ]
   }

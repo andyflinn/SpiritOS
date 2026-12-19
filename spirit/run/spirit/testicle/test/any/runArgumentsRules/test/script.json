@@ -507,101 +507,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "778787ee93df2c09fd1747502ce9e66da016ebb29a82ad7bbb8811dfae1a35d3",
+    "hash": "7db6cf38e3f9c8582e8cf72dfb2d2e590dd3b62c25d4d150f789274876d79718",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797539843595,
-      "executionTime": 31843,
-      "tokensIn": 13629,
-      "tokensOut": 1541
+      "startTime": 1797705951774,
+      "executionTime": 46324,
+      "tokensIn": 13300,
+      "tokensOut": 3663
     },
     "gaps": [
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind') that do not appear in the test file and are undocumented in the spec",
-        "severity": 0.4,
+        "sentence": "Facts list tests that are not in the test file (leaves nothing new in the run folder, no temp folder, no process left behind, no fixed-timer sleeps), and none of them is documented. The facts and the test file disagree.",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "quote": "it leaves nothing new in the run folder / it leaves no temp folder behind / it leaves no process behind"
       },
       {
-        "sentence": "The OWN regex also catches textarea, select, form, and literal tags like <select>, but the tests only plant button and input; textarea/select/form creation is never provoked",
+        "sentence": "The ELEMENT rule bans textarea, select and form, but the tests plant only button and input. Textarea, select, form and the raw '<tag' markup branch are never provoked, and this is not documented.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "createElement\\(\\s*['\"](button|input|textarea|select|form)['\"]\\s*\\)|<\\s*(button|input|textarea|select|form)\\b"
       },
       {
-        "sentence": "Malformed/garbage inputs are never tested: invalid JSON in manifest or run.json, non-object request, non-string/undefined scriptPath, run.json without request; the silent null/false fallbacks are undocumented",
+        "sentence": "Comment stripping before the element check is untested. A banned tag inside a comment, a '//' inside a string, and a commented-out requireScript are never planted. The doc does not mention that comments are ignored.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "try { return JSON.parse(t); } catch (e) { return null; }"
+        "quote": "t.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1')"
       },
       {
-        "sentence": "Test title in facts differs from test file: facts says 'whatever its manifest say' while test says 'says'; the facts listing is a mismatch with the test file",
+        "sentence": "No test passes garbage arguments. Malformed or non-object manifest.json or run.json, a null or non-string scriptPath, and missing tools are never tried. The script silently treats bad JSON as absent, and neither the doc nor the tests say so.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { const v = JSON.parse(t); return v && typeof v === 'object' ? v : null; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The facts title for the no-cgi test ends 'whatever its manifest say', but the test file says 'says'. The two lists of tests do not match.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "is not judged: green in both tests, whatever its manifest say"
+        "quote": "whatever its manifest say"
       },
       {
-        "sentence": "Spec does not document the code-stripping of comments before the element check (block and line comments are removed), and no test checks that commented-out create/button code is ignored",
-        "severity": 0.4,
+        "sentence": "Normalising the asked path (backslashes, a leading './', a 'spirit/run/' prefix) is neither documented nor tested. Every test hands a clean path.",
+        "severity": 0.35,
         "confidence": 0.5,
-        "quote": "replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1')"
+        "quote": "split(path.sep).join('/').replace(/^\\.\\//, '').replace(/^\\spirit\\/run\\//, '')"
       },
       {
-        "sentence": "Element requirement of '.create(' is loose: any .create( call passes, not necessarily the common part's create; the spec claims calls its create, and no test has a common require with no create call",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "REQUIRES.test(code) && /\\.create\\(/.test(code) && !OWN.test(code)"
-      },
-      {
-        "sentence": "appliesTo's always-true behavior is not specified in the doc and test only checks it is a function",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "typeof RULE.appliesTo === 'function'"
-      },
-      {
-        "sentence": "The allApps walk skips 'test', 'state' and dot folders and sorts results; undocumented and untested (planted apps never sit in such folders)",
-        "severity": 0.4,
+        "sentence": "allApps skips 'test', 'state' and dot-folders when walking the tree. The doc does not mention this and the tests never plant such folders.",
+        "severity": 0.35,
         "confidence": 0.5,
         "quote": "d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.'"
       },
       {
-        "sentence": "Path normalization of scriptPath (backslashes, leading ./, spirit/run/ prefix) is undocumented and untested",
+        "sentence": "appliesTo ignores its argument and always returns true, and forbids is an empty array. The doc does not describe either and the test checks only their types. This is dead parameter code.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "split(path.sep).join('/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
-      },
-      {
-        "sentence": "Dead/unused code: appliesTo ignores its argument and always returns true (undocumented behaviour, untested for any path); tools.spirit/node are unused",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "The 'forbids' export is checked only as an array; its empty content is not documented or tested",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "forbids: []"
+        "sentence": "The nested job app is tested only for the SAYS rule, not for the ELEMENT rule. The doc claims nested apps are judged as any other.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "a nested job app (spirit/app/cognitive/job/<name>) is judged as any other"
       },
       {
-        "sentence": "The 'handed no script' tests only assert red overall; they do not show that each individual bad app is detected, and no test of an empty tree (files returns null) is present",
+        "sentence": "files() returns null when the tree holds no app, and the doc does not say what then happens. No test covers an empty tree. A null file list would make a real test.over fail, or the test helper throw.",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "return l.length ? l : null;"
       },
       {
-        "sentence": "Spec claim that element requires common part 'by its full path' is only weakly verified; the regex accepts either quote type, and requiring via spirit.requireScript vs other forms is not tested",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "requireScript\\\\(\\\\s*['\"]"
+        "sentence": "The test mocks test.over and test.run and ignores the severity and limit arguments. It never verifies that the real checks register 0.4 severity and the quick limit. This weak harness is undocumented.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () {"
       },
       {
-        "sentence": "Test's verdict helper swallows exceptions to null and uses a fake test harness, so errors in checks are not provoked; sloppy and undocumented",
+        "sentence": "The 'judges every app' test only asserts red on a tree that already holds bad apps. It never shows green for an all-good tree, and it does not show that a bad app alone causes the red.",
         "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(await verdict('', SAYS)) === false && (await verdict('', ELEMENT)) === false"
+      },
+      {
+        "sentence": "The doc says the element 'calls its create', but the check is only a /\\.create\\(/ match anywhere in the code. It does not tie the call to the common part, and the loose match is undocumented and untested beyond the happy case.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "REQUIRES.test(code) && /\\.create\\(/.test(code) && !OWN.test(code)"
+      },
+      {
+        "sentence": "The doc does not say how 'request not empty' is decided: through verbRequest.fieldsOf on run.json's request. A request in an odd shape, or a missing request key, is never tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "fieldsOf(r.request)"
+      },
+      {
+        "sentence": "The tools handed to checks, tools.spirit and tools.node, are passed by the test but never used by the script. The doc does not say which tools checks needs (test, run).",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+        "quote": "spirit: SPIRIT, node: { node: null }"
+      },
+      {
+        "sentence": "The facts list no exposed functions, yet the script exports appliesTo, checks, resource, own and forbids. The facts and the script disagree, and the doc's coverage of them rests on the type-only test.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
+      },
+      {
+        "sentence": "The requires check matches only the exact full path in a quoted requireScript call. Double-quoted paths, template strings and aliased requires are not tested. The doc says only 'by its full path'.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "requireScript\\\\(\\\\s*[\\'\"]"
+      },
+      {
+        "sentence": "The doc's 'what its test must try to break' list leaves out planted cases the test actually has: the no-cgi server app and the nested job app. The tests 'it says both tests under the titles of the box' and 'it hands out…' are also not covered by the doc.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a script of no app green; none handed, red for the whole planted tree"
       }
     ]
   }

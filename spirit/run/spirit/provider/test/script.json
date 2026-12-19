@@ -705,107 +705,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "bf6b28e1d8398b75903e0589e70b3f2c24d0841c3e3aa8d7e1601a238cf7288b",
+    "hash": "a70be053ca50d2b614f1d59b30e2f463057bcf59d2db0cd5937170002ee4ea59",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797454200613,
-      "executionTime": 37329,
-      "tokensIn": 11503,
-      "tokensOut": 2534
+      "startTime": 1797702378975,
+      "executionTime": 31227,
+      "tokensIn": 12732,
+      "tokensOut": 1537
     },
     "gaps": [
       {
-        "sentence": "The test 'search answers items and more, and finds a row by text of its label' is red in facts. The spec's search requirement is therefore not verified, and the doc does not say it is failing.",
-        "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "search answers items and more, and finds a row by text of its label\" green: false"
-      },
-      {
-        "sentence": "Facts list exposed items (client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs) that the doc never mentions and no test exercises.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "spirit.provider.subscribe / spirit.provider.unsubscribe / spirit.provider.listener / spirit.provider.remote / spirit.provider.replies"
-      },
-      {
-        "sentence": "No test calls the verbs with garbage arguments: unknown ids, wrong types, non-string icon, label or url, non-boolean refuseMultipleRequests, non-object secrets, or an empty call.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "ask('add', a)) || false"
-      },
-      {
-        "sentence": "The `refused` helper accepts any 4xx answer except no-such-verb or no-such-branch, without checking the reason. The refusal tests can pass for the wrong error, and the doc does not say so.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "r.status >= 400 && r.status < 500 && !/^no-such-(verb|branch)$/"
-      },
-      {
-        "sentence": "The spec lists `plugin?` as an add field, but no test adds or sets a plugin and the doc does not describe it.",
+        "sentence": "The spec never mentions `plugin`, yet no test passes a plugin to add or set, so the optional plugin argument is unverified",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "add {icon, label, url, plugin?, secrets?}"
       },
       {
-        "sentence": "The script's `verbs` export (search, get, add, set, delete) is undocumented and untested directly. The spec does not mention `get` as a verb, though it is used and tested.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "No test calls the verbs with garbage arguments (wrong types, non-string id, unknown id, empty object, malformed secrets). Refusal tests only cover missing fields and unusable.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "refused(await ask('add', a))"
+      },
+      {
+        "sentence": "The script exposes client, debug, listener, remote, replies, subscribe, unsubscribe, verb and verbs, but the doc and tests mention none of them",
+        "severity": 0.6,
+        "confidence": 0.6,
         "quote": "verbs: ['search', 'get', 'add', 'set', 'delete'],"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file. Facts and test do not match, and the doc is silent on them.",
+        "sentence": "The doc does not say that get and set with an unknown id fail. No test calls get, set or delete with a missing or unknown id, so those errors are never provoked",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "`set {id, ...}` answers `{id}` and changes what it names"
+      },
+      {
+        "sentence": "The doc states that `delete {id}` answers `{id}`, and the test checks the answer. No test shows that the deleted row's secrets are removed, and none deletes an unknown id",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "it leaves no process behind"
+        "quote": "`delete {id}` answers `{id}`."
       },
       {
-        "sentence": "The 'secret never comes out' tests check get and search only. The add and set answers and the error bodies are not checked for leaks, although the spec says 'a secret in any answer'.",
+        "sentence": "The `refused` helper accepts any 4xx except no-such-verb/branch, so a refusal for a wrong reason (e.g. a malformed request) passes the test. This sloppiness is undocumented.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "A secret in any answer;"
+        "quote": "r.status >= 400 && r.status < 500 && !/^no-such-(verb|branch)$/"
       },
       {
-        "sentence": "Error cases are untested: get, set or delete on a missing id, a duplicate delete, and set overwriting or removing a named secret. The doc says nothing about this behaviour, and removing a secret appears to be impossible and is not documented.",
-        "severity": 0.5,
+        "sentence": "The doc says search ranks every row by the words, but the test only checks that the first item is the match. It never checks that non-matching rows are still returned, or that `more` is true.",
+        "severity": 0.4,
         "confidence": 0.5,
+        "quote": "every row ranked by the words"
+      },
+      {
+        "sentence": "The test 'a secret never comes out of search' only checks search with an empty text. The secrets are not searched by their value, and the SECOND secret is not set yet at that point in some orders.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "r.text.indexOf(SECRET) === -1 && r.text.indexOf(SECOND) === -1"
+      },
+      {
+        "sentence": "The tests for 'add refuses unusable' and 'set refuses unusable' only check that a 4xx comes back. They do not check that the row was not created or changed by the refused call.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "refused(await ask('add', full({ unusable: true })))"
+      },
+      {
+        "sentence": "The doc says a set not naming secrets keeps them, but no test shows that a set can replace an existing secret's value or remove one. Overwriting a named key is untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "secrets not named are kept."
       },
       {
-        "sentence": "The doc does not document the individual tests, such as 'a scratch node comes up' and the restart and delete tests. It only lists requirements, and no doc line maps to the tests.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "Judged on a scratch node at its one door."
-      },
-      {
-        "sentence": "The restart test checks only the secret names, not that the secret values survive, so 'secrets are there after a restart' is only loosely verified.",
-        "severity": 0.4,
+        "sentence": "The 'Rows and secrets are there after a restart' test checks only secret names after the restart, not the secret values. It also depends on earlier tests having run.",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "namesOf(g.row.secretsSet) === 'key,other'"
       },
       {
-        "sentence": "The doc says `search {text}` answers `{items, more}` but does not describe the item shape (key, label as JSON) that the test relies on, or how text matching works. The `more` flag is only type-checked.",
+        "sentence": "The tests share state through W and depend on their order. Many return false if an earlier test failed, so one failure cascades into many reds.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "`search {text}` answers `{items, more}`."
-      },
-      {
-        "sentence": "Delete is not verified to remove the row's secrets, and the restart test does not confirm that the deleted twin stays gone.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "delete {id}` answers `{id}`."
-      },
-      {
-        "sentence": "The tests depend on shared mutable state and run in order. A failure of an early test cascades into the others, which is not documented.",
-        "severity": 0.3,
-        "confidence": 0.3,
         "quote": "const W = { node: null, id: '', twin: '' };"
       },
       {
-        "sentence": "The 'node.db' test reads the database directly, bypassing the door, and only counts rows. It is not documented as a storage-level check, and it does not verify that secrets are stored or protected.",
-        "severity": 0.2,
+        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder', 'no process behind' and 'no temp folder behind' that are not in the test file, so the facts and the test file do not match. The doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The spec says no cost is kept, but the test only checks the get row. It does not check the search rows, nor the DB columns.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "SELECT COUNT(*) AS n FROM \"provider\" WHERE id = ?"
+        "quote": "a row holds no `spent` and no `spentSince`"
+      },
+      {
+        "sentence": "The doc does not say that the 'a row whose label holds the text comes first' claim is verified only with the renamed label. The test never checks a row matched through the url or the icon.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "a row whose label holds the text comes first"
       }
     ]
   }

@@ -525,107 +525,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "148c2b703a56ad314ac20d8d4dbfa9e3cb60018bd031863e8bc24e0d56b0c0f5",
+    "hash": "316f89173c5371d90ba5a8f3354b4c7eefd8da9979b7e10f2216e766010f7d4d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659418219,
-      "executionTime": 47171,
-      "tokensIn": 13576,
-      "tokensOut": 3823
+      "startTime": 1797704708087,
+      "executionTime": 42448,
+      "tokensIn": 13550,
+      "tokensOut": 3037
     },
     "gaps": [
       {
-        "sentence": "The spec says files that quote test titles are judged with `titlesOut` applied. No test in the test file plants such a file or exercises `TITLES.quotes` / `TITLES.out`, so the claim is unverified.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "holdsOldWord(TITLES.quotes(path.relative(ROOT, abs).split(path.sep).join('/')) ? TITLES.out(text) : text)"
+        "sentence": "The doc describes the quotesTitles/titlesOut exemption for title-quoting files, but no test in the test file plants such a file or checks that titlesOut is applied or that other mentions stay red",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "return holdsOldWord(TITLES.quotes(path.relative(ROOT, abs).split(path.sep).join('/')) ? TITLES.out(text) : text);"
       },
       {
-        "sentence": "The spec does not describe the exported `forbids` list (the word and its plural). The test only checks that it is a non-empty array, not its content.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "const FORBIDS_NAMES = [HALF + 'ily', HALF + 'ilies'];"
-      },
-      {
-        "sentence": "If `git ls-files` fails, the script falls back to an empty list and the check passes silently. Likewise `rootOf` falls back to `RUN/../..`. Neither fallback is documented or tested.",
+        "sentence": "The batch caching of git calls (gitOnce, tools.batch, tools.gitKept) is tested but absent from the doc",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "} catch (e) { listed = []; }"
-      },
-      {
-        "sentence": "The batch cache for git output (`tools.batch`, `tools.gitKept`) is not in the spec. Its only test is weak (0.2 severity) and asserts only `outside === inBatch * 2`. It runs against the real checkout, and the sloppiness is not documented.",
-        "severity": 0.4,
         "confidence": 0.6,
         "quote": "const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;"
       },
       {
-        "sentence": "When a file is asked for but not found, or is vendored or node_modules, `checks` returns silently without registering a test. The spec and the tests do not cover this.",
+        "sentence": "The module's exported interface (appliesTo always true, resource 'none', own false, forbids, checks) is not documented, though a test asserts it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
+      },
+      {
+        "sentence": "There is no test with garbage arguments: a nonexistent asked path, non-string scriptPath, a missing tools.batch or similar. The 'if (!abs) return' branch is unprovoked and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!abs) return;"
+      },
+      {
+        "sentence": "The fallback when git fails (rootOf path.join(RUN,'..','..') and repoFiles returning an empty list) is never provoked by tests and not documented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "catch (e) { return path.join(RUN, '..', '..'); }"
+      },
+      {
+        "sentence": "Facts list unique tests (leaves nothing new in run folder, no temp folder, no process, no fixed timer) that do not appear in the test file, so facts and test disagree, and the doc does not mention them",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The forbids list (singular and plural forbidden names) is exported but not documented, and the test only checks that it is a non-empty array, not its content",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (!abs) return;\n    const repoRel = path.relative(ROOT, abs).split(path.sep).join('/');\n    if (spared(repoRel)) return;"
+        "quote": "const FORBIDS_NAMES = [HALF + 'ily', HALF + 'ilies'];"
       },
       {
-        "sentence": "Only the file-asked path relative to RUN is tested. The ROOT-relative and absolute resolutions, and the `./` and backslash normalisation, are untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "[path.join(RUN, asked), path.join(ROOT, asked), path.resolve(asked)]"
-      },
-      {
-        "sentence": "The SocketAddress exemption is tested only with single quotes, one line and `ipv6`. The regex has no `i` flag, uses `[^}]*?`, and accepts either quote type. Double quotes, multiline use, ipv4 and case variants are untested, so the testing is sloppy and the gap is undocumented.",
+        "sentence": "The doc claims VENDORED_FOLDERS are spared, but the script delegates to isVendored from spirit/path, and the test covers only one codeMirror path",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "'(SocketAddress\\\\(\\\\{[^}]*?)\\\\b' + HALF + 'ily(\\\\s*:\\\\s*[\\'\"]ipv6[\\'\"])'"
+        "quote": "const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;"
       },
       {
-        "sentence": "There is no garbage-argument test. `appliesTo` ignores its argument, and `checks` and `holdsOldWord` are never called with undefined, non-string or odd inputs.",
+        "sentence": "Asking about a single vendored or node_modules file (early return, no test registered) is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (spared(repoRel)) return;"
+      },
+      {
+        "sentence": "The doc says binary files are spared, but the script only spares files containing a NUL character; a binary without NUL is judged. The test plants only a NUL-bearing file",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-      },
-      {
-        "sentence": "The spec says the font property is spared 'in a stylesheet, an inline style or as the CSSOM names it'. The script blanks the property in every file type, so the claim is narrower than the code.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "OLD.test(t.replace(CSS_PROPERTY, '').replace(SOCKET_OPTION, '$1$2'))"
-      },
-      {
-        "sentence": "The vendored, node_modules and git-ignored exemptions are tested only inside spirit/run. The outside-run check has no test for these cases. The case-insensitive font property (`FONT-FAMILY`) is also untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function spared(repoRel) { return VENDORED.holds(repoRel) || /(^|\\/)node_modules\\//.test(repoRel); }"
-      },
-      {
-        "sentence": "If RUN_PREFIX is empty (run equals the repo root), the outside check is vacuously true. This is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return RUN_PREFIX && f.indexOf(RUN_PREFIX) !== 0; }).every("
-      },
-      {
-        "sentence": "Binary detection only checks for a NUL character and is tested only with an embedded NUL. The spec's 'binary files' claim is broader than that. Unreadable files return false and are treated as clean, which is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "if (t.indexOf('\\u0000') !== -1) return false;"
       },
       {
-        "sentence": "The facts list tests (leaves nothing in the run folder, no temp folder, no process behind, no timer sleeps) that are not in the test file. The spec does not mention them. They come from the general suite, so the facts and the test file do not match.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "\"it leaves no temp folder behind\""
+        "sentence": "The batch git test is sloppy: it needs the real checkout, swallows all errors, shadows RULE, judges only 3 files per script, and the doc does not say so",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "try { RULE.checks(one, tools); } catch (e) {  }"
       },
       {
-        "sentence": "The test 'the rule walks every file of the run' does not check that files outside the run (NOTES.md) are absent from the per-file rows. The spec's claim of a separate outside check is only partly verified.",
+        "sentence": "appliesTo ignores its argument and always returns true; this is trivial, dead parameter code, not documented as such",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "'spirit/zzComment/script.js' in V.v && 'spirit/zzClean/script.js' in V.v"
+        "confidence": 0.4,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "The tests depend on the order in which they run: NOTES.md is mutated in one test and the shared `V.v` is filled in another. The git-tree test is only severity 0.2 even though every other test depends on git. This is undocumented.",
+        "sentence": "The empty-list case of test.over (returns null) and the empty RUN_PREFIX case of the outside check (vacuously true) are not tested or documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return list.length ? list : null;"
+      },
+      {
+        "sentence": "The SocketAddress exemption is tested only with single quotes, 'ipv6', and a single-line object; double quotes, multi-line objects and ipv4 are untested, and the doc does not mark these limits",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'(SocketAddress\\\\(\\\\{[^}]*?)\\\\b' + HALF + 'ily(\\\\s*:\\\\s*[\\'\"]ipv6[\\'\"])'"
+      },
+      {
+        "sentence": "The test harness's fake test object ignores severity and time limit, so those arguments of test.run/over are never verified. The trivial 'planted repository is a git tree' test is a precondition check only",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "test.run('the planted repository is a git tree with spirit/run inside it', 0.2"
+        "quote": "run: function (t, s, body) { out.runs.push({ title: t, body: body }); }"
       }
     ]
   }

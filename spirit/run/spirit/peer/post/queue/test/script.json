@@ -663,155 +663,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "1f7c6cf06bb1000652b941be817420a2725f7af77345fccb60930c777d2e6421",
+    "hash": "2243fb413bffc5613c33efaa6d0b3689bc4c82fa3d48a91b1408c23794af6fea",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453778636,
-      "executionTime": 54223,
-      "tokensIn": 18074,
-      "tokensOut": 2236
+      "startTime": 1797701966230,
+      "executionTime": 31377,
+      "tokensIn": 18763,
+      "tokensOut": 1656
     },
     "gaps": [
       {
-        "sentence": "Doc says an untried entry, and one on the wire, never expire; the script gives every entry an until (default 256 s, cap 10 min) and the tests show both expire",
-        "severity": 0.9,
+        "sentence": "Doc says an untried entry and one on the wire never expire; script and tests expire them at 256 s / the 10-minute cap / patience.",
+        "severity": 0.8,
         "confidence": 0.9,
         "quote": "Patience: an untried entry, and one on the wire, never expire"
       },
       {
-        "sentence": "The returned park method is undocumented and untested, though reachable through createQueue",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "function park(seq) {"
-      },
-      {
-        "sentence": "The returned countFor method is undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.9,
-        "quote": "function countFor(relayUrl) {"
-      },
-      {
-        "sentence": "Doc says nextWakeMs is null when nothing waits on a clock; every held entry has an until, so it is null only for an empty queue, as the test asserts",
-        "severity": 0.6,
-        "confidence": 0.8,
+        "sentence": "Doc says nextWakeMs is null when nothing waits on a clock; script and test return a wake time for any held item, null only when the queue is empty.",
+        "severity": 0.7,
+        "confidence": 0.85,
         "quote": "`nextWakeMs`: null when nothing waits on a clock (the busy loop that was)"
       },
       {
-        "sentence": "Doc claims zero patience is one attempt; the script turns patience 0 into the 256 s default, and no test covers zero patience",
+        "sentence": "Doc says zero patience is one attempt; script treats patienceMs <= 0 as the 256 s default, and no test covers zero patience.",
         "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "zero patience is one attempt"
+      },
+      {
+        "sentence": "countFor is exposed with no test and no doc line.",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "function countFor(relayUrl) { return items.filter("
+      },
+      {
+        "sentence": "Doc does not document the 256 s default life, the 10-minute cap, the LIFE_DEFAULT_MS and LIFE_MAX_MS exports, or the patienceMs option.",
+        "severity": 0.6,
         "confidence": 0.8,
         "quote": "until: at + Math.min(item.patienceMs > 0 ? item.patienceMs : lifeDefault, lifeMax)"
       },
       {
-        "sentence": "The exported constants LIFE_MAX_MS and LIFE_DEFAULT_MS are not documented in the doc's numbers line and no test reads them as constants",
-        "severity": 0.5,
+        "sentence": "Doc does not describe expired(), mayRetry(), park(), find(), countFor(), inFlightFor() and backoffFor() in the interface; park and countFor have no test at all.",
+        "severity": 0.6,
         "confidence": 0.8,
-        "quote": "LIFE_MAX_MS: LIFE_MAX_MS,\n  LIFE_DEFAULT_MS: LIFE_DEFAULT_MS,"
+        "quote": "function park(seq) {"
       },
       {
-        "sentence": "The perRelay property and the createQueue opts (inFlightPerRelay, backoffStartMs, lifeMaxMs, lifeDefaultMs) are undocumented, and most of them are untested",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "var perRelay = opts.inFlightPerRelay || IN_FLIGHT_PER_RELAY;"
-      },
-      {
-        "sentence": "The busy branch without a retryAfter (falling back to backoffStart) is never exercised by a test and is not documented",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "var wait = retryAfterMs > 0 ? Math.min(step, retryAfterMs) : backoffStart;"
-      },
-      {
-        "sentence": "No test calls the functions with garbage arguments (null item to add, non-numeric seq, negative bytes); add(undefined) would throw",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "relayUrl: String(item.relayUrl || ''),"
-      },
-      {
-        "sentence": "backoffFor, inFlightFor, bytes, size and find are reachable through the interface but are not documented as part of it",
-        "severity": 0.3,
+        "sentence": "park is exposed with no test and no doc, and a restored tried entry is parked. Nothing unparks it, so it is stuck out of eligible() forever, which is a reachable dead end.",
+        "severity": 0.6,
         "confidence": 0.7,
-        "quote": "inFlightFor: inFlightFor,\n    backoffFor: backoffFor,\n    find: find,"
-      },
-      {
-        "sentence": "Doc says a tried entry past patience is expired, but the script's expired ignores attempts; the test 'an entry on the wire expires' contradicts the doc",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "return items.filter(function (it) { return it.until <= now; });"
-      },
-      {
-        "sentence": "Doc says eligible skips an entry already sending, but no test checks that skip in isolation (the slot cap masks it)",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "an entry already sending"
-      },
-      {
-        "sentence": "Doc says an unknown entry answers false, but only busy and silent are tested that way; park, done, started, mayRetry and drop on unknown seqs are not",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "An unknown entry answers false."
-      },
-      {
-        "sentence": "The tests listed in facts include three general tests absent from the test file (run folder, temp folder, process), and the doc does not mention them",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "A restored entry that was already tried stays parked forever with no unpark path; this is not documented",
-        "severity": 0.4,
-        "confidence": 0.6,
         "quote": "parked: (Number(item.attempts) || 0) > 0,"
       },
       {
-        "sentence": "The doc's list of what the test must try to break includes 'a retry given a fresh sequence', but no test checks that a retry keeps its seq",
+        "sentence": "Doc says busy never goes past the relay's quote. With no quote it waits backoffStart (2 s), which is longer than the 250 ms step, and this is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var wait = retryAfterMs > 0 ? Math.min(step, retryAfterMs) : backoffStart;"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null item, negative or NaN bytes, non-string keys, a missing add argument). add(undefined) would throw.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function add(item) {"
+      },
+      {
+        "sentence": "The options inFlightPerRelay, backoffStartMs, maxBytes and lifeMaxMs/lifeDefaultMs are undocumented. perRelay > 1 is untested, as is custom backoffStartMs.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "a retry given a fresh sequence"
+        "quote": "var perRelay = opts.inFlightPerRelay || IN_FLIGHT_PER_RELAY;"
       },
       {
-        "sentence": "The nextWakeMs test hides the clamp to at least 1 ms; the Math.max(1, …) is untested and undocumented",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "return Math.max(1, soonest - now);"
-      },
-      {
-        "sentence": "The monotonic fallback to Date.now is untested and undocumented; the doc claims monotonic only",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": ": Date.now();"
-      },
-      {
-        "sentence": "The order function's undefined-rank fallback is dead code, since add and restoreItem always normalize the kind; the doc does not mark it for removal",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "var ra = CLASS_RANK[a.kind] === undefined ? 0 : CLASS_RANK[a.kind];"
-      },
-      {
-        "sentence": "The doc says busy never lengthens the timeout wait, but busy overwrites backedOffUntil, which can shorten an active silent backoff; this is undocumented and untested",
+        "sentence": "The doc test list names a quarter-share check but the number is not enforced against the bytes of one add. add and restoreItem never call accepts, so the byte limits rely on the caller, which is undocumented.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "backedOffUntil[k] = nowFn() + wait;"
-      },
-      {
-        "sentence": "add does not check accepts, so bytes can exceed maxBytes when the caller skips the check; this is undocumented",
-        "severity": 0.3,
         "confidence": 0.5,
         "quote": "bytesHeld += item.bytes || 0;"
       },
       {
-        "sentence": "The negative-bytes guard in drop is dead and untested, and is not marked for removal",
-        "severity": 0.1,
-        "confidence": 0.4,
-        "quote": "if (bytesHeld < 0) bytesHeld = 0;"
+        "sentence": "The constants tests check only the numbers (a tautology); they do not exercise the limits' behavior. The 4 MB default limit is never exercised through accepts.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return (Q.QUEUE_BYTES_MAX === 4 * 1024 * 1024 && Q.BACKGROUND_SHARE === 0.25) || false;"
       },
       {
-        "sentence": "The constants tests only compare constants and never check that the default queue actually applies the 4 MB or the backoff values",
-        "severity": 0.2,
+        "sentence": "The doc's 'what the test must try to break' items (a retry given a fresh sequence, busy recorded as target trouble, a shed from the middle) are not all verified. There is no test that a retry keeps its sequence.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a retry given a fresh sequence"
+      },
+      {
+        "sentence": "The test suite includes general checks (run folder, temp folder, process) in facts that the doc does not list. The facts list a test 'it leaves no temp folder behind' that is not in the test file, so facts and test mismatch.",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return (Q.QUEUE_BYTES_MAX === 4 * 1024 * 1024 && Q.BACKGROUND_SHARE === 0.25) || false;"
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The reached() function also clears busyStep, but restorePair does not restore busy state. Restart is therefore incomplete, and restoring a tried entry as parked is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function restorePair(relayUrl, toKey, until, wait) {"
       }
     ]
   }

@@ -465,155 +465,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "8c58e48e3474c049d929b287d32871e71be2d39b1f32aabc392b5c8feddd53f6",
+    "hash": "996d4cf3376a9992da0b1aab289e6a97502a9e4d1746ea33d990ea9dbd4fe1da",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659932568,
-      "executionTime": 80278,
-      "tokensIn": 22475,
-      "tokensOut": 3715
+      "startTime": 1797705386058,
+      "executionTime": 42610,
+      "tokensIn": 22489,
+      "tokensOut": 3405
     },
     "gaps": [
       {
-        "sentence": "In unfull, the dotted-name test also matches a bare identifier, so the following identifier branch is never reached. All of its helper logic (decl scan, callsEverywhere, optionEverywhere, fullList, lists) is dead code, and the doc does not mark it for removal.",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "if (/^[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)*$/.test(a)) continue;\n      if (/^[A-Za-z_$][\\w$]*$/.test(a)) {"
-      },
-      {
-        "sentence": "literalArgsOf is defined but never called: dead code that the doc does not mark for removal.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "const literalArgsOf = function (c, fn) {"
-      },
-      {
-        "sentence": "The 'full path' requireScript check is neither tested nor documented.",
+        "sentence": "The 'no server serves an address from another file' check (PAGE_FILES / pageFile) is in the script. No test plants a keeping or a breaking file for it, and the spec never mentions it.",
         "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "every spirit.requireScript in product code is handed a full path, 'spirit/<...>.js'"
+        "confidence": 0.8,
+        "quote": "test.over('no server serves an address from another file: serveCommon has no PAGE_FILES and no pageFile, and nothing calls one'"
       },
       {
-        "sentence": "The PAGE_FILES/pageFile check and its unforbidden() masking via tools.forbids are neither tested nor documented. Tests always pass forbids {}.",
+        "sentence": "The 'handed a full path, spirit/<...>.js' check (unfull) is a large, complex check. No planted keep or break exercises it, and the spec does not mention it.",
         "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "no server serves an address from another file: serveCommon has no PAGE_FILES and no pageFile"
+        "confidence": 0.8,
+        "quote": "test.over('every spirit.requireScript in product code is handed a full path, \\'spirit/<...>.js\\', written out as one string or held whole in a name'"
       },
       {
-        "sentence": "The dotted-name split/join check is neither tested nor documented.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "no product script turns a dotted name into a path: no .split('.') joined with '/'"
-      },
-      {
-        "sentence": "The face-boots-shell check (FACE constant in spirit/script.js) is neither tested nor documented.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "the face boots the shell by its own path, spirit/shell/boot/script.js"
-      },
-      {
-        "sentence": "The plain-require rule and its test are not documented.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "a require of spirit written inside a string, with a // in it, keeps the plain-require rule"
-      },
-      {
-        "sentence": "When checks is given a script path it registers no test at all. This is undocumented and untested.",
+        "sentence": "The 'no .split(\".\") joined with \"/\"' rule is in the script. It has no planted keep or break test and no spec line.",
         "severity": 0.6,
         "confidence": 0.8,
+        "quote": "test.over('no product script turns a dotted name into a path: no .split(\\'.\\') joined with \\'/\\''"
+      },
+      {
+        "sentence": "The 'face boots the shell by its own path' check is in the script, with no test and no spec mention. Only the face.html check is tested.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "test.run('the face boots the shell by its own path, spirit/shell/boot/script.js'"
+      },
+      {
+        "sentence": "The plain-require rule is tested by one test whose title is not in the spec. Its sub-branches are untested: the resolved relative path to spirit/script.js, the path.join(x,'spirit','script.js') form, and the withoutPathFunctions stripping.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (/^path\\.join\\(\\s*[A-Za-z_$][\\w$]*\\s*,\\s*['\"]spirit['\"]\\s*,\\s*['\"]script\\.js['\"]\\s*\\)$/.test(a)) continue;"
+      },
+      {
+        "sentence": "The spec lists only the face, call-site and glue rules. It does not document the plain-require rule, the full-path rule, the split('.') rule, the PAGE_FILES rule or the face boot rule, all present in the script. The spec also describes the hand-out only as resource none and own false.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
+      },
+      {
+        "sentence": "forbids and unforbidden() are exported and used by checks, but the spec does not describe them. Tests always pass forbids: {}, so the blanking of forbidden names is never exercised. The only forbids test checks that it is an array.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function unforbidden(rel, text) {"
+      },
+      {
+        "sentence": "The non-empty scriptPath branch of checks registers nothing, and this is undocumented and untested. Every test passes ''.",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "if (!String(ARGS[0] || '')) {"
       },
       {
-        "sentence": "appliesTo always returns true. The doc does not say so and the test only checks typeof.",
+        "sentence": "appliesTo ignores its argument and always returns true. This is untested beyond typeof and undocumented.",
+        "severity": 0.35,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "literalArgsOf is defined but never called, so it is dead code. The doc does not mark it for removal. The same applies to the SH wrapper and the unused tools parameters.",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "function appliesTo(scriptPath) {\n  return true;"
+        "confidence": 0.6,
+        "quote": "const literalArgsOf = function (c, fn) {"
       },
       {
-        "sentence": "The forbids content ['PAGE_FILES','pageFile'] is undocumented and untested; the test only checks Array.isArray.",
+        "sentence": "No test calls checks or the judges with garbage arguments, such as undefined tools, a missing tools.test, non-string scriptPath, or judges handed null or non-string input. The judge wrapper swallows exceptions as false or null, so errors are never provoked or distinguished.",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "Array.isArray(RULE.forbids)"
+        "confidence": 0.6,
+        "quote": "try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false;"
       },
       {
-        "sentence": "withoutPathFunctions, which blanks the path functions in spirit/script.js, is untested and undocumented.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const PATH_FUNCTIONS = ['slashedPath', 'dottedPath', 'statePath', 'requireOne'"
-      },
-      {
-        "sentence": "No test calls checks or appliesTo with garbage arguments, e.g. tools undefined or a non-string path.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "const test = tools.test;"
-      },
-      {
-        "sentence": "Every test.over returns null when there are fewer than 100 files, which turns the check red in a real run. Tests bypass this by calling the judge directly. Undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.7,
+        "sentence": "The productCode file gatherer, the 'files.length < 100 ? null' guard, and the git ls-files path are never exercised. The mock harness bypasses them via judged(). The spec says 'judged on one planted file at a time' but the real whole-tree selection is untested and undocumented.",
+        "severity": 0.45,
+        "confidence": 0.55,
         "quote": "return files.length < 100 ? null : files;"
       },
       {
-        "sentence": "wholeArg gives up and passes at depth > 4 or on an already-seen name. This leaves a cheat route that is untested and undocumented.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "if (!a || isLiteral(a) || depth > 4) return true;"
-      },
-      {
-        "sentence": "Facts list tests that are absent from the test file (run folder, temp folder, process, fixed timer).",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "\"title\": \"it leaves no process behind\""
-      },
-      {
-        "sentence": "Facts give exposed as [], yet the module exports appliesTo, resource, own, forbids and checks.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "\"exposed\": []"
-      },
-      {
-        "sentence": "The doc says every whole-tree check is judged on a planted file, but several checks are never judged in the tests.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "Each whole-tree check is judged on one planted file at a time"
-      },
-      {
-        "sentence": "The plain-require test covers only one green and one red case. The path.join(...,'spirit','script.js') allowance and node: requires are untested.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (/^path\\.join\\(\\s*[A-Za-z_$][\\w$]*\\s*,\\s*['\"]spirit['\"]"
-      },
-      {
-        "sentence": "Facts list many requires that the script does not require directly.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "\"spirit/type/string/word/script.js\""
-      },
-      {
-        "sentence": "The String() unwrap in wholeArg is exercised only on the slashedPath keep case, never for requireScript and never in a red case.",
+        "sentence": "The facts list tests that are not in this test file (leaves nothing new in the run folder, no sleeping on timers, no temp folder or process left behind). These come from general suites, and the spec does not say so.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "const wrapped = /^String\\(\\s*([\\s\\S]*)\\)$/.exec(a);"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The underTest wrapper at the top of the script is reachable but undocumented.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "function underTest(p) { return require('../../../../script.js')"
+        "sentence": "The glue tests are loose. Many planted cases share one test.run, with a single title and all at severity 0.4. Failure is not localized to a case. The spec does not say that the call-site rule for the three path functions is tested only with path.join, not path.resolve.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "[\"spirit.slashedPath('spirit.' + word)\", \"spirit.statePath('spirit/app/' + name)\""
       },
       {
-        "sentence": "The face page test checks only the src rule; the second clause !/src=\"\\/spirit\\.js\"/ when both are present is untested.",
-        "severity": 0.2,
+        "sentence": "The spec claims a name is followed through 'a named function's calls at that parameter'. Tests cover only a few spellings. Arrow functions, depth > 4 limits, and recursion guards that return true (permissive) are untested and undocumented as lenient.",
+        "severity": 0.35,
         "confidence": 0.4,
-        "quote": "!/src=\"\\/spirit\\.js\"/.test(t)"
-      },
-      {
-        "sentence": "The doc says += is red for all four functions; this is tested, but the `${...}` inside a reassignment is tested only through a let-reassign path, with no const template case.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "p = `${dir}/x`;"
+        "quote": "if (!a || isLiteral(a) || depth > 4) return true;"
       }
     ]
   }

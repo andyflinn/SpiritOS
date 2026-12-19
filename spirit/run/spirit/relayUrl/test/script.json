@@ -531,65 +531,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c1c2ddc0b58af826e41c138366b8fd53cd00d6040f9e495ed8a0a4a78ce14429",
+    "hash": "449b9e5a5aa377248efbd34e76db2193b5a273c51870df6dbac3b7d2d5380d9d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797455294392,
-      "executionTime": 27416,
-      "tokensIn": 7534,
-      "tokensOut": 1036
+      "startTime": 1797702976587,
+      "executionTime": 39076,
+      "tokensIn": 8421,
+      "tokensOut": 2747
     },
     "gaps": [
       {
-        "sentence": "The script requires '../script.js' at top yet never uses it. This is dead or unused code, and the doc does not mark it for removal or mention it.",
+        "sentence": "No test passes garbage arguments (numbers, objects, arrays, URL instances) to the functions. isLoopbackHost coerces anything with String(), so ['localhost'] counts as loopback, and assertRelayUrl accepts a URL object or any object with toString. None of this is tested or documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var h = String(hostname || '').toLowerCase()"
+      },
+      {
+        "sentence": "The doc says the test must try to break hosts that only start with localhost or 127.0.0. The test covers 'localhost.example' and '127.0.0.2', but not '127.0.0.1.evil.com', 'localhost@evil.com' (userinfo trick) or 'localhost.' (trailing dot), so the attack list is only partly exercised.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "a host that only starts with `localhost` or `127.0.0` taken as loopback"
+      },
+      {
+        "sentence": "The facts list four generic tests that are not in the test file and not in the doc: leaves nothing in the run folder, no fixed timer, no temp folder, no process left. The doc does not mention these tests or the general suites that cover the script.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "require('../script.js');"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The doc says '::1' is loopback 'also as a URL's hostname gives it, [::1]'. The bracket-stripping regex in the script is not tested directly through isLoopbackHost. Only the URL path with [::1] covers it, and the doc does not say so.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": ".replace(/^\\[(.*)\\]$/, '$1')"
+        "sentence": "The test file declares `path` and `RUN` and never uses them. This is dead code in the test and the doc does not mention it.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "const path = require('path');\nconst RUN = spirit.runRoot;"
       },
       {
-        "sentence": "The doc says nothing of the generic tests listed in facts (no leftover files, no temp folder, no process left behind), nor of the general tests that cover this script.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "The test for http to a non-loopback host does not cover hosts that only start with '127.0.0' (such as 127.0.0.1.evil.com) or a subdomain of localhost. 'localhost.example' is covered, but the doc's 'must try to break' list claims more. Edge cases are thin: 'LOCALHOST' is tested for isLoopbackHost but not for URLs, and 127.x addresses and 0.0.0.0 are not tested.",
+        "sentence": "The test for http to loopback only checks that nothing throws. It does not check that the returned value is a URL, although the doc says what is taken is answered as a URL. The test is loose and the doc does not say so.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "'127.0.0.2', '10.0.0.1', 'localhost.example'"
-      },
-      {
-        "sentence": "The doc says 'what is no url is refused', but garbage argument types (numbers, objects, arrays) are not tested. Only strings, null and undefined are. The doc does not say this.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "['noderoutes.net', '', null, undefined, 'https//x']"
-      },
-      {
-        "sentence": "The tests use `|| false` on `every` and do not check the error type or message precisely for the loopback http case. The sloppy checks (a single bundled assertion per test, so a failure does not say which input failed) are not documented.",
-        "severity": 0.3,
-        "confidence": 0.3,
+        "confidence": 0.5,
         "quote": "return got.every(function (x) { return x.indexOf('throws') !== 0; }) || false;"
       },
       {
-        "sentence": "The doc claims assertRelayUrl returns a URL for https, but the test only checks hostname. It does not verify that the same URL object is returned intact, nor uppercase HTTPS, ports, or credentials in the URL (user:pass@host). Credentials are accepted by the script and are not mentioned in the doc.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "if (target.protocol === 'https:') return target;"
+        "sentence": "The bracket-stripping branch of isLoopbackHost for '[::1]' is only exercised through the URL hostname in assertRelayUrl. isLoopbackHost('[::1]') is never called directly. The doc sentence about it is garbled.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "`::1` also as a URL's hostname gives it, `[::1]`"
       },
       {
-        "sentence": "The doc does not mention that the script's own thrown error messages are exact strings, and the 'another protocol' test checks only that the message starts with the https text. The 'bad relay url' catch hides the original parse error.",
+        "sentence": "Each test bundles many cases into one every() check and returns a bare boolean. A failure does not show which input failed, so the tests are sloppy and the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return got.every(function (x) { return x === true; }) || false;"
+      },
+      {
+        "sentence": "The doc says another protocol is refused but does not give the message. The script uses the same 'relay url must be https (loopback http is allowed...)' text for it, and the doc lists only a truncated message. The full message is undocumented.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "throw new Error('relay url must be https (loopback http is allowed for lab relays)');"
+      },
+      {
+        "sentence": "Several accepted cases are not tested or documented: the whole 127.0.0.0/8 range is refused (127.0.0.2), URLs normalised to loopback such as 127.1 are accepted, uppercase 'HTTPS://', URLs with credentials, and the long form of IPv6 loopback. The doc is silent on them.",
+        "severity": 0.35,
+        "confidence": 0.35,
+        "quote": "return h === 'localhost' || h === '127.0.0.1' || h === '::1';"
+      },
+      {
+        "sentence": "The script has no requires, but the facts list dozens of required files. The facts and the script disagree and the doc does not address it.",
         "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"requires\": [\n      \"spirit/app/testicle/client/script.js\","
+      },
+      {
+        "sentence": "The test for the refused http hosts only matches the message prefix. The doc claims about refusing the public relay and the goal references (G22.4, G47.1) have no test that checks them.",
+        "severity": 0.15,
         "confidence": 0.2,
-        "quote": "catch (e) { throw new Error('bad relay url'); }"
+        "quote": "Which address a relay may be reached at (goal/G22.4)"
       }
     ]
   }

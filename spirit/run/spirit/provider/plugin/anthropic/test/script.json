@@ -607,89 +607,143 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "235ae1dc7ad9b3961176125e51b6f94fa1b9a2431fc98572adf410c6fdb3680e",
+    "hash": "525d7e474f04baac72e3f10151889d77286dfbeb6b5eb6fae56843d90bb85ba8",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797454136327,
-      "executionTime": 30730,
-      "tokensIn": 16972,
-      "tokensOut": 1560
+      "startTime": 1797702312390,
+      "executionTime": 35091,
+      "tokensIn": 17798,
+      "tokensOut": 2269
     },
     "gaps": [
       {
-        "sentence": "takesBudget is exposed and holds the model-name table (regexes, 4.6 cutoff, both name orders), but the test only probes it with two models. Version boundaries such as claude-4-6, claude-3-opus, unknown models, and bare 'claude-opus-4' are untested. The doc admits only the two models.",
+        "sentence": "takesBudget is exposed and its version table (major<4, or 4 with minor<6) is never directly tested; the doc says only 'the plugin's own table' and names two models. Boundaries such as 4-6, 3-x, 4-5 and unparsable names are untested.",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "return major < 4 || (major === 4 && minor < 6);"
       },
       {
-        "sentence": "The budget fallbacks (BUDGET_OF defaults for a named effort on an older model, LEAST_BUDGET floor of 1024, effort with no budget on an older model) are not documented or tested. Only an explicit budget of 2000 is tested.",
-        "severity": 0.5,
+        "sentence": "Exposed item `name` ('anthropic') is not documented and not tested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "module.exports = { name: 'anthropic', request: request, answer: answer, efforts: EFFORTS, takesBudget: takesBudget };"
+      },
+      {
+        "sentence": "Older-model effort-name path (effort with no budget, BUDGET_OF values, LEAST_BUDGET clamp 1024) is untested and undocumented; the test only uses budget 2000 with no effort on older models",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "Math.max(LEAST_BUDGET, budget || BUDGET_OF[effort])"
       },
       {
-        "sentence": "The finish_reason mapping from max_tokens to length, and the usage token mapping, are in the script. They are not documented and the tests do not check them.",
+        "sentence": "No test calls request/answer with garbage arguments (null args, non-array messages, non-string model, non-JSON provider body, messages with null entries)",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "(given.messages || []).forEach(function (m) { if (m.role === 'system')"
+      },
+      {
+        "sentence": "finish_reason mapping max_tokens->length and usage token counts are untested and undocumented",
         "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.55,
         "quote": "finish_reason: o.stop_reason === 'max_tokens' ? 'length' : 'stop'"
       },
       {
-        "sentence": "The doc claims extraHigh is sent as xhigh and an unlisted effort is refused, but the script rejects any effort not in effort.json. The 'on' effort is the only invalid value tested, so no garbage arguments (non-string effort, non-array messages, null args) are tried.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "if (effort !== '' && EFFORTS.indexOf(effort) === -1) return refused('bad-effort'"
-      },
-      {
-        "sentence": "The exposed 'efforts' and 'name' exports are not documented as exports and are not tested through the module (only effort.json is read).",
+        "sentence": "Exposed `efforts` and `takesBudget` are not named in the doc; the doc names only models/complete.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "module.exports = { name: 'anthropic', request: request, answer: answer, efforts: EFFORTS, takesBudget: takesBudget };"
+        "quote": "efforts: EFFORTS, takesBudget: takesBudget"
       },
       {
-        "sentence": "The system-message handling (several system messages joined with a blank line, array content via textOf) is not documented. The test covers only one string system message.",
+        "sentence": "Max_tokens raising to budget+HEADROOM is only loosely checked (> 2000); the HEADROOM value is undocumented and untested exactly",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "system.join('\\n\\n')"
+        "quote": "if (!(body.max_tokens > b)) body.max_tokens = b + HEADROOM;"
       },
       {
-        "sentence": "The 401/403 and other non-2xx error mappings are undocumented in detail. The 401 refusal wording is tested only loosely (contains 'key'), and the provider-message passthrough on other errors and the 502 are not tested. The unreachable provider test accepts any of four refusal shapes, so it is sloppy and the doc does not say so.",
-        "severity": 0.5,
+        "sentence": "Default max_tokens of 4096 is not documented or tested for its value (only >0); doc says 'a max_tokens always'",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "if (status === 401 || status === 403) return failure(status, 'the provider refused the key');"
+        "quote": "DEFAULT_MAX_TOKENS = 4096"
       },
       {
-        "sentence": "A budget with no effort on a newer model turns on adaptive thinking without an effort. This path is undocumented and untested. The doc speaks only of budget with effort off.",
+        "sentence": "Temperature test with thinking on accepts undefined or 1 and never checks that temperature is passed through when thinking is off; the passthrough is untested",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "} else if (!off && (named || budget > 0)) {"
-      },
-      {
-        "sentence": "The doc says the temperature is never sent changed while thinking is on. The tests accept undefined or 1, and the script simply drops it. The doc does not say the temperature is dropped, and a temperature with thinking off is never tested for being passed through.",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "if (!on && typeof given.temperature === 'number') body.temperature = given.temperature;"
       },
       {
-        "sentence": "The 'thinking: true' flag in the request result and the models passthrough in answer have no doc line and no direct test. 'models' error handling returns the raw status and text.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return { path: '/messages', method: 'POST', headers: headers, body: JSON.stringify(body), thinking: true };"
+        "sentence": "Non-2xx provider error (e.g. 400/500) with message passthrough branch is not tested; only 401 and empty content are covered",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const said = o && o.error && typeof o.error.message === 'string' ? o.error.message : 'the provider answered ' + status;"
       },
       {
-        "sentence": "Three tests (no new file in the run folder, no temp folder, no process left behind) appear in facts and are not in the test file or the doc. They come from a general harness and are undocumented.",
+        "sentence": "Unreachable-provider test is loose: accepts any of several shapes (status>=400, refused, code) and does not verify the reason; doc claims a reason is said, and the sloppiness is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "(o.status >= 400 || (o.body && o.body.status >= 400) || !!o.refused || !!o.code)"
+      },
+      {
+        "sentence": "Content-type/array content with system message text parts (textOf) and multi-system join with blank line are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "system.join('\\n\\n')"
+      },
+      {
+        "sentence": "Empty-answer test checks only that it is refused and the text lacks 'key'; the 502 status and the reason text are not checked",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "refused(c) && JSON.stringify(c.r.out || '').toLowerCase().indexOf('key') === -1"
+      },
+      {
+        "sentence": "The 'models' answer is passed through raw including status and error bodies; its error path (a wrong key on models, no key on models) is untested and the doc silent",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (verb === 'models') return { status: status, body: text, thinking: '' };"
+      },
+      {
+        "sentence": "The 401/403 refusal text 'the provider refused the key' is tested only for 401 (not 403), and the doc doesn't say status is preserved",
         "severity": 0.3,
         "confidence": 0.4,
+        "quote": "if (status === 401 || status === 403) return failure(status, 'the provider refused the key');"
+      },
+      {
+        "sentence": "Budget without an effort on a newer model yields adaptive thinking without output_config; the case is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "} else if (!off && (named || budget > 0)) {"
+      },
+      {
+        "sentence": "The returned `thinking: true` flag in the request result is unexplained; dead/undocumented marker.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "body: JSON.stringify(body), thinking: true };"
+      },
+      {
+        "sentence": "Test checks 'the key is nowhere' only on a successful answer; the claim 'no key is ever in what a caller gets' is verified for one error only; the unreachable and empty error cases are not checked for key leakage",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return (answered(c) && c.r.text.indexOf(KEY) === -1) || false;"
+      },
+      {
+        "sentence": "Doc claims 'extraHigh is sent as xhigh' and the test checks it, but the facts list shows that test appears out of order; the doc never lists the tests individually, so the test is not documented as a test",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "the name extraHigh is sent as Anthropic's xhigh, and low, medium and max as they are"
+      },
+      {
+        "sentence": "The doc does not list the general/housekeeping tests (nothing left in run folder, no temp folder, no process left) that facts show as run for the script",
+        "severity": 0.2,
+        "confidence": 0.3,
         "quote": "it leaves no process behind"
       },
       {
-        "sentence": "The doc says the test holds claude-opus-5-5 as newer, but the 'newer' cases in the doc are not fully tested. Tests call the API through the openaichat layer rather than the plugin directly, so the plugin's request and answer are tested only indirectly. This is not documented.",
+        "sentence": "Facts list a test as the plugin's but 'models' for the key-missing case isn't tested: request returns no-key refusal before verb check, so models with no key is reachable and untested",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "spirit.requireScript('spirit/api/openaichat/script.js')"
+        "quote": "if (!key) return refused('no-key', 'the provider row holds no key');"
       }
     ]
   }

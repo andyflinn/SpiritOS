@@ -568,101 +568,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "4a1a2d62f02fa90e6debde18752fd46035f384b42ac6a1aadc54ace0d601432e",
+    "hash": "2405aa5d309356c7f09032ca356b40f5c7c0781da80aed616f9fd545526a94d5",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797455400984,
-      "executionTime": 32704,
-      "tokensIn": 10773,
-      "tokensOut": 1910
+      "startTime": 1797703184762,
+      "executionTime": 32461,
+      "tokensIn": 11544,
+      "tokensOut": 1684
     },
     "gaps": [
       {
-        "sentence": "The spec says `at` is the time given or now, but the script accepts only a Date as the time. A number is silently ignored and replaced with Date.now(). This is not documented or tested.",
+        "sentence": "No test calls seal or open with garbage arguments (numbers, objects or arrays as keys, undefined text, non-Date now). Behaviour such as String(text) coercion and a non-Date `now` falling back to Date.now() is untested and undocumented",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "const at = now instanceof Date ? now.getTime() : Date.now();"
       },
       {
-        "sentence": "The spec says a bad recipient key makes seal return null. The test uses only one malformed key, whose bytes are valid base64 but not a DER key. A key that parses but is not X25519 (for example an RSA or EC public key) is not tested, although it reaches the diffieHellman catch branch.",
+        "sentence": "The doc says `at` is 'the time given', but a numeric timestamp as `now` is silently ignored and replaced by the current time; this is neither documented nor tested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "at the time given or\n  now"
+      },
+      {
+        "sentence": "The 'bad key' seal test uses one malformed key. The two catch branches (pubFrom failure, diffieHellman failure, for example an Ed25519 or wrong-curve key) are not separately provoked, so the DH failure path is not covered",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "try { secret = crypto.diffieHellman({ privateKey: ephemeral.privateKey, publicKey: recipient }); }\n  catch (e) { return null; }"
       },
       {
-        "sentence": "The spec says that a changed ciphertext, nonce or throwaway key does not open. The test flips only the first ciphertext byte, so it never flips a byte in the auth tag. The nonce is altered but never truncated, and the other fields are never emptied or given the wrong type.",
+        "sentence": "The 'isSealed' doc and test mention only some non-sealed inputs. Truthiness-only checks (e, n, c need only be truthy, not valid strings or base64) are accepted as sealed and are undocumented and untested. Also undefined, numbers and arrays are never tried",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "raw[0] ^= 1;"
+        "quote": "return !!(v && v.sealed === 1 && v.e && v.n && v.c);"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments, such as numbers, arrays, undefined or non-string text. seal coerces any text with String(text), and open accepts a private key that is a non-string.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "return JSON.stringify({ at: at, text: String(text) });"
-      },
-      {
-        "sentence": "open falls back to 0 for at when the sealed document has a non-numeric time. The behavior is undocumented and untested. The branch that rejects a decrypted document whose text is not a string is likewise untested, and the spec does not mention it.",
-        "severity": 0.3,
+        "sentence": "The doc does not mention that open also returns null when the decrypted document has no string `text`, or that `at` becomes 0 when it is not numeric. Neither case is tested; the inner document format `{at, text}` is undocumented",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "if (!doc || typeof doc.text !== 'string') return null;\n    return { at: Number(doc.at) || 0, text: doc.text };"
       },
       {
-        "sentence": "The spec says seal returns null with no sender or recipient named, but the test only covers an empty fromKey and an empty toKey. It does not check that each missing argument is caught separately, nor undefined or non-string values.",
+        "sentence": "The doc claims the seal binds sender and recipient and that a changed throwaway key does not open, but the tests never check that a changed auth tag (the last 16 bytes) is rejected; only the first byte of the ciphertext is flipped",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "raw[0] ^= 1;"
+      },
+      {
+        "sentence": "The dead code is the `raw.length < 17` guard in open: the test uses a 16-byte buffer that would fail anyway. The test never probes the boundary (exactly 17 bytes), so the guard is sloppily tested. The doc does not mention this",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (!toSealKey || !fromKey || !toKey) return null;"
+        "quote": "if (raw.length < 17) return null;"
       },
       {
-        "sentence": "The spec says open returns null when sender or recipient is changed. The test covers re-addressing only through changed from/to keys. Passing no from/to (undefined) is never tested, even though associated() silently turns it into an empty string.",
+        "sentence": "The test for 'a changed nonce or throwaway key' lumps two distinct tampering cases into one test and asserts only null. The doc does not say whether the failure comes from key derivation, the auth tag or an invalid key, so the sloppy coverage is not documented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "String(fromKey || '') + '\\n' + String(toKey || '')"
+        "quote": "a changed nonce or throwaway key does not open"
       },
       {
-        "sentence": "The spec does not say that the sender and recipient keys feed both the HKDF info and the AAD, and that the recipient's seal key is also the HKDF salt. The test never separately checks that this binding is what stops re-addressing, so the claim that the associated data is bound is only weakly verified.",
+        "sentence": "The doc says the test is 'pure, each test makes its own keys', but the test creates BOB, EVE and W once at module level and shares them across tests",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "Pure, so each test makes its own keys in process."
+      },
+      {
+        "sentence": "The doc claims 'a wrong `sealed`' and 'null' are not sealed, and the test covers them. But the 'bad JSON' check for open with a non-JSON string and for isSealed with JSON that parses to a non-object (for example the string 'null' or '5') is untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "try { v = JSON.parse(v); } catch (e) { return false; }"
+      },
+      {
+        "sentence": "Doc says the test must try to break 'a nonce or throwaway key reused between seals', but the test only compares two seals. HKDF salt binding to the recipient key and the label is untested, and the sender/recipient AAD binding is only tested for one swapped identity at a time",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "const salt = Buffer.concat([\n    Buffer.from(String(ephemeralPub), 'base64'),\n    Buffer.from(String(toSealKey), 'base64'),\n  ]);"
+        "quote": "a nonce or throwaway key reused between seals."
       },
       {
-        "sentence": "The test 'no key, nothing sealed, or bad JSON opens nothing' bundles three different failure cases into one assertion, so a failure cannot be traced to a specific case. The sealed-with-empty-key case is also not covered.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const got = [S.open('', FROM, TO, W), S.open(BOB.priv, FROM, TO, { text: TEXT }), S.open(BOB.priv, FROM, TO, '{not json')];"
-      },
-      {
-        "sentence": "The spec says the text is not readable in the wire object. The test looks only for the plaintext and the word 'quokka' in the base64 and latin1 forms. Its check of the ciphertext is weak, and the test never verifies the ephemeral key.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "wire.indexOf(TEXT) === -1 && wire.indexOf('quokka') === -1"
-      },
-      {
-        "sentence": "The script's top-level require pulls in the whole spirit tree, and the facts list many requires such as the server app, grant and peer. The spec does not mention these dependencies, although it calls the module pure.",
+        "sentence": "The doc does not document the exports as an interface or the consumers (relay, peer, shell/seal), nor that seal returns null rather than throwing on non-string text. Empty text and the type of `text` are untested, and no test seals empty or non-string text",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "require('../script.js');"
+        "quote": "function sealedDocument(text, at) {\n  return JSON.stringify({ at: at, text: String(text) });"
       },
       {
-        "sentence": "The spec claims the test must try to break the case where a nonce is reused between seals. The test compares only two seals of the same text and key, which is weak. The test also does not check that the key and tag lengths are as specified.",
+        "sentence": "The facts list leave-nothing-behind and no-sleep tests (run folder, temp folder, process) that run for this script but are not documented in the spec",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "return (again.e !== W.e && again.n !== W.n && again.c !== W.c) || false;"
-      },
-      {
-        "sentence": "The three general tests listed in facts (no new files, no temp folder, no leftover process) are not mentioned in the doc or in the test file. The doc does not say that these tests apply.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "\"it leaves no process behind\""
-      },
-      {
-        "sentence": "The spec says isSealed returns false for null and a wrong sealed value. Neither undefined, numbers nor empty-field cases (e.g. an empty e) are tested, and the spec does not list the parse-string case.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "return !!(v && v.sealed === 1 && v.e && v.n && v.c);"
+        "quote": "it leaves nothing new in the run folder"
       }
     ]
   }

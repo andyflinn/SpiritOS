@@ -1175,107 +1175,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "04016b050875db5ab1093ae103c8a28b21c095835e5adbcf941e85f304f73c12",
+    "hash": "9e54bab3082e30058610d97f6c0a1ccb617e9696e717c5078db6f0a5ef1feee6",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797455434945,
-      "executionTime": 33225,
-      "tokensIn": 17752,
-      "tokensOut": 1724
+      "startTime": 1797703217744,
+      "executionTime": 29618,
+      "tokensIn": 23297,
+      "tokensOut": 1305
     },
     "gaps": [
       {
-        "sentence": "The doc says the page half reads the string match at spirit.required.spirit.search.string when called; the script uses spirit.requireScript at load and caches the promise result. The test stubs spirit.requireScript, not spirit.required.",
+        "sentence": "The doc says the page half reads the string match at spirit.required.spirit.search.string when called, not at load; the script reads it via spirit.requireScript('spirit/search/string/script.js') at load, and the test checks requireScript was asked",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "window.spirit.requireScript('spirit/search/string/script.js')).then(function (got) { stringMatch = got && got.probabilityStringMatch; }"
+        "quote": "In a page: at `spirit.required.spirit.search.object`, the string match read at `spirit.required.spirit.search.string` when called, not when the file loads"
       },
       {
-        "sentence": "Garbage arguments are barely tested for measureObject (null, undefined, string, array, number); only probabilityStringObjectMatch gets garbage input. measureObject(null) would throw at Object.keys.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "function measureObject(object) {"
-      },
-      {
-        "sentence": "The doc says the string match is read when called, not at load; the script resolves it at load time asynchronously. Until the promise resolves, the page silently returns 0. This is undocumented, and only the page test touches it.",
-        "severity": 0.6,
+        "sentence": "The doc does not mention that the string match falls back to 0 when probabilityStringMatch is unavailable (the page lazy-load path), and no test covers that fallback",
+        "severity": 0.5,
         "confidence": 0.5,
         "quote": "return stringMatch ? stringMatch(a, b) : 0;"
       },
       {
-        "sentence": "The page-load failure is swallowed by an empty rejection handler, and the fallback returns 0 silently. This is neither documented nor tested.",
+        "sentence": "The test does not call the functions with garbage arguments (measureObject with null, a string, or undefined; the 2nd argument of probabilityStringObjectMatch)",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "function () {  });"
+        "quote": "test.run('an object that is no plain object (null, an array, a string) gives 0'"
       },
       {
-        "sentence": "The doc does not mention that tests such as 'it leaves nothing new in the run folder' and 'it leaves no temp folder behind' and 'it leaves no process behind' are listed in facts but absent from the test file. The facts and test files do not match.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The doc does not say that measureObject on a non-object input throws. No test provokes this error.",
+        "sentence": "measureObject called directly with a non-object (null/undefined) would throw at Object.keys; this is not documented or tested",
         "severity": 0.5,
         "confidence": 0.4,
         "quote": "walk(object, '');"
       },
       {
-        "sentence": "The doc says the weights add up to 1, but the test only checks that an all-exact-match gives 1.0 with identical strings, so unequal lengths are not verified to sum to 1. Weak test, not documented.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "the weights add up to 1: a string every row of the object matches exactly gives 1.0"
-      },
-      {
-        "sentence": "Cycle handling: seen is shared between arrays and objects, so a shared (non-cyclic) object referenced twice is measured only once. This is undocumented and untested; the doc says only 'a cycle measured once'.",
-        "severity": 0.4,
+        "sentence": "The cycle test only covers cycles of objects and arrays; the seen list is shared between arrays and objects, so a repeated (non-cyclic) shared object is measured only once, which is undocumented and untested",
+        "severity": 0.5,
         "confidence": 0.4,
         "quote": "if (seen.indexOf(o) !== -1) return;"
       },
       {
-        "sentence": "The doc says keys are included with an isKey and a flag property. The flag field (true for a true value) is only partly documented, and the row's fields objectString/weight/path are not described in the doc.",
+        "sentence": "The doc does not mention that the same object or array referenced twice (not a cycle) is measured only once, and the test never provokes it",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "a cycle measured once"
+      },
+      {
+        "sentence": "The 'in a page' test is weak: it only checks the stub with an exact match and never checks the fallback of 0 before the promise resolves, nor the rejection path (empty catch)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function (got) { stringMatch = got && got.probabilityStringMatch; }, function () {  }"
+      },
+      {
+        "sentence": "The weights test is sloppy: the sum-to-1 test only uses identical exact hits; no test checks the weights directly (row.weight) in measureObject output, which has weight 0.0 by default and is not documented as a field",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "table.push({ objectString: v, weight: 0.0, path: path })"
+      },
+      {
+        "sentence": "The doc does not describe the row fields (objectString, weight, path, isKey, flag) of the measureObject result; flag is false for non-true values, and this is only partly documented",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "isKey: true, flag: v === true"
       },
       {
-        "sentence": "Non-plain objects such as Date, Map and functions are silently ignored in measureObject. Neither the doc nor any test mentions this.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "else if (isPlainObject(v)) walk(v, path);"
-      },
-      {
-        "sentence": "The doc says a key whose value is false is left out, but the 'false key' test only checks one case. A false value inside an array is not covered, and the false-value-as-value path is not documented.",
-        "severity": 0.3,
+        "sentence": "The weights formula divides by zero when every string is empty or S is 0; with a single row of length 0 or n-1=0 it is guarded, but no test covers the S=0 case or the NaN risk",
+        "severity": 0.4,
         "confidence": 0.3,
-        "quote": "if (key !== '' && v !== false)"
+        "quote": "row.weight = (S - row.objectString.length) / S / (n - 1);"
       },
       {
-        "sentence": "Number handling is tested sloppily: only 12345 and 0.5 are covered. NaN, Infinity, and negative numbers are not covered. Infinity becomes 'Infinity'.",
+        "sentence": "Non-finite numbers (NaN, Infinity), booleans true as a value and null/undefined values are not specified or tested; true as a value is not added as a row, only the key flagged",
         "severity": 0.3,
         "confidence": 0.3,
         "quote": "else if (typeof v === 'number') table.push({ objectString: String(v)"
       },
       {
-        "sentence": "The doc claims the string match is read from spirit.required..., but the script requires '../../script.js' in node. The doc does not state the node loading path or the 0 fallback.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "require('../../script.js').requireScript('spirit/search/string/script.js')"
-      },
-      {
-        "sentence": "The weigh function divides by zero when every string is empty or when S is 0. It can't be reached with non-empty strings, but a table with a single row is special-cased. A two-row table with zero total length isn't possible. The n-1 and S>0 edge cases are not documented.",
+        "sentence": "The test claims the 'order met' with keys only for flat objects; the path of the array-in-array element and top-level key paths are only partly tested",
         "severity": 0.2,
         "confidence": 0.2,
-        "quote": "row.weight = (S - row.objectString.length) / S / (n - 1);"
-      },
-      {
-        "sentence": "The doc never says that probabilityStringObjectMatch returns a sum that can exceed or fall short of 1 in the 'near hit' case; it also doesn't document that a table of 1 row with an empty key weight returns 1. Table-empty path (object with only false/empty values) is tested only with {}.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "if (!table.length) return 0.0;"
+        "quote": "path + '[' + i + ']'"
       }
     ]
   }

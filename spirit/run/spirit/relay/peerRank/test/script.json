@@ -538,77 +538,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "de133746b9774a63e9391df0e11b7a82245cbc2ed2f67c12c9613c96927f4c2b",
+    "hash": "0f9d3f46db68b8c3c5f647c2ea8bc6fa57b94c61b918e604a29c6085c55f56d3",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797454520271,
-      "executionTime": 28612,
-      "tokensIn": 8792,
-      "tokensOut": 1142
+      "startTime": 1797702660941,
+      "executionTime": 31454,
+      "tokensIn": 9517,
+      "tokensOut": 1428
     },
     "gaps": [
       {
-        "sentence": "Doc says that with words a row that does not match is left out; the script and the test keep every row (a non-matching row stands last), so the doc is untrue about the script and the test.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "with words, a row that does not match is left out and the best match comes first"
+        "sentence": "The labelOf helper is never used: dead code not marked for removal in the doc",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "function labelOf(row) { return String((row && row.publicLabel) || ''); }"
       },
       {
-        "sentence": "The doc does not describe the garbage-argument handling (non-numeric, zero or negative slots fall back to SLOTS; q null or non-string is coerced). No test passes garbage such as slots=-1, 'x', NaN, or an object q.",
+        "sentence": "Doc says with words a non-matching row is left out; the script keeps every row (probability 0 still seated) and the test asserts the zero-match row 'zebra' stands last, so the doc is untrue about script and test",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "a row that does not match is\n  left out and the best match comes first"
+      },
+      {
+        "sentence": "No test calls rank/ranker with garbage arguments (numeric q, object q, negative, zero, NaN or string slots, non-array rows); script's fallback to SLOTS for invalid slots is untested and undocumented",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "var room = typeof slots === 'number' && slots > 0 ? slots : SLOTS;"
       },
       {
-        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process') that are not in the test file and not in the doc; the facts and the test file do not match.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The doc does not document the 'with words, every row is listed...' test, which contradicts the doc's claim, nor the 'sharing only a letter' ranking behaviour.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "the row sharing only a letter with them stands last: nothing is left out"
-      },
-      {
-        "sentence": "The script's more flag has a second path (out.more from the bucket) that no test provokes, because the bucket has infinite capacity; this is effectively dead code and is not documented as due for removal.",
+        "sentence": "The fallback of invalid or non-positive slots to SLOTS is reachable through the exposed interface but not documented",
         "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "`slots` caps the list, and `more` says a row was turned away."
+      },
+      {
+        "sentence": "The treatment of a null/undefined q (coerced to anyone) and of whitespace-only q (trimmed) is reachable and undocumented/untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var words = String(q == null ? '' : q).trim();"
+      },
+      {
+        "sentence": "The ordering tie-break (1e-9/(1+at)) that makes order stable and caps score, and the index counter advancing even for null rows, is undocumented; the null-row index skip is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var tie = 1e-9 / (1 + at);"
+      },
+      {
+        "sentence": "The 'more' flag has two sources (bucket.more and items beyond room); bucket.more is created with Infinity and is never true, so that branch is effectively dead and unmarked",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "more: !!out.more || out.items.length > room"
       },
       {
-        "sentence": "The tie-break epsilon and the score clamping (p*(1-1e-9)+tie, Math.min(1,...)) and the 0.5 score for anyone are not documented, and no test checks them, for example with a very long list that makes the tie vanish.",
+        "sentence": "Test for 'equal matches keep order' uses only identical labels; ordering among rows with differing small scores and across slices for words is only compared against rank itself, so sloppy checks (e.g. 'andy' ranking only checks first and last) are undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "bucket.seatFor(Math.min(1, p * (1 - 1e-9) + tie), row);"
+        "quote": "return (got.length === 4 && got[0] === 'andy' && got[3] === 'zebra') || false;"
       },
       {
-        "sentence": "The doc's 'what the test must try to break' lists the label-alone match, but the test only checks a single row (bob/andytown) and never a row whose label does not match. The tie-order test is tested only with identical labels and 'twin'. The sloppiness is not documented.",
+        "sentence": "Facts list tests (run folder, temp folder, process, no sleep) that are not in the test file and not documented; also the test file has no such tests, a mismatch",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Doc claims the ranker matches the probability modules so one name scores the same wherever ranked, but no test verifies scores against probabilityStringObjectMatch or the node merge",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "So one name\nscores the same wherever it is ranked."
+      },
+      {
+        "sentence": "Doc's 'What its test must try to break' lists a cap that says no more, but the test of a full cap with exactly-equal count is only weakly checked; the cap boundary with slots larger than rows under words is untested",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "A match on the label alone; a tie broken against the order given"
+        "quote": "a cap that says no more"
       },
       {
-        "sentence": "The doc does not mention that ranker() returns an object with add/result, nor that result() can be called repeatedly. The test never calls result twice or add after result.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "add: function (rows) {"
-      },
-      {
-        "sentence": "The doc claim that a null row is no failure is tested only with '*', not with words, so the ranking path for a null row is not covered. Null rows also consume an index, which is undocumented.",
+        "sentence": "The doc does not say that the ranker's result() can be called repeatedly or interleaved with add; no test calls result before further add",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "var at = i++;\n        if (!row) return;"
+        "quote": "result: function () {"
       },
       {
-        "sentence": "The script's required modules (error, fs, grant, server app and so on, per the facts) are not used by the script, and the doc does not mention them; only two requires are real. The require of '../../script.js' is also undocumented.",
+        "sentence": "Doc does not mention that the module exports SLOTS, ranker and rank as exposed items in a list with tests in the doc; the doc gives no per-test listing, so tests are not documented individually (e.g. rows untouched, no 'score' property)",
         "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "require('../../script.js');"
+        "confidence": 0.3,
+        "quote": "the rows come\n  back untouched"
       }
     ]
   }

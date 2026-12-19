@@ -632,83 +632,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "22b47e83dff801775c6572553686e7360590f9fb47fabdc76e65292b1565f9db",
+    "hash": "aa5fd8499d9ed869ff9b20d956b02c45668f1af2220ce7feeb95a19b997ac862",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453931547,
-      "executionTime": 38178,
-      "tokensIn": 10636,
-      "tokensOut": 2566
+      "startTime": 1797702109724,
+      "executionTime": 29474,
+      "tokensIn": 11797,
+      "tokensOut": 1142
     },
     "gaps": [
       {
-        "sentence": "The spec says post's `via` may be left out, but the test asserts post takes no via and refuses it with no-such-argument. The spec contradicts the test.",
+        "sentence": "Doc says post's `via` may be left out, but the test shows post takes no via (refused no-such-argument); the doc claim is untrue about the script and test",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "`via`, `patienceMs` and `kind` may be left out. / post takes no via, refused no-such-argument"
+        "quote": "`via`, `patienceMs` and `kind` may be left out."
       },
       {
-        "sentence": "Facts list exposed items (spirit.peer.subscribe, unsubscribe, listener, remote, replies, debug, client, verb, verbs) that neither the spec nor the test mentions. The script's own verbs list holds only post and acquire.",
-        "severity": 0.7,
+        "sentence": "Doc does not mention that post takes no via at all; test 'post takes no via, refused no-such-argument' is undocumented and contradicts the doc",
+        "severity": 0.5,
         "confidence": 0.7,
+        "quote": "post takes no via, refused no-such-argument"
+      },
+      {
+        "sentence": "No test calls the verbs with garbage arguments (null, undefined, non-object args, arrays, numbers); only a few wrong-typed fields are tried",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "refusedAs('post', { to: KEY }) === 'bad-request'"
+      },
+      {
+        "sentence": "Facts exposes many functions (client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs) that the script does not define and the doc does not describe; only post and acquire are in the script's verbs list",
+        "severity": 0.5,
+        "confidence": 0.5,
         "quote": "verbs: ['post', 'acquire'],"
       },
       {
-        "sentence": "The spec tells the test to catch an argument the handler reads left out or one it never reads added. No test calls a handler or checks which arguments it reads, so that claim is unverified.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "an argument the handler reads left out, or one it never\nreads added."
-      },
-      {
-        "sentence": "Facts list three tests (leaves nothing new in the run folder, no temp folder, no process) that are absent from the test file and from the spec. The test list and the file do not match.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "No test calls the verbs with garbage arguments such as null, arrays, numbers for label or key, or an invalid kind value. The spec does not admit this gap.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "refusedAs('post', { to: KEY, text: hi, patienceMs: '3000' }) === 'bad-request'"
-      },
-      {
-        "sentence": "The script's node branch (`typeof require === 'function'`, requiring ../script.js) is never run by the test, which only runs the page branch via new Function. The spec does not say so.",
+        "sentence": "The verb-set equality test only compares names and shapes; the handlers' behaviour (actual posting and acquiring) is never exercised and not documented as untested",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "if (typeof require === 'function') require('../script.js').requireScript('spirit/peer/client/script.js'); else window.spirit.requireScript"
+        "quote": "typeof e.handler === 'function'"
       },
       {
-        "sentence": "The spec says the file runs with nothing but module and exports, yet the test also hands it a window object. The spec also says a require or global not handed to it must be caught, but no test checks that.",
+        "sentence": "Several tests (run-folder, temp-folder, process leftovers, no fixed timer) are listed in facts but absent from the test file and undocumented; the mismatch between facts and test is not explained",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Test helper silently returns null/false when a verb is missing, so tests are guarded by `W.verbs[verb]`; a missing verb makes refusedAs return null, passes false; sloppy but weakly diagnosed; the sloppiness is undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!W.verbs[verb]) return null;"
+      },
+      {
+        "sentence": "Doc claims `patienceMs` and `kind` are optional, but the test only checks one combination with a background kind; invalid kind values are never tested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "new Function('module', 'exports', 'window', fs.readFileSync(FILE, 'utf8'))"
+        "quote": "patienceMs: 3000, kind: 'background'"
       },
       {
-        "sentence": "The spec says post carries spirit.type.string.json, but the test only checks that 'hi' is refused. It never checks the rule name, and the type of the post `kind` argument is not tested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "refusedAs('post', { to: KEY, text: 'hi' }) === 'bad-request'"
-      },
-      {
-        "sentence": "The spec only says acquire may be given a label and an address. The test also requires the address to be a URL form (a bare 'relay.example' is refused), and the label's type is never tested for rejection. Behaviour beyond the spec is untested or undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "refusedAs('acquire', { publicKey: KEY, url: 'relay.example' }) === 'bad-request'"
-      },
-      {
-        "sentence": "The page-load test stubs requireScript to return Promise.resolve({}), so the test is loose about what the companion client script does. Its sloppiness is undocumented.",
+        "sentence": "The doc says post carries JSON text via spirit.type.string.json, but the test only checks that 'hi' unquoted is refused; the type path itself is not verified",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "requireScript: function (p) { W.asked.push(String(p)); return Promise.resolve({}); }"
+        "quote": "post names the peer by its key and carries JSON text (spirit.type.string.json, goal/G48.4)"
       },
       {
-        "sentence": "Most tests are bundled into one big boolean expression, so a failure cannot be traced to one error. Several error codes are checked only once, and this is not documented.",
-        "severity": 0.25,
+        "sentence": "The acquire label/URL claim is tested weakly: label type and invalid label are never refused, only url",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "return (passes('acquire', { publicKey: KEY }) && passes('acquire', { publicKey: KEY, publicLabel: 'Bob', url: 'https://relay.example' })"
+        "quote": "publicLabel: 'Bob'"
+      },
+      {
+        "sentence": "The doc claim that the script requires only its companion is checked only in a fake page context; no check in a real browser; the node-side load is not tested for the requireScript promise result being unused",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "spirit.requireScript('spirit/peer/client/script.js');"
       }
     ]
   }

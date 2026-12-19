@@ -420,89 +420,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "40a587ffe1d457070636c7f2ab8ee8b9c94d06d58aae21dbc0f684726a118897",
+    "hash": "6744b7338ffc6d6f5c03c3f8f43af2b4f8460dc9317089fc996e54b86faba7cc",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660310130,
-      "executionTime": 31075,
-      "tokensIn": 10237,
-      "tokensOut": 1480
+      "startTime": 1797705998872,
+      "executionTime": 30312,
+      "tokensIn": 10180,
+      "tokensOut": 1413
     },
     "gaps": [
       {
-        "sentence": "The many 'every()' checks (git ls-files, run://test/ empty, .gitignore rules, etc.) are not documented in the spec and not tested by the module test; the test only exercises the single-file branch",
+        "sentence": "The module has an 'every' branch (no argument) with ten checks that no test in the test file exercises; the doc does not say they are untested.",
         "severity": 0.8,
         "confidence": 0.8,
-        "quote": "test.run('.gitignore holds /spirit/run/* and !/spirit/run/spirit/', 0.4"
+        "quote": "if (!arg) every();"
       },
       {
-        "sentence": "The 'none of them names the old run://test/' check is undocumented and untested in the unique test; the doc only mentions the process name rule",
+        "sentence": "The doc requirement about titlesOut/quotesTitles is not verified by any test in the test file; the script's use of TITLES is untested.",
         "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "test.over('none of them names the old run://test/, in code, comment or document'"
-      },
-      {
-        "sentence": "Spec claims the module's titlesOut/quotesTitles filtering of quoted titles; this is not tested in the test file (no test plants a quoting file)",
-        "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.8,
         "quote": "TITLES.quotes(f) ? TITLES.out(text) : text"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are absent from the test file, a mismatch, and undocumented",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "\"title\": \"it leaves nothing new in the run folder\""
+        "sentence": "The doc says nothing about the git-based checks (run://test/ holds no tracked file, .gitignore lines, new-file ignore checks, testModule listing); they are untested by the module's test and undocumented.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "test.run('.gitignore holds /spirit/run/* and !/spirit/run/spirit/', 0.4"
       },
       {
-        "sentence": "Spec says the checks were 'moved from the general rules module', but the doc does not mention the forbids list (six names including test/ names) or the unforbidden mechanism that blanks own forbidden words",
-        "severity": 0.5,
+        "sentence": "The forbids list and its use (unforbidden blanking forbidden names in own rule files) is only checked as an array, not its contents; doc doesn't describe contents or the blanking behavior.",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "const FORBIDS_NAMES = ['spirit/run/process', 'run://process', 'run:/process', 'spirit/run/test/', 'run://test/', 'run:/test/'];"
       },
       {
-        "sentence": "appliesTo always returns true with an unused parameter and is not documented as such; the test only checks it is a function",
+        "sentence": "Facts list tests (leaves nothing new in the run folder, no fixed timer sleeps, no temp folder, no process left) that are not in the test file and not in the doc: mismatch between facts and test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "The test never calls checks with garbage arguments (null scriptPath, missing tools, nonexistent file), and the unexistent-file path (arg given but not found, no test registered) is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "else if (full) oneFile();"
+      },
+      {
+        "sentence": "appliesTo always returns true and its argument is ignored; the test never calls appliesTo, only checks its type; the doc does not say it is unconditional.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+        "quote": "function appliesTo(scriptPath) { return true; }"
       },
       {
-        "sentence": "The test's fake test tool ignores severity and the whole-tree mode; verdict only tests oneFile with a path, so the happy and red paths are sloppy: no test with a nonexistent path, empty path, or garbage argument",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "RULE.checks(scriptPath, { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });"
-      },
-      {
-        "sentence": "No test calls the module with garbage arguments (null tools, non-string path, missing file); verdict returns null on error and the tests only compare to true/false",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
-      },
-      {
-        "sentence": "The git-dependent whole-tree checks (git ls-files, git check-ignore) are reachable but not documented, and unforbidden's prefix logic (dirname/basename 'script.js', '/test/') is untested",
+        "sentence": "Only the process-name pattern is tested, only in a comment form; the run://process and run:/process forms and the code (non-comment) case are untested; the doc claims 'in code or comment'.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "return (require('path').posix.dirname(r) === dir && require('path').posix.basename(r) === 'script.js') || r.indexOf(dir + '/test/') === 0;"
+        "quote": "const PROCESS_NAMED = /spirit\\/run\\/process\\b|run:\\/\\/?process\\b/;"
       },
       {
-        "sentence": "Resolving the path from three bases (cwd, RUN, REPO) is undocumented and untested; the catch swallowing read errors in namesProcess returns false (hides failures)",
+        "sentence": "Unused/dead code: processFiles and readSource, SPIRIT.requireScript of moduleRules, are used or defined but readSource is never used; not marked for removal.",
         "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\\r\\n?/g, '\\n'); }"
+      },
+      {
+        "sentence": "The doc claims moduleRules' quotesTitles file types are judged with titles taken out only for the old-test check; the process check does not use titlesOut, so a mention in such files is not treated the same way. The doc is imprecise.",
+        "severity": 0.5,
         "confidence": 0.4,
-        "quote": "catch (e) { return false; } }\nfunction processFiles()"
+        "quote": "return PROCESS_NAMED.test(unforbidden(f, fs.readFileSync(path.join(RUN, f), 'utf8')))"
       },
       {
-        "sentence": "Facts list 'exposed' as empty, but the script exports appliesTo, resource, own, forbids and checks; the doc does not say these are the exported interface items (only partly claimed)",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
+        "sentence": "The test harness replaces tools.forbids with {} and run/over with fakes, so unforbidden self-exemption is never exercised; the test is loose (the verdict returns null on missing title, treated not true).",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "forbids: {} });"
       },
       {
-        "sentence": "The doc claim that the old name is built in the test is only partly true: the test builds only the process name; the forbidden run://test/ names are never exercised",
+        "sentence": "The PROCESS_NAMED regex does not match run:/process although the forbids list includes it; inconsistent and undocumented.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "['spirit', 'run', 'process'].join('/')"
+        "quote": "'run:/process'"
       }
     ]
   }

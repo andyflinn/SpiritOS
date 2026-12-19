@@ -441,95 +441,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ef9c528f7892954d9948fa811b38aaf1c81b50628dafd08ba2a7bf604069aae0",
+    "hash": "55620267f1d2e2304967d512a4a407f05e1de4c73ed2eb27c99bfb41ad9f0279",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659615065,
-      "executionTime": 32535,
-      "tokensIn": 10258,
-      "tokensOut": 1615
+      "startTime": 1797705007899,
+      "executionTime": 31184,
+      "tokensIn": 10228,
+      "tokensOut": 1680
     },
     "gaps": [
       {
-        "sentence": "Spec says toLocaleTimeString is red, but no test plants toLocaleTimeString (nor toLocaleLowerCase/UpperCase, which CALLS also matches)",
+        "sentence": "The doc says toLocaleTimeString is red, but no test plants a toLocaleTimeString caller; only toLocaleString and toLocaleDateString are tested.",
         "severity": 0.5,
         "confidence": 0.7,
+        "quote": "one that calls toLocaleString, toLocaleDateString or toLocaleTimeString in its code"
+      },
+      {
+        "sentence": "The spec does not describe the per-script mode, where a handed script is judged alone and reads nothing else. The three handed tests are undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "handed one script, it reads no file and no folder of the tree but its own"
+      },
+      {
+        "sentence": "The doc says the helper itself may call toLocale, but no test checks that the helper is not judged as a breaker. The HELPER calls toLocaleString only inside fixtures that are never asserted separately.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "the helper itself may call them."
+      },
+      {
+        "sentence": "The doc says red until the helper hands out local, but no test plants a helper without `local`. Only the missing-file case is tested, and the script's 'local' check is a loose word-boundary regex.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "It says red until spirit/time/script.js is there and hands out `local`."
+      },
+      {
+        "sentence": "The script also matches toLocaleLowerCase, toLocaleUpperCase and bare .toLocale( calls. This is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "const CALLS = /\\.toLocale(Date|Time|Lower|Upper)?(String)?\\s*\\(/;"
       },
       {
-        "sentence": "Spec does not document appliesTo/inScope behaviour (spirit/*.js only, skip test/state/temp/.git and vendored folders); no test calls appliesTo at all, only typeof",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "function appliesTo(scriptPath) {\n  return !scriptPath || inScope(scriptPath);\n}"
-      },
-      {
-        "sentence": "Script flags toLocaleLowerCase/UpperCase, which are not time painting; the spec says only String/DateString/TimeString. Undocumented, and over-broad regex",
+        "sentence": "The doc does not mention the scope rules: appliesTo, SKIP_DIRS (test, state, temp, .git) and vendored exclusion. appliesTo is only checked to be a function, never called with paths.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "toLocale(Date|Time|Lower|Upper)?(String)?"
+        "quote": "return /^spirit\\/.*\\.js$/.test(p) && !p.split('/').slice(0, -1).some("
       },
       {
-        "sentence": "Spec says helper must hand out `local`, but the check only tests the word 'local' by regex anywhere in the file (even a comment), so sloppy and untested for the case of a helper lacking local",
+        "sentence": "Behaviour of appliesTo (empty path returns true; out-of-scope, vendored and skipped directories return false) is untested and undocumented. There is no garbage-argument test for appliesTo or checks.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "return /\\blocal\\b/.test(read(PAINTER)) || false;"
+        "quote": "return !scriptPath || inScope(scriptPath);"
       },
       {
-        "sentence": "Facts list tests (leaves nothing new in run folder, no temp folder, no process, no fixed timer) that do not appear in the test file; mismatch undocumented in spec",
+        "sentence": "The test 'it leaves nothing new in the run folder' and the temp folder and process tests are listed in facts but absent from the test file and undocumented. Facts and test file disagree.",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The spec documents none of the tests in the test file (handed-one-script mode, scriptPath scoping) and the scriptPath single-script mode is undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const FILES = scriptPath ? [scriptPath] : walk(path.join(RUN, 'spirit'), 'spirit', []);"
-      },
-      {
-        "sentence": "No test with garbage arguments (null/undefined/non-string scriptPath, missing tools, unreadable files) to appliesTo or checks; read() swallows errors silently",
+        "sentence": "The script has two further checks, 'there are production scripts to judge' and 'the one shared painter is there, handing out local'. Neither is documented, and the first is not tested directly.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return ''; }"
+        "quote": "test.run('there are production scripts to judge for the dates they paint'"
       },
       {
-        "sentence": "The code() comment stripper is flawed: it keeps // after a quote or colon, so a toLocale call after a URL or a string ending in a quote, or inside a string/regex, is mishandled; test covers only a simple // comment-line and not block comments",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
-      },
-      {
-        "sentence": "Scope skipping (SKIP_DIRS, vendored folders) in walk is never tested; a toLocale call in a test/state/temp or vendored dir being ignored is unverified and undocumented",
+        "sentence": "The walk skips directories and vendored paths, and read errors silently yield empty text. A test would need unreadable or vendored/skipped dirs, and none exists. A toLocale call in a skipped dir (test, state) is also not tested or documented.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (SKIP_DIRS.indexOf(d.name) === -1 && !VENDORED.holds(r)) walk("
+        "quote": "try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }"
       },
       {
-        "sentence": "Spec requirement about the helper being allowed to call toLocale is only exercised via HELPER fixture in the dependent tests; the helper-judged-as-breaker case is never tested directly (the over judge exempts PAINTER, no test shows a helper alone is green)",
+        "sentence": "The code() comment stripper is sloppy. It does not handle strings containing '//' or a toLocale call in strings or templates, and the block comment test is missing; only a line comment is tested. The doc does not mention these limits.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "function (f) { return f === PAINTER || !CALLS.test(code(read(f))); }"
+        "confidence": 0.5,
+        "quote": "replace(/(^|[^:'\\\"\\\\])\\/\\/[^\\n]*/g, '$1')"
       },
       {
-        "sentence": "The two first checks (production scripts to judge; painter is there) are never judged by a test: verdict only reads the main title, so the 'painter is there, handing out local' red path is only covered through NO_HELPER indirectly",
+        "sentence": "The module exports 'forbids' as an empty array, which is dead or unused. The test only checks that it is an array, and the doc does not say what it is for.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "test.run('there are production scripts to judge for the dates they paint', 0.2"
-      },
-      {
-        "sentence": "Dead/unused code: FORBIDS_NAMES empty, `own:false` flagged; the `all` cache and the `|| false` in the first run are redundant; forbids empty undocumented",
-        "severity": 0.2,
-        "confidence": 0.3,
+        "confidence": 0.5,
         "quote": "const FORBIDS_NAMES = [];"
       },
       {
-        "sentence": "Test helper `run`/`handTree` are duplicated and `plant` is unused (dead test code); the PLANT run is used for default verdict with no files planted",
+        "sentence": "The doc says the helper judged as a breaker is tried, but the helper's own self-exemption (f === PAINTER) is exercised only incidentally. The scoped mode with scriptPath equal to PAINTER is never tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!scriptPath || scriptPath === PAINTER) test.run("
+      },
+      {
+        "sentence": "The test file's harness mocks tools.test and swallows errors, so a throwing body yields null. Fixtures are mixed in the 'run' and 'handTree' helpers, which are duplicated. This is sloppy and undocumented. The test also leaves a test.after cleanup using an inconsistent tempFolder.path.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "function plant(rel, text)"
+        "quote": "const handTree = function (name, files)"
       }
     ]
   }

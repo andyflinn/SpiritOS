@@ -1,119 +1,107 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "f72bdbe77c4d961eb920aefa7067a387afaf9c76fae538971e8dd54025f9e928",
+    "hash": "7013693a6592a0b16f38ae26292b057555aae3500cdf35f8569e118c9d731ada",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797494855909,
-      "executionTime": 33882,
-      "tokensIn": 8817,
-      "tokensOut": 1816
+      "startTime": 1797704388242,
+      "executionTime": 32124,
+      "tokensIn": 15008,
+      "tokensOut": 1721
     },
     "gaps": [
       {
-        "sentence": "The `add` function is returned by planter but the spec documents it only in the exported list, with no description or test. No test calls add directly (only via the appendFileSync routing in planted).",
+        "sentence": "Doc says planted covers the six functions; the test never exercises copyFileSync or unlinkSync/rmSync through planted, only mkdirSync, writeFileSync and appendFileSync",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "const add = function (rel, text) {"
+        "quote": "fs.appendFileSync(path.join(run, 'kept', 'old.js'), ' more');"
       },
       {
-        "sentence": "The `inside` helper is returned but has no behavior description in the spec and no direct test. It returns null for outside paths, and that is untested.",
+        "sentence": "during's copyFileSync, unlinkSync, rmSync, appendFileSync and linkSync routes are untested; the test covers only mkdir, write and symlink",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "fs.symlinkSync(path.join(TREE, 'kept'), path.join(TREE, 'zzlink'), 'junction');"
+      },
+      {
+        "sentence": "folder and inside are exposed but not described in the doc bullets, and inside is not tested",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "inside: function (f) { const abs = path.resolve(String(f));"
+        "confidence": 0.6,
+        "quote": "return { plant: plant, add: add, folder: folder, link: link, hardLink: hardLink, remove: remove, restore: restore, root: root, inside: function (f)"
       },
       {
-        "sentence": "The spec says `planted` leaves outside writes alone, but the rmSync routing in planted differs from during: planted falls back to real rmSync for directories, so a directory removal is not put back. This is undocumented.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "real.statSync(f).isDirectory()) return real.rmSync.apply(fs, arguments)"
-      },
-      {
-        "sentence": "Nothing tests garbage arguments (undefined run, non-string rel, non-string data, null test). The String(run||'') coercion makes a bad run resolve to cwd, which is undocumented.",
-        "severity": 0.5,
-        "confidence": 0.5,
+        "sentence": "No test passes garbage arguments (non-string run, undefined rel, non-buffer text, null test) to planter/during/planted; the String(run||'') coercion is undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "const root = path.resolve(String(run || ''));"
       },
       {
-        "sentence": "The spec claims restore runs once, but no test calls restore twice or checks the idempotence guard.",
+        "sentence": "The add method is exposed and documented in the signature but never described or tested directly (only indirectly via planted append)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const add = function (rel, text) {"
+      },
+      {
+        "sentence": "Facts list tests (no fixed timer, leaves nothing new in run folder, no temp folder, no process) that are not in the test file and are not documented; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc claim 'restore runs once' is not tested (the second restore call is never checked for idempotence)",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "if (restored) return;"
       },
       {
-        "sentence": "The spec says a path outside the tree is refused, but the test only checks plant with '../'. It does not test link, hardLink, remove, add or folder, nor absolute paths or sibling prefix paths.",
+        "sentence": "The outside-tree refusal is tested only for plant with '../'; link, hardLink, remove, folder and add refusal are untested, and sibling-prefix paths are not tried",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "throw new Error('planter: ' + rel + ' lies outside ' + root);"
+        "quote": "if (abs !== root && abs.indexOf(root + path.sep) !== 0) throw new Error"
       },
       {
-        "sentence": "`planted` does not route symlinkSync/linkSync, yet its restore list omits them. The spec lists the six, which matches. But its finally block resets only six functions, so it is untested for exceptions thrown by fn, where the finally block must restore fs.",
+        "sentence": "The link-to-file case in the test tolerates EPERM and passes without verifying it, a sloppy test not documented",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "try { return fn(run); } finally {"
-      },
-      {
-        "sentence": "`planted` and `during` duplicate the routing code, and planted does not use route. This is not documented as a duplication or as slated for removal.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "fs.writeFileSync = function (f, data) { const r = rel(f); if (r === null) return real.writeFileSync.apply(fs, arguments); p.plant(r, data); };"
-      },
-      {
-        "sentence": "The `leave` option is tested only with one folder. The leave path of nested files, and a leave entry with '/' converted to the path separator, are not tested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "String(l).split('/').join(path.sep)"
-      },
-      {
-        "sentence": "The spec says restore removes the folders it made only if they are empty, but no test covers a non-empty folder staying. The empty-check branch is untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!real.readdirSync(d).length) real.rmdirSync.call(fs, d);"
-      },
-      {
-        "sentence": "Restore swallows every error silently, so failures to restore are hidden, with no documentation or test.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "} catch (e) {  }"
-      },
-      {
-        "sentence": "The spec says hardLink and link are routed in during (linkSync). Only symlinkSync is tested in during. linkSync routing, and the case where its source is outside the tree or left, are not tested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "fs.linkSync = function (from, f) { const r = rel(f); const q = rel(from);"
-      },
-      {
-        "sentence": "The spec does not describe the copyFileSync and unlinkSync/rmSync routing for during, and the tests do not exercise them (copyFileSync, unlinkSync, rmSync, appendFileSync under during).",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "fs.copyFileSync = function (from, to) { const r = rel(to);"
-      },
-      {
-        "sentence": "The test for planted is sloppy: the final `fs.writeFileSync.name !== ''` check is meaningless, since it always passes.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "fs.writeFileSync.name !== ''"
-      },
-      {
-        "sentence": "The spec says the file functions are plain again at the suite's end for during, but the test never covers the process-exit path for during or for planted's test argument. The spec also says planted restores at the suite's end, yet planted's `test` is the only one passed to planter.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "process.on('exit', end);"
-      },
-      {
-        "sentence": "The planter test for the symlink file link tolerates EPERM, silently making the test weaker on Windows. This is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.3,
+        "confidence": 0.5,
         "quote": "fileLinked = e && e.code === 'EPERM' ? null : false;"
       },
       {
-        "sentence": "The fake test object is used, so the real test.after registration is never exercised. The spec says it is registered when the reporter is handed.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "const fake = function () { const afters = [];"
+        "sentence": "Doc says planted restores on suite end, but planted never calls unroute in a test.after; it only restores the fs functions after fn returns. The suite-end claim is unverified for the file functions staying routed, and the script's `finally` unroutes immediately, so later writes are not routed",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "try { return fn(run); } finally { ['writeFileSync', 'appendFileSync', 'copyFileSync', 'mkdirSync', 'unlinkSync', 'rmSync']"
+      },
+      {
+        "sentence": "Restore swallows all errors silently, so failed restore is undocumented and untested; remove also swallows rmSync errors",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "catch (e) {  }"
+      },
+      {
+        "sentence": "Code duplication: planted repeats the routing code of route, with differing behaviour (no symlink/link routing, directory check in rmSync) which is undocumented; during's rmSync of directories differs from planted",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "|| real.statSync(f).isDirectory()) return real.rmSync.apply(fs, arguments);"
+      },
+      {
+        "sentence": "The restore of a folder removed by rmSync/unlinkSync of an empty folder or the removal of empty directories made is poorly verified; empty-folder removal on restore is only partly tested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "made.slice().reverse().forEach(function (d) { try { if (!real.readdirSync(d).length) real.rmdirSync.call(fs, d); } catch (e) {  } });"
+      },
+      {
+        "sentence": "The doc says a folder is made with plant making folders; mkdirSync routed via folder ignores options such as recursive and mode, and the copyFileSync route reads the source from disk — undocumented behaviour",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "fs.mkdirSync = function (d) { const r = rel(d); if (r === null) return real.mkdirSync.apply(fs, arguments); p.folder(r); };"
+      },
+      {
+        "sentence": "Process-exit restore is tested only for plant, not for during, and the process.on('exit') listeners accumulate undocumented (leak per call)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "process.on('exit', restore);"
       }
     ]
   },

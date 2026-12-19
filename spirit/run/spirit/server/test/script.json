@@ -1633,6 +1633,13 @@
         "confidence": 0.5,
         "quote": "\"title\": \"it leaves no temp folder behind\""
       }
-    ]
+    ],
+    "attempt": {
+      "script": "spirit/server/script.js",
+      "at": 1797703980130,
+      "state": "failed",
+      "by": "the agent app",
+      "why": "busy"
+    }
   }
 }

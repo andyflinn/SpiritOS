@@ -481,101 +481,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "76448983cce9605adbefe1c2c06d7496009ec4baab1d58fe1d354b4d947e97ac",
+    "hash": "523169b2d8f31e0f3f6ba07592b1736d1cdfe21ddac792682c2b90a7b8ecc0e9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659536154,
-      "executionTime": 31535,
-      "tokensIn": 13323,
-      "tokensOut": 1674
+      "startTime": 1797704931065,
+      "executionTime": 33706,
+      "tokensIn": 13293,
+      "tokensOut": 1760
     },
     "gaps": [
       {
-        "sentence": "Doc does not mention the rule 'every old TEXT time column has its INTEGER: created, received, refusedMs, born' or the hard-coded EXPECTED map for chat and desk engines",
+        "sentence": "Doc says nothing about the migration rule 'every old TEXT time column has its INTEGER: created, received, refusedMs, born' and the EXPECTED chat/desk table map, although the script defines it and tests exercise it",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "const EXPECTED = { 'spirit/app/chat/engine/script.js': { lines: ['created', 'received', 'refusedMs'], peers: ['born'] }"
+        "quote": "test.over('every old TEXT time column has its INTEGER: created, received, refusedMs, born'"
       },
       {
-        "sentence": "Test for appliesTo is only a typeof check; inScope behavior (vendored, skip dirs, non-spirit paths) is never tested",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "typeof RULE.appliesTo === 'function' && RULE.resource === 'none'"
-      },
-      {
-        "sentence": "Doc does not document the 'there are production scripts to judge for their date columns' check",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "test.run('there are production scripts to judge for their date columns', 0.2"
-      },
-      {
-        "sentence": "Doc does not document appliesTo scope (spirit/*.js, skip test/state/temp/.git, vendored) or the single-script mode (scriptPath) with the test of reading only its own file",
+        "sentence": "Doc does not mention the tests for the chat-engine migration (OLD_KEPT, OLD_ONLY, OLD_NEW) which are undocumented behaviours",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "return /^spirit\\/.*\\.js$/.test(p) && !p.split('/').slice(0, -1).some("
+        "quote": "the chat engine whose old TEXT column at is migrated to an INTEGER created keeps the rule"
       },
       {
-        "sentence": "Doc claims 'handed one script' behaviours are absent: tests for single-script judging and not reading other files are undocumented",
-        "severity": 0.4,
+        "sentence": "Doc does not describe the empty-run rule: a run with no table is red, never green on nothing, nor the 'there are production scripts to judge' check",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a run with no table has nothing to judge, and the rule is red: never green on nothing"
+      },
+      {
+        "sentence": "Doc does not mention the single-script mode (scriptPath handed) and its tests, including reading only its own file",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "handed one script, it reads no file and no folder of the tree but its own"
       },
       {
-        "sentence": "No test passes garbage arguments (null scriptPath tools, non-string to appliesTo, missing tools.run, unreadable files)",
-        "severity": 0.4,
+        "sentence": "appliesTo, inScope, SKIP_DIRS and vendored exclusion are exposed but are not documented in detail and never tested for behaviour (only typeof checked)",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "function appliesTo(scriptPath) {\n  return !scriptPath || inScope(scriptPath);"
       },
       {
-        "sentence": "Doc says duration columns are left out but only timeoutMs is tested; other SPAN words and TIMEY patterns (Ms, Time, Date suffix) untested; a bare 'Ms' TEXT time is excluded only by SPAN regex",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const SPAN = /execution|timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;"
-      },
-      {
-        "sentence": "Test file lists tests in facts ('it leaves nothing new in the run folder', 'no test sleeps...', 'it leaves no temp folder behind', 'no process behind') that are absent from the test file (injected by harness) and undocumented",
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind') not found in the test file; mismatch between facts and test",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "Doc does not describe the 'never green on nothing' behaviour (empty run is red), and the test.over returns null/false on no columns",
+        "sentence": "No test calls the script with garbage arguments (null scriptPath tools, non-string paths, missing tools.test)",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "return scriptPath || all.length ? all.map(function (x) { return x.key; }) : null;"
+        "quote": "function appliesTo(scriptPath)"
       },
       {
-        "sentence": "SPAN regex 'age' matches names like 'message' or 'storage', so a time column containing such words is wrongly exempt; sloppy, undocumented and untested",
+        "sentence": "Doc's TIMEY/SPAN heuristic (name-based detection of time versus duration) is only partly specified; only timeoutMs tested, other SPAN words (ttl, age, delay, etc.) and TIMEY names untested",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "|ttl|age|wait|limit"
+        "confidence": 0.5,
+        "quote": "const SPAN = /execution|timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;"
       },
       {
-        "sentence": "Doc says nothing of the typed-map/pair detection limits: the code() comment stripper, and the regexes only matching 'text' lowercase map or TEXT pairs; map with 'TEXT' uppercase or other forms not tested",
+        "sentence": "The forbids list is empty dead export and the doc does not mark it; it is only checked to be an array",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "Column parsing is regex-based: 2500-char window, CREATE TABLE end detection, and comment stripping with possible mis-parsing are untested and undocumented; the code() comment stripper is untested",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "src.slice(re.lastIndex, re.lastIndex + 2500)"
+      },
+      {
+        "sentence": "Tests for list types only cover 'text' map and TEXT pair; other variants (e.g. 'TEXT' uppercase map, double-quoted, comment-ignored) are untested; comment skipping not tested",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "const TYPED_MAP = /([A-Za-z_$][\\w$]*)\\s*:\\s*['\"]text['\"]/g;"
       },
       {
-        "sentence": "Exported 'forbids' is an empty array never used (dead export), not marked for removal in doc",
-        "severity": 0.2,
+        "sentence": "The walk function (recursion, skipping dirs, vendored) is untested without scriptPath; the tests always use a planted run, nothing checks SKIP_DIRS exclusion",
+        "severity": 0.35,
         "confidence": 0.4,
-        "quote": "const FORBIDS_NAMES = [];"
+        "quote": "if (SKIP_DIRS.indexOf(d.name) === -1 && !isVendored(r)) walk("
       },
       {
-        "sentence": "Column parsing heuristic (2500-char window, end search on ')' followed by quote) is fragile and not tested for nested parentheses such as DEFAULT (...) or multiple tables",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const end = rest.search(/\\)\\s*['\"`;]/);"
-      },
-      {
-        "sentence": "In single-script mode, a script in the scriptPath with no tables gives the rule null/red; also whole-tree walk mode (no scriptPath) is only tested with a planted tree, and the real walk skip of dirs/vendored never tested",
+        "sentence": "Doc claims a duration column is left out, but the SPAN regexp 'age' also excludes names like 'message' or 'stage'; sloppy and undocumented, with untested false negatives",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "const FILES = scriptPath ? [scriptPath] : walk(path.join(RUN, 'spirit'), 'spirit', []);"
+        "quote": "age|wait|limit"
+      },
+      {
+        "sentence": "Test harness fakes test object and swallows errors (v=null) and stderr, so the real test.over contract and walk of the whole tree (no scriptPath) are never tested; verdicts null on error are indistinguishable",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "try { v = (await t.body()) === true; } catch (e) { v = null; }"
+      },
+      {
+        "sentence": "Doc names 'goal/G49.59, box v21' and a test './script.js' but the claim about 'at INTEGER' keeps rule is only verified indirectly; the doc says the module is '../script.js' which is not accurate to its path",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "Its test is `./script.js`; the module is `../script.js`."
       }
     ]
   }

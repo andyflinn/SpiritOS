@@ -1104,6 +1104,13 @@
         "confidence": 0.3,
         "quote": "try { if (node.name) LAB.get().stopNode(node.name); }"
       }
-    ]
+    ],
+    "attempt": {
+      "script": "spirit/testicle/headLessChrome/script.js",
+      "at": 1797704257594,
+      "state": "failed",
+      "by": "the agent app",
+      "why": "busy"
+    }
   }
 }

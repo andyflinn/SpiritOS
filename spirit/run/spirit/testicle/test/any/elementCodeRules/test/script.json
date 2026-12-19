@@ -460,131 +460,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "448aea1727226824e4c573e3bb7d2e355b44e17edefd60bddca4b7563b80b8a5",
+    "hash": "18d12705eb34b85959198de734b85976fce6d6c24e498c49d826fc8bd8c3bd0a",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659861918,
-      "executionTime": 33864,
-      "tokensIn": 14477,
-      "tokensOut": 2022
+      "startTime": 1797705279415,
+      "executionTime": 30820,
+      "tokensIn": 14417,
+      "tokensOut": 1868
     },
     "gaps": [
       {
-        "sentence": "Doc says nothing about the one-shot job app checks (built on oneShotJobElement, draws no form/button/status), though the script implements them and the test plants JOB_FILLS/JOB_DRAWS/JOB_ALONE",
-        "severity": 0.6,
-        "confidence": 0.85,
+        "sentence": "The one-shot job app checks (built on oneShotJobElement, draws no form/button/status) are in the script and tested, but the doc does not mention them at all",
+        "severity": 0.7,
+        "confidence": 0.8,
         "quote": "a one-shot job app's element is built on spirit/element/oneShotJobElement"
       },
       {
-        "sentence": "Doc does not mention the wrapper test (keepAnswer): a child asked through a wrapper of the loader still counts as listening",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "function keepAnswer(p) { return window.spirit.requireScript(p); }"
+        "sentence": "Doc says three planted elements exist (child.js, writer.js, deaf.js), but the test also plants wrapped.js (keepAnswer wrapper) and it is not described in the doc",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "TREE_PLANT[WRAPPED] = ... keepAnswer('spirit/element/zzListen/child.js')"
       },
       {
-        "sentence": "Undocumented check: 'it reads no spirit.dataStore and asks for no client script' is in the script, with no doc line and no test",
-        "severity": 0.55,
-        "confidence": 0.8,
+        "sentence": "The doc does not describe the check 'it reads no spirit.dataStore and asks for no client script', which the script runs on every element and no test exercises",
+        "severity": 0.6,
+        "confidence": 0.7,
         "quote": "it reads no spirit.dataStore and asks for no client script: its rows come from the branch it requires"
       },
       {
-        "sentence": "Undocumented and untested check: 'it hands no search a matched() of its own'",
-        "severity": 0.55,
-        "confidence": 0.8,
+        "sentence": "Check 'it hands no search a matched() of its own' is undocumented and untested",
+        "severity": 0.6,
+        "confidence": 0.7,
         "quote": "it hands no search a matched() of its own"
       },
       {
-        "sentence": "Undocumented and untested check: 'it takes no api from what it is handed'",
-        "severity": 0.55,
-        "confidence": 0.8,
+        "sentence": "Check 'it takes no api from what it is handed' is undocumented and untested",
+        "severity": 0.6,
+        "confidence": 0.7,
         "quote": "it takes no api from what it is handed"
       },
       {
-        "sentence": "Undocumented and untested check in every() mode: icon painters must load the icon element or rowForm; no doc and no planted test",
-        "severity": 0.55,
-        "confidence": 0.8,
+        "sentence": "The every() check, 'it paints icons, and loads the icon element', and the painters() git scan are undocumented and untested (no test runs the script without an argument)",
+        "severity": 0.6,
+        "confidence": 0.7,
         "quote": "it paints icons, and loads the icon element or hands them to one that does"
       },
       {
-        "sentence": "Doc lists the planted elements as only child.js, writer.js, deaf.js, but the test also plants wrapped.js and job/codemirror scripts",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "const WRAPPED = 'spirit/element/zzListen/wrapped.js';"
-      },
-      {
-        "sentence": "The element-kind detection (exportsCreate via vm, ELEMENT_PLACE, FROM_DATA, TEXT_ONLY lists) is undocumented and untested; the non-element branch ('it places no element') is not tested here",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "function isElementScript(rel) { const f = String(rel || ''); return /\\.js$/.test(f) && ELEMENT_PLACE.test(f)"
-      },
-      {
-        "sentence": "The non-element check is vacuous: it returns !kindOf(rel) || false, which is always true inside the branch; sloppy and undocumented",
+        "sentence": "The doc says the module is tested by planting scripts, but the non-element branch ('it places no element') check is not tested here. Its body `!kindOf(rel) || false` is tautological, so it can never fail",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "return !kindOf(rel) || false;"
       },
       {
-        "sentence": "The WRITE regex that decides what counts as a write is broad and not documented; the tests only exercise op:'set'",
-        "severity": 0.4,
+        "sentence": "The WRITE regex defines what counts as a write, but it is only tested with op:'set'. The other verbs and patterns (grant, revoke, saveFile, relay.join) are untested and undocumented",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "const WRITE = /\\bop\\s*:\\s*['\"](add|set|delete|remove|grant|revoke|ask|claim|press)['\"]"
       },
       {
-        "sentence": "The listening accepts .watch( and ON_BRANCH data: paths, but only the child path is tested; the watch and data-branch routes are untested and undocumented",
-        "severity": 0.45,
-        "confidence": 0.6,
+        "sentence": "The element detection (isElementScript, exportsCreate, ELEMENT_PLACE) is not documented or tested directly. Non-element files and paths outside spirit/element are never planted",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function isElementScript(rel)"
+      },
+      {
+        "sentence": "Listening paths (.watch( and a data: branch on its own) are not tested; only the child path is tested. The doc claims only the child route",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "return (/\\.watch\\s*\\(/.test(own) || ON_BRANCH.test(own) || child()) || false;"
       },
       {
-        "sentence": "No test calls checks with garbage arguments (no scriptPath, nonexistent file, non-string); the test only checks types of exports and appliesTo is never called",
-        "severity": 0.45,
-        "confidence": 0.6,
+        "sentence": "The doc claims the module's exposed shape is `{appliesTo, resource, own, forbids, checks}`, but the test only checks types, not the forbids value ('shell/js') or that appliesTo returns true. Behaviour of appliesTo is untested",
+        "severity": 0.3,
+        "confidence": 0.5,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "appliesTo ignores its argument and always returns true; its behavior is not documented or tested",
-        "severity": 0.3,
+        "sentence": "The test never calls the module with garbage arguments (undefined, non-existent paths, non-string, tools missing)",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "return true;"
+        "quote": "const arg = String(ARGS[0] || '');"
       },
       {
-        "sentence": "Facts list tests (leaves nothing new in run folder, no temp folder, no process, no fixed timer) that are not in the test file; they come from the general tests and are undocumented",
-        "severity": 0.3,
+        "sentence": "The test suite includes undocumented tests: 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind', and the scratch-tree setup test. The facts list them but the test file does not show them (a mismatch)",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "Doc says CodeMirror check excludes only codeEditor itself; the test does not verify that codeEditor/script.js is exempt",
-        "severity": 0.35,
-        "confidence": 0.5,
-        "quote": "if (rel !== 'spirit/element/codeEditor/script.js') {"
+        "sentence": "The unused function `RULE.checks` is never invoked directly. The check for a missing file (arg given but not found, so nothing runs) is a silent no-op and is not documented or tested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "else if (full) oneFile();"
       },
       {
-        "sentence": "Doc's 'forbids' export (shell/js) is not documented nor tested beyond being an array",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const FORBIDS_NAMES = ['shell/js'];"
-      },
-      {
-        "sentence": "Doc claims the check is made 'handed' a script in a scratch tree; the code reads regexes on comment-stripped source, so strings containing // or CodeMirror( may fool it; this is undocumented sloppiness",
+        "sentence": "The CodeMirror regex only matches `CodeMirror(`, so other forms (new CodeMirror, CodeMirror.fromTextArea) are not caught. This is sloppy, untested and undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "replace(/(^|[^:\\'\"])\\/\\/.*$/gm, '$1')"
+        "quote": "!/\\bCodeMirror\\s*\\(/.test(ownCode)"
       },
       {
-        "sentence": "The scratch tree test is weak (it only checks files are in the git index) and is poorly documented; the many tests have low severity 0.2 while the doc is silent",
+        "sentence": "The doc says the child 'worked out from the name it is handed' and writer 'hands it a branch by name', but the planted writer does not hand a branch. It only requires child.js and returns ask. Doc is untrue about the test",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var ask = { op: 'set', table: 'zz' };"
+      },
+      {
+        "sentence": "The script has unreachable and dead code: `if (!writes) {} else {...}` and an empty branch. `isVendored` is used only in painters. The `|| false` idioms are redundant",
         "severity": 0.2,
-        "confidence": 0.35,
-        "quote": "a scratch tree is made of the tracked files and the planted scripts, in a git index of its own"
-      },
-      {
-        "sentence": "Doc says writer.js 'hands it a branch by name' and child.js works branch out from name; the planted script uses branchOf(o.table) while the doc does not mention the table/branch key requirement",
-        "severity": 0.25,
         "confidence": 0.3,
-        "quote": "if (!/\\b(?:table|branch)\\s*:\\s*['\"][\\w.-]+['\"]/.test(own)) return false;"
+        "quote": "if (!writes) {}"
       }
     ]
   }

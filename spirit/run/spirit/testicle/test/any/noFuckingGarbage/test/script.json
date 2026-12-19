@@ -489,113 +489,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "62962712ccff8fa84da2337ed71d5aa710f8365fa517b0d3874825a3a0b379bb",
+    "hash": "cc4cfe1820ffa8fb0c54975878c1675ac9df6fa32efcd2c41cd5225878f7d4f2",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660200520,
-      "executionTime": 33338,
-      "tokensIn": 16319,
-      "tokensOut": 1823
+      "startTime": 1797705797043,
+      "executionTime": 31896,
+      "tokensIn": 16248,
+      "tokensOut": 1909
     },
     "gaps": [
       {
-        "sentence": "The test file has no test for the declared test 'handed spirit/element/codeMirror.js, the script.js name check is not made' (facts lists it, the test file does not contain it): the vendored claim is unverified.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "handed spirit/element/codeMirror.js, the script.js name check is not made"
-      },
-      {
-        "sentence": "Facts list tests ('it leaves no temp folder behind', 'it leaves no process behind', 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer') that are not in the test file, a mismatch between facts and test.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The test file's tests for the script.js name check, and for the 'a script reaches another only through requireScript' check, are not documented; the spec never mentions them.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "test.over('a product script is called <name>/script.js', 0.81"
-      },
-      {
-        "sentence": "The check 'a script reaches another only through what spirit.requireScript hands back' (0.81) is in the script but has no doc line and no test.",
+        "sentence": "The doc requires one check, severity 0.4, naming each general test not named <file>-<child|sibling>-<general|node|browser>.js. The script has no such check.",
         "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "a script reaches another only through what spirit.requireScript hands back"
+        "confidence": 0.8,
+        "quote": "Every general test (a file in a test folder named `<file>-child-…` or `<file>-sibling-…`) is `<file>-<child | sibling>-<general | node | browser>.js`"
       },
       {
-        "sentence": "Doc claims 'Each garbage file is its own check, named by its path, with the reason', but the script has a single test.over for all files, titled by a fixed string.",
+        "sentence": "The doc says each garbage file is its own check named by its path with the reason. The script has one aggregate test.over check and no per-file checks.",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "Each garbage file is its own check, named by its path, with the reason."
+        "quote": "test.over('every file in a test folder matches a production file: none is garbage', 0.4, judgedList, function (rel) { return !garbage(rel); }"
       },
       {
-        "sentence": "Doc claims a general-test naming check (<file>-<child|sibling>-<general|node|browser>.js, severity 0.4) that the script does not implement and no test checks.",
+        "sentence": "The script has two checks that the doc never mentions: 'a product script is called <name>/script.js' at 0.81 and 'a script reaches another only through requireScript' at 0.81. The 0.81 severity is unusual.",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "Every general test (a file in a test folder named `<file>-child-…` or `<file>-sibling-…`) is"
+        "quote": "test.over('a script reaches another only through what spirit.requireScript hands back', 0.81"
       },
       {
-        "sentence": "The doc says the check 'handed a file in a test folder is not made', and says a non-test file is red, but no test covers handing a file in a test folder, or a non-test file for never-vacuous.",
-        "severity": 0.5,
+        "sentence": "The doc says one test file per script: test/<name>-<what>.js beside test/<name>.js is red. The script's garbage() only checks that the stem matches a module or that a name prefix exists. A second test file is not flagged, and the test never exercises it.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "Handed a file that\n  is not in a test folder, it is red."
-      },
-      {
-        "sentence": "The never-vacuous claims (more than 100 files, module has test files) are in the script but no test verifies them.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "read().length > 100 || false"
-      },
-      {
-        "sentence": "The doc requirements for tools in spirit/test, test/test nesting, and 'one test file per script' are not tested: the tests plant no such cases. The test of '.js without .md', 'test/<name>-<what>' and 'test/test/' are missing.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "A `.js` without its `.md`, an `.md` without its `.js`."
-      },
-      {
-        "sentence": "The doc does not document the test 'it starts no git for the tree', nor the codeEditor name-check test.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it starts no git for the tree: it reads the files it is handed in tools.files"
-      },
-      {
-        "sentence": "The doc says the tools (testReport.js, testModule.js, headLessChrome.js, TEST_SYSTEM.md) are kept; the script uses PATH.TOOLS and PATH.SPECIAL, with no test for the keep list (SPIRIT_TEST_KEEPS).",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const SPIRIT_TEST_KEEPS = PATH.TOOLS.concat(['spirit/test/TEST_SYSTEM.md']"
-      },
-      {
-        "sentence": "Garbage tests use only valid-ish paths; no garbage arguments (nonexistent file, non-string, directory) are given to checks, and the garbage() helper has branches that are unreachable or untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const arg = String(ARGS[0] || '');"
-      },
-      {
-        "sentence": "The test for the vendored exclusion plants a vendored script, but no test asserts it is left out; the doc says vendored scripts are excluded.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const VENDORED = 'spirit/element/codeMirror/zzVendored.js';"
-      },
-      {
-        "sentence": "The script has redundant branches: the garbage() line `if (!exists(dir + '/' + stem + '.js')) return true` makes the preceding named check dead, and `appliesTo` ignores its argument. Neither is marked for removal.",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "if (!exists(dir + '/' + stem + '.js') && named && exists(dir + '/' + named + '.js')) return true;"
       },
       {
-        "sentence": "Many tests are red per facts (the slow tree runs) and the sloppiness is not documented; the tests are brittle, copying the entire repo and relying on git.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "test.limit.slow, { why: 'it runs the none runner over the whole scratch tree' }"
+        "sentence": "The doc names the spirit/test tools (testReport.js, testModule.js, headLessChrome.js, TEST_SYSTEM.md) as exempt. The script derives the exemption from PATH.TOOLS and PATH.SPECIAL, and no test covers it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const SPIRIT_TEST_KEEPS = PATH.TOOLS.concat(['spirit/test/TEST_SYSTEM.md'], PATH.SPECIAL"
       },
       {
-        "sentence": "The doc does not mention the exported `forbids` (empty FORBIDS_NAMES) semantics.",
-        "severity": 0.2,
+        "sentence": "The doc says a .js without its .md, or an .md without its .js, is garbage. The test plants no such case, and the planted fixtures never exercise the twin check.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "return !exists(twin);"
+      },
+      {
+        "sentence": "The doc says vendored scripts are excluded and a never-vacuous check exists, with more than 100 files read. The VENDORED plant is never asserted by any test, and the >100 check has no test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const VENDORED = 'spirit/element/codeMirror/zzVendored.js';"
+      },
+      {
+        "sentence": "Facts list tests that are absent from the test file: 'handed spirit/element/codeMirror.js, the script.js name check is not made', plus the leak, process and sleeping-timer checks. The test file also has a test absent from facts. The doc mentions none of this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "handed spirit/element/codeMirror.js, the script.js name check is not made"
+      },
+      {
+        "sentence": "The doc says a test/ inside a test/ folder holds only <name>.js and its .md. The script has no dedicated check and no test covers it.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "**A `test/` inside a `test/` folder** holds the tests of the files beside it"
+      },
+      {
+        "sentence": "The doc says the 'test named after no module' break must also try a <what>-<more>.js whose first word is no module. The test has no such case.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a `<what>-<more>.js` whose first word is no module beside the folder"
+      },
+      {
+        "sentence": "Several tests are red in the facts (whole tree, handed script, spirit.js, git). The doc does not note this, and these tests depend on a slow scratch git tree and a regex over the source.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "the rule holds the check \"every production script has its own test\", at severity 0.2"
+      },
+      {
+        "sentence": "The checks sloppily test with a regex on the source text of the rule file instead of its behaviour.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return /test\\.over\\(\\s*'every production script has its own test'\\s*,\\s*0\\.2\\s*,/.test(src) || false;"
+      },
+      {
+        "sentence": "The script's 'never vacuous' checks are red when no file is read, but the doc says 'Handed a file that is not in a test folder, it is red'. The script's else branch actually requires the handed file to be in a test folder. Garbage arguments are never tested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "test.run('the file handed is in a test folder', 0.2"
+      },
+      {
+        "sentence": "A dead variable and unused code: ARGS, FORBIDS_NAMES empty, and appliesTo ignores scriptPath. The doc does not mark any of this for removal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The doc says the name check is skipped when a file in a test folder is handed. A file ending in .js outside the module shape (non-.js, nonexistent) falls into the else branch with no script check, and no test covers it.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "const FORBIDS_NAMES = [];"
+        "quote": "const MODULE = !WHOLE && /\\.js$/.test(handed) && !inTestFolder(handed) && exists(handed);"
       }
     ]
   }

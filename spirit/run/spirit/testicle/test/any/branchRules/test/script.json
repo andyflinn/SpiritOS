@@ -570,125 +570,185 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c68c67be87895bddb2b70d4ad918987591cffce35cf7800285b2d3930bc7e488",
+    "hash": "8fb0b7cc32f9e3f0225ca613b78b50048fe4a94df9494ce9973f1d562b56facc",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659368036,
-      "executionTime": 49450,
-      "tokensIn": 36414,
-      "tokensOut": 4045
+      "startTime": 1797704626077,
+      "executionTime": 81095,
+      "tokensIn": 36330,
+      "tokensOut": 3869
     },
     "gaps": [
       {
-        "sentence": "The doc says the module reads the tree from git and that the tree is every file git keeps plus untracked files. The script reads tools.files().all, and the test even asserts that no git is started. The doc is untrue about both script and test.",
+        "sentence": "Doc says the module reads the tree from git. The script reads tools.files(), and a test asserts that it starts no git.",
         "severity": 0.6,
-        "confidence": 0.8,
+        "confidence": 0.9,
         "quote": "The planted run is a git tree, since the module reads the tree from git."
       },
       {
-        "sentence": "The doc describes api.js/data.js rules: verb json match, input fields by type, arguments naming types, data.js cache, makeStore name, watch naming. The script has no such checks; it judges script.js and client/script.js. Large parts of the doc describe code that does not exist.",
+        "sentence": "Doc describes branches as api.js/data.js/<name>.json. The script recognizes branches by script.js, manifest.json and branchesOf.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "a system branch is `spirit/<name>/` holding `api.js` and `data.js`"
+      },
+      {
+        "sentence": "Doc's data.js cache rules (makeStore name, no fs, watch naming) are implemented nowhere in the script.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "A branch's watch is called `watch`"
+      },
+      {
+        "sentence": "Doc's fieldInput.attach input-field rule does not exist in the script.",
         "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "Its cache, where it holds a data.js"
+        "confidence": 0.9,
+        "quote": "hands as many to `fieldInput.attach` with a `spirit.type.<...>`"
       },
       {
-        "sentence": "The doc says the app manifest rules (icon and label, no kind/operated, name not a verb of the app branch) are judged. The test only shows that old-format folders are not judged (null). No test plants a new-shape app that keeps or breaks these three rules, so a module that passes everything would go unnoticed.",
+        "sentence": "Doc's duplicate api.js / branchPath rule does not exist in the script.",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "test.run('its manifest names its icon and its label'"
+        "confidence": 0.9,
+        "quote": "no other `<name>/api.js` is in the tree"
       },
       {
-        "sentence": "The doc says a folder given that is no branch is red. The script silently returns with no checks when the handed folder is neither a branch nor a server app, and no test covers it.",
+        "sentence": "Doc says the manifest checks identity.icon/identity.label. The script checks top-level icon and label in manifest.json.",
         "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.9,
+        "quote": "typeof j.icon === 'string' && !!j.icon && typeof j.label === 'string'"
+      },
+      {
+        "sentence": "Doc says a folder handed that is no branch is red. The script returns silently and runs no test.",
+        "severity": 0.6,
+        "confidence": 0.9,
         "quote": "if (handed && !home && !handedApp) return;"
       },
       {
-        "sentence": "The rules 'its branch carries no FS set' and 'every broken call ... refused at the door with a 4xx and a code' are never asserted in the test. NEW_TITLES omits them. Neither is a planted-breaking case, and the doc leaves it vague.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "test.run('its branch carries no FS set'"
-      },
-      {
-        "sentence": "No test calls the module's functions (appliesTo, checks) with garbage arguments. Only the typeof of the exports is checked, and appliesTo's behaviour is untested and undocumented.",
+        "sentence": "The relay check is undocumented and untested.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "typeof RULE.appliesTo === 'function' && RULE.resource === 'node'"
-      },
-      {
-        "sentence": "The facts list tests that are absent from the test file: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer'. Facts and test file do not match. Nothing in the doc mentions them.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The relay rule, the provider/pairing setup for api branches and the app-switch-on step are undocumented in the doc as written and untested by the test file. This includes spirit.relay not being listed on a node, the spirit/api/ branches and the scratch provider.",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.9,
         "quote": "on a node the api list names no spirit.relay: the relay branch is a relay's only"
       },
       {
-        "sentence": "Dead code: an empty TARGETS.forEach, an empty FORBIDS_NAMES and an 'apps' list filtered on kind === 'app' (the branches are built with kind 'branch'/old kinds). The doc does not mark any of it for removal.",
+        "sentence": "The api default-pairing setup test is undocumented.",
         "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.9,
+        "quote": "an api is served once it has a default pairing"
+      },
+      {
+        "sentence": "Dead code: an empty forEach, not marked for removal.",
+        "severity": 0.3,
+        "confidence": 0.9,
         "quote": "TARGETS.forEach(function (b) {\n});"
       },
       {
-        "sentence": "The doc's 'What its test must try to break' lists many cases (api.js not loading, duplicate api.js, a manager on disk, watch names) that the test never attempts.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "A branch named otherwise than its folder (`chatClerver` in `spirit/app/chat/`)"
-      },
-      {
-        "sentence": "The doc lists DEBUG among the five verbs. The script checks lowercase 'debug', so the doc is inconsistent with the script.",
+        "sentence": "Doc names the verb DEBUG. The script forbids lowercase 'debug'.",
         "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.8,
         "quote": "const FIVE = ['debug', 'listener', 'subscribe', 'unsubscribe', 'remote'];"
       },
       {
-        "sentence": "Doc says a branch that declares no verb has no call to break 'and says so'. The script says nothing; it silently skips the test when thrownAt is empty.",
+        "sentence": "Doc lists only DEBUG, remote and listener as allowed extra verbs. The script also allows subscribe and unsubscribe.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "const decided = ['debug', 'remote', 'listener', 'subscribe', 'unsubscribe'];"
+      },
+      {
+        "sentence": "Doc claims a check that the served interface is the script.js word for word. No such check exists, and the test does not assert the interface is red.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "its placing, its interface and its verbs are red"
+      },
+      {
+        "sentence": "Facts list tests that are absent from the test file (left-nothing, temp folder, process, fixed timer).",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The manifest icon/label rule and the app-verb-name rule are never provoked red or green by any test, and this is undocumented.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "test.run('its name is no verb of the app branch'"
+      },
+      {
+        "sentence": "The manifest kind/operated rule is only tested as not run (null), never as red or green.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "return (await verdict(BREAKS, RULE_TITLE)) === null;"
+      },
+      {
+        "sentence": "The broken-call 4xx rule has no test provoking red or green, and this is undocumented.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "every broken call to its branch on /spirit is refused at the door with a 4xx and a code"
+      },
+      {
+        "sentence": "The FS-set rule is untested, and this is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "its branch carries no FS set"
+      },
+      {
+        "sentence": "No test calls checks or appliesTo with garbage arguments.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "RULE.checks(scriptPath, { test: T, run: PLANT"
+      },
+      {
+        "sentence": "appliesTo's filter (spirit/ paths only) is undocumented and untested.",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const thrownAt = onNode.filter(function (b) { return broken(b).length > 0; });"
+        "confidence": 0.8,
+        "quote": "return !scriptPath || /^spirit\\//.test(String(scriptPath));"
       },
       {
-        "sentence": "The code() comment stripper is a sloppy regex: it removes // inside strings or URLs. Several rules depend on it, and neither the test nor the doc mention the weakness.",
+        "sentence": "Doc says the data.js is served at its path calling makeStore. The script fetches client/script.js instead.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
+        "confidence": 0.7,
+        "quote": "got.text.indexOf('.makeStore(') !== -1"
       },
       {
-        "sentence": "The doc says nested apps are judged and that the exit rule covers 'process.exit'. The test plants only top-level cgi apps. Nested apps, server-only apps and the element/client exclusion in nodeSide are untested.",
+        "sentence": "The branch-count recognition test is untested. Doc says 'over 20' but the code allows exactly 20.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "ALL.length >= 20"
+      },
+      {
+        "sentence": "The test 'it starts no git' is undocumented in the doc.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "it starts no git for the tree: it reads the files it is handed in tools.files"
+      },
+      {
+        "sentence": "Doc says verbs are placed at spirit.required.<path>. The script checks the path on the spirit object itself.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "!/^(element|client)\\//.test(f.slice(d.length + 1))"
+        "confidence": 0.7,
+        "quote": "leaves the `api.js` at `spirit.required.<its path>`"
       },
       {
-        "sentence": "Sloppy test: 'each script uses the node it is handed' only regex-matches a recorded body log for branch names; the 'client downloaded' rule in the script only looks for '.makeStore('. The sloppiness is undocumented.",
+        "sentence": "Doc says the tree includes untracked unignored files. This is untested, and the script only uses tools.files().all.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "text.indexOf('.makeStore(') !== -1"
+        "confidence": 0.6,
+        "quote": "const tracked = tools.files().all;"
       },
       {
-        "sentence": "The doc says the module found 'over 20' branches when no folder is handed. The script accepts >= 20, and no test covers the unhanded run with a handed-in count.",
+        "sentence": "The verb-name regex and the nested-app judging are reachable but undocumented and untested.",
         "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "ALL.length >= 20 &&"
+        "confidence": 0.5,
+        "quote": "/^[A-Za-z][A-Za-z0-9.-]*$/"
       },
       {
-        "sentence": "The doc says nothing about the 'folder handed is a branch folder' check, which is trivially TARGETS.length > 0. It is an untested, weak check.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return TARGETS.length > 0;"
+        "sentence": "The app-switched-on test runs but its effect is untested.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "test.run('its app is switched on'"
       },
       {
-        "sentence": "Doc section 'An app's server speaks through spirit/server/app' says the exit rule applies to the cgi script, but the 'sends nothing past spirit/server/app' PAST_THE_SERVER pattern (job report) and the 'eventStream.publish' regex are only exercised by one planted pattern. The planted keeping app uses appServer.publish, which proves little.",
+        "sentence": "The typeFor/asksFor helpers (list and object types, unjudged asks) are reachable but have no direct test.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "appServer.publish({});"
+        "confidence": 0.5,
+        "quote": "return [{ fam: fam, verb: verb, unjudged: true }];"
       }
     ]
   }

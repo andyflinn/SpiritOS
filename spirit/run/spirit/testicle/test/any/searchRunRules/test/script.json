@@ -437,101 +437,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "54b5b3033abe2802b3868f849d73d7d4f5153d59c9f0f2ff83b9d9d9191fe65d",
+    "hash": "0d0fe95f2ee3a9c8d71878b1d13c9578dbe08d106d494ad3190dc2dd9d13e712",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797539916349,
-      "executionTime": 30518,
-      "tokensIn": 11944,
-      "tokensOut": 1494
+      "startTime": 1797706094347,
+      "executionTime": 30700,
+      "tokensIn": 11643,
+      "tokensOut": 1279
     },
     "gaps": [
       {
-        "sentence": "Spec says the module uses the node handed and plants one row per search, but the real first test (node up, apps on, rows planted) is never tested; the test stubs node as already planted:true",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "node: { node: { up: true, planted: true, base: 'http://stub' } }"
-      },
-      {
-        "sentence": "The planting logic (PLANTS.before, plant, args, noWords) and the spirit.app.active activation are not tested nor documented in detail",
+        "sentence": "The module's first test, which turns on the search apps and plants one row per search, is not exercised by the test file. The stand-in node is handed planted:true, so the planting code is never run.",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "N.planted = await PLANTS.plant(served);"
+        "quote": "test.run('the node its runner hands it is up, its search apps on and its rows planted', 0.2"
       },
       {
-        "sentence": "Search key detection of 'q' vs 'text' is documented, but test only plants text-request verbs; 'q' path is untested",
-        "severity": 0.4,
+        "sentence": "The spec does not mention the PLANTS machinery: the five servers, the preferences.json debug file written into the run folder, and the planted rows (provider, offer, model, persona, grant, testicle row, chat line, desk goal/item/chat). It also leaves out the planting test itself.",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "const key = 'text' in request ? 'text' : ('q' in request ? 'q' : '');"
+        "quote": "const servers = ['spirit.app.agent', 'spirit.app.chat', 'spirit.app.desk', 'spirit.app.icons', 'spirit.app.testicle'];"
       },
       {
-        "sentence": "Timeout/abort and network failure (status 0) path in raw is never provoked by tests; the stub never rejects or times out; also the 503 retry loop is untested",
+        "sentence": "No test passes garbage arguments, such as malformed JSON files, non-search JSON, or a missing node or one that is down. The N.node.up false path and the empty-search-list path are untested.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "function () { return { status: 0, body: null }; })"
-      },
-      {
-        "sentence": "When no search verbs or node not up, rules return false; not tested nor documented in the spec",
-        "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.5,
         "quote": "if (!N.node || !N.node.up) return false;"
       },
       {
-        "sentence": "Tests listed in facts (e.g. 'it leaves no temp folder behind', 'it leaves no process behind', no fixed timer sleeping) are general tests not in the test file and not mentioned in the spec",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "The spec does not document the searchVerbs discovery details (skipped folders, manifest/run/package json, test folder, sort) and no test checks skipping of these or non-search verb files",
-        "severity": 0.5,
+        "sentence": "Search verb discovery has rules that are neither documented nor tested: skipped folders, test folders, manifest, run and package JSON files, and the choice of text over q. No test plants a q-keyed verb or a verb that is not a search, and none checks that the skipped folders are skipped.",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "const SKIP_FOLDERS = /^(node_modules|state|\\.git|vendor)$/;"
       },
       {
-        "sentence": "No test with garbage arguments: malformed JSON in verb files, unparseable body, non-object replies, a null node or node not up",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "try { j = JSON.parse(fs.readFileSync(path.join(RUN, rel), 'utf8')); } catch (e) { return; }"
-      },
-      {
-        "sentence": "Test title mismatch: the spec and the test use different title wording; facts say 'searches that answer the same count...keep the first rule' while the test file says 'searches that answer the same count with and without words keep the first rule'",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "searches that answer the same count with and without words keep the first rule"
-      },
-      {
-        "sentence": "The first rule is sloppily tested: the stub treats words by args.text only, and a planted case where only the none side is empty or the words side returns more is not tried; the rule's filter ignores null answers, which is covered only by the second rule",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "a.none && a.words && a.none.length && a.words.length < a.none.length"
-      },
-      {
-        "sentence": "Hardcoded WORDS '#####' and the special no-words handling for desk searches (noWords) are not documented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const WORDS = '#####';"
-      },
-      {
-        "sentence": "The spec says 'once per node' but the memoisation (node.planted, asked cache) is not tested, and the module-level `asked` cache means results persist across checks calls; the test's verdict calls reuse a cache, so scenarios may collide",
+        "sentence": "The spec says it waits until the apps answer and plants one row per search. In fact it plants a fixed list of rows for specific apps, not one per discovered search, and it only logs failures to stderr.",
         "severity": 0.5,
         "confidence": 0.4,
-        "quote": "let asked = null;\nasync function askAll() {\n  if (asked) return asked;"
+        "quote": "N.node.planted = !N.planted.failed.length;"
       },
       {
-        "sentence": "The module's stderr diagnostics are muted in test and not documented or verified; the stub-based check never verifies output messages",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "process.stderr.write('searchRunRules, judged nothing: '"
+        "sentence": "The ASK_MS 15000 ms timeout path in raw (status 0) is untested and undocumented, so a timed-out call looks like a refusal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "r({ status: 0, body: null }); }, ASK_MS);"
       },
       {
-        "sentence": "Unused variables/dead code: the `fs`/`path` and unused `tools.spirit`, scriptPath param; FORBIDS_NAMES empty with forbids not documented as empty",
+        "sentence": "The special-case arguments for the desk and chat searches (PLANTS.args and noWords) are untested and undocumented. The stand-in ignores them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (verb === 'spirit.app.desk.chat.search') return { id: state.item, by: '', since: 0, before: Date.now() + 86400000, scope: '' };"
+      },
+      {
+        "sentence": "The first rule only fails when words give fewer rows. A search that is refused or empty is skipped, so the rule is loose, and the spec does not say so. Only the 'drops' case is tested, and it checks nothing about more rows or partial drops.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a.none.length && a.words.length < a.none.length"
+      },
+      {
+        "sentence": "The general and facts tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', and the temp folder and process tests) are not mentioned in the spec.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "const FORBIDS_NAMES = [];"
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The spec says the verb types are read through their types (SHAPE.fieldsOf), but the test only uses the real types textAsk and grantPage. Nothing checks that discovery rejects a verb whose reply lacks items or more.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "SHAPE.fieldsOf(j.reply)"
       }
     ]
   }

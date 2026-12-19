@@ -456,95 +456,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "bac504d2297478e6b513f8b910eec3dcf9d4ae99ae5cbae6ddd5852d3cc7f729",
+    "hash": "35a8006ed5853871ce66c043501d1431c2b0435d20405951775c0a1e79e9e5ef",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797659502309,
-      "executionTime": 32633,
-      "tokensIn": 10209,
-      "tokensOut": 1455
+      "startTime": 1797704898108,
+      "executionTime": 31710,
+      "tokensIn": 10185,
+      "tokensOut": 1458
     },
     "gaps": [
       {
-        "sentence": "The module exports hasComment, but the doc never mentions it. Tests only reach it through checks.",
+        "sentence": "The spec says the rule hands out { appliesTo, resource, own, forbids, checks }, but the script also exports hasComment, which the spec never mentions. The test does not check hasComment directly.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, hasComment: hasComment };"
+        "confidence": 0.8,
+        "quote": "checks: checks, hasComment: hasComment };"
       },
       {
-        "sentence": "The doc does not say that appliesTo also rejects non-.js paths and the test/script.js files of any folder. The test covers neither case.",
+        "sentence": "appliesTo is only tested for a vendored path and one normal path. Non-.js files, empty or garbage input, and the test/script.js exclusion are never tried, and the spec does not mention the exclusion.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (!rel || !/\\.js$/.test(rel)) return false;\n  if (/(^|\\/)test\\/script\\.js$/.test(rel)) return false;"
+        "confidence": 0.7,
+        "quote": "if (/(^|\\/)test\\/script\\.js$/.test(rel)) return false;"
       },
       {
-        "sentence": "The hand-rolled tokenizer has regex-vs-division heuristics, template nesting, and keyword handling. The tests cover only one tricky sample. Division, nested templates, regex classes, escaped quotes, and a keyword before a regex are untested, and the doc is silent about the limits.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "const regexAllowed = function () {"
-      },
-      {
-        "sentence": "No test calls the rule with garbage arguments such as undefined, null, non-string or empty paths, or hasComment with non-strings. The String() coercion paths are unexercised and undocumented.",
+        "sentence": "No test calls any function with garbage arguments such as null, undefined, numbers or an empty path. checks returns early on an empty path and nothing exercises that.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const rel = String(scriptPath || '').replace(/\\\\/g, '/');\n  if (!rel) return;"
-      },
-      {
-        "sentence": "Nothing tests the claim that appliesTo says no to a vendored file beyond one first-folder example. Non-js, test/script.js and empty paths are untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "RULE.appliesTo(vendored + '/lib.js') === false"
-      },
-      {
-        "sentence": "The checks branch for an empty scriptPath, which returns without registering any test, is neither documented nor tested.",
-        "severity": 0.3,
-        "confidence": 0.5,
+        "confidence": 0.7,
         "quote": "if (!rel) return;"
       },
       {
-        "sentence": "A missing or unreadable script file counts as green (text === null), and the doc does not state this. The behaviour is untested.",
+        "sentence": "The script has a check that returns true when the file cannot be read (text === null). Neither the spec nor any test covers this lenient path.",
         "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.6,
         "quote": "return text === null || !hasComment(text);"
       },
       {
-        "sentence": "The tests only inspect the red/green result and do not verify the titles or the severity 0.5. The spec says a red is billed to the script, but the tests do not check that the title is attributed correctly. The 'billed to the production script' claim is asserted only through someRed.",
+        "sentence": "The tokenizer's regex-versus-division logic is never tested. This covers keyword-preceded regexes, division after a number or identifier, character classes containing '/', and regex flags. TRICKY has only one regex, at a point where regexAllowed is trivially true.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (last === 'w') return KEYWORDS.indexOf(word) !== -1;"
+      },
+      {
+        "sentence": "Nested templates and template expressions containing braces and strings are untested. The braces stack and the 't' handling are only lightly exercised, since TRICKY has a simple ${1}.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (c === '$' && text[i + 1] === '{') { i += 2; braces.push('t'); return; }"
+      },
+      {
+        "sentence": "The tests for a comment in test/script.js check only that some check is red. They never verify that it is billed to the production script, or that the check title is 'no comment in its test/script.js'. The title assertions are sloppy.",
         "severity": 0.4,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "return someRed(await said(LINE_IN_TEST));"
       },
       {
-        "sentence": "The test reads the 'own' test file only when it exists and is skipped otherwise. A read failure from an unreadable test file is untested and undocumented.",
+        "sentence": "The mock T.run swallows exceptions and sets ok to null. The someRed and allGreen helpers treat null as neither red nor green, so a crash in the rule can hide behind a pass. The mock ignores severity and limit, and nothing checks the severities (0.5) or test.limit.quick the script passes.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "} catch (e) { ok = null; }"
+      },
+      {
+        "sentence": "The unterminated string or regex handling (stopping at a newline) and escaped quotes are untested. The quoted() helper has special newline behaviour that is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "while (i < n && text[i] !== q && text[i] !== '\\n')"
+      },
+      {
+        "sentence": "The spec doesn't document the two check titles the rule registers, or that the second is registered only when test/script.js exists. The test for a missing test file only checks that the result is green, not that the second check is absent.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "if (read(tools.run, own) !== null) {"
       },
       {
-        "sentence": "The test titled 'its resource none, own false, its forbids' checks only that forbids is an array, not that it is empty. The doc does not say what forbids holds.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "Array.isArray(RULE.forbids)"
-      },
-      {
-        "sentence": "The tricky fixture does not cover a /* inside a regex, a string with an escaped quote, or a nested template, and the tests do not isolate which construct is handled. A single combined fixture is sloppy: it passes if any one of them is correct.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const TRICKY = \"'use strict';\\nconst url = 'http://example.org/a';"
-      },
-      {
-        "sentence": "The quoted() helper and the tokenizer have unreachable or odd paths, such as unterminated strings and numbers with dots followed by a regex. These are untested and undocumented.",
+        "sentence": "The KEYWORDS list includes entries such as 'in', 'of', 'do', 'else', 'case' and 'yield', and the OPENERS string includes characters like ')' and '}' ambiguity. Behaviour after ')' or '}' (division assumed) is undocumented and untested, and may mis-parse a regex after '}' or ')'.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "while (i < n && text[i] !== q && text[i] !== '\\n')"
+        "quote": "const OPENERS = '(,=:[!&|?{;+-*%<>~^';"
       },
       {
-        "sentence": "The test stub T tolerates test.over and forScript, which the script never uses. The tests also never run the real reporter, so test.limit.quick behaviour is mocked.",
+        "sentence": "The spec does not say how the rule reads files: it uses fs with tools.run. The facts list a large 'requires' set, while the script requires only fs and path via spirit. The test's use of the facts' unmentioned requires is unexplained.",
         "severity": 0.2,
         "confidence": 0.2,
-        "quote": "over: function (t, severity, files, judge)"
+        "quote": "const SPIRIT = spirit;"
       }
     ]
   }

@@ -627,101 +627,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "3f77b14f929c6c278cbe7a74fbe5cddf61a772a15cd3ef4c58024344114e4d99",
+    "hash": "10c7176d616f8ac1fc36d10e789f675924b8a71f55636c528c0776a04b5273ba",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797455698489,
-      "executionTime": 31291,
-      "tokensIn": 14076,
-      "tokensOut": 1564
+      "startTime": 1797703297787,
+      "executionTime": 42316,
+      "tokensIn": 14856,
+      "tokensOut": 3215
     },
     "gaps": [
       {
-        "sentence": "The test title says 'a peer noted a thousand times' but the loop runs only 50 times. The title and test disagree.",
+        "sentence": "The test title says a peer is noted a thousand times, but the loop runs only 50 notes. The title and the test disagree.",
         "severity": 0.3,
-        "confidence": 0.7,
+        "confidence": 0.8,
         "quote": "for (let i = 0; i < 50; i += 1) W.s.note(ALICE, { rank: P.ARRIVED });"
       },
       {
-        "sentence": "No test passes garbage arguments (null or undefined key, non-string key, non-object 'what', a bad maxBytes or now) to note, get, forget, set or roomToAdd. The doc does not mention this.",
+        "sentence": "The doc says plain rows are shed oldest first, then ignored rows, but no test proves this. The shedding test only checks that some plain rows went and that all ignored rows stayed. It never checks that the oldest plain rows go first, nor that ignored rows are shed once plain rows run out.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "plainLeft < F.plain.length && s.bytes() <= s.maxBytes"
+      },
+      {
+        "sentence": "The returned `bytes()` method and the `maxBytes` property are not described in the doc, nor are the options `store`, `now` and `maxBytes`. The doc names only `size` in passing.",
+        "severity": 0.5,
+        "confidence": 0.65,
+        "quote": "bytes: function () { return rows.bytes(); },"
+      },
+      {
+        "sentence": "`set` does no key validation or trimming, unlike `note`, `get` and `forget`. An empty, null or padded key is written as given. No test passes garbage keys or fields to `set`, and the doc is silent on this.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "function set(publicKey, fields) { var r = rows.set(publicKey, fields); sweep(); return r; }"
+      },
+      {
+        "sentence": "No test calls any function with garbage arguments: null or undefined keys, non-object `what`, a non-string key, or a bad `seen`, `rank` or `now`. The doc does not mention this gap.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "var key = String(publicKey || '').trim();"
       },
       {
-        "sentence": "Doc claims plain rows are shed 'before ignored ones', but the test never makes the bound tight enough to force an ignored row out. It asserts ignoredLeft === 40 while only some plain rows go, so ignored-shedding order is not verified.",
-        "severity": 0.5,
+        "sentence": "`get` returns a `seen` alias of `lastSeen`, so rows carry both fields. The doc mentions only 'seen time'. The alias and the `labelRank`, `labelAt` and `lastSeen` fields are undocumented.",
+        "severity": 0.35,
         "confidence": 0.5,
-        "quote": "before ignored ones, never a kept one"
+        "quote": "return Object.assign({}, row, { seen: row.lastSeen });"
       },
       {
-        "sentence": "Test names 'oldest first' shedding, but no check confirms which plain rows go. It only checks that some plain rows are fewer. Oldest-first order is untested.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "plainLeft < F.plain.length"
-      },
-      {
-        "sentence": "roomToAdd has a branch where store.roomForNeverShed is consulted (the store may refuse). Neither the doc nor any test covers this branch.",
-        "severity": 0.5,
+        "sentence": "The `roomToAdd` branch that depends on `store.roomForNeverShed` being a function is untested when it is absent and untested when it returns false on its own. It also passes the untrimmed key. The doc does not describe it.",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "if (typeof store.roomForNeverShed === 'function' && !store.roomForNeverShed(publicKey)) return false;"
       },
       {
-        "sentence": "The returned 'bytes' function and 'maxBytes' property are exposed but not documented as API, though tests use them.",
+        "sentence": "The doc says each test opens a store with a planted clock. Several tests use the default clock or none (rootDir, default bound, shedding tests), so the claim is untrue.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "bytes: function () { return rows.bytes(); },"
+        "quote": "Each test opens a store on a scratch home, the path the node takes, with a planted clock."
       },
       {
-        "sentence": "set() does not trim or normalise the key and does not guard an empty key, unlike note, get and forget. The inconsistency is untested and undocumented.",
-        "severity": 0.4,
+        "sentence": "The `seen` override accepts only positive numbers and falls back to `now` otherwise. Only one valid value is tested. Zero, negative and non-numeric values are never provoked, and the doc does not describe the fallback.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "(what && typeof what.seen === 'number' && what.seen > 0) ? what.seen : nowFn()"
+      },
+      {
+        "sentence": "The 'no route, via or road' test only passes route and via through `note`. It never tries `set` with such fields, though the doc lists 'a route written back onto a row' as something the test must try to break.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "W.s.note(ALICE, { rank: P.ARRIVED, route: 'https://relay.example', via: 'x' });"
+      },
+      {
+        "sentence": "`set` also sheds, but no test checks that. The doc says only that a note sheds as well as `size`. The `ignored` and `mine` flags are used by tests and the shedding rules but are not defined in the doc.",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "function set(publicKey, fields) { var r = rows.set(publicKey, fields); sweep(); return r; }"
       },
       {
-        "sentence": "The doc does not mention that the options store, now and maxBytes can be passed to createSeenPeers. The now and maxBytes overrides are only partly covered.",
+        "sentence": "The rank rules (a worse rank never overwrites a better one, an empty label is not blanked) are enforced by nodeStore's `rows.put`, not by this script. The doc credits this script with them, and the tests cover only the outcome through the store.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "var nowFn = opts.now || Date.now;"
+        "confidence": 0.35,
+        "quote": "rows.put(key, {\n      label: label, labelRank: rank, labelAt: now,"
       },
       {
-        "sentence": "The doc does not describe that get() returns a copy whose 'seen' is aliased to the row's lastSeen. The seen/lastSeen duality is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return Object.assign({}, row, { seen: row.lastSeen });"
-      },
-      {
-        "sentence": "The note rule that 'seen' passed by a caller must be a positive number, otherwise the clock is used, is untested for invalid values such as 0, negative or a string. The doc does not state it.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "typeof what.seen === 'number' && what.seen > 0"
-      },
-      {
-        "sentence": "Facts list tests such as 'it leaves nothing new in the run folder', 'no temp folder' and 'no process behind' that are not in the test file, so facts and test disagree. The doc does not mention them.",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "The facts list tests that are neither in this test file nor in the doc: 'leaves nothing new in the run folder', 'no process behind', 'no temp folder', and the no-sleep test. Facts and test file do not match, and the doc is silent on them.",
+        "severity": 0.2,
+        "confidence": 0.3,
         "quote": "it leaves no process behind"
       },
       {
-        "sentence": "The doc says the test must try to break a 'kept contact shed for space', but the first shedding test only checks kept rows survive a halved bound that probably never reaches them. The strict case is covered only by the roomToAdd test.",
-        "severity": 0.3,
+        "sentence": "The weak assertion in 'a note sheds too' is satisfied through an `|| onlyKept` escape. It is also only loosely tied to the claim that bounds are enforced after a write, and the doc does not mention this.",
+        "severity": 0.25,
         "confidence": 0.3,
-        "quote": "a kept contact shed for space"
+        "quote": "return (F.store.contact.bytes() <= s.maxBytes || onlyKept) &&"
       },
       {
-        "sentence": "The test file has teardown logic (closeStoresUnder, process exit handler) that the doc does not mention. Facts say the script requires many modules (grant, server, search and others), but the script itself requires only nodeStore, so the facts' requires list is inconsistent with the script.",
+        "sentence": "`forget` and `get` trim the key, but the trimming is never tested (for example, a key with surrounding spaces). `forget` of an unknown key is also untested.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "Each test opens a store on a scratch home"
-      },
-      {
-        "sentence": "The doc says 'Presence ... silence never marks somebody away', but the script's note with present undefined relies on the store to preserve the old value, which only an indirect test covers. The 'mine' flag and 'ignored' flag behaviour is also undocumented.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "present: hasPresence ? present : undefined"
+        "quote": "function forget(publicKey) { rows.forget(String(publicKey || '').trim()); }"
       }
     ]
   }

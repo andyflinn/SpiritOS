@@ -536,125 +536,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "7b509edb2e9f597d4083c925a4404730502ae9a263bfebb9d42308a085887622",
+    "hash": "957b073766ea577cf2207725fc81a6f95b9c9fefac4acafc67378517aefbe502",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797454097373,
-      "executionTime": 38551,
-      "tokensIn": 9625,
-      "tokensOut": 2758
+      "startTime": 1797702267303,
+      "executionTime": 43859,
+      "tokensIn": 10395,
+      "tokensOut": 1522
     },
     "gaps": [
       {
-        "sentence": "Settings validation through spirit.checkArgs (bad-request on wrong settings) is never provoked by a test and the doc does not mention it",
+        "sentence": "The 'no-such-offer' refusal for get, set and delete with an unknown id is never provoked by a test and is not documented.",
         "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.9,
+        "quote": "const none = function (id) { return { refusal: 'no-such-offer', why: 'no pairing ' + id }; };"
+      },
+      {
+        "sentence": "Settings validation via spirit.checkArgs is reachable through add and set, yet it is neither documented nor tested. The test's settings.json is '{}', so nothing is ever checked.",
+        "severity": 0.7,
+        "confidence": 0.8,
         "quote": "const bad = spirit.checkArgs('settings', types, settings);"
       },
       {
-        "sentence": "The 'no-such-offer' refusal of get, set and delete is untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "return { refusal: 'no-such-offer', why: 'no pairing ' + id };"
-      },
-      {
-        "sentence": "The set verb is only exercised with default:true or default:false. Changing api, provider, icon, label or settings is untested, including moving a row between apis, the default-needed refusal on a move, and the default hand-over on a move",
+        "sentence": "The api regex guard in settingsOf is not documented, and no garbage api such as '../x' is tested.",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "if (moved && was['default'] && others(was.api, a.id).length) return NEEDED;"
-      },
-      {
-        "sentence": "The doc says each changed row is told on the job, but the test only checks the delete notification. Notifications from add and set, and the unmarked rows told in unmark, are never checked",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "t.told(shown(rows().get(id)));"
-      },
-      {
-        "sentence": "No test calls the verbs with garbage arguments (non-string api, null id, wrong types, missing a)",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "const ask = function (verb, a) { return W.v[verb].handler(a || {}); };"
-      },
-      {
-        "sentence": "The doc says 'Two defaults, or none' must be tried, but the test never checks that exactly one default remains. No test covers add with default:true, deleting the sole default row, or moving a row to another api",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "Two defaults, or none; a row for an api that is not there."
-      },
-      {
-        "sentence": "The path-guard regex in settingsOf, which blocks api traversal, is undocumented and never tested with hostile paths such as '../'",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.8,
         "quote": "if (!/^spirit\\/api\\/[A-Za-z0-9_-]+$/.test(api)) return null;"
       },
       {
-        "sentence": "The doc does not describe the settings, icon, label and text parameters, the settings.json file under the api's proxy folder, or the search text ranking. The search text argument is untested",
+        "sentence": "Moving a row to another api through set is reachable and undocumented. It is also untested, including the NEEDED refusal for a moved default.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "if (moved && was['default'] && others(was.api, a.id).length) return NEEDED;"
+      },
+      {
+        "sentence": "The doc says each changed row is told on the job, but the test only checks the delete notification. Notifications from add, set and unmark are unverified.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "Each changed row is told on the branch's job, as `shown` draws it."
+      },
+      {
+        "sentence": "No test calls the verbs with garbage arguments, such as a missing api, a non-object settings value or a null id.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const bad = why(a, a.api, a.settings || {});"
+      },
+      {
+        "sentence": "add with default:true (marking at insertion) is untested and undocumented. The test only marks a row via set.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "return t.search(held.map(shown), a.text);"
+        "confidence": 0.7,
+        "quote": "const mark = first || a['default'] === true;"
       },
       {
-        "sentence": "The exported shown is documented only in passing. Its settings fallback to {} and default coercion are checked only inside a combined test that also checks the delete notification",
+        "sentence": "The told wrapper also calls provider.changed(). This side effect is undocumented and untested.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "settings: parsed(r.settings) || {},"
-      },
-      {
-        "sentence": "The search test only counts items, never their content. It narrows with nonexistent values for one filter and never checks narrowing to a subset",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "ask('search', { api: 'spirit/api/zznone' }).items.length === 0"
-      },
-      {
-        "sentence": "The test node stubs authVerb as a pass-through, so authentication is never tested, and the doc does not say so",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "authVerb: function (fn) { return fn; }"
-      },
-      {
-        "sentence": "Tests are listed in facts but absent from the test file (leaves nothing in run folder, no temp folder, no process) and are not in the doc",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "\"title\": \"it leaves no process behind\""
-      },
-      {
-        "sentence": "The test file's titles and facts (nine tests) are not listed in the doc. The doc has no test list and does not say which assertions are combined in one test",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "## What its test must try to break"
-      },
-      {
-        "sentence": "The provider.changed() side effect on every told row is undocumented and untested",
-        "severity": 0.3,
-        "confidence": 0.5,
+        "confidence": 0.7,
         "quote": "told: function (row, gone) { provider.changed(); own.told(row, gone); }"
       },
       {
-        "sentence": "The default-needed refusal on an unknown id and the delete of a unique or sole default row succeeding are untested. The delete refusal is also undocumented in its details",
+        "sentence": "search text filtering via t.search(…, a.text) is undocumented and untested.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (was['default'] && others(was.api, a.id).length) return NEEDED;"
+        "confidence": 0.7,
+        "quote": "return t.search(held.map(shown), a.text);"
       },
       {
-        "sentence": "An add without a provider is allowed (provider undefined skips the check). This is undocumented, untested, and conflicts with the doc's pairing semantics",
+        "sentence": "Updating fields (label, icon, provider, settings) via set is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "rows().set(a.id, { api: a.api, provider: a.provider, icon: a.icon, label: a.label,"
+      },
+      {
+        "sentence": "shown is exported but the doc never describes it: default is coerced to a boolean and bad settings JSON becomes {}.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (a.provider !== undefined && !store().providers.get(a.provider))"
+        "confidence": 0.6,
+        "quote": "default: !!r['default'], settings: parsed(r.settings) || {},"
       },
       {
-        "sentence": "The first test packs several checks into one boolean with '|| false', so it is sloppy and the failure cause is hidden",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "Object.keys(W.v).sort().join(',') === 'add,delete,get,search,set' && O.JOB === 'spirit.provider.offer' && !!W.provider"
+        "sentence": "The 'no-such-branch' case for a valid-looking api whose settings.json is unparsable is untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "try { return JSON.parse(fs.readFileSync(path.join(node.rootDir, api, 'proxy', 'settings.json'), 'utf8')); } catch (e) { return null; }"
       },
       {
-        "sentence": "The facts list many requires (error, grant, peer, relayAuth, server/app, ...) that the script does not load, so the facts and the script disagree",
+        "sentence": "The doc's 'none' case is not fully tested. Deleting the last (default) row of an api is allowed and leaves no default, and the test never checks what follows.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "Two defaults, or none; a row for an api that is not there."
+      },
+      {
+        "sentence": "Several assertions are sloppy and the doc does not say so. The unmark refusal is checked only by refusal code, and the provider refusal does not check its 'why' text.",
         "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "ask('add', { api: API, provider: 'nobody', icon: 'a', label: 'z' }).refusal === 'bad-request'"
+      },
+      {
+        "sentence": "The test file lacks the general tests listed in facts, such as 'it leaves nothing new in the run folder'. They run elsewhere, which is an expected mismatch.",
+        "severity": 0.1,
         "confidence": 0.3,
-        "quote": "\"spirit/relayAuth/script.js\","
+        "quote": "\"title\": \"it leaves no temp folder behind\""
       }
     ]
   }

@@ -1,0 +1,90 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d04bd9e041f458bcb6e91aec0b9e120051075044ead79606b0a41904d75bb9c5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797705565321,
+      "executionTime": 31626,
+      "tokensIn": 5926,
+      "tokensOut": 1559
+    },
+    "gaps": [
+      {
+        "sentence": "No test passes garbage arguments (null, undefined, non-string, numbers, unbalanced input) to ownCalls, appliesTo or checks; the doc doesn't mention this",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "const reds = function (rel, text) { return RULE.ownCalls(rel, text).length; };"
+      },
+      {
+        "sentence": "The doc says nothing about ownCalls, appliesTo, resource none, own false, forbids as exports, although the test checks them; the exported interface is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, ownCalls: ownCalls };"
+      },
+      {
+        "sentence": "The test 'it hands out appliesTo...' and 'it applies to product scripts, not to suites' are not described in the doc's test section",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "test.run('it hands out appliesTo, resource none, own false, its forbids, checks and ownCalls'"
+      },
+      {
+        "sentence": "Doc says the rule judges the whole tree when run without a script, but the test only checks the plant tree, not the single-script mode (scriptPath given, missing file returns null)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "Run with no script, it judges every product script of the tree; handed one, that script alone."
+      },
+      {
+        "sentence": "Doc claims 'a product script is one whose folder is not test', but the script uses P.isSuite plus skips state folders, vendored files and STAND_IN; those exclusions are undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!P.isStateFolder(d.name) && !P.isVendored(r) && r.indexOf(P.STAND_IN) !== 0) walk(path.join(dir, d.name), r)"
+      },
+      {
+        "sentence": "Detection edge cases are untested and undocumented: argumentsAt parsing of quotes/escapes, template literals, nested parentheses, fetch with a non-literal URL variable, a '/spirit' built by concatenation, spirit with a query string, and only the first argument is checked via split(',')",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!/['\"`][^'\"`]*\\/spirit['\"`]/.test(args.split(',')[0])) continue;"
+      },
+      {
+        "sentence": "Stream exemption matches 'call:' anywhere in args, so a fetch with the verb in the body is exempt even with other verbs also present; the doc says another verb is red, and only a single-verb case is tested. Sloppy and undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return verbs.some(function (v) { return new RegExp('call\\\\s*:\\\\s*['\"`]' + v.replace"
+      },
+      {
+        "sentence": "callBody ends the labCall body at the next top-level function by a newline heuristic; nested or indented functions or arrow functions are misjudged. This is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "code.slice(start + 1).search(/\\n(?:async\\s+)?function\\s/)"
+      },
+      {
+        "sentence": "The doc test section doesn't mention that the checks test only checks a single title and severity/limit, and that the judge test stubs T.over",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const T = { limit: test.limit, over: function (title, severity, files, judge) { kept.push"
+      },
+      {
+        "sentence": "The doc says the rule is temporary and goes with labCall, but doesn't mark the code as due for removal; the STREAMS exemption is also 'for now' but isn't marked for removal in the script",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "labCall is TEMPORARY: it goes when peerPost reaches LAN nodes, and this rule goes with it."
+      },
+      {
+        "sentence": "The checks test does not verify the title, severity 0.8, or the limit passed to test.over, nor does it verify that the unreadable file case is handled (read returns null)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "test.over('no product script posts to a node itself"
+      },
+      {
+        "sentence": "Doc claims fetch in a string is not a post, but the test only checks one string form (a double-quoted string), not comments, template literals, or regex",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const STRUNG = \"'use strict';\\nconst PAGE = \\\"fetch(base + '/spirit', { method: 'POST' })\\\";\\n\";"
+      }
+    ]
+  }
+}
