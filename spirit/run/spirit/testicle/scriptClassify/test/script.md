@@ -21,6 +21,7 @@ and `script.classify`; testicle's interface is read from disc, never asked of th
 - The node script: its one test, *"it loads, so it can be classified"*, reported once under it, at 0.8, passed; told
   `script.classify` once, node-only and not browser-only.
 - The page script: the same, told browser-only and not node-only.
+- A script whose page load fails on a name only the node has (require, process, Buffer, setImmediate and the like) is node-only and is filed by its node load: setImmediate called as it loads is such a name (goal/G49.75: spirit/fs/dataset went unfiled once it stopped failing on require).
 - The script that fails to load: its test reported once, at 0.8, failed; told no class.
 - The node script's members, `cpus` and `pid`, are handed to testicle by the verb `exposed.set` (goal/G49.60, box v46) as exact spirit paths, `spirit.zzclassify.nodeside.cpus` and `spirit.zzclassify.nodeside.pid`, once, with the script as it was loaded: its name, the hash the node answered `script.set` with, and its size in bytes.
 - The members a script exposes are read from the object the script loads to, as `spirit.requireScript` hands it back, never from its text: a script that builds its names in code, `alpha` and `beta` written nowhere in its source, has `spirit.zzclassify.builtName.alpha` and `spirit.zzclassify.builtName.beta` handed to testicle by `exposed.set`.

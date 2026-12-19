@@ -14,7 +14,7 @@ const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const LOAD_MS = 3000;
 const NODE_ONLY = ['spirit/server/script.js'];
 function neverLoaded(rel) { return NODE_ONLY.indexOf(rel) !== -1 || PATH.isUnderTest(rel); }
-const LACKS_NODE = /answered 404|\b(require|process|module|exports|__dirname|__filename|Buffer|global) is not defined\b|Cannot find module|\bfs\b.*not defined/;
+const LACKS_NODE = /answered 404|\b(require|process|module|exports|__dirname|__filename|Buffer|global|setImmediate|clearImmediate) is not defined\b|Cannot find module|\bfs\b.*not defined/;
 const LACKS_BROWSER = /\b(window|document|navigator|location|localStorage|sessionStorage|HTMLElement|customElements|getComputedStyle) is not defined\b/;
 
 function posix(p) { return String(p).split(path.sep).join('/'); }

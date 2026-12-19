@@ -28,6 +28,7 @@ const CAMEL = 'spirit/zzclassify/camelName.js';
 const FOLDER = 'spirit/zzclassify/dir2/inner.js';
 const BUILT = 'spirit/zzclassify/builtName.js';
 const SERVED = 'spirit/zzclassify/served/script.js';
+const IMMEDIATE = 'spirit/zzclassify/immediate.js';
 const PLANTED = {};
 PLANTED[NODE] = "'use strict';\nconst os = require('os');\nmodule.exports = { cpus: os.cpus().length, pid: process.pid };\n";
 PLANTED[PAGE] = "'use strict';\nwindow.spirit.requireScript('" + PAGE_HELPER + "');\nmodule.exports = { title: window.document.title };\n";
@@ -42,8 +43,9 @@ PLANTED[CAMEL] = "'use strict';\nmodule.exports = { camelCase: 1, UpperCase: 2 }
 PLANTED[BUILT] = "'use strict';\nconst o = {};\n['al' + 'pha', 'be' + 'ta'].forEach(function (k) { o[k] = 1; });\nmodule.exports = o;\n";
 PLANTED[SERVED] = "'use strict';\nconst spirit = require('../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ 'item.get': { handler: function () { return {}; } }, 'model.add': { handler: function () { return {}; } } });\n";
 PLANTED[NEVER] = "'use strict';\nfunction later() { return 1; }\nmodule.exports = {\n  unused: 1,\n  later: later,\n  shorthand,\n  nested: { inner: 2 },\n};\nfunction shorthand() {}\nthrow new Error('never run');\n";
+PLANTED[IMMEDIATE] = "'use strict';\nsetImmediate(function () {});\nmodule.exports = { soon: 1 };\n";
 PLANTED[UNHANDED] = "'use strict';\nmodule.exports = {};\n";
-const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL, FOLDER, BUILT, SERVED, BOTH];
+const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL, FOLDER, BUILT, SERVED, BOTH, IMMEDIATE];
 const MARKS = path.join(require('os').tmpdir(), 'zzclassify-marks-' + process.pid);
 const QUICK = 'spirit/zzclassify/quick.js';
 PLANTED[QUICK] = "'use strict';\nmodule.exports = { quick: 1 };\n";
@@ -136,6 +138,11 @@ test.run('the classifier handed three scripts runs to its end', 0.4, async funct
   return /Test completed\./.test(W.ran.out) || false;
 }, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads each script twice' });
 
+test.run('a script that calls setImmediate as it loads, which a page lacks, is reported classifyable, told node-only and has its names handed: spirit.zzclassify.immediate.soon', 0.8, function () {
+  const c = classOf(IMMEDIATE);
+  const e = exposedOf(IMMEDIATE);
+  return (reportedOnce(IMMEDIATE, true) && c.length === 1 && c[0].nodeOnly === true && c[0].browserOnly === false && e.length === 1 && e[0].exposed.indexOf('spirit.zzclassify.immediate.soon') !== -1) || false;
+}, test.limit.quick);
 test.run('the node script is reported classifyable and told node-only', 0.8, function () {
   const c = classOf(NODE);
   return (reportedOnce(NODE, true) && c.length === 1 && c[0].nodeOnly === true && c[0].browserOnly === false) || false;
