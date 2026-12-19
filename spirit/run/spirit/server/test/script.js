@@ -222,7 +222,7 @@ function clientOf(name) {
   return "'use strict';\n// its client (goal/G49.25's test)\n(function branch(given, out) {\n  var OUT = out || {};\n" +
     "  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;\n" +
     "  var D = typeof require === 'function' ? require('../../script.js').requireScript('spirit/client/script.js') : given;\n" +
-    "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) branch(got, OUT); }); return; }\n" +
+    "  if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function') got.then(function (g) { if (g && typeof g.getPath === 'function') branch(g, OUT); }); else if (got && typeof got.getPath === 'function') branch(got, OUT); return; }\n" +
     "  D.makeStore(OUT, '" + name + "', function () { return {}; });\n}());\n";
 }
 const ZZ_REPLY_SAY = { description: 'Says a word back.', request: { word: 'spirit/type/string/word/script.js' }, reply: { said: 'spirit/type/string/word/script.js' } };
@@ -252,7 +252,7 @@ function plantBranches(run) {
   put('spirit/zzold/data.js', "'use strict';\n// its data (goal/G49.25's test)\n(function branch(given, out) {\n  var OUT = out || {};\n" +
     "  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;\n" +
     "  var D = typeof require === 'function' ? require('../script.js').requireScript('spirit/client/script.js') : given;\n" +
-    "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) branch(got, OUT); }); return; }\n" +
+    "  if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function') got.then(function (g) { if (g && typeof g.getPath === 'function') branch(g, OUT); }); else if (got && typeof got.getPath === 'function') branch(got, OUT); return; }\n" +
     "  D.makeStore(OUT, 'spirit.zzold', function () { return {}; });\n}());\n");
 }
 const PLANTED = { node: null, tree: null };

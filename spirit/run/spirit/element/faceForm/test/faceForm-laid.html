@@ -15,7 +15,7 @@
 window.laid = function () {
   var made = [];
   // goal/G49.23: no spirit.required; each element as spirit.requireScript hands it back.
-  return spirit.requireScript('spirit/element/rowForm/script.js').catch(function () { return null; }).then(function (R) {
+  return Promise.resolve(spirit.requireScript('spirit/element/rowForm/script.js')).catch(function () { return null; }).then(function (R) {
     if (R && typeof R.create === 'function') {
       var real = R.create;
       R.create = function (c, o) { var f = real.call(R, c, o); made.push({ opts: o || {}, f: f }); return f; };

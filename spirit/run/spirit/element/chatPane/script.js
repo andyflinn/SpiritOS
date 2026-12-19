@@ -80,7 +80,7 @@
     var line = root.querySelector('#' + pre + 'line');
     var sendButton = root.querySelector('#' + pre + 'send');
     var log = root.querySelector('#' + pre + 'log');
-    keepAnswer('spirit/element/fieldInput/script.js').then(function () {
+    Promise.resolve(keepAnswer('spirit/element/fieldInput/script.js')).then(function () {
       var F = ANSWER['spirit/element/fieldInput/script.js'];
       if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }
       if (!gone && F) F.attach(line, 'spirit/type/string/paragraph/script.js');

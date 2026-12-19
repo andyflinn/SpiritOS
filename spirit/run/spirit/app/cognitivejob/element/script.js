@@ -5,8 +5,10 @@ var EDITOR = 'spirit/element/cognitiveJobEditor/script.js';
     var gone = false;
     var made = null;
     Promise.resolve(window.spirit.requireScript(EDITOR)).then(function (E) {
-      if (!gone) made = E.create(container, opts || {});
-    }, function () { if (!gone) container.textContent = 'The job editor could not be loaded.'; });
+      if (gone) return;
+      if (E instanceof Error) { container.textContent = E.message; return; }
+      made = E.create(container, opts || {});
+    });
     return {
       destroy: function () {
         gone = true;

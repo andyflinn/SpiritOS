@@ -115,7 +115,7 @@ const T = function (expr) { return c.evaluate('window.__t.' + expr); };
 const layer = function (name) { return until(function () { return T('markLayer(' + JSON.stringify(name) + ')').then(function (n) { return n > 0 ? n : 0; }); }, 10000).then(function (n) { return n || 0; }); };
 const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 8000); };
 const selector = function (face) {
-  return c.evaluate('(function () { if (window.__sel) window.__sel.destroy(); var old = document.getElementById("zzBox"); if (old) old.remove(); var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return spirit.requireScript("spirit/element/script.js").then(function () { window.__sel = spirit.element.create(b, { face: ' + JSON.stringify(face) + ' }); return "made"; }); }())');
+  return c.evaluate('(function () { if (window.__sel) window.__sel.destroy(); var old = document.getElementById("zzBox"); if (old) old.remove(); var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return Promise.resolve(spirit.requireScript("spirit/element/script.js")).then(function () { window.__sel = spirit.element.create(b, { face: ' + JSON.stringify(face) + ' }); return "made"; }); }())');
 };
 test.run('the tiles show Files', 0.2, async function () {
   if (!N || !N.up) return false;

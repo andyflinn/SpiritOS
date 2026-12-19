@@ -16,7 +16,7 @@
 // stated widths, and a probabilitySearch beside them, and what the browser makes of them, measured. Opened by
 // ./script.js at /spirit/element/rowForm/test/rowForm-laid.html.
 window.laid = function () {
-  return Promise.all([spirit.requireScript('spirit/element/rowForm/script.js').catch(function () { return null; }), spirit.requireScript('spirit/element/search/script.js').catch(function () { return null; })]).then(function (got) {
+  return Promise.all([Promise.resolve(spirit.requireScript('spirit/element/rowForm/script.js')).catch(function () { return null; }), Promise.resolve(spirit.requireScript('spirit/element/search/script.js')).catch(function () { return null; })]).then(function (got) {
     // goal/G49.23: what spirit.requireScript handed back, no spirit.required.
     var R = got[0];
     var out = { made: !!R && typeof R.create === 'function' };

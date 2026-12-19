@@ -193,7 +193,7 @@ test.run('a change written into a row of true or false fields alone redraws the 
     '(function () {',
     '  var S = window.spirit;',
     '  function create(container) {',
-    '    return S.requireScript(\'' + FLAG_CLIENT + '\').then(function (C) {',
+    '    return Promise.resolve(S.requireScript(\'' + FLAG_CLIENT + '\')).then(function (C) {',
     '      var el = document.createElement(\'div\'); el.style.overflow = \'hidden\'; container.appendChild(el);',
     '      C.setFlag({ on: false });',
     '      var paint = function () { var r = C.flag(); var t = r && r.on ? \'on\' : \'off\'; if (el.textContent !== t) el.textContent = t; };',

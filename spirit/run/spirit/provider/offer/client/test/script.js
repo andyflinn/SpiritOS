@@ -31,7 +31,7 @@ async function up() {
 const SLOW = { why: 'it waits for the page' };
 test.run("a scratch node comes up, and its page holds the branch's client", 0.2, async function () {
   if (!(await up())) return false;
-  await page("spirit.requireScript(" + JSON.stringify(MODULE) + ").then(function () { return true; })");
+  await page("Promise.resolve(spirit.requireScript(" + JSON.stringify(MODULE) + ")).then(function () { return true; })");
   return soon("!!(window.spirit.provider.offer.client && typeof window.spirit.provider.offer.client.row === 'function' && typeof window.spirit.provider.offer.client.rows === 'function' && typeof window.spirit.provider.offer.client.watch === 'function')");
 }, test.limit.slow, SLOW);
 test.run("branch is the path its rows stand at", 0.2, async function () {

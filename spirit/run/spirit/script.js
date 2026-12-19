@@ -119,12 +119,12 @@
     if (isNode()) {
       try { T = requireScript(raw); } catch (e) { return null; }
       if (T && typeof T.then === 'function') return null;
-      return T || null;
+      return T instanceof Error ? null : T || null;
     }
     var keys = placeKeys(raw);
     T = required;
     for (var i = 0; i < keys.length && T; i += 1) T = own(T, keys[i]);
-    return T || null;
+    return T instanceof Error ? null : T || null;
   }
   function typeRule(raw) {
     if (typeRules[raw]) return typeRules[raw];
@@ -139,7 +139,7 @@
       for (var i = 0; i < keys.length && T; i += 1) T = own(T, keys[i]);
       if (!T || typeof T.isValid !== 'function') return function () { return ''; };
     }
-    if (!T) return null;
+    if (!T || T instanceof Error) return null;
     if (isPlain(T.members) && typeof T.isValid !== 'function') { typeRules[raw] = function () { return ''; }; return typeRules[raw]; }
     typeRules[raw] = function (v) { try { return T.isValid(v) === true ? '' : 'a valid ' + raw; } catch (e) { return (e && e.message) || ('a valid ' + raw); } };
     return typeRules[raw];
@@ -564,13 +564,29 @@
   function nodeFiles() { return nodeScript('spirit/fs/fileSystem/script.js'); }
   function nodeScript(p) {
     var at = placedAt(p);
-    if (at && at._spiritPath === p) return at;
-    if (!NODE_FS.existsSync(NODE_PATH.join(RUN_ROOT, p))) throw refusal('not-found', p + ' is not there');
-    var mod = nodeLoad(p);
-    if (!placeable(mod)) throw refusal('not-placeable', p + ' exposes ' + typeof mod + ': a script exposes an object');
+    if (at && at._spiritPath === p) { if (at instanceof Error) throw at; return at; }
+    var mod = null;
+    try {
+      if (!NODE_FS.existsSync(NODE_PATH.join(RUN_ROOT, p))) throw refusal('not-found', p + ' is not there');
+      mod = nodeLoad(p);
+      if (!placeable(mod)) throw refusal('not-placeable', p + ' exposes ' + typeof mod + ': a script exposes an object');
+    } catch (e) { throw standsFailed(p, e); }
     markPath(mod, p);
     placeAt(required, p, mod);
     return mod;
+  }
+  function notLoaded(p, e) {
+    if (e instanceof Error && e._spiritPath === p) return e;
+    var why = String((e && e.message) || e);
+    return refusal((e && e.code) || 'not-loaded', why.indexOf(p + ' could not be loaded: ') === 0 ? why : p + ' could not be loaded: ' + why);
+  }
+  function standsFailed(p, e) {
+    var err = markPath(notLoaded(p, e), p);
+    placeAt(required, p, err);
+    return err;
+  }
+  function asValue(p, answer) {
+    return Promise.resolve(answer).then(null, function (e) { return notLoaded(p, e); });
   }
   var requiredOnce = Object.create(null);
   var collecting = null;
@@ -686,12 +702,13 @@
   }
   function requireScript(path, key, how) {
     var p = String(path == null ? '' : path);
-    if (p.indexOf('spirit/') !== 0 || isRelativePath(p)) return Promise.reject(refusal('bad-request', p + ' is no full spirit path: a script is named by its path from the run folder, starting spirit/, with no . or .. step'));
+    if (p.indexOf('spirit/') !== 0 || isRelativePath(p)) return refusal('bad-request', p + ' is no full spirit path: a script is named by its path from the run folder, starting spirit/, with no . or .. step');
     if (p === SPIRIT_PATH) {
       pathOf[SPIRIT_BRANCH] = SPIRIT_PATH;
-      if (key) return bindPeer(key, SPIRIT_BRANCH, how);
-      var bindsSpirit = bindOwn(SPIRIT_BRANCH);
-      if (collecting) collecting.push(bindsSpirit.then(null, function () {}));
+      if (key) return asValue(p, bindPeer(key, SPIRIT_BRANCH, how));
+      if (bound[SPIRIT_BRANCH]) return members[SPIRIT_BRANCH];
+      var bindsSpirit = asValue(p, bindOwn(SPIRIT_BRANCH));
+      if (collecting) collecting.push(bindsSpirit);
       return bindsSpirit;
     }
     if (p && p.slice(p.lastIndexOf('/') + 1).indexOf('.') === -1) {
@@ -699,34 +716,49 @@
       var both = asked.then(function (yes) {
         if (!yes) throw refusal('not-found', p + ' is no branch');
         var parts = branchParts(p);
-        return Promise.all([requireScript(parts[0], key, how), requireScript(parts[1])]).then(function (r) { return r[0]; });
+        return Promise.all([requireScript(parts[0], key, how), requireScript(parts[1])]).then(function (r) { return r[1] instanceof Error && !(r[0] instanceof Error) ? r[1] : r[0]; });
       });
-      if (collecting) collecting.push(both.then(null, function () {}));
+      both = asValue(p, both);
+      if (collecting) collecting.push(both);
       return both;
     }
+    if (isNode()) {
+      try { nodeScript(p); } catch (e) { return notLoaded(p, e); }
+    }
     var fam = nodeBranchName(p);
-    if (fam && key) { pathOf[fam] = pathOf[fam] || p; return bindPeer(key, fam, how); }
+    if (fam && key) { pathOf[fam] = pathOf[fam] || p; return asValue(p, bindPeer(key, fam, how)); }
     if (fam) {
       pathOf[fam] = pathOf[fam] || p;
-      var bindsTo = bindOwn(fam).then(function (m) { if (m && required !== m) standAt(required, p, m); return m; });
-      if (collecting) collecting.push(bindsTo.then(null, function () {}));
+      if (bound[fam]) return members[fam];
+      var bindsTo = asValue(p, bindOwn(fam).then(function (m) { if (m && required !== m) standAt(required, p, m); return m; }));
+      if (collecting) collecting.push(bindsTo);
       return bindsTo;
     }
-    if (isNode()) {
-      try { return nodeScript(p); } catch (e) { return Promise.reject(e); }
+    if (isNode()) return nodeScript(p);
+    var stands = placedAt(p);
+    if (stands && stands._spiritPath === p && !requiredOnce[p]) {
+      if (stands instanceof Error) return stands;
+      var bn = branchNameOf(p);
+      if (!bn || pathOf[bn] !== p) return stands;
+      if (key) return asValue(p, bindPeer(key, bn, how));
+      if (bound[bn]) return members[bn];
+      var rebinds = asValue(p, bindOwn(bn).then(function (own) { if (own && required !== own) standAt(required, p, own); return own; }));
+      if (collecting) collecting.push(rebinds);
+      return rebinds;
     }
     if (requiredOnce[p]) {
       var once = requiredOnce[p];
-      var again = once.then(function (m) {
+      var again = asValue(p, once.then(function (m) {
+        if (m instanceof Error) return m;
         var n = branchNameOf(p);
         if (!n || pathOf[n] !== p) return m;
         if (key) return bindPeer(key, n, how);
         return bindOwn(n).then(function (own) { if (own && required !== own) standAt(required, p, own); return own; });
-      });
+      }));
       if (collecting) collecting.push(again);
       return again;
     }
-    if (loadedByTag(p)) { connected(p); requiredOnce[p] = Promise.resolve(keptAt(p)); if (collecting) collecting.push(requiredOnce[p]); return requiredOnce[p]; }
+    if (loadedByTag(p)) { connected(p); return markPath(keptAt(p), p); }
     var answer = parentsFirst(p).then(function () { return get(p); }).then(function (r) {
       if (!r || r.status !== 200) throw refusal('not-found', p + ' answered ' + (r && r.status));
       var outer = collecting;
@@ -753,9 +785,12 @@
       }
       connected(p);
       return Promise.all(tree).then(function () { return markPath(box && box.set ? box.exports : keptAt(p), p); });
+    }).then(null, function (e) {
+      connected(p);
+      return placedAt(p) && placedAt(p)._spiritPath === p ? notLoaded(p, e) : standsFailed(p, e);
     });
     requiredOnce[p] = answer;
-    answer.then(null, function () { connected(p); if (requiredOnce[p] === answer) delete requiredOnce[p]; });
+    answer.then(function () { if (requiredOnce[p] === answer) delete requiredOnce[p]; });
     if (collecting) collecting.push(answer);
     return answer;
   }
@@ -1246,7 +1281,7 @@
   self.startPage = function () {
     if (started) return started;
     started = Promise.resolve().then(function () {
-      return parsed().then(function () { return requireScript('spirit/client/script.js'); }).then(function (st) { STORE = st || null; return requireScript('spirit/limits/script.js'); }).then(function (l) { LIMITS = l || null; }, function () {  });
+      return parsed().then(function () { return requireScript('spirit/client/script.js'); }).then(function (st) { STORE = st instanceof Error ? null : st || null; return requireScript('spirit/limits/script.js'); }).then(function (l) { LIMITS = l instanceof Error ? null : l || null; }, function () {  });
     }).then(function () {
       return Promise.resolve(requireScript(SPIRIT_PATH)).then(function (n) { return n.card(); }).then(function (c) {
         var key = c && typeof c.publicKey === 'string' ? c.publicKey : '';
@@ -1405,7 +1440,7 @@
   }
   var SEAL = null;
   function makeLink() {
-    return Promise.resolve(requireScript('spirit/shell/seal/script.js')).then(function (s) { SEAL = s || null; return linkCall({ keys: 1 }); }).then(function (r) {
+    return Promise.resolve(requireScript('spirit/shell/seal/script.js')).then(function (s) { SEAL = s instanceof Error ? null : s || null; return linkCall({ keys: 1 }); }).then(function (r) {
       var keys = null;
       try { keys = JSON.parse(linkText(r.bytes)); } catch (e) { keys = null; }
       if (r.status !== 200 || !keys || !keys.publicKey) throw refusal('no-home', 'the home node did not answer', { status: r.status });
@@ -1501,7 +1536,7 @@
       return chain.then(function () { return get(p); }).then(function (r) {
         if (!r || r.status !== 200) throw refusal('not-found', p + ' answered ' + (r && r.status));
         inject(p, text(r.bytes));
-        requiredOnce[p] = Promise.resolve({});
+        markPath(keptAt(p), p);
         connected(p);
       });
     }, Promise.resolve());

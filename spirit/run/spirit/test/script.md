@@ -108,8 +108,11 @@ peer's `spirit.<branch>.<verb>` functions from the caller's own `api.js` of that
 asked only to answer each call, never for its `api.js`, and nothing a peer hands back is run.
 
 **On the node it answers at once** (Andy: *"box that spirit.requireScript() on the node is just a path-translating
-wrapper."*): a script's `module.exports`, not a promise, the same answer every time it is asked. An interface is still
-bound by asking a node, so it stays a promise.
+wrapper."*): a script's `module.exports`, not a promise, the same answer every time it is asked. A script that could not be loaded
+answers its error as a value, `<path> could not be loaded: <reason>`, and that error stands at its place until a reload; a
+path requireScript refuses is answered the same way. An interface is bound by asking a node, so its first ask is a promise;
+it resolves with the bound interface or with the error, never rejects, and once bound the interface is answered at once.
+On a page the same holds: what stands at the place is answered at once, a load under way is the one promise.
 
 **One load step** (goal/G49.75, Andy: *"in spirit/script.js all product scripts MUST be loaded with requireScript()"*): on the
 node, requireScript's step nodeScript is the one place a script file is loaded. It answers what stands at the script's place

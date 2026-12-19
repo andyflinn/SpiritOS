@@ -72,6 +72,7 @@ const standIn = function (answer, plant) {
       if (name === 'spirit/tempFolder/script.js') { const f = function (route) { const p = path.join(home, route); fs.rmSync(p, { recursive: true, force: true }); fs.mkdirSync(p, { recursive: true }); return p; }; f.tempFolder = f; f.path = function (route) { return path.join(home, route); }; return f; }
       return {};
     },
+    runRoot: root,
     callOutcome: function (x) { return Promise.resolve(x); },
     formatTime: function (ms) { return String(ms); },
     eventStream: { subscribe: function () {} },

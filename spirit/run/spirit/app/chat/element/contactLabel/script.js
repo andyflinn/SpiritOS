@@ -51,7 +51,7 @@
     function save(typed) {
       var name = String(typed || '').trim();
       if (!name) return;
-      spirit.requireScript('spirit/type/string/label/script.js').then(function (L) {
+      Promise.resolve(spirit.requireScript('spirit/type/string/label/script.js')).then(function (L) {
         var bad = '';
         try { L.isValid(name); } catch (e) { bad = (e && e.message) || 'not a label'; }
         if (bad) { why.textContent = bad; return; }
@@ -71,7 +71,7 @@
       editing.className = 'contact-label-input';
       editing.value = caption;
       var input = editing;
-      spirit.requireScript('spirit/element/fieldInput/script.js').then(function (FI) { if (editing === input) FI.attach(input, 'spirit/type/string/label/script.js'); }, function (e) { why.textContent = unloaded('spirit/element/fieldInput/script.js', e); });
+      Promise.resolve(spirit.requireScript('spirit/element/fieldInput/script.js')).then(function (FI) { if (editing === input) FI.attach(input, 'spirit/type/string/label/script.js'); }, function (e) { why.textContent = unloaded('spirit/element/fieldInput/script.js', e); });
       editing.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') {
           if (event.preventDefault) event.preventDefault();

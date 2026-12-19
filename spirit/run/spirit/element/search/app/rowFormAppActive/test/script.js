@@ -95,7 +95,7 @@ test.run('for a new app with a face and a server, off, it says Activate, its man
 
 test.run('the appSelector\'s pane is made', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
-  listed = await chrome.evaluate('spirit.requireScript("spirit/element/script.js").then(function () { var b = document.createElement("div"); b.id = "pane"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999"; document.body.appendChild(b); window.__sel = spirit.element.create(b, { face: "pane" }); return true; })');
+  listed = await chrome.evaluate('Promise.resolve(spirit.requireScript("spirit/element/script.js")).then(function () { var b = document.createElement("div"); b.id = "pane"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999"; document.body.appendChild(b); window.__sel = spirit.element.create(b, { face: "pane" }); return true; })');
   return listed === true ? true : false;
 }, test.limit.quick);
 test.run('the pane lists Contacts and the Agent', 0.2, async function () {

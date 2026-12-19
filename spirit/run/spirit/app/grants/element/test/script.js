@@ -294,7 +294,7 @@ test.run('the face page has its spirit', 0.2, async function () {
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the shell app is drawn', 0.2, async function () {
   if (!B.page) return false;
-  const made = await B.chrome.evaluate('(function () { var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return spirit.requireScript("spirit/element/script.js").then(function (E) { window.__shell = E.create(b); return "made"; }, function () { return false; }); }())');
+  const made = await B.chrome.evaluate('(function () { var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return Promise.resolve(spirit.requireScript("spirit/element/script.js")).then(function (E) { window.__shell = E.create(b); return "made"; }, function () { return false; }); }())');
   B.shell = made === 'made';
   return B.shell || false;
 }, test.limit.quick);
@@ -643,7 +643,7 @@ const wwaitFor = function (expr, ms) { return H.until(function () { return R.c.e
 
   test.run('the shell draws its tiles, Files among them', 0.2, async function () {
     if (!R.page) return false;
-    const shell = await R.c.evaluate('(function () { var old = document.getElementById("zzBox"); if (old) old.remove(); var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return spirit.requireScript("spirit/element/script.js").then(function (E) { window.__shell = E.create(b); return "made"; }, function () { return false; }); }())');
+    const shell = await R.c.evaluate('(function () { var old = document.getElementById("zzBox"); if (old) old.remove(); var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return Promise.resolve(spirit.requireScript("spirit/element/script.js")).then(function (E) { window.__shell = E.create(b); return "made"; }, function () { return false; }); }())');
     return shell === 'made' && await wwaitFor('tiles().indexOf("' + FILE_KEY + '") !== -1', 10000) ? true : false;
   }, test.limit.quick);
   test.run('Grants has its tile, with nothing pressed', 0.2, async function () {

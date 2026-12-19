@@ -72,7 +72,7 @@ test.run('a scratch node comes up with three apps planted, and Chrome opens its 
 }, test.limit.slow, { why: 'it starts a scratch node with apps and opens Chrome' });
 test.run('it loads through spirit.requireScript', 0.2, async function () {
   if (!chrome || chrome.error) return false;
-  loaded = await chrome.evaluate('spirit.requireScript("spirit/element/monitor/task/script.js").then(function () { return spirit.element.monitor.task && typeof spirit.element.monitor.task.create === "function" ? "loaded" : "no create"; })');
+  loaded = await chrome.evaluate('Promise.resolve(spirit.requireScript("spirit/element/monitor/task/script.js")).then(function () { return spirit.element.monitor.task && typeof spirit.element.monitor.task.create === "function" ? "loaded" : "no create"; })');
   return loaded === 'loaded' || false;
 }, test.limit.slow, { why: 'it loads the element and what it needs into the page' });
 

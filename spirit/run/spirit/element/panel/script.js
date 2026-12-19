@@ -60,7 +60,7 @@
           }).then(null, function () {  });
         }
         var unwatchRemote = null;
-        keepAnswer('spirit/element/search/script.js').then(function () {
+        Promise.resolve(keepAnswer('spirit/element/search/script.js')).then(function () {
           if (dropped) return;
           var serverFile = S.appParts(S.slashedPath(server)).script;
           var branchFile = Promise.resolve(serverFile);

@@ -99,8 +99,8 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
         made.push(rec);
         return real.apply(this, arguments);
       };
-      return S.requireScript('spirit/element/search/' + name + '/script.js').then(function () { return VIA_LIST[name] ? S.requireScript('spirit/element/search/' + name + '/list/script.js') : null; })
-        .then(function () { return name === 'grant' ? S.requireScript('spirit/element/search/grant/grantsPanel/script.js').then(function () { OPTIONS.grant = { grants: S.element.search.grant.grantsPanel.nodeGrants }; }) : null; });
+      return Promise.resolve(S.requireScript('spirit/element/search/' + name + '/script.js')).then(function () { return VIA_LIST[name] ? S.requireScript('spirit/element/search/' + name + '/list/script.js') : null; })
+        .then(function () { return name === 'grant' ? Promise.resolve(S.requireScript('spirit/element/search/grant/grantsPanel/script.js')).then(function () { OPTIONS.grant = { grants: S.element.search.grant.grantsPanel.nodeGrants }; }) : null; });
     }).then(function () {
       var box = document.createElement('div');
       box.id = 'zz-host';
@@ -175,7 +175,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
     });
   }
   function detail() {
-    return S.requireScript('spirit/element/search/' + name + '/detail/script.js').then(function () { return true; }, function () { return false; }).then(function (has) {
+    return Promise.resolve(S.requireScript('spirit/element/search/' + name + '/detail/script.js')).then(function (m) { return !(m instanceof Error); }).then(function (has) {
       var D = has && S.element.search[name] && S.element.search[name].detail;
       if (!D || typeof D.create !== 'function') { R.noDetail = true; return R; }
       if (!R.data || !R.planted) { R.noDetailRow = true; return R; }

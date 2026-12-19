@@ -15,7 +15,7 @@ test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/spirit'), 
 const SOURCE = fs.readFileSync(path.join(RUN, 'spirit', 'script.js'), 'utf8');
 const COMPONENT = 'spirit/relayUrl/script.js';
 const PAGE_COMPONENT = 'spirit/type/string/label/script.js';
-async function refusedWith(promise) { try { await promise; return null; } catch (e) { return e && e.code; } }
+async function refusedWith(answer) { let got = null; try { got = await answer; } catch (e) { return 'rejected'; } return Object.prototype.toString.call(got) === '[object Error]' ? got.code || 'no code' : null; }
 
 const DEMO = 'module.exports = { verbs: { hello: { name: "text" }, greet: "spirit/type/object/zzgreet/script.js", "line.write": { text: "text" } }, names: function (call) { return { hi: function (n) { return call("hello", { name: n }); } }; } };';
 const DEMO_CLIENT = 'module.exports = { zzClient: true };';
@@ -122,7 +122,7 @@ setInterval(function () { if (process.ppid !== P0) process.exit(1); }, 500).unre
 const s = require(process.argv[2] + '/spirit/script.js');
 const out = {};
 out.facts = s.nodeFacts;
-async function code(p) { try { await p; return null; } catch (e) { return e && e.code; } }
+async function code(p) { try { const v = await p; return Object.prototype.toString.call(v) === '[object Error]' ? v.code || 'no code' : null; } catch (e) { return e && e.code; } }
 (async function () {
   out.keys = Object.keys(s).sort();
   out.verbs = Object.keys(s.verbs || {});
@@ -794,7 +794,7 @@ test.run('startPage() asks no api but the spirit branch\'s, readyPromise answers
     return !!b && (b.call === 'api' || b.call === 'spirit.branch' || b.call === 'spirit.verb') && !(b.args && b.args.branch === 'spirit');
   });
   const goneSaid = await Promise.resolve(wq.spirit.requireScript('spirit/noSuchGone/script.js'))
-    .then(function () { return null; }, function (e) { return (e && e.code) || null; });
+    .then(function (m) { return Object.prototype.toString.call(m) === '[object Error]' ? m.code || null : null; });
   return (started === again && wq.spirit.readyPromise === started && !askedAtStart.length && ps === wq.spirit && goneSaid === 'not-found') || false;
 }, test.limit.quick);
 test.run('on a page, an app branch called first through readyPromise has its verbs at its own place, spirit.app.zzApp, once required', 0.2, async function () {
@@ -1003,6 +1003,27 @@ test.run('on a page, spirit.requireScript refuses bad-request, fetching nothing,
   for (const p of ['./' + LEAF, 'spirit/zzLoads/plain/../plain/deep/leaf/script.js', '../spirit/zzLoads/script.js', '/' + LEAF, 'zzLoads/plain/deep/leaf/script.js', '']) codes.push(await refusedWith(w.spirit.requireScript(p)));
   return (codes.every(function (c) { return c === 'bad-request'; }) && w.fetched.length === before) || false;
 }, test.limit.quick);
+test.run('on a page, a script asked again once it is in place is answered at once: the script itself, no pending answer, nothing fetched again', 0.4, async function () {
+  const w = page(LOADS);
+  const first = await w.spirit.requireScript(LEAF);
+  const fetched = w.fetched.length;
+  const again = w.spirit.requireScript(LEAF);
+  return (!!first && again === first && typeof again.then !== 'function' && w.fetched.length === fetched) || false;
+}, test.limit.quick);
+test.run('on a page, a failed load answers its Error, "<path> could not be loaded: ", and asked again answers that same Error at once, fetching nothing', 0.4, async function () {
+  const w = page(LOADS);
+  const gone = 'spirit/zzLoads/gone/script.js';
+  const first = await w.spirit.requireScript(gone);
+  const fetched = w.fetched.length;
+  const again = w.spirit.requireScript(gone);
+  return (Object.prototype.toString.call(first) === '[object Error]' && first.message.indexOf(gone + ' could not be loaded: ') === 0 && again === first && w.fetched.length === fetched) || false;
+}, test.limit.quick);
+test.run('in node, a failed load answers its Error at once, "<path> could not be loaded: ", the same Error each time it is asked, never a promise', 0.4, function () {
+  const gone = 'spirit/zzNoSuchLoad/script.js';
+  const first = s.requireScript(gone);
+  const again = s.requireScript(gone);
+  return (first instanceof Error && first.message.indexOf(gone + ' could not be loaded: ') === 0 && again === first && typeof first.then !== 'function') || false;
+}, test.limit.quick);
 test.run('on a page, an interface answers its member on window.spirit', 0.2, async function () {
   if (!T.wq) return false;
   const pf = await T.wq.spirit.requireScript('spirit/zzdemo/script.js');
@@ -1053,10 +1074,13 @@ test.run('on the node, spirit/app/manager/script.js stands at spirit.app.manager
   const manager = s.requireScript('spirit/app/manager/script.js');
   return (!!manager && !!s.app && s.app.manager === manager) || false;
 }, test.limit.quick);
-test.run('on the node, an interface is still bound by asking a node, as a promise', 0.2, function () {
-  const iface = s.requireScript('spirit/zzdemo/script.js');
-  if (iface && typeof iface.then === 'function') { iface.then(null, function () {}); return true; }
-  return false;
+test.run('on the node, the first ask of a branch interface not yet bound is a promise, since it is bound by asking a node', 0.2, function () {
+  const iface = s.requireScript('spirit/job/script.js');
+  return !!iface && typeof iface.then === 'function';
+}, test.limit.quick);
+test.run('on the node, a script that is not there answers its error at once, never a promise', 0.2, function () {
+  const got = s.requireScript('spirit/noSuchScriptHere/script.js');
+  return Object.prototype.toString.call(got) === '[object Error]' && typeof got.then !== 'function';
 }, test.limit.quick);
 test.run('on a page, once spirit/type/string/label/script.js is required it stands at spirit.type.string.label', 0.2, async function () {
   const rq = T.rq = page();
@@ -1631,9 +1655,9 @@ const LD_ASK = "(async function () {\n" +
   "  var other = await Promise.resolve(S.requireScript('spirit/zzLoader/obj/other.js'));\n" +
   "  out.otherB = other && other.b; out.otherUnder = !!(S.zzLoader.obj && S.zzLoader.obj.other === other);\n" +
   "  out.objStill = S.zzLoader.obj === obj;\n" +
-  "  try { var fn = await Promise.resolve(S.requireScript('spirit/zzLoader/fn/script.js')); out.fnRefused = false; out.fnGot = typeof fn; } catch (e) { out.fnRefused = true; }\n" +
+  "  try { var fn = await Promise.resolve(S.requireScript('spirit/zzLoader/fn/script.js')); out.fnRefused = Object.prototype.toString.call(fn) === '[object Error]'; out.fnGot = typeof fn; } catch (e) { out.fnRefused = 'rejected'; }\n" +
   "  out.fnPlaced = !!(S.zzLoader && typeof S.zzLoader.fn === 'function');\n" +
-  "  try { var str = await Promise.resolve(S.requireScript('spirit/zzLoader/str/script.js')); out.strRefused = false; out.strGot = typeof str; } catch (e) { out.strRefused = true; }\n" +
+  "  try { var str = await Promise.resolve(S.requireScript('spirit/zzLoader/str/script.js')); out.strRefused = Object.prototype.toString.call(str) === '[object Error]'; out.strGot = typeof str; } catch (e) { out.strRefused = 'rejected'; }\n" +
   "  return JSON.stringify(out);\n" +
   "})()";
 test.run('the provided node, the loader\'s scripts planted in its tree, has a page on it', 0.2, async function () {
@@ -1820,14 +1844,12 @@ test.run('in node, spirit.requireScript of a branch\'s folder answers its script
   return (!!byFolder && byFolder === byFile && !!client) || false;
 }, test.limit.quick);
 test.run('in node, spirit.requireScript of a folder that is no branch refuses not-found', 0.4, async function () {
-  let code = '';
-  try { await Promise.resolve(s.requireScript('spirit/element')); code = 'answered'; } catch (e) { code = (e && (e.code || (e.body && e.body.code))) || String(e); }
-  return code === 'not-found' || false;
+  return (await refusedWith(s.requireScript('spirit/element'))) === 'not-found' || false;
 }, test.limit.quick);
 test.run('in node, spirit.requireScript refuses bad-request a path that is relative, has a leading slash or does not start with spirit/, even one leading to a script that is there', 0.4, async function () {
   const codes = [];
   for (const p of ['./spirit/net/script.js', 'spirit/net/../net/script.js', 'spirit/net/./script.js', '/spirit/net/script.js', 'net/../spirit/net/script.js', 'spirit\\net\\..\\net\\script.js', '']) {
-    try { await Promise.resolve(s.requireScript(p)); codes.push('answered'); } catch (e) { codes.push(e && e.code); }
+    codes.push(await refusedWith(s.requireScript(p)));
   }
   return codes.every(function (c) { return c === 'bad-request'; }) || false;
 }, test.limit.quick);

@@ -663,7 +663,7 @@ function rotatePart() {
     if (!N || !N.up) return false;
     if (!where) return false;
     if (!c || c.error) return false;
-    spy = await c.evaluate('window.spirit.readyPromise.then(function () { var S = window.spirit; window.__rotations = 0; if (!S.nodeFacts) return false; return S.requireScript("spirit/script.js").then(function (N) { if (!N || typeof N["rotate.cipher"] !== "function") return false; N["rotate.cipher"] = function () { window.__rotations += 1; return Promise.resolve({ status: 403, body: { ok: false, error: "refused by the test" } }); }; return "spied"; }); })');
+    spy = await c.evaluate('window.spirit.readyPromise.then(function () { var S = window.spirit; window.__rotations = 0; if (!S.nodeFacts) return false; return Promise.resolve(S.requireScript("spirit/script.js")).then(function (N) { if (!N || typeof N["rotate.cipher"] !== "function") return false; N["rotate.cipher"] = function () { window.__rotations += 1; return Promise.resolve({ status: 403, body: { ok: false, error: "refused by the test" } }); }; return "spied"; }); })');
     return (spy === 'spied') ? true : false;
   }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   const T = function (expr) { return c.evaluate('window.__t.' + expr); };
@@ -675,7 +675,7 @@ function rotatePart() {
     if (!c || c.error) return false;
     await c.evaluate(HANDS);
     await c.evaluate('window.__in = "zzBox"');
-    shell = await c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return spirit.requireScript("spirit/element/script.js").then(function (shellAnswer) { window.__shell = shellAnswer.create(b); return "made"; }, function () { return false; }); }())');
+    shell = await c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return Promise.resolve(spirit.requireScript("spirit/element/script.js")).then(function (shellAnswer) { window.__shell = shellAnswer.create(b); return "made"; }, function () { return false; }); }())');
     return (shell === 'made' && await waitFor('tiles().indexOf("spirit.app.file") !== -1', 10000)) ? true : false;
   }, test.limit.quick);
   test.run('Info opens from its tile, showing its name field and its rotate button', 0.2, async function () {

@@ -279,7 +279,7 @@
   var PAGE_RANK = { bucket: null, limits: null };
   if (onPage && root.spirit && typeof root.spirit.requireScript === 'function') {
     try { Promise.resolve(root.spirit.requireScript('spirit/listLimiter/script.js')).then(function (m) { PAGE_RANK.bucket = (m && m.createProbabilityBucket) || null; }, function () {  }); } catch (e) {  }
-    try { Promise.resolve(root.spirit.requireScript('spirit/limits/script.js')).then(function (m) { PAGE_RANK.limits = m || null; }, function () {  }); } catch (e) {  }
+    try { Promise.resolve(root.spirit.requireScript('spirit/limits/script.js')).then(function (m) { PAGE_RANK.limits = m instanceof Error ? null : m || null; }); } catch (e) {  }
   }
 
   var api = { makeStore: makeStore, getPath: get, setPath: set, mergePath: merge, delPath: del, watchPath: watch, rowsOf: rows, seatRows: seat,

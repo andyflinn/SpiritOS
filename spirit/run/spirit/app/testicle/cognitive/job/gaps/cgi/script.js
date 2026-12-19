@@ -204,8 +204,8 @@ async function goThroughRun(given) {
 }
 
 async function judge(list, sum) {
-  let agent = null;
-  try { agent = await spirit.requireScript('spirit/app/agent/script.js'); } catch (e) { list.forEach(function (one) { note(one, { state: 'failed', by: 'the job', why: 'the agent app is not there: ' + why(e) }); }); tell('failed', 'the agent app is not there: ' + why(e)); return false; }
+  const agent = await spirit.requireScript('spirit/app/agent/script.js');
+  if (agent instanceof Error) { list.forEach(function (one) { note(one, { state: 'failed', by: 'the job', why: 'the agent app is not there: ' + why(agent) }); }); tell('failed', 'the agent app is not there: ' + why(agent)); return false; }
   const reasons = sum.reasons;
   sum.asked += list.length;
   let began = 0;

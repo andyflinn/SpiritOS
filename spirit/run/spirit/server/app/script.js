@@ -610,7 +610,7 @@ function refuseOkReplies(dir, names) {
   });
 }
 function withChecked(verbs, script) {
-  const rel = path.relative(RUN_ROOT, path.resolve(String(script || ''))).split(path.sep).join('/');
+  const rel = path.relative(RUN_ROOT, path.resolve(RUN_ROOT, String(script || ''))).split(path.sep).join('/');
   const dir = /\/(server|cgi)\/script\.js$/.test(rel) ? rel.slice(0, rel.lastIndexOf('/', rel.length - '/script.js'.length - 1)) : '';
   if (!dir || rel.indexOf('..') === 0 || !fs.existsSync(path.join(RUN_ROOT, spirit.appParts(dir).manifest))) return verbs;
   const apiPath = spirit.appParts(dir).script;
@@ -620,7 +620,7 @@ function withChecked(verbs, script) {
   const NO_VERBS = {};
   let defined = null;
   let replies = {};
-  try { defined = Promise.resolve(spirit.requireScript(apiPath)).then(function (b) { replies = (b && b.replies) || {}; return b && b.verbs && typeof b.verbs === 'object' ? b.verbs : NO_VERBS; }, function () { return null; }); } catch (e) { return verbs; }
+  try { defined = Promise.resolve(spirit.requireScript(apiPath)).then(function (b) { if (b instanceof Error) return null; replies = (b && b.replies) || {}; return b && b.verbs && typeof b.verbs === 'object' ? b.verbs : NO_VERBS; }); } catch (e) { return verbs; }
   const out = Object.assign({}, verbs);
   Object.keys(out).forEach(function (v) {
     if (!out[v] || typeof out[v].handler !== 'function' || AUTO_VERBS.indexOf(v) !== -1) return;
@@ -825,7 +825,7 @@ function serve(verbs, opts) {
   }
   if (typeof process.send === 'function') process.on('disconnect', function () { process.exit(0); });
   const followed = new Set();
-  let ownDir = path.dirname(path.resolve(String(argv[1] || '')));
+  let ownDir = path.dirname(path.resolve(RUN_ROOT, String(argv[1] || '')));
   const isCgi = path.basename(ownDir) === 'cgi' && fs.existsSync(path.join(path.dirname(ownDir), 'manifest.json'));
   cgiRun = isCgi;
   if (/^(server|cgi)$/.test(path.basename(ownDir)) && fs.existsSync(path.join(path.dirname(ownDir), 'manifest.json'))) ownDir = path.dirname(ownDir);

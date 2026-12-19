@@ -162,9 +162,9 @@ async function session(tools, rel) {
     if (!W.page || W.page.error) return W;
     await W.page.send('Page.navigate', { url: W.node.base + '/' });
     await H.until(function () { return W.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000);
-    const made = await W.page.evaluate("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/fieldInput/script.js').then(function (F) { var a = F.attach; F.attach = function (i, t) { if (i) i.zzType = String(t); return a.apply(this, arguments); };" +
+    const made = await W.page.evaluate("window.spirit.readyPromise.then(function (s) { return Promise.resolve(s.requireScript('spirit/element/fieldInput/script.js')).then(function (F) { var a = F.attach; F.attach = function (i, t) { if (i) i.zzType = String(t); return a.apply(this, arguments); };" +
       " var d = document.createElement('div'); d.id = 'zzapp'; d.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column'; d.className = 'fill'; document.body.appendChild(d);" +
-      " return s.requireScript(" + JSON.stringify(rel) + ").then(function (A) { var stack = null; return s.requireScript('spirit/element/script.js').then(function () { A.create(d, {}); return true; }); }); }); })");
+      " return Promise.resolve(s.requireScript(" + JSON.stringify(rel) + ")).then(function (A) { var stack = null; return Promise.resolve(s.requireScript('spirit/element/script.js')).then(function () { A.create(d, {}); return true; }); }); }); })");
     if (made !== true) return W;
     await H.until(function () { return W.page.evaluate("!!document.getElementById(\"zzapp\") && document.getElementById(\"zzapp\").childElementCount > 0"); }, 2000);
     await W.page.evaluate("new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })");

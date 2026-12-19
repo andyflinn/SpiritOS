@@ -54,7 +54,7 @@ function deskDialog(key, label, file, element, params) {
     var layer = null;
     var made = null;
     function fillWith(pane) {
-      return S.requireScript(file).then(function (dialog) {
+      return Promise.resolve(S.requireScript(file)).then(function (dialog) {
         var via = Object.assign({}, deskVia, {
           closeDialog: function (result) { if (layer && typeof layer.hide === 'function') layer.hide(); var r = deskCloses[key]; if (typeof r === 'function') r(result || {}); },
           setScreenTitle: function (text) { if (layer && typeof layer.set === 'function') layer.set({ icon: '🗂️', label: String(text || label) }); },
@@ -455,7 +455,7 @@ function deskLoad() {
     });
 }
 function deskHeader() {
-  keepAnswer('spirit/app/desk/element/appHeader/script.js').then(deskHeaderMove, function () {  });
+  Promise.resolve(keepAnswer('spirit/app/desk/element/appHeader/script.js')).then(deskHeaderMove, function () {  });
 }
 function deskHeaderMove() {
   var old = document.getElementById('desk-bars');
@@ -535,7 +535,7 @@ module.exports = { create: function (container, opts) {
     deskSearchItems();
     deskLoad();
     }
-    if (typeof deskOpts.open !== 'function') keepAnswer('spirit/element/panel/script.js').then(function () { if (!deskStack && container.firstElementChild && ANSWER['spirit/element/panel/script.js']) deskStack = ANSWER['spirit/element/panel/script.js'].create(container, container.firstElementChild); });
+    if (typeof deskOpts.open !== 'function') Promise.resolve(keepAnswer('spirit/element/panel/script.js')).then(function () { if (!deskStack && container.firstElementChild && ANSWER['spirit/element/panel/script.js']) deskStack = ANSWER['spirit/element/panel/script.js'].create(container, container.firstElementChild); });
     return { destroy: function () {
       deskHeard = [];
       if (deskList && typeof deskList.destroy === 'function') deskList.destroy();

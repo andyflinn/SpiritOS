@@ -2,7 +2,7 @@
 (function () {
 var chChatBranch = null;
 var chUse = null;
-function loaded(p) { return spirit.requireScript(p).then(null, function (e) { throw new Error(p + ' could not be loaded: ' + ((e && e.message) || String(e))); }); }
+function loaded(p) { return Promise.resolve(spirit.requireScript(p)).then(null, function (e) { throw new Error(p + ' could not be loaded: ' + ((e && e.message) || String(e))); }); }
 
 (function () {
 var chRoot = null;
@@ -23,14 +23,14 @@ var CH_STYLES = ['plain', 'bubbles'];
 
 var chParts = {};
 function chEl(id) { return chParts[id] || null; }
-var chInterfaces = Promise.all(['spirit/app/chat/script.js', 'spirit/script.js', 'spirit/contact/script.js'].map(function (p) { return spirit.requireScript(p).catch(function () {}); }));
+var chInterfaces = Promise.all(['spirit/app/chat/script.js', 'spirit/script.js', 'spirit/contact/script.js'].map(function (p) { return Promise.resolve(spirit.requireScript(p)).catch(function () {}); }));
 
 function chData() { return chChatBranch ? chChatBranch.client || null : null; }
 function chKeep(peer, lines) { var C = chData(); if (C && peer) C.keep(peer, lines); }
 
 function chAsk(verb, args) {
   var S = window.spirit;
-  return spirit.requireScript('spirit/app/chat/script.js').then(function (b) { return b[verb](args || {}); }).then(function (body) {
+  return Promise.resolve(spirit.requireScript('spirit/app/chat/script.js')).then(function (b) { return b[verb](args || {}); }).then(function (body) {
     if (!body || body.ok === false) throw new Error((body && (body.code || body.error)) || 'the chat server did not answer');
     return body;
   }, function (e) { throw new Error((e && (e.code || e.message)) || 'the chat server did not answer'); });

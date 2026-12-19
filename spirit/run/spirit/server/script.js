@@ -472,7 +472,7 @@ function runScript(script) {
   const stop = function (e) { console.error('spirit/server/script.js: ' + script + ' could not be run: ' + String((e && e.message) || e)); process.exit(2); };
   let got = null;
   try { got = spirit.requireScript(script); } catch (e) { stop(e); return; }
-  Promise.resolve(got).then(null, stop);
+  Promise.resolve(got).then(function (m) { if (m instanceof Error) stop(m); }, stop);
 }
 
 function startNode() {

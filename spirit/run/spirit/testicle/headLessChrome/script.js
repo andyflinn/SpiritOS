@@ -417,20 +417,19 @@ function pageSpirit(s, loaded, o) {
         const set = box.exports !== start || Object.keys(start).length > 0;
         if (set && box.exports && (typeof box.exports === 'object' || typeof box.exports === 'function')) placeOn(sp, at, box.exports);
         ran[at] = { ok: true };
-      } catch (e) { ran[at] = { ok: false, error: e }; }
+      } catch (e) {
+        const failed = new Error(at + ' could not be loaded: ' + ((e && e.message) || String(e)));
+        failed.code = 'not-loaded';
+        ran[at] = { ok: false, error: failed };
+      }
     }
-    const r = ran[at];
-    return { then: function (f, g) {
-      if (!r.ok) return typeof g === 'function' ? Promise.resolve(g(r.error)) : Promise.reject(r.error);
-      const v = placedAt(at);
-      return Promise.resolve(typeof f === 'function' ? f(v) : v);
-    } };
+    return ran[at].ok ? placedAt(at) : ran[at].error;
   };
   const have = Object.assign({}, loaded || {});
   const own = sp.requireScript;
   sp.requireScript = function (p) {
     const at = String(p || '').replace(/^\/+/, '');
-    if (Object.prototype.hasOwnProperty.call(have, at)) { const v = have[at]; return { then: function (f) { return Promise.resolve(f ? f(v) : v); } }; }
+    if (Object.prototype.hasOwnProperty.call(have, at)) return have[at];
     if (opts.window && isReal(at) && fs.existsSync(path.join(RUN, at))) return runReal(at);
     return typeof own === 'function' ? own.apply(this, arguments) : Promise.resolve({});
   };

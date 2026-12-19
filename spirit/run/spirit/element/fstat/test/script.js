@@ -72,7 +72,7 @@ function world(o) {
   };
   win.window = win;
   H.pageSpirit(win.spirit, null, { window: win, real: [SUBJECT] });
-  win.spirit.requireScript(SUBJECT).then(null, function (e) { w.error = e; });
+  Promise.resolve(win.spirit.requireScript(SUBJECT)).then(function (m) { if (Object.prototype.toString.call(m) === '[object Error]') w.error = m; });
   w.E = (win.spirit.element || {}).fstat;
   return w;
 }

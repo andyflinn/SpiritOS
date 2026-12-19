@@ -226,10 +226,9 @@ function pageCopy() {
   const win = { spirit: { isBrowser: function () { return true; }, eventStream: { subscribe: function (x) { Object.assign(h, x); return function () {}; } } } };
   win.window = win;
   vm.createContext(win);
-  require(path.join(spirit.runRoot, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js')
+  spirit.requireScript('spirit/testicle/headLessChrome/script.js')
     .pageSpirit(win.spirit, null, { window: win, real: function () { return true; } });
-  let store = null;
-  win.spirit.requireScript('spirit/client/script.js').then(function (d) { store = d; });
+  const store = win.spirit.requireScript('spirit/client/script.js');
   const plant = function (id, make) {
     let o = win.spirit;
     id.split('.').slice(1).forEach(function (k) { o[k] = o[k] || {}; o = o[k]; });
@@ -509,8 +508,7 @@ function inPage() {
   try {
     const rel = function (f) { return path.relative(RUN, f).split(path.sep).join('/'); };
     S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(win.spirit, null, { window: win, real: [rel(DATA), rel(DESK)] });
-    let desk = null;
-    win.spirit.requireScript(rel(DESK)).then(function (d) { desk = d; });
+    const desk = win.spirit.requireScript(rel(DESK));
     if (!desk || typeof desk.published !== 'function') return { threw: true };
     ROWS.forEach(function (row) { desk.published(JSON.parse(JSON.stringify(row))); });
     return cacheOf(desk);

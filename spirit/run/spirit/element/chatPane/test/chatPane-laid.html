@@ -18,7 +18,7 @@ window.laid = function () {
   // THE PAGE STARTS ITS SPIRIT, as the face's boot does (spirit.js start): spirit.readyPromise answers only once start() has, and
   // the agent tables' element waits on it.
   spirit.startPage();
-  return Promise.resolve().then(function () { return Promise.all([spirit.requireScript('spirit/element/chatPane/script.js'), spirit.requireScript('spirit/element/table/list/script.js').catch(function () { return null; })]); }).catch(function () { return null; }).then(function (got) {
+  return Promise.resolve().then(function () { return Promise.all([spirit.requireScript('spirit/element/chatPane/script.js'), Promise.resolve(spirit.requireScript('spirit/element/table/list/script.js')).catch(function () { return null; })]); }).catch(function () { return null; }).then(function (got) {
     // The chat pane and the tables' element as spirit.requireScript handed them back (goal/G49.23: no spirit.required).
     var E = (got || [])[0];
     var out = { made: !!E && typeof E.create === 'function' };

@@ -6,7 +6,7 @@
   var JOB = 'spirit.bundle.entry';
   function keyOf(r) { return String(r.owner) + '\n' + String(r.label) + '\n' + String(r.path); }
   var D = typeof require === 'function' ? spirit.requireScript('spirit/client/script.js') : given;
-  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }
+  if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function') got.then(function (g) { if (g && typeof g.getPath === 'function') client(g, OUT); }); else if (got && typeof got.getPath === 'function') client(got, OUT); return; }
   D.makeStore(OUT, JOB, function (HOME) {
     D.addTranslator({
       onJob: function (job) {

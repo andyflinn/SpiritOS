@@ -172,5 +172,5 @@ if (typeof process !== 'undefined' && process.versions && process.versions.node)
 var pageOut = {};
 if (!(typeof process !== 'undefined' && process.versions && process.versions.node) && typeof module !== 'undefined' && module) module.exports = pageOut;
 if ((typeof process !== 'undefined' && process.versions && process.versions.node) || limits) definePacket();
-else window.spirit.requireScript('spirit/limits/script.js').then(function (got) { limits = got || null; definePacket(); });
+else { var gotLimits = window.spirit.requireScript('spirit/limits/script.js'); if (gotLimits && typeof gotLimits.then === 'function') gotLimits.then(function (got) { limits = got instanceof Error ? null : got || null; definePacket(); }); else { limits = gotLimits instanceof Error ? null : gotLimits || null; definePacket(); } }
 }());

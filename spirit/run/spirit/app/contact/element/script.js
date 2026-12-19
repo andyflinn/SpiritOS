@@ -1,7 +1,7 @@
 'use strict';
 
 (function () {
-function loaded(p) { return spirit.requireScript(p).then(null, function (e) { throw new Error(p + ' could not be loaded: ' + ((e && e.message) || String(e))); }); }
+function loaded(p) { return Promise.resolve(spirit.requireScript(p)).then(null, function (e) { throw new Error(p + ' could not be loaded: ' + ((e && e.message) || String(e))); }); }
 var contactsEscapeHtml = spirit.escapeHtml;
 
 

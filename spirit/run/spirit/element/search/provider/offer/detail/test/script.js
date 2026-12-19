@@ -37,7 +37,7 @@ test.run("a scratch node comes up with a pairing, and Chrome on its page", 0.2, 
   return W.pair !== '' || false;
 }, test.limit.slow, SLOW);
 test.run("create shows the label to edit and the api, and tells title the icon and label", 0.2, async function () {
-  await page("spirit.requireScript(" + JSON.stringify(MODULE) + ").then(function (M) { var d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:600px;background:#fff;z-index:99999'; document.body.appendChild(d); window.zbox = d; window.ztitles = []; window.zclosed = 0; window.zmade = M.create(d, { id: " + JSON.stringify(W.pair) + ", title: function (t) { ztitles.push(t.icon + t.label); }, close: function () { zclosed += 1; } }); return true; })");
+  await page("Promise.resolve(spirit.requireScript(" + JSON.stringify(MODULE) + ")).then(function (M) { var d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:600px;background:#fff;z-index:99999'; document.body.appendChild(d); window.zbox = d; window.ztitles = []; window.zclosed = 0; window.zmade = M.create(d, { id: " + JSON.stringify(W.pair) + ", title: function (t) { ztitles.push(t.icon + t.label); }, close: function () { zclosed += 1; } }); return true; })");
   return soon("!!window.zbox && !!" + LABEL + " && " + LABEL + ".value === 'zfirst' && zbox.textContent.indexOf(" + JSON.stringify(API) + ") !== -1 && ztitles.indexOf('💬zfirst') !== -1");
 }, test.limit.slow, SLOW);
 test.run("no input holds the api: it is shown only", 0.2, async function () {

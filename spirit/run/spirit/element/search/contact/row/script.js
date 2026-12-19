@@ -70,7 +70,7 @@
     if (typeof open !== 'function') return Promise.resolve(null);
     var layer = null;
     return Promise.resolve(open('contact/' + kind + '/' + key, { icon: '', label: kind === 'relay' ? 'Relay' : 'Contact', fill: function (pane) {
-      return keepAnswer('spirit/element/search/contact/detail/script.js').then(function () {
+      return Promise.resolve(keepAnswer('spirit/element/search/contact/detail/script.js')).then(function () {
         var here = {
           close: function () { if (layer) layer.hide(); },
           setTitle: function (text) { if (layer) layer.set({ label: String(text || '') }); },

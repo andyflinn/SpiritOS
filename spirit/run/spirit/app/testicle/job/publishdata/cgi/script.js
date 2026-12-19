@@ -102,7 +102,7 @@ function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'u
 
 
 function ask(verb, args) {
-  const asked = spirit.callOutcome(spirit.requireScript('spirit/app/testicle/script.js').then(function (c) { const fn = c[String(verb).split('.').slice(1).join('.')]; return typeof fn === 'function' ? fn(args) : null; }));
+  const asked = spirit.callOutcome(Promise.resolve(spirit.requireScript('spirit/app/testicle/script.js')).then(function (c) { const fn = c[String(verb).split('.').slice(1).join('.')]; return typeof fn === 'function' ? fn(args) : null; }));
   const late = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, NODE_WAIT_MS); });
   return Promise.race([asked, late]).then(function (r) { return r && r.status === 200 ? r : null; }, function () { return null; });
 }

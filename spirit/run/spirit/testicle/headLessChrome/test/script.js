@@ -44,14 +44,22 @@ test.run('pageSpirit runs a path it was told to load in the world, at once, and 
   PS.world.window = PS.world;
   PS.world.spirit = { requireScript: function (p) { PS.other = String(p); return Promise.resolve('own'); } };
   require(HELPER).pageSpirit(PS.world.spirit, null, { window: PS.world, real: ['spirit/element/fstat/script.js'] });
-  PS.world.spirit.requireScript('spirit/element/fstat/script.js').then(function (v) { PS.got = v; });
+  PS.got = PS.world.spirit.requireScript('spirit/element/fstat/script.js');
   return (!!PS.got && typeof PS.got.create === 'function' && PS.got === PS.world.spirit.element.fstat) || false;
 }, test.limit.quick);
 test.run('asked for the same path again, pageSpirit answers the same object and runs the file no second time', 0.4, function () {
   if (!PS.got) return false;
   const before = PS.world.spirit.element.fstat;
-  PS.world.spirit.requireScript('spirit/element/fstat/script.js').then(function (v) { PS.again = v; });
+  PS.again = PS.world.spirit.requireScript('spirit/element/fstat/script.js');
   return (PS.again === PS.got && PS.world.spirit.element.fstat === before) || false;
+}, test.limit.quick);
+test.run('a path pageSpirit was told to load whose script throws is answered at once its error, <path> could not be loaded, the same error each time it is asked', 0.4, function () {
+  const sp = {};
+  const world = { console: { log: function () {}, error: function () {} } };
+  world.window = world;
+  require(HELPER).pageSpirit(sp, null, { window: world, real: ['spirit/app/agent/client/script.js'] });
+  const got = sp.requireScript('spirit/app/agent/client/script.js');
+  return Object.prototype.toString.call(got) === '[object Error]' && got.code === 'not-loaded' && got.message.indexOf('spirit/app/agent/client/script.js could not be loaded: ') === 0 && sp.requireScript('spirit/app/agent/client/script.js') === got;
 }, test.limit.quick);
 test.run('a path pageSpirit was not told to load goes to the test\'s own requireScript', 0.4, async function () {
   if (!PS.world) return false;

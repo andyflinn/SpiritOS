@@ -13,11 +13,13 @@ function isManifest(p) { const parts = String(p).split('/'); return parts.length
 let VERBS = {};
 function bindVerbs(tries) {
   Promise.resolve(spirit.requireScript('spirit/app/script.js')).then(function (b) {
+    if (b instanceof Error) {
+      if (tries < 60) { const t = setTimeout(function () { bindVerbs(tries + 1); }, 1000); if (t && typeof t.unref === 'function') t.unref(); }
+      return;
+    }
     const held = (b && b.verbs) || {};
     VERBS = {};
     (Array.isArray(held) ? held : Object.keys(held)).forEach(function (n) { VERBS[String(n)] = true; });
-  }, function () {
-    if (tries < 60) { const t = setTimeout(function () { bindVerbs(tries + 1); }, 1000); if (t && typeof t.unref === 'function') t.unref(); }
   });
 }
 bindVerbs(0);

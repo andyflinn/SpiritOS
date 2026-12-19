@@ -815,7 +815,7 @@ function mountPart() {
     fs.writeFileSync(path.join(dir, 'client', 'script.js'), [
       '(function branch() {',
       "  var D = typeof window !== 'undefined' ? window.spirit.client : require('../../../script.js').requireScript('spirit/client/script.js');",
-      "  if (!D) { window.spirit.requireScript('spirit/client/script.js').then(branch); return; }",
+      "  if (!D) { Promise.resolve(window.spirit.requireScript('spirit/client/script.js')).then(branch); return; }",
       "  var OUT = D.makeStore({}, '" + appId(name) + "', function () { return {}; });",
       "  if (typeof module !== 'undefined' && module && typeof window === 'undefined') module.exports = OUT || {};",
       "  (typeof window !== 'undefined' ? window : global).__appData = '" + name + "';",

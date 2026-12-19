@@ -13,7 +13,7 @@
 // what the browser makes of it, measured. Opened by ./script.js at /spirit/element/workBench/test/workBench-contained.html.
 window.contained = function (name) {
   // goal/G49.23: the workBench as spirit.requireScript handed it back, no spirit.required.
-  return spirit.requireScript('spirit/element/workBench/script.js').then(function (WB) {
+  return Promise.resolve(spirit.requireScript('spirit/element/workBench/script.js')).then(function (WB) {
     document.body.querySelectorAll('.case').forEach(function (n) { n.remove(); });
     var c;
     var outer = null;

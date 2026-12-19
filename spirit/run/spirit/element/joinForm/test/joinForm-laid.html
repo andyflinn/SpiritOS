@@ -16,7 +16,7 @@
 window.laid = function () {
   var made = [];
   // goal/G49.23: no spirit.required; each element as spirit.requireScript hands it back.
-  return spirit.requireScript('spirit/element/rowForm/script.js').catch(function () { return null; }).then(function (R) {
+  return Promise.resolve(spirit.requireScript('spirit/element/rowForm/script.js')).catch(function () { return null; }).then(function (R) {
     if (R && typeof R.create === 'function') {
       var real = R.create;
       R.create = function (c, o) { var f = real.call(R, c, o); made.push({ opts: o || {}, f: f }); return f; };
@@ -93,7 +93,7 @@ window.laid = function () {
 // the email form is not shown, and the invite field is". Relays with and without mail, mounted; contact.claim kept as it is called.
 window.offers = function () {
   var claims = [];
-  return spirit.requireScript('spirit/contact/script.js').then(function (C) {
+  return Promise.resolve(spirit.requireScript('spirit/contact/script.js')).then(function (C) {
     if (C) C.claim = function (a) { claims.push(a || {}); return Promise.resolve({ ok: true }); };
     return spirit.requireScript('spirit/element/joinForm/script.js');
   }).catch(function () { return null; }).then(function (J) {

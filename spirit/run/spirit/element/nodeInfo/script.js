@@ -84,7 +84,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function openRotate() {
       var into = typeof o.open === 'function' ? o.open : function (k, spec) { return stack.open(k, spec); };
       return into('rotateKey', { icon: '🆘', label: 'Rotate this node\'s cipher key', fill: function (pane, closed) {
-        return keepAnswer('spirit/element/rotateKey/script.js').then(function () {
+        return Promise.resolve(keepAnswer('spirit/element/rotateKey/script.js')).then(function () {
           if (closed()) return null;
           return ANSWER['spirit/element/rotateKey/script.js'].create(pane, {});
         });
@@ -98,7 +98,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       made.push(ANSWER['spirit/element/changeMyDescription/script.js'].create(slot('description')));
       var rotate = ANSWER['spirit/element/rowForm/script.js'].create(slot('rotate'), { icon: '🆘', button: 'Rotate this node\x27s cipher key' });
       rotate.button.addEventListener('click', function () { openRotate(); });
-      return keepAnswer('spirit/script.js').then(function () {
+      return Promise.resolve(keepAnswer('spirit/script.js')).then(function () {
         return S.callOutcome(Promise.resolve(S.readyPromise).then(function () { return keepAnswer('spirit/script.js'); }).then(function (s) { return s.card({}); }));
       }).then(function (r) {
         if (gone) return;

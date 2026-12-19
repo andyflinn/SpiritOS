@@ -11,7 +11,7 @@
   var ownOnDisc = '';
   var pageContacts = null;
   if (typeof require !== 'function' && root && root.spirit && typeof root.spirit.requireScript === 'function') {
-    try { Promise.resolve(root.spirit.requireScript('spirit/contact/script.js')).then(function (b) { pageContacts = b || null; }, function () {  }); } catch (e) {  }
+    try { Promise.resolve(root.spirit.requireScript('spirit/contact/script.js')).then(function (b) { pageContacts = b instanceof Error ? null : b || null; }); } catch (e) {  }
   }
   function onPage() {
     var C = pageContacts && pageContacts.client;
