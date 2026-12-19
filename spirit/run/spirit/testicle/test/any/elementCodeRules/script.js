@@ -107,8 +107,8 @@ function oneFile() {
       }, test.limit.quick);
     }
   }
-  if (rel !== 'spirit/element/codeMirror.js') {
-    test.run('it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeMirror.js, is the only one that makes one', 0.4, function () {
+  if (rel !== 'spirit/element/codeEditor/script.js') {
+    test.run('it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeEditor/script.js, is the only one that makes one', 0.4, function () {
       return !/\bCodeMirror\s*\(/.test(ownCode) || false;
     }, test.limit.quick);
   }

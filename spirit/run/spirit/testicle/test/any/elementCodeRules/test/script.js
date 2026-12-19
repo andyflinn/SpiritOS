@@ -39,10 +39,10 @@ TREE_PLANT[JOB_FILLS] = '\'use strict\';\nvar T = window.spirit.requireScript(\'
 TREE_PLANT[JOB_DRAWS] = '\'use strict\';\nvar T = window.spirit.requireScript(\'spirit/element/oneShotJobElement/script.js\');\nmodule.exports = { create: function (host) { var b = document.createElement(\'button\'); b.textContent = \'Go\'; host.appendChild(b); return Promise.resolve(T).then(function (t) { return t.create(host, { app: \'spirit/app/cognitive/job/zzdraws/script.js\', widgets: {} }); }); } };\n';
 TREE_PLANT[JOB_ALONE] = '\'use strict\';\nmodule.exports = { create: function (host) { var d = document.createElement(\'div\'); d.textContent = \'my own form\'; host.appendChild(d); return { destroy: function () {} }; } };\n';
 
-const CM_TITLE = 'it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeMirror.js, is the only one that makes one';
+const CM_TITLE = 'it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeEditor/script.js, is the only one that makes one';
 const CM_VIA = 'spirit/element/zzCodeMirror/via.js';
 const CM_DIRECT = 'spirit/element/zzCodeMirror/direct.js';
-TREE_PLANT[CM_VIA] = '\'use strict\';\nvar M = window.spirit.requireScript(\'spirit/element/codeMirror.js\');\nmodule.exports = { create: function (host) { return Promise.resolve(M).then(function (m) { return m.create(host, { mode: \'read\', text: \'x\', path: \'x.json\' }); }); } };\n';
+TREE_PLANT[CM_VIA] = '\'use strict\';\nvar M = window.spirit.requireScript(\'spirit/element/codeEditor/script.js\');\nmodule.exports = { create: function (host) { return Promise.resolve(M).then(function (m) { return m.create(host, { mode: \'read\', text: \'x\', path: \'x.json\' }); }); } };\n';
 TREE_PLANT[CM_DIRECT] = '\'use strict\';\nmodule.exports = { create: function (host) { var cm = window.CodeMirror(host, { value: \'x\', readOnly: true }); return { destroy: function () {} }; } };\n';
 
 let root = null, run = null;

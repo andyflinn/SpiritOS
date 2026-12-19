@@ -246,7 +246,7 @@ test.run('the script selector leaves out vendored files and runners: codeMirror 
     const came = await waitFor('selRows(0).indexOf(' + JSON.stringify(shown) + ') !== -1', 10000);
     return came ? ((await T('selRows(0)')) || []) : null;
   };
-  const mirror = await rowsOnceShown('codeMirror', 'spirit/element/codeMirror.js');
+  const mirror = await rowsOnceShown('codeMirror', 'spirit/element/codeEditor/script.js');
   const run = await rowsOnceShown('testicle/run', 'spirit/app/testicle/runLimit/script.js');
   if (!mirror || !run) return false;
   const vendored = mirror.filter(function (k) { return String(k).indexOf('spirit/element/codeMirror/') === 0; });

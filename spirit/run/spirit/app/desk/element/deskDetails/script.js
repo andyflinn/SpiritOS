@@ -13,7 +13,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
   }
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/type/string/label/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/time/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeMirror.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeEditor/script.js');
 if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/desk/script.js')).catch(function () {});
 function ddInstance() {
 var ddRoot = null;
@@ -350,13 +350,13 @@ function ddBoxMount() {
     if (ddBoxViewAsked === ddId) return;
     var id = ddId;
     ddBoxViewAsked = id;
-    ddNeed('spirit/element/codeMirror.js').then(function () {
+    ddNeed('spirit/element/codeEditor/script.js').then(function () {
       var el = document.createElement('div');
       el.className = 'fill';
       el.style.cssText = 'min-height:0;height:100%;display:flex;flex-direction:column';
       el.innerHTML = '<div style="display:flex;gap:1em;align-items:center;margin-bottom:0.25em"><span class="job-manifest-note" data-box-version></span>' +
         '</div><div data-box-editor style="flex:1 1 0;min-height:0;position:relative"></div>';
-      return ANSWER['spirit/element/codeMirror.js'].create(el.querySelector('[data-box-editor]'), { mode: 'edit', text: ddBox }).then(function (view) {
+      return ANSWER['spirit/element/codeEditor/script.js'].create(el.querySelector('[data-box-editor]'), { mode: 'edit', text: ddBox }).then(function (view) {
         if (ddId !== id || ddBoxFocused) { ddBoxViewAsked = ''; return; }
         view.cm.getWrapperElement().style.cssText += ';position:absolute;top:0;left:0;right:0;bottom:0;height:auto';
         view.cm.on('focus', ddBoxFocus);

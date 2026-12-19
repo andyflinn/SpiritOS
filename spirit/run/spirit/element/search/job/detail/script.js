@@ -7,7 +7,7 @@
     return a;
   }
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all([keepAnswer('spirit/element/codeMirror.js'), keepAnswer('spirit/job/script.js'), keepAnswer('spirit/element/search/job/row/script.js'), keepAnswer('spirit/time/script.js'), Promise.resolve(window.spirit.readyPromise)]);
+  var parts = Promise.all([keepAnswer('spirit/element/codeEditor/script.js'), keepAnswer('spirit/job/script.js'), keepAnswer('spirit/element/search/job/row/script.js'), keepAnswer('spirit/time/script.js'), Promise.resolve(window.spirit.readyPromise)]);
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
 
@@ -123,7 +123,7 @@
       var J = data();
       var win = part('window');
       if (win) win.textContent = 'Events (the last ' + ((J && J.eventWindow) || 256) + ')';
-      Promise.resolve(ANSWER['spirit/element/codeMirror.js'].create(part('extract'), { mode: 'read', text: '', path: 'event.json' })).then(function (v) {
+      Promise.resolve(ANSWER['spirit/element/codeEditor/script.js'].create(part('extract'), { mode: 'read', text: '', path: 'event.json' })).then(function (v) {
         if (gone) return;
         view = v;
         if (view && view.cm && typeof view.cm.setSize === 'function') view.cm.setSize('100%', '100%');

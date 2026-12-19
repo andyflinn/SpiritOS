@@ -7,14 +7,11 @@ const P = LOADER.requireScript('spirit/path/script.js');
 
 test.run('isVendored: a path inside a vendored folder, from the run folder or full, with / or \\, is vendored; its loader and a look-alike folder are not', 0.8, function () {
   return P.isVendored('spirit/element/markdownIt/lib/markdown-it.umd.min.js') && P.isVendored('/home/x/spirit/run/spirit/fs/chokidar/index.js') && P.isVendored('C:\\run\\spirit\\fs\\readdirp\\index.js')
-    && !P.isVendored('spirit/element/codeMirror.js') && !P.isVendored('spirit/element/markdownItX/script.js') && !P.isVendored('') && !P.isVendored(null) || false;
+    && !P.isVendored('spirit/element/codeEditor/script.js') && !P.isVendored('spirit/element/markdownItX/script.js') && !P.isVendored('') && !P.isVendored(null) || false;
 }, test.limit.quick);
 test.run('VENDORED_FOLDERS lists the four vendored folders, frozen, and its holds is isVendored', 0.4, function () {
   const V = P.VENDORED_FOLDERS;
   return V.length === 4 && Object.isFrozen(V) && V.holds === P.isVendored && V.indexOf('spirit/element/markdownIt') !== -1 || false;
-}, test.limit.quick);
-test.run('isVendoredLoader: spirit/element/codeMirror.js is the one vendored loader', 0.4, function () {
-  return P.isVendoredLoader('spirit/element/codeMirror.js') && !P.isVendoredLoader('spirit/element/codeMirror/lib/codemirror.js') || false;
 }, test.limit.quick);
 test.run('isStateFolder and inStateFolder: state, app-state and .git, as a folder on the way, not as the file name', 0.4, function () {
   return P.isStateFolder('state') && P.isStateFolder('.git') && !P.isStateFolder('stateful')
@@ -37,8 +34,8 @@ test.run('ownTestOf and fileOfOwnTest turn a script into its own test and back',
 }, test.limit.quick);
 test.run('ownDocOf and ownRecordOf name a script\'s own spec and record, whatever it is called, and fileOfOwnRecord turns the record back', 0.8, function () {
   return P.ownDocOf('spirit/word/script.js') === 'spirit/word/test/script.md' && P.ownRecordOf('spirit/word/script.js') === 'spirit/word/test/script.json'
-    && P.ownDocOf('spirit/element/codeMirror.js') === 'spirit/element/test/codeMirror.md' && P.ownRecordOf('spirit/element/codeMirror.js') === 'spirit/element/test/codeMirror.json'
-    && P.fileOfOwnRecord('spirit/element/test/codeMirror.json') === 'spirit/element/codeMirror.js' && P.fileOfOwnRecord(P.ownRecordOf('spirit/word/script.js')) === 'spirit/word/script.js' || false;
+    && P.ownDocOf('spirit/a/b.js') === 'spirit/a/test/b.md' && P.ownRecordOf('spirit/a/b.js') === 'spirit/a/test/b.json'
+    && P.fileOfOwnRecord('spirit/a/test/b.json') === 'spirit/a/b.js' && P.fileOfOwnRecord(P.ownRecordOf('spirit/word/script.js')) === 'spirit/word/script.js' || false;
 }, test.limit.quick);
 test.run('runnerKind and isRunner: the runners none, node and browser, also as a stand-in under testicle temp; nothing else', 0.8, function () {
   return P.runnerKind('spirit/testicle/run/node/script.js') === 'node' && P.runnerKind('spirit/app/testicle/temp/spirit/testicle/run/browser/script.js') === 'browser'
@@ -49,7 +46,7 @@ test.run('isTool and isSpecial: testReport, testModule and headLessChrome are th
     && P.isSpecial('spirit/testicle/scriptClassify/script.js') && !P.isSpecial('spirit/word/script.js') || false;
 }, test.limit.quick);
 test.run('isProduction: a .js that is not under test, vendored, in a state folder, a runner, a tool or the special one', 0.8, function () {
-  const yes = ['spirit/word/script.js', 'spirit/element/codeMirror.js', 'spirit/app/desk/server/script.js'];
+  const yes = ['spirit/word/script.js', 'spirit/element/codeEditor/script.js', 'spirit/app/desk/server/script.js'];
   const no = ['spirit/word/test/script.js', 'spirit/element/markdownIt/lib/markdown-it.umd.min.js', 'spirit/state/x.js', 'spirit/testicle/run/node/script.js',
     'spirit/testicle/testReport/script.js', 'spirit/testicle/scriptClassify/script.js', 'spirit/word/script.json', 'spirit/testicle/test/any/twigRules/script.js'];
   return yes.every(P.isProduction) && !no.some(P.isProduction) || false;

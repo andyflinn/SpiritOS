@@ -1,4 +1,4 @@
-# spirit/element/codeMirror.js
+# spirit/element/codeEditor/script.js
 
 The CodeMirror shell element (goal/G41.7; Andy, Q1: "make codeMirror a shell element by the same name. and make sure
 that it supports both read and edit-mode, and that the text viewer uses that new element as well."). One CodeMirror 5
@@ -8,7 +8,7 @@ TextEditor app are gone. It replaces the old textView element, which is gone.
 
 ## API
 
-`window.spirit.required.codeMirror.create(host, { mode, text, words, line, path })` → a Promise of the view
+`window.spirit.required.codeEditor.create(host, { mode, text, words, line, path })` → a Promise of the view
 `{ mode, value(), mark(words), cm }`.
 
 - `mode` `'read'` (the text shown, not editable) or `'edit'` (the text editable). Anything but `'edit'` is read.
@@ -45,7 +45,7 @@ TextEditor app are gone. It replaces the old textView element, which is gone.
 
 ## The CodeMirror library in spirit/element/codeMirror/
 
-goal/G43.5: `spirit/element/codeMirror.js`'s part of the element move. Its test is the library part of `./codeMirror.js` (once `./codeMirror-library.js`). `spirit/element/codeMirror/` is the element's own folder: the library it brings.
+goal/G43.5: `spirit/element/codeEditor/script.js`'s part of the element move. Its test is the library part of `./script.js`. `spirit/element/codeMirror/` is the vendored library the element wraps; goal/G49.70 gave the element its own folder, spirit/element/codeEditor/ (Andy: *"spirit/element/codeEditor/script.js separates our element from the vendor which could be replaced one day"*).
 
 ### Requirements
 

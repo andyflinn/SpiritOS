@@ -33,7 +33,7 @@
     function colour() {
       var blocks = box.querySelectorAll('pre > code[class*="language-"]');
       if (!blocks.length || !window.spirit || typeof window.spirit.requireScript !== 'function') return;
-      Promise.resolve(window.spirit.requireScript('spirit/element/codeMirror.js')).then(function (cm) {
+      Promise.resolve(window.spirit.requireScript('spirit/element/codeEditor/script.js')).then(function (cm) {
         if (gone || !cm || typeof cm.create !== 'function') return;
         Array.prototype.forEach.call(blocks, function (code) {
           var language = /language-([\w-]+)/.exec(code.className);

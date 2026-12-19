@@ -13,7 +13,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
     return a;
   }
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/icon/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeMirror.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeEditor/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/armingButton/script.js');
   keepAnswer('spirit/element/table/list/script.js');
@@ -208,9 +208,9 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       });
     }
     function drawCode(f, el) {
-      needs(['spirit/element/codeMirror.js']).then(function () {
+      needs(['spirit/element/codeEditor/script.js']).then(function () {
         if (gone || !el.isConnected) return null;
-        return ANSWER['spirit/element/codeMirror.js'].create(el, { mode: 'edit', text: String(row[f.field] || ''), path: f.field + '.md' });
+        return ANSWER['spirit/element/codeEditor/script.js'].create(el, { mode: 'edit', text: String(row[f.field] || ''), path: f.field + '.md' });
       }).then(function (cm) {
         if (!cm) return;
         editors[f.field] = cm;

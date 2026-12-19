@@ -128,9 +128,10 @@ test.run('handed a script with no own test, the check is red, under that script'
   return (!!l && l.red && l.script.indexOf(LACKS) !== -1) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
 const NAME_CHECK = 'a product script is called <name>/script.js';
-test.run('handed spirit/element/codeMirror.js, the script.js name check is not made', 0.2, function () {
-  if (!run || !fs.existsSync(path.join(run, 'spirit', 'element', 'codeMirror.js'))) return false;
-  return lineOf('spirit/element/codeMirror.js', NAME_CHECK) === null || false;
+test.run('handed spirit/element/codeEditor/script.js, our editor element, the script.js name check is made and green: no script is let off it', 0.2, function () {
+  if (!run || !fs.existsSync(path.join(run, 'spirit', 'element', 'codeEditor', 'script.js'))) return false;
+  const l = lineOf('spirit/element/codeEditor/script.js', NAME_CHECK);
+  return (!!l && !l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
 test.run('handed another ./<name>.js, the script.js name check is red under it', 0.2, function () {
   if (!run) return false;

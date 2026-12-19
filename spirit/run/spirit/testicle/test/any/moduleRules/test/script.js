@@ -37,7 +37,7 @@ test.run('it hands out codeOf and moduleRulesAt, the code reader and the module 
 test.run('quotesTitles is true for a script record, test/<name>.json, and the four published files quoting titles, false for the rest', 0.4, function () {
   if (typeof RULE.quotesTitles !== 'function') return false;
   const yes = ['spirit/app/adapter/test/script.json', 'spirit/element/test/codeMirror.json', 'spirit/run/spirit/server/test/script.json', 'platform/windows/testState.json', 'platform/windows/testState.md', 'platform/wsl/generalTests.md', 'platform/wsl/ownSuites.md'];
-  const no = ['spirit/app/adapter/script.json', 'spirit/element/codeMirror.json', 'spirit/app/adapter/test/sub/script.json', 'spirit/server/test/script.js', 'spirit/server/test/script.md', 'platform/windows/packets.md', 'platform/windows/README.md', 'platform/windows/sub/testState.md', 'xplatform/windows/testState.md', ''];
+  const no = ['spirit/app/adapter/script.json', 'spirit/element/codeEditor/script.json', 'spirit/app/adapter/test/sub/script.json', 'spirit/server/test/script.js', 'spirit/server/test/script.md', 'platform/windows/packets.md', 'platform/windows/README.md', 'platform/windows/sub/testState.md', 'xplatform/windows/testState.md', ''];
   return (yes.every(RULE.quotesTitles) && !no.some(RULE.quotesTitles)) || false;
 }, test.limit.quick);
 const SAYS = plant('spirit/zz/says/script.js', "'use strict';\nfunction checks(t) {\n  t.test.run('it names no zz\\'s word', 0.4, function () { return true; }, t.test.limit.quick);\n}\nmodule.exports = { checks: checks };\n");

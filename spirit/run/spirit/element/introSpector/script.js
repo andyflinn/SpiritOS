@@ -10,9 +10,9 @@
   if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/selector/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/contact/list/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeMirror.js');
+  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/codeEditor/script.js');
   var S = window.spirit = window.spirit || {};
-  var parts = Promise.all(['spirit/element/search/branch/selector/script.js', 'spirit/element/search/contact/list/script.js', 'spirit/element/codeMirror.js', 'spirit/element/fieldInput/script.js']
+  var parts = Promise.all(['spirit/element/search/branch/selector/script.js', 'spirit/element/search/contact/list/script.js', 'spirit/element/codeEditor/script.js', 'spirit/element/fieldInput/script.js']
     .map(function (p) { return S.requireScript(p); }));
 
   function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }
@@ -161,7 +161,7 @@
           pick.load(function (branch) { return treeOf(party, branch); }, party.key || 'self');
         },
       });
-      Promise.resolve(ANSWER['spirit/element/codeMirror.js'].create(part('reply'), { mode: 'read', text: '', path: 'reply.json' }))
+      Promise.resolve(ANSWER['spirit/element/codeEditor/script.js'].create(part('reply'), { mode: 'read', text: '', path: 'reply.json' }))
         .then(function (view) { if (!gone) reply = view; }, function () {  });
       pick.addEventListener('tree', function () {
         var tree = pick.tree;

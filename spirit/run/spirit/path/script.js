@@ -1,7 +1,6 @@
 'use strict';
 (function () {
   var VENDORED_FOLDERS = ['spirit/fs/chokidar', 'spirit/fs/readdirp', 'spirit/element/codeMirror', 'spirit/element/markdownIt'];
-  var VENDORED_LOADERS = ['spirit/element/codeMirror.js'];
   var STATE_FOLDERS = ['state', 'app-state', '.git'];
   var TOOLS = ['spirit/testicle/testReport/script.js', 'spirit/testicle/testModule/script.js', 'spirit/testicle/headLessChrome/script.js'];
   var SPECIAL = ['spirit/testicle/scriptClassify/script.js'];
@@ -18,7 +17,6 @@
     var s = '/' + slashed(p) + '/';
     return VENDORED_FOLDERS.some(function (v) { return s.indexOf('/' + v + '/') !== -1; });
   }
-  function isVendoredLoader(p) { return VENDORED_LOADERS.indexOf(slashed(p)) !== -1; }
   function isStateFolder(name) { return STATE_FOLDERS.indexOf(String(name)) !== -1; }
   function inStateFolder(p) { return segments(p).slice(0, -1).some(isStateFolder); }
   function isUnderTest(p) { return UNDER_TEST.test(slashed(p)); }
@@ -68,12 +66,10 @@
   var P = {
     STAND_IN: STAND_IN,
     VENDORED_FOLDERS: Object.freeze(VENDORED),
-    VENDORED_LOADERS: Object.freeze(VENDORED_LOADERS.slice()),
     STATE_FOLDERS: Object.freeze(STATE_FOLDERS.slice()),
     TOOLS: Object.freeze(TOOLS.slice()),
     SPECIAL: Object.freeze(SPECIAL.slice()),
     isVendored: isVendored,
-    isVendoredLoader: isVendoredLoader,
     isStateFolder: isStateFolder,
     inStateFolder: inStateFolder,
     isUnderTest: isUnderTest,

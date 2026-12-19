@@ -18,7 +18,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
   }
   var parts = null;
   function load() {
-    if (!parts) parts = Promise.all(['spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeMirror.js', 'spirit/fs/script.js'].concat(TYPES).map(keepAnswer));
+    if (!parts) parts = Promise.all(['spirit/element/rowForm/script.js', 'spirit/element/fieldInput/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeEditor/script.js', 'spirit/fs/script.js'].concat(TYPES).map(keepAnswer));
     return parts;
   }
   load();
@@ -107,7 +107,7 @@ var TYPES = [TYPE, 'spirit/type/string/fileContent/script.js', 'spirit/type/numb
           if (job.temperature !== undefined) inputs.temperature.value = String(job.temperature);
           if (job.maxTokens !== undefined) inputs.maxTokens.value = String(job.maxTokens);
           inputs.temperature.disabled = inputs.maxTokens.disabled = false;
-          return ANSWER['spirit/element/codeMirror.js'].create(place, { mode: 'edit', text: typeof job.prompt === 'string' ? job.prompt : '', path: 'prompt.txt' });
+          return ANSWER['spirit/element/codeEditor/script.js'].create(place, { mode: 'edit', text: typeof job.prompt === 'string' ? job.prompt : '', path: 'prompt.txt' });
         }).then(function (v) { if (v && current === path && !gone) { view = v; status.textContent = 'loaded'; } }, function (e) {
           status.textContent = 'not loaded: ' + ((e && e.message) || e);
         });

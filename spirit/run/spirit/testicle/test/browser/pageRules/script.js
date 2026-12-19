@@ -22,7 +22,7 @@ function useScript(a) {
 }
 function pageScript(file) {
   const f = String(file || '');
-  return EXEMPT.indexOf(f) === -1 && /^spirit\/.+\.js$/.test(f) && !underTest(f) && SERVABLE.fileServable(f);
+  return /^spirit\/.+\.js$/.test(f) && !underTest(f) && SERVABLE.fileServable(f);
 }
 const SERVABLE = SPIRIT.requireScript('spirit/fs/fileSystem/script.js');
 const SERVERS = { servers: ['spirit.app.agent'] };
@@ -469,13 +469,11 @@ function pageAfter(P) {
 function handedMissing() { test.run('the file it was handed is there', 0.2, function () { return false; }, test.limit.quick); }
 function handedNoPage() { test.run('the file it was handed is a page script of the tree', 0.2, function () { return false; }, test.limit.quick); }
 
-const EXEMPT = SPIRIT.requireScript('spirit/path/script.js').VENDORED_LOADERS;
 function checks(scriptPath, tools) {
   test = tools.test;
   const one = String(scriptPath || '');
   if (!tools.batch) {
     useScript(one);
-    if (EXEMPT.indexOf(rel) !== -1) return Promise.resolve();
     if (!full) { handedMissing(); return Promise.resolve(); }
     if (!pageScript(rel)) { handedNoPage(); return Promise.resolve(); }
     return session(tools).then(oneFile);
@@ -483,7 +481,6 @@ function checks(scriptPath, tools) {
   return (async function () {
     useScript(one);
     const d = { rel: rel, full: full };
-    if (EXEMPT.indexOf(rel) !== -1) { test.forScript(rel, function () {  }); return; }
     d.P = d.full && pageScript(d.rel) ? await session(tools) : null;
     OPENED.splice(0).concat(d.P && d.P.page && !d.P.keep ? [d.P.page] : []).forEach(function (pg) {
       try { if (pg.sock) pg.sock.close(); } catch (e) {  }

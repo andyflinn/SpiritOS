@@ -4,11 +4,11 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '../../..');
+const RUN = path.resolve(__dirname, '../../../..');
 const LOADER = require(path.join(RUN, 'spirit', 'script.js'));
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const VENDORED_FOLDERS = LOADER.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
-const SUBJECT = 'spirit/element/codeMirror.js';
+const SUBJECT = 'spirit/element/codeEditor/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const CM = 'spirit/element/codeMirror/';
 
@@ -82,17 +82,17 @@ function asked(w) { return w.required.concat(w.read).concat(w.links.map(function
 
 const S = { there: false, src: '', w: null, win: null, E: null, read: null, atLine: null, edit: null, bare: null, views: {} };
 
-test.run('spirit/element/codeMirror.js exists', 0.2, function () {
+test.run('spirit/element/codeEditor/script.js exists', 0.2, function () {
   S.there = fs.existsSync(FILE);
   S.src = S.there ? fs.readFileSync(FILE, 'utf8') : '';
   return S.there || false;
 }, test.limit.quick);
-test.run('it puts itself on window.spirit.element as codeMirror, with create', 0.2, async function () {
+test.run('it puts itself on window.spirit.element as codeEditor, with create', 0.2, async function () {
   const made = world();
   S.w = made.w; S.win = made.win;
   if (S.there) S.win.spirit.requireScript(SUBJECT);
   await settle();
-  S.E = (S.win.spirit.element || {}).codeMirror;
+  S.E = (S.win.spirit.element || {}).codeEditor;
   return (!!S.E && typeof S.E.create === 'function') || false;
 }, test.limit.quick);
 
@@ -260,8 +260,8 @@ test.run('the page starts with CodeMirror on it, from face.html\'s script tags',
 }, test.limit.quick);
 test.run('the element draws from that folder, with its sheet, its marks and its search keys', 0.2, async function () {
   if (!L.page || L.page.error) return false;
-  await L.page.evaluate('Promise.resolve(window.spirit.requireScript("spirit/element/codeMirror.js")).then(function () { return true; }, function () { return false; })');
-  try { L.cm = JSON.parse(await L.page.evaluate('(function () { var d = document.body.appendChild(document.createElement("div")); return window.spirit.element.codeMirror.create(d, { mode: "edit", text: "one needle", words: "needle" }).then(function () { return JSON.stringify({ drawn: !!d.querySelector(".CodeMirror"), marks: d.querySelectorAll(".text-view-match").length, cssLoaded: getComputedStyle(d.querySelector(".CodeMirror")).position === "relative", search: !!(window.CodeMirror.commands && window.CodeMirror.commands.find) }); }); })()')); } catch (e) { L.cm = {}; }
+  await L.page.evaluate('Promise.resolve(window.spirit.requireScript("spirit/element/codeEditor/script.js")).then(function () { return true; }, function () { return false; })');
+  try { L.cm = JSON.parse(await L.page.evaluate('(function () { var d = document.body.appendChild(document.createElement("div")); return window.spirit.element.codeEditor.create(d, { mode: "edit", text: "one needle", words: "needle" }).then(function () { return JSON.stringify({ drawn: !!d.querySelector(".CodeMirror"), marks: d.querySelectorAll(".text-view-match").length, cssLoaded: getComputedStyle(d.querySelector(".CodeMirror")).position === "relative", search: !!(window.CodeMirror.commands && window.CodeMirror.commands.find) }); }); })()')); } catch (e) { L.cm = {}; }
   L.fromHere = await L.page.evaluate('performance.getEntriesByType("resource").map(function (r) { return r.name; }).filter(function (u) { return /codemirror/i.test(u); }).join(" ")').catch(function () { return ''; });
   return (L.cm.drawn === true && L.cm.marks === 1 && L.cm.cssLoaded === true && L.cm.search === true) || false;
 }, test.limit.slow, { why: 'it loads the element and draws it in Chrome' });

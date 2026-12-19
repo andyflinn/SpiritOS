@@ -13,7 +13,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   }
   var S = window.spirit = window.spirit || {};
   var parts = Promise.all([keepAnswer('spirit/element/fstat/script.js'), keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/element/search/file/script.js'),
-    keepAnswer('spirit/element/codeMirror.js'), keepAnswer('spirit/fs/script.js')]);
+    keepAnswer('spirit/element/codeEditor/script.js'), keepAnswer('spirit/fs/script.js')]);
 
   function create(container, opts) {
     var o = opts || {};
@@ -62,7 +62,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         ANSWER['spirit/element/fstat/script.js'].read(path).then(function (r) {
           if (gone || shown !== mine) return null;
           if (r.status !== 200) { status.textContent = 'not loaded: ' + r.status; return null; }
-          return ANSWER['spirit/element/codeMirror.js'].create(place, { mode: 'edit', text: new TextDecoder().decode(r.bytes), words: words || '', line: line || 0, path: path });
+          return ANSWER['spirit/element/codeEditor/script.js'].create(place, { mode: 'edit', text: new TextDecoder().decode(r.bytes), words: words || '', line: line || 0, path: path });
         }).then(function (v) { if (v && shown === mine) { mine.view = v; status.textContent = 'loaded'; } }, function (e) {
           status.textContent = 'not loaded: ' + ((e && e.message) || e);
         });

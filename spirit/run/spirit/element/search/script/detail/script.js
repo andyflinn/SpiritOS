@@ -64,7 +64,7 @@ function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : n
       if (kind === 'document') {
         return Promise.resolve(window.spirit.requireScript('spirit/element/mdViewer/script.js')).then(function (md) { if (!gone) made = md.create(body, { text: text }); });
       }
-      return Promise.resolve(window.spirit.requireScript('spirit/element/codeMirror.js')).then(function (cm) { if (!gone) return cm.create(body, { mode: 'read', text: text, path: shown }).then(function (c) { made = c; }); });
+      return Promise.resolve(window.spirit.requireScript('spirit/element/codeEditor/script.js')).then(function (cm) { if (!gone) return cm.create(body, { mode: 'read', text: text, path: shown }).then(function (c) { made = c; }); });
     }).then(null, function (e) { if (!gone) body.textContent = String((e && e.message) || e || 'the file could not be shown'); });
     return {
       destroy: function () {
