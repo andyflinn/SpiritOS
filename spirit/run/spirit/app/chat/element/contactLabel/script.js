@@ -1,20 +1,12 @@
 'use strict';
 
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && window.spirit.requireScript) keepAnswer('spirit/type/string/label/script.js');
-  if (window.spirit && window.spirit.requireScript) keepAnswer('spirit/element/fieldInput/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }
+  function unloaded(p, e) { return p + ' could not be loaded: ' + ((e && e.message) || String(e)); }
   var known = Object.create(null);
   var asking = Object.create(null);
   function nameFor(key) {
     if (!asking[key]) {
-      asking[key] = spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.get({ key: key }); }).then(function (body) {
+      asking[key] = spirit.readyPromise.then(function () { return spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.get({ key: key }); }).then(function (body) {
         var person = body && body.person;
         if (person && typeof person.caption === 'string') known[key] = person.caption;
         return known[key] || '';
@@ -59,16 +51,17 @@
     function save(typed) {
       var name = String(typed || '').trim();
       if (!name) return;
-      var L = ANSWER['spirit/type/string/label/script.js'];
-      var bad = '';
-      if (L) { try { L.isValid(name); } catch (e) { bad = (e && e.message) || 'not a label'; } }
-      if (bad) { why.textContent = bad; return; }
-      spirit.readyPromise.then(function () { return keepAnswer('spirit/contact/script.js'); }).then(function (s) { return s.label({ publicKey: key, myLabel: name }); }).then(function (body) {
-        caption = (body && typeof body.caption === 'string') ? body.caption : name;
-        known[key] = caption;
-        close();
-        draw();
-      }, function (e) { why.textContent = (e && e.message) || 'not renamed'; });
+      spirit.requireScript('spirit/type/string/label/script.js').then(function (L) {
+        var bad = '';
+        try { L.isValid(name); } catch (e) { bad = (e && e.message) || 'not a label'; }
+        if (bad) { why.textContent = bad; return; }
+        spirit.readyPromise.then(function () { return spirit.requireScript('spirit/contact/script.js'); }).then(function (s) { return s.label({ publicKey: key, myLabel: name }); }).then(function (body) {
+          caption = (body && typeof body.caption === 'string') ? body.caption : name;
+          known[key] = caption;
+          close();
+          draw();
+        }, function (e) { why.textContent = (e && e.message) || 'not renamed'; });
+      }, function (e) { why.textContent = unloaded('spirit/type/string/label/script.js', e); });
     }
 
     function open() {
@@ -77,8 +70,8 @@
       editing.type = 'text';
       editing.className = 'contact-label-input';
       editing.value = caption;
-      var FI = ANSWER['spirit/element/fieldInput/script.js'];
-      if (FI) FI.attach(editing, 'spirit/type/string/label/script.js');
+      var input = editing;
+      spirit.requireScript('spirit/element/fieldInput/script.js').then(function (FI) { if (editing === input) FI.attach(input, 'spirit/type/string/label/script.js'); }, function (e) { why.textContent = unloaded('spirit/element/fieldInput/script.js', e); });
       editing.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') {
           if (event.preventDefault) event.preventDefault();

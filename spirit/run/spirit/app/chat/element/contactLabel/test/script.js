@@ -182,3 +182,29 @@ test.run('an answer with no caption draws the name typed', 0.2, async function (
   await tick();
   return (textOf(edit) === 'Anja') ? true : false;
 }, test.limit.quick);
+test.run('a name the rule refuses is refused even while the label type is still loading: nothing is asked before it lands, and its refusal is said after', 0.4, async function () {
+  let land = null;
+  STANDS['spirit/type/string/label/script.js'] = new Promise(function (r) { land = r; });
+  const late = make({ key: 'KL', caption: 'Lea', editable: true });
+  late.fire('click');
+  const before = asked.length;
+  inputOf(late).value = 'far too long';
+  inputOf(late).fire('keydown', { key: 'Enter' });
+  await tick();
+  const nothingYet = asked.length === before && textOf(late) === 'Lea';
+  land(labelType);
+  await tick(); await tick();
+  STANDS['spirit/type/string/label/script.js'] = labelType;
+  return (nothingYet && asked.length === before && whyOf(late) === 'too long' && inputOf(late)) ? true : false;
+}, test.limit.quick);
+test.run('when the label type cannot be loaded, the label says so, its path and the reason, and asks nothing', 0.4, async function () {
+  delete STANDS['spirit/type/string/label/script.js'];
+  const lost = make({ key: 'KM', caption: 'Mo', editable: true });
+  lost.fire('click');
+  const before = asked.length;
+  inputOf(lost).value = 'Max';
+  inputOf(lost).fire('keydown', { key: 'Enter' });
+  await tick(); await tick();
+  STANDS['spirit/type/string/label/script.js'] = labelType;
+  return (asked.length === before && whyOf(lost) === 'spirit/type/string/label/script.js could not be loaded: no stand-in for spirit/type/string/label/script.js') ? true : false;
+}, test.limit.quick);

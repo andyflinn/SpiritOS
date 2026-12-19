@@ -30,3 +30,9 @@ itself"*). `createContactLabel` is no more.
 The old factory still registered; a label not appended to its container; Two labels of one key before the answer; a key the book cannot name; a failing ask; a rename of another key or with a
 non-text caption; a label that left the page; double clicks; blank, too long and refused names; an answer with no
 caption.
+
+## Loads wait, and say when they fail (goal/G49.75)
+
+- The label keeps no loaded script of its own: the label type, the field input and the contact branch are asked of spirit.requireScript where they are used, and used when it hands them over.
+- A name the rule refuses is refused even while the label type is still loading: nothing is asked of the node before it lands, and its refusal is said after.
+- When the label type cannot be loaded, the label says `spirit/type/string/label/script.js could not be loaded: <reason>` in its error span and asks nothing.
