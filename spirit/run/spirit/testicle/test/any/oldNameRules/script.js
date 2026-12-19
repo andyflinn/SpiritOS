@@ -43,7 +43,7 @@ if (!String(ARGS[0] || '')) {
     return shFs.existsSync(shPath.join(SH.run, 'spirit', 'buildStamp')) ? null : products();
   }, function (f) { return !/buildStamp/.test(unforbidden(f, rawText(f))); }, test.limit.quick);
   test.over('no product script requires spirit/client/packet.js; the spirit object requires spirit/peer/packet/script.js', 0.2, function () {
-    return /(?:requireScript|requireOne)\(\s*['"]spirit\/peer\/packet\/script\.js['"]\s*\)/.test(codeText('spirit/script.js')) ? products() : null;
+    return /requireScript\(\s*['"]spirit\/peer\/packet\/script\.js['"]\s*\)/.test(codeText('spirit/script.js')) ? products() : null;
   }, function (f) { return unforbidden(f, codeText(f)).indexOf('spirit/client/packet.js') === -1; }, test.limit.quick);
   test.over('no product script names faceable by its old name, contact.faceable, only spirit.contact.faceable', 0.2, products, function (f) { return !(/['"]contact\.faceable['"]/.test(unforbidden(f, codeText(f)))); }, test.limit.quick);
   test.over('no product script names the relabel verb or the auth peer verb', 0.2, products, function (f) { const c = unforbidden(f, codeText(f)); return !(/\brelabel\b/.test(c) || /['"]peer['"]\s*:\s*\{\s*request/.test(c)); }, test.limit.quick);
@@ -73,7 +73,6 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
   test.over('no tracked file names a route under /api/: not the node\'s door, not one of the relay\'s routes', 0.4, function () {
     const old = '/' + ['api', ''].join('/');
     apiHits = grepped(['-I', '-E', '(^|[^:/])' + old.replace(/\//g, '\\/') + '(spirit|relay/)']);
-    const vendoredFolders = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
     const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
     return repoFiles().map(asRun).filter(function (f) { return !isVendored(f); });
   }, function (f) { return !apiHits.has(f); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
@@ -88,7 +87,7 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
   let sixPaths = null;
   test.over('no tracked file names one of the six folders in mixed case, by path or by content', 0.4, function () {
     sixHits = grepped(['-I', '-F'].concat(SIX.reduce(function (a, n) { return a.concat(['-e', n]); }, [])));
-    const vendoredFolders = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
+    const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
     return repoFiles().map(asRun).filter(function (f) { return !isVendored(f); });
   }, function (f) { return (!sixHits.has(f) || quotedOnly(f, function (t) { return SIX.some(function (n) { return t.indexOf(n) !== -1; }); })) && !SIX.some(function (n) { return f.indexOf(n) !== -1; }); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
   const OWN_RULE = ['spirit/testicle/test/any/oldNameRules/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.md', 'spirit/testicle/test/any/oldNameRules/test/script.json'];

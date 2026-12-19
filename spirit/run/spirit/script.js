@@ -8,7 +8,7 @@
 
   var self = root.spirit = root.spirit && typeof root.spirit === 'object' ? root.spirit : {};
 
-  function error(str) {
+  function logError(str) {
     if (typeof console !== 'undefined') console.error('ERROR: ' + str);
     return { error: { string: str } };
   }
@@ -63,7 +63,7 @@
     if (!d.slice(d.lastIndexOf('/') + 1)) return false;
     var parts = appParts(d);
     if (!read || !has(parts.manifest)) return false;
-    try { requireOne('spirit/type/object/manifest/script.js').isValid(JSON.parse(String(read(parts.manifest)))); } catch (e) { return false; }
+    try { requireScript('spirit/type/object/manifest/script.js').isValid(JSON.parse(String(read(parts.manifest)))); } catch (e) { return false; }
     var server = has(parts.server);
     var cgi = has(parts.cgi);
     var branch = has(parts.script) && has(parts.client);
@@ -117,7 +117,7 @@
     if (!/^spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js$/.test(raw)) return null;
     var T = null;
     if (isNode()) {
-      try { T = requireOne(raw); } catch (e) { return null; }
+      try { T = requireScript(raw); } catch (e) { return null; }
       if (T && typeof T.then === 'function') return null;
       return T || null;
     }
@@ -131,7 +131,7 @@
     if (!/^spirit\/(?:[A-Za-z0-9]+\/)*type\/[A-Za-z0-9\/]+\/script\.js$/.test(raw)) return null;
     var T = null;
     if (isNode()) {
-      try { T = requireOne(raw); } catch (e) { return null; }
+      try { T = requireScript(raw); } catch (e) { return null; }
       if (T && typeof T.then === 'function') { T.then(null, function () {  }); return null; }
     } else {
       var keys = placeKeys(raw);
@@ -144,7 +144,7 @@
     typeRules[raw] = function (v) { try { return T.isValid(v) === true ? '' : 'a valid ' + raw; } catch (e) { return (e && e.message) || ('a valid ' + raw); } };
     return typeRules[raw];
   }
-  function check(name, spec, args) {
+  function checkArgs(name, spec, args) {
     var a = args === undefined ? {} : args;
     if (!isPlain(a)) return refusal('bad-request', name + ': its arguments are an object');
     if (typeof spec === 'string') {
@@ -154,7 +154,7 @@
     }
     return fieldsFault(name, spec, a, '', 0);
   }
-  check.MAX_DEPTH = 4;
+  checkArgs.MAX_DEPTH = 4;
   function fieldsFault(name, spec, a, at, depth) {
     var keys = Object.keys(a);
     for (var i = 0; i < keys.length; i++) {
@@ -186,7 +186,7 @@
       var mod = typeModule(bare);
       if (mod && isPlain(mod.members)) {
         var level = (depth || 0) + 1;
-        if (level > check.MAX_DEPTH) return refusal('bad-request', name + ': ' + place + ' is too deep, object types nest at most ' + check.MAX_DEPTH + ' levels', { argument: place });
+        if (level > checkArgs.MAX_DEPTH) return refusal('bad-request', name + ': ' + place + ' is too deep, object types nest at most ' + checkArgs.MAX_DEPTH + ' levels', { argument: place });
         if (!isPlain(v)) return refusal('bad-request', name + ': ' + place + ' must be an object', { argument: place });
         return fieldsFault(name, mod.members, v, place + '.', level);
       }
@@ -211,7 +211,7 @@
     return refusal('bad-request', name + ': no rule for ' + place);
   }
   function checkReply(name, spec, value) {
-    var bad = typeof spec === 'string' ? valueFault(name + ' reply', spec, value, 'reply', 0) : check(name + ' reply', spec, value);
+    var bad = typeof spec === 'string' ? valueFault(name + ' reply', spec, value, 'reply', 0) : checkArgs(name + ' reply', spec, value);
     if (!bad) return null;
     return refusal('bad-reply', bad.message, bad.argument !== undefined ? { argument: bad.argument } : null);
   }
@@ -278,7 +278,7 @@
       var name = fam + '.' + verb;
       if (!spec) return Promise.reject(refusal('no-such-verb', 'the ' + fam + ' branch has no verb ' + verb));
       return typesReady([spec, (def.replies || {})[verb]]).then(function () {
-        var bad = check(name, spec, args);
+        var bad = checkArgs(name, spec, args);
         if (bad) throw bad;
         var send = function () { return ask(name, args || {}); };
         return isSearch(verb) ? serialized(verb, args, send) : send();
@@ -309,7 +309,7 @@
         var w = typeof which === 'string' ? which : (which && typeof which.which === 'string' ? which.which : '');
         var args = { branch: fam, which: w };
         return typesReady([SPIRIT_VERBS.verb, SPIRIT_REPLIES.verb]).then(function () {
-          var bad = SPIRIT_VERBS.verb ? check('spirit.verb', SPIRIT_VERBS.verb, args) : null;
+          var bad = SPIRIT_VERBS.verb ? checkArgs('spirit.verb', SPIRIT_VERBS.verb, args) : null;
           if (bad) throw bad;
           return ask('spirit.verb', args);
         }).then(function (r) {
@@ -329,10 +329,10 @@
       if (out[verb]) return;
       out[verb] = function (args) {
         var a = args || {};
-        return Promise.resolve(requireOne('spirit/server/app/verbs/script.js')).then(function (built) {
+        return Promise.resolve(requireScript('spirit/server/app/verbs/script.js')).then(function (built) {
           return typesReady(built.verbs[verb]).then(function () { return built; });
         }).then(function (built) {
-          var bad = check(fam + '.' + verb, built.verbs[verb], a);
+          var bad = checkArgs(fam + '.' + verb, built.verbs[verb], a);
           if (bad) throw bad;
           return Promise.resolve(ask(fam + '.' + verb, a)).then(function (r) {
             if (r && r.status >= 200 && r.status < 300) return r.body !== undefined && r.body !== null ? r.body : {};
@@ -343,7 +343,7 @@
       };
     });
     if (typeof def.names === 'function') {
-      var extra = def.names(call, { file: function (p) { return getFile(p); }, text: text, refusal: refusal, check: check });
+      var extra = def.names(call, { file: function (p) { return getFile(p); }, text: text, refusal: refusal, check: checkArgs });
       Object.keys(extra || {}).forEach(function (k) { if (!(k in out)) out[k] = extra[k]; });
     }
     return out;
@@ -382,7 +382,7 @@
       return Promise.resolve(nodeOnce[p]);
     }
     if (scriptDefs[fam]) return Promise.resolve(scriptDefs[fam]);
-    return Promise.resolve(requireOne(pathOf[fam] || appParts(slashedPath(fam)).script)).then(function () {
+    return Promise.resolve(requireScript(pathOf[fam] || appParts(slashedPath(fam)).script)).then(function () {
       if (!scriptDefs[fam]) throw refusal('no-interface', 'no interface for the branch ' + fam);
       return scriptDefs[fam];
     }, function () { throw refusal('no-interface', 'no interface for the branch ' + fam); });
@@ -477,13 +477,13 @@
     return held[fam];
   }
 
-  function branches() {
+  function branch() {
     return post('spirit.branch', {}).then(function (r) {
       if (r && r.status >= 200 && r.status < 300) return r.body || { branches: [] };
       throw refusal('refused', 'the node answered ' + (r && r.status), { status: r && r.status });
     });
   }
-  function outcome(c) {
+  function callOutcome(c) {
     return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; },
       function (e) {
         var local = e && !e.status && ['no-such-argument', 'bad-request', 'no-such-verb'].indexOf(e.code) !== -1;
@@ -673,14 +673,14 @@
           if (!yes) return null;
           var outer = collecting;
           collecting = null;
-          try { Promise.resolve(requireOne(pp)).then(null, function () { connected(pp); }); } catch (e) { connected(pp); } finally { collecting = outer; }
+          try { Promise.resolve(requireScript(pp)).then(null, function () { connected(pp); }); } catch (e) { connected(pp); } finally { collecting = outer; }
           return connectOf(pp);
         });
       }(parts.slice(0, i).join('/')));
     }
     return chain;
   }
-  function requireOne(path, key, how) {
+  function requireScript(path, key, how) {
     var p = String(path == null ? '' : path);
     if (p.indexOf('spirit/') !== 0 || isRelativePath(p)) return Promise.reject(refusal('bad-request', p + ' is no full spirit path: a script is named by its path from the run folder, starting spirit/, with no . or .. step'));
     if (p === SPIRIT_PATH) {
@@ -695,7 +695,7 @@
       var both = asked.then(function (yes) {
         if (!yes) throw refusal('not-found', p + ' is no branch');
         var parts = branchParts(p);
-        return Promise.all([requireOne(parts[0], key, how), requireOne(parts[1])]).then(function (r) { return r[0]; });
+        return Promise.all([requireScript(parts[0], key, how), requireScript(parts[1])]).then(function (r) { return r[0]; });
       });
       if (collecting) collecting.push(both.then(null, function () {}));
       return both;
@@ -782,7 +782,7 @@
   }
   function appPath(elementPath) {
     var p = runPathOf(elementPath);
-    var loaded = Promise.resolve(requireOne('spirit/fs/script.js')).then(null, function () {  });
+    var loaded = Promise.resolve(requireScript('spirit/fs/script.js')).then(null, function () {  });
     return loaded.then(function () {
       var fsData = fsClient();
       if (!fsData) return '';
@@ -822,7 +822,7 @@
   var VERSION = '0.0.1';
   var DEFAULT_SPIRIT_PORT = 65432;
   var DEBUG = false;
-  function debug(on) { if (typeof on === 'boolean') DEBUG = on && !(isNode() && process.argv.indexOf('--no-debug') !== -1); return DEBUG; }
+  function debugLog(on) { if (typeof on === 'boolean') DEBUG = on && !(isNode() && process.argv.indexOf('--no-debug') !== -1); return DEBUG; }
 
   var B26_DIGITS = 'zabcdefghijklmnopqrstuvwxy';
   var B26_LIMIT = Math.floor(Number.MAX_SAFE_INTEGER / 26);
@@ -885,7 +885,7 @@
   self.isNode = isNode;
   self.isBrowser = isBrowser;
   self.isLoopback = isLoopback;
-  self.logError = error;
+  self.logError = logError;
   self.formatBytes = formatBytes;
   self.formatTime = formatTime;
   self.escapeHtml = escapeHtml;
@@ -907,7 +907,7 @@
       return Array.isArray(v) ? v.slice() : Object.keys(v || {});
     } catch (e) { return []; }
   };
-  self.checkArgs = check;
+  self.checkArgs = checkArgs;
   self.checkRefusal = function (bad) {
     var body = { ok: false, code: String((bad && bad.code) || 'bad-request'), error: String((bad && bad.message) || 'bad-request') };
     if (bad && bad.argument !== undefined) body.argument = bad.argument;
@@ -915,15 +915,15 @@
   };
   self.checkReply = checkReply;
   self.ruleNames = Object.keys(RULES);
-  self.callOutcome = outcome;
-  self.branch = branches;
-  self.requireScript = requireOne;
+  self.callOutcome = callOutcome;
+  self.branch = branch;
+  self.requireScript = requireScript;
   self.appPath = appPath;
 
   self.MIME_TYPES = MIME_TYPES;
   self.VERSION = VERSION;
   self.DEFAULT_SPIRIT_PORT = DEFAULT_SPIRIT_PORT;
-  self.debugLog = debug;
+  self.debugLog = debugLog;
   self.IS_RELAY = false;
 
   var streamSubs = [];
@@ -1088,8 +1088,8 @@
     self.peerPost = function (peer, app, body, how) {
       var o = how && typeof how === 'object' ? how : {};
       if (!port()) return Promise.resolve({ ok: false, code: 'not-posted', error: 'no node: spirit/state/environment.json names no port' });
-      var peerClient = requireOne('spirit/peer/client/script.js');
-      if (!packet) packet = requireOne('spirit/peer/packet/script.js');
+      var peerClient = requireScript('spirit/peer/client/script.js');
+      if (!packet) packet = requireScript('spirit/peer/packet/script.js');
       var made = packet.encode(app, body);
       if (!made || !made.ok) return Promise.resolve({ ok: false, code: 'not-posted', error: (made && made.error) || 'the ask could not be encoded' });
       return post('spirit.subscribe', {}, { stream: true, headers: { 'X-Spirit-Reader': 'server' } }).then(function (r) {
@@ -1163,21 +1163,21 @@
       });
     };
     module.exports = self;
-    STORE = requireOne('spirit/client/script.js');
-    LIMITS = requireOne('spirit/limits/script.js');
-    PROCESS_JOB = requireOne('spirit/job/processjob/script.js');
+    STORE = requireScript('spirit/client/script.js');
+    LIMITS = requireScript('spirit/limits/script.js');
+    PROCESS_JOB = requireScript('spirit/job/processjob/script.js');
     return;
   }
 
   self.peerPost = function (peer, app, body, how) {
     var whole = !!(how && how.answer === true);
     var P = null;
-    return Promise.resolve(requireOne('spirit/limits/script.js')).then(function () { return requireOne('spirit/peer/packet/script.js'); }).then(function (got) {
+    return Promise.resolve(requireScript('spirit/limits/script.js')).then(function () { return requireScript('spirit/peer/packet/script.js'); }).then(function (got) {
       P = got;
       var made = P.encode(app, body);
       if (!made || !made.ok) return whole ? { ok: false, body: null, card: null, from: '', error: (made && made.error) || 'the ask could not be encoded' }
         : { ok: false, code: 'not-posted', error: (made && made.error) || 'the ask could not be encoded' };
-      return Promise.resolve(requireOne('spirit/peer/client/script.js')).then(function (peerClient) {
+      return Promise.resolve(requireScript('spirit/peer/client/script.js')).then(function (peerClient) {
         var want = '';
         var early = [];
         var earlyEnds = [];
@@ -1252,9 +1252,9 @@
   self.startPage = function () {
     if (started) return started;
     started = Promise.resolve().then(function () {
-      return parsed().then(function () { return requireOne('spirit/client/script.js'); }).then(function (st) { STORE = st || null; return requireOne('spirit/limits/script.js'); }).then(function (l) { LIMITS = l || null; }, function () {  });
+      return parsed().then(function () { return requireScript('spirit/client/script.js'); }).then(function (st) { STORE = st || null; return requireScript('spirit/limits/script.js'); }).then(function (l) { LIMITS = l || null; }, function () {  });
     }).then(function () {
-      return Promise.resolve(requireOne(SPIRIT_PATH)).then(function (n) { return n.card(); }).then(function (c) {
+      return Promise.resolve(requireScript(SPIRIT_PATH)).then(function (n) { return n.card(); }).then(function (c) {
         var key = c && typeof c.publicKey === 'string' ? c.publicKey : '';
         if (!key) return;
         (self.nodeFacts = self.nodeFacts && typeof self.nodeFacts === 'object' ? self.nodeFacts : {}).key = key;
@@ -1411,7 +1411,7 @@
   }
   var SEAL = null;
   function makeLink() {
-    return Promise.resolve(requireOne('spirit/shell/seal/script.js')).then(function (s) { SEAL = s || null; return linkCall({ keys: 1 }); }).then(function (r) {
+    return Promise.resolve(requireScript('spirit/shell/seal/script.js')).then(function (s) { SEAL = s || null; return linkCall({ keys: 1 }); }).then(function (r) {
       var keys = null;
       try { keys = JSON.parse(linkText(r.bytes)); } catch (e) { keys = null; }
       if (r.status !== 200 || !keys || !keys.publicKey) throw refusal('no-home', 'the home node did not answer', { status: r.status });

@@ -435,7 +435,7 @@ const SPARED_STRINGS = {
   isRelativePath: ['', '/', '.', '..'],
   statePath: ['', '/', 'spirit', 'state', 'statePath: not a product path: '],
   parentsFirst: ['/', '/script.js'],
-  requireOne: ['', 'path', 'fs', 'bad-request', ' is no full spirit path: a script is named by its path from the run folder, starting spirit/, with no . or .. step', 'spirit/', 'not-found', ' is not there', ' answered ', 'not-placeable', ' exposes ', ': a script exposes an object', '/', '.', ' is no branch'],
+  requireScript: ['', 'path', 'fs', 'bad-request', ' is no full spirit path: a script is named by its path from the run folder, starting spirit/, with no . or .. step', 'spirit/', 'not-found', ' is not there', ' answered ', 'not-placeable', ' exposes ', ': a script exposes an object', '/', '.', ' is no branch'],
   isBranchPath: [],
   branchParts: ['/script.js', '/client/script.js'],
   nodeLoad: ['path'],
@@ -926,7 +926,7 @@ test.run('on the home node\'s page spirit.js gets spirit/shell/boot/script.js al
   const readRun = function (p) { try { return fs.readFileSync(path.join(RUN, p), 'utf8'); } catch (e) { return null; } };
   const seal = readRun('spirit/shell/seal/script.js');
   const shellSrc = readRun('spirit/shell/boot/script.js');
-  return (booted === true && !!shellSrc && !!seal && injected.length === 1 && injected[0].indexOf(shellSrc) === 0 && injected[0].indexOf(seal) === -1 && SOURCE.indexOf("requireOne('spirit/shell/seal/script.js')") !== -1) || false;
+  return (booted === true && !!shellSrc && !!seal && injected.length === 1 && injected[0].indexOf(shellSrc) === 0 && injected[0].indexOf(seal) === -1 && SOURCE.indexOf("requireScript('spirit/shell/seal/script.js')") !== -1) || false;
 }, test.limit.quick);
 
 test.run('in node, a component by its run-root path answers its module.exports', 0.2, async function () {
