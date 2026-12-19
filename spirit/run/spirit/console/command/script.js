@@ -8,7 +8,6 @@ appAsked.then(null, function () {  });
 const arrivals = spirit.requireScript('spirit/peer/arrivals/script.js');
 const streamBundle = spirit.requireScript('spirit/streamBundle/script.js');
 const trafficLog = spirit.requireScript('spirit/trafficLog/script.js');
-const loaded = Object.create(null);
 
 const RUN = spirit.runRoot;
 const STATE = path.join(RUN, 'spirit', 'state', 'console', 'node.json');
@@ -84,8 +83,7 @@ function pathCommand(s, arg) {
 function dirOf(p) { return spirit.slashedPath(p); }
 function apiFiles(p) { return [spirit.appParts(dirOf(p)).script]; }
 function branchAt(file) {
-  if (loaded[file]) return Promise.resolve(loaded[file]);
-  return Promise.resolve(spirit.requireScript(file)).then(function (b) { if (b) loaded[file] = b; return b; });
+  return Promise.resolve(spirit.requireScript(file));
 }
 function apiAt(p) {
   const files = apiFiles(p);
