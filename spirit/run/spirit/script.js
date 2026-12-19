@@ -39,10 +39,13 @@
   }
   function dottedPath(slashedPath) { return String(slashedPath == null ? '' : slashedPath).split('/').join('.'); }
   function slashedPath(dotted) { return String(dotted == null ? '' : dotted).split('.').join('/'); }
+  function isRelativePath(path) {
+    return String(path == null ? '' : path).replace(/\\/g, '/').split('/').some(function (s) { return s === '.' || s === '..'; });
+  }
   function statePath(productPath) {
     var p = String(productPath || '').replace(/\\/g, '/').replace(/\/+$/, '');
     var parts = p.split('/');
-    if (parts[0] !== 'spirit' || parts.some(function (s) { return s === '' || s === '.' || s === '..'; }) || parts[1] === 'state') {
+    if (parts[0] !== 'spirit' || parts.indexOf('') !== -1 || isRelativePath(p) || parts[1] === 'state') {
       throw new TypeError('statePath: not a product path: ' + JSON.stringify(String(productPath)));
     }
     return ['spirit', 'state'].concat(parts.slice(1)).join('/');
@@ -678,7 +681,8 @@
     return chain;
   }
   function requireOne(path, key, how) {
-    var p = String(path || '').replace(/^\/+/, '');
+    var p = String(path == null ? '' : path);
+    if (p.indexOf('spirit/') !== 0 || isRelativePath(p)) return Promise.reject(refusal('bad-request', p + ' is no full spirit path: a script is named by its path from the run folder, starting spirit/, with no . or .. step'));
     if (p === SPIRIT_PATH) {
       pathOf[SPIRIT_BRANCH] = SPIRIT_PATH;
       if (key) return bindPeer(key, SPIRIT_BRANCH, how);

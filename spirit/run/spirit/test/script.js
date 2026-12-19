@@ -432,9 +432,10 @@ function stringsOf(body) { return (body.match(/'[^'\n]*'|"[^"\n]*"/g) || []).map
 const SPARED_STRINGS = {
   slashedPath: ['', '.', '/'],
   dottedPath: ['', '/', '.'],
-  statePath: ['', '/', '.', '..', 'spirit', 'state', 'statePath: not a product path: '],
+  isRelativePath: ['', '/', '.', '..'],
+  statePath: ['', '/', 'spirit', 'state', 'statePath: not a product path: '],
   parentsFirst: ['/', '/script.js'],
-  requireOne: ['', 'path', 'fs', 'not-found', ' is not there', ' answered ', 'not-placeable', ' exposes ', ': a script exposes an object', '/', '.', ' is no branch'],
+  requireOne: ['', 'path', 'fs', 'bad-request', ' is no full spirit path: a script is named by its path from the run folder, starting spirit/, with no . or .. step', 'spirit/', 'not-found', ' is not there', ' answered ', 'not-placeable', ' exposes ', ': a script exposes an object', '/', '.', ' is no branch'],
   isBranchPath: [],
   branchParts: ['/script.js', '/client/script.js'],
   nodeLoad: ['path'],
@@ -969,6 +970,13 @@ test.run('on a page, a stylesheet required is put on the page as a style', 0.2, 
 test.run('on a page, a component that is not there refuses not-found', 0.2, async function () {
   if (!T.wq) return false;
   return (await refusedWith(T.wq.spirit.requireScript('spirit/noSuchComponent.js'))) === 'not-found' || false;
+}, test.limit.quick);
+test.run('on a page, spirit.requireScript refuses bad-request, fetching nothing, a path that is relative, has a leading slash or does not start with spirit/', 0.2, async function () {
+  const w = page(LOADS);
+  const before = w.fetched.length;
+  const codes = [];
+  for (const p of ['./' + LEAF, 'spirit/zzLoads/plain/../plain/deep/leaf/script.js', '../spirit/zzLoads/script.js', '/' + LEAF, 'zzLoads/plain/deep/leaf/script.js', '']) codes.push(await refusedWith(w.spirit.requireScript(p)));
+  return (codes.every(function (c) { return c === 'bad-request'; }) && w.fetched.length === before) || false;
 }, test.limit.quick);
 test.run('on a page, an interface answers its member on window.spirit', 0.2, async function () {
   if (!T.wq) return false;
@@ -1790,6 +1798,13 @@ test.run('in node, spirit.requireScript of a folder that is no branch refuses no
   let code = '';
   try { await Promise.resolve(s.requireScript('spirit/element')); code = 'answered'; } catch (e) { code = (e && (e.code || (e.body && e.body.code))) || String(e); }
   return code === 'not-found' || false;
+}, test.limit.quick);
+test.run('in node, spirit.requireScript refuses bad-request a path that is relative, has a leading slash or does not start with spirit/, even one leading to a script that is there', 0.4, async function () {
+  const codes = [];
+  for (const p of ['./spirit/net/script.js', 'spirit/net/../net/script.js', 'spirit/net/./script.js', '/spirit/net/script.js', 'net/../spirit/net/script.js', 'spirit\\net\\..\\net\\script.js', '']) {
+    try { await Promise.resolve(s.requireScript(p)); codes.push('answered'); } catch (e) { codes.push(e && e.code); }
+  }
+  return codes.every(function (c) { return c === 'bad-request'; }) || false;
 }, test.limit.quick);
 
 const API_TRACKED = (function () {

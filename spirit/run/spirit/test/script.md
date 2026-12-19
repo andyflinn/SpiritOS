@@ -82,7 +82,9 @@ A caller that holds a verb's name in a variable writes `spirit[branch][verb](arg
 The one function that loads every other component: on a page it answers once the file has been fetched and run, on the
 node at once (below).
 
-- **path**: a run-root path, '/'-separated; a leading '/' is dropped.
+- **path**: a full spirit path from the run folder, '/'-separated, starting `spirit/`. Any other path, one with a leading
+  '/', one not starting `spirit/`, or a relative one holding a `.` or `..` step, is refused `bad-request` on the node and
+  on a page alike, before anything is loaded or fetched, even when it leads to a script that is there (Andy, goal/G49.75: *"NO RELATIVE FUCKING SCRIPT PATHS ALLOWED IN FUCKING requireScript"*).
 - **key**: left out or null for this VM's own node; a peer's public key for that peer's branch (an interface path only).
 - **how**: with a key, in node, handed to `spirit.peerPost` as its `how` (below).
 
