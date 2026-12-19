@@ -33,6 +33,7 @@ const BY_JOIN = plant('one', 'spirit/zzByJoin/deep/script.js', "'use strict';\nc
 const BY_GLUE = plant('one', 'spirit/zzByGlue/script.js', "'use strict';\n" + REQ + "(process.argv[1] + '/spirit/script.js');\nmodule.exports = {};\n");
 const STARTER = plant('one', 'spirit/server/script.js', "'use strict';\n" + REQ + "('" + UP + "script.js');\n");
 const CLIMBER = plant('one', 'spirit/zzClimber/script.js', "'use strict';\nconst p = " + REQ + "('path');\nconst RUN = p.join(" + DIR + ", '..', '..');\nmodule.exports = { RUN: RUN };\n");
+const STRUNG = plant('one', 'spirit/zzStrung/script.js', "'use strict';\nconst planted = \"" + REQ + "('" + UP + "" + UP + "script.js'); const r = p.join(" + DIR + ", '..');\";\nmodule.exports = { planted: planted };\n");
 const UP_REQUIRE = plant('one', 'spirit/zzUpRequire/script.js', "'use strict';\nconst o = " + REQ + "('" + UP + "zzPlain/script.js');\nmodule.exports = { o: o };\n");
 const CORE = plant('one', 'spirit/script.js', "'use strict';\nconst p = " + REQ + "('path');\nconst RUN_ROOT = p.join(" + DIR + ", '..');\nmodule.exports = { RUN_ROOT: RUN_ROOT };\n");
 plant('clean', 'spirit/zzPlain/script.js', "'use strict';\nmodule.exports = {};\n");
@@ -49,6 +50,10 @@ test.run('loadsCore finds a load of spirit/script.js by a climb, a joined path o
   const read = function (rel) { return fs.readFileSync(path.join(runOf('one'), rel), 'utf8'); };
   return (RULE.loadsCore(BY_CLIMB, read(BY_CLIMB)) && RULE.loadsCore(BY_JOIN, read(BY_JOIN)) && RULE.loadsCore(BY_GLUE, read(BY_GLUE)) &&
     !RULE.loadsCore(PLAIN, read(PLAIN)) && !RULE.loadsCore(UP_REQUIRE, read(UP_REQUIRE))) || false;
+}, test.limit.quick);
+test.run('a climb and a load of spirit/script.js written inside a string the script plants are no climb and no load', 0.4, function () {
+  const text = fs.readFileSync(path.join(runOf('one'), STRUNG), 'utf8');
+  return !RULE.climbs(text) && !RULE.loadsCore(STRUNG, text);
 }, test.limit.quick);
 test.run('climbs finds a path climbed from the own folder and a require climbing up, and nothing in a plain script', 0.4, function () {
   const read = function (rel) { return fs.readFileSync(path.join(runOf('one'), rel), 'utf8'); };

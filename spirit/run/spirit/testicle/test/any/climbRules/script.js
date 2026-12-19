@@ -19,11 +19,16 @@ function argumentsAt(text, open) {
   return out;
 }
 
+function codeOf(text) {
+  return spirit.requireScript('spirit/testicle/test/any/moduleRules/script.js').codeOf(String(text), true);
+}
+
 function loadsCore(rel, text) {
   const posix = require('path').posix;
   const re = /(?<![\w$.])require\s*\(/g;
+  const code = codeOf(text);
   let m;
-  while ((m = re.exec(text))) {
+  while ((m = re.exec(code))) {
     const arg = argumentsAt(text, m.index + m[0].length - 1).trim();
     const literal = /^(['"`])([^'"`$]+)\1$/.exec(arg);
     if (literal && /^\.\.?\//.test(literal[2]) && posix.normalize(posix.join(posix.dirname(rel), literal[2])) === CORE) return true;
@@ -33,7 +38,15 @@ function loadsCore(rel, text) {
 }
 
 function climbs(text) {
-  return /__dirname\s*,\s*['"`]\.\.['"`]/.test(text) || /(?<![\w$.])require\s*\(\s*['"`]\.\.\//.test(text);
+  const code = codeOf(text);
+  const re = /__dirname\s*,\s*['"`]|(?<![\w$.])require\s*\(\s*['"`]/g;
+  let m;
+  while ((m = re.exec(code))) {
+    const at = m.index + m[0].length;
+    const up = m[0].indexOf('__dirname') === 0 ? /^\.\.['"`]/ : /^\.\.\//;
+    if (up.test(text.slice(at, at + 3))) return true;
+  }
+  return false;
 }
 
 function checks(scriptPath, tools) {
