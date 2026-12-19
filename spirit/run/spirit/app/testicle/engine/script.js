@@ -485,7 +485,7 @@ function handWorld() {
   if (!worldBoot) {
     const since = Date.now();
     worldBoot = new Promise(function (resolve) {
-      const kid = kidOf(jobRun.run({ job: 'spirit.app.testicle.engine', command: process.execPath, args: [WORLD_TOOL, '--world'], cwd: RUN, env: suiteEnv(Object.assign({}, process.env)) }));
+      const kid = kidOf(jobRun.run({ job: 'spirit.app.testicle.engine', command: process.execPath, args: PATH.startArgs(WORLD_TOOL, ['--world']), cwd: RUN, env: suiteEnv(Object.assign({}, process.env)) }));
       let said = false;
       const say = function (env) { if (said) return; said = true; world = { kid: kid, env: env, since: since }; resolve(world); if (worldDrop) { worldDrop = false; dropWorld(); } };
       kid.handle.onLine(function (line) {

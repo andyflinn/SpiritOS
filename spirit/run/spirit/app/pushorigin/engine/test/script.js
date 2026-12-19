@@ -33,6 +33,7 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
   git(['commit', '-q', '-m', 'on origin already'], clone);
   git(['push', '-q', 'origin', 'master'], clone);
   const copy = W.copy = path.join(clone, 'spirit', 'run', 'spirit', 'app', 'pushorigin', 'engine', 'script.js');
+  W.run = path.join(clone, 'spirit', 'run');
   const repo = path.resolve(path.dirname(FILE), '..', '..', '..', '..', '..', '..');
   (spawnSync('git', ['ls-files', '--', 'spirit/run/spirit'], { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 }).stdout || '').split('\n').filter(Boolean)
     .filter(function (f) { return fs.existsSync(path.join(repo, f)); })
@@ -48,7 +49,7 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
 
 test.run('run with no argument it ends well', 0.2, function () {
   if (!W.head) return false;
-  const r = spawnSync(process.execPath, [W.copy], { cwd: W.tmp, encoding: 'utf8', timeout: 60000 });
+  const r = spawnSync(process.execPath, S.requireScript('spirit/path/script.js').startArgs('spirit/app/pushorigin/engine/script.js'), { cwd: W.run, encoding: 'utf8', timeout: 60000 });
   return r.status === 0 ? true : false;
 }, test.limit.slow, { why: 'it runs pushorigin as a process' });
 test.run('origin now holds the commit of the repo it lives in', 0.2, function () {

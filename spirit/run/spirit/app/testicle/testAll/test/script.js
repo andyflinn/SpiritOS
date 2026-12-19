@@ -46,11 +46,11 @@ test.run('a suite that requires the lab tool gets a world, a suite that does not
 }, test.limit.quick);
 test.run('testAll given both runs them and fails: it exits other than 0, since one is red', 0.8, function () {
   if (!T.run || !fs.existsSync(path.join(T.run, TESTALL))) return false;
-  T.both = spawnSync(process.execPath, [TESTALL, GREEN, RED], { cwd: T.run, encoding: 'utf8', timeout: 280000 });
+  T.both = spawnSync(process.execPath, S.requireScript('spirit/path/script.js').startArgs(TESTALL, [GREEN, RED]), { cwd: T.run, encoding: 'utf8', timeout: 280000 });
   return (T.both.status !== null && T.both.status !== 0) || false;
 }, test.limit.long, { why: 'it runs testAll on two suites as a process' });
 test.run('testAll given the holding one alone exits 0', 0.8, function () {
   if (!T.both) return false;
-  T.alone = spawnSync(process.execPath, [TESTALL, GREEN], { cwd: T.run, encoding: 'utf8', timeout: 280000 });
+  T.alone = spawnSync(process.execPath, S.requireScript('spirit/path/script.js').startArgs(TESTALL, [GREEN]), { cwd: T.run, encoding: 'utf8', timeout: 280000 });
   return T.alone.status === 0 || false;
 }, test.limit.long, { why: 'it runs testAll on one suite as a process' });

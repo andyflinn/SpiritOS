@@ -92,7 +92,8 @@ function heard(m) {
   else res.end();
 }
 function startProxy() {
-  const child = childProcess.fork(path.join(held.node.rootDir, spirit.appParts('spirit/provider/proxy').script), [held.node.rootDir], { cwd: held.node.rootDir, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  const started = spirit.requireScript('spirit/path/script.js').startArgs(spirit.appParts('spirit/provider/proxy').script, [held.node.rootDir]);
+  const child = childProcess.fork(path.join(held.node.rootDir, started[0]), started.slice(1), { cwd: held.node.rootDir, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
   held.child = child;
   child.on('message', heard);
   const gone = function () {

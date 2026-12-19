@@ -1,11 +1,10 @@
 'use strict';
-require('../../../script.js');
 
 
 const path = require('path');
 const fs = require('fs');
 const PATH = spirit.requireScript('spirit/path/script.js');
-const { spawn, spawnSync } = require('child_process');
+const JOB = spirit.requireScript('spirit/job/run/script.js');
 
 const RUN = path.resolve(__dirname, '..', '..', '..', '..');
 const TEST_MODULE = 'spirit/testicle/testModule/script.js';
@@ -22,15 +21,11 @@ function plan(scripts) {
       return { suite: PATH.ownTestOf(s), files: [] };
     }).filter(function (r) { return fs.existsSync(path.join(RUN, r.suite)); });
   }
-  const out = spawnSync(process.execPath, [TEST_MODULE], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26, windowsHide: true });
-  if (out.status !== 0) throw new Error('testModule.js failed: ' + String(out.stderr || '').trim());
   const bySuite = new Map();
-  String(out.stdout || '').split(/\r?\n/).forEach(function (line) {
-    const parts = line.trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return;
-    const r = bySuite.get(parts[0]) || { suite: parts[0], files: [] };
-    if (parts[1]) r.files.push(parts[1]);
-    bySuite.set(parts[0], r);
+  spirit.requireScript(TEST_MODULE).testsFor('').forEach(function (t) {
+    const r = bySuite.get(t.test) || { suite: t.test, files: [] };
+    if (t.file) r.files.push(t.file);
+    bySuite.set(t.test, r);
   });
   return Array.from(bySuite.values());
 }
@@ -41,14 +36,12 @@ function needsWorld(r, root) {
 
 function world() {
   return new Promise(function (resolve) {
-    const kid = spawn(process.execPath, [WORLD_TOOL, '--world'], { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
-    let out = '';
+    const kid = JOB.run({ job: 'spirit.app.testicle.testAll', command: process.execPath, args: PATH.startArgs(WORLD_TOOL, ['--world']), cwd: RUN });
     let said = false;
     const say = function (env) { if (said) return; said = true; clearTimeout(t); resolve({ kid: kid, env: env }); };
     const t = setTimeout(function () { say({}); }, WORLD_WAIT_MS);
-    kid.stdout.on('data', function (d) {
-      out += d;
-      const m = /@@WORLD (.*)\r?\n/.exec(out);
+    kid.onLine(function (line) {
+      const m = /^@@WORLD (.*)$/.exec(line);
       if (!m) return;
       let w = null; try { w = JSON.parse(m[1]); } catch (e) { w = null; }
       const env = {};
@@ -57,18 +50,14 @@ function world() {
       if (w && w.ask) env.SPIRIT_WORLD_ASK = w.ask;
       say(env);
     });
-    kid.on('error', function () { say({}); });
-    kid.on('exit', function () { say({}); });
+    kid.done.then(function () { say({}); });
   });
 }
 
 function runOne(r, env) {
   return new Promise(function (resolve) {
-    const kid = spawn(process.execPath, [r.suite].concat(r.files), { cwd: RUN, env: Object.assign({}, process.env, env, { SPIRIT_NO_TESTICLE: '1' }), stdio: 'ignore', windowsHide: true });
-    const t = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, SUITE_LIMIT_MS);
-    const end = function (code) { clearTimeout(t); resolve(code === 0); };
-    kid.on('error', function () { end(1); });
-    kid.on('exit', end);
+    const kid = JOB.run({ job: 'spirit.app.testicle.testAll', command: process.execPath, args: PATH.startArgs(r.suite, r.files), cwd: RUN, env: Object.assign({}, process.env, env, { SPIRIT_NO_TESTICLE: '1' }), limitMs: SUITE_LIMIT_MS });
+    kid.done.then(function (d) { resolve(d.exitCode === 0); });
   });
 }
 
@@ -83,9 +72,7 @@ async function main() {
       console.log((ok ? '✅ ' : '❌ ') + r.suite + (r.files.length ? ' (' + r.files.length + ' file' + (r.files.length === 1 ? '' : 's') + ')' : ''));
     }
   } finally {
-    if (w.kid && w.kid.exitCode === null) {
-      await new Promise(function (r) { w.kid.once('exit', r); setTimeout(r, 15000); try { w.kid.stdin.end(); } catch (e) { r(); } });
-    }
+    if (w.kid) await new Promise(function (r) { w.kid.done.then(r); setTimeout(r, 15000); w.kid.closeInput(); });
   }
   console.log('testAll: ' + runs.length + ' suites, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);
@@ -93,4 +80,4 @@ async function main() {
 
 module.exports = { needsWorld: needsWorld };
 
-if (require.main === module) main().catch(function (e) { console.error('testAll: ' + ((e && e.stack) || e)); process.exit(1); });
+if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/app/testicle/testAll/script.js')) main().catch(function (e) { console.error('testAll: ' + ((e && e.stack) || e)); process.exit(1); });

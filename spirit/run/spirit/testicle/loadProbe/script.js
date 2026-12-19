@@ -66,10 +66,7 @@ function spawned(run, o) {
   return new Promise(function (resolve) {
     const beside = function () { try { return fs.readdirSync(run).filter(function (n) { return n !== 'spirit'; }); } catch (e) { return null; } };
     const runBefore = beside();
-    const source = 'const before = { g0: Object.getOwnPropertyNames(globalThis), p0: Object.getOwnPropertyNames(process), spirit: null, errText: "" };' +
-      'try { before.spirit = require(require("path").join(process.cwd(), "spirit", "script.js")); } catch (e) { before.errText = String(e && e.message || e); }' +
-      '(' + measure.toString() + ')(' + JSON.stringify(o) + ', null, before).then(function () { process.exit(0); }, function () { process.exit(0); });';
-    const kid = spawn(process.execPath, ['-e', source], { cwd: run, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/loadProbe/script.js', [JSON.stringify(o)]), { cwd: run, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     let out = '';
     kid.stdout.on('data', function (d) { out += d; });
     kid.stderr.on('data', function (d) { out += d; });
@@ -92,3 +89,10 @@ function spawned(run, o) {
 }
 
 module.exports = { askOf: askOf, measure: measure, spawned: spawned, placeKeys: placeKeys };
+
+if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/loadProbe/script.js')) {
+  const before = { g0: Object.getOwnPropertyNames(globalThis), p0: Object.getOwnPropertyNames(process), spirit: globalThis.spirit, errText: '' };
+  let o = {};
+  try { o = JSON.parse(process.argv[2] || '{}'); } catch (e) { before.errText = String(e && e.message || e); }
+  measure(o, null, before).then(function () { process.exit(0); }, function () { process.exit(0); });
+}

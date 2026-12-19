@@ -14,9 +14,10 @@ test.after(function () { return until(function () { try { fs.rmSync(tempFolder.p
 let J = null;
 const alive = function (pid) { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-const suite = function (name, body) { fs.writeFileSync(path.join(ROOT, name), body); return name; };
+const suite = function (name, body) { fs.mkdirSync(path.dirname(path.join(ROOT, name)), { recursive: true }); fs.writeFileSync(path.join(ROOT, name), body); return name; };
 const start = function (name, extra) { return J.start(Object.assign({ suite: name, cwd: ROOT }, extra || {})); };
 
+suite(LOADER.requireScript('spirit/path/script.js').STARTERS[0], "'use strict';\nprocess.argv.splice(1, 2);\nrequire(require('path').join(" + JSON.stringify(ROOT) + ", process.argv[1]));\n");
 suite('green.js', "console.log('one'); console.log('two'); process.exit(0);\n");
 suite('red.js', "console.log('before'); process.exit(3);\n");
 suite('hang.js', "console.log('up'); setInterval(function () {}, 1000);\n");

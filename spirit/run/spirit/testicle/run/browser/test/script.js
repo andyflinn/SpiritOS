@@ -101,7 +101,7 @@ function plainEnv() {
 }
 function worldUp(ms) {
   return new Promise(function (resolve) {
-    const kid = spawn(process.execPath, ['spirit/testicle/headLessChrome/script.js', '--world'], { cwd: NONE.RUN, env: plainEnv(), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), { cwd: NONE.RUN, env: plainEnv(), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
     let text = '';
     let said = false;
     const say = function (w) { if (said) return; said = true; clearTimeout(late); resolve({ kid: kid, world: w }); };
@@ -113,7 +113,7 @@ function worldUp(ms) {
 function runnerWatched(scripts, w, ms) {
   return new Promise(function (resolve) {
     const env = Object.assign(plainEnv(), { SPIRIT_MOUNT_BASE: w.base, SPIRIT_MOUNT_RUN: w.run, SPIRIT_CHROME_PORT: w.chromePort });
-    const kid = spawn(process.execPath, ['spirit/testicle/run/browser/script.js'].concat(scripts), { cwd: NONE.RUN, env: env, stdio: 'ignore', windowsHide: true });
+    const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', scripts), { cwd: NONE.RUN, env: env, stdio: 'ignore', windowsHide: true });
     const seen = Object.create(null);
     let open = true;
     const look = function () { if (!open) return; processTreeOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 50); };
@@ -127,7 +127,7 @@ function runnerWatched(scripts, w, ms) {
       const args = Object.keys(seen).map(function (pid) { return seen[pid]; });
       resolve({
         cut: cut,
-        nodes: args.filter(function (a) { return /spirit[\\/]server[\\/]script\.js/.test(a) && !/ --app /.test(a); }).length,
+        nodes: args.filter(function (a) { return SPIRIT.requireScript('spirit/path/script.js').startsNode(a); }).length,
         chromes: args.filter(function (a) { return /--remote-debugging-port/.test(a) && !/--type=/.test(a); }).length,
       });
     });

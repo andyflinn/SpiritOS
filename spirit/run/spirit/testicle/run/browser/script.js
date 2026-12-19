@@ -1,5 +1,5 @@
 'use strict';
-const SPIRIT = require('../../../script.js');
+const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const NONE = SPIRIT.requireScript('spirit/testicle/run/none/script.js');
@@ -83,4 +83,4 @@ async function main(argv, opts) {
 
 module.exports = { main: main, serversFor: serversFor, bootNode: bootNode, bootChrome: bootChrome };
 
-if (require.main === module) main(process.argv.slice(2));
+if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/run/browser/script.js')) main(process.argv.slice(2));

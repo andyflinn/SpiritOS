@@ -84,7 +84,7 @@ function classify(run, scripts) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
-    const kid = spawn(process.execPath, [path.join(run, SUBJECT)].concat(scripts), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true });
+    const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true });
     let out = '';
     kid.stdout.on('data', function (c) { out += c; });
     kid.stderr.on('data', function (c) { out += c; });
@@ -278,7 +278,7 @@ function classifyWatched(run, scripts, ms) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
-    const kid = spawn(process.execPath, [path.join(run, SUBJECT)].concat(scripts), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true });
+    const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true });
     const seen = Object.create(null);
     let out = '';
     let open = true;
@@ -294,7 +294,7 @@ function classifyWatched(run, scripts, ms) {
       const args = Object.keys(seen).map(function (pid) { return seen[pid]; });
       const dirs = Object.create(null);
       args.filter(function (a) { return /--remote-debugging-port/.test(a) && !/--type=/.test(a); }).forEach(function (a) { const m = /--user-data-dir=("[^"]+"|\S+)/.exec(a); dirs[m ? m[1] : a] = true; });
-      const nodes = Object.keys(seen).filter(function (pid) { return /spirit[\\/]server[\\/]script\.js/.test(seen[pid]) && !/ --app /.test(seen[pid]); });
+      const nodes = Object.keys(seen).filter(function (pid) { return SPIRIT.requireScript('spirit/path/script.js').startsNode(seen[pid]); });
       resolve({ out: out, chromes: Object.keys(dirs).length, nodes: nodes.length });
     });
   });

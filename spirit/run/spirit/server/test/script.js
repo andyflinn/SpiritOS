@@ -72,6 +72,58 @@ test.run('--no-debug is a known option: the launcher accepts it, and --help name
   const out = require('child_process').spawnSync(process.execPath, ['spirit/server/script.js', '--help'], { cwd: RUN, encoding: 'utf8', timeout: 30000 });
   return (out.status === 0 && /--no-debug/.test(String(out.stdout) + String(out.stderr))) || false;
 }, test.limit.slow, { why: 'it starts the launcher for its help text' });
+const runWith = function (args) { return require('child_process').spawnSync(process.execPath, ['spirit/server/script.js'].concat(args), { cwd: RUN, encoding: 'utf8', timeout: 60000, env: Object.assign({}, process.env, { SPIRIT_NO_TESTICLE: '1' }) }); };
+test.run('--run starts the script after it with the spirit object loaded, as the script --run started, its arguments after it', 0.6, function () {
+  const out = runWith(['--run', 'spirit/testicle/testModule/script.js', 'spirit/path/script.js']);
+  return (out.status === 0 && String(out.stdout).split('\n').indexOf('spirit/path/test/script.js') !== -1) || false;
+}, test.limit.slow, { why: 'it starts the server script with --run as a process' });
+test.run('--run with no script after it stops with the reason and a code that is not 0', 0.6, function () {
+  const out = runWith(['--run']);
+  return (out.status !== 0 && out.status !== null && /--run needs the script after it/.test(String(out.stderr))) || false;
+}, test.limit.slow, { why: 'it starts the server script with --run as a process' });
+test.run('--run with a script spirit.requireScript refuses stops with its reason and a code that is not 0', 0.6, function () {
+  const relative = runWith(['--run', '../zz/script.js']);
+  const missing = runWith(['--run', 'spirit/zzNoSuchScript/script.js']);
+  return (relative.status !== 0 && relative.status !== null && /could not be run: .*no full spirit path/.test(String(relative.stderr)) &&
+    missing.status !== 0 && missing.status !== null && /could not be run: .*is not there/.test(String(missing.stderr))) || false;
+}, test.limit.slow, { why: 'it starts the server script with --run as a process' });
+const RUN_TREE = {};
+const runTree = function () {
+  if (RUN_TREE.run) return RUN_TREE.run;
+  const T = S.requireScript('spirit/tempFolder/script.js').tempFolder;
+  const run = RUN_TREE.run = path.join(T('spirit/server/test/runTree'), 'spirit', 'run');
+  test.after(function () { try { fs.rmSync(T.path('spirit/server/test/runTree'), { recursive: true, force: true }); } catch (e) {  } });
+  const copy = function (rel) {
+    fs.readdirSync(path.join(RUN, rel), { withFileTypes: true }).forEach(function (e) {
+      const r = path.join(rel, e.name);
+      if (e.isDirectory()) { if (['state', 'test', 'temp'].indexOf(e.name) === -1) copy(r); return; }
+      if (!e.isFile()) return;
+      fs.mkdirSync(path.join(run, rel), { recursive: true });
+      fs.copyFileSync(path.join(RUN, r), path.join(run, r));
+    });
+  };
+  copy('spirit');
+  fs.mkdirSync(path.join(run, 'spirit', 'zzRan'), { recursive: true });
+  fs.writeFileSync(path.join(run, 'spirit', 'zzRan', 'script.js'), "console.log('zzRan ' + process.argv.slice(1).join(' '));\n");
+  fs.mkdirSync(path.join(run, 'spirit', 'zzAsks'), { recursive: true });
+  fs.writeFileSync(path.join(run, 'spirit', 'zzAsks', 'script.js'), "const m = spirit.requireScript('spirit/server/script.js');\nconsole.log('zzAsks ' + Object.keys(m).length + ' ' + typeof m.readBody);\n");
+  return run;
+};
+const runIn = function (run, args) { return require('child_process').spawnSync(process.execPath, ['spirit/server/script.js', '--run'].concat(args), { cwd: run, encoding: 'utf8', timeout: 60000, env: Object.assign({}, process.env, { SPIRIT_NO_TESTICLE: '1' }) }); };
+test.run('--run writes nothing of a node into the run folder: no spirit/state, no identity, and the script still runs', 0.6, function () {
+  const run = runTree();
+  const out = runIn(run, ['spirit/zzRan/script.js', 'a']);
+  return (out.status === 0 && String(out.stdout).indexOf('zzRan spirit/zzRan/script.js a') !== -1 && !fs.existsSync(path.join(run, 'spirit', 'state'))) || false;
+}, test.limit.slow, { why: 'it copies the product tree and starts the server script with --run as a process' });
+test.run('a script --run starts that asks for spirit/server/script.js gets its whole interface, readBody among it', 0.6, function () {
+  const out = runIn(runTree(), ['spirit/zzAsks/script.js']);
+  const m = /zzAsks (\d+) (\w+)/.exec(String(out.stdout));
+  return (out.status === 0 && !!m && Number(m[1]) > 10 && m[2] === 'function') || false;
+}, test.limit.slow, { why: 'it copies the product tree and starts the server script with --run as a process' });
+test.run('--run stands first: after another word it is refused', 0.6, function () {
+  const out = runWith(['--port', '1', '--run', 'spirit/path/script.js']);
+  return (out.status !== 0 && out.status !== null && /--run stands first/.test(String(out.stderr))) || false;
+}, test.limit.slow, { why: 'it starts the server script as a process' });
 test.run('the launcher refuses a mode it does not know: it exits, with a code that is not 0, and serves nothing', 0.8, async function () {
   const l = await launchOnCommon(['--zznosuchmode']);
   if (!l) return false;

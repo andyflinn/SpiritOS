@@ -1,7 +1,7 @@
 'use strict';
 
 
-const SPIRIT = require('../../script.js');
+const SPIRIT = spirit;
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
@@ -468,7 +468,7 @@ function runAsPage(file, context, src) {
 function standInText(answers) {
   const verbs = answers && typeof answers === 'object' ? answers : {};
   return "'use strict';\n// A STAND-IN, written by spirit/testicle/headLessChrome/script.js standIn for a test: it serves fixed answers and publishes nothing.\n" +
-    "require('../../../script.js');\nconst ANSWERS = " + JSON.stringify(verbs) + ";\nconst served = {};\n" +
+    "const ANSWERS = " + JSON.stringify(verbs) + ";\nconst served = {};\n" +
     "Object.keys(ANSWERS).forEach(function (v) { served[v] = { request: {}, reply: ANSWERS[v], accepts: function (a) { return a !== null && typeof a === 'object'; }, handler: function () { return ANSWERS[v]; } }; });\n" +
     "spirit.requireScript('spirit/server/app/script.js').serve(served);\n";
 }
@@ -517,7 +517,7 @@ function publisher(node, appId) {
 
 module.exports = { standInOn: standInOn, takeNode: takeNode, providedNode: providedNode, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
 
-if (require.main === module && process.argv.indexOf('--world') !== -1) {
+if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/headLessChrome/script.js') && process.argv.indexOf('--world') !== -1) {
   (async function () {
     const both = await Promise.all([scratchNode({}), findChrome() ? browserJob.ensure().then(null, function () { return null; }) : Promise.resolve(null)]);
     const node = both[0], chrome = both[1];

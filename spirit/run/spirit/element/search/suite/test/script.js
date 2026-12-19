@@ -50,7 +50,7 @@ async function call(base, verb, args) {
   }
 }
 function generalFor(run, name) {
-  return execFileSync(process.execPath, [path.join(run, 'spirit', 'testicle', 'testModule', 'script.js')], { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
+  return execFileSync(process.execPath, S.requireScript('spirit/path/script.js').startArgs('spirit/testicle/testModule/script.js'), { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
     .map(function (l) { return l.split(' '); }).filter(function (p) { return p[1] === name && /^spirit\/testicle\/run\//.test(p[0]); }).map(function (p) { return p[0]; })[0] || '';
 }
 function base(p) { return p.slice(p.lastIndexOf('/') + 1); }

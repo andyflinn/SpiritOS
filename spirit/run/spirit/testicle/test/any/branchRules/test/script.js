@@ -181,7 +181,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     delete env.SPIRIT_WORLD_ASK;
     H.out = await new Promise(function (resolve) {
-      const kid = require('child_process').spawn(process.execPath, [RUNNER()].concat(SCRIPTS), { cwd: COPY.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+      const kid = require('child_process').spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', SCRIPTS), { cwd: COPY.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
       let out = '';
       kid.stdout.on('data', function (d) { out += d; });
       kid.stderr.on('data', function (d) { out += d; });
@@ -222,7 +222,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     delete env.SPIRIT_WORLD_ASK;
     const out = await new Promise(function (resolve) {
-      const kid = require('child_process').spawn(process.execPath, [path.join(COPY2.run, 'spirit', 'testicle', 'run', 'node', 'script.js'), 'spirit/zznewshape/script.js'], { cwd: COPY2.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+      const kid = require('child_process').spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', ['spirit/zznewshape/script.js']), { cwd: COPY2.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
       let o = '';
       kid.stdout.on('data', function (d) { o += d; });
       kid.stderr.on('data', function (d) { o += d; });
@@ -238,7 +238,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     delete env.SPIRIT_WORLD_ASK;
     return new Promise(function (resolve) {
-      const kid = require('child_process').spawn(process.execPath, [path.join(copyRun, 'spirit', 'testicle', 'run', 'node', 'script.js'), 'spirit/zznewshape/script.js'], { cwd: copyRun, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+      const kid = require('child_process').spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', ['spirit/zznewshape/script.js']), { cwd: copyRun, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
       let o = '';
       kid.stdout.on('data', function (d) { o += d; });
       kid.stderr.on('data', function (d) { o += d; });

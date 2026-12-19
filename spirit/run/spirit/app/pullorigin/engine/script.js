@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 const spiritTime = spirit.requireScript('spirit/time/script.js');
 
 
@@ -89,7 +88,7 @@ function pullorigin(opts) {
 
 module.exports = { pullorigin: pullorigin };
 
-if (require.main === module) {
+if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/app/pullorigin/engine/script.js')) {
   const args = (function () { try { return JSON.parse(process.argv[2] || '{}'); } catch (e) { return {}; } })();
   if (!args.repo) args.repo = (git(['rev-parse', '--show-toplevel'], __dirname).stdout || '').trim();
   pullorigin(args).then(function (r) {

@@ -96,7 +96,7 @@ test.run('the general test runs on six elements with the hung script among them,
   if (!SCR.node || !SCR.node.up) return false;
   return onStub(async function () {
   W.startAt = Date.now();
-  const kid = spawn(process.execPath, [SCR.subject].concat(list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser' }) });
+  const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser' }) });
   kid.stdout.on('data', function (d) { W.out += d; });
   kid.stderr.on('data', function (d) { W.out += d; });
   let ended = false;
@@ -166,7 +166,7 @@ function ranOn(rel) {
   return onStub(function () {
     return new Promise(function (r) {
       let out = '';
-      const kid = spawn(process.execPath, [SCR.subject, rel], { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv() });
+      const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', [rel]), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv() });
       kid.stdout.on('data', function (d) { out += d; });
       kid.stderr.on('data', function (d) { out += d; });
       kid.on('close', function () { r(out); });

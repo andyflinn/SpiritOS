@@ -1,10 +1,10 @@
 'use strict';
-const SPIRIT = require('../../script.js');
+const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { Worker } = require('worker_threads');
-const AS_COMMAND = require.main === module;
+const AS_COMMAND = spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/scriptClassify/script.js');
 const test = AS_COMMAND ? SPIRIT.requireScript('spirit/testicle/testReport/script.js') : null;
 const { until, freePort, findChrome, providedPage, WAIT } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const BROWSER_JOB = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
@@ -37,7 +37,7 @@ function loadOnNode(run, rel) {
       fs.mkdirSync(state, { recursive: true });
       given = ['--state', state, '--pipe', process.platform === 'win32' ? '\\\\.\\pipe\\spirit-classify-' + process.pid : path.join(state, 'classify.sock')];
     } catch (e) { given = []; }
-    try { w = new Worker(path.join(run, NODE_LOAD), { workerData: { rel: rel }, argv: given, stdout: true, stderr: true }); } catch (e) { return resolve({ err: String(e && e.message || e) }); }
+    try { const a = PATH.startArgs(NODE_LOAD, given); w = new Worker(path.join(run, a[0]), { workerData: { rel: rel }, argv: a.slice(1), stdout: true, stderr: true }); } catch (e) { return resolve({ err: String(e && e.message || e) }); }
     w.stdout.resume(); w.stderr.resume();
     let told = null;
     let done = false;

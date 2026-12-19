@@ -1,5 +1,4 @@
 'use strict';
-require('../../script.js');
 const path = require('path');
 const http = require('http');
 const https = require('https');
@@ -121,7 +120,7 @@ function proxy(rootDir, send) {
 
 module.exports = { proxy: proxy };
 
-if (require.main === module) {
+if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/provider/proxy/script.js')) {
   const p = proxy(process.argv[2] || RUN_ROOT, function (m) { try { process.send(m); } catch (e) {  } });
   process.on('message', function (m) { p.take(m); });
   process.on('disconnect', function () { process.exit(0); });

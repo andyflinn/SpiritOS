@@ -9,6 +9,7 @@ const path = require('path');
 const { spawnSync, spawn } = require('child_process');
 const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 const test = SP.requireScript('spirit/testicle/testReport/script.js');
+const STARTS = SP.requireScript('spirit/path/script.js');
 const tempFolder = SP.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/testicle/job/publishdata/test/publishdata/' + name + tempAsked); }
@@ -29,7 +30,7 @@ test.run('run with no argument, publishdata does not stop at its usage', 0.2, as
   try {
     const env = Object.assign({}, process.env, { SPIRIT_CALLBACK_URL: 'http://localhost:' + port + '/spirit' });
     delete env.SPIRIT_JOB_ID;
-    const r = spawnSync(process.execPath, [FILE], { cwd: tmp, env: env, encoding: 'utf8', timeout: 30000 });
+    const r = spawnSync(process.execPath, [path.join(RUN, PD_STARTED[0])].concat(PD_STARTED.slice(1)), { cwd: tmp, env: env, encoding: 'utf8', timeout: 30000 });
     W.said = String(r.stdout || '') + String(r.stderr || '');
     W.status = r.status;
     return (r.status !== 2 && !/usage:/.test(W.said)) ? true : false;
@@ -82,6 +83,8 @@ const TREE_RUN = path.join(TREE, 'spirit', 'run');
 const MODE_FILE = path.join(TREE_RUN, 'spirit', 'state', 'job', 'publishdata', 'mode.json');
 const PD_FILE = path.join(TREE_RUN, 'spirit', 'app', 'testicle', 'job', 'publishdata', 'cgi', 'script.js');
 const PLANTED_SPIRIT = path.join(TREE_RUN, 'spirit', 'script.js');
+const PD_STARTED = STARTS.startArgs('spirit/app/testicle/job/publishdata/cgi/script.js');
+const PLANTED_STARTER = path.join(TREE_RUN, PD_STARTED[0]);
 const PLANTED_DB = path.join(TREE_RUN, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db');
 const NODE_RUN = 'spirit/testicle/run/node/script.js', NONE_RUN = 'spirit/testicle/run/none/script.js';
 const ZA = 'spirit/zzA/script.js', ZB = 'spirit/zzB/script.js';
@@ -112,6 +115,8 @@ function plantTree() {
   const TIMES_REL = path.join('spirit', 'app', 'testicle', 'job', 'publishdata', 'times', 'script.js');
   if (fs.existsSync(path.join(RUN, TIMES_REL))) { fs.mkdirSync(path.dirname(path.join(TREE_RUN, TIMES_REL)), { recursive: true }); fs.copyFileSync(path.join(RUN, TIMES_REL), path.join(TREE_RUN, TIMES_REL)); }
   fs.writeFileSync(PLANTED_SPIRIT, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\n");
+  fs.mkdirSync(path.dirname(PLANTED_STARTER), { recursive: true });
+  fs.writeFileSync(PLANTED_STARTER, "'use strict';\nrequire(" + JSON.stringify(PLANTED_SPIRIT) + ");\nprocess.argv.splice(1, 2);\nrequire(require('path').join(" + JSON.stringify(TREE_RUN) + ", process.argv[1]));\n");
   fs.mkdirSync(path.dirname(PLANTED_DB), { recursive: true });
   const db = new DatabaseSync(PLANTED_DB);
   db.exec("CREATE TABLE suite (script TEXT NOT NULL, suite TEXT NOT NULL, test INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, hash TEXT NOT NULL DEFAULT '', outcome TEXT NOT NULL DEFAULT '', changed INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT '', ms INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (script, suite))");
@@ -180,7 +185,7 @@ const STUB = [
   "Module._load = function (request, parent) {",
   "  const got = realLoad.apply(this, arguments);",
   "  let file = ''; try { file = Module._resolveFilename(request, parent); } catch (e) { file = ''; }",
-  "  if (!laid && (file === SPIRIT_JS || file === " + JSON.stringify(PLANTED_SPIRIT) + ") && parent && /publishdata[\\\\/]cgi[\\\\/]script\\.js$/.test(parent.filename) && globalThis.spirit) {",
+  "  if (!laid && (file === SPIRIT_JS || file === " + JSON.stringify(PLANTED_SPIRIT) + ") && globalThis.spirit) {",
   "    laid = true;",
   "    const s = globalThis.spirit;",
   "    const real = s.requireScript;",
@@ -203,7 +208,7 @@ const STUB = [
 async function publish(cwd, args, extraEnv) {
   try { fs.unlinkSync(LOG); } catch (e) {  }
   const ownWorld = function () { const e = Object.assign({}, process.env, { PD_LOG: LOG }, extraEnv || {}); delete e.DEBUG; delete e.SPIRIT_CALLBACK_URL; delete e.SPIRIT_JOB_ID; return e; };
-  const r = await new Promise(function (resolve) { const kid = spawn(process.execPath, ['-r', PRELOAD, PD_FILE].concat(args), { cwd: cwd, windowsHide: true, env: ownWorld() }); let out = ''; let err = ''; let killed = false; kid.stdout.setEncoding('utf8'); kid.stderr.setEncoding('utf8'); kid.stdout.on('data', function (d) { out += d; }); kid.stderr.on('data', function (d) { err += d; }); const cap = setTimeout(function () { killed = true; try { kid.kill('SIGTERM'); } catch (e) {  } }, 280000); kid.on('error', function () {  }); kid.on('close', function (code) { clearTimeout(cap); resolve({ status: killed ? null : code, stdout: out, stderr: err }); }); });
+  const r = await new Promise(function (resolve) { const kid = spawn(process.execPath, ['-r', PRELOAD, PLANTED_STARTER].concat(PD_STARTED.slice(1), args), { cwd: cwd, windowsHide: true, env: ownWorld() }); let out = ''; let err = ''; let killed = false; kid.stdout.setEncoding('utf8'); kid.stderr.setEncoding('utf8'); kid.stdout.on('data', function (d) { out += d; }); kid.stderr.on('data', function (d) { err += d; }); const cap = setTimeout(function () { killed = true; try { kid.kill('SIGTERM'); } catch (e) {  } }, 280000); kid.on('error', function () {  }); kid.on('close', function (code) { clearTimeout(cap); resolve({ status: killed ? null : code, stdout: out, stderr: err }); }); });
   let asks = [];
   try { asks = fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map(function (l) { return JSON.parse(l); }); } catch (e) { asks = []; }
   return { status: r.status, out: String(r.stdout || '').trim(), err: String(r.stderr || '').trim(), all: asks, asks: asks.filter(function (a) { return a.verb; }), required: asks.filter(function (a) { return a.require; }), progress: asks.filter(function (a) { return a.progress; }).map(function (a) { return a.progress; }), jobs: asks.filter(function (a) { return a.job; }).map(function (a) { return a.job; }), joblogs: asks.filter(function (a) { return typeof a.joblog === 'string'; }).map(function (a) { return a.joblog; }) };

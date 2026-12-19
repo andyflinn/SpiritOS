@@ -1,5 +1,5 @@
 'use strict';
-const SPIRIT = require('../../../script.js');
+const SPIRIT = spirit;
 const NONE = SPIRIT.requireScript('spirit/testicle/run/none/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPORTER = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -34,4 +34,4 @@ async function main(argv, opts) {
 
 module.exports = { main: main, bootNode: bootNode, letGo: letGo };
 
-if (require.main === module) main(process.argv.slice(2));
+if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/run/node/script.js')) main(process.argv.slice(2));

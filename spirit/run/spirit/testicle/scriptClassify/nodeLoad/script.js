@@ -1,5 +1,5 @@
 'use strict';
-const SPIRIT = require('../../../script.js');
+const SPIRIT = spirit;
 const { isMainThread, parentPort, workerData } = require('worker_threads');
 
 function load(rel, tell) {
@@ -18,7 +18,7 @@ function load(rel, tell) {
 
 module.exports = { load: load };
 
-if (!isMainThread && require.main === module && workerData && typeof workerData.rel === 'string') {
+if (!isMainThread && spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/scriptClassify/nodeLoad/script.js') && workerData && typeof workerData.rel === 'string') {
   process.on('uncaughtException', function (e) { try { parentPort.postMessage({ err: String(e && e.message || e) }); } catch (r) {  } process.exit(0); });
   load(workerData.rel);
 }

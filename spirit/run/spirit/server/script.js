@@ -1,6 +1,7 @@
 'use strict';
 require('../script.js');
 if (require.main === module && process.argv.slice(2).indexOf('--relay') !== -1) spirit.IS_RELAY = true;
+if (require.main === module && process.argv[2] === '--run') return runScript(process.argv[3]);
 const spiritTime = spirit.requireScript('spirit/time/script.js');
 
 
@@ -438,7 +439,7 @@ const sendMail = spirit.IS_RELAY && RUNS_NODE ? spirit.requireScript('spirit/sen
 const providerServer = !spirit.IS_RELAY && RUNS_NODE ? spirit.requireScript('spirit/provider/server/script.js') : null;
 const memberBundle = spirit.IS_RELAY && RUNS_NODE ? spirit.requireScript('spirit/relay/server/script.js').MEMBER : [];
 
-const MODES = ['--node', '--relay', '--app'];
+const MODES = ['--node', '--relay', '--app', '--run'];
 const OPTIONS = ['--port', '--email', '--help', '-h', '--ram', '--disc', '--no-debug'];
 
 function refuse(why) {
@@ -456,12 +457,22 @@ function launch() {
   } else {
     const modes = args.filter(function (a) { return MODES.indexOf(a) !== -1; });
     if (modes.length > 1) refuse('one mode only, not ' + modes.join(' and '));
-    if (modes[0] === '--app') refuse('--app stands first, the script after it');
+    if (modes[0] === '--app' || modes[0] === '--run') refuse(modes[0] + ' stands first, the script after it');
     const unknown = args.filter(function (a) { return /^-/.test(a) && MODES.indexOf(a) === -1 && OPTIONS.indexOf(a.split('=')[0]) === -1; });
     if (unknown.length) refuse('no such mode or option: ' + unknown.join(' '));
     if (modes.length) process.argv.splice(2 + args.indexOf(modes[0]), 1);
     startNode();
   }
+}
+
+function runScript(script) {
+  if (!script) { console.error('spirit/server/script.js: --run needs the script after it.'); process.exit(2); }
+  process.argv.splice(1, 2);
+  delete require.cache[__filename];
+  const stop = function (e) { console.error('spirit/server/script.js: ' + script + ' could not be run: ' + String((e && e.message) || e)); process.exit(2); };
+  let got = null;
+  try { got = spirit.requireScript(script); } catch (e) { stop(e); return; }
+  Promise.resolve(got).then(null, stop);
 }
 
 function startNode() {

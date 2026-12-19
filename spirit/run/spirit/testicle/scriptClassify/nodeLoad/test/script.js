@@ -19,16 +19,21 @@ function plantedTree() {
   fs.copyFileSync(path.join(RUN, ...SUBJECT.split('/')), copy);
   fs.writeFileSync(path.join(run, 'spirit', 'script.js'), "'use strict';\nmodule.exports = { requireScript: function (p) { return require(require('path').join(__dirname, '..', p)); } };\n");
   fs.writeFileSync(path.join(run, THROWS), "'use strict';\nthrow new Error('zz thrown on load');\n");
-  return copy;
+  fs.mkdirSync(path.join(run, 'spirit', 'path'), { recursive: true });
+  fs.copyFileSync(path.join(RUN, 'spirit', 'path', 'script.js'), path.join(run, 'spirit', 'path', 'script.js'));
+  fs.mkdirSync(path.join(run, 'spirit', 'server'), { recursive: true });
+  fs.writeFileSync(path.join(run, 'spirit', 'server', 'script.js'), "'use strict';\nconst at = " + JSON.stringify(run) + ";\nglobal.spirit = { requireScript: function (p) { return require(require('path').join(at, p)); } };\nprocess.argv.splice(1, 2);\nglobal.spirit.requireScript(process.argv[1]);\n");
+  return run;
 }
 
 const listening = process.listenerCount('uncaughtException');
 const NODE_LOAD = SPIRIT.requireScript(SUBJECT);
 
-function inWorker(rel, ms, main) {
+function inWorker(rel, ms, root) {
   return new Promise(function (resolve) {
     let w = null;
-    try { w = new Worker(main || path.join(RUN, SUBJECT), { workerData: { rel: rel }, stdout: true, stderr: true }); } catch (e) { return resolve(null); }
+    const started = SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT);
+    try { w = new Worker(path.join(root || RUN, started[0]), { workerData: { rel: rel }, argv: started.slice(1), stdout: true, stderr: true }); } catch (e) { return resolve(null); }
     w.stdout.resume(); w.stderr.resume();
     let told = null;
     const t = setTimeout(function () { w.terminate(); }, ms || 10000);
@@ -46,9 +51,9 @@ test.run('as a worker, a script that loads is told with no error and its exposed
   return (!!r && r.err === '' && Array.isArray(r.exposed) && r.requires === undefined) || false;
 }, test.limit.slow, { why: 'a worker of its own loads the spirit object and the script' });
 test.run('as a worker, a script that throws as it loads is told with its error', 0.4, async function () {
-  let main = '';
-  try { main = plantedTree(); } catch (e) { return false; }
-  const r = await inWorker(THROWS, 10000, main);
+  let root = '';
+  try { root = plantedTree(); } catch (e) { return false; }
+  const r = await inWorker(THROWS, 10000, root);
   return (!!r && /zz thrown on load/.test(String(r.err))) || false;
 }, test.limit.slow, { why: 'a worker of its own loads the spirit object and the script' });
 test.run('load answers what it told, to the hearer handed', 0.4, function () {

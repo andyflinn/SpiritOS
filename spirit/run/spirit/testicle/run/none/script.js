@@ -1,5 +1,5 @@
 'use strict';
-const SPIRIT = require('../../../script.js');
+const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 
@@ -167,7 +167,7 @@ function timed(boot, limitMs) {
 
 module.exports = { RUN: RUN, GENERAL: GENERAL, runRel: runRel, givenOf: givenOf, found: found, forbidsOf: forbidsOf, threw: threw, reporterFor: reporterFor, runModules: runModules, needed: needed, timed: timed, files: files, filesOf: filesOf };
 
-if (require.main === module) {
+if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/run/none/script.js')) {
   const list = found();
   const given = givenOf(process.argv.slice(2));
   runModules('none', list, given, { test: test, run: RUN, spirit: SPIRIT, node: { node: null }, forbids: forbidsOf(list) });

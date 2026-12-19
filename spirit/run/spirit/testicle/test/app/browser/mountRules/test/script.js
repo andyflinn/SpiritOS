@@ -123,7 +123,7 @@ test.run('the general test is run on six elements, the hang among them, and watc
   if (!SCR.node || !SCR.node.up) return false;
   return onStub(async function () {
   W.startAt = Date.now();
-  const kid = spawn(process.execPath, [SCR.subject].concat(list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
+  const kid = spawn(process.execPath, S.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
   kid.stdout.on('data', function (d) { W.out += d; });
   kid.stderr.on('data', function (d) { W.out += d; });
   let ended = false;

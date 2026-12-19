@@ -1,7 +1,7 @@
 'use strict';
 
 
-const S = require('../../script.js');
+const S = spirit;
 const fs = require('fs');
 const path = require('path');
 
@@ -95,6 +95,6 @@ function testsFor(file, opts) {
 
 module.exports = { testsFor: testsFor, branchesOf: branchesOf };
 
-if (require.main === module) {
+if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/testModule/script.js')) {
   testsFor(process.argv[2] || '').forEach(function (t) { console.log(t.file ? t.test + ' ' + t.file : t.test); });
 }

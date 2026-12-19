@@ -4,6 +4,7 @@
   var STATE_FOLDERS = ['state', 'app-state', '.git'];
   var TOOLS = ['spirit/testicle/testReport/script.js', 'spirit/testicle/testModule/script.js', 'spirit/testicle/headLessChrome/script.js'];
   var SPECIAL = ['spirit/testicle/scriptClassify/script.js'];
+  var STARTERS = ['spirit/server/script.js', 'spirit/console/script.js'];
   var STAND_IN = 'spirit/app/testicle/temp';
   var RUNNER = /^(?:spirit\/app\/testicle\/temp\/)?spirit\/testicle\/run\/([^/]+)\/script\.js$/;
   var UNDER_TEST = /(^|\/)test\//;
@@ -46,6 +47,19 @@
   function isRunner(p) { return runnerKind(p) !== ''; }
   function isTool(p) { return TOOLS.indexOf(slashed(p)) !== -1; }
   function isSpecial(p) { return SPECIAL.indexOf(slashed(p)) !== -1; }
+  function isStarter(p) { return STARTERS.indexOf(slashed(p)) !== -1; }
+  function startArgs(script, args) { return [STARTERS[0], '--run', slashed(script)].concat((args || []).map(String)); }
+  function startsNode(commandLine) {
+    var c = ' ' + slashed(commandLine) + ' ';
+    var at = c.indexOf(STARTERS[0] + ' ');
+    return at !== -1 && !/^\s*--(app|run)\s/.test(c.slice(at + STARTERS[0].length));
+  }
+  function isStarted(p) {
+    if (typeof process !== 'object' || !process || !Array.isArray(process.argv) || !p) return false;
+    var started = slashed(process.argv[1]);
+    if (started.indexOf(STAND_IN + '/') === 0) started = started.slice(STAND_IN.length + 1);
+    return started === slashed(p);
+  }
   function inRun(p) {
     var s = slashed(p);
     if (!s || s.charAt(0) === '/' || /^[A-Za-z]:/.test(s)) return false;
@@ -79,6 +93,7 @@
     STATE_FOLDERS: Object.freeze(STATE_FOLDERS.slice()),
     TOOLS: Object.freeze(TOOLS.slice()),
     SPECIAL: Object.freeze(SPECIAL.slice()),
+    STARTERS: Object.freeze(STARTERS.slice()),
     isVendored: isVendored,
     isStateFolder: isStateFolder,
     inStateFolder: inStateFolder,
@@ -94,6 +109,10 @@
     isRunner: isRunner,
     isTool: isTool,
     isSpecial: isSpecial,
+    isStarter: isStarter,
+    isStarted: isStarted,
+    startArgs: startArgs,
+    startsNode: startsNode,
     isProduction: isProduction,
     inRun: inRun,
     isScript: isScript,

@@ -9,6 +9,7 @@ const SPIRIT = require(path.join(RUN, 'spirit', 'script.js'));
 const REPO = path.resolve(RUN, '..', '..');
 const LAB_NODES = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES;
 const HELPER = path.join(RUN, 'spirit', 'testicle', 'headLessChrome', 'script.js');
+const LOAD_H = 'require(' + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + '); const H = spirit.requireScript("spirit/testicle/headLessChrome/script.js");';
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -18,7 +19,7 @@ const tempCopies = function () { try { return fs.readdirSync(os.tmpdir()).filter
 
 function ask(what, holdMs, plant, from) {
   const fromRun = from || RUN;
-  const code = 'const H = require(' + JSON.stringify(path.join(fromRun, 'spirit', 'testicle', 'headLessChrome', 'script.js')) + ');' +
+  const code = 'require(' + JSON.stringify(path.join(fromRun, 'spirit', 'script.js')) + '); const H = spirit.requireScript("spirit/testicle/headLessChrome/script.js");' +
     '(async function () { const n = await H.' + (what === 'relay' ? 'scratchRelay({ debug: true })' : 'scratchNode()') + ';' +
     ' const run = n.run || (n.root ? require("path").join(n.root, "spirit", "run") : "");' +
     (plant ? ' try { require("fs").mkdirSync(require("path").join(run, "spirit", "state"), { recursive: true }); require("fs").writeFileSync(require("path").join(run, "spirit", "state", ' + JSON.stringify(plant) + '), "left by a test"); } catch (e) {}' : '') +
@@ -105,7 +106,7 @@ test.run('lab holds six personal nodes, personal1 to personal6, and its two rela
   return (!!P && JSON.stringify(P.node) === JSON.stringify(PERSONAL) && JSON.stringify(P.relay) === JSON.stringify(['relay1', 'relay2'])) || false;
 }, test.limit.quick);
 function inChild(code, ms, env) {
-  const kid = spawn(process.execPath, ['-e', 'const H = require(' + JSON.stringify(HELPER) + ');' + code], { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, env || {}) });
+  const kid = spawn(process.execPath, ['-e', LOAD_H + code], { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, env || {}) });
   let out = '';
   kid.stdout.on('data', function (d) { out += d; });
   return within(new Promise(function (r) { kid.on('close', function () { const m = /@@(.*)/.exec(out); try { r(m ? JSON.parse(m[1]) : { error: true }); } catch (e) { r({ error: true }); } }); }), ms);
@@ -176,7 +177,7 @@ test.run('a node and a Chrome are ready to hand on', 0.2, async function () {
 test.after(async function () { try { if (HANDED.chrome && HANDED.chrome.close) HANDED.chrome.close(); } catch (e) {  } try { if (HANDED.node && HANDED.node.release) await HANDED.node.release(); } catch (e) {  } });
 test.run('handed a node and a Chrome, scratchNode and providedPage start neither, and answer the handed ones with the tree and servers', 0.4, async function () {
   if (!HANDED.node || !HANDED.node.up || !HANDED.chrome || HANDED.chrome.error) return false;
-  const code = 'const H = require(' + JSON.stringify(HELPER) + ');(async function () { const n = await H.scratchNode({ shared: true, servers: ["spirit.app.testicle"] });' +
+  const code = LOAD_H + '(async function () { const n = await H.scratchNode({ shared: true, servers: ["spirit.app.testicle"] });' +
     ' const p = await H.providedPage(H.findChrome());' +
     ' let served = false; for (let i = 0; i < 120 && !served; i++) { served = await fetch(n.base + "/spirit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ call: "spirit.verb", args: { branch: "spirit.app.testicle", which: "" } }) }).then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; }); if (!served) await H.sleep(250); }' +
     ' const title = p && p.evaluate ? await p.evaluate("1 + 1") : null;' +
@@ -213,7 +214,7 @@ test.run('handed a node and a Chrome, scratchNode and providedPage start neither
 const pageLeft = async function (end) {
   if (!HANDED.chrome || HANDED.chrome.error) return true;
   const mark = 'zzPage' + end + Date.now();
-  const code = 'const H = require(' + JSON.stringify(HELPER) + ');(async function () { const p = await H.providedPage(H.findChrome());' +
+  const code = LOAD_H + '(async function () { const p = await H.providedPage(H.findChrome());' +
     ' const t = p && p.evaluate ? await p.evaluate(' + JSON.stringify('document.title = ' + JSON.stringify(mark)) + ') : null;' +
     ' process.stdout.write("\\n@@" + JSON.stringify({ titled: t === ' + JSON.stringify(mark) + ' }) + "\\n");' +
     (end === 'exit' ? ' try { p.kid.kill(); } catch (e) {} process.exit(0);' : ' setInterval(function () {}, 1000);') + ' }());';
@@ -375,7 +376,7 @@ test.run('the world, told reset, starts its node again on the same address with 
   const { spawn } = require('child_process');
   const fs = require('fs');
   const path = require('path');
-  const w = spawn(process.execPath, [path.join(__dirname, '..', 'script.js'), '--world'], { cwd: path.join(__dirname, '..', '..', '..', '..'), stdio: ['pipe', 'pipe', 'ignore'] });
+  const w = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'] });
   let buf = '';
   w.stdout.on('data', function (d) { buf += d; });
   const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
@@ -397,7 +398,7 @@ async function askedWorld() {
   if (ASKED.said) return ASKED;
   const path = require('path');
   const H = require('../../../script.js').requireScript('spirit/testicle/headLessChrome/script.js');
-  const w = require('child_process').spawn(process.execPath, [path.join(__dirname, '..', 'script.js'), '--world'], { cwd: path.join(__dirname, '..', '..', '..', '..'), stdio: ['pipe', 'pipe', 'ignore'] });
+  const w = require('child_process').spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'] });
   ASKED.kid = w;
   ASKED.buf = '';
   w.stdout.on('data', function (d) { ASKED.buf += d; });

@@ -1,5 +1,4 @@
 'use strict';
-require('../../../script.js');
 
 const { spawnSync } = require('child_process');
 const { push } = spirit.requireScript('spirit/git/push/script.js');
@@ -31,7 +30,7 @@ function pushorigin(args) {
 }
 module.exports = { pushorigin: pushorigin, ownClone: ownClone };
 
-if (require.main === module) {
+if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/app/pushorigin/engine/script.js')) {
   const args = (function () { try { return JSON.parse(process.argv[2] || '{}'); } catch (e) { return {}; } })();
   if (!args.repo) args.repo = ownClone();
   pushorigin(args).then(function (r) {

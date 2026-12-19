@@ -150,6 +150,6 @@ test.run('run with no argument it syncs the clone it lives in, and its line says
   const copy = path.join(w.clone, 'spirit', 'run', 'spirit', 'app', 'pullorigin', 'engine', 'script.js');
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.copyFileSync(FILE, copy);
-  const r = spawnSync(process.execPath, [copy], { cwd: w.tmp, encoding: 'utf8', timeout: 120000 });
+  const r = spawnSync(process.execPath, S.requireScript('spirit/path/script.js').startArgs('spirit/app/pullorigin/engine/script.js'), { cwd: path.join(w.clone, 'spirit', 'run'), encoding: 'utf8', timeout: 120000 });
   return (r.status === 0 && /^pullorigin: ok/.test(r.stdout || '') && w.atFront() && (git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '').indexOf('spirit/run/spirit/app/pullorigin/engine/script.js') !== -1) || false;
 }, test.limit.long, { why: 'it copies the tree and runs pullorigin in it' });

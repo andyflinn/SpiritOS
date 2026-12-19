@@ -1,7 +1,6 @@
 'use strict';
 
 
-require('../../../../../script.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -550,4 +549,4 @@ if (process.argv.indexOf('--pipe') !== -1) {
   spirit.requireScript('spirit/server/app/script.js').serve(module.exports = {
     run: { handler: function () { setImmediate(work); return { started: true }; } },
   });
-} else if (require.main === module) work();
+} else if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/app/testicle/job/publishdata/cgi/script.js')) work();

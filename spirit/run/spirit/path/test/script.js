@@ -75,3 +75,28 @@ test.run('isCognitiveJob: a job file directly in a cognitive/job folder, at the 
 test.run('STAND_IN names the debug stand-in folder, the one a runner may also sit in', 0.4, function () {
   return P.STAND_IN === 'spirit/app/testicle/temp' && P.isRunner(P.STAND_IN + '/spirit/testicle/run/none/script.js') || false;
 }, test.limit.quick);
+test.run('STARTERS names the two scripts a person starts, the server script and the console, and isStarter knows them alone', 0.4, function () {
+  return (JSON.stringify(P.STARTERS) === JSON.stringify(['spirit/server/script.js', 'spirit/console/script.js']) && P.isStarter('spirit/server/script.js') && P.isStarter('spirit/console/script.js') &&
+    !P.isStarter('spirit/script.js') && !P.isStarter('spirit/testicle/run/none/script.js')) || false;
+}, test.limit.quick);
+test.run('startArgs starts a script as the server script with --run, the script and its arguments after it', 0.4, function () {
+  return (JSON.stringify(P.startArgs('spirit/zz/script.js', ['a', 2])) === JSON.stringify(['spirit/server/script.js', '--run', 'spirit/zz/script.js', 'a', '2']) &&
+    JSON.stringify(P.startArgs('spirit/zz/script.js')) === JSON.stringify(['spirit/server/script.js', '--run', 'spirit/zz/script.js'])) || false;
+}, test.limit.quick);
+test.run('isStarted is true for the script --run started, also as its stand-in copy, and false for any other or none', 0.4, function () {
+  const was = process.argv[1];
+  try {
+    process.argv[1] = 'spirit/zz/script.js';
+    const plain = P.isStarted('spirit/zz/script.js') && !P.isStarted('spirit/zy/script.js') && !P.isStarted('');
+    process.argv[1] = P.STAND_IN + '/spirit/zz/script.js';
+    const standIn = P.isStarted('spirit/zz/script.js');
+    process.argv[1] = '/abs/spirit/zz/script.js';
+    const direct = !P.isStarted('spirit/zz/script.js');
+    return (plain && standIn && direct) || false;
+  } finally { process.argv[1] = was; }
+}, test.limit.quick);
+test.run('startsNode: a command line running the server script as a node or relay is one, with --app or --run it is not, nor any other script', 0.4, function () {
+  return (P.startsNode('/usr/bin/node spirit/server/script.js --port 45441') && P.startsNode('node /x/spirit/server/script.js') && P.startsNode('node C:\\x\\spirit\\server\\script.js --relay') &&
+    !P.startsNode('node spirit/server/script.js --app spirit/app/x/server/script.js {}') && !P.startsNode('node spirit/server/script.js --run spirit/zz/script.js') &&
+    !P.startsNode('node spirit/zz/script.js') && !P.startsNode('')) || false;
+}, test.limit.quick);
