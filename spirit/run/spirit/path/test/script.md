@@ -13,11 +13,11 @@ it is not part of `spirit/script.js`.
   `spirit/testicle/test/` is under test but no suite. `isTestState`: a `.json` in a test folder.
 - `ownTestOf` / `fileOfOwnTest`: a script and its own test, both ways.
 - `ownDocOf` / `ownRecordOf`: a script's own spec, `test/<name>.md`, and its record, `test/<name>.json`, whatever the script is called; `fileOfOwnRecord` turns a record back into its script.
-- `runnerKind` / `isRunner`: `spirit/testicle/run/<kind>/script.js`, also as a stand-in under `spirit/app/testicle/temp/`.
+- `runnerKind` / `isRunner`: `spirit/testicle/run/<kind>/script.js`, also as a stand-in copy under `STAND_IN`.
 - `isTool` (`TOOLS`): testReport, testModule, headLessChrome. `isSpecial` (`SPECIAL`): scriptClassify.
 - `isProduction`: a `.js` that is none of: under test, vendored, in a state folder, a runner, a tool, the special one.
 - `inRun`: inside the run folder; no `..` step, not absolute, not empty.
 - `isScript`: a `.js` in the run folder that is not under test, not vendored and not in a state folder; runners, tools
   and the special one are scripts (the classifier and the general runner take them all).
 - `isCognitiveJob`: a job file directly in a `cognitive/job` folder.
-- `STAND_IN`: the debug stand-in folder, `spirit/app/testicle/temp`.
+- `STAND_IN`: the folder testicle's debug mode makes in its own branch, named temp, for its stand-in copies; it stands only while testicle runs.
