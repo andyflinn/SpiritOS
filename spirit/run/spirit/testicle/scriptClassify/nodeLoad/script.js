@@ -23,7 +23,7 @@ function selfAssigned() {
 }
 function coreNames(face) {
   const names = [];
-  const add = function (n) { if (names.indexOf(n) === -1) names.push(n); };
+  const add = function (n) { if (/^[A-Za-z]/.test(n) && names.indexOf(n) === -1) names.push(n); };
   if (face && typeof face === 'object' && !(face instanceof Error)) Object.getOwnPropertyNames(face).forEach(add);
   ownMembers(SPIRIT).forEach(add);
   selfAssigned().forEach(add);
