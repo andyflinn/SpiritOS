@@ -12,11 +12,11 @@ function codeOf(text, bare) {
   return spirit.requireScript('spirit/testicle/test/any/moduleRules/script.js').codeOf(String(text), !!bare);
 }
 
-function after(code, at) {
+function after(code, at, strung) {
   const rest = code.slice(at);
   const dot = /^\s*\.\s*([A-Za-z_$][\w$]*)/.exec(rest);
   if (dot) return { name: dot[1] };
-  const quoted = /^\s*\[\s*(['"])([A-Za-z_$][\w$]*)\1\s*\]/.exec(rest);
+  const quoted = /^\s*\[\s*(['"])([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\1\s*\]/.exec(/^\s*\[\s*['"]/.test(rest) ? String(strung || code).slice(at) : '');
   if (quoted) return { name: quoted[2] };
   if (/^\s*\[/.test(rest)) return { computed: true };
   return null;
@@ -73,7 +73,7 @@ function usesOf(text, run) {
   REQ.lastIndex = 0;
   while ((m = REQ.exec(code))) {
     const path = m[3];
-    const next = after(bare, m.index + m[0].length);
+    const next = after(bare, m.index + m[0].length, code);
     if (next) uses.push(Object.assign({ path: path }, next));
     const held = next || /^\s*\(/.test(bare.slice(m.index + m[0].length)) ? null : holderBefore(bare, m.index);
     if (held && held.holder && onlyBinding(bare, held.holder)) holders.push({ name: held.holder, path: path });
@@ -83,7 +83,7 @@ function usesOf(text, run) {
     const re = new RegExp('(?<![\\w$.])' + h.name.replace(/\$/g, '\\$') + '(?![\\w$])', 'g');
     let u;
     while ((u = re.exec(bare))) {
-      const next = after(bare, u.index + u[0].length);
+      const next = after(bare, u.index + u[0].length, code);
       if (next && next.name !== 'then') uses.push(Object.assign({ path: h.path }, next));
     }
   });
@@ -113,8 +113,10 @@ function namesIn(path, entries) {
   (entries || []).forEach(function (e) {
     const s = String(e);
     if (s.indexOf(stem + '.') !== 0) return;
-    const first = s.slice(stem.length + 1).split('.')[0];
+    const rest = s.slice(stem.length + 1);
+    const first = rest.split('.')[0];
     if (first && out.indexOf(first) === -1) out.push(first);
+    if (rest !== first && out.indexOf(rest) === -1) out.push(rest);
   });
   return out;
 }

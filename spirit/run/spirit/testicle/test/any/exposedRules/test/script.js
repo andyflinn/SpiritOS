@@ -22,6 +22,7 @@ const FILED = {
   'spirit/zzBranch/part/script.js': ['spirit.zzBranch.part.open'],
   'spirit/zzBranch/hall/room/script.js': ['spirit.zzBranch.hall.room.open'],
   'spirit/script.js': ['spirit.' + ASK, 'spirit.runRoot'],
+  'spirit/zzVerb/script.js': ['spirit.zzVerb.script.search'],
 };
 const exposedOf = function (p) { return Promise.resolve(FILED[p] ? RULE.namesIn(p, FILED[p]) : null); };
 
@@ -40,6 +41,9 @@ plant('spirit/zzBranch/hall/room/script.js', "'use strict';\nmodule.exports = { 
 const WALK = plant('spirit/zzWalk/script.js', "'use strict';\nmodule.exports = { one: function () { return spirit.zzBranch.hall && spirit.zzBranch.hall.room.open(); } };\n");
 const PLANTED = plant('spirit/zzPlanted/script.js', "'use strict';\nwindow.spirit.zzMine = { a: 1 };\nmodule.exports = { one: function () { return spirit.zzMine.a; } };\n");
 const SHADOW = plant('spirit/zzShadow/script.js', "'use strict';\nfunction a() { const o = spirit; return o.runRoot; }\nfunction b() { const o = 'xy'; return o.slice(1); }\nmodule.exports = { a: a, b: b };\n");
+plant('spirit/zzVerb/script.js', "'use strict';\nmodule.exports = { 'script.search': function () {} };\n");
+const DOTTED = plant('spirit/zzDotted/script.js', "'use strict';\nconst V = " + load('spirit/zzVerb/script.js') + ";\nmodule.exports = { one: function () { return V['script.search']() && " + load('spirit/zzVerb/script.js') + "['script.search'](); } };\n");
+const DOTTED_PAST = plant('spirit/zzDottedPast/script.js', "'use strict';\nconst V = " + load('spirit/zzVerb/script.js') + ";\nmodule.exports = { one: function () { return V['script.gone'](); } };\n");
 const CALLED = plant('spirit/zzCalled/script.js', "'use strict';\nconst got = " + load('spirit/zzTool/script.js') + ".shown();\nmodule.exports = { one: function () { return got.whatever; } };\n");
 
 const judged = function (rel) { return RULE.judgeFile(rel, fs.readFileSync(path.join(RUN, rel), 'utf8'), RUN, exposedOf); };
@@ -62,10 +66,10 @@ test.run('usesOf finds nothing in a string a script plants, and holds no variabl
   const called = RULE.usesOf(fs.readFileSync(path.join(RUN, CALLED), 'utf8'), RUN);
   return strung.length === 0 && called.some(function (u) { return u.name === 'shown'; }) && !called.some(function (u) { return u.name === 'whatever'; });
 }, test.limit.quick);
-test.run('namesIn takes from what testicle files for a script the first name after the script\'s own path', 0.4, function () {
+test.run('namesIn takes from what testicle files for a script the first name after the script\'s own path, and the whole dotted name after it', 0.4, function () {
   const names = RULE.namesIn('spirit/zzBranch/part/script.js', ['spirit.zzBranch.part.open', 'spirit.zzBranch.part.set.name', 'spirit.zzOther.open']);
   const core = RULE.namesIn('spirit/script.js', ['spirit.runRoot', 'spirit.set.name']);
-  return JSON.stringify(names) === JSON.stringify(['open', 'set']) && JSON.stringify(core) === JSON.stringify(['runRoot', 'set']);
+  return JSON.stringify(names) === JSON.stringify(['open', 'set', 'set.name']) && JSON.stringify(core) === JSON.stringify(['runRoot', 'set', 'set.name']);
 }, test.limit.quick);
 test.run('judgeFile: a script using only exposed names, through a variable, a spirit path or the spirit object, is green', 0.6, async function () {
   return (await judged(HELD)) === true && (await judged(CHAIN)) === true;
@@ -82,6 +86,9 @@ test.run('judgeFile: a script reaching its own functions, by name or computed on
 }, test.limit.quick);
 test.run('judgeFile: a spirit path walked through a folder to a script placed deeper is no use of the script above it, and a name a script puts on the spirit object itself is its own: both green', 0.6, async function () {
   return (await judged(WALK)) === true && (await judged(PLANTED)) === true && (await judged(CORE_PAST)) === false;
+}, test.limit.quick);
+test.run('judgeFile: a dotted verb named by a string in brackets counts as that name: green when testicle files it, red when not', 0.6, async function () {
+  return (await judged(DOTTED)) === true && (await judged(DOTTED_PAST)) === false && (await judged(COMPUTED)) === false;
 }, test.limit.quick);
 test.run('judgeFile: a name that holds the spirit object in one function and something else in another is no holder of the spirit object: green', 0.6, async function () {
   return (await judged(SHADOW)) === true;
