@@ -1360,191 +1360,185 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "d32c852abbc7016b4b00d2020847ef976140b0f272ef1ac5e51e2a57948ab78d",
+    "hash": "7f53d4c257a001b823196903f349307caa9c04fd8b4dee133e1d509c06673caa",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
-      "provider": "Anthropic",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797520326467,
-      "executionTime": 72640,
-      "tokensIn": 69183,
-      "tokensOut": 2799
+      "startTime": 1797700765008,
+      "executionTime": 350921,
+      "tokensIn": 57896,
+      "tokensOut": 12324
     },
     "gaps": [
       {
-        "sentence": "The doc lists the node's own permanent jobs as seven ids, but the test asserts ten, adding spirit.provider, spirit.provider.offer and spirit.provider.proxy.",
-        "severity": 0.7,
+        "sentence": "the startStatsJob function is undocumented and has no corresponding test",
+        "severity": 1,
+        "confidence": 1,
+        "quote": "startStatsJob(options) {"
+      },
+      {
+        "sentence": "the test 'it leaves no temp folder behind' is listed in facts but not found in the test file",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "the test 'it leaves no process behind' is listed in facts but not found in the test file",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "the updateJob function does not have a test for payload size limits",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "if (patch.app && typeof patch.app === 'object' && Buffer.byteLength(JSON.stringify(patch.app), 'utf8') > limits.PAYLOAD_MAX) return null;"
+      },
+      {
+        "sentence": "the tests for the node's DEBUG state are included in the test file but not documented in the spec",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "test.run('the node\\'s DEBUG is switched off', 0.2, async function () {"
+      },
+      {
+        "sentence": "the getJob function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "getJob: getJob,"
+      },
+      {
+        "sentence": "the listJobs function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "listJobs: listJobs,"
+      },
+      {
+        "sentence": "the cancelJob function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "cancelJob: cancelJob,"
+      },
+      {
+        "sentence": "the deleteJob function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "deleteJob: deleteJob,"
+      },
+      {
+        "sentence": "the updateJob function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "updateJob: updateJob,"
+      },
+      {
+        "sentence": "the startServerJob function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "startServerJob: startServerJob,"
+      },
+      {
+        "sentence": "the followApp function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "followApp: followApp,"
+      },
+      {
+        "sentence": "the startNodeServers function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "startNodeServers: startNodeServers,"
+      },
+      {
+        "sentence": "the startJob function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "startJob: startJob,"
+      },
+      {
+        "sentence": "the ownNews function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "ownNews: ownNews,"
+      },
+      {
+        "sentence": "the newsOf function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "newsOf: newsOf,"
+      },
+      {
+        "sentence": "the ownJob function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "ownJob: ownJob,"
+      },
+      {
+        "sentence": "the createJob function is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "createJob: createJob,"
+      },
+      {
+        "sentence": "the events property is an exposed item in the returned object that is not documented",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "events: events,"
+      },
+      {
+        "sentence": "the fact entry for a test title is truncated in the facts file",
+        "severity": 0.3,
+        "confidence": 1,
+        "quote": "is refused wi"
+      },
+      {
+        "sentence": "the startJob function is documented in the spec as 'jobs.create' rather than its actual name",
+        "severity": 0.5,
         "confidence": 0.9,
-        "quote": "exactly `spirit`, `spirit.app`,\n  `spirit.bundle`, `spirit.bundle.entry`, `spirit.contact`, `spirit.fs` and `spirit.grant`"
+        "quote": "jobs.create starts only an app's own script"
       },
       {
-        "sentence": "The doc says door.sock lives in spirit/state/<name>/, but the test asserts the door is the pipePathFor socket in the temp folder, outside the state folder.",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "On Linux each server's `door.sock` is `spirit/state/<name>/door.sock`"
-      },
-      {
-        "sentence": "The facts test titles do not match the test file: 'scratch node' titles and the zzElsewhere casing differ from the provided-node and zzelsewhere titles in the test.",
+        "sentence": "the error thrown when a job is already running is not directly tested via createJob",
         "severity": 0.5,
         "confidence": 0.9,
-        "quote": "\"the scratch node's DEBUG is switched off\""
+        "quote": "throw e;"
       },
       {
-        "sentence": "The doc says the door is a socket in spirit/state/<name>/, but the test asserts the opposite: the socket is not in the state folder.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "Its door is a socket in `spirit/state/<name>/`, on POSIX."
-      },
-      {
-        "sentence": "The facts list a test that does not exist in the test file; the test titles it 'with an app server's folder gone'.",
+        "sentence": "the updateJob function does not verify that patch.data is an object",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "with backup's app folder gone, the state layout holds"
+        "confidence": 0.9,
+        "quote": "Object.assign(job.data, patch.data);"
       },
       {
-        "sentence": "The doc claims refusals of 'run: \"true\"' as a string and of an app script with no json, but the crooked-ways test tries neither case.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "an app whose json says `\"run\": \"true\"`, a string; an app script with no json"
-      },
-      {
-        "sentence": "The doc claims a member without a grant is refused, but no test covers grants.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "A member without a grant is refused and no server is asked."
-      },
-      {
-        "sentence": "The doc talks of api.js, data.js and <name>.js, but the script and tests use script.js and client/script.js.",
+        "sentence": "the updateJob function does not verify that patch.logMessage is a string",
         "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "if (typeof patch.logMessage === 'string') {"
+      },
+      {
+        "sentence": "the return value of cancelJob for a non-existent job is undocumented",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "if (!job) return null;"
+      },
+      {
+        "sentence": "the return value of deleteJob for a non-terminal job is undocumented",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "if (!TERMINAL_STATUSES.has(job.status)) return false;"
+      },
+      {
+        "sentence": "the initialization of createJob with initialData is not specifically tested",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "data: initialData || {},"
+      },
+      {
+        "sentence": "the updateJob function does not test status transitions for terminal jobs",
+        "severity": 0.1,
         "confidence": 0.8,
-        "quote": "`data.js` beside `<name>.js` is loaded and run by its api.js"
-      },
-      {
-        "sentence": "The installJobs return object exposes ownNews, newsOf, createJob, deleteJob and listJobs, none documented or directly tested.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "ownNews: ownNews,\n    newsOf: newsOf,"
-      },
-      {
-        "sentence": "startStatsJob and its stats payload (memory, cpu, eventLoop, filesystem, sseConnections) are reachable but neither documented nor tested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "function startStatsJob(options)"
-      },
-      {
-        "sentence": "updateJob silently drops a patch whose app exceeds limits.PAYLOAD_MAX; this is untested and undocumented.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "> limits.PAYLOAD_MAX) return null;"
-      },
-      {
-        "sentence": "The doc says the state folder is spirit/state/<name>/, but the code and tests use spirit/state/app/<name>/.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "Every server is handed `spirit/state/<name>/data` as its `--state`."
-      },
-      {
-        "sentence": "The facts list four state-layout tests as red, and the doc does not mention these failures.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "\"green\": false"
-      },
-      {
-        "sentence": "The doc claims a red test of a server handed spirit/state/<name> as its state was tried, but no such test exists.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "A server handed `spirit/state/<name>` itself as its state (its db then lands beside `node.json`): red, tried."
-      },
-      {
-        "sentence": "Process-kind jobs are auto-deleted on completed or cancelled; this is dead or undocumented, since nothing creates a 'process' kind.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "if (job.kind === 'process' && (job.status === 'completed' || job.status === 'cancelled')) deleteJob(id);"
-      },
-      {
-        "sentence": "The restart backoff (1s doubling to 60s, reset after 60s steady) is undocumented and untested, though the doc mentions a 'one-second restart wait'.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "wait = Math.min(wait * 2, RESTART_MAX_MS);"
-      },
-      {
-        "sentence": "The log cap of 200 entries is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "const MAX_LOG_ENTRIES = 200;"
-      },
-      {
-        "sentence": "The keepDebug write of debug into node.json is claimed in the doc, but no test verifies it.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "A server's report of its DEBUG writes `debug` into its app's `node.json` only when it differs"
-      },
-      {
-        "sentence": "No test calls installJobs or its functions directly with garbage arguments; all testing goes through HTTP.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "function installJobs(port) {"
-      },
-      {
-        "sentence": "Several tests are undocumented: the tick test of a cgi app (zzflood title aside), and the 'the engine keeps no readdirSync/existsSync' code checks.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "lists no folder on disc: no readdirSync"
-      },
-      {
-        "sentence": "The createJob 'already-running' refusal is never provoked here; the doc defers it to another file.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "e.refusal = 'already-running';"
-      },
-      {
-        "sentence": "startJob always throws; it can never start anything, which is dead start logic left unmarked for removal.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "throw refused('process-not-included'"
-      },
-      {
-        "sentence": "Unused parameters are never cleaned up: appServerArgs has rootDir, serverScriptOf/cgiScriptOf have root, and MAX_LOG_ENTRIES trimming is untested.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "function appServerArgs(rootDir, script) { return [LAUNCHER, '--app', script]; }"
-      },
-      {
-        "sentence": "The 'exposes an object holding installJobs' test is undocumented in the doc.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "exposes an object holding installJobs, never a bare function"
-      },
-      {
-        "sentence": "The doc cites the zzRun and zzMount names, but the test uses zzrun and zzmount, and spirit.app.zzRun.extra is really zzrun.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "`spirit.app.zzRun.extra`"
-      },
-      {
-        "sentence": "The doc states goal/G43.20 rules (<name>.json node run true) as current, but they are obsolete: the script refuses every start.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "of an app whose <name>.json says node\nrun true"
-      },
-      {
-        "sentence": "The doc says the mount part runs on a lab node reset, contradicting the provided node the test uses.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "A real node on a lab node reset to the files under test (goal/G47.3)"
-      },
-      {
-        "sentence": "The doc says an intrinsic app is active without an active flag, but appActive treats a non-server intrinsic app as active; this behaviour is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (facts && facts.intrinsic === true && facts.server !== true) return true;"
-      },
-      {
-        "sentence": "cancelJob of a one-shot via _stopRun leaves the status running; this is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return updateJob(id, { logMessage: 'cancelled', app: { job: { state: 'cancelled', text: 'cancelled' } } });"
+        "quote": "if (patch.status) { job.status = patch.status; }"
       }
     ]
   }

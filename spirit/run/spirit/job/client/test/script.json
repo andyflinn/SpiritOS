@@ -722,119 +722,149 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "dd8fab74d5c5142cba1b60d8392176ca284b8d8483d30b529f4e369bdbb86795",
+    "hash": "d4aecfd7254aff06cd616120a015c056eb6a2f140b46e1421d3ac1ccab635760",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797452526066,
-      "executionTime": 33354,
-      "tokensIn": 17923,
-      "tokensOut": 1910
+      "startTime": 1797700701689,
+      "executionTime": 59363,
+      "tokensIn": 20271,
+      "tokensOut": 3163
     },
     "gaps": [
       {
-        "sentence": "Exposed `hear` is not documented in the doc and no test exercises it (subscribe, unsubscribe, a throwing hearer, a non-function argument).",
-        "severity": 0.7,
-        "confidence": 0.85,
+        "sentence": "Exposed function hear (listener for every job message, with release) has no test and no doc line",
+        "severity": 0.8,
+        "confidence": 1,
         "quote": "hear: hear,"
       },
       {
-        "sentence": "Facts list a test 'a job the stream deletes goes, and its events with it' that is not in the test file; the test file has a differently titled one ('a job that ended and is deleted by the stream goes at once...'). Facts and test mismatch.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "a job the stream deletes goes, and its events with it"
-      },
-      {
-        "sentence": "Exposed `probability` is neither documented nor tested (spirit.fs 0.1, ended 0.5, null 1). Its use in the cap shedding is only described loosely.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "probability: function (job) {"
-      },
-      {
-        "sentence": "Exposed `aliveFor(id)` is reachable and has no doc line and no test.",
-        "severity": 0.6,
-        "confidence": 0.7,
+        "sentence": "Exposed function aliveFor (ms left before a job counts as gone) has no test and no doc line",
+        "severity": 0.8,
+        "confidence": 1,
         "quote": "aliveFor: function (id) {"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file and not documented.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Doc says reads include `branch` 'under the node that served it' and 'Another node's jobs are filed under that node', but the script's branch is HOME.path(JOBS), and the test says 'no node in it'. Doc is untrue and contradicts the test; the claim about other nodes is untested.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "`branch` under the node that served it. Another node's jobs are filed under that node."
-      },
-      {
-        "sentence": "No test feeds garbage arguments (null job, non-object, non-string ids, numbers, malformed app that cannot be stringified, circular app) to takeJob or the reads. The JSON.stringify catch in eventOf is not provoked.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "try { return JSON.stringify(obj); } catch (e) { return ''; }"
-      },
-      {
-        "sentence": "The 8 KB byte limit and the 256-line trimming are only loosely tested. The test allows 12000 bytes instead of 8192, and the 'always newest line' claim is untested; this sloppiness is undocumented.",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "bytes <= 12000 && w.X.events('jfat').length > 1"
-      },
-      {
-        "sentence": "Doc says the test reads through `spirit.required.spirit.data.job.data`, but the test reads spirit.job.client and the script is spirit/job/client. The doc's naming is stale.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "The test reads through `spirit.required.spirit.data.job.data` alone."
-      },
-      {
-        "sentence": "The timer-based drop (watchHold, setTimeout) is not tested: tests only check lazy reads using a Date override, so the actual removal of held rows and events after expiry is never verified. Doc says only that the build's shape is not judged.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "timers[id] = setTimeout(function () {"
-      },
-      {
-        "sentence": "The doc claims 'Another node's jobs are filed under that node', which no test checks. Also, `fromNode` is stripped, so the claim is contradicted by the code.",
-        "severity": 0.4,
-        "confidence": 0.45,
-        "quote": "delete row.fromNode;"
-      },
-      {
-        "sentence": "The doc says a deleted job goes 'with its events' only for ended jobs; held-row expiry leaving events or row until the timer fires is untested. A held job's events are untested after delete.",
-        "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "if (row) { held[id] = true; watchHold(id); return; }"
-      },
-      {
-        "sentence": "The cap-shedding tests are claimed in the doc, but the ranking of rows is done in another script (probability). The doc claims the 'job store ranks its rows' without saying where; the file-tree-first claim is only indirectly tested.",
-        "severity": 0.3,
-        "confidence": 0.35,
+        "sentence": "Exposed function probability (shed rank: spirit.fs 0.1, ended 0.5, else 1) is neither documented by name nor tested directly; the doc only describes the ranking",
+        "severity": 0.7,
+        "confidence": 0.9,
         "quote": "if (job.id === 'spirit.fs') return 0.1;"
       },
       {
-        "sentence": "The watch() branches are undocumented and untested: a watch with no id and no function returns a no-op; watch(id) with a non-function fn is silently ignored.",
-        "severity": 0.25,
-        "confidence": 0.35,
-        "quote": "if (!id) return function () {};"
+        "sentence": "Doc says branch sits under the serving node and that other nodes' jobs are filed under that node; the script uses HOME.path(JOBS) and the test asserts 'no node in it'",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "`branch` under the node that served it. Another node's jobs are filed under that node."
       },
       {
-        "sentence": "Doc says the 5 s count is from 'the last row it sent when no tick came'; the code does that, but the aliveFor/tickAt distinction is undocumented, and a tick for a held row refreshes lastAt, which is not tested.",
+        "sentence": "Doc says the test reads through spirit.required.spirit.data.job.data alone; the test actually reads w.X = win.spirit.job.client",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "The test reads through `spirit.required.spirit.data.job.data` alone."
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer')",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Doc claims a deleted job's events go; no test reads events after the drop, and the test only checks job() returning null via a mocked clock",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "its row and events go when its ticks stop"
+      },
+      {
+        "sentence": "The timer-based drop (watchHold/drop deleting the rows) is never exercised; tests only check the lazy expired() read, and the doc does not say this",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (expired(id)) drop(id); else watchHold(id);"
+      },
+      {
+        "sentence": "The cap test title claims spirit.fs events are shed first but never checks it; it only checks that the running job survives",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "the spirit.fs events being shed first"
+      },
+      {
+        "sentence": "The doc states an 8 KB event limit, but the test only asserts bytes <= 12000, so the 8192 limit is sloppily verified and this is undocumented",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "bytes <= 12000"
+      },
+      {
+        "sentence": "Doc says spirit/job/script.js is 'the one script that requires it'; facts requiredBy lists dozens of scripts",
         "severity": 0.3,
-        "confidence": 0.3,
+        "confidence": 0.7,
+        "quote": "the one script that requires it (goal/G47.1)"
+      },
+      {
+        "sentence": "No test calls the reads with garbage arguments (objects or numbers to job/running/events/aliveFor, a non-function to watch(id, fn), non-function hear)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "job: function (id) { return id && !expired(String(id)) ? HOME.get(JOBS + '/' + id) || null : null; }"
+      },
+      {
+        "sentence": "eventOf's JSON.stringify failure path (circular app) is reachable but untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "try { return JSON.stringify(obj); } catch (e) { return ''; }"
+      },
+      {
+        "sentence": "The hear translator swallows listener errors silently; this is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "try { h(job); } catch (e) {  }"
+      },
+      {
+        "sentence": "Doc says a deletion is handed as spirit.data hands it; the test calls onDelete directly through the captured translators (the gone helper), not through the real stream",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "t.onDelete({ id: id, fromNode: w.D.nodeId(from || SENDER) }, w.D)"
+      },
+      {
+        "sentence": "The browser async-load branch (window.spirit.requireScript returning a promise) is reachable, undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (got && typeof got.then === 'function') got.then("
+      },
+      {
+        "sentence": "endedRow treats app.job.state==='end' as ended for shedding; this is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "row.app.job.state === 'end'"
+      },
+      {
+        "sentence": "A tick for a job not held is tested, but a tick refreshing lastAt only when a row exists, and tickAt feeding aliveFor, are not tested",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "if (V.get(JOBS + '/' + id)) lastAt[id] = Date.now();"
       },
       {
-        "sentence": "The browser-load branch (when not in node and no `given`) is untested and undocumented; the self-reload path via window.spirit.requireScript is dead in tests.",
-        "severity": 0.25,
-        "confidence": 0.3,
-        "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); });"
+        "sentence": "Doc gives a 1 MB page cap, which nothing in the script or tests verifies",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "The page keeps its rows within a cap (1 MB on a page)"
       },
       {
-        "sentence": "The doc's 'eventWindow' is exposed but absent from the reads list in the doc. It is tested only implicitly.",
+        "sentence": "The fat-row test sets byteCap(40000) on the shared world and never restores it, which can affect later tests; this is undocumented",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "eventWindow: EVENT_WINDOW,"
+        "confidence": 0.5,
+        "quote": "w.D.byteCap(40000);"
+      },
+      {
+        "sentence": "The doc lists 'a watcher heard after its release' as a break target; it is tested, but watch(id, fn) with a non-function fn is not, and watch(fn) passing HOME.row is not described",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "all(HOME.row(whole, JOBS), v)"
+      },
+      {
+        "sentence": "Several test titles are missing from the doc's bullet list (e.g. 'run beside spirit.client, it makes its branch there' and the find with a non-function test)",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "run beside spirit.client, it makes its branch there"
       }
     ]
   }

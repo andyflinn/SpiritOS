@@ -523,113 +523,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "06ecc57d86855e678e66588bcb711ba564d1905e4c64ab40ae54278ce2be5721",
+    "hash": "df48d4d7393cb08b54453e26681df72fd6a7614d8f75df67688bba057b034a4a",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797452329859,
-      "executionTime": 31640,
-      "tokensIn": 12537,
-      "tokensOut": 1783
+      "startTime": 1797700508561,
+      "executionTime": 30971,
+      "tokensIn": 13230,
+      "tokensOut": 1494
     },
     "gaps": [
       {
-        "sentence": "The doc never mentions the `to` option (push to a differently named origin branch). Script supports it and no test exercises it.",
+        "sentence": "The doc does not mention the `to` option (push to a differently named target branch), although the script supports it. No test passes `to`.",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "const target = String((opts && opts.to) || branch);"
       },
       {
-        "sentence": "The doc does not mention the retry loop (MAX_PUSH_TRIES = 3) or the 'push failed after 3 tries' failure. No test provokes a push rejection or the retry path.",
+        "sentence": "The retry loop (MAX_PUSH_TRIES = 3) and its 'push failed after N tries' reason are neither documented nor tested. No test makes a push race or a rejected push.",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "reason: 'push failed after ' + MAX_PUSH_TRIES + ' tries (likely a persistent race): ' + lastReason"
       },
       {
-        "sentence": "The stash-restore failure branches (stash not found, pop failure keeping the stash, the --index fallback) are undocumented and untested. Their combined reason messages are never provoked.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "could not be put back and is kept:"
-      },
-      {
-        "sentence": "The fetch-failure path (ok false, 'fetch failed') is neither documented nor tested. The no-clone test hits it only by accident, and no case has an unreachable origin or a missing branch on origin.",
+        "sentence": "The fetch failure path is not provoked by any test (no missing origin or branch) and not documented.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "return answer({ ok: false, reason: 'fetch failed: ' + out(fetched) });"
       },
       {
-        "sentence": "The fallback pop without --index is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "/without --index/i.test(out(popped))"
+        "sentence": "The stash pop failure reports ('stash not found', 'could not be put back and is kept') and the --index fallback are not documented or tested. The doc says 'or says it could not', but no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "could not be put back and is kept: ' + out(popped)"
       },
       {
-        "sentence": "The facts list tests (leaves nothing new in the run folder, no temp folder behind, no process behind) that are not in the test file and not documented. The facts and test file do not match.",
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are absent from the test file and the doc. The facts and the test file do not match.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "it leaves no process behind"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "There is no test with garbage arguments (a non-string repo, a number, an array, a non-string `to`). The garbage test covers only missing or empty repos.",
+        "sentence": "No test passes garbage arguments of the wrong type (non-string repo, number, array, or non-string `to`). Only undefined, null, {} and empty or missing paths are tried.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "for (const a of [undefined, null, {}, { repo: '' }, { repo: path.join(tmp, 'not-there') }, { repo: tmp }])"
       },
       {
-        "sentence": "The doc says nothing about the stash of untracked files (-u) or about staged state being restored (--index). The tests only check an unstaged edit and an untracked file in the clash case.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "git(['stash', 'push', '-u', '-m', stashLabel], repo)"
+        "sentence": "The doc says the pushed result is ok true on success, but the combined message 'pushed to origin/..., but <stash problem>' (ok false after a successful push) is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "(r.ok ? 'pushed to origin/' + target + ', but ' : r.reason + '; and ') + problem"
       },
       {
-        "sentence": "The doc claims no branch called HEAD is on origin, and the test does check the refs. The spec, however, is silent on the detached-HEAD exception: a detached HEAD with `to` set is allowed, which is untested and undocumented.",
+        "sentence": "The doc says a detached HEAD leaves 'no branch called HEAD on origin'. The test does check the origin heads, but a detached HEAD with opts.to set is allowed by the script and is neither documented nor tested.",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "if (branch === 'HEAD' && !(opts && opts.to))"
       },
       {
-        "sentence": "The fact lists 'requires' (spirit/error, grant, peer and others) while the script requires only ../../script.js, fs, path and child_process. The facts are inconsistent with the script.",
+        "sentence": "The 'no repo or no clone' test only checks that some reason is given. It does not check which failure path (fetch failure, or stash/rebase on a non-repo) produced it. A folder inside another repo could also behave differently, and this is not documented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "require('../../script.js');"
+        "quote": "return !bad.length || false;"
       },
       {
-        "sentence": "The bad-repo test is sloppy: it accepts any reason string and never says which branch (missing repo, non-clone) answered. The doc does not note this.",
+        "sentence": "The case with nothing to stash (a clean tree, stashed false) is not tested or documented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return !!r && r.ok === false && typeof r.reason === 'string' && !!r.reason;"
+        "quote": "const stashed = stash.status === 0 &&"
       },
       {
-        "sentence": "The clash test does not check the reason text, only that ok is false. The rebase and detached tests check it. The doc says nothing of this asymmetry.",
-        "severity": 0.25,
-        "confidence": 0.4,
-        "quote": "if (!answered(r)) bad.push(true);"
-      },
-      {
-        "sentence": "The doc says the module hands out 'nothing else', but the test checks only the exact key list. The doc's claim of 'nothing of an app' in the test title differs from the doc wording, a minor mismatch.",
-        "severity": 0.15,
-        "confidence": 0.3,
-        "quote": "JSON.stringify(Object.keys(m)) === '[\"push\"]'"
-      },
-      {
-        "sentence": "The doc says the two-clone setup and 'its own stash' are in a stash test, which uses a pre-push hook with a shell script. That is unportable and the doc does not say so. The hook runs once, so the retry path is used implicitly and not documented.",
-        "severity": 0.25,
-        "confidence": 0.3,
-        "quote": "fs.writeFileSync(hook, '#!/bin/sh"
-      },
-      {
-        "sentence": "The git helper runs with timeout 60000, and the timeout behaviour is not documented or tested. The LC_ALL=C environment, which the --index regex depends on, is not documented either.",
+        "sentence": "The doc says the push 'hands out push and nothing else', while the test checks only the export keys. The 'nothing of an app' wording in the test title is not in the doc. This is a minor mismatch.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "timeout: 60000, env: GIT_ENV"
+        "quote": "and nothing of an app"
       },
       {
-        "sentence": "The stash-found check is lenient: the suffix comparison against the label is not tested for collisions. The doc is silent about stash-label matching.",
-        "severity": 0.15,
-        "confidence": 0.2,
-        "quote": "l.trim().slice(-(': ' + stashLabel).length) === ': ' + stashLabel"
+        "sentence": "The doc claims the clash leaves 'its unsaved edit and untracked file back'. The test only covers a clean clash with a stash, and does not cover a clash where the stash pop itself conflicts.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a clash with origin answers ok false and puts the clone back as it was"
+      },
+      {
+        "sentence": "The clash test checks the absence of rebase dirs only at the literal .git/rebase-* paths. The rebase-in-progress test relies on the 'am' state.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "fs.existsSync(path.join(w.clone, '.git', 'rebase-merge'))"
       }
     ]
   }

@@ -583,95 +583,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "793fb2321eeab7f9761b26616c57da5ecb13e4f9d8a9139c4cb5809262f536da",
+    "hash": "659f3e47032f01c0e03476aca02d007725327eb67b118b390da713779500341d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453233384,
-      "executionTime": 30676,
-      "tokensIn": 11901,
-      "tokensOut": 1311
+      "startTime": 1797701330048,
+      "executionTime": 30152,
+      "tokensIn": 12785,
+      "tokensOut": 1355
     },
     "gaps": [
       {
-        "sentence": "Doc claims get answers `{ ok, key, job }`, but the test asserts 'ok' is NOT in the body",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "`{ ok, key, job }`"
-      },
-      {
-        "sentence": "The 'already-running' refusal branch in create is neither tested nor documented",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "e.refusal === 'already-running'"
-      },
-      {
-        "sentence": "Doc says get returns the job with 'log and data'; the test asserts no data in the job, and the script's jobPlain deletes data (jobPlain is only used by create/cancel, while get is proxied)",
+        "sentence": "Doc says get answers the job with 'log and data'; the test asserts no data (and no app), and the script's jobPlain deletes data. The doc claim is false.",
         "severity": 0.6,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "the job with its id, kind, status, createdAt, updatedAt, log and data, no type"
       },
       {
-        "sentence": "A successful create (201 with jobPlain) is never tested, and the doc says no job is started; the 201 success path and the already-running refusal are untested and undocumented",
+        "sentence": "Doc says get answers '{ ok, key, job }', but the test asserts 'ok' is not in the body.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "`{ ok, key, job }`"
+      },
+      {
+        "sentence": "The test 'each job search lists is labelled...' is red in facts, yet the doc does not note it as failing or flaky; the doc states the label claim as plain fact.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "each labelled\n  `id (status)` as get answers them"
+      },
+      {
+        "sentence": "Tests in facts ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') are absent from the test file and undocumented. Mismatch between facts and test file.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The successful create path (201 with jobPlain) is never tested; the doc says 'No job is started by create here', so this code is untested and its sloppiness is not marked.",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "json(res, 201, jobPlain(job));"
       },
       {
-        "sentence": "Garbage arguments (invalid JSON body, missing id/command, non-string args, non-object body) are not tested; bodyRefused path is untested and undocumented",
+        "sentence": "The 'already-running' refusal branch of create is not tested or documented.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "}).catch(function (e) { bodyRefused(req, res, e); });"
+        "quote": "e.refusal === 'already-running'"
       },
       {
-        "sentence": "Cancel of a job in other states (non-permanent, already ended) is not tested and not documented; the cancel test depends on a running permanent job being found and returns false otherwise",
-        "severity": 0.4,
+        "sentence": "No test calls the verbs with garbage arguments (non-object body, missing command, args that are not a string, malformed JSON). Rethrow of unknown errors in create is never provoked.",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "const job = jobs.cancelJob(String((body && body.id) || ''));"
-      },
-      {
-        "sentence": "The test file has tests (the 'leaves nothing behind' tests, and the 'scratch node comes up') not documented; facts list tests the test file does not contain (run folder, temp folder, process)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "Non-refusal exceptions from startJob are rethrown and then handled by bodyRefused; this is untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.4,
         "quote": "throw e;"
       },
       {
-        "sentence": "The test for the delete-ended and cancel flow depends on the shared W.running state and returns false when absent; this fragility is undocumented (sloppy tests)",
+        "sentence": "The body-refusal path (bodyRefused) for bad or oversize bodies is untested and undocumented for create, cancel and delete.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (!W.running) return false;"
+        "confidence": 0.5,
+        "quote": ".catch(function (e) { bodyRefused(req, res, e); });"
       },
       {
-        "sentence": "The tests use a Proxy HAND mock, so the verbs' wiring (proxyVerb to jobsSearch/jobsGet) is only checked by key names on a relay; relay behavior is only checked by key names, which is undocumented as shallow",
+        "sentence": "Cancel of a job that is already ended, or of a non-permanent job, is untested and undocumented; the cancel test is conditional on a running permanent job and returns false otherwise, so it is fragile.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "const HAND = new Proxy({}, {"
+        "quote": "if (!W.running || W.running.kind !== 'permanent') return false;"
       },
       {
-        "sentence": "Doc does not mention the 404 text bodies (plain text 'Not found') or the cancel/delete response codes of the script, nor the helper behavior (jobPlain stripping data, app, and _ fields)",
+        "sentence": "The 400 test only covers a JSON object; a non-JSON string, an array of non-strings or an unparsable args is not tested. The create arg-parse catch (args = null) is thus partly tested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "Object.keys(out).filter(function (k) { return k.charAt(0) === '_'; })"
+        "quote": "try { args = body.args ? JSON.parse(String(body.args)) : []; } catch (e) { args = null; }"
       },
       {
-        "sentence": "The cancel doc says a running permanent job; the test for 'search with q' only checks the first item and not that unknown q is empty; the search is weakly tested",
+        "sentence": "The doc does not describe the 404 bodies and the text/plain responses of cancel and delete. The delete message ('or job is not yet in a terminal state') is not verified.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "search with q answers the job it names first"
+        "quote": "Not found, or job is not yet in a terminal state"
       },
       {
-        "sentence": "The script's required modules listed in facts (grant, peer, fs etc.) are not used by the script; only spirit/error is used, so the dependency list is stale",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "const spiritErrors = spirit.requireScript('spirit/error/script.js');"
+        "sentence": "The search 'q' behaviour is only tested with an exact key; the doc says 'the job it names first' without covering a q that matches nothing. The search and get proxying is not documented as being delegated to node.nodeSearches.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "node.nodeSearches.jobsSearch(b)"
+      },
+      {
+        "sentence": "The doc says the verbs' answers are checked on a relay, but the test uses a Proxy HAND stub; the node behaviour is never exercised on a real relay.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "on a relay (`spirit.IS_RELAY`) the same answers."
       }
     ]
   }

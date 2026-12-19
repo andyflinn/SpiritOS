@@ -544,95 +544,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "3479dea71acb61f81adc4d9579feeca689b1aee667f15447940981cf6e191522",
+    "hash": "e146f372dc00720ab55c5607605f3fa486521a2a4334976c09c2e734df95c277",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453433959,
-      "executionTime": 29517,
-      "tokensIn": 10239,
-      "tokensOut": 1385
+      "startTime": 1797701527727,
+      "executionTime": 30233,
+      "tokensIn": 11129,
+      "tokensOut": 1538
     },
     "gaps": [
       {
-        "sentence": "Doc does not say the timeoutMs path (502 'proxy request timed out') exists, and no test provokes it",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "sentence": "The doc says the outside answer passed on (status and content type kept) is 'not here'; the script's success path is never tested, so a core behavior (proxying, status/content-type passthrough, piping) has no test",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "res.writeHead(reply.statusCode, { 'Content-Type': type });\n          reply.pipe(res);"
+      },
+      {
+        "sentence": "The timeoutMs option and its 502 'proxy request timed out' answer are in the script, but neither doc nor test covers them",
+        "severity": 0.6,
+        "confidence": 0.8,
         "quote": "answer(502, JSON.stringify({ error: 'proxy request timed out' }));"
       },
       {
-        "sentence": "The 502 'proxy target unreachable' error path is neither documented nor tested",
+        "sentence": "The 502 'proxy target unreachable' error path is undocumented and untested",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.8,
         "quote": "answer(502, JSON.stringify({ error: 'proxy target unreachable' }));"
       },
       {
-        "sentence": "Request body, method, and headers handling (JSON body, Content-Length, default method GET) are undocumented and untested",
+        "sentence": "Method, headers and body forwarding (Content-Type, Content-Length, JSON payload) are undocumented and untested",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.8,
         "quote": "const headers = Object.assign({}, body.body !== undefined ? { 'Content-Type': 'application/json' } : {}, body.headers || {});"
       },
       {
-        "sentence": "Body refusal path (node.bodyRefused for bad/oversized JSON) is undocumented and untested; no garbage-argument tests (non-string url, invalid JSON, non-object body)",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "}).catch(function (e) { node.bodyRefused(req, res, e); });"
-      },
-      {
-        "sentence": "Facts lists tests (run folder, temp folder, process) that are absent from the test file; mismatch between facts and test",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder / it leaves no temp folder behind / it leaves no process behind"
-      },
-      {
-        "sentence": "Error path via the lookup hook (this-machine from DNS resolution, e.g. hostname resolving to local address) is not tested or documented; only literal hosts are tested",
+        "sentence": "The DNS-rebinding defense via netFence.lookup (a hostname resolving to this machine, error code this-machine from the request error) is never tested or documented; the tests only cover literal hosts",
         "severity": 0.6,
-        "confidence": 0.5,
+        "confidence": 0.7,
+        "quote": "lookup: netFence.lookup"
+      },
+      {
+        "sentence": "The err.code 'this-machine' branch on a request error is a reachable path with no test and no doc",
+        "severity": 0.5,
+        "confidence": 0.7,
         "quote": "if (err && err.code === 'this-machine') { answer(403,"
       },
       {
-        "sentence": "Client disconnect handling (req close destroys outbound request) is undocumented and untested",
+        "sentence": "The body-refused path (readJsonBody rejection handled by node.bodyRefused) is neither tested nor documented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": ".catch(function (e) { node.bodyRefused(req, res, e); });"
+      },
+      {
+        "sentence": "No test calls fetch with garbage arguments (non-string url, malformed JSON body, non-object headers, non-numeric timeout, invalid method)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const r = await ask(NAME + '.fetch', {});"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file (they come from general runners); the doc does not mention them",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The own-interface test uses only the first non-internal IPv4 address, ignores IPv6 and other interfaces, and fails when none exists; loosely tested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!own.length) return false;"
+      },
+      {
+        "sentence": "The client-disconnect handling (req close destroys outgoing request) is reachable and undocumented/untested",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": "req.on('close', function () { if (!answered) out.destroy(); });"
       },
       {
-        "sentence": "Doc says 'Known' that passing the outside answer on is untested; the proxy success path (status/content-type pass-through) has no test, only mentioned as known",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "res.writeHead(reply.statusCode, { 'Content-Type': type });"
-      },
-      {
-        "sentence": "Doc claims a relay hands the same answers, but the test uses a proxy stub HAND, only checking keys; handler behavior on relay not verified; sloppy testing undocumented",
+        "sentence": "The test file's titles 'on a relay it hands the same answers' and 'each answer holds its handler' are in the file but facts mismatch in ordering; the relay test sets IS_RELAY only through a Proxy HAND stub, so it is sloppy and does not exercise a real relay; undocumented",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "const HAND = new Proxy({}, { get: function (t, k) {"
       },
       {
-        "sentence": "Tests for 400 only check status and presence of error, not message; test for 'fetch of this machine's own interface' returns false (fails) if no non-internal IPv4 exists; sloppy and undocumented",
+        "sentence": "The doc says 400 for a non-http url, but the test only covers ftp; other schemes or an unparseable url are not tested. Also the 'url is required' check on falsy values is untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (!own.length) return false;"
+        "quote": "error: 'url must be http or https'"
       },
       {
-        "sentence": "IPv6 own-interface addresses and other loopback forms (127.x, [::1], uppercase hosts, IPv4-mapped) are claimed refused but not tested",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "a url on loopback, localhost, 0.0.0.0, `::` or one of this machine's own interface addresses is refused 403"
-      },
-      {
-        "sentence": "Doc does not mention the fetch.json verb description exists/tested, nor the 'ok: false' body shape of the 403 refusal",
-        "severity": 0.2,
+        "sentence": "The doc does not state that the ask helper returns status 0 silently when the node is down, so tests such as 'refused 400' might fail for the wrong reason; some tests pass only if W.node is up. The IPv6 loopback ::1 and 127.x range are not tested though claimed 'loopback'",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "JSON.stringify({ ok: false, code: 'this-machine', error: 'net.fetch does not reach this machine: ' + targetHost })"
-      },
-      {
-        "sentence": "The doc does not document the generic tests of the facts (general tests) nor the test cleanup (test.after); the test's setup test is undocumented",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "a scratch node comes up, and a server of the test's own on this machine"
+        "quote": "if (!W.node || !W.node.up) return { status: 0, body: null };"
       }
     ]
   }

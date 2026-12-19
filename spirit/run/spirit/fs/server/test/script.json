@@ -862,113 +862,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "786e00aa014e54a5aa621aaa3930d475772c4ad6164a012cb8c9deef38f9d656",
+    "hash": "ffeea5d62838a28938a14e14aca8ac93e3644e80f1e42359eee350ec07401bd1",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
-      "provider": "Anthropic",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797452295703,
-      "executionTime": 32772,
-      "tokensIn": 33822,
-      "tokensOut": 1766
+      "startTime": 1797700310576,
+      "executionTime": 196330,
+      "tokensIn": 28525,
+      "tokensOut": 7919
     },
     "gaps": [
       {
-        "sentence": "The exposed `verbs` (stat, load, save, delete, search) is not mentioned in the doc and no test calls it; the doc covers only the watcher/start",
+        "sentence": "The function 'verbs' is exposed but is not documented in the spec.",
         "severity": 0.8,
+        "confidence": 1,
+        "quote": "module.exports = { start: start, verbs: verbs };"
+      },
+      {
+        "sentence": "The function 'verbs' is exposed but has no corresponding test in the test suite.",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "module.exports = { start: start, verbs: verbs };"
+      },
+      {
+        "sentence": "The test 'it leaves no temp folder behind' is not documented in the spec.",
+        "severity": 0.3,
+        "confidence": 1,
+        "quote": "test.run('it leaves no temp folder behind', 0.2, function () {"
+      },
+      {
+        "sentence": "The test 'it leaves no process behind' is not documented in the spec.",
+        "severity": 0.3,
+        "confidence": 1,
+        "quote": "test.run('it leaves no process behind', 0.2, function () {"
+      },
+      {
+        "sentence": "The test 'it leaves nothing new in the run folder' is not documented in the spec.",
+        "severity": 0.3,
+        "confidence": 1,
+        "quote": "test.run('it leaves nothing new in the run folder', 0.2, function () {"
+      },
+      {
+        "sentence": "The claim that the watcher runs in a child process is untrue; the script uses chokidar which runs in the same process.",
+        "severity": 0.6,
         "confidence": 0.9,
-        "quote": "function verbs(node) {"
+        "quote": "The watcher runs in a child process on a scratch folder"
       },
       {
-        "sentence": "The test 'as a relay, a cgi-style app keeps the marks the node gives it' is red in facts, and the doc claims this as fact without noting the failure",
+        "sentence": "The claim that the libraries sit in spirit/job/ is untrue; the script requires them from spirit/fs/.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "The two libraries sit in `spirit/job/`"
+      },
+      {
+        "sentence": "The handlers returned by the 'verbs' function (e.g., search, stat) are reachable through the interface but undocumented.",
         "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "'search': { handler: node.proxyVerb(function (b) { return node.nodeSearches.fsSearch(b); }) }"
+      },
+      {
+        "sentence": "The claim that 'No node and no port are used' is not verified by any test.",
+        "severity": 0.4,
         "confidence": 0.8,
-        "quote": "a cgi-style app, the job engine's one-shot app, keeps the marks the node gives it"
+        "quote": "No node and no port are used."
       },
       {
-        "sentence": "writeFsResult has 403, 404, 400 and 500 branches that no test provokes and the doc does not describe",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "res.end('Bad request, the file system refused this path');"
-      },
-      {
-        "sentence": "The doc says node.json lives at spirit/state/<name>/node.json; the script and test use spirit/state/app/<name>/node.json",
+        "sentence": "There are no tests that call the exposed script functions with garbage or invalid arguments.",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "spirit/state/<name>/node.json written active true makes it live"
+        "confidence": 0.8,
+        "quote": "function start(rootDir, jobs) {"
       },
       {
-        "sentence": "Doc says chokidar and readdirp sit in spirit/job/ and job.js brings them; the script and tests place them in spirit/fs/",
+        "sentence": "The error handling coverage is incomplete as not all common filesystem errors (e.g., EACCES) are provoked.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "The two libraries sit in `spirit/job/`, job.js's own folder, and job.js is the user that brings them."
-      },
-      {
-        "sentence": "The save and delete verb handlers lack the bodyless/garbage handling that stat and load have; the handlers read body.path with no guard, and no test sends garbage arguments",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "writeFsResult(res, fileSystem.saveFile(body.path, body.content, isOwner(req)));"
-      },
-      {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process') that are absent from the test file and not documented (mismatch)",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The doc claims node_modules is gone from disk and from git, no .gitignore or installer claim is tested; the 'No file names spirit/run/node_modules' claim has no test in this file",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "No file names spirit/run/node_modules. That covers the .gitignore exception and the two installers."
-      },
-      {
-        "sentence": "The watcher's error handler (GONE_CODES: ignore gone files, else fail job) and the console.error path when no jobs is given are undocumented; the no-jobs path is untested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "console.error('the fs cache\\'s watcher failed: ' + String(err));"
-      },
-      {
-        "sentence": "The reflag logic when a home turns into non-home (deleting entries under it) and when a home appears (adding files under it) on a relay is neither documented nor tested; relay tests only cover the initial tree",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "} else if (wasHome && !isHome(dir, now)) {"
-      },
-      {
-        "sentence": "Several steps are untested and undocumented: the startup purge of stale dataset rows, treeComplete, .git ignoring, job._stop, and the watcher dropping events when superseded by a newer start (fsWatching)",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (!op || !rel || rel.indexOf('..') === 0 || fsWatching !== own) return;"
-      },
-      {
-        "sentence": "The live reflag on a state node.json change and the manifest.json core refresh are undocumented as behavior (partially tested); the relay variants are untested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (/^spirit\\/state\\/app\\/[^/]+\\/node\\.json$/.test(rel)"
-      },
-      {
-        "sentence": "The code ignores .git folders; the doc says nothing about it and no test",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "return rel.split('/').some(function (part) { return part === '.git'; });"
-      },
-      {
-        "sentence": "The doc and tests make the claim 'the fs-watcher job hears a file as createFile' only for create; the change, delete and addDir/unlink ops in FS_OPS are not tested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const FS_OPS = { add: 'createFile', addDir: 'createDirectory', change: 'changeFile', unlink: 'deleteFile', unlinkDir: 'deleteDirectory' };"
-      },
-      {
-        "sentence": "Test helpers are weak: many tests only check file existence and timing-based waits, and the doc does not mention that the tests are sloppy or flaky",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "setTimeout(function () { process.exit(0); }, 12000);"
-      },
-      {
-        "sentence": "Facts list requires (error, grant, peer, search, streamBundle, etc.) that the script does not use; the doc does not mention them",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const store = spirit.requireScript('spirit/client/script.js');"
+        "quote": "watcher.on('error', function (err) {"
       }
     ]
   }

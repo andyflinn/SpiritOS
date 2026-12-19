@@ -690,101 +690,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "7de2189bcf6bd4ecd5d5800c48efdfca4d2448dd8c8c4991a73fa8fb1d0206d9",
+    "hash": "5629d7100cd2f9c304a34deb6243d5cd28e0d28d2eaea9cb8e589f89e12b6424",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446829586,
-      "executionTime": 40544,
-      "tokensIn": 15913,
-      "tokensOut": 2792
+      "startTime": 1797699145290,
+      "executionTime": 33486,
+      "tokensIn": 16831,
+      "tokensOut": 1853
     },
     "gaps": [
       {
-        "sentence": "The doc says get of a relay's row also answers its report. The test asserts the reply has no report, so the doc contradicts the test.",
+        "sentence": "The spec says get of a relay's row also answers its report; the test asserts there is NO report in the answer. Spec contradicts test.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "a relay's row also its relay row and\n  report"
+      },
+      {
+        "sentence": "No test calls any verb with garbage arguments (missing key, non-string key, malformed JSON body, wrong types); the claim handler's body-refused path (node.bodyRefused) is never provoked.",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "a relay's row also its relay row and\n  report  /  !Object.prototype.hasOwnProperty.call(r.body, 'report')"
-      },
-      {
-        "sentence": "The facts list tests whose titles are not in the test file: the three cleanup checks (run folder, temp folder, process).",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves nothing new in the run folder / it leaves no temp folder behind / it leaves no process behind"
-      },
-      {
-        "sentence": "Three test titles in the facts differ from the test file: add says {ok, url, relayKey}, get says {ok, key, person}, search says {ok, items, more}. The test file uses contactLink, contactRow and contactPage with no ok.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "{ok, url, relayKey}, its key the relay's / {ok, key, person} / {ok, items, more}"
-      },
-      {
-        "sentence": "No test sends garbage or malformed arguments, such as a missing key, a non-string key, an invalid JSON body or a missing url. The bodyRefused error path in claim and the other verbs is never provoked, and the doc does not say so.",
-        "severity": 0.6,
-        "confidence": 0.6,
         "quote": "}).catch(function (e) { node.bodyRefused(rq, rs, e, true); });"
       },
       {
-        "sentence": "The claim, face and join tests are sloppy. They accept any status other than a few excluded ones, so a wrong refusal would still pass. The doc does not mark this as a weakness.",
+        "sentence": "Facts list generic tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not documented in the spec and not in this test file",
         "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The faceable handler is tested only via 403 refusals and off. The 'on' success path with a seat is untested and not documented as a gap (Known mentions only seat, face, leave yes).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "'faceable': { handler: function (rq, rs) { hub.handleFaceable(rq, rs, readJsonBody); } }"
+      },
+      {
+        "sentence": "The test file's HAND proxy stubs node, so the verbs closures (proxyVerb callbacks, port(), probe()) are never executed in the shape tests; the handlers are only checked as functions, sloppy and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const HAND = new Proxy({}, { get: function (t, k) { return k === 'LIST' || k === 'JOB' ? { shape: true } : function () { return function () {}; }; } });"
+      },
+      {
+        "sentence": "The claim handler's 404 'no relay on this node under that key' branch is tested only for a person key; the claim success route with probe is only loosely tested (any status except 404/503).",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "r.status !== 404 && r.status !== 503 && !!r.body && typeof r.body.mine === 'boolean'"
       },
       {
-        "sentence": "The relay-parity requirement is checked only by comparing verb key lists against a Proxy stub. Handlers are never run with IS_RELAY, so the claim that a relay behaves the same is not verified.",
+        "sentence": "The join test accepts any status >=400 except 400/404, which is loose; the face test likewise accepts any error status. Sloppy checks not documented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "r.status >= 400 && r.status !== 400 && r.status !== 404 && !!r.body && !!r.body.error"
+      },
+      {
+        "sentence": "The search tests do not exercise the q parameter, paging (more), or the jobs option; the spec documents only no-q and filters, leaving the q search path undocumented and untested.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "const HAND = new Proxy({}, { get: function (t, k) { ... } }); on a relay it hands the same answers as on a node"
+        "quote": "return hub.contactSearch(b, { jobs: node.jobs, router: router() });"
       },
       {
-        "sentence": "Search is tested only with no q and with the relay and blocked filters. Text queries, the keep, mine and seated filters, and paging (more true, a cursor) are untested, and the doc does not say so.",
+        "sentence": "The relay-mode test only compares key names; it does not check that IS_RELAY changes anything and no relay is actually exercised, while the spec claims the same on a relay.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('on a relay it hands the same answers as on a node'"
+      },
+      {
+        "sentence": "The leave test only checks the no-seat 404 for a relay; leave of a key naming no relay row (node.onRelayRow 404) and leave's yes path are not tested, and the spec's Known only partly notes that.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'leave': { handler: node.onRelayRow(function (b) { return hub.relayLeave({ key: b.url }, { router: router() }); }) }"
+      },
+      {
+        "sentence": "Many tests depend on earlier ones (shared state W, PERSON) and all fail if setup fails (all green:false in facts); the order dependence is not documented.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "'search': { handler: node.proxyVerb(function (b) { return hub.contactSearch(b, { jobs: node.jobs, router: router() }); }) }"
-      },
-      {
-        "sentence": "The leave verb is only tested for the 404 case. Its mapping of the row url to the key ({ key: b.url }) is never exercised on success, and the doc notes only that the yes case is out of reach.",
-        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "'leave': { handler: node.onRelayRow(function (b) { return hub.relayLeave({ key: b.url }"
+        "quote": "const W = { declared: [], node: null, relay: null, own: '', relayKey: '' };"
       },
       {
-        "sentence": "The port() fallback to spirit.DEFAULT_SPIRIT_PORT and the relay probe passed to join and claim are not covered by any test or doc line. A claim that succeeds with a probe is not tested either.",
+        "sentence": "The add verb is tested only for the success and 502 path; add with a missing or invalid url argument is not tested, and the label argument's effect is not verified.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "Number(node.port) || spirit.DEFAULT_SPIRIT_PORT; ... probe: probe()"
+        "quote": "'add': { handler: node.proxyVerb(function (b) { return hub.relayAdd(b, { router: router() }); }) }"
       },
       {
-        "sentence": "The doc does not describe the verbs' request handling: the proxyVerb wrapper, the peer handler, the relayBody and onRelayRow lookup, or the 'no relay on this node under that key' error text in claim. Only the 404 status is mentioned.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "error: 'no relay on this node under that key'"
-      },
-      {
-        "sentence": "The cleanup tests (run folder, temp folder, process) are not documented, although the doc claims the test judges the verbs on a scratch node.",
+        "sentence": "Spec claims forget refuses own key 400, but the verbs never check this at the script level; the verb file only delegates. Test covers it via the door, but the other own-key refusals have low severity 0.2 whereas the spec treats them as required.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "what each\nanswer does is judged on a scratch node, at its one door"
+        "quote": "'forget': { handler: peer('forget', function () { return { router: router() }; }) }"
       },
       {
-        "sentence": "The tests depend on shared state and order: W.relayKey, W.own and the PERSON row carry over between tests. If the add test fails, the later tests fail with false rather than isolating the cause. The doc does not mention this.",
+        "sentence": "Facts show nearly all scratch-node tests red (green false), contradicting nothing in doc but doc does not mention the failing state.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "if (!W.relayKey) return false;"
+        "quote": "\"green\": false"
       },
       {
-        "sentence": "Faceable on for a relay where the node holds a seat, and faceable off for a relay row, are not tested. The doc's Known section covers seats only for claim, face and leave, not faceable.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "'faceable': { handler: function (rq, rs) { hub.handleFaceable(rq, rs, readJsonBody); } }"
-      },
-      {
-        "sentence": "The own-key refusals have inconsistent severity. Block, forget and faceable are rated 0.8, but unblock, accept and label, which the doc says refuse the own key just the same, are rated 0.2.",
+        "sentence": "The spec claims the label verb refuses its own key and unblock and accept each do so; the block, label, unblock tests exist but the unblock-own and accept-own tests have severity 0.2 whereas block/forget own are 0.8, inconsistent.",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "test.run('unblock of this node\\'s own key is refused 400', 0.2"
+        "confidence": 0.2,
+        "quote": "test.run('accept of this node\\'s own key is refused 400', 0.2"
       }
     ]
   }

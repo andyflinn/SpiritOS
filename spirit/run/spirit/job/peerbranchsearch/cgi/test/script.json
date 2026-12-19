@@ -535,95 +535,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "a1b645b78a788a2eb086bbeeb0258389d3ae011e169d3b78f09a7fa596bd97a6",
+    "hash": "615257a574c6cc744b84661c685d0221f3902fb87ec2f2b41b12c7aa8a63407e",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797531526813,
-      "executionTime": 28870,
-      "tokensIn": 12369,
-      "tokensOut": 1246
+      "startTime": 1797701146939,
+      "executionTime": 27817,
+      "tokensIn": 12556,
+      "tokensOut": 1225
     },
     "gaps": [
       {
-        "sentence": "Doc says a contact that is away is not asked and must be tested; no test plants an away contact (label JSON with present false), so the away() filter is unverified",
+        "sentence": "Doc claims a contact that is away is not asked, but no test supplies an away contact (label JSON with present false); the away() filter is untested",
         "severity": 0.6,
         "confidence": 0.8,
         "quote": "!away(p)"
       },
       {
-        "sentence": "Doc says a search that finds nothing new publishes nothing; no test runs twice with an unchanged list, so the changed check is untested",
+        "sentence": "Doc says a search that finds nothing new publishes nothing, but no test runs a second search with an unchanged list to check that nothing is published",
         "severity": 0.6,
         "confidence": 0.8,
         "quote": "if (!kept.changed) return null;"
       },
       {
-        "sentence": "No test calls run with garbage arguments (missing or non-string targetBranch, null args, non-object). String(args.targetBranch) turns undefined into 'undefined'",
+        "sentence": "Doc says the test must try to break a list published when nothing changed, but the test file has no such case",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "A list published when nothing changed."
+      },
+      {
+        "sentence": "No test passes garbage arguments to run (missing or non-string targetBranch, null args); String(args.targetBranch) would turn undefined into 'undefined'",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "setImmediate(function () { work(String(args.targetBranch)); });"
+        "quote": "work(String(args.targetBranch));"
       },
       {
-        "sentence": "Spec does not mention remote.json being written (rename, kept current choice, replacing known list) nor that the owner is included first in the published items",
-        "severity": 0.5,
+        "sentence": "The spec does not document that the search is capped at 5 seconds and that slower contacts are dropped",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "const items = [{ key: me, label: String(facts.name || '') }].concat(known);"
+        "quote": "const SEARCH_MS = 5000;"
       },
       {
-        "sentence": "Errors in work (search failure, file write failure) are swallowed with console.log; no test provokes them and the doc does not mention them",
-        "severity": 0.5,
+        "sentence": "The spec does not mention that the job keeps remote.json's current choice and writes the file atomically",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "fs.renameSync(file + '.' + process.pid + '.tmp', file);"
+      },
+      {
+        "sentence": "The error paths (search failure, a contact that throws, an unreadable or corrupt remote.json, a publish failure logged) are not provoked by tests or documented",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "console.log('peerbranchsearch: ' + ((e && e.message) || e))"
       },
       {
-        "sentence": "Name resolution (myLabel/name/publicLabel/person.name) is undocumented and the tests give only a name field, so the label-JSON branches are untested",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "named.myLabel || named.name || named.publicLabel"
-      },
-      {
-        "sentence": "Spec does not document that the search is capped at 5 seconds and that slow or silent contacts are dropped. Only a test covers it",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const SEARCH_MS = 5000;"
-      },
-      {
-        "sentence": "Spec says the job asks 'every contact not away' but the script also skips the node itself and contacts without a key. Undocumented and untested: SELF is not in the test contacts",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "p.key !== me"
-      },
-      {
-        "sentence": "Only the owner-only refusal is tested through a status code; the test does not check the refusal code or the extra 'why'. Refusal test checks only 403 and that the list stays",
+        "sentence": "The doc does not mention that the node itself is placed first in the published list, or that its own key is excluded from the search",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
+        "quote": "const items = [{ key: me, label: String(facts.name || '') }].concat(known);"
+      },
+      {
+        "sentence": "The spec does not mention that a contact answering owner-only counts as serving, nor that status 200 is required otherwise",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "r.status === 200 || String((r.body && r.body.code) || '') === 'owner-only'"
+      },
+      {
+        "sentence": "The owner-only refusal test checks only the 403 status, not the 'owner-only' code or the 'why' text, and the doc says nothing of it",
+        "severity": 0.3,
+        "confidence": 0.5,
         "quote": "o.answer.status === 403"
       },
       {
-        "sentence": "Spec says nothing about the --state argument and STATE_HOME. Without it the path resolves to an empty-string base, which is untested",
+        "sentence": "The name resolution (myLabel/name/publicLabel) and the label fallback logic are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "named.myLabel || named.name || named.publicLabel"
+      },
+      {
+        "sentence": "The doc lists none of the tests; the 9 specific tests and the general tests are absent from the spec",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "## What its test must try to break"
+      },
+      {
+        "sentence": "The publish test only checks that a report mentioned the list; it does not verify that publishTo is called with the right structure, so it is sloppy and the sloppiness is undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "const STATE_HOME = stateAt === -1 ? '' : path.dirname(path.resolve(String(process.argv[stateAt + 1] || '')));"
+        "quote": "t.indexOf('\"remote\"') !== -1"
       },
       {
-        "sentence": "Test facts list tests (no temp folder, no process left, nothing new in run folder) that are not in the test file, and the spec documents none of the tests. The test file mismatches facts",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The job leaves via appServer.leave(0) after each run. This is undocumented, and the tests' 'not-granted' contact path is only loosely checked",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "appServer.leave(0);"
-      },
-      {
-        "sentence": "Facts list requires (contact/client, grant, peer/client, etc.) that the script does not use. Spec silent on them",
+        "sentence": "A missing --state argument gives an empty STATE_HOME and the path logic is undocumented and untested",
         "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "require('../../../script.js');"
+        "confidence": 0.3,
+        "quote": "const STATE_HOME = stateAt === -1 ? ''"
       }
     ]
   }

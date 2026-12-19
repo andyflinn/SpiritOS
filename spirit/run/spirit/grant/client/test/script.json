@@ -1066,89 +1066,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "560ce6793225915635a7fdb2d2cdb378bc6c30b3d00a8a194a976f2f2eb56d78",
+    "hash": "1b8fde0a88c1ca3ad3ede56d616ebaecf5d26b1d42bb90c653131a1d3f05a938",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797452402973,
-      "executionTime": 30195,
-      "tokensIn": 16046,
-      "tokensOut": 1449
+      "startTime": 1797700576477,
+      "executionTime": 31225,
+      "tokensIn": 20552,
+      "tokensOut": 1553
     },
     "gaps": [
       {
-        "sentence": "Doc says the reads follow the node serving them, and that another node's grants are filed under that node (page vs process). No test runs two nodes or a page with a different node; the code has no node logic at all, so the claim is unverified and untrue of this script.",
+        "sentence": "Doc claim that another node's grants are filed under that node (a page never mixes them, a process follows the node whose rows came last) is verified by no test. All jobs come from one SENDER, so node mixing is never tried, despite the doc listing 'two nodes mixed' as something the test must try to break.",
         "severity": 0.7,
-        "confidence": 0.6,
+        "confidence": 0.8,
         "quote": "Another node's grants are filed under that node: on a page never among the page's node's, in a process the reads follow the node whose rows came last."
       },
       {
-        "sentence": "Doc says the test must try to break 'two nodes mixed', but no test sends jobs from two nodes; the job helper always uses SENDER.",
+        "sentence": "Doc claims branch is 'under the node that served it'; the test only checks the 'spirit.grant/' prefix and no node in it, and the test title says 'no node in it'. This contradicts the doc and is not verified.",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "two nodes mixed."
+        "quote": "`branch` under the node that served it"
       },
       {
-        "sentence": "Doc says `branch` is 'under the node that served it', but the test only checks the 'spirit.grant/' prefix and length, and the script returns HOME.path(ROWS) with no node. The test title even says 'no node in it'. Contradiction between doc and test/script.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "get branch() { return HOME.path(ROWS); }"
-      },
-      {
-        "sentence": "No test passes garbage arguments (non-object jobs, null job, non-function watch arg, objects as ids, null row) to the exposed functions. The job handler's `job && ...` guard and the typeof fn check are not provoked.",
+        "sentence": "The test never sends a job from a second node, and the world(true) page mode is never used, so the page/process distinction is untested.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v);"
+        "quote": "world(page)"
       },
       {
-        "sentence": "Facts list three generic tests (run folder, temp folder, process) that are absent from the test file and undocumented; a mismatch between facts and the test file.",
+        "sentence": "The doc says nothing about the 'it leaves nothing new in the run folder', 'no temp folder' and 'no process behind' tests, or the sleep test. They are listed in facts but absent from the test file and the doc.",
         "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The facts list tests (run folder, temp folder, process, no sleep) that are not in the test file. Facts and test file mismatch.",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The watch callback's guard for a non-function fn is untested and undocumented. The `rows()` result is checked only by its keys inside another test. `rows()` has no test of its own, and the doc just names it.",
+        "sentence": "No test calls the functions with garbage arguments (row of a number, object or undefined, watch with a non-function, grantKey of undefined or an object, a job with null data or a row that is not an object). Not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "row: function (id) { return id != null && id !== '' ? HOME.get(ROWS + '/' + id) || null : null; }"
+      },
+      {
+        "sentence": "rows() is only used for its keys in one test; its returned contents are not verified. The doc gives it no description.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "rows: function () { return HOME.branch(ROWS); }"
+      },
+      {
+        "sentence": "The watch callback guard (typeof fn === 'function') is never exercised. A non-function watch argument is not tested or documented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v);"
+      },
+      {
+        "sentence": "The fallback loading path when D is not given (window.spirit.requireScript, thenable branch) is reachable but not documented or tested. It is dead in the vm test and may be dead code.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "rows: function () { return HOME.branch(ROWS); },"
+        "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function')"
       },
       {
-        "sentence": "Doc claims `watch` hears id and row, undefined once gone. The test exercises only a single path and does not check a replacement or the deletion of a non-existent grant. The 'gone' of an unknown grant is untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (d.gone === true) V.del(g);"
+        "sentence": "The branch test is weak: it only checks the prefix and length, not that the branch actually names the table where the rows are kept.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "w.X.branch.length > pre.length"
       },
       {
-        "sentence": "The 'gone' handling accepts only strict `true`; no test shows that other truthy values (e.g. 'true', 1) do not remove a grant, and the doc does not mention it.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "d.gone === true"
-      },
-      {
-        "sentence": "Doc says the row is 'kept whole', but the script stores a shallow copy (Object.assign); nested values are shared and no test checks that mutating the source does not alter the stored row. The copy semantics are undocumented.",
+        "sentence": "The row is copied with Object.assign (a shallow copy). Neither the doc nor a test shows that a later mutation of the source row leaves the kept one unchanged. 'Kept whole' is checked only by JSON equality.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "V.set(g, Object.assign({}, d.row))"
       },
       {
-        "sentence": "The doc says the test runs beside the real client only; the test's page=true variant (world(true)) is never used, so the browser branch (`window.spirit.requireScript` fallback) is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
-      },
-      {
-        "sentence": "Doc lists the tests on the stated aims ('a grant taken back kept; a row of another job taken'), but the test for 'a job of another id' also relies on state left by earlier tests (the shared `w`), so the tests are order-dependent; this sloppiness is not documented.",
+        "sentence": "The gone:true path for a missing grant (deleting what is not there) and the gone value test (=== true only, so 'true' or 1 gives a set) are not tested or documented.",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "let w = null;"
+        "confidence": 0.4,
+        "quote": "if (d.gone === true) V.del(g);"
       },
       {
-        "sentence": "The doc does not mention the exposed `grantKey` being coerced with String() for non-string input (tested with 7, 8), nor that the key is a plain concatenation with no escaping, so keys that contain newlines can collide.",
+        "sentence": "The first test requires 'spirit/grant/script.js' in the real global spirit and only checks that row is a function. The claim that it is 'the one script that requires it' is unverified.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "the one script that requires it"
+      },
+      {
+        "sentence": "The doc says the watch callback gets 'id and row', but the id is whatever `whole` yields; the test checks id equality only on a single path, and the release is verified only by one later change. The watch is sloppily tested for undefined once gone.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "function grantKey(key, path) { return String(key) + '\\n' + String(path); }"
+        "quote": "watch(fn)` (id and row, undefined once gone; its release)"
       }
     ]
   }

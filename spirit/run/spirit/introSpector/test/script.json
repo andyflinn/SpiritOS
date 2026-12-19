@@ -994,101 +994,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "bdda7ff29219d47d3d4f2918970b6918580c0427703686a1d51d99e480f5e399",
+    "hash": "df839df054f82cd61559503e817fa0618bae1244153053d367160b90b052cbe4",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797452493375,
-      "executionTime": 31001,
-      "tokensIn": 16594,
-      "tokensOut": 1626
+      "startTime": 1797700668913,
+      "executionTime": 31430,
+      "tokensIn": 20980,
+      "tokensOut": 1682
     },
     "gaps": [
       {
-        "sentence": "The exposed functions branch and stale and the constant AGENTS_FILE are not documented in the spec, and the spec has no per-function description.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "module.exports = { branch: branch, stale: stale, AGENTS_FILE: AGENTS_FILE };"
-      },
-      {
-        "sentence": "stale() and AGENTS_FILE have no test of their own. readFolder, STEM_RE and the stale-file detection are untested and undocumented.",
+        "sentence": "The exposed stale() is not documented and has no test of its own, and readFolder's stale-file logic is never exercised.",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "function stale(dir, declared) { return readFolder(dir, declared || [], '').stale; }"
       },
       {
-        "sentence": "Spec says no branch holds an FS. verb and FS verbs were removed, yet the script still builds and exposes a full FS verb set (loadFile, saveFile, deleteFile, statFile, fileExists, path, loadJsonValue, saveJsonValue, search) through branch(); the spec does not document this contradiction.",
+        "sentence": "The exported AGENTS_FILE constant is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "module.exports = { branch: branch, stale: stale, AGENTS_FILE: AGENTS_FILE };"
+      },
+      {
+        "sentence": "The script still builds and exposes the FS verbs (loadFile, saveFile, deleteFile, statFile, fileExists, path, loadJsonValue, saveJsonValue, search) on every branch. The doc says no branch holds an FS. verb, so this is code the doc calls gone, or dead code not marked for removal.",
         "severity": 0.8,
         "confidence": 0.6,
-        "quote": "v[prefix + 'FS.saveFile'] = { request: { path: '', content: '' }"
+        "quote": "v[prefix + 'FS.loadFile'] = { request: { path: '' }, reply: {}, handler: function (a) { return { text: read(inside(a.path)) }; } };"
       },
       {
-        "sentence": "The facts list tests (leaves nothing new in the run folder, no temp folder, no process left) that are not in the test file, so facts and test file disagree.",
+        "sentence": "The exposed branch() is not documented. The doc never says it returns verbs and stale, or what its options (prefix, declared, manifest) do.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "function branch(dir, opts) {"
+      },
+      {
+        "sentence": "The test only checks core files (api.js and manifest.json) through the saveFile and deleteFile verbs. The saveJsonValue, loadFile, statFile, fileExists, path, search, and the path guards (traversal, NUL, absolute) are never tested.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const saved = await post(c.branch + '.FS.saveFile', { path: c.path, content: '// overwritten by introSpector.js\\n' });"
+      },
+      {
+        "sentence": "The test calls no function with garbage arguments, such as non-string paths, a null dir or a weird declared list.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "quote": "function noNode() { return !(W.N && W.N.up && W.N.root); }"
       },
       {
-        "sentence": "The spec says only core files are refused. The test never exercises the path-escape checks (absolute path, NUL byte, '..'), so those refusals are untested and undocumented.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "throw refusal('bad-request', { why: 'nothing above the branch folder' })"
-      },
-      {
-        "sentence": "No test calls the script with garbage arguments (non-string path, null args, a missing path, a wrong content type).",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const rel = String(p == null ? '' : p);"
-      },
-      {
-        "sentence": "AGENTS_FILE is exported but never used in the script, so it is dead code and the spec does not mark it for removal.",
-        "severity": 0.4,
+        "sentence": "Refusal is judged only by HTTP status >= 400, with no check of the refusal code or reason. An unrelated error such as an unknown verb would also pass. The test is sloppy and the doc does not say so.",
+        "severity": 0.6,
         "confidence": 0.5,
-        "quote": "const AGENTS_FILE = 'AGENTS.md';"
+        "quote": "const kept = saved.status >= 400 && deleted.status >= 400 && after === was;"
       },
       {
-        "sentence": "The refusal test accepts any status >= 400 and does not check the refusal reason. It also tests only the core files, only through saveFile and deleteFile, and only for 3 branches.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "saved.status >= 400 && deleted.status >= 400 && after === was"
-      },
-      {
-        "sentence": "The reachable verbs loadFile, statFile, fileExists, path, loadJsonValue, saveJsonValue and search are neither tested nor documented. saveJsonValue also writes core files, and the check is not tested.",
+        "sentence": "The doc says an app's own json is core whatever it says, but no test covers that case. The writable() logic that decides this is not tested either, and files outside ROOT_DIR are written without any check.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "v[prefix + 'FS.saveJsonValue']"
-      },
-      {
-        "sentence": "The spec says core files are refused 'whatever the app's json says'. The test checks only one json and does not cover app-owned json. The script's writable() allows any path outside ROOT_DIR, and this is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.4,
         "quote": "if (!rel || rel.indexOf('..') === 0 || path.isAbsolute(rel)) return full;"
       },
       {
-        "sentence": "The spec names spirit/contact/script.js and spirit/app/script.js as core files, but the test uses api.js within the branch folder with the run path. This is a mismatch between the spec and the test, which also uses a 'desk.json' title for manifest.json.",
+        "sentence": "The facts list tests the test file does not contain: 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind' and 'it leaves no process behind'. They come from general suites, and the doc does not say so.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "{ branch: 'desk', path: 'manifest.json', run: 'spirit/app/desk/manifest.json' }"
+        "quote": "\"it leaves no process behind\""
       },
       {
-        "sentence": "The deleteFile handler swallows every error and returns deleted:false. The write error path (mkdirSync failure) is not provoked by any test.",
-        "severity": 0.3,
+        "sentence": "The doc says no branch holds an FS verb, but the test asks branches with which: ''. Branch() can still be built with a prefix and does supply the verbs. The test checks node wiring and never calls branch() directly, so the claim is only loosely verified.",
+        "severity": 0.5,
         "confidence": 0.4,
-        "quote": "try { fs.unlinkSync(full); return { deleted: true }; } catch (e) { return { deleted: false }; }"
+        "quote": "verbs.some(function (v) { return /^FS\\./.test(v); })"
       },
       {
-        "sentence": "The facts' requires list does not match the script's real requires (fileSystem, listLimiter, limits are missing from facts; error, grant etc. are not required by the script).",
+        "sentence": "The doc mentions only core files of a branch folder. The test uses the paths api.js and manifest.json on the branches contact, app and desk. Since FS verbs are stripped from branches, the refusal test may pass because the verbs do not exist, not because fileWritable refuses them. The doc names spirit/contact/script.js while the test uses run paths and api.js, which is a mismatch.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "{ branch: 'contact', path: 'api.js', run: 'spirit/contact/script.js' }"
+      },
+      {
+        "sentence": "The inside() guard uses a string prefix check and refuses a path equal to the root. That behaviour is untested and undocumented, and symlinks are not handled.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (full.indexOf(root + path.sep) !== 0) throw refusal('bad-request', { why: 'nothing above the branch folder' });"
+      },
+      {
+        "sentence": "The doc says its test is './script.js' and covers the goals. The 'sleep(300)' in the test cleanup is a fixed timer, even though a general test forbids fixed timers. This is not documented.",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const limits = spirit.requireScript('spirit/limits/script.js');"
-      },
-      {
-        "sentence": "The 'no branch holds an FS verb' test passes vacuously when the list is empty or the verbs call fails, and it asks with which:'' only. It does not use the branch() function with a prefix.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "return withFs.length === 0 || false;"
+        "confidence": 0.2,
+        "quote": "await sleep(300);"
       }
     ]
   }

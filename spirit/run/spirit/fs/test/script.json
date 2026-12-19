@@ -799,95 +799,173 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "507292786c886fa55c3f89c79d55b37712856b13d4790e66f5596eafb5d05b14",
+    "hash": "ae13dabc3d584dd2d45596832bbd7ea0c43cc8705e517aa7fb4bddae4375d605",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797452263593,
-      "executionTime": 31649,
-      "tokensIn": 15331,
-      "tokensOut": 1634
+      "startTime": 1797700254132,
+      "executionTime": 56000,
+      "tokensIn": 17613,
+      "tokensOut": 3233
     },
     "gaps": [
       {
-        "sentence": "Doc never mentions loadDataUrl, which is exposed, validates its path and builds a base64 data URL. No test calls it at all.",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "loadDataUrl: function (path) {"
-      },
-      {
-        "sentence": "statFile, saveFile and deleteFile are exposed names with no doc line and no test. Their ok/false/reason and null mapping is unverified.",
-        "severity": 0.7,
+        "sentence": "statFile is exposed but neither documented nor tested; its null-on-any-status behaviour and null-when-no-size behaviour are unverified",
+        "severity": 0.8,
         "confidence": 0.9,
         "quote": "statFile: function (path) { return orNull(call('stat', { path: path }))"
       },
       {
-        "sentence": "The doc covers only part of the file, such as the refusal rule, annotations and path climbs. Many tests are undocumented: the node-less world tests, the file layout tests, the verb json tests, the scratch node tests and the old-word refusal.",
+        "sentence": "saveFile is exposed but neither documented nor tested",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "saveFile: function (path, content) { return call('save'"
+      },
+      {
+        "sentence": "deleteFile is exposed but neither documented nor tested",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "deleteFile: function (path) { return call('delete'"
+      },
+      {
+        "sentence": "loadDataUrl is exposed but neither documented nor tested: its tools.check rejection, the btoa/Buffer branch and the null on a failed file read are all unexercised",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "loadDataUrl: function (path) {"
+      },
+      {
+        "sentence": "The no-node child-process tests of stat, load, save, delete and a missing stat are not documented",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "with no node, the spirit.fs branch's stat answers a promise of {size, changed, created}"
+      },
+      {
+        "sentence": "The file-layout tests (no api.js/data.js, client, dataset, node, fileSystem) are not documented",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "spirit/fs/ holds no api.js and no data.js any more"
+      },
+      {
+        "sentence": "The verb-json correspondence and type-path tests are not documented",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "every verb of spirit/fs/script.js has its spirit/fs/<verb>.json"
+      },
+      {
+        "sentence": "The node tests (scratch node, stat answered, old fs.stat refused, number path, extra argument, save with no content) are not documented",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "the node refuses spirit.fs.stat with an argument its validator does not name"
+      },
+      {
+        "sentence": "The branch-not-app cache test and the test that the node requires the branch are not documented",
+        "severity": 0.3,
+        "confidence": 0.9,
+        "quote": "the file cache marks spirit/fs a branch, and not an app"
+      },
+      {
+        "sentence": "The annotation test is sloppy: verbs is an array, so 'annotations' in api.verbs checks array indices and is always false. The test can never fail, and this is not documented",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "!('annotations' in api.verbs) && !('annotate' in api.verbs)"
+      },
+      {
+        "sentence": "The loadFile branch where a reply has a non-string text and answers null is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "b && typeof b.text === 'string' ? b.text : null"
+      },
+      {
+        "sentence": "The binding test (requireScript yields names()) is not documented",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "is bound by spirit.requireScript from its own disc, and carries its names()"
+      },
+      {
+        "sentence": "Several exposed items are not documented: client, debug, listener, remote, replies, subscribe, unsubscribe, verb, node and search",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "the node answers no call by the old word: fs.stat is refused"
+        "quote": "\"spirit.fs.subscribe\", \"spirit.fs.unsubscribe\", \"spirit.fs.remote\""
       },
       {
-        "sentence": "Facts list a stat test titled {size, mtimeMs, birthtimeMs} while the test file says {size, changed, created}. The facts and test titles also differ on the missing-stat test: 'ok false, code not-found' versus 'the empty object'. The facts are stale or mismatched against the test.",
-        "severity": 0.6,
+        "sentence": "The node field, pointing at spirit/fs/node/script.js, is exported but not documented",
+        "severity": 0.3,
         "confidence": 0.8,
-        "quote": "answers a promise of {size, changed, created} from the process's own disc"
-      },
-      {
-        "sentence": "The names tests call the names with an empty tools object {}. loadDataUrl, which needs tools.check and tools.file, is never exercised. Its btoa/Buffer fallback and its null on a non-200 or rejected answer are untested.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "const names = function (answer) { return api.names(function () { return answer(); }, {}); };"
-      },
-      {
-        "sentence": "The doc says nothing of the 'search' verb or of the verb list. The test only checks that each verb has a validator and a json file.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "verbs: ['search', 'stat', 'load', 'save', 'delete'],"
-      },
-      {
-        "sentence": "Facts list tests that are not in the test file, such as 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. Facts and test do not match, and the doc does not mention them.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The path rule is tested only through spirit.checkArgs against the verbs. The kernel names loadFile, saveFile and deleteFile are never fed the path attacks. There are no garbage arguments (undefined, null, objects) for the names functions. Only a number path and an extra argument are sent to the node for stat, and none to loadFile.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const CLIMBS = ['../x', 'a/../../x', '..\\x', '/etc/passwd', '\\x', 'C:/x', 'c:\\x', 'a\u0000b'];"
-      },
-      {
-        "sentence": "The loadFile test is sloppy. Its results are unused, and non-404 statuses and an answer with no text string are not tested. The branch for e.status other than 404 and for a non-string body is not provoked.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (e && e.status === 404) return null;"
-      },
-      {
-        "sentence": "The doc says the path-climb rule covers stat, load, save and delete. The 'search' verb is not covered by it or by tests. The node-side refusal tests cover only stat and save, not load or delete.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const FILE_VERBS = ['stat', 'load', 'save', 'delete'];"
-      },
-      {
-        "sentence": "The exposed items client, debug, listener, remote, replies, subscribe, unsubscribe, verb and node are neither documented nor tested here. The script itself declares only node, verbs and names.",
-        "severity": 0.4,
-        "confidence": 0.5,
         "quote": "node: 'spirit/fs/node/script.js',"
       },
       {
-        "sentence": "The orNull helper swallows any status-bearing error into null for statFile. This hides refusals such as 403 (the same flaw the doc condemns for loadFile), and it is neither documented nor tested.",
+        "sentence": "No test calls the kernel names with garbage arguments, such as a non-string path or undefined content",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "function (e) { if (e && e.status) return null; throw e; }"
+        "confidence": 0.8,
+        "quote": "loadFile: function (path) {"
       },
       {
-        "sentence": "The 'the branch has no getAnnotations' test calls names() and reads the result synchronously. The 'no annotations' test checks 'in api.verbs' only. The tests are weak, and the doc does not note it.",
+        "sentence": "The tests never provoke the rethrow of an error that has no status, in any of the names",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (e && e.status === 404) return null;\n          throw e;"
+      },
+      {
+        "sentence": "The doc's rule that a refusal is not nothing is contradicted by saveFile and deleteFile, which turn any status error into {ok:false}, and by statFile, which turns any status error into null; this is undocumented",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "if (e && e.status) return { ok: false, reason: e.message || e.code }"
+      },
+      {
+        "sentence": "orNull swallows every error that has a status, including a 403, which is the opposite of the doc's refusal rule; this is undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function orNull(p) { ... if (e && e.status) return null;"
+      },
+      {
+        "sentence": "The doc claims the path refusal happens 'at the door', but the test only calls spirit.checkArgs locally and never asks the node with a climbing path",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "refused by the spirit object's path rule at the door"
+      },
+      {
+        "sentence": "The search verb is declared but is never exercised by a behaviour test, and is undocumented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "verbs: ['search',"
+      },
+      {
+        "sentence": "Facts lists tests that are not in the test file, such as 'it leaves no temp folder behind' and 'it leaves no process behind'",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The test helper passes empty tools ({}), so loadDataUrl cannot be exercised, and this limitation is undocumented",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return api.names(function () { return answer(); }, {});"
+      },
+      {
+        "sentence": "The side-effect require of the client script at load time is undocumented",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "spirit.requireScript('spirit/fs/client/script.js');"
+      },
+      {
+        "sentence": "The script declares verbs as an array of strings, but the doc and tests treat verbs as validators declared here; api.verbs[v] would be undefined in the script as written",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "verbs: ['search', 'stat', 'load', 'save', 'delete'],"
+      },
+      {
+        "sentence": "The doc says the test holds 'one part of it' without saying which parts are tested elsewhere",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "!('getAnnotations' in names(function () { return Promise.resolve({}); }))"
+        "confidence": 0.5,
+        "quote": "This test holds one part of it (goal/G41.30)."
+      },
+      {
+        "sentence": "A missing stat with no node answers {}, while statFile would turn {} into null; this difference is undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "stat of a file that is not there answers the empty object"
       }
     ]
   }

@@ -622,95 +622,35 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "85dc7ee5cd67cfdd680ff493ec009de4cbd6074759c4dc8100f21f17a071fd05",
+    "hash": "ddc82b5c0b89d23b64a3f36e2329882b848a0aeb264e999d0b675fec7a0370fb",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446546009,
-      "executionTime": 27716,
-      "tokensIn": 10630,
-      "tokensOut": 1352
+      "startTime": 1797698724026,
+      "executionTime": 21807,
+      "tokensIn": 11774,
+      "tokensOut": 309
     },
     "gaps": [
       {
-        "sentence": "The doc never mentions the exposed function hear(fn), which relays node events to hearers; it has no test and no doc line",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "hear: hear,"
-      },
-      {
-        "sentence": "The onRelay translator (hearers receive relay events, errors swallowed) is untested and undocumented",
+        "sentence": "hear(fn) is exposed and reachable via onRelay, but it is neither documented nor tested. The relay broadcast, the unsubscribe, the non-function guard and the swallowed handler errors are all unverified",
         "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "function hear(fn) {"
+      },
+      {
+        "sentence": "The doc places the client at spirit.required.spirit.data.contact.data, but the script and test use spirit.contact.client",
+        "severity": 0.6,
         "confidence": 0.8,
-        "quote": "onRelay: function (event) { if (!event) return; hearers.slice().forEach(function (h) { try { h(event); } catch (e) {  } }); }"
+        "quote": "it stands at `spirit.required.spirit.data.contact.data`"
       },
       {
-        "sentence": "The doc says the client stands at spirit.required.spirit.data.contact.data, but the test and script use spirit.contact.client; the doc is stale",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "it stands at\n  `spirit.required.spirit.data.contact.data`"
-      },
-      {
-        "sentence": "The doc says the test must try to break 'two nodes mixed', but no test uses two nodes",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "two nodes mixed"
-      },
-      {
-        "sentence": "No test calls the functions with garbage arguments (null job, non-object proof, non-function watch or hear, non-string key)",
+        "sentence": "The doc says the test reads through spirit.required.spirit.data.contact.data alone, but the test reads win.spirit.contact.client",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "if (!proof || typeof proof !== 'object') return;"
-      },
-      {
-        "sentence": "The doc says branch is 'under the node that served it' and that another node's rows are filed under that node; the script has a single HOME and the test only checks the spirit.contact/ prefix, so the claim is untested and untrue about the script",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "Another node's rows are filed under that node."
-      },
-      {
-        "sentence": "The tests share one world and depend on order, which is sloppy and undocumented; the contacts test hard-codes K1, K2, K3 from earlier tests",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "same(Object.keys(w.X.contacts()).sort(), [K1, K2, K3].sort())"
-      },
-      {
-        "sentence": "The presence handling skips non-object proofs and a presence key the table drops only if it had spoken; this behavior (only keys that spoke are cleared) is neither documented nor tested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "Object.keys(spoke).forEach(function (key) {"
-      },
-      {
-        "sentence": "The test titled 'a key the presence table drops' only checks K1, and it relies on the order of earlier tests (shared state); the doc does not mention this weakness",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const r = w.X.contact(K1);\n  return (!!r && r.present === undefined"
-      },
-      {
-        "sentence": "The doc does not mention that a presence change is merged only when it differs; there is also no test for a row that carries no publicKey, or an item with no row",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (job.data.row && job.data.row.publicKey) {"
-      },
-      {
-        "sentence": "The doc says the test reads through the data path alone, but the test also requires spirit/script.js and uses the D.takeJob and takeRename internals; the generic tests (no leftover in the run folder, temp folder, process) are not documented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The watch test does not verify the row argument for a plain change or the non-function fn guard; the guard is untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (typeof fn === 'function') fn(HOME.row(whole, CONTACTS), v);"
-      },
-      {
-        "sentence": "The doc says 'present undefined' after a drop, but the script merges present: undefined; the rename of an unknown key creates a row, which is untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "onRename: function (d) { HOME.merge(CONTACTS + '/' + d.key, { name: String(d.caption || '') }); }"
+        "quote": "the test reads through `spirit.required.spirit.data.contact.data` alone"
       }
     ]
   }

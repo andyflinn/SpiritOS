@@ -617,131 +617,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ea0a3aa242fe5e315ee846b1a52afd521443f642f905f34f6f87f11c6ed1fc91",
+    "hash": "84b7fb34fad087867afe619ccc7f832417670a58578d9a94fa74a61a455ea9f5",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797452191829,
-      "executionTime": 70541,
-      "tokensIn": 13955,
-      "tokensOut": 2847
+      "startTime": 1797700210195,
+      "executionTime": 42682,
+      "tokensIn": 14877,
+      "tokensOut": 3301
     },
     "gaps": [
       {
-        "sentence": "Facts lists a stat test titled with mtimeMs and birthtimeMs; the test file's title says changed and created.",
-        "severity": 0.5,
-        "confidence": 1,
-        "quote": "stat of a file there answers 200 with its size, mtimeMs and birthtimeMs"
-      },
-      {
-        "sentence": "Facts lists a test saying stat of a missing file answers 'ok false, code not-found'; the test file and the script answer 200 and the empty object.",
+        "sentence": "The doc promises 500 `failed` for any other failure, but no test provokes it. The fallthrough branch in written() is never reached.",
         "severity": 0.6,
-        "confidence": 1,
-        "quote": "stat of a file not there answers 200, ok false, code not-found"
-      },
-      {
-        "sentence": "The facts title for the member load/stat test differs from the test file's title (not-found vs the empty object, never served vs relay-state).",
-        "severity": 0.5,
-        "confidence": 1,
-        "quote": "and not-found for a stat, of a file never served, and of spirit/state/"
-      },
-      {
-        "sentence": "Facts lists 'it leaves no temp folder behind' and 'it leaves no process behind'; neither is in the test file.",
-        "severity": 0.4,
-        "confidence": 0.9,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "The 404 not-found branch of written() for save/delete is never provoked by a test and is not documented for save/delete.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "if (why === 'file-not-found') return { status: 404, body: { code: 'not-found' } };"
-      },
-      {
-        "sentence": "The doc says a caller with owner: true is the owner, but no test passes {owner:true}; the owner is only ever tested with caller absent.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "const owner = !caller || caller.owner === true;"
-      },
-      {
-        "sentence": "No test calls answer with garbage: a non-string path, a non-object args, an owner given as a string 'true', or save with no content or no args.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "if (verb === 'save') return written(FS.saveFile(args && args.path, args && args.content, owner));"
-      },
-      {
-        "sentence": "Facts lists 'it leaves nothing new in the run folder' as a unique test; it is not in the test file and is only a general test.",
-        "severity": 0.3,
         "confidence": 0.8,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The facts 'requires' list names a dozen scripts the script never loads and omits the one it does load, spirit/fs/fileSystem.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "const FS = spirit.requireScript('spirit/fs/fileSystem/script.js');"
-      },
-      {
-        "sentence": "The doc signature omits the third parameter, caller, which decides owner versus member.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "`answer(verb, args)` is `{ status, body }`"
-      },
-      {
-        "sentence": "The member stat of spirit/state/ is never collected or checked, though the test title claims spirit/state/ coverage and the doc says members are refused spirit/state/.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "a member is answered 404 not-found for a load, and the empty object for a stat, of a file under relay-state, and of spirit/state/"
-      },
-      {
-        "sentence": "Stat with no path, or no args, is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "const s = FS.statFile(path(args), owner);"
-      },
-      {
-        "sentence": "save/delete pass the raw args.path while stat/load coerce it through path(); this inconsistency is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "function path(args) { return String((args && args.path) || ''); }"
-      },
-      {
-        "sentence": "The doc claim that everything on github is served to a member is not verified by any test.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "everything that is on github being served to him"
-      },
-      {
-        "sentence": "A member delete of a root, vendored, sidecar or spirit/state/ path is untested, though the doc states members are refused those paths for save and delete.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "for a member on core, vendored, sidecar, root and spirit/state/ paths"
-      },
-      {
-        "sentence": "The member-saves-an-open-folder test is not documented as a behaviour in the doc.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "a member saves a file of an open folder and reads it back"
-      },
-      {
-        "sentence": "The 500 fallback in written(), for a null or unknown reason, is tested only via a folder delete; the 500 path for save is not tested.",
-        "severity": 0.3,
-        "confidence": 0.6,
         "quote": "return { status: 500, body: { code: 'failed' } };"
       },
       {
-        "sentence": "The doc calls the stat body an fstat, but the script returns FS.statFile's object, not an fstat.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "200 an fstat `{ size, changed, created }`"
+        "sentence": "No test calls the verbs with garbage arguments (null, a number, an object as path, missing or non-string content, empty path, '..' traversal). save and delete pass args.path and args.content raw, while stat and load coerce with String(). The doc is silent on this.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "written(FS.saveFile(args && args.path, args && args.content, owner))"
       },
       {
-        "sentence": "The doc's owner-403 claim says 'spirit/state/ alone', but owner refusals are not tested on relay-state or on other paths of the copy.",
+        "sentence": "The test title says a member's stat of spirit/state/ answers the empty object, but the child script never asks that stat (no mStatState). Only the relay-state stat is checked, so the title overclaims and the doc claim is unverified.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "out.mLoadState = N.answer('load', { path: 'spirit/state/zzOwnerState.json' }, M);"
+      },
+      {
+        "sentence": "The doc promises 400 bad-path 'for a name the disc will not take', but only a folder target is tested. Other bad names (empty path, traversal, NUL byte) are neither tested nor documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (why === 'bad-path') return { status: 400, body: { code: 'bad-path' } };"
+      },
+      {
+        "sentence": "The 'file-not-found' to 404 mapping in written() is not documented for save or delete, and no test reaches it. It is either dead code, not marked for removal, or an undocumented reachable answer.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (why === 'file-not-found') return { status: 404, body: { code: 'not-found' } };"
+      },
+      {
+        "sentence": "The doc and the script take a third `caller` argument that decides owner or member, but the doc signature says `answer(verb, args)`. The caller parameter and its default (absent means owner) are not documented as part of the interface.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const owner = !caller || caller.owner === true;"
+      },
+      {
+        "sentence": "The owner rule is only tested with caller absent and a key-only member. Explicit `owner: true` is never tested, and neither is a truthy non-true owner such as 'yes' or 1, which is treated as a member. A missing caller granting owner rights is a security-relevant default.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const owner = !caller || caller.owner === true;"
+      },
+      {
+        "sentence": "The doc claims a member is served everything on github, but no test has a member load or stat a core or served file. Only the member's own media file is read back.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "everything that is on github being served to him"
+      },
+      {
+        "sentence": "The member refusals are only partly tested. A member delete of root, vendored, sidecar or spirit/state/ paths is never asked, and a member stat or load of unserved paths covers only relay-state and spirit/state/ load. The doc lists these as refused.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "out.mDelCore = N.answer('delete', { path: 'spirit/element/icon/script.js' }, M);"
+      },
+      {
+        "sentence": "The facts list tests (leaves nothing new in the run folder, leaves no temp folder behind, leaves no process behind, no test sleeps on a fixed timer) that are not in the test file. This is a mismatch between facts and test, and the doc does not mention them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The facts title for the member test ends 'spirit/state' without the trailing slash, while the test file says 'spirit/state/'. The titles do not match.",
         "severity": 0.2,
         "confidence": 0.4,
-        "quote": "403 `forbidden` for the owner on a path of spirit/state/ alone"
+        "quote": "of a file under relay-state, and of spirit/state/'"
+      },
+      {
+        "sentence": "The world test only asserts that the child's JSON parsed, and a failed spawn or timeout is swallowed into null. Every later test then fails opaquely. This sloppiness is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { W.o = JSON.parse(r.stdout.slice(r.stdout.indexOf('{\"mSave\"'))); } catch (e) { W.o = null; }"
+      },
+      {
+        "sentence": "The `ask` helper swallows every exception and returns null. A throwing answer is therefore indistinguishable from a wrong answer, and the doc does not say whether answer may throw.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const ask = function (verb, args) { try { return N.answer(verb, args); } catch (e) { return null; } };"
+      },
+      {
+        "sentence": "The doc says the test must show 'a file of this tree written' is broken, but no test checks the real tree is untouched after the writes. It relies on general tests, and the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a file of this tree written."
+      },
+      {
+        "sentence": "stat and load of a folder or a non-file path are not tested or documented. stat returns `s || {}` and load returns null for unreadable paths, so the behaviour is undefined in the doc.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "return { status: 200, body: s || {} };"
+      },
+      {
+        "sentence": "The test file contains a comment inside the child script template, and empty catch blocks swallow errors. This conflicts with the 'no comment in its test/script.js' rule and is not noted in the doc.",
+        "severity": 0.15,
+        "confidence": 0.2,
+        "quote": "// A MEMBER, a peer the owner granted fs"
       }
     ]
   }

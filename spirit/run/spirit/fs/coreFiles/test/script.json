@@ -1234,155 +1234,161 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "606ec3557a75244138ce76109d8f06fc6dba84f089575396cefd992c37f3e602",
+    "hash": "d50625630d8e10702b5d3ed7421c65483040634566f8b7d58c12fef1c733a7fc",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797452041668,
-      "executionTime": 36781,
-      "tokensIn": 25811,
-      "tokensOut": 2704
+      "startTime": 1797699877701,
+      "executionTime": 38102,
+      "tokensIn": 30121,
+      "tokensOut": 2908
     },
     "gaps": [
       {
-        "sentence": "Doc says nothing about appFacts return shape (label, icon, face, server, cgi, remote, runArguments); only a null case is tested, the positive shape is never tested nor documented",
+        "sentence": "appFacts return fields (label, icon, face, server, cgi, remote, runArguments) are never tested for a valid app, only null for old format; the positive path is untested and undocumented beyond 'facts'",
         "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.75,
         "quote": "return { label: m.label, icon: m.icon, intrinsic: m.intrinsic, face: there('element/script.js'), server: there('server/script.js'), cgi: there('cgi/script.js'), remote: m.remote !== false, runArguments: m.runArguments === true };"
       },
       {
-        "sentence": "appFacts non-null result is never tested (face/server/cgi/remote/runArguments fields untested)",
+        "sentence": "No test calls isCore, appIntrinsic or appFacts with garbage arguments (null, undefined, numbers, objects); the script coerces with String() but this is never exercised",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "core.appFacts(W.root, 'spirit/app/zzold') === null || false"
+        "quote": "const p = String(repoPath || '').replace(/\\/g, '/')"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments (undefined, numbers, objects, malformed manifest JSON, non-object manifest)",
+        "sentence": "Doc does not say what fields appFacts returns (label, icon, face, server, cgi, remote, runArguments)",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "const d = String(dir || '');"
+        "confidence": 0.6,
+        "quote": "`appFacts(root, dir)`: an app's facts from its `manifest.json` and folders"
       },
       {
-        "sentence": "Malformed manifest and non-object manifest (null / array JSON) branches in appFacts are not tested or documented",
+        "sentence": "Malformed/unparseable manifest, non-object manifest JSON (null, array, number), and missing intrinsic key branches are not tested nor documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { m = JSON.parse(fsys.readFileSync(path.join(at, 'manifest.json'), 'utf8')); } catch (e) { return null; } if (!m || typeof m !== 'object') return null;"
+      },
+      {
+        "sentence": "FRAME entries are all under spirit/run/spirit/, so the final FRAME_LOWER check is dead code, unreachable after the prefix rule; FRAME is redundant and not marked for removal",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (!m || typeof m !== 'object') return null;"
+        "confidence": 0.6,
+        "quote": "return FRAME_LOWER.indexOf(p) !== -1;"
       },
       {
-        "sentence": "Doc names the core paths without the spirit/run/ prefix (spirit/shell/face.html) while the script and tests use spirit/run/spirit/shell/...; doc is untrue about the script's paths",
+        "sentence": "Manifest with intrinsic missing/non-boolean: isCore treats anything but false as intrinsic (undefined → core), undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "appIntrinsic(repoRoot || DEFAULT_ROOT, own[1]) !== false"
+      },
+      {
+        "sentence": "The repoPath normalisation (backslashes, leading ./, case-insensitivity) is never tested and not documented",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "'spirit/run/spirit/shell/face.html', 'spirit/run/spirit/shell/boot/script.js'"
+        "confidence": 0.55,
+        "quote": ".replace(/\\\\/g, '/').replace(/^\\.\\//, '').toLowerCase()"
       },
       {
-        "sentence": "Doc says the manifest is never core for 'an element's manifest' but script makes any app manifest.json core (own[3]==='manifest.json'), including non-intrinsic apps; the test only checks desk.json, not manifest.json",
+        "sentence": "Doc claims test is red 'naming it and the core files that load it' but the test only pushes true and returns a boolean",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "Each such file that exists must be core, or the test is red naming it and the core files that load it."
+      },
+      {
+        "sentence": "Doc says shell files live at spirit/shell/...; the script and tests use spirit/run/spirit/shell/... paths, so the documented paths do not match the script",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "return own[3] === 'manifest.json' || appIntrinsic(repoRoot || DEFAULT_ROOT, own[1]) !== false;"
+        "quote": "`spirit/shell/face.html`, `spirit/shell/boot/script.js`"
       },
       {
-        "sentence": "Doc says 'a manifest is never core', yet the script returns true for app manifest.json; the test 'desk.json is not core, because a manifest is never core' tests a non-manifest name, contradicting the doc",
+        "sentence": "Dependency test is sloppy: loose list only pushes true, regex-stripped comments, skips test deps and only covers require forms; it doesn't name the offending files as the doc claims",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "desk/element/desk/desk.json is not core, because a manifest is never core"
+        "quote": "if (!depIsCore(dep)) D.loose.push(true);"
       },
       {
-        "sentence": "Doc claim 'A manifest or an intrinsic app's data file turned core' must be tried; the test only checks a non-intrinsic app's data.json, no intrinsic app's data file test",
+        "sentence": "Doc says manifest is never core for any element, but script only treats app-level manifest.json at spirit/app/<name>/ as always core (a manifest IS core); doc and script contradict",
+        "severity": 0.5,
+        "confidence": 0.45,
+        "quote": "return own[3] === 'manifest.json' || appIntrinsic"
+      },
+      {
+        "sentence": "Doc says 'Never a manifest of an element' but the script makes the app manifest.json core even for non-intrinsic apps, and no test checks that for intrinsic false apps; the test for desk.json is not a manifest.json",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "A manifest or an intrinsic app's data file turned core."
+        "confidence": 0.45,
+        "quote": "spirit/run/spirit/app/desk/element/desk/desk.json is not core, because a manifest is never core"
       },
       {
-        "sentence": "Path normalisation (backslashes, leading ./) is not documented or tested",
+        "sentence": "Default root fallback DEFAULT_ROOT (repoRoot omitted) only incidentally tested; behaviour undocumented",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": ".replace(/\\\\/g, '/').replace(/^\\.\\//, '')"
+        "confidence": 0.45,
+        "quote": "const DEFAULT_ROOT = path.resolve(spirit.runRoot, '..', '..');"
       },
       {
-        "sentence": "Doc says everything under spirit/run/spirit/ is core, but the script returns true for the whole prefix; doc line is garbled ('spirit/run/spirit/ and spirit/run/spirit/element/', test folder) and the paths mismatch the script/test (spirit/test/ vs testicle, relay/test)",
-        "severity": 0.4,
+        "sentence": "Doc claims everything under spirit/run/spirit/element/ is core; script has no element-specific rule (covered only by the generic spirit/run/spirit/ prefix), and the codeMirror claim is only checked on two files",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "if (p.indexOf('spirit/run/spirit/') === 0) return true;"
       },
       {
-        "sentence": "Case-insensitivity is undocumented and untested for the app rule (own regex uses the original case) and for lower-cased lists",
-        "severity": 0.3,
+        "sentence": "Companion rule: .md companions of non-.js core files, uppercase paths, and nested companion recursion are untested; the companion regexp is applied on lowercased path, and only boot/grants examples tested; a companion test of a .css/.html core file untested",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "const FRAME_LOWER = FRAME.map(function (p) { return p.toLowerCase(); });"
+        "quote": "const companion = /^(.*)\\/test\\/([^/]+)\\.(js|md)$/.exec(p);"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') not in the test file, and the test title 'coreFiles.js holds no coded intrinsic list any more' differs in facts vs the test file text ('coreFiles.js holds no coded intrinsic list any more' ok) – the mismatch of the listed tests",
-        "severity": 0.4,
+        "sentence": "Tests listed in facts include general ones ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file and undocumented",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "Dependency test is sloppy: it skips files that do not exist, skips test folders, strips comments with a regex, and only covers git-tracked files; the doc does not mention these limits (the doc says 'Each such file that exists')",
+        "sentence": "Doc says the dependency and infoGrants tests are once separate files merged as sections; the infoGrants tests duplicate earlier ones (info/grants intrinsic, no INTRINSIC list tested twice)",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "'no coded INTRINSIC list names shell/info or shell/grants, because there is none'"
+      },
+      {
+        "sentence": "The doc's 'What its test must try to break' (manifest or intrinsic app's data file turned core) is not tried for an intrinsic app's data.json; only free app data.json tested",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "if (!exists(dep)) return;"
+        "quote": "A manifest or an intrinsic app's data file turned core."
       },
       {
-        "sentence": "Doc mentions a section 'coreFiles-dependency.js' and 'coreFiles-infoGrants.js' that no longer exist; stale refs; infoGrants tests duplicate other tests",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "Once `./coreFiles-dependency.js`, now a section of `./script.js`."
-      },
-      {
-        "sentence": "Doc says nothing of the dead/duplicate repoRoot default DEFAULT_ROOT and the appIntrinsic undefined return for missing manifests; no test for DEFAULT_ROOT fallback",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const DEFAULT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');"
-      },
-      {
-        "sentence": "Remote and runArguments facts of appFacts are reachable through the exposed interface but not documented",
+        "sentence": "Test for 'always' app data.json (intrinsic true) is missing even though planted; the doc claims only code is core with intrinsic true, which is unverified for data",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "remote: m.remote !== false"
+        "quote": "['element/script.js', 'style.css', 'page.html', 'data.json', 'element/test/script.js']"
       },
       {
-        "sentence": "The frame files (FRAME) are redundant given the blanket spirit/run/spirit/ rule, so FRAME and FRAME_LOWER lists are dead code not marked for removal",
+        "sentence": "Doc says everything under spirit/run/spirit/ is core, yet non-intrinsic apps are not; the doc lists this without reconciling, and the join-whole claim is checked by one file only",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return FRAME_LOWER.indexOf(p) !== -1;"
+        "confidence": 0.35,
+        "quote": "Join, whole: every file under `spirit/app/join/`."
       },
       {
-        "sentence": "Doc says a file with companion test named after a core file is core, but script's companion check recurses through isCore with only .js/.css/.html and the doc never states that the .html/.css companions or recursion matter; undocumented behaviour",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "['.js', '.css', '.html'].some(function (ext) { return isCore(companion[1] + '/' + companion[2] + ext, repoRoot); })"
-      },
-      {
-        "sentence": "Doc requires tests on the 'test/<name>.md' companion of a core .md/.css/.html and unnamed companions; the test only covers the script.js companion, not css/html companions, and a negative for a companion of a non-core file with .md only partly",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "A companion of a core file left writable, its `.md` above all."
-      },
-      {
-        "sentence": "Dependency test does not check the page tag loaders for css links with a non-matching shape, and the doc lists the rules but the loader ignores dynamic requires with variables; no test planted to try to break it",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "What a core file loads is core"
-      },
-      {
-        "sentence": "Dependency test relies on a git binary and real repo state, environment dependency undocumented",
+        "sentence": "The BOOT list entries are also under spirit/run/spirit/ so are redundant with the prefix rule; the intrinsic apps under spirit/run/spirit/app/ rule is shadowed by the own-match, but the prefix rule undermines the doc's claim of non-core in non-app folders",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "execFileSync('git', ['ls-files', 'spirit/run']"
+        "quote": "if (BOOT_LOWER.indexOf(p) !== -1) return true;"
       },
       {
-        "sentence": "Test 'no coded INTRINSIC list names shell/info' is duplicate/weak: it only checks key absence, so the doc claim of no intrinsic() function is verified loosely",
+        "sentence": "The 'no coded intrinsic list' claim only checks absence of INTRINSIC/intrinsic keys, not that a function intrinsic() is absent as a module-level name",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "!('INTRINSIC' in G.core) ? true : false"
+        "quote": "!('INTRINSIC' in core) && !('intrinsic' in core)"
       },
       {
-        "sentence": "The script requires '../../script.js' but never uses it; the require is unused and is undocumented",
-        "severity": 0.2,
+        "sentence": "Tests depend on git ls-files and the real repo tree (contact, info, grants manifests), making them environment-dependent and sloppy",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "require('../../script.js');"
+        "quote": "require('child_process').execFileSync('git', ['ls-files', 'spirit/run']"
+      },
+      {
+        "sentence": "Test chains with `|| false` on null comparisons are sloppy: appFacts === null || false returns false only when false, fine, but newAppRoot temp folders are never cleaned individually",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "return core.appFacts(W.root, 'spirit/app/zzold') === null || false;"
       }
     ]
   }

@@ -572,77 +572,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c9cf6e5b0d7836deaa115e47e83ab5f10751dffce1c156d4d20c14957b47021c",
+    "hash": "9989617801997b262d838641165a58c3f705f6578d7d66a3d10b3515b17074be",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797452463013,
-      "executionTime": 29154,
-      "tokensIn": 10410,
-      "tokensOut": 1334
+      "startTime": 1797700637801,
+      "executionTime": 29838,
+      "tokensIn": 11333,
+      "tokensOut": 1303
     },
     "gaps": [
       {
-        "sentence": "The HAND proxy hands back no-op functions for every key. The handler-is-function test therefore cannot show that each handler is bound to the right auth function; verbs could be swapped (get→revoke) and the shape tests would pass. This sloppiness is not documented.",
+        "sentence": "The test never calls verbs() with garbage arguments (null node, missing apiAuth, undefined auth members). The script would throw at node.apiAuth, and nothing tests or documents that.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const auth = node.apiAuth;"
+      },
+      {
+        "sentence": "The test builds the node as a Proxy HAND whose every call returns a no-op, so the mapping from verb to auth function (search→auth.search, get→auth.query, add→auth.grant, delete→auth.revoke) is never checked. A swapped mapping would pass the unit checks.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "const HAND = new Proxy({}, { get: function (t, k) { return k === 'LIST' || k === 'JOB' ? { shape: true } : function () { return function () {}; }; } });"
-      },
-      {
-        "sentence": "No test calls verbs or the verb endpoints with garbage arguments (missing key, non-string path, malformed key, empty path), and the doc does not mention this.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "await ask(NAME + '.add', { key: MEMBER, path: W.path })"
-      },
-      {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file and not documented; the test file and facts do not match.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "\"title\": \"it leaves no process behind\""
-      },
-      {
-        "sentence": "Script's four verbs are wired to node.apiAuth functions (search, query, grant, revoke), but the doc never says that mapping; the doc only says handlers are 'over the owner's allow-table'. get→auth.query and delete→auth.revoke are undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "'get': { handler: node.authVerb(auth.query) },"
       },
       {
-        "sentence": "The doc claims the answers sit over spirit/grant/auth/script.js, but the script uses node.apiAuth, not that file. The claim is not verified by the test, which uses a HAND proxy that ignores apiAuth.",
+        "sentence": "The spec claims a relay gives the same answers, but the relay test only compares key sets on a Proxy node. The behavior of the handlers on a real relay is never exercised.",
         "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "on a relay (`spirit.IS_RELAY`) the same answers."
+      },
+      {
+        "sentence": "Refusal paths are only partly provoked. There is no test of add or delete with a malformed key or path, a missing argument, an empty key, or a non-string path. The 403 not-granted test is the only delete refusal, and search with garbage or paging is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "delete of a path a known key does not hold is refused 403 not-granted"
+      },
+      {
+        "sentence": "Some facts-listed tests have no documented counterpart in the spec: leaving nothing new in the run folder, no temp folder, no process left behind, and no fixed-timer sleep. The spec does not mention them.",
+        "severity": 0.3,
         "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The spec says the member is a key made by the test and the delete 403 uses the node's own key. The test's behavior is sloppy: the tests depend on each other's order through shared state W, so a failure cascades, and this is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const W = { declared: [], node: null, path: '', own: '' };"
+      },
+      {
+        "sentence": "The spec describes the search label as JSON {name, key, path}, but the test only checks one search by words. Search with no match, with more:true paging, and the name filled in for a named key are not tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "its label `{ name, key, path }` as JSON"
+      },
+      {
+        "sentence": "The spec says the handlers run over the owner's allow-table (spirit/grant/auth/script.js), but no test verifies that auth or the node.apiAuth wiring directly. It is only covered indirectly through HTTP.",
+        "severity": 0.3,
+        "confidence": 0.3,
         "quote": "over the owner's allow-table (`spirit/grant/auth/script.js`)"
       },
       {
-        "sentence": "The 403 not-granted case is tested only for the node's own key. Delete of an unknown key or an unknown path, and get with bad input, are not provoked or documented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "refusedAs(await ask(NAME + '.delete', { key: W.own, path: W.path }), 403, 'not-granted')"
+        "sentence": "Each test's HTTP helper ask returns status 0 when the node is down, and many tests then fail only by comparison. The test for the search with no words expects exactly one grant, which relies on a clean node. This is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (!W.node || !W.node.up) return { status: 0, body: null };"
       },
       {
-        "sentence": "The spec's requirement that get is false before the grant, true while it stands and false after delete is covered by several separate tests. The 'search with no words' test is not in the order of the spec and is only loosely checked: it expects exactly one grant, which depends on the ordering of earlier tests.",
+        "sentence": "The test files differ from the facts: the facts list tests such as the run-folder, temp-folder, process and timer tests that do not appear in the test file shown. They come from general tests, but the mismatch is not explained.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "same(keys, [MEMBER + '\\n' + W.path])"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The tests for spirit.fs and contact.faceable have severity 0.8, but the doc does not state it. Both tests return false if the verbs are missing, so they depend on other scripts' contents; the doc says nothing of this.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "if (contact.indexOf('faceable') === -1) return false;"
-      },
-      {
-        "sentence": "The tests depend on ordering and shared state (W, MEMBER), so if the scratch node fails the later tests fail too. The doc does not say so. Also, the doc does not mention the relay check is done only on the key names, not on behaviour.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "return (!!got && node.length > 0 && same(Object.keys(got).sort(), node)) || false;"
-      },
-      {
-        "sentence": "The doc says search by words is matched against the grant, but the test searches only on the verb name (W.declared[0]); matching on key or label text, and the `more` pagination, are not tested or documented.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "ask(NAME + '.search', { text: W.declared[0] || 'zz' })"
+        "sentence": "The test for the verb set depends on verbsOf(BRANCH) returning a non-empty list. Otherwise it fails silently, and the swallowed catch in verbsOf hides a load error.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "catch (e) { return []; }"
       }
     ]
   }

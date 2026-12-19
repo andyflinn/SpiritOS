@@ -762,119 +762,131 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "71a99238024f78885103d3d314931f7a88ab2ae28c258a355716280f67029cba",
+    "hash": "fa63ce4784c5b48e92d10cd037ddcff0d3459c53265db75115242f216962dab5",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446786089,
-      "executionTime": 42036,
-      "tokensIn": 13988,
-      "tokensOut": 3295
+      "startTime": 1797699101068,
+      "executionTime": 43293,
+      "tokensIn": 16472,
+      "tokensOut": 3319
     },
     "gaps": [
       {
-        "sentence": "The script lists the verbs add, claim, face, join and leave. The doc never mentions them, yet the tests exercise them.",
-        "severity": 0.7,
+        "sentence": "The script lists 13 verbs, including add, claim, face, join and leave. The doc describes only search, get, block, unblock, accept, label, forget and faceable, so five exposed verbs have no doc line.",
+        "severity": 0.8,
         "confidence": 0.9,
-        "quote": "verbs: ['search', 'get', 'block', 'unblock', 'accept', 'label', 'forget', 'faceable', 'add', 'claim', 'face', 'join', 'leave']"
+        "quote": "'faceable', 'add', 'claim', 'face', 'join', 'leave'"
       },
       {
-        "sentence": "The tests for add, claim, face, join and leave are not documented in the doc.",
-        "severity": 0.6,
+        "sentence": "The tests for add, claim, face, join and leave are not documented. The doc says nothing about relay addresses, invites, emails or codes.",
+        "severity": 0.7,
         "confidence": 0.85,
         "quote": "test.run('join names the relay by its key and takes an email; a code, and the link the relay mails, may be given'"
       },
       {
-        "sentence": "The test that the relay branch is gone (no spirit/relay/api.js or data.js, and no product script naming them) is undocumented. It also depends on git and the repo layout.",
+        "sentence": "The test 'the node's relay branch is gone' (git ls-files, no spirit/relay/api.js or data.js) is not in the doc. It also depends on git being available.",
         "severity": 0.5,
         "confidence": 0.8,
-        "quote": "the node's relay branch is gone: no spirit/relay/api.js or data.js, and no product script names them"
+        "quote": "the node\\'s relay branch is gone: no spirit/relay/api.js or data.js, and no product script names them"
       },
       {
-        "sentence": "The script's Node branch (require('../script.js').requireScript) is never run by the test, which only runs the window path. The doc does not mention this branch.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (typeof require === 'function') require('../script.js').requireScript('spirit/contact/client/script.js'); else window.spirit..."
+        "sentence": "The mount test is red in facts, yet the doc presents the mounting claim as verified. The failure is not documented.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "the one server, spirit/server/script.js, mounts the contact branch it finds in the fs cache as spirit.contact"
       },
       {
-        "sentence": "For claim, face and join, the test only asserts that some refusal occurs when a url is given instead of a key (!!refusedAs). It does not check the error code, so the error is not properly provoked.",
-        "severity": 0.5,
+        "sentence": "Facts list tests (leaves nothing new in the run folder, no fixed timer, no temp folder, no process left behind) that are not in the test file. They come from the harness, and the doc does not mention them.",
+        "severity": 0.4,
         "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the test must try to break 'an argument the handler reads left out, or one it never reads added'. No test reads a handler. The tests only compare verb names and request shapes with the JSON files.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "an argument the handler reads left out, or one it never reads added"
+      },
+      {
+        "sentence": "No test calls any verb with garbage arguments (null, numbers, arrays, unknown extra fields, wrong types for q or url). Only the strings 'yes' and 'not-a-key' are tried, and this gap is not documented.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "refusedAs('get', { key: NOT_KEY }) === 'bad-request'"
+      },
+      {
+        "sentence": "Facts list exposed items (client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs) that the script file does not export. The doc and tests do not cover them, though they are reachable through the client companion.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "spirit.contact.subscribe"
+      },
+      {
+        "sentence": "The doc says every rule is one of spirit.js's standard rules. The test also accepts any spirit/type/.../script.js path, which the doc does not mention. The check also pushes only the verb name into bad, so it does not name the faulty argument.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "!/^spirit\\/type(\\/[A-Za-z][A-Za-z0-9]*)+\\/script\\.js$/.test(rule)"
+      },
+      {
+        "sentence": "The claim, face and join tests only assert that a call using url instead of key is refused with some truthy code (!!refusedAs). They do not check for bad-request, so the refusal is loosely tested and the looseness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.55,
         "quote": "!!refusedAs('claim', { url: 'https://relay.example', name: 'andy' })"
       },
       {
-        "sentence": "No test calls the verbs with garbage arguments (null, numbers, arrays, objects, undefined). Only 'yes' and 'not-a-key' strings are tried, and the doc does not mention this limitation.",
+        "sentence": "The doc says the test must break 'a require or a global the node's loadInterface does not hand it'. The test only records the requireScript paths and runs the file with fixed parameters, so it does not check for stray globals.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "a[f] = 'yes'; return refusedAs('search', a) === 'bad-request'"
-      },
-      {
-        "sentence": "The facts list many exposed items (client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs) that neither the doc nor the script's own tests cover. The script itself only exports verbs.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "\"spirit.contact.listener\", \"spirit.contact.remote\", \"spirit.contact.replies\", \"spirit.contact.subscribe\""
-      },
-      {
-        "sentence": "The doc says the script runs with nothing but module and exports. The test also hands it a window with spirit.requireScript, and the script needs that window to run.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "It runs with nothing but `module` and `exports`"
-      },
-      {
-        "sentence": "The doc says the test must try to break a global or require the node does not hand the script. The test only checks which paths were requested and never checks for leaked globals.",
-        "severity": 0.4,
         "confidence": 0.5,
         "quote": "A `require` or a global the node's `loadInterface` does not hand it."
       },
       {
-        "sentence": "The check that the node verifies each call before its handler is done by matching literal source strings in server/script.js. This is brittle and sloppy, and neither the doc nor the test flags it.",
+        "sentence": "The doc says the test must break 'own taking a flag'. The 'own is gone' test only checks that the key is absent from W.verbs, and nothing else about own.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "CHECKED_VERBS.some(function (s) { return src.indexOf(s) === -1; })"
-      },
-      {
-        "sentence": "The doc says label's myLabel passes the name rule. The test only tries a 300-character string and checks no other invalid values or the accepted boundary.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "myLabel: 'x'.repeat(300)"
-      },
-      {
-        "sentence": "The mount tests use a Proxy stub node, and they silently return false or null if the BOOT regex does not match the server text. This is sloppy and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!BOOT.test(fs.readFileSync(SERVER, 'utf8'))) return null;"
-      },
-      {
-        "sentence": "Search's q argument and the optional-argument rules of the other verbs are tested only minimally (q is only '*'). The doc does not describe q at all.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "passes('search', Object.assign({ q: '*' }, yes))"
-      },
-      {
-        "sentence": "The doc claims the test tries to break 'own taking a flag instead of true or false'. The test only checks that own is absent from the verbs and does not test faceable against the own-style misuse.",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "return !('own' in W.verbs) || false;"
       },
       {
-        "sentence": "The facts list tests that are absent from the test file and from the doc: nothing new in the run folder, no temp folder left behind, no process left behind. The facts and the test file therefore disagree on the test set.",
-        "severity": 0.3,
+        "sentence": "Missing required arguments are not tested for get, block, unblock, accept, forget, claim, face or join. Only label, faceable, add and leave get a missing-argument case.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "refusedAs('label', { publicKey: KEY }) === 'bad-request'"
+      },
+      {
+        "sentence": "The mismatch test is red for the same reason, but the doc gives no known-failure note. When the mount test fails, the two tests that depend on it ('declares every verb the node mounts' and 'takes its arguments from this script') fail with it, so the doc's claims about the mounted table go unverified.",
+        "severity": 0.6,
         "confidence": 0.4,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
+        "quote": "if (!W.mounted) return false;"
       },
       {
-        "sentence": "The doc cites goal and box references (G47.1, G49.25, v72, v10 and others) and quotes that no test verifies. It also says the doc covers 'the node's book of peers, people and relays' while describing only the contact verbs.",
-        "severity": 0.2,
+        "sentence": "The doc says the node's check sets each verb's request from the script. The test verifies this by matching literal source strings of server/script.js, which is brittle and sloppy, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (CHECKED_VERBS.some(function (s) { return src.indexOf(s) === -1; })) return false;"
+      },
+      {
+        "sentence": "The doc claims search takes filters 'each true or false', but the q argument and its rule are never tested with bad values. The test also does not assert that search refuses unknown flags.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "passes('search', Object.assign({ q: '*' }, yes))"
+      },
+      {
+        "sentence": "The label name-rule test only tries a 300-character string and a missing value. The name rule itself (characters, empty string) is not tested, though the doc says it 'passes the name rule'.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "'x'.repeat(300)"
+      },
+      {
+        "sentence": "The doc speaks of 'api {branch}' and 'api.js/data.js' naming, which is outdated for a script.js/client/script.js layout, so those doc claims do not match the script or test.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "Owed since the rule *\"every production script has its own test\"* (goal/G47.1, box v72)"
+        "quote": "every api.js requires it's companion data.js, and is the only script to require that data.js"
       },
       {
-        "sentence": "The verbs list is hard-coded in the script and duplicated against the per-verb json files and the node mount. The doc calls it 'the one place' while the test has to check three copies for agreement.",
-        "severity": 0.2,
-        "confidence": 0.25,
-        "quote": "exports its verbs, a list of names (goal/G49.42: the one place)"
+        "sentence": "The doc has no section for the test 'every verb's arguments are a plain object', nor for the test that each verb's request is checked against its <verb>.json. It never says the .json files must match.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "JSON.stringify(VR.shapeOf(j.request)) === JSON.stringify(W.verbs[v])"
       }
     ]
   }

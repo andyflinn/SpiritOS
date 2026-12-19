@@ -535,119 +535,137 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "569a2faafda32cefb2e23b7340edc90740ca1d11a71b9090ef34e79e89cd20ee",
+    "hash": "0301b97da875c162437799270cec8012f5374d0814cfe5dd4bee2895a521cded",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451976797,
-      "executionTime": 32489,
-      "tokensIn": 13333,
-      "tokensOut": 1913
+      "startTime": 1797699810142,
+      "executionTime": 34841,
+      "tokensIn": 14115,
+      "tokensOut": 2276
     },
     "gaps": [
       {
-        "sentence": "handlePublish is exposed through the returned object but is neither tested nor documented (413 too-large, 404 not found, 200 and bodyRefused paths)",
+        "sentence": "handlePublish, an exposed path with a 413 too-large check, a 404 for an unknown job, and a 200 reply, has no test and no doc line.",
         "severity": 0.8,
         "confidence": 0.85,
         "quote": "function handlePublish(req, res) {"
       },
       {
-        "sentence": "The hidden/pageJob filtering of spirit.fs jobs for non-server readers (fileServable) is undocumented and untested; this is a security-relevant behavior",
+        "sentence": "The 413 'app-request-too-large' branch in handlePublish is untested and undocumented.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "code: 'app-request-too-large'"
+      },
+      {
+        "sentence": "Hiding spirit.fs jobs whose command path is not fileServable from page readers is a security filter. It has no test and no doc. The test never sets a fileSystem job.",
         "severity": 0.8,
         "confidence": 0.8,
         "quote": "return !asServer && !!c && !!c.path && !fileServable(String(c.path));"
       },
       {
-        "sentence": "The initial snapshot and replay of permanent job news and spirit.fs commands on connect are undocumented and untested; the test world returns empty listJobs and has no getJob",
+        "sentence": "Replaying permanent jobs (newsOf) and the spirit.fs dataset commands plus the treeComplete marker on connect are undocumented and untested. The test jobs have no getJob.",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "write('snapshot', { jobs: o.jobs.listJobs() });"
+        "confidence": 0.75,
+        "quote": "write('job-updated', Object.assign({}, fsJob, { data: { treeComplete: true } }));"
       },
       {
-        "sentence": "Doc claims the stream 'hears every event', but the tests check only job-updated; job-deleted, job-alive, relay-event, spirit.peer, packet and contact.rename delivery are never verified",
+        "sentence": "The doc says the stream hears every event and holds a listener on each source, but the tests only check job-updated. job-deleted, job-alive, relay-event, spirit.peer, contact.rename and packet are never emitted or heard.",
         "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.75,
         "quote": "o.jobs.events.on('job-deleted', onJobDeleted);"
       },
       {
-        "sentence": "pageConnected callback is invoked for non-server readers, but it is neither documented nor tested (errors swallowed)",
+        "sentence": "The doc does not describe the bodyRefused error path, which is never provoked by a test (the readJsonBody mock always resolves).",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "if (!asServer && typeof o.pageConnected === 'function') { try { o.pageConnected(); } catch (e) {  } }"
+        "quote": "}).catch(function (e) { o.bodyRefused(req, res, e); });"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments (malformed body, missing o fields, non-object job data); error paths are never provoked",
-        "severity": 0.5,
+        "sentence": "The snapshot, with its pageJob redaction, is untested. The test world's listJobs returns [] and the tests never check the snapshot event.",
+        "severity": 0.6,
         "confidence": 0.7,
-        "quote": "const id = String((whole && whole.id) || '');"
+        "quote": "write('snapshot', { jobs: o.jobs.listJobs() });"
       },
       {
-        "sentence": "The 413 limit on app payload (limits.PAYLOAD_MAX) is undocumented and untested",
+        "sentence": "The packet witness/take distinction is only checked by listener count. A page stream takes packets and a server stream witnesses them, and the packet delivery with envelope stripping is untested and undocumented.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "if (appBytes > limits.PAYLOAD_MAX) {"
+        "confidence": 0.65,
+        "quote": "delete plain.envelope;"
       },
       {
-        "sentence": "The returned `subscribe` function is exposed and undocumented; the doc mentions only an 'event.subscribe' stream, and subscribe's packets option (take/witness/none) is not documented",
+        "sentence": "The peerStatus subscription (spirit.peer events) is optional and never supplied by the test, so it is neither tested nor documented.",
+        "severity": 0.5,
+        "confidence": 0.65,
+        "quote": "o.peerStatus ? o.peerStatus.subscribe(tell('spirit.peer'))"
+      },
+      {
+        "sentence": "The doc names the entry point `event.subscribe`, but the script exposes only createEvents (with handleSubscribe, handlePublish, subscribe), and the test calls spirit.subscribe. The doc is stale about names.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "A stream of `event.subscribe` holds one heartbeat"
+      },
+      {
+        "sentence": "The exported subscribe function (the programmatic subscription) is not documented and not directly tested.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "return { subscribe: subscribe, handleSubscribe: handleSubscribe, handlePublish: handlePublish };"
       },
       {
-        "sentence": "Doc says the server stream is 'the one every peerPost opens', and a server reader is claimed to hear everything, but tests only check the witness subscription count, not that packets are delivered, nor that a page reader 'takes' packets (arrivals.subscribe) and strips the envelope",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "delete plain.envelope;"
-      },
-      {
-        "sentence": "Listener errors are silently swallowed in tell(), undocumented and untested; a throwing subscriber is never provoked",
+        "sentence": "Errors thrown by subscribers are silently swallowed. This is undocumented and untested.",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "try { fn(kind, data); } catch (e) {  }"
       },
       {
-        "sentence": "The doc mentions the Andy receipt requirement, but the script contains no receipt logic; the doc names the file 'event.js' and 'event.subscribe', while the script is eventEngine and the call is spirit.subscribe",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "# event.js"
+        "sentence": "No test passes garbage arguments, such as a malformed body, a missing id, or invalid options to subscribe. Errors and teardown on req/res error are not provoked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "req.on('error', teardown);"
       },
       {
-        "sentence": "Teardown triggered by req 'error' and res 'error' paths is not tested; only client destroy is exercised. Idempotent unsubscribe (off flag) is untested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "req.on('error', teardown);\n    res.on('error', teardown);"
-      },
-      {
-        "sentence": "The 'job-alive' event is mapped to 'job-updated' and is untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const onJobAlive = tell('job-updated');"
-      },
-      {
-        "sentence": "Doc says nothing is left in the relay events, packets and renames sources after close, but the test's held() checks these only for streams that never see any event; the spirit.peer subscription is never provided by the test world and is untested",
+        "sentence": "The doc claims the stream holds a listener on the relay events, renames and packets and leaves none behind. The held() check does cover them, but the open-stream test asserts only timers, jobUpdated and pageStreams. relay, renames and packets are not asserted while open.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const offPeerStatus = o.peerStatus ? o.peerStatus.subscribe(tell('spirit.peer')) : function () {};"
+        "confidence": 0.55,
+        "quote": "return openHeld.timers === 1 && openHeld.jobUpdated === 1 && openHeld.pageStreams === 1 ? true"
       },
       {
-        "sentence": "The test world's jobs stub provides fsTreeCommands, but the script uses getJob and dataset commands(); the stub is out of step with the script (dead stub), and the script's dead fallback for missing newsOf/getJob is never exercised",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "(typeof o.jobs.newsOf === 'function' ? o.jobs.newsOf(j) : [j])"
+        "sentence": "o.pageConnected is called when a page stream opens, and errors from it are swallowed. This is untested in the unit tests and undocumented. The doc only mentions the node-level test.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "try { o.pageConnected(); } catch (e) {  }"
       },
       {
-        "sentence": "Doc says the heartbeat check is in 'What this suite does not judge' though it is judged by a test; the doc's final G47.5 test says the hand-made subscribe passes, which is not tested; the heartbeat test is itself timing-flaky (4s real wait)",
+        "sentence": "The doc says nothing about the 1 s heartbeat as a fixed constant, or that the heartbeat is a ':' comment line. The beat test is slow and checks only the gap, not the content.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "- A quiet stream hears a beat each second (box v148)"
+        "quote": "res.write(':\\n\\n')"
       },
       {
-        "sentence": "The self-subscribe test is sloppy: it passes only if seen.json grows and swallows errors; the pass is not tied to the script directly, and the doc admits no such limits",
+        "sentence": "The doc's 'jobs have an fsTreeCommands' mock is unused. The test mock provides fsTreeCommands, but the script uses the dataset script's commands(), so the mock is stale. The script's `o.jobs.getJob ? … : null` guard and the `newsOf` typeof check are defensive paths that are never exercised.",
         "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "fsTreeCommands: function () { return []; }"
+      },
+      {
+        "sentence": "The doc says the test's check passes with a hand-made subscribe, but no test does that. The claim is unverified. The self-subscribe test only asserts that a subscribe was seen, and the 'own key' is never checked against a different key.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "(With the subscribe made by hand under the node's key instead, the check passes"
+      },
+      {
+        "sentence": "The twenty-streams test opens only server-reader streams, though the doc says 'twenty opened and closed'. The test destroys immediately, possibly before the handler runs (10 ms delay), so it is weak.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "const s = await open(W.port, { 'x-spirit-reader': 'server' }); s.req.destroy();"
+      },
+      {
+        "sentence": "The doc says the box 'a receipt back in under 0.5 seconds' is not judged here, and the script has no receipt logic, so this claim is irrelevant to the script. The doc also does not describe the heartbeat test's slowness or the node-level test's requirement for Chrome/a node.",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "const reached = await until(function () { return selfSubs() > before; }, 8000);"
+        "quote": "a receipt back in under 0.5 seconds."
       }
     ]
   }

@@ -657,113 +657,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "5f6f6abca8dfcf106dd92035f165317f15597e9bc1cfbb5c1e5ab4afecad376a",
+    "hash": "501ced4ab0141be23449893f09be7104358f14086077954d30ea28e19ec6c6ae",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446718366,
-      "executionTime": 34522,
-      "tokensIn": 19766,
-      "tokensOut": 1906
+      "startTime": 1797699035365,
+      "executionTime": 34009,
+      "tokensIn": 20438,
+      "tokensOut": 1726
     },
     "gaps": [
       {
-        "sentence": "Spec says start never reaches an unpinned url, but the script has a branch where openTo waits for the pin (waiting stream placeholder). It is reachable and untested, and the 'not tried' claim is only partly true.",
-        "severity": 0.5,
+        "sentence": "The spec claims a pin-waiting path is unreachable ('start never reaches an unpinned url'), but openTo has a reachable branch for an unpinned URL with a pin function (waiting stream), and no test covers it",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "var waiting = { close: function () { waiting.closed = true; } };"
       },
       {
-        "sentence": "No test passes garbage arguments (null or non-string url, malformed event data, non-function hooks, a null router) to the exposed functions. doorUrl(undefined) yields 'undefined/spirit'.",
+        "sentence": "No test calls createPresence or its functions with garbage arguments (non-function hooks, null opts, non-string urls, bad event data)",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "return String(relayUrl).replace(/\\/+$/, '') + '/spirit';"
+        "quote": "function doorUrl(relayUrl) {\n  return String(relayUrl).replace(/\\/+$/, '') + '/spirit';"
       },
       {
-        "sentence": "On open, ownerBadge/contactBook.pushOwnNames is called and swallowed. Neither the spec nor the tests mention it, and no test covers it.",
+        "sentence": "Spec does not document the ownerSeat side effect of relay-status events (the owner is recorded), and no test verifies it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { relayKeys.ownerSeat(rootDir, url, msg.data && msg.data.owner); } catch (e) {  }"
+      },
+      {
+        "sentence": "Spec and tests omit pushOwnNames to the owner on open (contactBook), reachable and untested",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "contactBook.pushOwnNames(rootDir, '', owned.key)"
       },
       {
-        "sentence": "The relay-status event calls relayKeys.ownerSeat to record the relay's owner. The spec and tests are silent on this side effect.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "relayKeys.ownerSeat(rootDir, url, msg.data && msg.data.owner)"
-      },
-      {
-        "sentence": "The start probe path via ownerBadge.probe, claimedUrls, and failure handling (catch returning []) are untested. The tests plant a probe that returns '{}', so the error path is never provoked.",
+        "sentence": "Errors swallowed in hooks (onEdge, onFace, noteSeen, onRelayEvent throwing) are never provoked by tests and not documented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": ".catch(function () { return []; });"
+        "quote": "try { onFace(url, msg.data); } catch (e) {  }"
       },
       {
-        "sentence": "Errors are swallowed throughout (hooks throwing, noteSeen throwing, router.post rejecting, pin rejecting). No test provokes these errors, and the spec does not document this swallowing.",
-        "severity": 0.4,
+        "sentence": "Dead code: the unused `path` require and a redundant `!router` check in reconcile/handOverCard (router is always required), not marked for removal",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "try { onRelayEvent(row); } catch (e) {  }"
+        "quote": "const path = require('path');"
       },
       {
-        "sentence": "Several branches go untested: the gone event with noteSeen suppressed, a body without a key, the onChange early return for an unknown key already present, the paced nudge timer with setTimeout/unref (the pending nudge firing after the wait), and the stop() cleanup of pending timers. The nudge timer is not cleared in stop().",
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that do not appear in the test file and are undocumented; the test file itself uses a fixed timer settle(30ms)",
         "severity": 0.4,
         "confidence": 0.5,
+        "quote": "const settle = function () { return new Promise(function (r) { setTimeout(r, 30); }); };"
+      },
+      {
+        "sentence": "Exposed accessors detail, relayStatus, table, jobId are barely documented; detail is only used in tests but is not described in the spec",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "detail: function () { return byRelay; },"
+      },
+      {
+        "sentence": "Spec does not document that the nudge is trailing (delayed via setTimeout) and the test never verifies the delayed latest nudge firing after the pacing window",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "n.pending = setTimeout(fire, wait);"
       },
       {
-        "sentence": "The detail() and relayStatus() accessors are exposed and returned as live internal state, but the spec does not document them. jobId, table and detail are only used incidentally in tests.",
+        "sentence": "Pacing of nudges is sloppily tested: only that no second nudge fires, not the deferred trailing nudge; nudge uses Date.now rather than the injectable now",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "detail: function () { return byRelay; },\n    relayStatus: function () { return statusByRelay; },"
-      },
-      {
-        "sentence": "The reconcile and handOverCard early-return guards (`!router` is dead because router is required at construction) are dead code, and the spec does not mark them for removal.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (!router || !relayKey) return Promise.resolve();"
-      },
-      {
-        "sentence": "The forget/onClose path is tested only for URL_A. Re-open after close and the 'lost' log-message publish are not verified. The claim that a quiet relay does not repaint the shell is only partly tested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "publish('lost ' + url + ': ' + reason);"
-      },
-      {
-        "sentence": "The reconcile path where the contact is not known (noteSeen with {}) is tested. However, the case of a malformed or non-ok search answer is not, and neither is a missing router pin or a missing identity.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!out || out.ok !== true || !Array.isArray(out.matches) || !byRelay[url]) return;"
-      },
-      {
-        "sentence": "The nudge pacing uses Date.now rather than the injected now, so it is untestable with the planted clock. The spec says nothing about this. The pending timer is never cancelled on stop.",
-        "severity": 0.3,
         "confidence": 0.4,
         "quote": "const wait = NUDGE_MS - (Date.now() - n.last);"
       },
       {
-        "sentence": "Three tests (leaves no new files, no temp folder, no process) are listed in the facts but not found in the test file, and the spec does not mention them. The facts and the test file do not match.",
+        "sentence": "The spec says a 'quiet relay repainting the shell' must be broken, but the test only checks identical presence events, not a quiet reconnect; the logMessage forced publish on open/close is undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "quote": "if (asJson === lastJson && !logMessage) return false;"
       },
       {
-        "sentence": "Tests are order-dependent and share state W, and they return false early when earlier ones fail. The sloppiness is undocumented. The spec's 'what the test must try to break' claims, such as a stream signature good for any relay, are covered only for one pair.",
-        "severity": 0.3,
+        "sentence": "The start failure path (probe rejecting, returning [] via catch) and a missing identity are untested and undocumented",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "if (!W.p) return false;"
+        "quote": ".catch(function () { return []; });"
       },
       {
-        "sentence": "The spec claims 'a quiet relay repainting the shell' is tried, but no test verifies that quiet relays do not republish. The 'same word twice' test checks only one case, and 'gone kept as red' is checked only on the table.",
+        "sentence": "Spec claims a stream signature good for any relay is attacked, but the test only checks one relay pair; the refresh on each attempt is not verified by calling body twice",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "a quiet relay repainting the shell"
-      },
-      {
-        "sentence": "The reply and request events go to the router, but an unknown event name is silently ignored and the face hooks are untested when they throw. There is no test for events with no hook set.",
-        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "else if (msg.event === 'face' && onFace) { try { onFace(url, msg.data); } catch (e) {  } }"
+        "quote": "sig: auth.sign(identity.privateKey, auth.streamMessage(identity.publicKey, relayKey)),"
+      },
+      {
+        "sentence": "A gone event for a stranger and the knows-filter's reading of already-known keys (byRelay entry exists) are not tested; undocumented condition",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (knows && !knows(body.key) && byRelay[url][body.key] === undefined) return;"
+      },
+      {
+        "sentence": "Test 'a closed stream' claims presence is gone but the nested orderings rely on state; the tests are sequentially dependent on shared state W (fragile), undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const W = { home: null, me: null, p: null, streams: {}"
+      },
+      {
+        "sentence": "The stop function's effect on a stream still pending a pin (waiting) and on nudge timers is untested; stop does not clear nudges timers",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "streams = Object.create(null);\n    byRelay = Object.create(null);"
       }
     ]
   }

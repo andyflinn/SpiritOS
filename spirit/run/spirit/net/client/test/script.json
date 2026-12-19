@@ -568,86 +568,86 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "a7f2da5cfb430565c66d040041cbf3441802abb6eb3bb924795ebd3e137fbad6",
+    "hash": "c6b5df9a57831b37e248c26eab2451db35816e007a1674263d9ea2ef4305ecd8",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453328704,
-      "executionTime": 29172,
-      "tokensIn": 8223,
-      "tokensOut": 1297
+      "startTime": 1797701437689,
+      "executionTime": 27231,
+      "tokensIn": 9200,
+      "tokensOut": 1285
     },
     "gaps": [
       {
-        "sentence": "The doc says it runs beside 'spirit.required.spirit.data', but the test uses spirit/client/script.js and spirit.client; the name is stale or wrong",
+        "sentence": "Doc says it runs beside 'spirit.required.spirit.data', but the test and script use spirit.client (spirit/client/script.js); the name in the doc is wrong",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "Run beside spirit.required.spirit.data it makes its branch there"
       },
       {
-        "sentence": "The doc claims net.fetch answers one fetch the node made, but the script has no fetch and no test exercises it; the claim is unverified and unrelated to the script",
-        "severity": 0.5,
+        "sentence": "Doc claims net.fetch answers one fetch the node made, but the script has no fetch and no test exercises it; the claim is unverified and untrue about the script",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "net.fetch answers one fetch the node made for the caller, not a row anyone reads again."
       },
       {
-        "sentence": "Facts list three tests (no new run-folder files, no temp folder, no process left behind) that are absent from the test file shown; the facts and test file do not match",
+        "sentence": "Facts list tests (run folder, temp folder, process, no fixed timer) that are not in the test file shown, a mismatch between facts and test",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The doc says nothing about the three leak tests (run folder, temp folder, process) that facts list for this script",
+        "sentence": "Tests for 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no process behind' are in facts but absent from the test file and undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "It keeps nothing, and names no branch"
+        "quote": "it leaves no process behind"
       },
       {
-        "sentence": "The script is a thin wrapper around D.makeStore(OUT,'spirit.net'). The doc does not say it creates the branch through makeStore, and no test checks the store's behaviour (the _store descriptor, tables) beyond emptiness",
-        "severity": 0.4,
+        "sentence": "Doc 'must try to break' claims (branch made under another name; translator or branch keeping rows another branch keeps) are only weakly tested; no test asserts the branch name or other branches' rows",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "A translator or a branch added here that keeps rows another branch keeps."
+      },
+      {
+        "sentence": "The script's sole behavior, D.makeStore(OUT, 'spirit.net'), is only weakly tested: the test checks the object exists and is empty, not that the store is named 'spirit.net' or that makeStore creates a _store; the sloppiness is undocumented",
+        "severity": 0.5,
         "confidence": 0.4,
         "quote": "D.makeStore(OUT, 'spirit.net');"
       },
       {
-        "sentence": "The doc's 'What its test must try to break' lists a branch made under another name, but no test checks the name beyond existence at spirit.net.client; a wrong store name would pass the cache-empty test",
+        "sentence": "The test 'a job of every kind' asserts only an empty row count via a helper that returns -1 when no store exists; this can mask a failure and is not documented",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "The branch made under another name, so requiring `spirit/net/script.js` leaves nothing at `spirit.net.client`."
+        "quote": "return T ? Object.keys(T).reduce(function (n, t) { return n + Object.keys(T[t]).length; }, 0) : -1; };"
       },
       {
-        "sentence": "The test only sends well-formed jobs, never garbage arguments such as null, malformed jobs or a bad sender; the missing garbage-input coverage is not documented",
-        "severity": 0.4,
+        "sentence": "Test 'it has no reads yet' only checks that the object has no own enumerable keys; since _store is non-enumerable, it proves nothing about reads",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "w.job({ id: 'spirit.fs', data: { command: { op: 'createFile', path: 'a.txt' } } });"
-      },
-      {
-        "sentence": "The browser branch (given absent, window.spirit.requireScript promise path) and the missing-D case have no test and no doc",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
-      },
-      {
-        "sentence": "The second doc break-item, a translator or branch added here that keeps rows another branch keeps, is only partly tested: the test checks the translator count and the cache count, but not rows held by other branches",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "A translator or a branch added here that keeps rows another branch keeps."
-      },
-      {
-        "sentence": "The facts list a long set of requires (grant, peer, search and others) that the script does not use, and the doc does not mention them",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "\"requires\": ["
-      },
-      {
-        "sentence": "The test 'it has no reads yet' checks only that the object has no keys, a weak check that does not cover the store. The weakness is not documented",
-        "severity": 0.3,
-        "confidence": 0.3,
         "quote": "return Object.keys(w.X).length === 0 || false;"
       },
       {
-        "sentence": "The doc says the test runs 'in a window of its own' and that 'it writes into' client, but the test patches D.addTranslator and uses a vm context; the vm stub of the world is not documented",
+        "sentence": "The script has a browser fallback branch (promise-based window.spirit.requireScript, when D is not given) that no test exercises and doc does not mention",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "got.then(function (g) { if (g && typeof g.getPath === 'function') client(g, OUT); })"
+      },
+      {
+        "sentence": "No test calls the script with garbage arguments (a bad given or out), and the doc does not state this",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(function client(given, out) {"
+      },
+      {
+        "sentence": "Doc does not document the browser behavior or the module.exports path with no exposed functions (facts list exposed: [])",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+      },
+      {
+        "sentence": "Doc claims no translator is added, but the test only intercepts D.addTranslator after the client is loaded; it checks nothing about translators registered otherwise (e.g. via another path)",
         "severity": 0.2,
         "confidence": 0.2,
         "quote": "D.addTranslator = function (t) { translators.push(t); return add(t); };"

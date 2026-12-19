@@ -668,95 +668,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "71171c477f082df98a4432bfcf6d191bc1a4095de1581307feb5a277873a53c2",
+    "hash": "d6116cf8c2f3cb91d95ed7b5659072dd0ad60d02fa313bacad9ad438c6c2e5aa",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453391324,
-      "executionTime": 41041,
-      "tokensIn": 10672,
-      "tokensOut": 2909
+      "startTime": 1797701497005,
+      "executionTime": 30106,
+      "tokensIn": 12620,
+      "tokensOut": 1366
     },
     "gaps": [
       {
-        "sentence": "Facts list ten exposed items (client, debug, fetch, listener, remote, replies, subscribe, unsubscribe, verb, verbs), but the script exports only verbs ['fetch']. The doc and the script don't match facts. Nine exposed names have no doc line and no test.",
+        "sentence": "Facts list exposed items (client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs) beyond fetch; the doc covers only verbs/fetch, so these exposed items are undocumented and untested",
         "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "module.exports = {\n  verbs: ['fetch'],\n};"
+        "confidence": 0.5,
+        "quote": "\"spirit.net.client\", \"spirit.net.debug\", \"spirit.net.listener\", \"spirit.net.remote\", \"spirit.net.replies\", \"spirit.net.subscribe\", \"spirit.net.unsubscribe\", \"spirit.net.verb\""
       },
       {
-        "sentence": "Facts list three unique tests (nothing new in the run folder, no temp folder left behind, no process left behind). None are in the test file, and the doc doesn't mention them. Facts and test file disagree.",
+        "sentence": "The doc says the test must try to break a missing or extra argument the handler reads, but no test checks handler arguments against the request",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "\"it leaves no temp folder behind\" / \"it leaves no process behind\" / \"it leaves nothing new in the run folder\""
-      },
-      {
-        "sentence": "The doc quotes a header, 'Every verb the node mounts for this branch...' (its own header), but the script has no such header or comment. The claim is false about the script.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "**\"Every verb the node mounts for this branch, each argument with its rule\"** (its own header)"
-      },
-      {
-        "sentence": "No test calls fetch with garbage arguments. Missing: null or numeric url, ftp: or javascript: schemes, non-string method or body, negative or NaN timeoutMs, unknown extra arguments, null args. Only file:// and one empty object are tried. The doc's 'nothing else' for url is verified only weakly.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "refusedAs('fetch', { url: 'file:///etc/passwd' }) === 'bad-request' && refusedAs('fetch', {}) === 'bad-request'"
-      },
-      {
-        "sentence": "The doc says the handler reads arguments and the test must catch an argument read but not declared, or declared but not read. No test exercises the fetch handler, its reply, or any real fetch. Only the request table is checked, so the claim is unverified.",
-        "severity": 0.6,
         "confidence": 0.5,
         "quote": "an argument the handler reads left out, or one it never reads added."
       },
       {
-        "sentence": "The doc says the file runs with nothing but module and exports. The test also hands it a fake window.spirit.requireScript. The node branch, require('../script.js').requireScript, is never run, so that reachable code path is untested and not documented as untested.",
+        "sentence": "The doc says the test must try to break url loosened to text, but only file:/// and an empty object are refused; other garbage (numbers, null, ftp://, javascript:) is not tried",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "if (typeof require === 'function') require('../script.js').requireScript('spirit/net/client/script.js'); else window.spirit.requireScript(...)"
+        "quote": "refusedAs('fetch', { url: 'file:///etc/passwd' }) === 'bad-request'"
       },
       {
-        "sentence": "The doc and test titles still say api.js and data.js, while the file is script.js and its companion is client/script.js. The doc is stale about naming. The doc's claim that the file is the only script to require that companion is never tested.",
-        "severity": 0.3,
+        "sentence": "No test passes garbage arguments (non-object args, null, wrong types for method/body) to fetch; the optional-argument test covers only timeoutMs string and headers array",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "every api.js requires it's companion data.js, and is the only script to require that data.js"
+        "quote": "refusedAs('fetch', { url: 'https://example.com', headers: [] }) === 'bad-request'"
       },
       {
-        "sentence": "The doc says each rule is one of spirit.js's standard rules. The test also accepts any spirit/type/.../script.js path as a rule, which is a looser check than the doc says. The test records only the verb as bad, not the argument.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "!/^spirit\\/type(\\/[A-Za-z][A-Za-z0-9]*)+\\/script\\.js$/.test(rule)"
-      },
-      {
-        "sentence": "The mounted() helper silently returns null if the server text no longer matches the BOOT regex, so the failure is not clearly provoked. The regex is brittle, and this sloppiness is undocumented.",
+        "sentence": "The doc does not mention the general tests (leaves nothing new in the run folder, no temp folder, no process left behind, no fixed timer sleeps) that facts list for this suite",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (!BOOT.test(fs.readFileSync(SERVER, 'utf8'))) return null;"
+        "confidence": 0.5,
+        "quote": "\"it leaves no temp folder behind\""
       },
       {
-        "sentence": "The tests share mutable state (W) and depend on run order. For example, 'asks for nothing else' relies on W.asked set by the first test. This coupling is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const W = { api: null, verbs: {}, names: [], mounted: null };"
-      },
-      {
-        "sentence": "The doc says the test must try 'url loosened to a text' and 'a require or global the node's loadInterface does not hand it'. Only file:/// is tried, and no test checks that a require or global is absent beyond the load not throwing.",
+        "sentence": "The doc claims the test must break a 'require or global the node does not hand it', but no test checks for stray requires or globals beyond a single requireScript call",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "A `require` or a global the node's `loadInterface` does not hand it."
       },
       {
-        "sentence": "The optional-argument test only checks one valid combination and two bad types (timeoutMs, headers). It never tests a bad method or body type, nor that each argument is individually optional. This is sloppy and undocumented.",
-        "severity": 0.3,
+        "sentence": "The test for mounting is silently skipped (returns null) if the server text does not match the BOOT regex, so the mount checks may fail for a reason other than the claim; this fragility is undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!BOOT.test(fs.readFileSync(SERVER, 'utf8'))) return null;"
+      },
+      {
+        "sentence": "Tests are weak: the method test only checks one valid method (POST) and does not check refusal of an invalid method, nor does it test the body type; the 'each of its kind' claim is only partly verified",
+        "severity": 0.4,
         "confidence": 0.4,
         "quote": "const all = { url: 'https://example.com', method: 'POST', headers: { a: 'b' }, body: 'x', timeoutMs: 5000 };"
       },
       {
-        "sentence": "The doc doesn't say that the mount test is slow (a Windows loading delay), nor that it needs the whole server loaded. The doc doesn't list the claim that the fs-cache is consulted.",
-        "severity": 0.15,
-        "confidence": 0.25,
-        "quote": "{ why: 'it loads the one server to mount the branch, which takes past a second on Windows' }"
+        "sentence": "The doc's claim that fetch actually performs a fetch (the handler's behaviour, timeout, reply) is not verified by any test; only argument validation is tested",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "The net branch: a fetch the node makes for the page."
+      },
+      {
+        "sentence": "Facts' 'requires' list is huge, but the script only requires net/client; the doc does not explain this, and the script's verbs list contains only fetch while the facts expose many other names; the mismatch is not explained",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "verbs: ['fetch'],"
+      },
+      {
+        "sentence": "The test for every verb argument's rule only pushes the verb into bad when a rule is nonstandard, and accepts spirit/type paths, which the doc does not mention (doc says only standard rules)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "/^spirit\\/type(\\/[A-Za-z][A-Za-z0-9]*)+\\/script\\.js$/.test(rule)"
       }
     ]
   }

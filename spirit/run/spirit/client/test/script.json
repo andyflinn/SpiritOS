@@ -1623,137 +1623,191 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "a8ce5e108aa4e5bfd158007cdc60ebe4a405012393af4fe57dff079aedfbaae2",
+    "hash": "4562684eedac572d7db8edea63ef450645cbc38beed035036071199397164a14",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797520128054,
-      "executionTime": 35413,
-      "tokensIn": 40405,
-      "tokensOut": 1879
+      "startTime": 1797698580497,
+      "executionTime": 81534,
+      "tokensIn": 51531,
+      "tokensOut": 3779
     },
     "gaps": [
       {
-        "sentence": "clearStore is exposed but has no test and no doc line",
+        "sentence": "Facts list four '512 KB' test titles that do not exist in the test file, which uses '1 MB' titles. The facts and the test file disagree.",
         "severity": 0.5,
-        "confidence": 0.85,
+        "confidence": 0.9,
+        "quote": "on a page the cache has the browser cap, 512 KB, smaller than the node cap a process has"
+      },
+      {
+        "sentence": "clearStore is exposed but has no test and no doc line.",
+        "severity": 0.6,
+        "confidence": 0.9,
         "quote": "function clearStore(client) {"
       },
       {
-        "sentence": "followStream (node-side stream subscription and onConnection) is exposed but untested and undocumented",
-        "severity": 0.6,
-        "confidence": 0.85,
-        "quote": "api.followStream = follow;"
-      },
-      {
-        "sentence": "The spirit card (card.keep/get/watch) is exposed but untested and undocumented",
+        "sentence": "storeView is exposed but has no test and no doc line.",
         "severity": 0.5,
-        "confidence": 0.85,
-        "quote": "card: {\n        keep: function (fields) {"
+        "confidence": 0.9,
+        "quote": "function storeView(client) { var S = client && client[STORE]; return S ? viewOn(S) : null; }"
       },
       {
-        "sentence": "nodeId is exposed but untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.85,
-        "quote": "function nodeId(key) { return String(key || '').replace(/\\+/g, '-')"
-      },
-      {
-        "sentence": "The doc does not mention exposed recordPaths, which is never tested",
+        "sentence": "recordPaths (recording) is exposed but has no test and no doc line.",
         "severity": 0.5,
-        "confidence": 0.8,
+        "confidence": 0.9,
         "quote": "function recording(fn) {"
       },
       {
-        "sentence": "storeView is exposed but has no test and no doc line",
+        "sentence": "nodeId is exposed but has no test and no doc line.",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "function storeView(client) {"
+        "confidence": 0.9,
+        "quote": "function nodeId(key) { return String(key || '').replace(/\\+/g, '-')"
       },
       {
-        "sentence": "whenReconnected and onReconnect are exposed but untested and undocumented",
+        "sentence": "followStream is exposed but has no test and no doc line. Its onConnection followers are also untested.",
         "severity": 0.5,
-        "confidence": 0.8,
+        "confidence": 0.9,
+        "quote": "function followStream(o) {"
+      },
+      {
+        "sentence": "whenReconnected and the stream's onReconnect are exposed but untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.9,
         "quote": "api.whenReconnected = whenReconnected;"
       },
       {
-        "sentence": "watchRemote, watchList and the store's handle() helper are reachable and untested and undocumented; listsOf publishing lists likewise",
+        "sentence": "The spirit branch's card read (keep/get/watch) is exposed but untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "card: {\n        keep: function (fields) {"
+      },
+      {
+        "sentence": "The handle(), watchRemote and watchList members that makeStore defines on every client are reachable but untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "Object.defineProperty(o, 'handle', { enumerable: false"
+      },
+      {
+        "sentence": "listsOf, which tells list watchers of app items, is reachable through takeJob but untested and undocumented.",
         "severity": 0.4,
         "confidence": 0.8,
-        "quote": "value: function (name, fn) {\n        return watch('list/' + S.name"
+        "quote": "var at = 'list/' + String(job.module || '') + '/' + name;"
       },
       {
-        "sentence": "Doc/test mismatch: doc and test title say the page cap is 1 MB smaller than node's 16 MB, but facts list the test as 'the same as a process'; the test file and facts disagree",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "on a page the cache has the 1 MB cap, the same as a process"
-      },
-      {
-        "sentence": "No test calls the functions with garbage arguments (non-string paths, non-object fields, numbers for keys); the only garbage tests are a few null/strings; doc silent",
+        "sentence": "onGone (stream onDelete) and its pruning of seenJobs are untested and undocumented.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "V.set('files', 1); V.set('files/', 2); V.set('', 3); D.setPath(null, 4);"
+        "confidence": 0.8,
+        "quote": "function onGone(id) {"
       },
       {
-        "sentence": "The deleteDirectory/deleteFile handling in keep() is only tested for deleteFile; deleteDirectory untested and undocumented",
+        "sentence": "The relay events handed to translators as onRelay are untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "function relayEvent(ev) { each('onRelay', ev, ''); }"
+      },
+      {
+        "sentence": "The deleteDirectory pruning of seenJobs is untested. Only deleteFile is tried.",
         "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.8,
         "quote": "if (cmd.op === 'deleteDirectory') Array.from(seenJobs.keys())"
       },
       {
-        "sentence": "The alive-heartbeat shortcut in onJob and onGone/onDelete are untested and undocumented",
+        "sentence": "The short-circuit for alive jobs, which skips taken/keep, is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "if (job.alive === true && Object.keys(job).length === 2)"
+      },
+      {
+        "sentence": "The facts mark the 'replaced way' test red. The doc presents the requirement as met and never says it fails.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "\"no file in the repo names a replaced way...\", \"green\": false"
+      },
+      {
+        "sentence": "The doc claim that appServer takes a branch's cache from its own client/script.js is verified by no test.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "appServer takes a\n  branch's cache from its own `client/script.js`"
+      },
+      {
+        "sentence": "Sloppy test: 'a row written again is newest again' checks only that the row still exists, not that it outlives older rows.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "const fine = CAP.V.get('big/' + oldest) && CAP.V.get('big/' + oldest).body === 'y';"
+      },
+      {
+        "sentence": "The probability function throwing or returning out-of-range values, which falls back to 1, is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "if (!(p >= 0 && p <= 1)) p = 1;"
+      },
+      {
+        "sentence": "The remote watcher notification in remoteOf, and the restoring of remote in makeStore from seenJobs, are untested.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "seenJobs.forEach(function (job) { if (job && job.module === S.name && job.app && job.app.remote) S.remote = job.app.remote; });"
+      },
+      {
+        "sentence": "The view's row() and path() helpers are reachable but untested and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.7,
+        "quote": "row: function (whole, t) { var pre = full(t) + '/';"
+      },
+      {
+        "sentence": "The doc says a row with no client is thrown away and handed to no translator. The script hands on a stripped job (app reduced to job/remote) and drops only exact repeats. The test checks only app.row.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var bare = Object.assign({}, job);\n    delete bare.app;"
+      },
+      {
+        "sentence": "getPath, mergePath, delPath, watchPath, rowsOf, seatRows, setQuietly and readyBranch are tested only through the view, never as the exposed functions. This is not documented.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "if (job.alive === true && Object.keys(job).length === 2) { each('onJob', job, ''); return; }"
+        "quote": "const V = D.viewAt(NAME);"
       },
       {
-        "sentence": "Facts list tests (leaves nothing in run folder, no temp folder, no process behind) not found in the test file or doc; and test titles in test file differ from facts",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no process behind"
+        "sentence": "Sloppy test: 'spirit.client has its helper functions' passes if any one function exists.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "Object.keys(F.got.keys).some(function (k) { return F.got.keys[k] === 'function'; })"
       },
       {
-        "sentence": "Top-level getPath/setPath/mergePath/delPath/rowsOf/seatRows/watchPath are barely tested directly (mostly via view); doc speaks only of the view",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "function get(path) { var s = split(path);"
-      },
-      {
-        "sentence": "Several tests are sloppy: file-reading regex checks, 'has its helper functions' passes with any function; undocumented weakness",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return Object.keys(F.got.keys).some(function (k) { return F.got.keys[k] === 'function'; }) ? true : false;"
-      },
-      {
-        "sentence": "Exposed byteCap setter, which a test calls with a number, is not documented beyond the cap; on a page it silently ignores the argument and nothing says so",
+        "sentence": "The tests sleep on a fixed 50 ms timer, against the general no-sleep rule. This is not documented.",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.6,
+        "quote": "await new Promise(function (r) { setTimeout(r, 50); });"
+      },
+      {
+        "sentence": "No garbage-argument tests exist for makeStore, byteCap, recordPaths, clearStore or viewAt with odd input.",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "if (n === undefined || onPage || !(Number(n) > 0)) return cacheMax();"
       },
       {
-        "sentence": "Doc claims 'a throwing translator costs the others nothing' but the test only checks no throw, not that others were called after a throwing one for the rename case; sloppy and undocumented",
+        "sentence": "byteCap ignoring a cap set on a page is untested and undocumented.",
         "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (n === undefined || onPage || !(Number(n) > 0)) return cacheMax();"
+      },
+      {
+        "sentence": "The doc says jobs are handed 'with the store'. The script and the test hand the api module.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "jobs[0][1] === D"
+      },
+      {
+        "sentence": "Sloppy test: the reconnect test only checks that the row is defined, not that it is unchanged.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "return P.get('contacts/K') !== undefined || false;"
+      },
+      {
+        "sentence": "The limits load on the page has no rejection handler, so a failed load can raise an unhandled rejection. This is not documented.",
+        "severity": 0.2,
         "confidence": 0.4,
-        "quote": "D.addTranslator({ onJob: function () { throw new Error(); } });"
-      },
-      {
-        "sentence": "Dead/duplicated code: top-level merge/seat/rows duplicate the view versions and handle's whole(); the 'toJSON' entry and capDefault fallbacks are not flagged",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "function seat(type, items) {"
-      },
-      {
-        "sentence": "Doc says tests are in a Chrome page, but the page test depends on Chrome and the doc does not mention it is skipped/failing without Chrome",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const chrome = H.findChrome();"
-      },
-      {
-        "sentence": "The doc says the late translator gets the 'tree complete' once; the test's logic is weak (only treeComplete count); also doc's 'ready/quiet' claims lack a quiet-on-page test",
-        "severity": 0.2,
-        "confidence": 0.25,
-        "quote": "return (n === 1 && at.lastIndexOf(true) >"
+        "quote": "PAGE_RANK.limits = m instanceof Error ? null : m || null; });"
       }
     ]
   }

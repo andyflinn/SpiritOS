@@ -1006,143 +1006,137 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c6e5c5d4c0cc791b79a5121f73cba4202dd86dfe2f12b4a74295a9df76af84c5",
+    "hash": "0f333724d17643c0e029d293ac77dbae7071d13cd554c3e598759a6658935c15",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
-      "provider": "Anthropic",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797658883891,
-      "executionTime": 36202,
-      "tokensIn": 29309,
-      "tokensOut": 2383
+      "startTime": 1797699948193,
+      "executionTime": 261620,
+      "tokensIn": 23187,
+      "tokensOut": 13137
     },
     "gaps": [
       {
-        "sentence": "Doc says fileSystem.js exports one list of vendored folders; script exports no such list, the test asserts no list is exported, and facts list VENDORED_FOLDERS/VENDORED_LOADERS as exposed",
-        "severity": 0.7,
+        "sentence": "The facts list VENDORED_FOLDERS as exposed, but the script does not export it.",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "\"spirit.fs.fileSystem.VENDORED_FOLDERS\" (facts) vs module.exports = { ROOT_DIR: ROOT_DIR ... } (script)"
+      },
+      {
+        "sentence": "The facts list VENDORED_LOADERS as exposed, but the script does not export it.",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "\"spirit.fs.fileSystem.VENDORED_LOADERS\" (facts) vs module.exports = { ROOT_DIR: ROOT_DIR ... } (script)"
+      },
+      {
+        "sentence": "The exposed function statFile is not documented in the spec.",
+        "severity": 0.5,
+        "confidence": 1,
+        "quote": "function statFile(filePath, owner)"
+      },
+      {
+        "sentence": "The exposed function loadFile is not documented in the spec.",
+        "severity": 0.5,
+        "confidence": 1,
+        "quote": "function loadFile(filePath, owner)"
+      },
+      {
+        "sentence": "The exposed function deleteFile is not documented in the spec.",
+        "severity": 0.5,
+        "confidence": 1,
+        "quote": "function deleteFile(filePath, owner)"
+      },
+      {
+        "sentence": "The exposed function getAnnotations is not documented in the spec.",
+        "severity": 0.5,
+        "confidence": 1,
+        "quote": "function getAnnotations(filePath)"
+      },
+      {
+        "sentence": "The exposed function annotateFace is not documented in the spec.",
+        "severity": 0.5,
+        "confidence": 1,
+        "quote": "function annotateFace(filePath, payload)"
+      },
+      {
+        "sentence": "The exposed function loadJsonValue is not documented in the spec.",
+        "severity": 0.5,
+        "confidence": 1,
+        "quote": "function loadJsonValue(filePath)"
+      },
+      {
+        "sentence": "The exposed function saveJsonValue is not documented in the spec.",
+        "severity": 0.5,
+        "confidence": 1,
+        "quote": "function saveJsonValue(filePath, value)"
+      },
+      {
+        "sentence": "The exposed function fsPath is not documented in the spec.",
+        "severity": 0.5,
+        "confidence": 1,
+        "quote": "function fsPath(baseDir, requestPath)"
+      },
+      {
+        "sentence": "The exposed item ROOT_DIR is not documented in the spec.",
+        "severity": 0.5,
+        "confidence": 1,
+        "quote": "ROOT_DIR: ROOT_DIR"
+      },
+      {
+        "sentence": "The fileWritable function contains an undocumented rule that paths must contain a slash.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "if (canonical.indexOf('/') === -1) return false;"
+      },
+      {
+        "sentence": "The statFile test is sloppy as it calls the function with only one argument instead of two.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "ask('statFile', 'spirit/state/identity.json')"
+      },
+      {
+        "sentence": "The undocumented function isCoreFile is reachable through the exported interface.",
+        "severity": 0.4,
         "confidence": 0.8,
-        "quote": "fileSystem.js exports one list of exactly spirit/fs/chokidar, spirit/fs/readdirp and spirit/element/codeMirror."
+        "quote": "if (!isCoreFile(canonicalPath(filePath))) return false;"
       },
       {
-        "sentence": "Exposed function deleteFile has no test in the test file (only an HTTP delete of a folder, which is not in the test's output), and no doc line",
-        "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "function deleteFile(filePath, owner) {"
+        "sentence": "The undocumented function isVendored is reachable through the exported interface.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (isVendored(canonical)) return false;"
       },
       {
-        "sentence": "loadJsonValue and saveJsonValue are exposed, untested and undocumented; saveJsonValue returns a rejected Promise in one branch and a plain object in the other, and it ignores the owner argument",
-        "severity": 0.6,
-        "confidence": 0.7,
+        "sentence": "There is no test calling fileServable with non-string garbage arguments.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "function fileServable(filePath, owner)"
+      },
+      {
+        "sentence": "There is no test calling fileWritable with non-string garbage arguments.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "function fileWritable(filePath, owner)"
+      },
+      {
+        "sentence": "The saveFile error 'reason' property is not verified by any test.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "return { ok: false, reason: 'forbidden' };"
+      },
+      {
+        "sentence": "The saveJsonValue function returns a Promise on error, which is inconsistent with the object return type of saveFile.",
+        "severity": 0.2,
+        "confidence": 0.8,
         "quote": "return Promise.reject(new Error('failed to save JSON value: ' + e.message));"
       },
       {
-        "sentence": "annotateFace, getAnnotations and the sidecar mechanism (writeBucket, readSidecar) are exposed but have neither test nor doc",
-        "severity": 0.7,
+        "sentence": "The scanFolder function's error handling is not tested.",
+        "severity": 0.3,
         "confidence": 0.7,
-        "quote": "function annotateFace(filePath, payload) {"
-      },
-      {
-        "sentence": "Doc lists three vendored folders, but the test and the script's isVendored cover four (markdownIt is missing from the doc)",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "exactly spirit/fs/chokidar, spirit/fs/readdirp and spirit/element/codeMirror"
-      },
-      {
-        "sentence": "scanFolder is only tested for the not-all path; the all=true flag, the .git exclusion and the error branch are untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const SCAN_EXCLUDED_DIR_NAMES = new Set(['.git']);"
-      },
-      {
-        "sentence": "statFile and loadFile: the tests listed in facts (statFile/loadFile through a link) are not in the test file, and the doc has no statFile line",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function statFile(filePath, owner) {"
-      },
-      {
-        "sentence": "The owner parameter (owner === true) widens writes and reads, and is neither tested nor documented",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "if (owner === true) return !NODE_STATE.test(canonical);"
-      },
-      {
-        "sentence": "Facts list tests that are absent from the test file (e.g. the server folder refusals, the hard-link tests, DEBUG/garbageArguments, 'it leaves no process behind'); the file shows different titles, so facts and test do not match",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "fileServable refuses every file under an app's server/ folder: its server.js and its helpers, of any app"
-      },
-      {
-        "sentence": "The doc talks about fileSystem.js, a file that is gone (the test asserts it is gone), and about WRITABLE_ROOT_FILES; the doc is stale and the section titles are misleading",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "one list of vendored folders, in fileSystem.js"
-      },
-      {
-        "sentence": "No test calls the functions with garbage arguments (null, numbers, objects, empty string) for fsPath, loadFile, saveFile or fileWritable; the non-string path branches are untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const resolved = typeof filePath === 'string' ? fsPath(ROOT_DIR, filePath) : null;"
-      },
-      {
-        "sentence": "The saveFile error branches (bad-path, 'error', 'forbidden') are not provoked by tests, and the reason codes are undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return { ok: false, reason: 'bad-path' };"
-      },
-      {
-        "sentence": "The doc says a link to a file or a second name is refused (hard link: nlink>1 returns null), but the test file does not test hard links or reads through links; canonicalPath's nlink check is undocumented",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "if (st.isFile() && st.nlink > 1) return null;"
-      },
-      {
-        "sentence": "The doc claims no code skips node_modules by its own name and mentions a walker list; this is delegated to an external test, and no test here covers it",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "No code skips node_modules by its own name"
-      },
-      {
-        "sentence": "The test 'VENDORED_LOADERS lists spirit/element/codeMirror.js' and 'it exports the vendored folders' in facts contradict the test file, which asserts the opposite (nothing exported), and the facts list VENDORED_* as exposed whereas the script doesn't export them",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "fsm.VENDORED_FOLDERS === undefined && fsm.VENDORED_LOADERS === undefined"
-      },
-      {
-        "sentence": "The ROOT_DIR and fsPath exports are neither tested directly nor documented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "ROOT_DIR: ROOT_DIR,"
-      },
-      {
-        "sentence": "The doc says a read no longer looks for links, yet loadFile/fileServable is claimed refused through a link in facts, and the doc's claim has no test (it is a negative claim)",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "A read no longer looks for links or second names"
-      },
-      {
-        "sentence": "loadFileInternal passes a null path to readFileSync when fsPath returns null, relying on the catch; fsPath's refusal of traversal ('../outside') is only tested through fileServable, never through fsPath directly or through loadFile",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "filePath = fsPath(ROOT_DIR, filePath);\n  try {"
-      },
-      {
-        "sentence": "Loose tests: many tests use a weak return (a true/false only on the path), and the link test with try/catch can pass vacuously when the probe fails; the 'servedOnly' tests return false when the file is missing",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "} catch (e) { LINKED.r = null; }"
-      },
-      {
-        "sentence": "The console.log debug output in loadJsonValue/saveJsonValue leaks values, and the unused error helper is not documented; the doc does not mention logging of saved content",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "console.log('inside saveJsonValue(' + filePath + ', ' + JSON.stringify(value) + ')');"
-      },
-      {
-        "sentence": "The doc says the folder delete is refused with 400, but no doc line covers this and deleteFile's directory refusal is only tested over HTTP in a test that facts do not list",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (fs.statSync(resolved).isDirectory()) return { ok: false, reason: 'bad-path' };"
+        "quote": "} catch (err) { error(err); }"
       }
     ]
   }

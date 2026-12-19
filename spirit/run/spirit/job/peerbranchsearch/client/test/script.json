@@ -542,77 +542,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "a23286ce76bd26231827f3c7f074aacc8f6c605e8f35e5f999b3a828838e1413",
+    "hash": "6f562dfc77bad1e849a609e2e72b922e1ed9db756c7fa7d5d6a99614dff566ac",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453092812,
-      "executionTime": 27289,
-      "tokensIn": 2773,
-      "tokensOut": 1126
+      "startTime": 1797701175665,
+      "executionTime": 26565,
+      "tokensIn": 7557,
+      "tokensOut": 1096
     },
     "gaps": [
       {
-        "sentence": "Facts list no tests for the script (empty tests, empty testFile) although the test file contains two tests; the facts and the test file disagree.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "\"testFile\": {\"hash\": \"\", \"size\": 0}, \"tests\": []"
+        "sentence": "Facts list four tests (run-folder, no fixed timer, no temp folder, no process left) that are absent from the test file, which has only two tests: facts and test mismatch.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The doc does not mention that the script creates a store via D.makeStore under the name 'spirit.job.peerbranchsearch', so the store registration is undocumented and untested.",
+        "sentence": "The script creates a store through D.makeStore under 'spirit.job.peerbranchsearch', and the doc does not say it. Doc claims nothing of the store name or the empty-object factory.",
         "severity": 0.5,
-        "confidence": 0.5,
+        "confidence": 0.6,
         "quote": "D.makeStore(OUT, 'spirit.job.peerbranchsearch', function () { return {}; });"
       },
       {
-        "sentence": "The doc claims the test must try to break a read added to the branch, but the test only checks four fixed key names. A read under any other name would pass.",
+        "sentence": "The doc says it keeps no keep, status, watch or branch, but the test checks only these four names; any other added read (e.g. get, list, search) would pass. The sloppiness is not documented.",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "A read added to a branch that has none."
-      },
-      {
-        "sentence": "The browser path (window.spirit.requireScript loading, with the async callback) is not documented or tested. The doc says it loads in node only.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); })"
-      },
-      {
-        "sentence": "The doc says the client knows nothing of its own, but the script calls makeStore, which may add members to the exported object. The test only checks four absent names, so other added members go unchecked.",
-        "severity": 0.5,
-        "confidence": 0.4,
+        "confidence": 0.6,
         "quote": "['keep', 'status', 'watch', 'branch'].every(function (k) { return !(k in C); })"
       },
       {
-        "sentence": "The first test is sloppy: it returns true for any object, so it does not check that the store was made or that the object is non-empty. It also swallows load errors in a catch without reporting them. This is undocumented.",
+        "sentence": "The doc says the object has no reads, but makeStore likely adds functions such as getPath, which the test never checks. The exported interface of the script is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "D.makeStore(OUT,"
+      },
+      {
+        "sentence": "The load test is weak: it only checks that the export is an object, not what it holds. The test also returns false when the file is missing, so a load failure is swallowed by the catch and is not provoked or distinguished.",
         "severity": 0.4,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "try { C = SPIRIT.requireScript('spirit/job/peerbranchsearch/client/script.js'); } catch (e) { C = null; }"
       },
       {
-        "sentence": "The second test depends on C being set by the first test. If the first test fails or is skipped, it fails misleadingly. The order dependency is undocumented.",
+        "sentence": "No test calls the script with garbage arguments, such as a missing D or a bad out. The browser fallback branch (promise handling, window.spirit) is unexercised and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function')"
+      },
+      {
+        "sentence": "The doc is silent on the browser path, although facts mark browser true. The browser behaviour is checked only by general tests, and the doc does not mention that.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "It loads in node and hands an object."
+      },
+      {
+        "sentence": "The 'What its test must try to break' section is a single vague line and no test adds a read to prove detection. The claim is not verified by any test.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return (!!C && ['keep', 'status', 'watch', 'branch']"
+        "quote": "A read added to a branch that has none."
       },
       {
-        "sentence": "The facts list many required modules (error, grant, peer, search and others), but the script requires only spirit/client/script.js. The doc says nothing about these dependencies.",
+        "sentence": "The doc does not describe the test with the run-folder, temp-folder and process checks listed in facts, which are general tests.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "\"requires\": [\"spirit/error/script.js\", \"spirit/fs/coreFiles/script.js\""
+        "quote": "What a client knows of the peer branch search job: nothing of its own"
       },
       {
-        "sentence": "No test passes garbage arguments, such as a bad `given` or `out`. The `out` parameter and the module.exports fallback are not tested or documented.",
-        "severity": 0.3,
+        "sentence": "The script is nearly boilerplate with a long list of requires in the facts, which the doc does not mention. The dependency on spirit/client/script.js is undocumented.",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "var OUT = out || {}; if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
-      },
-      {
-        "sentence": "The script's fallback is untested: when D is falsy, the function returns without making a store. The doc says nothing about this.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "if (!D) { window.spirit.requireScript"
+        "quote": "spirit.requireScript('spirit/client/script.js')"
       }
     ]
   }

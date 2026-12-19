@@ -567,119 +567,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "2de0bbb800e39026b138976b50da3b810e9ec83fc194114ef3f36b7f219afc1d",
+    "hash": "62bd5941fb9600c9975bd74b02905ae443bb8e2ec91e50d9e412678d3ebe4f60",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453496171,
-      "executionTime": 30356,
-      "tokensIn": 13287,
-      "tokensOut": 1630
+      "startTime": 1797701589963,
+      "executionTime": 30805,
+      "tokensIn": 14047,
+      "tokensOut": 1669
     },
     "gaps": [
       {
-        "sentence": "Doc says a non-match is left out in fsSearch by words, but the script seats every entry (nothing left out) and the test confirms a zero-overlap entry is listed last",
-        "severity": 0.7,
+        "sentence": "Doc says words are ranked with a non-match left out, but script seats every entry (nothing left out) and the test asserts the non-match is listed last",
+        "severity": 0.6,
         "confidence": 0.8,
         "quote": "ranked best first, a non-match left out"
       },
       {
-        "sentence": "Doc says the file watcher carries its fileCount, but jobsGet strips 'data' and nothing tests or serves fileCount; the test only checks data/app absent",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "the file watcher carries no file list but its\n  `fileCount` (goal/G4.25)"
-      },
-      {
-        "sentence": "jobsGet also strips the 'app' field, which the doc does not mention (only leading _ internals)",
+        "sentence": "jobsSearch gives an exact id match probability 1 and scales other matches by (1-1e-6); this is undocumented and untested",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "k !== 'data' && k !== 'app'"
+        "quote": "if (q && j.id === q) p = 1; else p = p * (1 - 1e-6);"
       },
       {
-        "sentence": "No test passes garbage arguments (null/undefined body, non-string q, non-array, contents non-true like 'yes') to the functions; createNodeSearches with no opts is also untested",
+        "sentence": "No tests pass garbage arguments (null/undefined body, non-string q, numeric key, contents non-boolean such as 'true') to the exposed functions, and the doc doesn't mention this",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "var o = opts || {};"
+        "quote": "var q = String((body && body.q) || '').trim();"
       },
       {
-        "sentence": "Files failing fileServable are skipped; undocumented and untested (no unservable path in tree)",
-        "severity": 0.5,
+        "sentence": "contents is only honored when strictly true, and only when rootDir is set; this is undocumented and untested (contents:'true' and missing rootDir)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "!!(body && body.contents === true) && !!rootDir && !!words"
+      },
+      {
+        "sentence": "Files that are unservable are skipped silently by fileServable; undocumented and untested",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "if (!servable(f.relativePath)) continue;"
       },
       {
-        "sentence": "Doc does not document that jobsSearch gives an exact id match probability 1 and scales other scores by (1-1e-6)",
+        "sentence": "Unreadable or missing files (statSync/readFileSync errors) return null; this error path is never provoked by tests or documented",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (q && j.id === q) p = 1; else p = p * (1 - 1e-6);"
-      },
-      {
-        "sentence": "Exact id match boost is untested: no test searches for an id",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (q && j.id === q) p = 1"
-      },
-      {
-        "sentence": "Contents mode is only on when contents === true strictly and rootDir is set; the no-rootDir case is untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "!!(body && body.contents === true) && !!rootDir && !!words"
-      },
-      {
-        "sentence": "Unreadable/missing file (statSync/readFileSync failure) and non-file entries error paths are not provoked by tests or documented",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.6,
         "quote": "try { st = fs.statSync(full); } catch (e) { return null; }"
       },
       {
-        "sentence": "Doc claims the m/(m+10) formula, but the test only compares relative ordering and never checks the exact value",
+        "sentence": "Doc says the file watcher carries 'fileCount', but jobsGet strips only '_' keys, 'data' and 'app'; the test only checks data and app are absent and never checks fileCount",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "sc['app/notes.txt'] > sc['app/code.js']"
+        "quote": "the file watcher carries no file list but its `fileCount` (goal/G4.25)"
       },
       {
-        "sentence": "Tie-breaking tiny bonus 1e-9/(1+i) preserves tree order for zero scores; undocumented. Doc says 'lowest place' but the tests only check score===0, not position",
+        "sentence": "The test for words ranking only checks the first key, with a single match; the ordering is sloppily tested and not documented",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
+        "quote": "return got[0] === 'natter.relay' || false;"
+      },
+      {
+        "sentence": "The createNodeSearches options (jobs, rootDir, mimeTypes) and the defaults are not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function createNodeSearches(opts)"
+      },
+      {
+        "sentence": "The export createNodeSearches is not documented as a factory; the doc lists only the three returned functions",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "module.exports = { createNodeSearches: createNodeSearches };"
+      },
+      {
+        "sentence": "The doc does not mention the contents row ordering/tie-break (1e-9/(1+i)), or that the label is a JSON string; the tie-breaking is untested",
+        "severity": 0.3,
+        "confidence": 0.5,
         "quote": "found.score * (1 - 1e-9) + 1e-9 / (1 + i)"
       },
       {
-        "sentence": "Tests for 'lowest place' only check score 0, not actual last ranking; sloppy and undocumented",
+        "sentence": "The test for 'm/(m+10)' only compares notes.txt with code.js; the formula is never checked numerically. The test title claims 'never by the file's length', which isn't verified",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "sc['app/notes.txt'] > sc['app/code.js'] && keys(C)[0] === 'app/notes.txt'"
+      },
+      {
+        "sentence": "Tests listed in facts include a test ('it leaves nothing new in the run folder', 'no test sleeps...', 'it leaves no temp folder behind', 'it leaves no process behind') that is absent from the test file; the doc doesn't mention them",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The case-insensitive extension check in isText and the mime lookup for files without an extension are untested and undocumented; the doc says 'text/, json, javascript' only",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "scoreOf('app/picture.png') === 0"
+        "quote": "mimeTypes[dot === -1 ? '' : String(name).slice(dot).toLowerCase()]"
       },
       {
-        "sentence": "The mimeTypes option and text detection (extension lookup, case-insensitive, no-extension files) is undocumented; no test of uppercase extension or json mime",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "mime.indexOf('text/') === 0 || /json|javascript/.test(mime)"
-      },
-      {
-        "sentence": "Test for 'more' in the fs contents mode and the 413 packet limit for fsSearch is absent; byte cut only tested without contents",
+        "sentence": "The doc claims jobsSearch matches over the whole job as served, but the script passes the raw job, including data and _ fields, to probabilityStringObjectMatch, so internals leak into the ranking; this is untested",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "FS_SEARCH_ROOM = limits.PLAINTEXT_MAX"
+        "quote": "probabilityStringObjectMatch(q, j)"
       },
       {
-        "sentence": "The doc does not mention the test's scaffolding (tempFolder cleanup, run-folder/process checks listed in facts) or the 'it leaves nothing new in the run folder' tests",
+        "sentence": "The doc does not describe that the first matched line number is 1-based and that CR is trimmed. The test only checks line 2, and the 413 path is not documented beyond boundedGet",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "The jobs table is planted; the files a contents search\n  reads are in a scratch folder."
-      },
-      {
-        "sentence": "jobsSearch uses a literal q '*' only when entire; '*' semantic is not tested for fsSearch separately and jobs search with words matching nothing is untested",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "if (q === '*') q = '';"
-      },
-      {
-        "sentence": "The returned 'more' is coerced (!!) in jobsSearch but not in fsSearch; inconsistent and undocumented",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "more: !!r.more"
+        "quote": "quality += Number(probabilityStringMatch(words, lines[i].replace(/\\r$/, ''))) || 0;"
       }
     ]
   }

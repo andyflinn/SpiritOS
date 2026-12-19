@@ -545,143 +545,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "dcafc1e78b9bfcc45419928b97bcd6c6783c5942a14dda64dd24885a4230be08",
+    "hash": "7e9eb2b55bbb4c7fa8b2940e5c491e8b664e81b21bc1a61b68935f6ab216034c",
     "head": {
       "job": "gaps",
-      "model": "claude-haiku-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453041458,
-      "executionTime": 18415,
-      "tokensIn": 6102,
-      "tokensOut": 3887
+      "startTime": 1797701117142,
+      "executionTime": 28730,
+      "tokensIn": 10761,
+      "tokensOut": 1283
     },
     "gaps": [
       {
-        "sentence": "Test file has no test calling facts or create with garbage arguments (null, undefined, non-object rootDir or jobs); doc doesn't mention it",
-        "severity": 0.8,
-        "confidence": 0.85,
-        "quote": "test(\"facts never throw, and a root with no records answers the empty facts\""
-      },
-      {
-        "sentence": "refresh takes a parameter 'why' that is never used; tests pass strings to it as if it mattered, and the doc doesn't mention it",
-        "severity": 0.45,
-        "confidence": 0.85,
+        "sentence": "The refresh(why) parameter is never used in the script, is dead, and is not documented or marked for removal",
+        "severity": 0.4,
+        "confidence": 0.7,
         "quote": "function refresh(why) {"
       },
       {
-        "sentence": "Facts 'requires' lists 22 modules (grant, error, introSpector, nodeCard, server/app, etc.) but the script requires only four; mismatch between facts and script",
+        "sentence": "No test calls facts/create/refresh with garbage arguments (null rootDir, undefined jobs, non-object jobs); create with a bad jobs object would throw and is never exercised",
         "severity": 0.5,
-        "confidence": 0.85,
-        "quote": "\"spirit/grant/client/script.js\","
+        "confidence": 0.6,
+        "quote": "function create(rootDir, jobs) {\n  const job = jobs.ownNews('spirit', 'join', { join: facts(rootDir) });"
       },
       {
-        "sentence": "facts silently swallows every exception (seatedUrls, loadRelays, faceOf, loadIdentity, addressBook) and the tests never provoke these errors; the doc does not document the silent fallback",
-        "severity": 0.75,
-        "confidence": 0.8,
-        "quote": "try { seated = relayKeys.seatedUrls(rootDir); } catch (e) { seated = []; }"
+        "sentence": "The face URL derivation has a branch where the relay URL is unparsable (host empty gives faceUrl ''); this is neither documented nor tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { host = new URL(out.relayUrl).host; } catch (e) { host = ''; }"
       },
       {
-        "sentence": "Facts test lists 'tests: []' for this script while its test file contains ten tests; mismatch between facts and test file",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "\"tests\": []"
-      },
-      {
-        "sentence": "The contact check's catch returns false for any failure, hiding a broken identity or address book; untested and undocumented",
-        "severity": 0.6,
-        "confidence": 0.75,
-        "quote": "} catch (e) { out.contact = false; }"
-      },
-      {
-        "sentence": "refresh is only tested for a single change (relay listed); changes to seat, face or contact never verified to publish once, so 'once when something did' is unverified",
-        "severity": 0.55,
-        "confidence": 0.75,
-        "quote": "test('refresh after a change publishes once and answers true'"
-      },
-      {
-        "sentence": "create's error path is untested: a jobs table whose ownNews throws or is missing is never provoked, and the doc is silent on it",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "const job = jobs.ownNews('spirit', 'join', { join: facts(rootDir) });"
-      },
-      {
-        "sentence": "Spec says facts reads seated relay first and falls back to listed relay, but the test only covers the listed-relay case; priority of seated over listed when they differ is untested",
-        "severity": 0.45,
-        "confidence": 0.7,
+        "sentence": "The spec does not document that relayUrl falls back to the first listed relay (ownerBadge.loadRelays) when no seat exists, or that a seated url takes priority over the listed one; priority is untested",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "out.relayUrl = String(seated[0] || listed[0] || '');"
       },
       {
-        "sentence": "faceUrl is empty when the relay URL is unparseable even if a face is kept; untested and undocumented branch",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "out.faceUrl = host ? 'https://' + out.face + '.' + host : '';"
-      },
-      {
-        "sentence": "A face kept without a seat is ignored (face only read when seated); untested and not stated in the doc",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "if (out.seated) {"
-      },
-      {
-        "sentence": "Spec claims 'no email field' but the test checks it only through a 300-character truncated JSON comparison, which is a sloppy check",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }"
-      },
-      {
-        "sentence": "Test for 'facts never throw' uses a path that may not exist, so it never exercises a real existing root with malformed records",
-        "severity": 0.45,
-        "confidence": 0.6,
-        "quote": "try { f = J.facts(tempFolder.path('spirit/test/joinStepsJob/none')); } catch (e) { return false; }"
-      },
-      {
-        "sentence": "Test 'with an identity of its own' returns through a side-effecting comma expression that nulls the root on failure; sloppy and undocumented",
-        "severity": 0.3,
-        "confidence": 0.55,
-        "quote": "return !!W.me || (W.root = null, false);"
-      },
-      {
-        "sentence": "The made job's facts() test compares against post-change state only and never shows it reads records fresh after a change",
+        "sentence": "The spec does not mention that the returned object exposes a `job` property (the ownNews job); the test only partly checks it, and the spec omits it",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "return short(W.made.facts()) === short(J.facts(W.root)) || false;"
+        "quote": "return { job: job, facts: function () { return facts(rootDir); }, refresh: refresh };"
       },
       {
-        "sentence": "Spec's 'a relay it knows' is ambiguous versus the script's use of acceptedKeys; the doc does not define which relays count",
-        "severity": 0.35,
-        "confidence": 0.45,
-        "quote": "out.contact = contactBook.addressBook(rootDir).some(function (row) { return row.publicKey !== me && !relays[row.publicKey]; });"
+        "sentence": "The swallowed-error catch branches (seatedUrls, loadRelays, faceOf, identity or addressBook failure) are never provoked individually; the only test is a root without records, and the 'never throw' behaviour is not tested with corrupted records",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { seated = relayKeys.seatedUrls(rootDir); } catch (e) { seated = []; }"
       },
       {
-        "sentence": "refresh's change detection depends on JSON string comparison of key order; not tested and not documented",
+        "sentence": "The test for the contact flag is sloppy: it never checks that a kept relay key is excluded on its own, since 'before' covers both relay and self together, so a bug in either exclusion alone is not isolated",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "contacts.acquire(W.root, { publicKey: RELAY_KEY });\n  contacts.acquire(W.root, { publicKey: W.me });"
+      },
+      {
+        "sentence": "The refresh test only checks a relayUrl change; refreshing after a seat, face or contact change is not tested, and a second refresh after the change returning false is not checked",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (asJson === last) return false;"
+        "quote": "const did = W.made.refresh('relay listed');"
       },
       {
-        "sentence": "Test that the relay is excluded from contacts runs only for one accepted relay key; a second relay known only by listing (not accepted) is never checked against the spec's 'relay it knows' wording",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "contacts.acquire(W.root, { publicKey: RELAY_KEY });"
-      },
-      {
-        "sentence": "Exposed function create is reachable with any jobs object; the doc never documents the required shape of the jobs table beyond 'planted'",
+        "sentence": "The face is read only when seated; a face kept while only a listed relay exists is ignored, which is undocumented and untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "function create(rootDir, jobs) {"
+        "quote": "if (out.seated) {\n    let kept = null;"
       },
       {
-        "sentence": "facts exposes a faceUrl built from face and host, but the test only checks one face name; names with characters needing encoding are untested",
+        "sentence": "The test claims the facts carry no email field but compares only via a JSON string of the expected keys; the key order and the email-absence are weakly checked, and the first test named 'nothing else' is a setup, not a test of behaviour",
         "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "out.faceUrl = host ? 'https://' + out.face + '.' + host : '';"
+        "confidence": 0.3,
+        "quote": "return short(f) === short({ seated: false, relayUrl: '', contact: false, face: '', faceUrl: '' }) || false;"
       },
       {
-        "sentence": "create's returned facts() closure is reachable through the exposed interface and is not documented as a separate entry point beyond one sentence",
+        "sentence": "The short() helper truncates to 300 characters, so comparisons of facts may hide differences",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "return { job: job, facts: function () { return facts(rootDir); }, refresh: refresh };"
+        "quote": "function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }"
       }
     ]
   }

@@ -652,155 +652,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "71501848a0433e52b090da1bf88b77c10cad35c3208bc8ad5a2fe626912ff8bd",
+    "hash": "3f78c4592eb7ce1e405cb3230f5acc4be0143ddde2ac4f5143bec1fb5d8c34bc",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446684037,
-      "executionTime": 32783,
-      "tokensIn": 33559,
-      "tokensOut": 1939
+      "startTime": 1797699002780,
+      "executionTime": 31143,
+      "tokensIn": 34206,
+      "tokensOut": 1710
     },
     "gaps": [
       {
-        "sentence": "Exposed function searchPeople has no test and no doc line",
+        "sentence": "Exposed searchPeople has no test. Filtering by flags, the '*' wildcard, the 1000 cap and the 'more' flag are never exercised, and the doc does not mention it.",
         "severity": 0.6,
         "confidence": 0.8,
         "quote": "function searchPeople(people, q, filters) {"
       },
       {
-        "sentence": "Exposed function buildPeople has no test and no doc line",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "function buildPeople(rootDir) {"
-      },
-      {
-        "sentence": "Exposed frontDoor (blocked/known/stranger decision) is untested and undocumented",
-        "severity": 0.6,
+        "sentence": "Exposed frontDoor and remember have no test and no doc line. Their drop/known verdicts and the shadow 'ignored' marking are untested.",
+        "severity": 0.7,
         "confidence": 0.8,
         "quote": "function frontDoor(rootDir, from) {"
       },
       {
-        "sentence": "Exposed remember (writes 'ignored' shadow rows) is untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "function remember(rootDir, from, verdict) {"
-      },
-      {
-        "sentence": "handleClaim (claim flow, adds relay, seats, starts streams) is untested and undocumented",
+        "sentence": "Exposed learnPresence, shadow, buildPeople, contactLabel, relayKeyAsk and relayRequest are neither tested (only a regex checks that shadow and learnPresence exist) nor documented.",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "function handleClaim(req, res, readJsonBody, deps) {"
-      },
-      {
-        "sentence": "handlePost (send, patience cap, kind, relayAsked mapping, 202 accepted) is untested and undocumented",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "function handlePost(req, res, readJsonBody, deps) {"
-      },
-      {
-        "sentence": "contactSearch/networkSearch/walkRelays (network search, jobs news) untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "function contactSearch(body, deps) {"
-      },
-      {
-        "sentence": "contactGet untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "function contactGet(body, deps) {"
-      },
-      {
-        "sentence": "handlePeer actions accept/block/unblock/label are untested; only forget is tested, and doc covers only forget",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "if (action === 'label') {"
-      },
-      {
-        "sentence": "handleContact, handleNodeCard, handleNodeName, handleNodeDescription, adoptClaim are untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "function handleContact(req, res, readJsonBody) {"
-      },
-      {
-        "sentence": "relayAdd, relayFace, relayJoin, relayFacts, handleStatus untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "function relayAdd(body, deps) {"
-      },
-      {
-        "sentence": "Exposed learnPresence has only a source-text existence test, no behavioural test or doc",
-        "severity": 0.5,
-        "confidence": 0.7,
         "quote": "function learnPresence(rootDir, toKey, answer) {"
       },
       {
-        "sentence": "Exposed contactLabel, relayKeyAsk, relayRequest and shadow are untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "relayKeyAsk: relayKeyAsk,"
+        "sentence": "Hub handlers handleClaim, handlePost, handleStatus, relayAdd, relayJoin, relayFace, relayFacts, contactSearch, contactGet, handleContact, handleNodeCard, handleNodeName, handleNodeDescription and adoptClaim are exposed and have no test and no doc line. handlePost carries large logic: patience cap, kind validation, relayAsked.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "handleClaim: handleClaim,\n    handlePost: handlePost,"
       },
       {
-        "sentence": "relayLeave and forgetting relays (noderoutes.net kept, seat) are tested but not in the doc",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "function relayLeave(body, deps) {"
-      },
-      {
-        "sentence": "No test calls the functions with garbage arguments (invalid JSON, non-string keys, null bodies)",
+        "sentence": "The spec says hub.js's code 'still holds packet.encode', but the test checks for shadow and learnPresence, and the script has no packet.encode. The doc claim is untrue.",
         "severity": 0.5,
         "confidence": 0.7,
+        "quote": "hub.js is there and its code, comments left out, still holds `packet.encode`"
+      },
+      {
+        "sentence": "Many tests are undocumented: relayLeave (4 tests), forgetting relays/noderoutes.net, the code-decoder checks, and the sendMail join check. The doc is silent on relay leave and relay forget behaviour.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "leaving a relay that does not answer still clears the seat on this node, and succeeds"
+      },
+      {
+        "sentence": "Forget tests cover only a contact and a relay. The other peer actions (accept, block, unblock, label) with their 507 room check and label validation are untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (adds && !shadow(rootDir).roomToAdd(publicKey)) {"
+      },
+      {
+        "sentence": "The chooseRoute test is red in facts. The route test fails, and its title says a route is heard while the stub ignores any heard route. The spec says a planted route and the doc does not note the failure.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "chosen = hub.chooseRoute({ relaysNaming: function () { return []; }, relaysHeld: function () { return ['https://held.example']; } }, PEER_KEY);"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null bodies, non-string keys, invalid JSON, bad labels, an invalid kind) to any hub function. Error paths such as 400, 503, 507 and 409 are mostly never provoked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "fail(res, 400, \"kind takes 'background' or nothing\");"
+      },
+      {
+        "sentence": "Tests are listed in facts but absent from the test file or doc: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer'. They are undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The decode test is a textual regex scan of the source, not a behavioural check. It is sloppy and undocumented as such. The viaPartner test is also only a text grep.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return !offenders || false;"
+      },
+      {
+        "sentence": "handleFaceable does String(body.key) with no guard on body, so a null body throws and the promise is unhandled with no catch. This is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "var key = String(body.key);"
       },
       {
-        "sentence": "Spec says the world includes hub.js code still holding `packet.encode`; the test checks for shadow and learnPresence instead, and the script has no packet.encode",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "still holds its functions (shadow, learnPresence)"
-      },
-      {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process') that are not in the test file; mismatch",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "Spec says the test checks the node heard a route planted; the test plants nothing, so the route-caching claim is weakly verified (sloppy test)",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "const store = SPIRIT.requireScript('spirit/nodeStore/script.js').open(W.routeHome);"
-      },
-      {
-        "sentence": "Tests not documented: faceable tests with seat, joinAtStart relay leave/forget relay tests, 'script is there' tests",
+        "sentence": "Unreachable or dead code: the outgoingPayload ok:false branch is never reached, the STRANGERS constant is fixed, and 'wrapped.error' is never set. None is marked for removal.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "leaving a relay whose answer never comes still clears the seat"
+        "quote": "if (!wrapped.ok) {\n        fail(res, 400, wrapped.error);"
       },
       {
-        "sentence": "handleFaceable crashes on null body and has an unprovoked error path; error branches untested (invalid JSON 400, 507 full, 503)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "var key = String(body.key);"
-      },
-      {
-        "sentence": "Dead code: relayFacts, STRANGERS constant, outgoingPayload's never-false ok, and unused variables are not marked for removal",
+        "sentence": "The faceable star test is weak. The 'refused' tests only check 4xx rather than the specific code (not-a-relay / no-seat), so the different refusals are not distinguished.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "return { ok: true, text: String((body && body.text) || '') };"
-      },
-      {
-        "sentence": "Spec says chooseRoute is 'named by no relay' but test mock relaysNaming returns empty, and the via/named-relay branches are untested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "function chooseRoute(router, to, via) {"
-      },
-      {
-        "sentence": "The decode test is a regex source scan only and misses decode through other aliases; sloppy and undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "/\\bpacket\\.decode\\b|\\.decode\\s*\\(|\\bdecode\\s*\\(/.test(s)"
+        "quote": "return (a.status >= 400 && a.status < 500) || false;"
       }
     ]
   }

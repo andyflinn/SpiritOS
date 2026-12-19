@@ -1,155 +1,83 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "a0a8f4c64c63cfca9b84b00f046b7f402793b7b317cb8ffc006e286037cd0c48",
+    "hash": "60b090a6a827062f1cabf28a6ff0bc6baeb80803c9b25a1e58e69a2a36f9a4f3",
     "head": {
       "job": "gaps",
-      "model": "claude-haiku-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453121523,
-      "executionTime": 16578,
-      "tokensIn": 2009,
-      "tokensOut": 3720
+      "startTime": 1797701203267,
+      "executionTime": 29653,
+      "tokensIn": 7995,
+      "tokensOut": 1172
     },
     "gaps": [
       {
-        "sentence": "The test for the one-verb interface only regex-matches the source text, not the runtime module.exports, so a verbs array that is commented out, duplicated, or overridden elsewhere would still pass, and the doc claims the runtime value is exactly ['run'].",
-        "severity": 0.8,
-        "confidence": 0.8,
+        "sentence": "The test file has only 3 tests, but facts list 7 tests for this script (leaves nothing new in run folder, no fixed timer sleeps, no temp folder, no process left behind); the test file shows none of the last four, so facts and test file do not match.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The exposed items (client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs, run) are not documented and not tested. Only verbs is checked.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "spirit.job.peerbranchsearch.listener"
+      },
+      {
+        "sentence": "The run verb is never executed by any test, so its behaviour is unverified and no garbage arguments are passed to it.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "verbs: ['run'],"
+      },
+      {
+        "sentence": "The doc says 'verbs is exactly [run]' but the test only regex-parses the source text. It never checks the loaded module's verbs property. Sloppy test, undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
         "quote": "const m = /verbs:\\s*\\[([^\\]]*)\\]/.exec(text);"
       },
       {
-        "sentence": "The load test swallows any exception from requireScript, so a broken dependency is reported only as a bare false, and the error is never checked or documented.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "try { M = SPIRIT.requireScript('spirit/job/peerbranchsearch/script.js'); } catch (e) { M = null; }"
-      },
-      {
-        "sentence": "The script's two requireScript side-effect dependencies (client script and verbs script) are not mentioned in the doc and are not verified by any test.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "require('../../script.js').requireScript('spirit/server/app/verbs/script.js');"
-      },
-      {
-        "sentence": "The doc says the interface is 'served by its cgi', but the script never references a cgi and the test never checks it.",
+        "sentence": "The doc says the verb run is 'served by its cgi', but nothing in the script or tests shows or verifies a cgi. The script only requires client and verbs scripts.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "The interface of the peer branch search job: one verb, run, served by its cgi."
+        "confidence": 0.5,
+        "quote": "one verb, run, served by its cgi."
       },
       {
-        "sentence": "Facts is empty, so the exposed function 'run' is not listed and the tests are not mapped in facts, a mismatch with the three tests present in the test file.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "ITS FACTS:\n{}"
-      },
-      {
-        "sentence": "The load test only checks that M is truthy and never inspects M.verbs, so the 'loads' claim does not verify the interface it is meant to cover.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return !!M || false;"
-      },
-      {
-        "sentence": "The verbs script that actually serves 'run' is not documented or tested here, so the run verb's behavior is unverified by this suite.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "require('../../script.js').requireScript('spirit/server/app/verbs/script.js');"
-      },
-      {
-        "sentence": "The manifest and run.json test checks only existence, not content, so a malformed or empty manifest would pass; the doc does not state this limitation.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "return (fs.existsSync(path.join(d, 'manifest.json')) && fs.existsSync(path.join(d, 'run.json'))) || false;"
-      },
-      {
-        "sentence": "The doc does not list the three test titles, so the test 'exists and loads' is undocumented in the doc file.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "test.run('spirit/job/peerbranchsearch/script.js exists and loads', 0.2, function () {"
-      },
-      {
-        "sentence": "The client script loaded for side effects is reachable through this module's load path but is not documented.",
+        "sentence": "The manifest/run.json test checks only that the files exist, not their content or validity (e.g. a manifest runArguments match). This is sloppy and undocumented.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "require('../../script.js').requireScript('spirit/job/peerbranchsearch/client/script.js');"
+        "quote": "fs.existsSync(path.join(d, 'manifest.json')) && fs.existsSync(path.join(d, 'run.json'))"
       },
       {
-        "sentence": "The doc's break list names 'a second verb added' and 'a missing manifest' but no test for a missing run.json or a second verb added in the runtime object.",
+        "sentence": "The doc omits the general tests that apply (leaves nothing new in run folder, no fixed timer sleeps, temp folder, process left behind) and their severities.",
         "severity": 0.4,
         "confidence": 0.5,
+        "quote": "## What its test must try to break"
+      },
+      {
+        "sentence": "The doc does not mention the test 'exists and loads' as a distinct test with its 0.2 severity. It merges loads with verbs, whereas the test only loads the module and verbs is checked by a regex on file text, not on the loaded module.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "It loads, and its `verbs` is exactly `['run']`."
+      },
+      {
+        "sentence": "The load test is weak: it returns true if the module loads, swallows errors, and the load failure is not distinguishable. Doc does not note this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "catch (e) { M = null; }"
+      },
+      {
+        "sentence": "The script requires the client script and the server verbs script, a dependency that is undocumented. The load test does not check it.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "spirit.requireScript('spirit/job/peerbranchsearch/client/script.js');"
+      },
+      {
+        "sentence": "The doc's 'what its test must try to break' lists only a second verb and a missing manifest. A missing run.json, a renamed verb, or a missing file are not mentioned, and the test does not try a different verb name.",
+        "severity": 0.3,
+        "confidence": 0.3,
         "quote": "A second verb added to the interface; a missing manifest."
-      },
-      {
-        "sentence": "No test calls the script or its run verb with garbage arguments, and the doc does not mention this gap.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "test.run('its interface names the one verb run, and nothing else', 0.4, function () {"
-      },
-      {
-        "sentence": "The test does not check the 'use strict' directive or the require/window fallback branch, leaving the browser path ('window.spirit.requireScript') untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "else window.spirit.requireScript('spirit/job/peerbranchsearch/client/script.js');"
-      },
-      {
-        "sentence": "The test suite does not provoke any error path of the script (for example a failing requireScript), so error handling is not exercised and the doc does not say so.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "try { M = SPIRIT.requireScript('spirit/job/peerbranchsearch/script.js'); } catch (e) { M = null; }"
-      },
-      {
-        "sentence": "The third test checks that run.json exists, but the doc only mentions the manifest in its 'must try to break' list and in the claim 'Its manifest and run.json stand beside it'; the run.json check is not separately described.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return (fs.existsSync(path.join(d, 'manifest.json')) && fs.existsSync(path.join(d, 'run.json'))) || false;"
-      },
-      {
-        "sentence": "The interface test's join/filter logic would accept verbs written with unquoted or mixed-quote entries without a documented rule, so the accepted formats are untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return (!!m && m[1].split(',').map(function (x) { return x.trim().replace(/['\"]/g, ''); }).filter(Boolean).join('|') === 'run') || false;"
-      },
-      {
-        "sentence": "The module.exports export of verbs is the only exported item and is not documented with its shape or type in the doc.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "module.exports = {\n  verbs: ['run'],\n};"
-      },
-      {
-        "sentence": "The browser fallback branch of both requireScript lines is never exercised by the test, and the doc does not mention it.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "else window.spirit.requireScript('spirit/server/app/verbs/script.js');"
-      },
-      {
-        "sentence": "The doc does not mention that the test reads the script file directly from disk, so the test is not an end-to-end check of the served interface.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const text = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';"
-      },
-      {
-        "sentence": "The doc does not mention that run.json and manifest.json are themselves unverified as valid JSON or as declaring the 'run' verb, leaving a claim about them unchecked.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "Its manifest and run.json stand beside it."
-      },
-      {
-        "sentence": "The doc does not describe the test weights (0.2, 0.4, 0.2) or the per-test error handling, so the importance of the interface check is not documented.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "test.run('its interface names the one verb run, and nothing else', 0.4, function () {"
-      },
-      {
-        "sentence": "The doc does not say that the 'exists' check and the 'loads' check depend on the file path resolving from the test directory, so path-related breakage is not documented.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const FILE = path.join(__dirname, '..', 'script.js');"
-      },
-      {
-        "sentence": "The doc never states what the test does when the file is missing; the interface test silently returns false rather than documenting the failure mode.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const text = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';"
       }
     ]
   },

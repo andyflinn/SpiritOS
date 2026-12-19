@@ -596,95 +596,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "f5b14a62ba1d662b8505570785ce976ecf39171614181051c0562ff266593c63",
+    "hash": "153c43a548e935b5aa3a6c280d70b77e04d14d390e6fb7e83d89665ebc74c8f7",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453464829,
-      "executionTime": 30030,
-      "tokensIn": 12750,
-      "tokensOut": 1568
+      "startTime": 1797701559006,
+      "executionTime": 30226,
+      "tokensIn": 13523,
+      "tokensOut": 1470
     },
     "gaps": [
       {
-        "sentence": "The doc says `set.name` / `set.description`, but the script exposes setName and setDescription; the doc names do not match the exposed functions",
+        "sentence": "The 500 error paths are never provoked by a test and the doc does not mention them: setName 'could not write identity.json' and rotate 'rotate-not-saved'.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return { status: 500, code: 'rotate-not-saved', error: 'the new cipher key could not be saved' }"
+      },
+      {
+        "sentence": "The doc says `set.name` and `set.description`, but the script exposes them as `setName` and `setDescription`. The doc names are wrong.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "`set.name`: normalized and stored; 400 for empty, invisible, too long, the name kept. `set.description`"
+        "quote": "`set.name`: normalized and stored; ... `set.description`: answers what was stored"
       },
       {
-        "sentence": "The rotate path that returns status 500 'rotate-not-saved' is never provoked by a test and is not documented",
+        "sentence": "advance() swallows a saveIdentity failure silently. The counter then fails to persist, and neither a test nor the doc covers it.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "return { status: 500, code: 'rotate-not-saved', error: 'the new cipher key could not be saved' };"
-      },
-      {
-        "sentence": "setName's 500 'could not write identity.json' error is never provoked and not documented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return { status: 500, error: 'could not write identity.json' };"
-      },
-      {
-        "sentence": "advance() swallows a saveIdentity failure silently, so the counter may not persist. Untested and undocumented.",
-        "severity": 0.5,
-        "confidence": 0.5,
         "quote": "try { auth.saveIdentity(rootDir, id); } catch (e) {  }"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments: setName/setDescription with non-strings, null, undefined or a numeric value; describe/read/rotate with a bad rootDir; asks(null); verify(null). Not documented as a gap.",
+        "sentence": "setName and setDescription are tested with only a few bad inputs. No test passes garbage such as non-strings, null or undefined to them, nor a bad rootDir to any function, and the doc does not say so.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "function setName(rootDir, text) {"
+        "quote": "const got = ['  ', 'ab', 'x'.repeat(65)].map(function (t) { return C.setName(A, t); });"
       },
       {
-        "sentence": "The doc claims rotate also covers a never-counted node, but the rotate tests use freshly generated identities and never try an identity with cardAt unset or 0 explicitly. The 'strictly newer than any handed out' case is only weakly tested.",
+        "sentence": "The doc claims rotate works on 'a never-counted node too', but the test only rotates fresh homes. The cardAt=0 path (Math.max) is not distinguished, and the test of an identity with no cardAt is weak.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "the card strictly newer than any handed out, a never-counted node too."
+        "quote": "id.cardAt = Math.max(Number(id.cardAt) || 0, 1);"
       },
       {
-        "sentence": "The doc says rotate discards the old private key, but the test only checks that sealPrivateKey differs, not that the old one is gone. The doc claim 'the old private key gone' is weakly verified.",
+        "sentence": "The doc says rotate discards the old private key, but the test only checks that sealPrivateKey differs. It never checks that the old key is gone, nor that the new pair matches.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "after.sealPrivateKey !== before.sealPrivateKey"
       },
       {
-        "sentence": "The doc claims verify returns null for a card with no signature; the test only covers a body with just publicKey, which lacks several fields. A body with no sig but all other fields is not tested, nor is a bad signature of the right shape or a non-string owner.",
-        "severity": 0.4,
+        "sentence": "The doc does not mention that the counter advances on a name, sealKey or owner change (cardContents), only on a description change. The test for a name change does not assert the counter move.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return [fields.name, fields.description, fields.publicKey, fields.sealKey, fields.owner].join('\\n');"
+      },
+      {
+        "sentence": "verify has a typeof body.owner !== 'string' branch (non-string owner), and the test does not cover it. Likewise there is no test for a non-numeric or negative at.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof body.owner !== 'string') return null;"
+      },
+      {
+        "sentence": "The test for the 'at' tamper moves the counter one up, but the changed card is not verified against old cards, and 'no signature' is not tested for verify. The doc lists 'no signature' as null, but the test only covers a missing publicKey and sig together.",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "C.verify(JSON.stringify({ v: 1, body: { publicKey: b.publicKey } }))"
       },
       {
-        "sentence": "The doc doesn't document that the counter also moves on a name or sealKey change (cardContents), only on description and owner. Name change moving the counter and seal rotation are untested for counter advancement via describe.",
-        "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "return [fields.name, fields.description, fields.publicKey, fields.sealKey, fields.owner].join('\\n');"
-      },
-      {
-        "sentence": "The doc's 'verify null for a card with a non-string owner' (typeof body.owner check) is undocumented and only partially tested (missing owner covers it, but not a non-string owner). Verifying also accepts app-wrapped envelopes since it does not check info.app.",
+        "sentence": "The doc says the owner is 'never saved into identity.json'. The test checks only kept.owner === undefined after describe, not after other operations such as rotate or setName.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "if (typeof body.owner !== 'string') return null;"
+        "quote": "kept.owner === undefined"
       },
       {
-        "sentence": "The setDescription test's 'never cut' claim; the 128 cap is only tested with 129 chars, and the setName test with 65 only, with no boundary checks at exactly the limit. The sloppy testing is not documented.",
-        "severity": 0.25,
+        "sentence": "The doc does not mention that describe returns an empty string when the identity has no private key, nor that it reuses cardFrom. Nothing tests describe's failure path.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "'y'.repeat(129)"
+        "quote": "if (!id || !id.privateKey) return '';"
       },
       {
-        "sentence": "The doc says that the cardFrom call has no private key, empty, but nothing is said about describe returning '' for an identity without a key. The doc also does not mention the read-only exposure of descriptionMax. The result of read is tested only after setDescription had run.",
+        "sentence": "The asks test uses an odd `=== true || false` pattern. asks is also not tested with garbage such as null, a number or an object, nor with body.card falsy.",
         "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "descriptionMax: DESCRIPTION.MAX_BYTES"
+        "confidence": 0.3,
+        "quote": "=== true || false"
       },
       {
-        "sentence": "The test requires spirit/script.js twice and relies on a shared global; the facts list many requires (server/app, grant, peer/client and others) that the script does not use. The script's own requires do not match the facts requires list, which is undocumented.",
+        "sentence": "The doc does not mention the 'read' side details: `read` throws or misbehaves with a missing identity, and the cap check hardcodes 128 in the test.",
         "severity": 0.2,
         "confidence": 0.2,
-        "quote": "const arrivals = spirit.requireScript('spirit/peer/arrivals/script.js');"
+        "quote": "r.descriptionMax === 128"
       }
     ]
   }

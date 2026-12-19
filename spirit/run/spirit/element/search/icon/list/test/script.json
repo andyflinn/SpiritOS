@@ -884,119 +884,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "162394b07c4304fad3299190202485ae43b36ab519bed53d9a519c531f4f6e8d",
+    "hash": "ca282d0ab273392d2e7fedbcc821d83e063444f009b06210b6d0ad729b926740",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797450403281,
-      "executionTime": 32576,
-      "tokensIn": 18737,
-      "tokensOut": 1921
+      "startTime": 1797699362436,
+      "executionTime": 31404,
+      "tokensIn": 19639,
+      "tokensOut": 1842
     },
     "gaps": [
       {
-        "sentence": "The exposed function `set` (readSet) has no direct test and no doc line; the spec never mentions it",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "module.exports = { create: create, set: readSet, SET: SET };"
-      },
-      {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file, so facts and test disagree, and the spec documents none of them",
+        "sentence": "The exposed function `set` is not documented and no test calls it",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "it leaves no temp folder behind"
+        "quote": "module.exports = { create: create, set: set, SET: SET };"
       },
       {
-        "sentence": "The `made.reload`, `refresh`, `redraw` and `destroy` methods are reachable and never tested or documented; destroy cleanup of watches is unverified by this test",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "reload: function () { return load(); },"
-      },
-      {
-        "sentence": "iconRows filtering with the iconRow type isValid is undocumented and untested: invalid glyph rows dropped silently, with errors swallowed",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "if (T.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g];"
-      },
-      {
-        "sentence": "Spec says 'a refusal kept as an empty set' must be broken, but no test provokes a refused read or a load failure/malformed JSON, and catch swallows everything returning {}",
+        "sentence": "The list's methods (refresh, redraw, reload, destroy, value, row) are not documented, and no test calls them",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": ".catch(function () { reading = null; return {}; });"
+        "quote": "refresh: function () { if (list) list.refresh(); },"
       },
       {
-        "sentence": "No test passes garbage arguments (null host, bad opts, non-function pick/details/visible) to create; opts handling is untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "var o = opts || {};"
-      },
-      {
-        "sentence": "The options face, visible, placeholder, all, pick, details and empty are reachable through create but are neither documented nor tested (pick/made.value/made.row never checked)",
-        "severity": 0.5,
+        "sentence": "The options of create (pick, details, visible, all, empty, placeholder, face) are neither documented nor tested. Only face is passed, and the test never picks a row",
+        "severity": 0.6,
         "confidence": 0.7,
         "quote": "pick: function (row, key) { made.value = key; made.row = row; if (typeof o.pick === 'function') o.pick(row, key); },"
       },
       {
-        "sentence": "The error path 'The icons could not be loaded.' when the cache promise rejects is never provoked by a test nor documented",
-        "severity": 0.4,
+        "sentence": "Error path 'The icons could not be loaded.' (cache rejection) is undocumented and untested",
+        "severity": 0.5,
         "confidence": 0.7,
         "quote": "host.textContent = 'The icons could not be loaded.'"
       },
       {
-        "sentence": "The spec claims the list is kept in the fs branch cache (icons.keep) but no test verifies the keep or the handle('icons') cache",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "F().icons.keep(set);"
+        "sentence": "The iconRows validation filter (spirit/type/object/iconRow isValid) drops invalid glyphs. It is not documented and no test feeds invalid entries",
+        "severity": 0.6,
+        "confidence": 0.65,
+        "quote": "if (T.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g];"
       },
       {
-        "sentence": "Dead/redundant code: the search stub always returns empty items, the duplicate requireScript calls of the same paths (including an unguarded window.spirit.requireScript), and the unused 'spirit/element/icon/script.js' load are not marked for removal",
+        "sentence": "The doc says a refused read is not kept, so a face that gets its star can read later; the catch resets reading and returns {} but no test provokes a refusal followed by a later success. 'A refusal kept as an empty set' is listed as something to break, yet no test does it",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": ".catch(function () { reading = null; return {}; });"
+      },
+      {
+        "sentence": "Garbage arguments are never tested: create with null host, non-object opts, a non-function pick, a malformed JSON file or a non-object set",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var set = JSON.parse(text);\n      if (!set || typeof set !== 'object') return {};"
+      },
+      {
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are absent from the test file and doc. This is a facts/test mismatch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The unconditional search stub is dead code: the search function always returns an empty item set, and the doc never mentions it",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "search: function () { return Promise.resolve({ status: 200, body: { items: [], more: false } }); },"
       },
       {
-        "sentence": "The stamp-based change detection (modified:size) and held() fallback of keywords/glyph key are undocumented; the test only checks one change via a file write and never checks a same-stamp rewrite",
+        "sentence": "Destroy and the watcher cleanup are never called by this test, so unwatching on destroy is unverified. The doc does not mention it",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "function stampOf(row) { return row ? String(row.modified) + ':' + String(row.size) : ''; }"
+        "quote": "destroy: function () { gone = true; if (off) off(); off = null;"
       },
       {
-        "sentence": "Spec says the star test is the key break, yet the test is sloppy: a 'none' result also comes from the 10 s timeout or a rejected read, so it cannot distinguish refusal from slowness; undocumented",
-        "severity": 0.5,
-        "confidence": 0.5,
+        "sentence": "The doc claims the list is kept in the fs branch's cache (spirit.required.spirit.data.fs.data.icons) and read through spirit.required.spirit.fs.api.loadFile; the script uses ANSWER[...].client.icons.keep and handle('icons'), and no test checks the cache path",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "F().icons.keep(set);"
+      },
+      {
+        "sentence": "Several tests are not in the doc by name: 'there is a glyph the set does not have', 'the star is put on at home', 'a real node has a real face, logged in', 'the provided node, a scratch relay and Chrome come up'. The doc has no test list",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('the star is put on at home'"
+      },
+      {
+        "sentence": "Duplicate redundant requireScript calls and an unused module-level set() / ANSWER handling are untouched. The doc does not mark them for removal",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (window.spirit.requireScript) ['spirit/element/search/icon/row/script.js', 'spirit/element/search/script.js', 'spirit/element/icon/script.js'].forEach"
+      },
+      {
+        "sentence": "The held() fallback, which builds the set from fs handle rows without a read, is undocumented. Likewise the readStamp comparison, which reloads only if the stamp changed, so a no-change write is not exercised",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "rows.forEach(function (r) { set[r.glyph || r.key] = Array.isArray(r.keywords) ? r.keywords : []; });"
+      },
+      {
+        "sentence": "Weak tests: 'it reads that file and no other' counts only loadFile calls matching iconSet.json. The 'no star' test passes on a 10s timeout as well as on refusal. Neither weakness is documented",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "setTimeout(function () { r(\"none\"); }, 10000)"
       },
       {
-        "sentence": "Repeated requireScript of the same paths and the first line's top-level fire-and-forget are dead or redundant code, undocumented",
+        "sentence": "The doc says the list watches 'the file's row'; the test only checks the watch registration names, not that the tree watch triggers a reload",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "['spirit/element/search/icon/row/script.js', 'spirit/element/search/script.js', 'spirit/element/icon/script.js'].forEach"
-      },
-      {
-        "sentence": "The spec says the list reads through spirit.required.spirit.fs.api.loadFile but the script uses ANSWER/F() client and spirit.requireScript; the cache path 'spirit.required.spirit.data.fs.data.icons' is also not what the script uses",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "spirit.required.spirit.data.fs.data.icons"
-      },
-      {
-        "sentence": "Spec claims a wrapper-before-bind hazard is tested ('the test binds the fs branch before it counts its reads'), but the test only wraps loadFile and F.watch after requireScript with no explicit check",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "A wrapper put on a branch before it binds"
-      },
-      {
-        "sentence": "Spec says 'the old file left in place / reader left on the old path' are broken by tests, but only source-string checks for the Icons app file exist (no checks for any other old path)",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "A reader left on the old path, or the old file left in place."
-      },
-      {
-        "sentence": "Tests are sloppy: test 'rows stay after the stream connects' sets __sameLoad and sleeps 4s, with no check of the stream actually connecting; the reconnect tests use fixed sleeps",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "await sleep(4000);"
+        "confidence": 0.3,
+        "quote": "JSON.stringify(atHome.watches.slice().sort()) === JSON.stringify([SET, 'the tree'])"
       }
     ]
   }

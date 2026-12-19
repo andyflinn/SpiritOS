@@ -1094,89 +1094,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "d1fa482727cb7399b0e474d4c27b8364d90f32530369c7e1474b6ecfe99f0930",
+    "hash": "ef7e1001a06a530f185b5dcc3d2238062ec49f7cf0919f1b50c2b8a4ad2e16ae",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797452434423,
-      "executionTime": 27022,
-      "tokensIn": 15718,
-      "tokensOut": 1140
+      "startTime": 1797700608242,
+      "executionTime": 28353,
+      "tokensIn": 20246,
+      "tokensOut": 1222
     },
     "gaps": [
       {
-        "sentence": "The exposed function spirit.grant.get has no test; no test calls get, only add, search and delete, yet the doc lists get as a verb",
+        "sentence": "spirit.grant.get is exposed and listed in the doc as a verb, but no test ever calls it.",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "verbs: ['search', 'get', 'add', 'delete']"
       },
       {
-        "sentence": "The facts list three tests (leaves nothing in run folder, no temp folder, no process behind) that are not in the test file and not documented; facts and test file mismatch",
+        "sentence": "Facts lists three tests (no fixed-timer sleep, no temp folder left behind, no process left behind) that are absent from the test file; a mismatch between facts and test (they come from the general runners). The doc does not list them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind / it leaves no process behind"
+      },
+      {
+        "sentence": "The test 'it leaves nothing new in the run folder' (severity 0.7) appears in facts but not in the test file or the doc.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "No test calls grant verbs with garbage arguments (missing key, bad path, non-string); the doc does not note this",
+        "sentence": "No test calls the grant verbs with garbage arguments such as a missing key, a malformed key or a non-string path. Only well-formed calls are made, and this absence is not documented.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "spirit.grant.add gives a key a served path"
+        "quote": "ask(W.node.base, 'spirit.grant.add', { key: KEY, path: PATH })"
       },
       {
-        "sentence": "The doc does not mention the general tests (run folder, temp folder, leftover process cleanliness) that apply to the script",
+        "sentence": "The exposed functions get, client, debug, listener, remote, replies, subscribe, unsubscribe, verb and verbs are exposed but not documented. Only add, delete, search and get are named in the doc.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "spirit.grant.client, spirit.grant.debug, spirit.grant.listener, spirit.grant.remote, spirit.grant.replies, spirit.grant.subscribe, spirit.grant.unsubscribe"
+      },
+      {
+        "sentence": "The error paths are not provoked. Nothing tests add of a duplicate, delete of a missing grant, or the 'owner-only' code. The faceable test checks only that code is not 'owner-only', and the doc does not mention it.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "## What it judges"
-      },
-      {
-        "sentence": "Exposed items like client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs are listed as exposed but are undocumented and untested; the script itself only exports verbs",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "module.exports = {\n  verbs: ['search', 'get', 'add', 'delete'],\n};"
-      },
-      {
-        "sentence": "Error provocation is not tested: owner-only refusal, duplicates, deleting a non-existent grant, and non-owner callers; the test only checks the status of success paths, so the doc leaves this undocumented",
-        "severity": 0.5,
         "confidence": 0.5,
         "quote": "r.body.code !== 'owner-only'"
       },
       {
-        "sentence": "Sloppy test: the add test only checks status 200, not that the grant was stored; the sloppiness is undocumented",
+        "sentence": "The old-auth test is sloppy: it passes on any 4xx status (including 400 or 404 for other reasons), and the doc does not mention this looseness.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "(await ask(W.node.base, 'spirit.grant.add', { key: KEY, path: PATH })).status === 200"
-      },
-      {
-        "sentence": "Test asserting the old auth.grant is gone accepts any 4xx, which is loose; the doc does not note this",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "r.status >= 400 && r.status < 500"
       },
       {
-        "sentence": "The doc claims the old auth folder is finally deleted, but no test checks that the folder is gone; only the node's branch list is checked",
-        "severity": 0.4,
+        "sentence": "The search test only checks that the item JSON contains the key and the path as substrings. It does not check the structure. The doc claims 'finds that grant' without noting this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "JSON.stringify(i).indexOf(KEY) !== -1 && JSON.stringify(i).indexOf(PATH) !== -1"
+      },
+      {
+        "sentence": "The doc claims the script requires the client script and the verbs list. The loading test checks only that the file exists, so the client script's content is never verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "spirit/grant/client/script.js is there"
+      },
+      {
+        "sentence": "The doc says the old auth folder was 'finally deleted'. The test checks only that the node serves no 'auth' or 'spirit.auth' branch, not that the folder is gone. The deletion claim is unverified.",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "the old auth folder \"finally deleted\""
       },
       {
-        "sentence": "The script file is a thin stub that does not implement the verbs, yet the doc speaks of a table interface; the real implementation lies in server/ and auth/ files that are untested here",
-        "severity": 0.4,
-        "confidence": 0.3,
-        "quote": "\"spirit/grant/script.js (the spirit.grant branch, a table interface)\""
-      },
-      {
-        "sentence": "The verbs test accepts an object or an array, so the format is loosely tested; not documented",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "Array.isArray(verbs) ? verbs.slice() : Object.keys(verbs)"
-      },
-      {
-        "sentence": "The doc does not mention the test-file 'after' cleanup of the scratch node",
+        "sentence": "The cleanup in test.after swallows all errors silently with empty catches, and the doc does not mention this.",
         "severity": 0.1,
         "confidence": 0.2,
-        "quote": "test.after(function () {"
+        "quote": "catch (e) {  }"
       }
     ]
   }

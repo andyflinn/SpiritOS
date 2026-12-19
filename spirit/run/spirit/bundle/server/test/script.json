@@ -573,113 +573,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "2c86237a018c1e080ef7a13c8234af51f37acbe84572b5cc7b4f983c309c9fbb",
+    "hash": "6c1486b111124f76dd59b8cf24654e501e98713c0b8907584d6f3d08bcd5ac77",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446349809,
-      "executionTime": 42190,
-      "tokensIn": 10649,
-      "tokensOut": 3126
+      "startTime": 1797698541509,
+      "executionTime": 38362,
+      "tokensIn": 11534,
+      "tokensOut": 2546
     },
     "gaps": [
       {
-        "sentence": "The spec says the same answers are given on a relay (spirit.IS_RELAY), but the script never reads IS_RELAY. The test only compares key lists from a Proxy stub, so no relay behaviour is exercised.",
+        "sentence": "Facts list the tests 'it leaves no temp folder behind' and 'it leaves no process behind', but neither is in the test file. They are also not in the spec.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "on a relay it hands the same answers as on a node"
+        "quote": "\"title\": \"it leaves no temp folder behind\""
       },
       {
-        "sentence": "No test calls verbs() with garbage arguments (undefined or null node, a node with no apiAuth or authVerb), and no verb is sent garbage types such as non-string labels or arrays. The spec's 'what the test must try to break' does not cover this.",
-        "severity": 0.5,
+        "sentence": "No test calls the handlers with garbage arguments (null or non-object args, wrong types, a non-string label, a missing owner). Handlers are never invoked directly; the stub only checks that they are functions.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "function verbs(node) {\n  const auth = node.apiAuth;"
+        "quote": "typeof got[v].handler === 'function'"
       },
       {
-        "sentence": "The spec says a number given is no argument (no-such-argument) for all verbs, but only get is tested with a number. add, search and delete with an id are never tried.",
+        "sentence": "Facts list 'it leaves nothing new in the run folder' and 'no test sleeps on a fixed timer' as this script's tests. The test file has neither, and the spec does not mention them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "The 'relay' claim is not really verified. The test only compares handler key names built on a Proxy stub. The script never reads IS_RELAY, so the test's toggling of it proves nothing about relay behaviour.",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.5,
+        "quote": "const got = handed(true);"
+      },
+      {
+        "sentence": "'A number given is no argument' is tested only for get with {id:1}. add, delete and search are not tested with a number, though the spec makes this a general rule.",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "get by a number is refused: a number is no argument of it"
       },
       {
-        "sentence": "The 'empty label' refusal is only checked as any 4xx with ok:false. Its error code is never checked, and other bad labels (missing, non-string, whitespace) are not tried. The spec itself gives no code for it.",
-        "severity": 0.4,
-        "confidence": 0.6,
+        "sentence": "The empty-label refusal test only checks for any 4xx response with ok false. It does not check the error code, so it is sloppy and the spec does not say so.",
+        "severity": 0.35,
+        "confidence": 0.5,
         "quote": "return refused(await ask(NAME + '.add', { label: '' })) || false;"
       },
       {
-        "sentence": "The handed handlers are never called in the shape tests (the HAND Proxy returns no-op functions), so the handler wiring is unchecked there. The op name passed to auth.bundle, 'one operation per verb', is verified only indirectly through the live-node tests.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "return node.authVerb(function (b) { return auth.bundle(Object.assign({}, b, { op: name })); });"
-      },
-      {
-        "sentence": "Three tests in facts are not in the test file (run folder, temp folder and process checks, severity 0.7). The spec does not mention them, so facts and test do not match and the doc is silent on them.",
+        "sentence": "Several error paths are not provoked: add with an unknown owner, delete or search with a bad owner, and a missing or non-string label. The spec's 'must try to break' list does not cover them.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "confidence": 0.4,
+        "quote": "add naming an app server for its owner is refused not-node-owned"
       },
       {
-        "sentence": "The claim that a label is unique per owner and never changed (G41.26) is untested. Only a same-owner duplicate is tried. Same label under a different owner is not tried, and immutability is not checked.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "a label unique per owner and never changed (G41.26)"
-      },
-      {
-        "sentence": "The delete test depends on state made by earlier tests ('Zz Other Bundle' is created inside the search test). The tests are order-coupled and this is undocumented. The 'other bundle kept' check silently depends on the search test.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "await ask(NAME + '.add', { label: 'Zz Other Bundle' });"
-      },
-      {
-        "sentence": "The ranking test checks only that the first item is the match, with one word. The search 'more' flag is only checked as a boolean, and paging is never exercised. This is sloppy and undocumented.",
+        "sentence": "The spec says the verbs run over spirit/grant/auth/script.js. The script uses node.apiAuth, injected by the node, and requires nothing. The facts' long requires list also does not match the script, which has no require calls.",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "typeof r.body.more === 'boolean'"
+        "confidence": 0.4,
+        "quote": "const auth = node.apiAuth;"
       },
       {
-        "sentence": "The not-node-owned test returns false if no app server is found, and its outcome depends on the node's app search. The spec only says the app server is read from the app search and does not document this dependency or the fragility.",
+        "sentence": "The test 'a scratch node comes up' is a setup test and is not described in the spec.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "test.run('a scratch node comes up'"
+      },
+      {
+        "sentence": "The tests are order-dependent and share state (W.made, LABEL). The 'not-node-owned' test fails outright if no app server is found. This fragility is not documented.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "if (!server) return false;"
       },
       {
-        "sentence": "The spec says delete takes every entry of the bundle, but the test adds a single entry and checks only that a refusal came back. Several entries, or entries of other bundles surviving, are not tested.",
+        "sentence": "search paging is not tested. `more` is only checked to be a boolean, never true. There is no test of limits or result ordering beyond the first hit.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "const entryGone = await ask(NAME + '.entry.get', { owner: OWN, label: LABEL, path: NAME });"
+        "quote": "typeof r.body.more === 'boolean'"
       },
       {
-        "sentence": "The facts list many requires (error, grant, peer, search, streamBundle and others) that the script does not use. The script's only require is '../../script.js', a relative path. The doc does not explain these dependencies or the loader-by-relative-path.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "require('../../script.js');"
-      },
-      {
-        "sentence": "The spec says the handlers go over the owner's allow-table spirit/grant/auth/script.js. The script reaches it only through node.apiAuth, and no test verifies the allow-table is used, so the claim is unverified.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "over the owner's allow-table (`spirit/grant/auth/script.js`), one operation per verb"
-      },
-      {
-        "sentence": "The spec lists the add owner option, search by owner and get/delete owner arguments, but the defaults (an omitted owner is node) are neither documented nor tested. add with no owner is assumed node-owned only through a 200 with no owner check.",
+        "sentence": "The 'one operation per verb' claim (the op name given to auth.bundle) is never checked directly. The tests cover it only by HTTP outcomes. A swapped op name would not be caught for every verb.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "const r = await ask(NAME + '.add', { label: LABEL });\n  return (r.status === 200 && !!r.body && !numbered(r.body)) || false;"
+        "quote": "auth.bundle(Object.assign({}, b, { op: name }))"
       },
       {
-        "sentence": "The ask helper turns network failure into status 0 and the tests quietly return false, so no provoked error is distinguished from a dead node. Error provocation is not fully proven, and the doc does not note it.",
+        "sentence": "The numbered() check treats any key named 'id' as a number, which is a weak and loose test of 'no number anywhere'. The weakness is not documented.",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "if (!W.node || !W.node.up) return { status: 0, body: null };"
+        "confidence": 0.25,
+        "quote": "k === 'id' || numbered(v[k])"
       },
       {
-        "sentence": "The doc cites goal and box references and Andy quotes as requirements (G49.25, G49.42, v72, v12). These are unverifiable by tests and not tied to any check.",
-        "severity": 0.1,
-        "confidence": 0.2,
-        "quote": "Andy: *\"WHY THE FUCK WOULD IT NOT???\"*"
+        "sentence": "The delete test checks entry removal for one entry only, through verbs of another branch (entry.add, entry.get). The spec does not document that dependency.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "NAME + '.entry.add'"
       }
     ]
   }

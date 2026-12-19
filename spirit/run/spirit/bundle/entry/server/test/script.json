@@ -542,95 +542,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "798bba307bdafafa1e2b4bef9c8c6d12afbaa077f9284dfa1f34e1f784f4b7ae",
+    "hash": "e508e891f4fc3d3b8776780b2e0089dd73f067da8fc542a58f765b78ca752cc9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446290234,
-      "executionTime": 28544,
-      "tokensIn": 8837,
-      "tokensOut": 1288
+      "startTime": 1797698483049,
+      "executionTime": 28831,
+      "tokensIn": 9713,
+      "tokensOut": 1123
     },
     "gaps": [
       {
-        "sentence": "Spec never documents the exposed function verbs(node) or its four handlers (search/get/add/delete) as an exported item",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "module.exports = { verbs: verbs };"
+        "sentence": "Test 'adding a wider entry takes out the narrower ones it covers' is red in facts (green:false) while the doc states this as a requirement; the claim is not currently verified",
+        "severity": 0.8,
+        "confidence": 0.7,
+        "quote": "adding a wider entry takes out the narrower ones it covers"
       },
       {
-        "sentence": "No test calls the verbs with garbage arguments (null, wrong types, empty label, non-string path, missing owner)",
-        "severity": 0.6,
+        "sentence": "Facts list tests (run-folder, temp folder, process left behind, no fixed timer sleeps) that are not in the test file; mismatch between facts and test file, and these are undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "No test calls the verbs with garbage arguments (wrong types, null, missing owner/label/path, empty path); only a numeric bundle argument is tried",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "ask(NAME + '.add', { bundle: 1, path: BRANCH })"
       },
       {
-        "sentence": "Script is a thin wrapper delegating to node.apiAuth.entry; all behaviours (already-in-bundle, no-such-branch, not-in-bundle, no-such-argument) are implemented elsewhere, yet the spec presents them as this script's own work",
+        "sentence": "The exposed function verbs is not documented as such: the spec never mentions the verbs function, its four verbs mapping via node.authVerb and auth.entry with op name",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "return auth.entry(Object.assign({}, b, { op: name }))"
+        "quote": "module.exports = { verbs: verbs };"
       },
       {
-        "sentence": "Spec claim that a bundle holding a path twice must be broken is only tested via a wider-covers-narrower case; an identical duplicate add of the same path is never tried",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "a bundle holding a path twice."
-      },
-      {
-        "sentence": "Tests for leaving no run folder, temp folder, or process (facts) are not found in the test file nor documented in spec",
+        "sentence": "Error provocation is incomplete: delete of a missing entry, add of a duplicate identical path, search with unknown bundle, and missing bundle are never provoked; not documented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "\"it leaves no process behind\""
+        "quote": "'delete': { handler: op('delete') }"
       },
       {
-        "sentence": "Delete of an entry not held, or of a nonexistent bundle, is never tested and error codes are not specified",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "**delete** by bundle and path takes that entry alone."
-      },
-      {
-        "sentence": "Search test is sloppy: passes with just containing BRANCH; does not check narrowing excludes the other bundle's entries, nor search without narrowing",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "paths.indexOf(BRANCH) !== -1"
-      },
-      {
-        "sentence": "Facts list requires (grant, peer, streamBundle, fs, search...) that the script does not use; the script requires only ../../../script.js, so facts and script mismatch and the doc ignores it",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "require('../../../script.js');"
-      },
-      {
-        "sentence": "The test's number check only looks at the key 'id' or numeric values, so any numeric field (a count, timestamp) fails and other number-like keys (bundle id under other names) pass; sloppy detection undocumented. A no-number claim is weakly verified",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "return k === 'id' || numbered(v[k]);"
-      },
-      {
-        "sentence": "Test ask() swallows network failures returning status 0, so a failing node may hide errors; the refusal checks accept 404 for old verbs loosely (any of three outcomes)",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "r.status === 404 || refusedAs(r, 'no-such-verb') || refusedAs(r, 'not-found')"
-      },
-      {
-        "sentence": "Spec says an entry's 'owner' is part of its identity, but no test uses a different owner or tests owner-related refusals",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "An entry is known by its bundle, owner and label"
-      },
-      {
-        "sentence": "Spec requires that a wider entry takes out narrower ones, but the delete test depends on previous test state; test order dependence is undocumented",
+        "sentence": "The no-number rule is tested weakly: 'numbered' flags any 'id' key or number anywhere, and the test only applies it to selected answers (not delete answer, not error answers); sloppy and undocumented",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "await held(TWO, BRANCH)"
+        "confidence": 0.4,
+        "quote": "return Object.keys(v).some(function (k) { return k === 'id' || numbered(v[k]); });"
       },
       {
-        "sentence": "Spec's quoted profanity and goal reference (G49.39, box v12) are untestable claims not verified by tests",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "goal/G49.39, box v12"
+        "sentence": "Delete test and no-such-argument test only cover add; no-such-argument is not tested on get, delete, search though the spec says nothing asked carries a number",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "a bundle number given is no argument (no-such-argument)"
+      },
+      {
+        "sentence": "The ask helper returns status 0 when the node is down, so tests silently fail or pass vacuously; the 'no verbs of the node' test accepts 404, no-such-verb or not-found, loosely; sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!W.node || !W.node.up) return { status: 0, body: null };"
+      },
+      {
+        "sentence": "Spec's 'bundle holding a path twice' is only tested via covered-by-wider case, not an identical duplicate path; search test checks only that BRANCH is among items, not keyed uniquely",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a bundle holding a path twice"
+      },
+      {
+        "sentence": "The spec says 'Judged on a scratch node at its one door' but does not mention that authorization is delegated to node.apiAuth / authVerb; the auth behaviour (unauthorized callers) is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return node.authVerb(function (b) { return auth.entry(Object.assign({}, b, { op: name })); });"
       }
     ]
   }

@@ -2190,137 +2190,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "1d2c160555a23c6aef5e3e3c997c97861ac685de449f3bb7ed98586171549abe",
+    "hash": "140e5c231e035608d4e2db472839cbcfb88c10340b2e4e3611ce0bb852d68815",
     "head": {
       "job": "gaps",
-      "model": "deepseek-flash",
-      "provider": "deepseek",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797531037718,
-      "executionTime": 488517,
-      "tokensIn": 84966,
-      "tokensOut": 25133
+      "startTime": 1797699399744,
+      "executionTime": 275331,
+      "tokensIn": 88978,
+      "tokensOut": 26732
     },
     "gaps": [
       {
-        "sentence": "doc documents published(fn) as an update hook, but the script never reads o.published and the test asserts published is never called",
-        "severity": 0.95,
-        "confidence": 0.98,
-        "quote": "doc: '**published(fn)**, when handed, re-asks each time it calls fn.'; test: 'a search takes no update hook from its caller: published: is never called'; script has no o.published"
-      },
-      {
-        "sentence": "doc names option server and spirit.branchPath(server), but the script uses option branch and requireScript(String(branch)) directly",
-        "severity": 0.93,
-        "confidence": 0.97,
-        "quote": "doc: 'spirit.requireScript(spirit.branchPath(server))'; script: 'viaSpirit(o.branch, verb, args)'"
-      },
-      {
-        "sentence": "doc says date sorting compares by Date.parse, but the script compares Number values",
-        "severity": 0.9,
-        "confidence": 0.96,
-        "quote": "doc: '`date` compares by `Date.parse`.'; script: \"else if (how === 'date') d = (Number(x) || 0) - (Number(y) || 0);\""
-      },
-      {
-        "sentence": "script requires type/string/description and limits files that doc's list of self-loaded files omits",
-        "severity": 0.7,
-        "confidence": 0.95,
-        "quote": "script: \"window.spirit.requireScript('spirit/type/string/description/script.js');\" and \"'spirit/limits/script.js'\"; doc lists only string, object, listLimiter, icon, fieldInput"
-      },
-      {
-        "sentence": "script honours an undocumented order option in order(), which can override arrival order",
-        "severity": 0.68,
-        "confidence": 0.95,
-        "quote": "script: \"var own = typeof s.order === 'function' ? function (a, b) { return s.order(a.el ? a.el.row : a.row, b.el ? b.el.row : b.row) || a.at - b.at; } : null;\""
-      },
-      {
-        "sentence": "doc says server answers only feed the cache, but with data the script seats answers into the data branch",
-        "severity": 0.85,
-        "confidence": 0.94,
-        "quote": "doc: 'The server's answers only feed the cache.'; script: 'if (viewOf(o.data)) { o.data.seat(answer && answer.items); return; }'"
-      },
-      {
-        "sentence": "script honours an undocumented most option that can show fewer than doc's stated first 128 rows",
-        "severity": 0.65,
-        "confidence": 0.94,
-        "quote": "script: 'rows = rows.slice(0, Number(o.most) > 0 ? Math.min(ROWS_MAX, Number(o.most)) : ROWS_MAX);'"
-      },
-      {
-        "sentence": "doc lists a rows option, but the script never reads o.rows; rows come from o.data",
-        "severity": 0.62,
-        "confidence": 0.93,
-        "quote": "doc options list: '`rows`'; script: 'function pageRows() { if (viewOf(o.data)) { var held = o.data.whole() || {}; ... } return null; }'"
-      },
-      {
-        "sentence": "the script watches the branch client's watchList to receive published rows, but doc documents only a published(fn) option",
-        "severity": 0.8,
-        "confidence": 0.92,
-        "quote": "script: 'off = reads.watchList(o.verb, received);'; doc: '**published(fn)**, when handed, re-asks each time it calls fn.'"
-      },
-      {
-        "sentence": "doc says the data branch exposes branchAt, but the script reads whole()",
-        "severity": 0.72,
-        "confidence": 0.9,
-        "quote": "doc: 'spirit.required.spirit.data.branchAt'; script: 'var held = o.data.whole() || {};'"
-      },
-      {
-        "sentence": "test says it uses a rows function but actually passes data, matching doc's rows option only in name",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "test title: 'given a rows function it draws at once'; test code: 'PS.create(c1, { search: A.search, ... data: B1, ... })'"
-      },
-      {
-        "sentence": "doc says the element loads on spirit.required.search, but the exposed/tested item is spirit.element.search",
-        "severity": 0.75,
-        "confidence": 0.88,
-        "quote": "doc: 'It loads on `window.spirit.required.search`'; test: 'PS = window.spirit.element.search;'"
-      },
-      {
-        "sentence": "destroy doc says it stops listening to published, but script has no published listener and actually removes other listeners doc does not mention",
-        "severity": 0.55,
-        "confidence": 0.88,
-        "quote": "doc: 'Stops listening to `published`, the data watch, and the outside press.'; script: \"keysDoc.removeEventListener('keydown', docKeys); floating(false);\""
-      },
-      {
-        "sentence": "visible option is documented and implemented, but no test exercises it",
-        "severity": 0.42,
-        "confidence": 0.85,
-        "quote": "doc options list: '`visible`'; script: \"if (typeof o.visible === 'function') entries = entries.filter(function (e) { return o.visible(e.row); });\""
-      },
-      {
-        "sentence": "ask(verb,args) never settles when there is no search or branch/verb because pump returns early",
-        "severity": 0.5,
-        "confidence": 0.82,
-        "quote": "script: 'if (busy || !live || !asks) return;' and self.ask pushes into lent"
-      },
-      {
-        "sentence": "doc claim that a sort on no sortable column keeps arrival order is false when the undocumented order option is supplied",
-        "severity": 0.48,
-        "confidence": 0.8,
-        "quote": "doc: 'A sort on a column without `sort`, or on no column, keeps arrival order.'; script: \"var own = typeof s.order === 'function' ? ...\""
-      },
-      {
-        "sentence": "doc says the script reads nothing else of spirit, but the script uses eventStream.subscribe for reconnect handling",
-        "severity": 0.45,
-        "confidence": 0.72,
-        "quote": "doc: 'and nothing else of the spirit.'; script: 'window.spirit.eventStream.subscribe({ onConnection: ... })'"
-      },
-      {
-        "sentence": "no test calls create with a null/missing container or order with malformed entries; only a few nullish order arguments are tested",
+        "sentence": "The doc does not explicitly document the `refresh` function returned by `create`.",
         "severity": 0.3,
-        "confidence": 0.65,
-        "quote": "test: 'PS.order(null)' and 'PS.order([], null)' only; no create(null) or malformed entry test"
+        "confidence": 1,
+        "quote": "self.refresh = function () { draw(); ask(); };"
       },
       {
-        "sentence": "doc uses spirit.required.spirit.search.object/listLimiter names while script and tests use exact requireScript paths spirit/search/object/script.js and spirit/listLimiter/script.js",
-        "severity": 0.25,
-        "confidence": 0.6,
-        "quote": "doc: 'spirit.required.spirit.search.object ... spirit.required.spirit.listLimiter'; test: \"'spirit/search/object/script.js', 'spirit/listLimiter/script.js'\""
+        "sentence": "The doc does not explicitly document the `redraw` function returned by `create`.",
+        "severity": 0.3,
+        "confidence": 1,
+        "quote": "self.redraw = function () { draw(); };"
       },
       {
-        "sentence": "doc says search/api.js and branch load the one verb filter, but the test checks branch/selector rather than search/api.js",
-        "severity": 0.35,
-        "confidence": 0.55,
-        "quote": "doc: '`search/api.js` and branch ... load the one `search/branch/verb`'; test checks 'spirit/element/search/branch/selector/script.js' and branch paths"
+        "sentence": "The doc does not explicitly document the `words` function returned by `create`.",
+        "severity": 0.3,
+        "confidence": 1,
+        "quote": "self.words = function () { return words(); };"
+      },
+      {
+        "sentence": "The doc does not explicitly document the `ask` function returned by `create`.",
+        "severity": 0.3,
+        "confidence": 1,
+        "quote": "self.ask = function (verb, args) { return lend(verb, args); };"
+      },
+      {
+        "sentence": "The doc does not explicitly document the `sort` function returned by `create`.",
+        "severity": 0.3,
+        "confidence": 1,
+        "quote": "self.sort = sort;"
+      },
+      {
+        "sentence": "The doc does not explicitly document the `press` function returned by `create`.",
+        "severity": 0.3,
+        "confidence": 1,
+        "quote": "self.press = function (key) { if (key != null && byKey[key]) pressRow(byKey[key]); };"
+      },
+      {
+        "sentence": "The doc does not explicitly document the `destroy` function returned by `create`.",
+        "severity": 0.3,
+        "confidence": 1,
+        "quote": "self.destroy = function () {"
+      },
+      {
+        "sentence": "The function `viewOf` is used in the script but not documented.",
+        "severity": 0.2,
+        "confidence": 1,
+        "quote": "function viewOf(d) { return d && typeof d === 'object' && typeof d.whole === 'function' ? d : null; }"
+      },
+      {
+        "sentence": "The doc claims the script loads on `window.spirit.required.search`, but the script actually uses `window.spirit.requireScript`.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function')"
+      },
+      {
+        "sentence": "The doc says it reads `spirit.required.spirit.search.object`, but the script uses `ANSWER['spirit/search/object/script.js']`.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "var a = window.spirit.requireScript(p);"
       }
     ]
   }

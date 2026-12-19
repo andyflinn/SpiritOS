@@ -1005,137 +1005,131 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "25ce001ec6ca73031eac3c788ce0792b998da3b1c680f95c026600c706f3d8fe",
+    "hash": "5b7573905462c293f017bef00b8b3fd96eceb32d90514575c272b480761b1ca1",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797610096362,
-      "executionTime": 35287,
-      "tokensIn": 42510,
-      "tokensOut": 2053
+      "startTime": 1797700540595,
+      "executionTime": 34943,
+      "tokensIn": 42365,
+      "tokensOut": 2158
     },
     "gaps": [
       {
-        "sentence": "The not-a-path refusal (PATH check) for entry add and grant is undocumented and untested",
+        "sentence": "Script exposes PATH, but the doc never mentions that export or what it validates (the regex for entry/grant paths); no test checks PATH directly.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "module.exports = { createApiAuth: createApiAuth, PATH: PATH };"
+      },
+      {
+        "sentence": "Verbs pathsOf, labelOf, query and search (grant search) are reachable through the interface, but the doc does not describe them and no test calls query or labelOf directly; the grant search is only indirectly used by nameIn.",
         "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "query: function (a) {\n      if (!text(a.key) || !text(a.path)) return refuse('bad-request');"
+      },
+      {
+        "sentence": "The not-a-path refusal on entry add and grant is never tested, and the doc does not list it among entry refusals.",
+        "severity": 0.5,
         "confidence": 0.7,
         "quote": "if (!PATH.test(a.path)) return Promise.resolve(refuse('not-a-path'));"
       },
       {
-        "sentence": "grant refusals bad-request, not-a-path and unknown-path are neither documented nor tested",
-        "severity": 0.6,
+        "sentence": "Grant refusals bad-request, not-a-path, unknown-path and revoke bad-request are undocumented and untested; only already-granted and not-granted are tested.",
+        "severity": 0.5,
         "confidence": 0.7,
         "quote": "if (!served(tree, a.path) && !s.knownPath(a.path)) return refuse('unknown-path');"
       },
       {
-        "sentence": "Script exposes query, search, pathsOf, labelOf on createApiAuth (grant search/query) with no tests and no doc line; the spec says the grant verbs are covered elsewhere, yet the grant search names/ranking is only partly tested",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "query: function (a) {\n      if (!text(a.key) || !text(a.path)) return refuse('bad-request');"
-      },
-      {
-        "sentence": "The exported PATH regex is not documented in the spec and has no direct test",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "module.exports = { createApiAuth: createApiAuth, PATH: PATH };"
-      },
-      {
-        "sentence": "Bad requests for bundle/entry get/delete with missing owner/label/path are not tested (garbage args); only id:1 get and missing label add are tried. There is no garbage-argument test (null, numbers, non-string text) for search",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (a.text !== undefined && typeof a.text !== 'string') return refuse('bad-request');"
-      },
-      {
-        "sentence": "The non-string text refusal in bundle/entry search is undocumented and untested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (a.text !== undefined && typeof a.text !== 'string') return Promise.resolve(refuse('bad-request'));"
-      },
-      {
-        "sentence": "The 60-second periodic re-pass (setTimeout startPass) that drops stale entries and re-keeps server bundles is not documented nor tested",
-        "severity": 0.5,
+        "sentence": "The periodic 60-second re-run of startPass (setTimeout, unref) is undocumented and untested.",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "const later = setTimeout(startPass, 60000);"
       },
       {
-        "sentence": "Dead code: unused requires fs and path, and unused function/const (TABLE_OPS used, but fs/path unused); not marked for removal",
+        "sentence": "The ranking of bundle search/entry search by words is tested only for one bundle query; entry search ranking, grant search ranking and the more flag (truncation at SEARCH_ROOM) are never tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const res = bucket.serialize(null, SEARCH_ROOM);\n      return { items: res.items, more: !!res.more };"
+      },
+      {
+        "sentence": "Garbage arguments are not tested: calling verbs with undefined/null/non-object args. bundle with no argument works through a && a.op, but query, search, grant and revoke would throw on undefined, and no test covers it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "query: function (a) {\n      if (!text(a.key)"
+      },
+      {
+        "sentence": "The refusal for a non-string search text (bad-request) is untested and not documented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (a.text !== undefined && typeof a.text !== 'string') return refuse('bad-request');"
+      },
+      {
+        "sentence": "Dead code: unused fs and path requires in the script, and the unused variable in the keepServerBundles.",
         "severity": 0.3,
         "confidence": 0.6,
         "quote": "const fs = require('fs');\nconst path = require('path');"
       },
       {
-        "sentence": "listener errors are silently swallowed in told(); undocumented and untested",
+        "sentence": "The deletion of stale entries at start (dropStaleEntries) is only tested for no-such-verb; the rule that no-such-branch entries are kept is not documented or tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (pathWhy(tree, e.path) !== 'no-such-verb') return;"
+      },
+      {
+        "sentence": "keepServerBundles' behaviours are untested: the told events it emits, the ownerOf(b) !== b skip, the ok:false skip, and the creation of the bundle when entries are missing.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (ownerOf(b) !== b) return;"
+      },
+      {
+        "sentence": "The told error swallowing of listeners (try/catch with an empty handler) is undocumented and untested.",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": "try { fn(change); } catch (e) {  }"
       },
       {
-        "sentence": "Stale-entry drop and keepServerBundles swallow all errors silently (e.g. servedTree rejection) - untested, undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": ".catch(function () {  });"
-      },
-      {
-        "sentence": "Spec says search results are 'best first' but the ranking test only checks one top hit for bundle; entry search ranking and grant search ranking are untested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "bucket.seatFor(words ? score * (1 - 1e-9) + 1e-9 / (2 + i)"
-      },
-      {
-        "sentence": "The 'more' flag / SEARCH_ROOM truncation is never exercised with a large set; more is only checked as boolean type",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return { items: res.items, more: !!res.more };"
-      },
-      {
-        "sentence": "Calling bundle or entry with undefined args: entry/bundle crash handling (a.op with a undefined) is not tested; query/search/grant/revoke dereference a without a guard",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "query: function (a) {\n      if (!text(a.key)"
-      },
-      {
-        "sentence": "keepServerBundles' removal of extra entries from enableRemote and the ok:false/remote-check are only partly tested; the 'files gets none' test does not cover tree branches with ok:false",
+        "sentence": "The doc says the grant verbs are covered elsewhere, but this test file carries many grant tests (naming, told rows, fs grants), which the doc scope misdescribes.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "served_.ok === false || !Object.prototype.hasOwnProperty.call(served_, 'remote')"
+        "quote": "The grant verbs\nare older and are covered in `spirit/test/`."
       },
       {
-        "sentence": "Spec says a refused set tells nothing and a set never changes owner, but no set op exists; spec claim 'A set never changes the owner' is stale and tested only by refusal",
+        "sentence": "The doc says the outgoing owner is answered node 'on the stream', but the test checks only search; the told rows (owned) in the stream are not verified, and entry rows pass an unvalidated owner.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "A set never changes the owner."
+        "quote": "a kept row whose owner is not valid is answered node by search and on the stream."
       },
       {
-        "sentence": "Spec says outgoing invalid owner is answered node 'on the stream' too, but the stream/told row for such rows is not tested (only search)",
+        "sentence": "The test for 'server's bundle stands' only inserts rows directly in the db and has weak verification; the enableRemote tests and the stale test rely on 50 setImmediate loops (sloppy timing), undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "answered `node` by search and on the stream"
+        "quote": "for (let i = 0; i < 50; i++) await new Promise(function (r) { setImmediate(r); });"
       },
       {
-        "sentence": "Grant search (auth.search) naming/ranking is only tested via nameIn with empty text; text-ranking untested",
+        "sentence": "The 'no bundle sync' test is weak: it asserts only that the Probe agent is absent after boot but never checks that the app's Bundles.json is actually read, and the 'a boot writes no bundles.json record' test depends on a prior test's state.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "const score = words ? probabilityStringObjectMatch(words, served) : 0;"
+        "quote": "fs.writeFileSync(path.join(probeDir, 'probeBundles.json')"
       },
       {
-        "sentence": "Test mismatch: facts lists generic tests (leaves nothing new in run folder, no temp folder, no process) and 'no test sleeps' not present in the test file text, and doc doesn't mention them",
+        "sentence": "The doc claims that a get by number is refused bad-request, but the test passes only id: 1 with no owner or label, which is bad-request due to missing fields, not due to the number.",
         "severity": 0.2,
         "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "quote": "{ op: 'get', id: 1 }"
       },
       {
-        "sentence": "The entry-search filter semantic (owner via ownerOf) and the doc statement on the entry filter by owner with invalid owner are untested",
+        "sentence": "The doc says that a refused add or set tells nothing, but the set test only checks bundle set. The not-node-owned delete told-nothing case is untested. Also, a bundle delete tells entries as gone, but the bundle delete of a node-owned bundle does not cascade 'not-node-owned' tests for told events.",
         "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a refused add or set tells nothing."
+      },
+      {
+        "sentence": "Entry search and entry get via a row with an invalid owner are not normalised: entry search filters on e.owner without ownerOf, and entry search results are not answered node. This is undocumented and untested.",
+        "severity": 0.3,
         "confidence": 0.3,
         "quote": "(!a.owner || e.owner === ownerOf(a.owner))"
-      },
-      {
-        "sentence": "Spec claims 'goal/G49.25 no path hard-coded ungrantable' but the tests use a stubbed tree, grant of exotic paths unknown-path via knownPath untested",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "s.knownPath(a.path)"
       }
     ]
   }

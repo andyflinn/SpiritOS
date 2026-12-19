@@ -646,95 +646,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c32401ebda35f40162c45d9beb3aa9c82bb58ad216a9355d7a6516a8f5afc1a9",
+    "hash": "d2a1a535b01c469316afbde05093df6651aabde10ec44a9e25e97243c558cf0e",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446259049,
-      "executionTime": 29895,
-      "tokensIn": 10001,
-      "tokensOut": 1376
+      "startTime": 1797698451243,
+      "executionTime": 30416,
+      "tokensIn": 11298,
+      "tokensOut": 1153
     },
     "gaps": [
       {
-        "sentence": "The facts title of the add/get/delete test differs from the test file title ('owner a word' vs 'owner a route'), so the facts and the test file do not match.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "all three required, owner a route, path a spirit path, label a label"
-      },
-      {
-        "sentence": "The doc says owner and path are 'words'; the test checks owner is a route (spirit/type/string/route) and path a spirit path. The doc wording is wrong, and the test title in facts also says 'a word' while the test file says 'a route'.",
+        "sentence": "Doc says owner and path are 'words'; the test checks owner is a route and path a spirit path type",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.8,
         "quote": "owner and path words, label a label"
       },
       {
-        "sentence": "Three tests listed in facts (leaves nothing new in the run folder, no temp folder, no process behind) are not found in the test file, and the doc does not mention them.",
-        "severity": 0.5,
+        "sentence": "Facts list tests not in the test file (run folder, temp folder, process, no fixed timer). The doc does not mention them, and the test file does not contain them",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The script exposes many items (add, delete, get, search, listener, remote, replies, subscribe, unsubscribe, verb, verbs, debug, client) but the doc covers only the verbs and client. Listener, remote, replies, subscribe, unsubscribe, verb and debug are undocumented and untested.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "spirit.bundle.entry.subscribe"
-      },
-      {
-        "sentence": "The doc says the test must try to break 'a required argument taken as optional', but only get without path is exercised at the door. add and delete missing arguments, and a missing owner or label, are never tried.",
+        "sentence": "The script exposes client, debug, listener, remote, replies, subscribe, unsubscribe, verb and verbs, which the doc never mentions; they come in through the required client script and have no test of their own",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "a required argument\ntaken as optional"
+        "quote": "spirit.requireScript('spirit/bundle/entry/client/script.js');"
       },
       {
-        "sentence": "There is no garbage-argument testing: no wrong types, empty strings, malformed paths or non-object args are sent to any verb. Only two 400 cases exist.",
+        "sentence": "No test calls the verbs with garbage arguments such as wrong types, empty strings or extra fields. Only a missing path and a numeric id are tried, and only on get; add, delete and search are never probed at the door. The doc does not note this",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "get by a number is refused at the door, 400"
+        "quote": "get without its path is refused at the door, 400"
       },
       {
-        "sentence": "The doc says what each verb does is judged in ./server/test/script.js, but nothing here verifies that. The add/get/delete/search behavior is not tested here at all.",
+        "sentence": "Refusals are tested only for get. Missing owner or label, and add and delete without a path, are never provoked. The doc claims all three are required but only the verb file is checked, not enforcement",
         "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a required argument taken as optional"
+      },
+      {
+        "sentence": "The doc does not describe the test of the scratch node coming up, which sets up the later tests",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "a scratch node comes up, and its api is read"
+      },
+      {
+        "sentence": "The doc says verb behavior is judged in server/test/script.js. No test here verifies that claim, and the behavior of add, get, delete and search is never exercised here",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "What each verb does is judged at the node in\n`./server/test/script.js`"
       },
       {
-        "sentence": "Verb document drift is claimed to be tested. The test only checks that the description is non-empty and the request is an object, and does not compare it with the script. The script declares only the verb names, not requests.",
+        "sentence": "The doc says a verb document must not drift from the script. The test only checks that each document exists and has a description and a request. It does not compare the document with the script, apart from the verb names",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "the request the script declares"
+        "quote": "a verb document drifting from the script"
       },
       {
-        "sentence": "The 400 tests check only the status and not the error body or message, so the refusal reason is not verified. The 'by a number' case sends id:1 with no other args, so it may be refused merely for missing owner, label or path.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return (r.status === 400) || false;"
-      },
-      {
-        "sentence": "The spirit.branch absence test checks only the branch list, not a call to it. 'The old spirit.branch still served' is only weakly tested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "W.list.indexOf('spirit.branch') === -1"
-      },
-      {
-        "sentence": "The client check only verifies that X.rows is a function. The doc does not describe what the client exposes (rows), and client behavior is untested.",
+        "sentence": "The test for the client only checks that rows is a function. The doc says it brings the client, and nothing checks the other client members",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "typeof X.rows === 'function'"
       },
       {
-        "sentence": "The doc says 'search' takes each argument as optional, but the test only checks that the type string ends in '?'. It does not verify the types of the search arguments.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "/\\?$/.test(String(s[k]))"
+        "sentence": "The doc never mentions the 'node serves no spirit.branch' test as a documented item with its detail. The test checks only the branch list and not the verbs",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "the node serves no spirit.branch any more"
       },
       {
-        "sentence": "The doc says 'a get without its path ... refused', but the scratch-node tests are skipped silently if the node doesn't start. The 400 tests return false in that case, so they are coupled to the start-up test. The doc does not mention this.",
+        "sentence": "The tests are sloppy: they return false when the node is down, which gives no diagnostic. The slow node start has a blanket 'why' note, and the verbsOf helper swallows errors. The doc does not mention this",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "catch (e) { return { status: 0, body: null }; }"
+      },
+      {
+        "sentence": "The script has no export of its own beyond verbs, and the doc does not say the interface file merely re-exports the client",
         "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "if (!W.node || !W.node.up) return false;"
+        "confidence": 0.3,
+        "quote": "verbs: ['search', 'get', 'add', 'delete'],"
       }
     ]
   }

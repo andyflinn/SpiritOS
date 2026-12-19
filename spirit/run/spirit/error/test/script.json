@@ -1043,107 +1043,137 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "eb3806473d43afd229ebcc131a2dd0fd48579ba2b05cf994eb2e0b306cdcdf91",
+    "hash": "6706580ae9a173044ceaaaa7e9ef68d823f7921a231e150f361a139be3d28da1",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451941755,
-      "executionTime": 33537,
-      "tokensIn": 25753,
-      "tokensOut": 1725
+      "startTime": 1797699745444,
+      "executionTime": 64082,
+      "tokensIn": 30074,
+      "tokensOut": 3360
     },
     "gaps": [
       {
-        "sentence": "No test calls the exposed functions with garbage arguments (null, numbers, objects, arrays as code/text/status). Spec does not mention it.",
+        "sentence": "Facts list tests that are not in the test file and not among the general tests: no run-folder, temp-folder or process check exists in the suite.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "No test calls any exported function with garbage arguments. For example, define with no options object throws a raw TypeError, and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "function define(name, e) {\n  var code = String(name);"
+      },
+      {
+        "sentence": "The entry fields (presence, retry, fault, note, alsoStatus) are reachable through the interface. The doc never describes them.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "alsoStatus: e.alsoStatus || [],"
+      },
+      {
+        "sentence": "Defining a new code with a sentence that already exists silently re-maps BY_TEXT to the newer entry. The doc only claims that a second define cannot shadow the first by code, and this sentence-level shadowing is untested and undocumented.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "entry.texts.forEach(function (t) { BY_TEXT[t] = entry; });"
+      },
+      {
+        "sentence": "byCode and classify hand back the live catalogue entries, and all() is only a shallow copy. A caller can therefore mutate entries; this is untested and undocumented, although the doc claims the catalogue is protected.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "function classify(status, text, body) {"
+        "quote": "function byCode(code) { return BY_CODE[code] || null; }"
       },
       {
-        "sentence": "The catalogue holds ~150 entries, yet only peer-unreachable and provider-busy are checked by byCode, and sentences/prefixes of the rest are not verified. The spec never admits this thin coverage.",
+        "sentence": "No test checks the content of the catalogue: the statuses, faults and retry values of about 100 entries. The doc says nothing of this coverage gap.",
         "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "return (!!e && e.code === 'provider-busy') || false;"
+        "confidence": 0.7,
+        "quote": "return (a.length > 50 && new Set(ids).size === ids.length"
       },
       {
-        "sentence": "The test 'byCode knows provider-busy' is sloppy: it checks only the code field, nothing of its status or texts, and the sloppiness is not documented.",
+        "sentence": "define's fallback text (the first prefix, or else the code) is untested. The doc says only 'the first sentence its text'.",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "return (!!e && e.code === 'provider-busy') || false;"
+        "confidence": 0.7,
+        "quote": "text: e.texts ? e.texts[0] : (e.prefixes ? e.prefixes[0] : code),"
       },
       {
-        "sentence": "Prefix matching is checked for one prefix only (too early — wait). Multi-prefix entries (shrink-would-strand, too-big-to-tunnel, bad-request policy prefix) and prefix/text overlaps are untested and undocumented.",
+        "sentence": "define coerces any name to a string, so null and objects become codes. This is neither tested nor documented.",
         "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var code = String(name);"
+      },
+      {
+        "sentence": "The exported UNKNOWN is a mutable object, and classify copies it on every unknown result. Mutating UNKNOWN therefore changes every later unknown result. This is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return Object.assign({}, UNKNOWN, { status: Number(status) || 0, text: t });"
+      },
+      {
+        "sentence": "The no-such-peer entry has a dual 403/404 status that is untested and not reflected in the doc.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "status: 404, alsoStatus: [403]"
+      },
+      {
+        "sentence": "When a sentence matches, the caller's status is discarded and the catalogued status is answered instead. This is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (BY_TEXT[t]) return BY_TEXT[t];"
+      },
+      {
+        "sentence": "The precedence order among the markers (busy before tooLittleTime, and so on) is untested; each marker is only tried alone.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (b.busy) return BY_CODE['target-busy'];\n  if (b.tooLittleTime)"
+      },
+      {
+        "sentence": "classifyAnswer of null or undefined answers unknown with status 0. This is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "var a = answer || {};"
+      },
+      {
+        "sentence": "define is exported and, when called in-process, mutates the shared catalogue for every requirer. The doc does not warn of this; the test only exercises it in a child process.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "CATALOGUE.push(entry);\n  BY_CODE[code] = entry;"
+      },
+      {
+        "sentence": "A non-string body.code is silently ignored, which is untested.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "if (typeof b.code === 'string' && BY_CODE[b.code])"
+      },
+      {
+        "sentence": "Prefix matching is tested with only one prefix. Prefix order and first-match behaviour are untested, as are the multi-prefix entries.",
+        "severity": 0.3,
         "confidence": 0.5,
         "quote": "for (var i = 0; i < BY_PREFIX.length; i += 1) {"
       },
       {
-        "sentence": "The define test checks only the happy path and the duplicate. It is not tested that the first entry survives in BY_TEXT or in the prefix list; define with a missing or garbage entry (e undefined) would throw a TypeError, which is untested and undocumented.",
-        "severity": 0.5,
+        "sentence": "define never validates status or the other fields, so a garbage definition is accepted. This is untested and undocumented.",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "text: e.texts ? e.texts[0] : (e.prefixes ? e.prefixes[0] : code),"
+        "quote": "status: e.status,"
       },
       {
-        "sentence": "A duplicate text registered by define silently overwrites the earlier BY_TEXT entry, so a later define can shadow an existing sentence. Neither the tests nor the spec cover or mention this, though the spec says a second define must not shadow the first.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "entry.texts.forEach(function (t) { BY_TEXT[t] = entry; });"
-      },
-      {
-        "sentence": "The catalogue's alsoStatus, note, and the fault/retry values per entry are not documented or tested. no-such-peer carries a noted INCONSISTENT status, and the doc does not mention it.",
+        "sentence": "The duplicate-define error is provoked, but the other error (a TypeError from missing options) is never provoked. The doc does not note this.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "status: 404, alsoStatus: [403], presence: NONE"
+        "quote": "if (BY_CODE[code]) throw new Error('spiritErrors: ' + code + ' is already declared');"
       },
       {
-        "sentence": "The facts list the tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind', which are not in the test file. The spec does not mention them (a facts/test mismatch).",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "The marker test does not check marker precedence, and does not show that a code beats a marker. The spec's 'what the test must try to break' omits both.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (b.busy) return BY_CODE['target-busy'];"
-      },
-      {
-        "sentence": "The spec claims a second define must not shadow the first, but the test checks only the code, not sentences or prefixes. The duplicate-sentence overwrite is also unverified.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "a second define that shadows the first"
-      },
-      {
-        "sentence": "The entries 'too-big-to-tunnel' and 'packet-too-long' list the same string as both text and prefix, which is redundant and effectively dead. The doc does not mark it for removal.",
+        "sentence": "Several entries repeat the same string as both text and prefix. The prefix makes the text redundant, and the doc does not mark it for removal.",
         "severity": 0.2,
         "confidence": 0.4,
         "quote": "texts: ['too big to tunnel'], prefixes: ['too big to tunnel'],"
       },
       {
-        "sentence": "The returned entries are the live catalogue objects (all() copies only the array, byCode returns the entry itself), so a caller can mutate an entry. The test and spec claim 'a copy' but check only the array.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "all: function () { return CATALOGUE.slice(); },"
-      },
-      {
-        "sentence": "The spec says 'uncatalogued sentence … presence null', but classifying an unknown with a null or non-string text, or a NaN status, is not tested. The Number(status)||0 fallback is untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "status: Number(status) || 0, text: t"
-      },
-      {
-        "sentence": "The spec says a refusal in classifyAnswer is 'read by status', but classifyAnswer of a missing or garbage answer (undefined, ok false without error) is untested. The spec says nothing about it.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "var a = answer || {};"
-      },
-      {
-        "sentence": "The module's require of '../script.js' and the require list in the facts (grant, peer, search and others) are not documented. The 'requires' load is not tested.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "require('../script.js');"
+        "sentence": "The doc's reference to the goal 'G49.49, box point 13' for provider-busy cannot be verified by any test or anything in the script.",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "`byCode` knows `provider-busy` (goal/G49.49, box point 13)."
       }
     ]
   }

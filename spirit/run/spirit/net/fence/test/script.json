@@ -570,83 +570,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "5ee191fa34abbf97337af4bdf1747c9d85a71b311404187e0fa043356b93afa5",
+    "hash": "50ad0b3edc7460e1c55addb65463cbd4d6fee8b863d02b0c1c26a7ca47de3e1e",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453359252,
-      "executionTime": 30494,
-      "tokensIn": 9474,
-      "tokensOut": 1611
+      "startTime": 1797701465270,
+      "executionTime": 30371,
+      "tokensIn": 10235,
+      "tokensOut": 1448
     },
     "gaps": [
       {
-        "sentence": "The exposed function `lookup` is never tested: refusal at connect, the 'this-machine' error code, the DNS failure pass-through and the resolved-address check have no test, and the doc gives no requirement for it beyond one passing mention.",
+        "sentence": "`lookup` is exposed and is the connect-time check for names, but no test calls it. A name resolving to loopback, a dns error, or the options/callback forms are never exercised.",
         "severity": 0.8,
-        "confidence": 0.8,
+        "confidence": 0.9,
         "quote": "function lookup(hostname, options, callback) {"
       },
       {
-        "sentence": "The doc says a name is checked again at connect by netFence.lookup, but no test verifies that claim; the test titled 'a name is let through' only checks isThisMachine returns false.",
+        "sentence": "The doc mentions `netFence.lookup` only in passing. It does not document the exposed `lookup` signature, the 'this-machine' error code, the refusal message, or the callback/options handling.",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "a name is checked again on the address it resolves to, at\nconnect (`netFence.lookup`)"
+        "confidence": 0.8,
+        "quote": "a name is checked again on the address it resolves to, at\nconnect (`netFence.lookup`)."
       },
       {
-        "sentence": "The doc admits that interface addresses are refused but not tested. The ownAddresses branch in isThisMachine is untested and not marked as a doc gap beyond one sentence. The risk is real, since the fence can refuse or let through the wrong machine.",
+        "sentence": "The doc says this machine's own interface addresses are refused but the test never asks them, so the ownAddresses branch is untested. The doc admits this only in passing and does not mark it as a weakness.",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.8,
         "quote": "if (kind && ownAddresses().indexOf(a.replace(/%.*$/, '')) !== -1) return true;"
       },
       {
-        "sentence": "No test passes garbage arguments to isThisMachine (null, undefined, numbers, empty string, objects, bracketed or zone-id input, uppercase or whitespace). The null/trim/bracket handling is untested and undocumented.",
+        "sentence": "No test passes garbage arguments (null, undefined, numbers, empty string, objects, bracketed or zone-id input) to isThisMachine. The script's null handling, trim, bracket stripping and %zone stripping are untested and undocumented.",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "let a = String(address == null ? '' : address).trim().toLowerCase();"
       },
       {
-        "sentence": "The doc cites `netFence.js:7` and `netFence.js:22`, a file that does not exist here (the script is fence/script.js). It also cites spirit/server/script.js:588, but the script is required by spirit/net/server. These references are stale.",
+        "sentence": "The doc claims the node calls it as `spirit/server/script.js:588` and refers to `netFence.js:7` and `netFence.js:22`. These references do not match this file (script.js) and cannot be verified. The line citations are stale or unverifiable.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "(Andy: *\"ok, we block only loopback\non the same machine.\"*, `netFence.js:7`)"
+        "quote": "`netFence.js:7`). This machine's own interface addresses are refused too (`netFence.js:22`)"
       },
       {
-        "sentence": "The three generic tests in facts (leaves nothing in the run folder, no temp folder, no process) are absent from the test file, and the doc does not mention them. The facts and the test file do not match.",
+        "sentence": "The test only covers hostnames URL-parsed to lowercase. Uppercase, whitespace, bracketed input, and the doc's claim that the raw hostname is handed over as it comes are not tested. Calling through `said` always uses URL hostnames, which is sloppy.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "quote": "function hostOf(url) { return new URL(url).hostname.toLowerCase(); }"
       },
       {
-        "sentence": "The test helper catches exceptions from isThisMachine and turns them into null, so a crash would be hidden as a failure. The sloppiness is undocumented. Refusal tests also use `|| false` patterns that add nothing.",
+        "sentence": "The doc says 'another machine refused by a fence made too wide', but there is no test that a LAN, link-local or metadata address (RFC1918, 169.254.x) stays open. That claim has no test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Not here: the LAN (RFC1918), link-local and the cloud metadata address stay open"
+      },
+      {
+        "sentence": "The test titles 'the loopback address is refused' and the like use `c.said === true || false`. The `|| false` makes the check sloppy. A thrown error in isThisMachine is swallowed into null, which is only caught by the strict comparison.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "try { s = fence.isThisMachine(h); } catch (e) { s = null; }"
       },
       {
-        "sentence": "The doc lists names under .localhost, but only a.localhost is tested. The bare `.localhost` suffix and uppercase forms are not. The test of the 'any' IPv6 form and mapped 0.0.0.0 in other notations are only partially covered.",
+        "sentence": "Several branches in asIPv4 and isThisMachine are redundant or hard to reach: the catch fallbacks, the regexes for the full-form IPv6 loopback, and the `::` any handling after asIPv4 conversion. They are not documented and may be dead code.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "localhost, and names under .localhost"
+        "quote": "return full === '::1' || full === '::' || /^0*(:0*){6}:0*1$/.test(a) || /^0*(:0*){7}$/.test(a);"
       },
       {
-        "sentence": "The test titles say 'new URL writes ...' but the test passes hostnames through `new URL`, whose output differs from the written forms. The doc says forms like `[::ffff:127.0.0.1]` are asked as the node asks them, but the tests strip brackets while the script handles brackets itself. The bracket-stripping branch in the script is never reached by the tests.",
+        "sentence": "The exposed items and the dependence of the script on the os, dns and net modules (os.networkInterfaces, SocketAddress) are not described in the doc, nor is the reachable asIPv4 conversion of IPv6 forms.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (a.charAt(0) === '[' && a.charAt(a.length - 1) === ']') a = a.slice(1, -1);"
+        "quote": "function asIPv4(a) {"
       },
       {
-        "sentence": "The fallback branches in the script are redundant and hard to reach. The regex /^0*(:0*){6}:0*1$/ and the catch fallbacks in asIPv4 and isThisMachine (new SocketAddress failure) look like dead code and are not documented as such. The `.localhost` check is also unreachable for IPv6 and similar.",
-        "severity": 0.3,
+        "sentence": "The doc does not list the general tests, such as the leaves-nothing-behind and no-sleep tests, that the facts attribute to this script. The test file does not contain them.",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "/^0*(:0*){6}:0*1$/.test(a) || /^0*(:0*){7}$/.test(a)"
-      },
-      {
-        "sentence": "The script handles zone ids (%eth0) and the non-mapped hex form (::7f00:1 without ffff), and the asIPv4 conversion of any `::a:b` form, which is broader than documented: compatible addresses of other hosts are mapped as well. This is undocumented behaviour, and no test covers a compatible address of another machine.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "const hex = /^::(ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(s);"
+        "quote": "it leaves nothing new in the run folder"
       }
     ]
   }

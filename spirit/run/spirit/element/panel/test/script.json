@@ -905,95 +905,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "27278dcbb6732e8dbf835f6178cf82601298bc3320ae4957819142770e90c634",
+    "hash": "c4cdd25af14195ec930843faef5bc2d57df67cc957fb0adceba2e2efa666876d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447977731,
-      "executionTime": 32910,
-      "tokensIn": 26865,
-      "tokensOut": 1595
+      "startTime": 1797699265179,
+      "executionTime": 46702,
+      "tokensIn": 27223,
+      "tokensOut": 3609
     },
     "gaps": [
       {
-        "sentence": "The doc never mentions the `remote` option of a layer (a remote switcher dropdown in the title bar, reload on switch, 'not switched' message), reachable via open(key, spec) but undocumented and untested",
+        "sentence": "The doc never mentions the remote switcher (spec.remote): a dropdown search in the title bar that reads remote.json and the card, calls the remote verb, and reloads the page on switch. It is reachable through open() and has no doc line and no test.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "if (now && was && now !== was) window.location.reload();"
+      },
+      {
+        "sentence": "The exposed API (create(host, under) returning open, layer, close, destroy) is not documented. The spec fields icon, label, remote and fill, and the layer methods shown, show, hide, set and destroy, are also missing from the doc.",
         "severity": 0.7,
         "confidence": 0.8,
-        "quote": "if (spec.remote) {\n        var server = String(spec.remote);"
+        "quote": "return {\n      open: function (key, spec) {"
       },
       {
-        "sentence": "The doc does not describe the exposed API (create, open, layer, close, destroy, and the layer's show/hide/set/destroy); only behaviour. layer.set (label/icon changing) is reachable and undocumented/untested",
+        "sentence": "No test calls spirit.element.panel.create directly. The only exposed function is exercised through the appSelector, Files and Contacts UIs, never with its own arguments such as host, under or spec.",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "set: function (look) {"
+        "quote": "module.exports = { create: create };"
       },
       {
-        "sentence": "Panel's close() and destroy() of the controller are never tested nor documented (destroy only used on the selector, not the panel directly)",
+        "sentence": "The doc says appSelector.js and file/file.js load the panel. The test actually reads spirit/element/script.js and spirit/app/file/element/script.js, so the doc names the wrong files.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "`appSelector.js` and `file/file.js` load it and draw no ✕ or `app-container` of their own"
+      },
+      {
+        "sentence": "Facts list tests such as 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer' that are not in the test file, so facts and the test file do not match. The doc does not mention them either.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "test.after(function () {\n  if (c && c.kid) { try { c.kid.kill(); } catch (e) {  } }"
+      },
+      {
+        "sentence": "The panel's destroy paths (layer.destroy, api.destroy, the gone flag, remoteList and unwatchRemote teardown, and removal of a fill result that arrives after destruction) are never tested or documented. The doc says only 'hidden, not destroyed'.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "close: function () {\n        Object.keys(layers).forEach(function (k) { layers[k].box.style.display = 'none'; });"
+        "quote": "destroy: function () {\n        gone = true;"
       },
       {
-        "sentence": "No test calls create/open with garbage arguments (null spec, non-string key, missing host, missing fill); garbage handling is neither tested nor documented",
+        "sentence": "No test passes garbage arguments, such as a null or non-string key, a missing spec, a non-function fill, or an invalid icon. open() coerces the key to a string and defaults the spec silently.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "return parts.then(function () { if (gone) return null; return layers[k] ? (layers[k].show(), layers[k]) : make(k, spec || {}); });"
+        "quote": "var k = String(key);\n        if (gone) return null;"
       },
       {
-        "sentence": "Many tests listed in facts as red (Files group, 14 reds) – doc claims Files behaviour that tests do not currently verify, and doc does not mention failures",
-        "severity": 0.6,
+        "sentence": "The doc claims the shell still opens an app as a navigation page via navigationWrapper.js. No test verifies this.",
+        "severity": 0.3,
         "confidence": 0.6,
-        "quote": "\"title\": \"the tiles show Files\",\n        \"green\": false"
+        "quote": "The shell (`shell/`) still opens an app as a navigation page, its top container (`navigationWrapper.js`, Andy 2026-10-25)."
       },
       {
-        "sentence": "Facts list tests not found in the test file (e.g. 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') - mismatch between facts and test file",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Several tests are only source-regex checks (code(USERS.appSelector) matched by regex) – sloppy proof of the 'draws no ✕' claim, which would pass even if the text is absent elsewhere; undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "!/✕|app-container/.test(code(USERS.appSelector))"
-      },
-      {
-        "sentence": "Doc says the panel is destroyed on drop/destroy and leaves no listeners; fill-after-destroy handling (dropped flag destroys late result) and unwatchRemote cleanup are untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (dropped) { if (m && typeof m.destroy === 'function') m.destroy(); return; }"
-      },
-      {
-        "sentence": "Errors (fill rejecting, requireScript failing, remote pick refused) are not provoked by any test; fill promise has no rejection handler so a failing fill is an unhandled rejection",
+        "sentence": "Errors are not provoked or documented. A fill that rejects causes an unhandled rejection. A failed rowForm or icon load leaves open() pending forever. Remote errors are swallowed silently. No test triggers any of these.",
         "severity": 0.5,
         "confidence": 0.5,
         "quote": "Promise.resolve(typeof spec.fill === 'function' ? spec.fill(pane, function () { return dropped; }) : null).then(function (m) {"
       },
       {
-        "sentence": "Doc claims 'the shell still opens an app as a navigation page (navigationWrapper.js)' – not verified by any test",
-        "severity": 0.3,
+        "sentence": "layer.set (changing a layer's label or icon) and api.close (hide all layers) are reachable but neither tested nor documented. They may be dead code, and the doc does not mark them for removal.",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "The shell (`shell/`) still opens an app as a navigation page, its top container (`navigationWrapper.js`, Andy 2026-10-25)."
+        "quote": "set: function (look) {"
       },
       {
-        "sentence": "Doc claims nothing throws outside the Agent, but the test only checks events heard before the Agent switch-off, and the 'heard' slice uses heardBefore = Infinity if that test fails; sloppy and undocumented",
+        "sentence": "The tests are sloppy. They depend on order and shared mutable state (c, N, D, marks, agent). Downstream tests pass vacuously with `|| false` when an earlier step fails. The uncaught-error test slices c.heard with heardBefore, which stays Infinity if the Agent test never ran. None of this is documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "heardBefore = Infinity;"
+      },
+      {
+        "sentence": "Redundant or dead code is not flagged in the doc. mid.appendChild(said) is called twice. Promise.resolve(serverFile) and fam() add a pointless indirection. open() checks layers[k] twice. nameCurrent refers to `dropped` before it is declared.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "c.heard.slice(0, heardBefore)"
+        "quote": "mid.appendChild(said);\n          nameCurrent();"
       },
       {
-        "sentence": "Dead/redundant code: the branchFile Promise wrapper and the duplicate mid.appendChild(said), the 'cover' reliance, and the empty rejection handlers; not marked for removal",
+        "sentence": "The stack behaviour is only partly tested. back is fixed at layer creation, and reopening an existing layer does not update it. The hide-to-previous fallback and close() ordering in non-linear sequences are untested, and the doc does not describe them.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (back && layers[back.key] === back) back.show();\n          else cover(false);"
+      },
+      {
+        "sentence": "The doc says that after a reload the panel is a new page and not the old one. The test checks only that the words are empty, not that the page and layers are new.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "var branchFile = Promise.resolve(serverFile);"
+        "quote": "(await T('words()')) === ''"
       },
       {
-        "sentence": "Hide of a layer restores the previous layer (back) – stack semantic with 'back' chain only tested via Files/Contacts; reopen of an already-open layer in open() returns a Promise but when gone returns null (inconsistent return type) undocumented",
-        "severity": 0.3,
+        "sentence": "Facts list many requires (testicle, job, types and others) that the script does not use. The script requires only rowForm, icon, search, fs and script.js. The facts do not match the script.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "var parts = Promise.all([keepAnswer('spirit/element/rowForm/script.js'), keepAnswer('spirit/element/icon/script.js')]);"
+      },
+      {
+        "sentence": "The close button class 'app-container-close' and title 'Close', and the 'under' cover parameter that sets display none on the mounter, are undocumented. The test only checks that the tiles are out of view, not through the under parameter.",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "if (gone) return null;"
+        "quote": "bar.button.className = 'app-container-close';"
       }
     ]
   }

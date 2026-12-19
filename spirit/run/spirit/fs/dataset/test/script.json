@@ -591,173 +591,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "43e7c012a4bbf1fbd46b8173bbdf2d617c867e551c86537c0ca83057e0096afe",
+    "hash": "298c10b8b94cb3d6e35e7abfee7a1b34dd6ad625d2f884e0c12ecf69f2b48418",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797452079881,
-      "executionTime": 57772,
-      "tokensIn": 12358,
-      "tokensOut": 3391
+      "startTime": 1797699916473,
+      "executionTime": 30898,
+      "tokensIn": 13322,
+      "tokensOut": 1679
     },
     "gaps": [
       {
-        "sentence": "The exposed CommandOf has no test and no doc line. Its copying of size, modified, core, branch, app and live is unverified.",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "CommandOf: CommandOf,"
-      },
-      {
-        "sentence": "The exposed FedHere is undocumented and untested. It silently disables the followStream call, so it changes the 'adds followStream opaquely' promise.",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "FedHere: function () { fed = true; },"
-      },
-      {
-        "sentence": "The exposed commands() has no test and no doc line. Its folder/file op choice, sort order and shared timestamp are unverified.",
-        "severity": 0.7,
-        "confidence": 0.9,
+        "sentence": "Exposed function commands() is neither documented nor tested",
+        "severity": 0.6,
+        "confidence": 0.8,
         "quote": "commands: function () {"
       },
       {
-        "sentence": "The exposed entries() has no test and no doc line. Its name slicing and relativePath/kind shape are unverified.",
-        "severity": 0.7,
-        "confidence": 0.9,
+        "sentence": "Exposed function entries() is neither documented nor tested",
+        "severity": 0.6,
+        "confidence": 0.8,
         "quote": "entries: function () {"
       },
       {
-        "sentence": "The test 'a node process's dataset holds spirit/server/script.js' is not documented.",
-        "severity": 0.4,
-        "confidence": 0.9,
-        "quote": "a node process\\'s dataset holds spirit/server/script.js, which no page may be served"
-      },
-      {
-        "sentence": "The test 'a node process's dataset holds the node's own state folder, spirit/state' is not documented.",
-        "severity": 0.4,
-        "confidence": 0.9,
-        "quote": "a node process\\'s dataset holds the node\\'s own state folder, spirit/state"
-      },
-      {
-        "sentence": "The three page/Chrome tests (whole servable tree, no server script, nothing of spirit/state) are not documented.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "a page on the node holds the whole servable tree in the spirit.fs branch of its spirit.client"
-      },
-      {
-        "sentence": "No test calls any exposed function with garbage arguments, e.g. file(undefined), watch(p, null) or CommandOf with no row.",
+        "sentence": "Exposed CommandOf is neither documented nor tested directly (op, size, modified, core, branch, app, live flags)",
         "severity": 0.6,
-        "confidence": 0.9,
+        "confidence": 0.8,
         "quote": "function CommandOf(op, p, at, row) {"
       },
       {
-        "sentence": "The wrappers file, files, ready and watch and the branch getter are exposed but never called by the test. The doc does not mention them.",
+        "sentence": "FedHere is exposed, changes the fill behavior, and is undocumented and untested",
         "severity": 0.6,
         "confidence": 0.8,
+        "quote": "FedHere: function () { fed = true; },"
+      },
+      {
+        "sentence": "Doc lists only the child-process tests; tests for the page (Chrome) dataset, spirit/server/script.js and spirit/state rows are not documented",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "a page on the node holds the whole servable tree in the spirit.fs branch of its spirit.client"
+      },
+      {
+        "sentence": "Tests for the node process's dataset holding spirit/server/script.js and spirit/state are undocumented",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "a node process's dataset holds the node's own state folder, spirit/state"
+      },
+      {
+        "sentence": "Wrapper functions file, files, ready, watch and branch getter are not documented as API and are not directly tested (watch and file never exercised)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "watch: function (p, fn) { fill(); return reads().watch(p, fn); },"
+      },
+      {
+        "sentence": "Page's dataset holding nothing of spirit/state is undocumented and the test checks only the absence of a row, which is weak",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "a page's dataset holds nothing of spirit/state"
+      },
+      {
+        "sentence": "The suite has no test calling the script functions with garbage arguments (file(null), watch with a non-function, etc.)",
+        "severity": 0.4,
+        "confidence": 0.7,
         "quote": "file: function (p) { fill(); return reads().file(p); },"
       },
       {
-        "sentence": "The doc places the tree in spirit.required.spirit.data.fs. The test reads spirit.client.viewAt('spirit.fs').branch('files').",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "the caller holds the whole tree in spirit.required.spirit.data.fs, marked complete"
-      },
-      {
-        "sentence": "The box quote says api folders are marked api:true. The tests assert that no api field exists at all, so the doc claim is untrue.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "api folders are marked with a\nboolean api:true, if they contain api.js and data.js"
-      },
-      {
-        "sentence": "The box quote requires <name>.json AND <name>.js for app:true. The tests assert a folder is an app by its manifest alone, so the doc contradicts itself.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "app:true if they contain a manifest ... <name>/<name>.json AND <name>/<name>.js"
-      },
-      {
-        "sentence": "The claim that flags flip whenever a manifest, api.js or data.js comes or goes is untested. Only the branch flip via script.js/client/script.js is exercised.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "whenever api.js, data.js or a manifest\nin it comes or goes"
-      },
-      {
-        "sentence": "Facts lists 'it leaves no process behind', 'it leaves no temp folder behind' and 'it leaves nothing new in the run folder' among this script's tests. None of them is in the test file.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "\"title\": \"it leaves no process behind\""
-      },
-      {
-        "sentence": "A failure of spirit/fs/script.js is swallowed by an empty handler. No test provokes it and the doc does not mention it.",
-        "severity": 0.5,
-        "confidence": 0.7,
+        "sentence": "The error path is swallowed silently and never provoked or documented",
+        "severity": 0.3,
+        "confidence": 0.6,
         "quote": "Promise.resolve(spirit.requireScript('spirit/fs/script.js')).then(null, function () {  });"
       },
       {
-        "sentence": "'Whole tree' is sloppily tested as a count above 100 rows, and the doc does not say so.",
+        "sentence": "Facts list generic tests ('leaves nothing in run folder', 'no temp folder', 'no process behind', 'no test sleeps on a fixed timer') that do not appear in the test file and are not documented",
         "severity": 0.4,
-        "confidence": 0.7,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Doc claims the caller is marked complete without calling followStream itself, but the test never verifies the caller doesn't call followStream, and the script's FedHere/fed flag is never tested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "FedHere: function () { fed = true; },"
+      },
+      {
+        "sentence": "Doc describes the dataset as spirit.required.spirit.data.fs, but tests read spirit.client.viewAt('spirit.fs').branch('files'); doc is out of date relative to the test and the script",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the caller holds the whole tree in spirit.required.spirit.data.fs, marked complete"
+      },
+      {
+        "sentence": "Doc claims 'on the node's main process, chokidar writes straight into the dataset' but no test covers the main-process path or the fed flag",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "on the node's main process, chokidar writes straight into spirit.required.spirit.data.fs"
+      },
+      {
+        "sentence": "Tests rely on polling timeouts and a swallowed-error child process (stdio ignore); weak failure diagnostics are undocumented, and the whole-tree check only asserts count > 100",
+        "severity": 0.3,
+        "confidence": 0.5,
         "quote": "W.last.rows.count > 100"
       },
       {
-        "sentence": "The live and core flags copied by CommandOf are reachable via commands() but are not documented or tested.",
-        "severity": 0.4,
-        "confidence": 0.7,
+        "sentence": "Doc mentions api:true/api:false flags and 'api folders' while the script has no api field; the doc text is stale/contradictory",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "api folders are marked with a boolean api:true, if they contain api.js and data.js"
+      },
+      {
+        "sentence": "The doc says rows carry app and branch flags, but the test of 'app false' for a file only checks the row exists; live and core flags set by CommandOf are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "if (row && row.live === true) c.live = true;"
       },
       {
-        "sentence": "The claim that chokidar writes straight into the data on the main process is verified by no test.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "chokidar writes straight into spirit.required.spirit.data.fs"
-      },
-      {
-        "sentence": "The test 'a scratch node comes up' is not in the doc list.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "test.run('a scratch node comes up'"
-      },
-      {
-        "sentence": "The doc says followStream is added 'in a child process'. The script calls fill via setImmediate in any process unless FedHere ran, and this is undocumented and untested.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "setImmediate(fill);"
-      },
-      {
-        "sentence": "The doc does not say the dataset rows carry kind. entries() and commands() depend on 'folder' vs file kind, and this is never tested.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "files[p].kind === 'folder' ? 'createDirectory' : 'createFile'"
-      },
-      {
-        "sentence": "The row tests depend on the earlier child-process test via a shared W.last. If it fails, all of them fail without isolation, and this coupling is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const row = function (p) { return W.last && W.last.rows ? W.last.rows[p] : null; };"
-      },
-      {
-        "sentence": "The page test uses a fixed one-second wait that always returns false, a sloppy sleep that is not documented.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "await until(function () { return false; }, 1000);"
-      },
-      {
-        "sentence": "The facts title is truncated ('dataset/script.') and does not match the test title exactly.",
-        "severity": 0.1,
-        "confidence": 0.4,
-        "quote": "nor spirit/fs/dataset/script.\","
-      },
-      {
-        "sentence": "reads() is a trivial indirection and the 'following' guard is never reset. This looks like dead or leftover scaffolding the doc does not mark for removal, although the doc calls step 1 migration scaffolding.",
+        "sentence": "The fill/following guard logic (fed || following) is reachable and undocumented; double-fill protection is untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "function reads() { return FS_CLIENT; }"
-      },
-      {
-        "sentence": "The doc claims the caller holds the tree 'without calling followStream itself'. No test verifies that the dataset script made the call, as opposed to it being performed elsewhere in the child.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "without calling followStream itself"
+        "quote": "if (fed || following) return;"
       }
     ]
   }

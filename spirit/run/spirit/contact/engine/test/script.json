@@ -583,101 +583,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "078aface6ebab43755ce269f23e42291d38d979422dac915ca31b73c08c3682f",
+    "hash": "8e611a7f6fcc9a062c239f2b488460cc8045da7b16668c60037bdfc58aa1d0ba",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446575294,
-      "executionTime": 30679,
-      "tokensIn": 13070,
-      "tokensOut": 1510
+      "startTime": 1797698746604,
+      "executionTime": 29838,
+      "tokensIn": 13873,
+      "tokensOut": 1350
     },
     "gaps": [
       {
-        "sentence": "Most exposed functions (accept, acquire, addressBook, byMyLabel, byPublicKey, forget, labelForKey, listens, load, noteLabel, setBlocked, setMyLabel, isBlocked, contacts, cardOf, sealKeyOf) have no test and no doc line; only setCard is tested/documented",
+        "sentence": "Most exposed functions have no test in this suite (accept, acquire, addressBook, byMyLabel, byPublicKey, contacts, forget, isBlocked, labelForKey, listens, load, noteLabel, pushOwnNames, sealKeyOf, setBlocked, setMyLabel) and are not documented; only setCard is tested and described",
         "severity": 0.9,
         "confidence": 0.9,
-        "quote": "module.exports = { pushOwnNames: pushOwnNames, forget: forget, load: load, contacts: contacts,"
+        "quote": "module.exports = {\n  pushOwnNames: pushOwnNames,\n  forget: forget,"
       },
       {
-        "sentence": "pushOwnNames, with its retry/timeout push logic, is exposed, untested and undocumented",
+        "sentence": "The doc covers only setCard and the star; none of the other exposed functions has a doc line",
         "severity": 0.8,
         "confidence": 0.85,
-        "quote": "function pushOwnNames(rootDir, key, toRelayKey) {"
+        "quote": "The owner's acts on the contacts, rows of the one table"
       },
       {
-        "sentence": "setCard 'not a card', 'wrong key' and 'not newer' rejection paths are untested and undocumented",
+        "sentence": "setCard failure branches ('not a card', 'wrong key', 'not newer') are never provoked by tests and not documented",
         "severity": 0.7,
         "confidence": 0.8,
         "quote": "return { ok: false, why: 'not newer', held: held.at, offered: fields.at };"
       },
       {
-        "sentence": "No test calls script functions with garbage arguments (null/undefined keys, non-string card text); acquire throws on missing publicKey untested",
-        "severity": 0.6,
+        "sentence": "pushOwnNames with its retry/timeouts (pushOne, PUSH_TRIES, PUSH_WAIT_MS) is reachable code, untested and undocumented",
+        "severity": 0.7,
         "confidence": 0.8,
+        "quote": "function pushOne(S, relayKey, body) {"
+      },
+      {
+        "sentence": "No test calls the script functions with garbage arguments (null rows, non-string keys, malformed card text); acquire throwing on missing publicKey is untested",
+        "severity": 0.6,
+        "confidence": 0.75,
         "quote": "if (!peer || !peer.publicKey) throw new Error('acquire needs publicKey');"
       },
       {
-        "sentence": "The doc describes the engine as 'owner's acts' and the faceable verb, but the script has no faceable function; the faceable verb tests exercise another script (contact/script.js, hub.js), not this one",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "`contact.faceable {key, faceable}`, declared in `spirit/contact/script.js`"
+        "sentence": "The test 'spirit.contact.own is no verb' is red in facts, so the doc claim that contact.own is no verb is not verified; the test also passes only on status>=400 and a stale star, so it is sloppy and the doc does not say so",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "`contact.own` is no verb."
       },
       {
-        "sentence": "Doc claims a stale card is not accepted/an older card cannot override is not stated; the doc does not state the newer-only rule tested implicitly by increasing 'at' values",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (held && !(fields.at > held.at))"
-      },
-      {
-        "sentence": "The faceable tests for 'taking 😏 off changes no star' and relay-with-seat behaviour are not verified: no test for faceable true on a seated relay, and the doc says its relay half is in ./hub.js which is not tested here",
+        "sentence": "Doc claims faceable verb behaviour and its relay half in ./hub.js, but the engine script contains no faceable code; the claim about 'a relay this node holds a seat on' success is not tested (only refusal and off)",
         "severity": 0.5,
-        "confidence": 0.5,
+        "confidence": 0.6,
         "quote": "Its relay half is in `./hub.js`."
       },
       {
-        "sentence": "The doc claims a 'no verb sets the star' but the test checks only contact.own; other verbs (block, unblock, acquire, label) are not shown to leave the star unchanged",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "A star set or taken by any verb."
+        "sentence": "Facts list tests (leaves nothing in run folder, no process behind, no temp folder, no fixed timer) that are not in the test file and are not documented; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Tests are listed in facts that are not in the test file (cleanup checks: no new run folder, no temp folder, no process) and the doc does not mention them",
+        "sentence": "Several tests are not documented individually (e.g. 'a newer card naming nobody leaves no star', 'the scratch node comes up', faceable off changes no star)",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "it leaves no process behind"
+        "quote": "test.run('the scratch node comes up'"
       },
       {
-        "sentence": "Duplicated/dead alias: addressBook is merely load, and isBlocked/listens/load exports are redundant, unmarked for removal",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function addressBook(rootDir) { return load(rootDir); }"
-      },
-      {
-        "sentence": "Test setup is sloppy: tests depend on shared state W and return false when absent, so failures cascade; undocumented. Also setCard with wrong-key owner check is not tested in the node-less path",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!W.row) return false;"
-      },
-      {
-        "sentence": "Doc says this test holds only one part of it; the script's block/label/forget/acceptance logic is outside any test and the doc doesn't state the scope limit as a gap",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "This test holds one part of it (goal/G47.4)."
-      },
-      {
-        "sentence": "setCard swallows an identity load error silently, treating it as no owner; undocumented and untested",
+        "sentence": "Aliases addressBook/load duplicate each other and isBlocked/listens helper logic are redundant; not marked in doc; the 'mine' set path in the card branch where identity load fails is swallowed untested",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "try { me = auth.loadIdentity(rootDir).publicKey || ''; } catch (e) { me = ''; }"
       },
       {
-        "sentence": "Facts list many requires (peer, grant, server, etc.) that the script doesn't use, which the doc does not note",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "\"spirit/server/app/verbs/script.js\""
+        "sentence": "Doc says 'no verb changes the star' but the test only checks contact.own; block/unblock and other verbs and the engine's setBlocked/accept/forget are not tested to leave the star intact",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "A star set or taken by any verb."
+      },
+      {
+        "sentence": "Test setup relies on test-wide shared state W and ordered tests; later tests silently return false when setup is missing, which is sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!W.row) return false;"
       }
     ]
   }
