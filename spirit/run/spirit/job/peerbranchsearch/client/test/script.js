@@ -4,7 +4,7 @@ const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/job/peerbranchsearch/client/script.js');
 let C = null;
 
 test.run('spirit/job/peerbranchsearch/client/script.js exists and loads in node, handing an object', 0.2, function () {

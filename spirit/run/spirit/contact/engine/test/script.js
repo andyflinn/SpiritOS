@@ -3,10 +3,10 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const tempFolder = require('../../../tempFolder/script.js').tempFolder;
+const tempFolder = require(spirit.runRoot + '/spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/contact/engine/test/script/' + name + tempAsked); }
 test.after(function () { try { if (W.store) W.store.close(); } catch (e) {  } try { fs.rmSync(tempFolder.path('spirit/contact/engine/test/script'), { recursive: true, force: true }); } catch (e) {  } });

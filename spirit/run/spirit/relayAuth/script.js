@@ -254,5 +254,5 @@ module.exports = {
   nameIdentity,
 };
 
-try { ensureIdentity(path.resolve(__dirname, '..', '..')); }
+try { ensureIdentity(spirit.runRoot); }
 catch (e) {  }

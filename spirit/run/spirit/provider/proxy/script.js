@@ -5,7 +5,7 @@ const https = require('https');
 const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 
 const MEMORY_EVERY_MS = 30000;
-const RUN_ROOT = path.resolve(__dirname, '..', '..', '..');
+const RUN_ROOT = spirit.runRoot;
 
 function parsed(text) { try { const v = JSON.parse(text); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } }
 

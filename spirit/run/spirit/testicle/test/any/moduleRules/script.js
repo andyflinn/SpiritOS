@@ -221,7 +221,7 @@ function cutTitle(title) {
   for (const ch of String(title).trim()) { const b = Buffer.byteLength(ch, 'utf8'); if (bytes + b > 128) break; out += ch; bytes += b; }
   return out;
 }
-const RULE_HOME = path.join(__dirname, '..', '..');
+const RULE_HOME = path.join(spirit.runRoot, 'spirit/testicle/test');
 function ruleModules() {
   const out = [];
   (function down(dir) {

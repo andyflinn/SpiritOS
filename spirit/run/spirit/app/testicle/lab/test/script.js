@@ -126,7 +126,7 @@ test.run('reap ends the node of a slot it takes back', 0.8, async function () {
   } finally { await drain(); }
 }, test.limit.slow, { why: 'it waits for processes and ports' });
 
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const SPIRIT_CALL = function (port, call) {
   return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: {} }) }).then(function (r) { return r.status; }, function () { return 0; });
 };

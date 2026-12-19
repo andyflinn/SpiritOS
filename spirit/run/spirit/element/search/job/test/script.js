@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
@@ -18,7 +18,7 @@ function placedAnswer(p, w) {
   return no;
 }
 
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/element/search/job/script.js');
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 20; i++) await tick(); };
 

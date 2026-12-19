@@ -5,9 +5,9 @@ const S = spirit;
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/app/testicle/job/publishdata/measure/script.js');
 const LAB_NODES = S.requireScript('spirit/testicle/labNodes/script.js').NODES;
 
 const M = { mod: null, got: null, said: [], threw: false, run: null };

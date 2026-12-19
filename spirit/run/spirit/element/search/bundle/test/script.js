@@ -16,7 +16,7 @@ function placedAnswer(p, w) {
   return no;
 }
 
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/element/search/bundle/script.js');
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 20; i++) await tick(); };
 

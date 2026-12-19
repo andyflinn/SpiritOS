@@ -54,7 +54,7 @@ function onWire(m) {
 function createRelay(rootDir, deps) {
   deps = deps || {};
   var clock = typeof deps.now === 'function' ? deps.now : Date.now;
-  rootDir = rootDir || path.join(__dirname, '..', '..', '..');
+  rootDir = rootDir || spirit.runRoot;
   var store = {
     get members() { return nodeStore.open(rootDir).members; },
     get invites() { return nodeStore.open(rootDir).invites; },

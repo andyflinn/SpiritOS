@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');

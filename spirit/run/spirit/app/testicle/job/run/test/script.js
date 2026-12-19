@@ -6,7 +6,7 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
 const SUBJECT = 'spirit/app/testicle/job/run/script.js';
-const APP = path.resolve(__dirname, '..');
+const APP = path.resolve(spirit.runRoot, 'spirit/app/testicle/job/run');
 const ROUTE = 'spirit/app/testicle/job/run/test/script';
 const ROOT = tempFolder(ROUTE);
 test.after(function () { return until(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { } return Promise.resolve(!fs.existsSync(tempFolder.path(ROUTE))); }, 10000); });
@@ -68,7 +68,7 @@ test.run('a suite that does not exist ends at once with a non-zero exit code, an
 }, test.limit.quick);
 test.run('a suite whose starter dies (testicle switched off, its node gone) does not run on alone: it ends within five seconds', 0.9, async function () {
   if (!J) return false;
-  const holder = "const J = require(" + JSON.stringify(path.join(path.resolve(__dirname, '..', '..', '..', '..', '..', '..'), 'spirit', 'script.js')) + ").requireScript('" + SUBJECT + "'); const h = J.start({ suite: 'hang.js', cwd: " + JSON.stringify(ROOT) + " }); console.log('suite ' + h.pid); setInterval(function () {}, 1000);";
+  const holder = "const J = require(" + JSON.stringify(path.join(spirit.runRoot, 'spirit', 'script.js')) + ").requireScript('" + SUBJECT + "'); const h = J.start({ suite: 'hang.js', cwd: " + JSON.stringify(ROOT) + " }); console.log('suite ' + h.pid); setInterval(function () {}, 1000);";
   const starter = require('child_process').spawn(process.execPath, ['-e', holder], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] });
   let pid = 0;
   starter.stdout.on('data', function (d) { const m = /suite (\d+)/.exec(String(d)); if (m) pid = Number(m[1]); });

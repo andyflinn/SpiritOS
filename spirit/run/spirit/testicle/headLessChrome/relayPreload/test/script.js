@@ -11,7 +11,7 @@ const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolde
 const ROUTE = 'spirit/testicle/headLessChrome/relayPreload/test/script';
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const FILE = path.join(RUN, 'spirit', 'testicle', 'headLessChrome', 'relayPreload', 'script.js');
 const ASK = 'SPIRIT_SCRATCH_RELAY';
 function preloaded(ask, code, cwd, ms) {

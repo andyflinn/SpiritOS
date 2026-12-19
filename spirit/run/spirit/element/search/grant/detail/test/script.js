@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -17,7 +17,7 @@ test.after(function () {
   try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 test.run('spirit/element/search/grant/detail/script.js is there', 0.2, function () {
-  return fs.existsSync(path.join(__dirname, '..', 'script.js')) ? true : false;
+  return fs.existsSync(path.join(spirit.runRoot, 'spirit/element/search/grant/detail/script.js')) ? true : false;
 }, test.limit.quick);
 test.run('a scratch node comes up, and Chrome opens its face page', 0.2, async function () {
   node = await providedNode();

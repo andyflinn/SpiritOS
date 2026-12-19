@@ -3,11 +3,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/element/busyButton/script.js');
 
 function plain(l, label) { return !!l && l.disabled === false && l.kids === 0 && l.text === label; }
 function busy(l, label) { return !!l && l.disabled === true && !!l.spin && l.spin.width > 0 && l.spin.height > 0 && l.label === label && l.labelLeft !== null && l.spin.right <= l.labelLeft + 1 && l.animation !== 'none' && l.shellSheet === true; }

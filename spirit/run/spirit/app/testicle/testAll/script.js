@@ -6,7 +6,7 @@ const fs = require('fs');
 const PATH = spirit.requireScript('spirit/path/script.js');
 const JOB = spirit.requireScript('spirit/job/run/script.js');
 
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const TEST_MODULE = 'spirit/testicle/testModule/script.js';
 const WORLD_TOOL = 'spirit/testicle/headLessChrome/script.js';
 const SUITE_LIMIT_MS = 10 * 60 * 1000;

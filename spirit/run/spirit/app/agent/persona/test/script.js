@@ -5,7 +5,7 @@ const S = spirit;
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const tableAt = function (D, p) { const s = String(p); const i = s.lastIndexOf('/'); const v = D.viewAt(s.slice(0, i)); return v ? v.branch(s.slice(i + 1)) : {}; };
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -22,8 +22,8 @@ let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/agent/table/persona/test/server/' + name + tempAsked); }
 const { DatabaseSync } = require('node:sqlite');
 
-const DIR = path.join(__dirname, '..');
-const EL = path.join(__dirname, '..', '..', '..', '..', 'element', 'table', 'persona');
+const DIR = path.join(spirit.runRoot, 'spirit/app/agent/persona');
+const EL = path.join(spirit.runRoot, 'spirit/element/table/persona');
 const HOME_KEY = 'MCowBQYDK2VwAyEA+home/node+key/for+the+page/test0000000=';
 let STORE = null;
 function call(verb, a) { try { return verb.handler(a); } catch (e) { return { refusal: e.refusal || true, why: (e.extra && e.extra.why) || e.message }; } }

@@ -2,7 +2,7 @@
 
 
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');

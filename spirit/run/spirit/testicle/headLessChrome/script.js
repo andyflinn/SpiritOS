@@ -7,7 +7,7 @@ const net = require('net');
 const path = require('path');
 const { spawn, execSync } = require('child_process');
 
-const RUN = path.join(__dirname, '..', '..', '..');
+const RUN = spirit.runRoot;
 const WAIT = 20000;
 
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };

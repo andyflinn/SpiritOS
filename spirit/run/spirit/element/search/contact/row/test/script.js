@@ -6,12 +6,12 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const http = require('http');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, scratchFaceRelay, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
-const JS = path.join(__dirname, '..', '..', '..', '..');
+const JS = path.join(spirit.runRoot, 'spirit/element');
 function load(file) { PAGE_LOAD.runAsPage(file); }
 
 const asked = [];

@@ -2,7 +2,7 @@
 
 
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 test.run('spirit/app/desk/client/cacheRules/script.js exposes an object holding rules, never a bare function', 0.2, function () {
@@ -13,7 +13,7 @@ test.run('spirit/app/desk/client/cacheRules/script.js exposes an object holding 
   let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
   return (!!o && o.t === 'object' && o.k.length === 1 && o.k.every(function (k) { return k === 'function'; })) || false;
 }, test.limit.quick);
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/app/desk/client/cacheRules/script.js');
 
 const N = { items: 'tItems', parts: 'tParts', state: 'tState' };
 const facts = function (goal, item, more) { return Object.assign({ key: { goal: goal, item: item }, item: { id: 'goal/G' + goal + (item ? '.' + item : '') } }, more || {}); };

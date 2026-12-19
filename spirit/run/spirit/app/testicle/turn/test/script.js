@@ -3,7 +3,7 @@ const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const SUBJECT = 'spirit/app/testicle/turn/script.js';
 
 let U = null;

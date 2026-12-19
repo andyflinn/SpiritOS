@@ -41,7 +41,7 @@ if (!STATE) {
   process.exit(2);
 }
 fs.mkdirSync(STATE, { recursive: true });
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const testModule = spirit.requireScript('spirit/testicle/testModule/script.js');
 const STAND_IN = 'spirit/app/testicle/temp';
 

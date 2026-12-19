@@ -4,7 +4,7 @@
 const S = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
@@ -21,7 +21,7 @@ test.after(function () {
 });
 const { DatabaseSync } = require('node:sqlite');
 
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/app/agent/row/script.js');
 
 const isKey = function (k) { return typeof k === 'string' && /^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$/.test(k); };
 function call(verb, a) {

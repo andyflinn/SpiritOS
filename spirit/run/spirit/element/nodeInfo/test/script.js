@@ -5,7 +5,7 @@ const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/element/nodeInfo/script.js';
 const FILE = path.join(RUN, SUBJECT);
@@ -417,7 +417,7 @@ function formsPart() {
   const fs = require('fs');
   const path = require('path');
   const vm = require('vm');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+  const RUN = spirit.runRoot;
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
   const EL = path.join(RUN, 'spirit', 'element');
 
@@ -555,7 +555,7 @@ function partsPart() {
 
   const fs = require('fs');
   const path = require('path');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+  const RUN = spirit.runRoot;
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 
   function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } }
@@ -582,7 +582,7 @@ function rotatePart() {
   const os = require('os');
   const path = require('path');
   const { spawn } = require('child_process');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+  const RUN = spirit.runRoot;
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
   const { until, providedNode, providedPage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 

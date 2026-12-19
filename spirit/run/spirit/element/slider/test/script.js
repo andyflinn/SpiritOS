@@ -4,11 +4,11 @@ const ASSUMED = { requires: 'spirit/element/slider/script.js' };
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/element/slider/script.js');
 
 const B = { chrome: null, node: null };
 test.after(async function () {

@@ -4,7 +4,7 @@ function underTest(p) { return spirit.requireScript('spirit/type/string/file/scr
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const REPO = path.join(RUN, '..', '..');
 let test = null;
 

@@ -17,8 +17,8 @@ test.run('it hands out runs, whose answer runs a job', 0.2, function () {
 }, test.limit.quick);
 const fs = require('fs');
 const path = require('path');
-const FILEJ = require('path').join(__dirname, '..', '..', 'job.run.json');
-const SOURCE = fs.readFileSync(require('path').join(__dirname, '..', 'script.js'), 'utf8');
+const FILEJ = require('path').join(spirit.runRoot, 'spirit/app/agent/job.run.json');
+const SOURCE = fs.readFileSync(require('path').join(spirit.runRoot, 'spirit/app/agent/run/script.js'), 'utf8');
 const REQUEST = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(FILEJ, 'utf8')).request);
 const ID = 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';
 const judged = function (a) { return S.checkArgs('job.run', REQUEST, Object.assign({ job: 'spirit/zz/cognitive/job/x.json', values: { word: 'w' }, callback: callback() }, a)); };
@@ -410,7 +410,7 @@ const keptRunWith = async function (label, header, more) {
   return got ? got.reply : null;
 };
 test.run('job.run.json declares files as a list of the agentJobFile type', 0.5, function () {
-  const files = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'job.run.json'), 'utf8')).request).files;
+  const files = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(path.join(spirit.runRoot, 'spirit/app/agent/job.run.json'), 'utf8')).request).files;
   return (Array.isArray(files) && files.length === 1 && String(files[0]).indexOf('spirit/type/object/agentJobFile/script.js') === 0) || false;
 }, test.limit.quick);
 test.run('a file named in files is put in for its @word, and a value for its &word, in the one message the model is asked', 0.5, async function () {
@@ -531,7 +531,7 @@ test.run('json absent or false, the request carries no response_format', 0.6, as
   return (!!a && !!b && x.length === 1 && y.length === 1 && !('response_format' in x[0].body) && !('response_format' in y[0].body)) || false;
 }, test.limit.slow, { why: 'two calls go out and back' });
 test.run('the openaichat complete verb declares response_format in its body', 0.6, function () {
-  const body = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', 'api', 'openaichat', 'complete.json'), 'utf8')).request).body;
+  const body = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(path.join(spirit.runRoot, 'spirit/api/openaichat/complete.json'), 'utf8')).request).body;
   return ('response_format' in body) || false;
 }, test.limit.quick);
 test.run('json true, a reply wrapped in a code fence that holds a JSON object is taken, as the model gave it', 0.5, async function () {
@@ -606,7 +606,7 @@ const plantJob = function (rel, o) {
   plants().plant(rel, typeof o === 'string' ? o : JSON.stringify(o));
 };
 test.run('job.run.json takes a job file, named job, and no longer an id', 0.5, function () {
-  const req = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'job.run.json'), 'utf8')).request);
+  const req = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(path.join(spirit.runRoot, 'spirit/app/agent/job.run.json'), 'utf8')).request);
   return (typeof req.job === 'string' && !('id' in req)) || false;
 }, test.limit.quick);
 test.run('a run of a job file asks the model its prompt with the values in, with the file\'s temperature and token limit', 0.5, async function () {

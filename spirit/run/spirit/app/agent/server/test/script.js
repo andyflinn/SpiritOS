@@ -4,7 +4,7 @@
 const S = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, until, sleep, providedPage, findChrome } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const { planter } = S.requireScript('spirit/testicle/planter/script.js');

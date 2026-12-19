@@ -5,7 +5,7 @@ const LOADER = spirit;
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/element/inviteForm/script.js');
 
 function node(tag) {
   const n = { tagName: String(tag || '').toUpperCase(), className: '', textContent: '', value: '', hidden: false, children: [], parentNode: null, listeners: {}, html: '' };

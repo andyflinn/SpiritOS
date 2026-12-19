@@ -4,7 +4,7 @@
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const verbRequest = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
-const RUN = require('path').resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const { scratchNode, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/peer/server/script.js';
 const BRANCH = 'spirit/peer/script.js';
@@ -226,7 +226,7 @@ test.run('spirit/peer/script.js\'s post declares no via, nor does post.json\'s r
   let branch = null;
   try { branch = await Promise.resolve(LOADER.requireScript(BRANCH)); } catch (e) { branch = null; }
   let file = null;
-  try { file = JSON.parse(require('fs').readFileSync(require('path').resolve(__dirname, '..', '..', 'post.json'), 'utf8')); } catch (e) { file = null; }
+  try { file = JSON.parse(require('fs').readFileSync(require('path').resolve(spirit.runRoot, 'spirit/peer/post.json'), 'utf8')); } catch (e) { file = null; }
   const post = branch && branch.verbs ? verbRequest.fieldsOf(branch.verbs.post) : null;
   const request = file ? verbRequest.fieldsOf(file.request) : null;
   return (!!post && !!file && !!request && !('via' in post) && !('via' in request) && 'to' in post && 'to' in request) || false;

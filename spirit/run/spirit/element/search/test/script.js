@@ -4,14 +4,14 @@
 const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
-const test = require(path.join(path.resolve(__dirname, '..', '..', '..', '..'), 'spirit', 'testicle', 'testReport', 'script.js'));
+const test = require(path.join(spirit.runRoot, 'spirit', 'testicle', 'testReport', 'script.js'));
 
 const WORLDS = [];
 async function freeWorlds() { for (const free of WORLDS.splice(0)) { try { await free(); } catch (e) {  } } }
 
-const RUN = path.join(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/element/search/script.js');
 const SHELL_CSS = fs.existsSync(path.join(RUN, 'spirit', 'shell', 'shell.css')) ? fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'shell.css'), 'utf8') : '';
 const docHeard = [];
 let docRemoved = 0;
@@ -1118,7 +1118,7 @@ reconnectPart();
 async function keptPart() {
   const fs = require('fs');
   const path = require('path');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+  const RUN = spirit.runRoot;
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
   const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -1346,7 +1346,7 @@ async function bubblePart() {
 
   const fs = require('fs');
   const path = require('path');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+  const RUN = spirit.runRoot;
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
   const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -1482,7 +1482,7 @@ async function popupPart() {
 
   const fs = require('fs');
   const path = require('path');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+  const RUN = spirit.runRoot;
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
   const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -1600,7 +1600,7 @@ async function tilesPart() {
 
   const fs = require('fs');
   const path = require('path');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+  const RUN = spirit.runRoot;
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
   const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
   const match = LOADER.requireScript('spirit/search/object/script.js');

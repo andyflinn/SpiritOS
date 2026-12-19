@@ -4,7 +4,7 @@ const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const { spawn, execFileSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
 const RULE = SPIRIT.requireScript('spirit/testicle/test/browser/pageRules/script.js');

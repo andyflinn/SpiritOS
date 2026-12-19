@@ -3,7 +3,7 @@
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REL = 'spirit/element/statusBox/script.js';

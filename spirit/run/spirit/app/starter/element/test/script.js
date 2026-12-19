@@ -4,13 +4,13 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/app/starter/element/script.js');
 const SRC = fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8') : '';
-const MANIFEST = path.join(__dirname, '..', '..', 'manifest.json');
+const MANIFEST = path.join(spirit.runRoot, 'spirit/app/starter/manifest.json');
 
 const settle = async function () { for (let i = 0; i < 20; i++) await new Promise(function (r) { setImmediate(r); }); };
 

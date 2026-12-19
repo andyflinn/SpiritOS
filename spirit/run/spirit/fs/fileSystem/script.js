@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 function isVendored(p) { return spirit.requireScript('spirit/path/script.js').isVendored(p); }
 
-const ROOT_DIR = path.join(__dirname, '..', '..', '..');
+const ROOT_DIR = spirit.runRoot;
 
 function error(e) { console.log('ERROR: ' + e); }
 

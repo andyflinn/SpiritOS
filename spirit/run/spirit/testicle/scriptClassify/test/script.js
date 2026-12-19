@@ -9,7 +9,7 @@ const { spawn } = require('child_process');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const planter = SPIRIT.requireScript('spirit/testicle/planter/script.js').planter;
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 
 const SUBJECT = 'spirit/testicle/scriptClassify/script.js';
 const RECORD = 'spirit/app/testicle/job/publishdata/scriptRecord/script.js';

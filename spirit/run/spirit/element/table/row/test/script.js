@@ -4,7 +4,7 @@
 const S = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
@@ -21,8 +21,8 @@ test.after(function () {
   try { require('fs').rmSync(tempFolder.path('spirit/element/table/test/row'), { recursive: true, force: true }); } catch (e) {  }
 });
 
-const FILE = path.join(__dirname, '..', 'script.js');
-const SHARED = path.join(__dirname, '..', '..', 'list', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/element/table/row/script.js');
+const SHARED = path.join(spirit.runRoot, 'spirit/element/table/list/script.js');
 const AGENT = 'spirit/app/agent/script.js';
 const HOME_KEY = 'MCowBQYDK2VwAyEA+home/node+key/for+the+page/test0000000=';
 function load(file) { return PAGE_LOAD.runAsPage(file); }

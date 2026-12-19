@@ -6,7 +6,7 @@ const vm = require('vm');
 const http = require('http');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
-const RUN = path.join(__dirname, '..', '..');
+const RUN = spirit.runRoot;
 const test = require(path.join(RUN, 'spirit', 'testicle', 'testReport', 'script.js'));
 const tempFolder = spirit.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
@@ -1232,7 +1232,7 @@ test.run('on the node, spirit.verb answers the verbs of the app of the long name
   return (!!r && r.status === 200 && !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.indexOf('run') !== -1) || false;
 }, test.limit.slow, { why: 'it calls the node over HTTP' });
 test.run('spirit/node/ and spirit/event/ are gone, and each of the seven verbs has its spirit/<verb>.json', 0.2, function () {
-  const RUNP = path.resolve(__dirname, '..', '..');
+  const RUNP = spirit.runRoot;
   const gone = !fs.existsSync(path.join(RUNP, 'spirit', 'node')) && !fs.existsSync(path.join(RUNP, 'spirit', 'event'));
   return (gone && SPIRIT_VERB_NAMES.every(function (k) { return fs.existsSync(path.join(RUNP, 'spirit', k + '.json')); })) || false;
 }, test.limit.quick);

@@ -6,9 +6,9 @@ const net = require('net');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/app/testicle/job/headlessbrowser/script.js';
-const APP = path.resolve(__dirname, '..');
+const APP = path.resolve(spirit.runRoot, 'spirit/app/testicle/job/headlessbrowser');
 const WHY = { why: 'it starts and ends a real browser' };
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 delete process.env.SPIRIT_CHROME_PORT;
 
 let B = null;

@@ -3,7 +3,7 @@ function underTest(p) { return spirit.requireScript('spirit/type/string/file/scr
 const S = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const { until, findChrome, providedPage } = H;
 let test = null;

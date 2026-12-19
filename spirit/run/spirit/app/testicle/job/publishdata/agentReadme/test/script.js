@@ -5,13 +5,13 @@ const S = spirit;
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/testicle/job/publishdata/test/agentReadme/' + name + tempAsked); }
 test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/testicle/job/publishdata/test/agentReadme'), { recursive: true, force: true }); } catch (e) {  } });
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/app/testicle/job/publishdata/agentReadme/script.js');
 const TMP = ownTemp('agentReadme');
 const limits = S.requireScript('spirit/limits/script.js');
 

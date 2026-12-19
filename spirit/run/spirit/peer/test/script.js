@@ -3,11 +3,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..');
+const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const VR = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/peer/script.js');
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
 const KEY = LOADER.requireScript('spirit/type/string/ID/script.js').defaultValue();

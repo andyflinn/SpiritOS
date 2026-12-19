@@ -6,7 +6,7 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
 const SUBJECT = 'spirit/app/testicle/job/classify/script.js';
-const APP = path.resolve(__dirname, '..');
+const APP = path.resolve(spirit.runRoot, 'spirit/app/testicle/job/classify');
 const ROUTE = 'spirit/app/testicle/job/classify/test/script';
 const ROOT = tempFolder(ROUTE);
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) { } });

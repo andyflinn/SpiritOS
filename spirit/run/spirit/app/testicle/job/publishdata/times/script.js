@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const FILE = path.resolve(__dirname, '..', '..', '..', '..', '..', 'state', 'app', 'testicle', 'job', 'publishdata', 'data', 'times.json');
+const FILE = path.resolve(spirit.runRoot, 'spirit/state/app/testicle/job/publishdata/data/times.json');
 
 function number(x) { return typeof x === 'number' && isFinite(x) && x >= 0; }
 

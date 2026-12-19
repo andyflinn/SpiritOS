@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const http = require('http');
@@ -11,7 +11,7 @@ const net = require('net');
 const { sleep, until: when, scratchRelay, scratchFaceRelay, scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = LOADER.requireScript('spirit/limits/script.js');
 
-const FILES = [path.join(__dirname, '..', 'script.js'), path.join(RUN, 'spirit', 'server', 'script.js')];
+const FILES = [path.join(spirit.runRoot, 'spirit/relay/server/script.js'), path.join(RUN, 'spirit', 'server', 'script.js')];
 
 const src = FILES.map(function (f) { return fs.readFileSync(f, 'utf8'); }).join('\n');
 

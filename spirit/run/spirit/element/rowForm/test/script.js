@@ -3,13 +3,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/element/rowForm/script.js');
 const CSS = path.join(RUN, 'spirit', 'shell', 'shell.css');
-const SEARCH = path.join(__dirname, '..', '..', 'probabilitySearch.js');
+const SEARCH = path.join(spirit.runRoot, 'spirit/element/probabilitySearch.js');
 
 const near = function (a, b, t) { return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= (t || 1); };
 const clear = function (c) { return c === 'transparent' || /^rgba\(\s*0,\s*0,\s*0,\s*0\s*\)$/.test(String(c)); };

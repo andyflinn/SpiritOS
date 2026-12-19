@@ -4,7 +4,7 @@
 const path = require('path');
 const fsys = require('fs');
 
-const DEFAULT_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const DEFAULT_ROOT = path.resolve(spirit.runRoot, '..', '..');
 function appIntrinsic(root, dir) {
   const facts = appFacts(root, dir);
   return facts ? facts.intrinsic : undefined;

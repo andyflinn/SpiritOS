@@ -4,10 +4,10 @@
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const PAGE_LOAD = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/app/testicle/cognitive/job/gaps/element/script.js');
 
 test.run('it hands out create, as the page\'s loader runs it', 0.2, function () {
   const win = { Promise: Promise, console: { log: function () {} } };

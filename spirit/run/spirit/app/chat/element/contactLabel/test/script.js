@@ -6,7 +6,7 @@ const path = require('path');
 const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/app/chat/element/contactLabel/script.js');
 
 function createElement(tag) {
   const n = { tagName: tag, className: '', textContent: '', hidden: false, value: '', type: '', children: [], parentNode: null,

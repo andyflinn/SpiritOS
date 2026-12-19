@@ -56,7 +56,7 @@ function run(rootDir, args, out) {
 }
 
 if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/relay/dump/script.js')) {
-  process.exitCode = run(path.join(__dirname, '..', '..', '..'), process.argv.slice(2), console.log);
+  process.exitCode = run(spirit.runRoot, process.argv.slice(2), console.log);
 }
 
 module.exports = { run: run };

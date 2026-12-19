@@ -23,7 +23,7 @@
     if (!onNode) return onPage();
     knows = null;
     try {
-      var state = path.join(__dirname, '..', '..', '..', 'state');
+      var state = path.join(spirit.runRoot, 'spirit/state');
       var dbFile = path.join(state, 'node.db');
       if (!fs.existsSync(dbFile)) return knows;
       var own = ownOnDisc = '';

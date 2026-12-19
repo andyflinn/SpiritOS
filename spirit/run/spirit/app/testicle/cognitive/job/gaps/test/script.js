@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');

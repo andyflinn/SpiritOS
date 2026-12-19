@@ -5,10 +5,10 @@ const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const SERVER_FILE = path.join(__dirname, '..', 'script.js');
+const SERVER_FILE = path.join(spirit.runRoot, 'spirit/element/search/branch/list/script.js');
 const SERVER_SRC = fs.readFileSync(SERVER_FILE, 'utf8');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }

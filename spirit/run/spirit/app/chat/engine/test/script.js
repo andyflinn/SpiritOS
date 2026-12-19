@@ -3,13 +3,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
 const limits = SPIRIT.requireScript('spirit/limits/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/app/chat/engine/script.js');
 const ID = 'spirit.app.chat';
 
 function code(f) {

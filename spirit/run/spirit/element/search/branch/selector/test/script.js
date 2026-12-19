@@ -5,7 +5,7 @@ const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 function placedAnswer(p, w) {
@@ -17,7 +17,7 @@ function placedAnswer(p, w) {
   no.catch(function () {});
   return no;
 }
-const JS = path.join(__dirname, '..', '..', '..', '..');
+const JS = path.join(spirit.runRoot, 'spirit/element');
 const SUBJECT = 'spirit/element/search/branch/selector/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const OLD = path.join(JS, 'apiBranchSelector.js');

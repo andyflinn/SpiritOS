@@ -80,7 +80,7 @@ const native = function (c) { return !!c.sent && /\/messages$/.test(c.sent.url) 
 const answered = function (c) { const o = c.got ? parsed(c.got.body) : null; return !!c.got && c.got.status === 200 && !!o && Array.isArray(o.choices) && o.choices[0].message.content === ANSWER; };
 
 test.run('the plugin\'s script is a file of the tree, and it loads with something to say', 0.2, function () {
-  const file = require('path').join(__dirname, '..', 'script.js');
+  const file = require('path').join(spirit.runRoot, 'spirit/provider/plugin/anthropic/script.js');
   if (!require('fs').existsSync(file)) return false;
   const m = LOADER.requireScript('spirit/provider/plugin/anthropic/script.js');
   return (!!m && typeof m === 'object' && Object.keys(m).length > 0) || false;
@@ -97,7 +97,7 @@ test.run('a scratch node comes up, and a stand-in Anthropic with a row of plugin
 }, test.limit.slow, { why: 'a node is started' });
 
 test.run('effort.json beside the plugin lists the names off, low, medium, high, extraHigh and max, in that order', 0.2, function () {
-  const file = require('path').join(__dirname, '..', 'effort.json');
+  const file = require('path').join(spirit.runRoot, 'spirit/provider/plugin/anthropic/effort.json');
   const names = require('fs').existsSync(file) ? parsed(require('fs').readFileSync(file, 'utf8')) : null;
   return (Array.isArray(names) && names.join(',') === 'off,low,medium,high,extraHigh,max') || false;
 }, test.limit.quick);

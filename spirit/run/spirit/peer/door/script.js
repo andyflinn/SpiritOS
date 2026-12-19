@@ -8,7 +8,7 @@ function refusal(code, error) {
 
 const path = require('path');
 const fs = require('fs');
-const RUN_ROOT = path.join(__dirname, '..', '..', '..');
+const RUN_ROOT = spirit.runRoot;
 const S = spirit;
 const limits = S.requireScript('spirit/limits/script.js');
 const listLimiter = S.requireScript('spirit/listLimiter/script.js');

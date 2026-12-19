@@ -5,7 +5,7 @@ const path = require('path');
 
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const TYPE = /^spirit\/(?:[A-Za-z0-9]+\/)*type\/(?:[A-Za-z0-9]+\/)*script\.js$/;
-const HOME = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const HOME = spirit.runRoot;
 
 function verbIn(RUN, rel) {
   if (!/\.json$/.test(rel) || /(^|\/)(test|state)\//.test(rel) || isVendored(rel)) return null;

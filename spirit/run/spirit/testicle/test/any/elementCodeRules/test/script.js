@@ -16,7 +16,7 @@ test.run('it hands out appliesTo, its resource none, own false, its forbids and 
 }, test.limit.quick);
 
 const { execSync, execFileSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const REPO = path.resolve(RUN, '..', '..');
 const TREE_ROUTE = 'spirit/testicle/test/elementCodeRules/test/tree';
 test.after(function () { try { fs.rmSync(tempFolder.path(TREE_ROUTE), { recursive: true, force: true }); } catch (e) {  } });

@@ -4,10 +4,10 @@
 const S = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const VR = S.requireScript('spirit/testicle/verbRequest/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/app/script.js');
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
 

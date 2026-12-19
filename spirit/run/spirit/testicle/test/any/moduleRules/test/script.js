@@ -76,7 +76,7 @@ test.run('a planted script loading a tree script by a plain require is red on th
 }, test.limit.quick);
 
 const { execSync, execFileSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const REPO = path.resolve(RUN, '..', '..');
 const TREE_ROUTE = 'spirit/testicle/test/moduleRules/test/tree';
 test.after(function () { try { fs.rmSync(tempFolder.path(TREE_ROUTE), { recursive: true, force: true }); } catch (e) {  } });

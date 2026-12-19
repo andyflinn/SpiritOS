@@ -6,8 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const APP = path.join(__dirname, '..', '..');
-const code = function () { return fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); };
+const APP = path.join(spirit.runRoot, 'spirit/app/testicle/cognitive/job/gaps');
+const code = function () { return fs.readFileSync(path.join(spirit.runRoot, 'spirit/app/testicle/cognitive/job/gaps/cgi/script.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); };
 
 test.run('it serves the verbs the app declares, run and complain, and no other', 0.4, function () {
   const served = /appServer\.serve\((?:module\.exports = )?\{([\s\S]*)\}\);/.exec(code());
@@ -78,7 +78,7 @@ const standIn = function (answer, plant) {
   };
   const own = path.join(root, 'spirit', 'app', 'testicle', 'cognitive', 'job', 'gaps', 'cgi');
   const fakeRequire = function (name) { return /script\.js$/.test(name) ? {} : require(name); };
-  const source = path.join(__dirname, '..', 'script.js');
+  const source = path.join(spirit.runRoot, 'spirit/app/testicle/cognitive/job/gaps/cgi/script.js');
   const run = require('vm').compileFunction(fs.readFileSync(source, 'utf8'), ['require', 'module', '__dirname', 'spirit', 'setImmediate'], { filename: source });
   const mod = { exports: {} };
   run(fakeRequire, mod, own, spiritStub, setImmediate);

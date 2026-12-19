@@ -107,7 +107,7 @@ function ask(verb, args) {
   return Promise.race([asked, late]).then(function (r) { return r && r.status === 200 ? r : null; }, function () { return null; });
 }
 
-const NODE_STATE = path.join(__dirname, '..', '..', '..', '..', '..', 'state');
+const NODE_STATE = path.join(spirit.runRoot, 'spirit/state');
 function ownerHolds(clone) {
   let owner = '';
   let mine = '';
@@ -155,10 +155,10 @@ function closingRows(clone, since) {
 }
 
 const PATH = spirit.requireScript('spirit/path/script.js');
-const TESTICLE_DB = path.join(__dirname, '..', '..', '..', '..', '..', 'state', 'app', 'testicle', 'data', 'testicle.db');
+const TESTICLE_DB = path.join(spirit.runRoot, 'spirit/state/app/testicle/data/testicle.db');
 function newestGaps(script) {
   try {
-    const said = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', '..', '..', PATH.ownRecordOf(script)), 'utf8'));
+    const said = JSON.parse(fs.readFileSync(path.join(spirit.runRoot, PATH.ownRecordOf(script)), 'utf8'));
     return said.cognitive.gaps || [];
   } catch (e) { return []; }
 }

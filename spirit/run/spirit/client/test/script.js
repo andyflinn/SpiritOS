@@ -5,7 +5,7 @@ const S = spirit;
 const path = require('path');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 
-const D = require(path.join(__dirname, '..', 'script.js'));
+const D = require(path.join(spirit.runRoot, 'spirit/client/script.js'));
 
 const NAME = 'spirit.zzprobe';
 const PROBE = {};
@@ -226,7 +226,7 @@ function pageCopy() {
   const win = { spirit: { isBrowser: function () { return true; }, eventStream: { subscribe: function (x) { Object.assign(h, x); return function () {}; } } } };
   win.window = win;
   vm.createContext(win);
-  require(path.join(path.resolve(__dirname, '..', '..', '..'), 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js')
+  require(path.join(spirit.runRoot, 'spirit', 'script.js')).requireScript('spirit/testicle/headLessChrome/script.js')
     .pageSpirit(win.spirit, null, { window: win, real: function () { return true; } });
   let store = null;
   win.spirit.requireScript('spirit/client/script.js').then(function (d) { store = d; });
@@ -462,7 +462,7 @@ test.run("a branch's probability is handed the job and the path of the row it we
 
 const fs = require('fs');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..');
+const RUN = spirit.runRoot;
 function cacheCode(file) { let t = ''; try { t = fs.readFileSync(file, 'utf8'); } catch (e) { return ''; } return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); }
 const C = {};
 function cachesRead() {

@@ -4,7 +4,7 @@ const S = spirit;
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(RUN, 'spirit', 'app', 'testicle', 'script.js');
 const isVendored = spirit.requireScript('spirit/path/script.js').isVendored;

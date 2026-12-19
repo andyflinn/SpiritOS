@@ -8,7 +8,7 @@ const RULE = SPIRIT.requireScript('spirit/testicle/test/any/testicleScriptRules/
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/testicleScriptRules/test/script';
 const ROOT = tempFolder(ROUTE);
-const REPO = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..', '..');
+const REPO = path.resolve(spirit.runRoot, '..', '..');
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
 const git = function (side, args) { return require('child_process').execFileSync('git', args, { cwd: path.join(ROOT, side), encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'ignore'] }); };

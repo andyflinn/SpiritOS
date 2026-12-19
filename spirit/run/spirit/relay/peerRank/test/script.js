@@ -2,7 +2,7 @@
 
 
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const P = S.requireScript('spirit/relay/peerRank/script.js');

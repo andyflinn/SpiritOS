@@ -136,7 +136,7 @@ test.run('a verbs list whose every name is a verb file of that exact spelling is
 test.run('a verbs list naming DEBUG while the file is debug.json is red for the spelling test, a case slip', 0.4, async function () { return (await listVerdict('listCase')) === false; }, test.limit.quick);
 test.run('a verbs list naming a verb with no file is red for the spelling test', 0.4, async function () { return (await listVerdict('listMissing')) === false; }, test.limit.quick);
 test.run('a verbs list naming debug while the file is DEBUG.json is red for the spelling test', 0.4, async function () { return (await listVerdict('listCaseFile')) === false; }, test.limit.quick);
-test.run('on the real tree the spelling test is green: every verbs list names verb files of exactly that spelling', 0.4, async function () { return (await verdict('', LISTED, path.resolve(__dirname, '..', '..', '..', '..', '..', '..'))) === true; }, test.limit.quick);
+test.run('on the real tree the spelling test is green: every verbs list names verb files of exactly that spelling', 0.4, async function () { return (await verdict('', LISTED, spirit.runRoot)) === true; }, test.limit.quick);
 const putBranch = function (side, rel, withClient) {
   const dir = path.join(ROOT, side, 'spirit', 'run', ...rel.split('/'));
   fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
@@ -154,7 +154,7 @@ test.run('branches reached by folders that are words, a folder below a branch wi
 test.run('a branch folder with a capital, reached through folders of words, is red for the branches test', 0.4, async function () { return (await branchVerdict('brBranchCamel')) === false; }, test.limit.quick);
 test.run('a folder with a capital on the way down to a branch is red for the branches test', 0.4, async function () { return (await branchVerdict('brMiddleCamel')) === false; }, test.limit.quick);
 test.run('a folder with a script.js and no client script is no branch and is not judged by the branches test', 0.4, async function () { return (await branchVerdict('brNoClient')) === true; }, test.limit.quick);
-test.run('on the real tree every branch is reached by folders that are words', 0.4, async function () { return (await verdict('', BRANCHES, path.resolve(__dirname, '..', '..', '..', '..', '..', '..'))) === true; }, test.limit.quick);
+test.run('on the real tree every branch is reached by folders that are words', 0.4, async function () { return (await verdict('', BRANCHES, spirit.runRoot)) === true; }, test.limit.quick);
 putBranch('brDeep', 'spirit/app/testicle/job/joinStepsJob'); putBranch('brDeep', 'spirit/fs');
 putBranch('brDeepGood', 'spirit/app/testicle/job/joinsteps'); putBranch('brDeepGood', 'spirit/fs');
 test.run('a branch folder with a capital deep down a job folder is red for the branches test, the same in lower case is green', 0.4, async function () { return (await branchVerdict('brDeep')) === false && (await branchVerdict('brDeepGood')) === true; }, test.limit.quick);

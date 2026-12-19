@@ -5,7 +5,7 @@ const S = spirit;
 const fs = require('fs');
 const path = require('path');
 
-const RUN = path.join(__dirname, '..', '..', '..');
+const RUN = spirit.runRoot;
 const PATH = S.requireScript('spirit/path/script.js');
 
 function posix(p) { return String(p).split(path.sep).join('/'); }

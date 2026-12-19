@@ -4,9 +4,9 @@
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/app/desk/element/deskDetails/script.js');
 const KEY = /^[A-Z_]+$/;
 
 const S = {};

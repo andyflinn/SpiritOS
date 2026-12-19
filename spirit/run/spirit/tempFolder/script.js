@@ -6,7 +6,7 @@ const os = require('os');
 const nodePath = require('path');
 const crypto = require('crypto');
 
-const RUN = nodePath.join(__dirname, '..', '..');
+const RUN = spirit.runRoot;
 const ROUTE = /^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/;
 
 function nodeName(run) {

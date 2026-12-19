@@ -170,13 +170,13 @@ test.run('a streamed answer is collected whole, and nothing is added to the requ
   return (!!a && !('stream_options' in a.body) && !!b && b.status === 200 && b.body.indexOf('localword') !== -1 && b.finished === true) || false;
 }, test.limit.slow, { why: 'a process is started and the call goes out and back' });
 test.run('complete.json says the body\'s thinking as the type thinking, left out or given, whose members are effort and budget, and the reply\'s thinking', 0.2, function () {
-  const v = LOADER.requireScript('spirit/testicle/verbRequest/script.js').shaped(parsed(require('fs').readFileSync(require('path').join(__dirname, '..', 'complete.json'), 'utf8')));
+  const v = LOADER.requireScript('spirit/testicle/verbRequest/script.js').shaped(parsed(require('fs').readFileSync(require('path').join(spirit.runRoot, 'spirit/api/openaichat/complete.json'), 'utf8')));
   const t = v && v.request && v.request.body && v.request.body.thinking;
   const T = typeof t === 'string' && t === 'spirit/type/object/thinking/script.js?' ? LOADER.requireScript('spirit/type/object/thinking/script.js') : null;
   return (!!T && !!T.members && 'effort' in T.members && 'budget' in T.members && !!v.reply && typeof v.reply.thinking === 'string') || false;
 }, test.limit.quick);
 test.run('effort.json in the api\'s proxy folder lists the default names, off and on', 0.2, function () {
-  const file = require('path').join(__dirname, '..', 'proxy', 'effort.json');
+  const file = require('path').join(spirit.runRoot, 'spirit/api/openaichat/proxy/effort.json');
   const names = require('fs').existsSync(file) ? parsed(require('fs').readFileSync(file, 'utf8')) : null;
   return (Array.isArray(names) && names.join(',') === 'off,on') || false;
 }, test.limit.quick);

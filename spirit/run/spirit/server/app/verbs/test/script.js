@@ -4,7 +4,7 @@
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const DIR = 'spirit/server/app/verbs';
 const FIVE = ['debug', 'listener', 'remote', 'subscribe', 'unsubscribe'];

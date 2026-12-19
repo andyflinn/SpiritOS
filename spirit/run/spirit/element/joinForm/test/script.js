@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -38,7 +38,7 @@ test.after(function () {
 });
 test.run('it loads the rowForm itself', 0.2, function () {
   if (!m) return false;
-  code = fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8').replace(/\/\/.*$/gm, '');
+  code = fs.readFileSync(path.join(spirit.runRoot, 'spirit/element/joinForm/script.js'), 'utf8').replace(/\/\/.*$/gm, '');
   return (/spirit\.requireScript\(\s*['"]spirit\/element\/rowForm\/script\.js['"]/.test(code) ||
     (/function keepAnswer\(p\)[\s\S]*?spirit\.requireScript\(p\)/.test(code) && /keepAnswer\(\s*['"]spirit\/element\/rowForm\/script\.js['"]\s*\)/.test(code))) ? true : false;
 }, test.limit.quick);

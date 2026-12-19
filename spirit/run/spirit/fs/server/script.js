@@ -11,7 +11,7 @@ const FLAG_APP = spirit.isAppPath;
 const FLAG_LIVE = spirit.requireScript('spirit/fs/filter/live/script.js').live;
 
 const FS_OPS = { add: 'createFile', addDir: 'createDirectory', change: 'changeFile', unlink: 'deleteFile', unlinkDir: 'deleteDirectory' };
-const RUN_ROOT = path.join(__dirname, '..', '..', '..');
+const RUN_ROOT = spirit.runRoot;
 let fsWatching = null;
 function fsDataset() { return spirit.requireScript('spirit/fs/dataset/script.js'); }
 function fsWrite(command) {

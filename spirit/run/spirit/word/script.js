@@ -91,7 +91,7 @@
       if (!w) return null;
       if (HARD[w]) return w;
       return levels(at).some(function (rel) {
-        try { return holds(fs.readFileSync(path.join(__dirname, '..', '..', rel), 'utf8'), w); } catch (e) { return false; }
+        try { return holds(fs.readFileSync(path.join(spirit.runRoot, rel), 'utf8'), w); } catch (e) { return false; }
       }) ? w : null;
     };
     var heldBelow = function (dir, w) {
@@ -109,7 +109,7 @@
         var w = wordOf(word, typeOf());
         var rel = levels(at)[0];
         if (!w || !rel || !/^[a-z]+(\.[a-z]+)*$/.test(String(at)) || check(at, w)) return false;
-        var file = path.join(__dirname, '..', '..', rel);
+        var file = path.join(spirit.runRoot, rel);
         var dir = path.dirname(file);
         try { if (!fs.statSync(dir).isDirectory()) return false; } catch (e) { return false; }
         if (heldBelow(dir, w)) return false;

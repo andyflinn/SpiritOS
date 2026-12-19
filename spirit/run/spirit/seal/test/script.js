@@ -3,7 +3,7 @@
 
 const path = require('path');
 const crypto = require('crypto');
-const RUN = path.resolve(__dirname, '..', '..', '..');
+const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const S = SPIRIT.requireScript('spirit/seal/script.js');

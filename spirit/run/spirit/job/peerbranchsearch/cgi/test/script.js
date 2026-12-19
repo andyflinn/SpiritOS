@@ -6,7 +6,7 @@ const path = require('path');
 const http = require('http');
 const Module = require('module');
 const { spawn } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const CGI = path.join(RUN, 'spirit', 'job', 'peerbranchsearch', 'cgi', 'script.js');
 const CHILD = process.argv[2] === '--child';
 

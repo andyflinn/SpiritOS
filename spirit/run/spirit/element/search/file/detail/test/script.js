@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -11,7 +11,7 @@ const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('
 const PATH = 'spirit/script.js';
 
 let code, node, chrome, made;
-const SRC = path.join(__dirname, '..', 'script.js');
+const SRC = path.join(spirit.runRoot, 'spirit/element/search/file/detail/script.js');
 const js = function (s) { return chrome.evaluate(s); };
 const text = function () { return js('String((document.getElementById("zzDetail") || {}).innerText || "")'); };
 

@@ -7,7 +7,7 @@ const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const PLACE = 'spirit/element/cognitiveJobEditor/script.js';
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 
 const DIR = 'spirit/app/zzJobs/';
 const ALPHA = DIR + 'cognitive/job/alpha.json', BETA = DIR + 'cognitive/job/beta.json';

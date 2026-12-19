@@ -5,7 +5,7 @@ const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'script', 'script.js');
 
 function load(parts) {

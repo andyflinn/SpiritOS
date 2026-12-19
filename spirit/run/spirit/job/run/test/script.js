@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/job/run/script.js';
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/job/run/script.js');
 const NODE = process.execPath;
 
 let M = null;

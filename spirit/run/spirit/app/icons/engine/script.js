@@ -14,7 +14,7 @@ const at = argv.indexOf('--state');
 const STATE = at !== -1 ? argv[at + 1] : '';
 if (!STATE) { console.error('icons: no --state; the node that starts an app names its state folder'); process.exit(2); }
 const SET = path.join(STATE, 'iconSet.json');
-const SYSTEM = path.resolve(__dirname, '..', '..', '..', 'iconSet.json');
+const SYSTEM = path.resolve(spirit.runRoot, 'spirit/iconSet.json');
 
 function bare(g) { return String(g || '').replace(/[︎️]/g, ''); }
 function readSet() {

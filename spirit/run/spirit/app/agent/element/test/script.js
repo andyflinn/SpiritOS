@@ -5,11 +5,11 @@ const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const PAGE_LOAD = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
-const DIR = path.join(__dirname, '..', '..');
+const DIR = path.join(spirit.runRoot, 'spirit/app/agent');
 const FILE = path.join(DIR, 'element', 'script.js');
 const AGENT_BRANCH = 'spirit/app/agent/script.js';
 const TABLES = ['model', 'persona'];
@@ -380,7 +380,7 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
 
   const fs = require('fs');
   const path = require('path');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+  const RUN = spirit.runRoot;
   const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
   const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
@@ -635,10 +635,10 @@ async function tabOpens(kind, row) {
   const fs = require('fs');
   const path = require('path');
   const vm = require('vm');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+  const RUN = spirit.runRoot;
   const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
-  const FILE = path.join(__dirname, '..', 'script.js');
+  const FILE = path.join(spirit.runRoot, 'spirit/app/agent/element/script.js');
   const settle = async function () { for (let i = 0; i < 30; i++) await new Promise(function (r) { setImmediate(r); }); };
 
   const VOID = { input: 1, br: 1, img: 1, hr: 1, meta: 1, link: 1 };

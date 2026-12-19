@@ -5,7 +5,7 @@ const LOADER = spirit;
 const http = require('http');
 const path = require('path');
 const { EventEmitter } = require('events');
-const RUN = path.resolve(__dirname, '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { createEvents } = LOADER.requireScript('spirit/eventEngine/script.js');
 

@@ -15,7 +15,7 @@ function doorUrl(relayUrl) {
 
 function createPresence(opts) {
   opts = opts || {};
-  const rootDir = opts.rootDir || path.join(__dirname, '..', '..', '..');
+  const rootDir = opts.rootDir || spirit.runRoot;
   const jobs = opts.jobs;
   const openStream = opts.connectImpl || sseClient.connect;
   const pin = typeof opts.pinRelay === 'function' ? opts.pinRelay : null;

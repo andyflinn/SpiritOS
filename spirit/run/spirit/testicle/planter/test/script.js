@@ -47,7 +47,7 @@ test.run('it plants nothing outside the tree it is given', 0.4, function () {
 }, test.limit.quick);
 test.run('a process that ends without its clean-up step, even by an error, still puts its plants back', 0.6, function () {
   seed();
-  const code = "const P = require(" + JSON.stringify(path.join(__dirname, '..', 'script.js')) + "); const p = P.planter(" + JSON.stringify(TREE) + "); p.plant('kept/old.js', 'crash'); p.plant('x/y.js', 'z'); throw new Error('zz crash');";
+  const code = "const P = require(" + JSON.stringify(path.join(spirit.runRoot, 'spirit/testicle/planter/script.js')) + "); const p = P.planter(" + JSON.stringify(TREE) + "); p.plant('kept/old.js', 'crash'); p.plant('x/y.js', 'z'); throw new Error('zz crash');";
   spawnSync(process.execPath, ['-e', code], { stdio: 'ignore' });
   return (fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && !fs.existsSync(path.join(TREE, 'x'))) || false;
 }, test.limit.slow, { why: 'it runs a child process that plants and throws' });

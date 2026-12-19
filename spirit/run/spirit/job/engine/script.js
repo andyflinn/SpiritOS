@@ -243,7 +243,7 @@ function installJobs(port) {
     return !!(facts && facts.server === true) && appActive(root, dir);
   }
   const LAUNCHER = 'spirit/server/script.js';
-  const OWN_LAUNCHER = path.resolve(__dirname, '..', '..', '..', LAUNCHER);
+  const OWN_LAUNCHER = path.resolve(spirit.runRoot, LAUNCHER);
   function sameFile(a, b) { return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b; }
   function appScriptOf(args, cwd) {
     const a = args || [];
@@ -253,7 +253,7 @@ function installJobs(port) {
   function appOf(script, cwd) {
     if (typeof script !== 'string' || !/\.js$/.test(script)) return null;
     const abs = path.resolve(cwd || process.cwd(), script);
-    const root = path.resolve(__dirname, '..', '..', '..');
+    const root = spirit.runRoot;
     const rel = path.relative(root, abs).split(path.sep).join('/');
     if (!rel || rel.indexOf('..') === 0 || path.isAbsolute(rel)) return null;
     const m = /^(.+)\/(server|cgi)\/script\.js$/.exec(rel);
@@ -270,7 +270,7 @@ function installJobs(port) {
   function startJob(command, args, options) {
     options = options || {};
     const p = appOf(appScriptOf(args, options.cwd), options.cwd);
-    const own = (command === process.execPath || command === 'node') && !!p && path.relative(path.resolve(__dirname, '..', '..', '..'), p.root) === '';
+    const own = (command === process.execPath || command === 'node') && !!p && path.relative(spirit.runRoot, p.root) === '';
     if (!own) throw refused('not-a-process', 'only an app\'s own script of this node starts');
     throw refused('process-not-included', 'process not included on this node: ' + idOf(p.dir) + ' (a cgi app is run by its verb run)', idOf(p.dir));
   }

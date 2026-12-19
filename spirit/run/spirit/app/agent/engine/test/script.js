@@ -5,14 +5,14 @@ const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/agent/test/nodeAgent/' + name + tempAsked); }
 const appClient = SPIRIT.requireScript('spirit/app/adapter/script.js');
 
-const DIR = path.join(__dirname, '..', '..');
+const DIR = path.join(spirit.runRoot, 'spirit/app/agent');
 const SERVER = path.join(DIR, 'server', 'script.js');
 const CODE = path.join(DIR, 'engine', 'script.js');
 

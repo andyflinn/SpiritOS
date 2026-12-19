@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const SUBJECT = 'spirit/app/testicle/exposed/script.js';
 
 let E = null;

@@ -9,7 +9,7 @@ const test = AS_COMMAND ? SPIRIT.requireScript('spirit/testicle/testReport/scrip
 const { until, freePort, findChrome, providedPage, WAIT } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const BROWSER_JOB = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
 
-const RUN = path.join(__dirname, '..', '..', '..');
+const RUN = spirit.runRoot;
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const LOAD_MS = 3000;
 const NODE_ONLY = ['spirit/server/script.js'];

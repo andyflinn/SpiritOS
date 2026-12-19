@@ -3,13 +3,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const verbRequest = S.requireScript('spirit/testicle/verbRequest/script.js');
 const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const FRESH = fs.existsSync(path.join(__dirname, '..', 'script.js'));
-const FILE = path.join(__dirname, '..', FRESH ? 'script.js' : 'api.js');
+const FRESH = fs.existsSync(path.join(spirit.runRoot, 'spirit/app/icons/script.js'));
+const FILE = path.join(spirit.runRoot, 'spirit/app/icons', FRESH ? 'script.js' : 'api.js');
 const IFACE = FRESH ? 'spirit/app/icons/script.js' : 'spirit/app/icons/api.js';
 const COMPANION = FRESH ? 'spirit/app/icons/client/script.js' : 'spirit/app/icons/data.js';
 const ID = 'spirit.app.icons';

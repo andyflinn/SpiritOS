@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const HOME = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const HOME = path.resolve(spirit.runRoot, '..', '..');
 const AROUND = path.resolve(HOME, '..', '..');
 const NESTED = !fs.existsSync(path.join(HOME, 'lab')) && path.basename(path.dirname(HOME)) === 'node' && fs.existsSync(path.join(AROUND, 'repo'));
 const FOUND = NESTED || fs.existsSync(path.join(HOME, 'lab'));

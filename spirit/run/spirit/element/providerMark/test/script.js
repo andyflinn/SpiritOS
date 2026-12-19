@@ -2,10 +2,10 @@
 
 
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const file = path.join(__dirname, '..', 'script.js');
+const file = path.join(spirit.runRoot, 'spirit/element/providerMark/script.js');
 
 function loaded(offers, models, failing) {
   const saw = [];

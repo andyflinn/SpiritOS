@@ -5,7 +5,7 @@ const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const { spawn, execSync, spawnSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 test.run('spirit/job/engine/script.js exposes an object holding installJobs, never a bare function', 0.2, function () {
@@ -793,7 +793,7 @@ function mountPart() {
   const os = require('os');
   const path = require('path');
   const { spawn, spawnSync, execSync } = require('child_process');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+  const RUN = spirit.runRoot;
   const REPO = path.resolve(RUN, '..', '..');
   let answer, freePort, until, sleep, providedPage, findChrome;
 

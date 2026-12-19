@@ -10,7 +10,7 @@ const streamBundle = spirit.requireScript('spirit/streamBundle/script.js');
 const trafficLog = spirit.requireScript('spirit/trafficLog/script.js');
 const loaded = Object.create(null);
 
-const RUN = path.resolve(__dirname, '..', '..', '..');
+const RUN = spirit.runRoot;
 const STATE = path.join(RUN, 'spirit', 'state', 'console', 'node.json');
 const POINTER = path.join(RUN, 'spirit', 'state', 'console', 'since.json');
 const POINTER_TRIES = 100;
@@ -109,7 +109,7 @@ function served(p) {
   const dir = spirit.slashedPath(p);
   const onDisc = function () {
     try {
-      const run = path.resolve(__dirname, '..', '..', '..');
+      const run = spirit.runRoot;
       return fs.existsSync(path.join(run, ...spirit.appParts(dir).server.split('/')));
     } catch (e) { return null; }
   };

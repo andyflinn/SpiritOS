@@ -9,7 +9,7 @@ const test = S.requireScript('spirit/testicle/testReport/script.js');
 const VERB_SHAPE = S.requireScript('spirit/testicle/verbRequest/script.js');
 function shapeOf(side) { return VERB_SHAPE.shapeOf(side); }
 function shaped(j) { return VERB_SHAPE.shaped(j); }
-const FILE = fs.existsSync(path.join(__dirname, '..', 'script.js')) ? path.join(__dirname, '..', 'script.js') : path.join(__dirname, '..', 'api.js');
+const FILE = fs.existsSync(path.join(spirit.runRoot, 'spirit/app/desk/script.js')) ? path.join(spirit.runRoot, 'spirit/app/desk/script.js') : path.join(spirit.runRoot, 'spirit/app/desk/api.js');
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
 
@@ -101,7 +101,7 @@ test.run('check.add takes empty words and an empty test', 0.2, function () {
 }, test.limit.quick);
 const PRESSES = ['press.go', 'press.go.all', 'press.done', 'press.reopen', 'press.close', 'press.bring.back', 'press.abandon',
   'press.start.design', 'press.end.design', 'press.design.complete', 'press.make.current'];
-const verbFile = function (v) { try { return shaped(JSON.parse(fs.readFileSync(path.join(__dirname, '..', v + '.json'), 'utf8'))); } catch (e) { return null; } };
+const verbFile = function (v) { try { return shaped(JSON.parse(fs.readFileSync(path.join(spirit.runRoot, 'spirit/app/desk', v + '.json'), 'utf8'))); } catch (e) { return null; } };
 test.run('the eleven press verbs are listed, each a verb of its own', 0.8, function () {
   if (!W.api) return false;
   return PRESSES.every(function (v) { return W.names.indexOf(v) !== -1; }) || false;
@@ -125,8 +125,8 @@ test.run('press.start-design takes an empty id, as a start with nothing open sen
 }, test.limit.quick);
 test.run('the verb press, its file press.json and the type deskPress are gone', 0.8, function () {
   if (!W.api) return false;
-  return (W.names.indexOf('press') === -1 && !fs.existsSync(path.join(__dirname, '..', 'press.json')) &&
-    !fs.existsSync(path.join(__dirname, '..', 'type', 'string', 'deskPress', 'script.js'))) || false;
+  return (W.names.indexOf('press') === -1 && !fs.existsSync(path.join(spirit.runRoot, 'spirit/app/desk/press.json')) &&
+    !fs.existsSync(path.join(spirit.runRoot, 'spirit/app/desk/type/string/deskPress/script.js'))) || false;
 }, test.limit.quick);
 
 test.run('item.add takes a goal and a title, and blocks, the goal or item the new one blocks, left out or given', 0.2, function () {

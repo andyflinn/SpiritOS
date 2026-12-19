@@ -11,7 +11,7 @@ const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolde
 const ROUTE = 'spirit/testicle/labNodes/test/script';
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const CHECKOUT = path.resolve(RUN, '..', '..');
 const SUBJECT = 'spirit/testicle/labNodes/script.js';
 function askCopy(run) {

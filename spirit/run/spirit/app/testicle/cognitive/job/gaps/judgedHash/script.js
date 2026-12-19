@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const REAL_RUN = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
+const REAL_RUN = spirit.runRoot;
 
 function sha256(bytes) {
   return crypto.createHash('sha256').update(bytes).digest('hex');

@@ -7,7 +7,7 @@ const path = require('path');
 const http = require('http');
 const Module = require('module');
 const { spawnSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const SUBJECT = 'spirit/server/app/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const SELF_FILE = __filename;
@@ -432,7 +432,7 @@ function stateCachePart() {
   const os = require('os');
   const path = require('path');
   const { spawn, spawnSync, execSync } = require('child_process');
-  const RUN = path.resolve(__dirname, '..', '..', '..', '..');
+  const RUN = spirit.runRoot;
   const REPO = path.resolve(RUN, '..', '..');
   let until, sleep;
 

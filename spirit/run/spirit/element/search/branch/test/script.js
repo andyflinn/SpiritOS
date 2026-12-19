@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const PAGE_LOAD = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const FILE = path.join(__dirname, '..', 'script.js');
+const FILE = path.join(spirit.runRoot, 'spirit/element/search/branch/script.js');
 const FILES = 'spirit/element/search/file/script.js';
 const VERBS = 'spirit/element/search/branch/verb/script.js';
 

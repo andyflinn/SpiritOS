@@ -4,7 +4,7 @@
 const S = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = path.resolve(__dirname, '..', '..', '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = S.requireScript('spirit/limits/script.js');

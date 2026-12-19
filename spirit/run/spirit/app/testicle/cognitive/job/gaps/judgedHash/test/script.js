@@ -73,7 +73,7 @@ test.run('it hashes the files\' own bytes: the digest of the script is the sha25
   return (typeof first === 'string' && first === again && /^[0-9a-f]{64}$/.test(same)) || false;
 }, test.limit.quick);
 test.run('with no run handed it reads the real run: the real script, its test and its spec, the same hash as with the real run handed', 0.4, function () {
-  const real = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..', '..');
+  const real = spirit.runRoot;
   const rel = 'spirit/time/script.js';
   const a = judged(rel);
   const b = judged(rel, real);

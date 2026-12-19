@@ -4,7 +4,7 @@
 const LOADER = spirit;
 const path = require('path');
 const { spawnSync } = require('child_process');
-const RUN = path.resolve(__dirname, '..', '..', '..');
+const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/error/script.js';
 const FILE = path.join(RUN, SUBJECT);
