@@ -61,10 +61,10 @@ test.run('load answers what it told, to the hearer handed', 0.4, function () {
   const r = NODE_LOAD.load('spirit/fs/filter/live/script.js', function (o) { heard.push(o); });
   return (heard.length === 1 && heard[0] === r && r.err === '' && Array.isArray(r.exposed)) || false;
 }, test.limit.quick);
-test.run('for spirit/script.js it files the spirit object\'s own members beside its verbs, and no script placed on it: requireScript, runRoot and checkArgs among them, no path module, no app branch', 0.4, function () {
+test.run('for spirit/script.js it files the spirit object\'s own members beside its verbs, the spirit branch\'s client, and the names the core puts on itself on a face page, and no script placed on it: requireScript, runRoot, checkArgs, client, faceLink and faceState among them, no path module, no app branch', 0.4, async function () {
   const N = spirit.requireScript('spirit/testicle/scriptClassify/nodeLoad/script.js');
   spirit.requireScript('spirit/path/script.js');
-  const r = N.load('spirit/script.js', function () {});
+  const r = await Promise.resolve(N.load('spirit/script.js', function () {}));
   const e = (r && r.exposed) || [];
-  return (['requireScript', 'runRoot', 'checkArgs', 'callOutcome'].every(function (n) { return e.indexOf(n) !== -1; }) && e.indexOf('path') === -1 && e.indexOf('app') === -1) || false;
+  return (['requireScript', 'runRoot', 'checkArgs', 'callOutcome', 'client', 'faceLink', 'faceState'].every(function (n) { return e.indexOf(n) !== -1; }) && e.indexOf('path') === -1 && e.indexOf('app') === -1) || false;
 }, test.limit.quick);

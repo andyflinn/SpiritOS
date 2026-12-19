@@ -11,6 +11,24 @@ function ownMembers(o) {
     return true;
   });
 }
+const CORE = 'spirit/script.js';
+function selfAssigned() {
+  let src = '';
+  try { src = require('fs').readFileSync(require('path').join(SPIRIT.runRoot, CORE), 'utf8'); } catch (e) { return []; }
+  const out = [];
+  const re = /\bself\.([A-Za-z_$][\w$]*)\s*=(?!=)/g;
+  let m;
+  while ((m = re.exec(src))) if (out.indexOf(m[1]) === -1) out.push(m[1]);
+  return out;
+}
+function coreNames(face) {
+  const names = [];
+  const add = function (n) { if (names.indexOf(n) === -1) names.push(n); };
+  if (face && typeof face === 'object' && !(face instanceof Error)) Object.getOwnPropertyNames(face).forEach(add);
+  ownMembers(SPIRIT).forEach(add);
+  selfAssigned().forEach(add);
+  return names;
+}
 function load(rel, tell) {
   const say = typeof tell === 'function' ? tell : function (o) { try { parentPort.postMessage(o); } catch (e) {  } };
   let told = null;
@@ -18,8 +36,11 @@ function load(rel, tell) {
     let served = [];
     try { const A = SPIRIT.requireScript('spirit/server/app/script.js'); if (A && typeof A.serve === 'function') A.serve = function (verbs) { served = Object.keys(verbs && typeof verbs === 'object' ? verbs : {}); }; } catch (e) {  }
     const loaded = SPIRIT.requireScript(rel);
-    const names = loaded !== null && (typeof loaded === 'object' || typeof loaded === 'function') ? Object.keys(loaded) : [];
-    if (rel === 'spirit/script.js') ownMembers(SPIRIT).forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); });
+    if (rel === CORE && loaded && typeof loaded.then === 'function') {
+      return loaded.then(function (face) { return { err: '', exposed: coreNames(face) }; }, function () { return { err: '', exposed: coreNames(null) }; })
+        .then(function (r) { say(r); return r; });
+    }
+    const names = rel === CORE ? coreNames(loaded) : loaded !== null && (typeof loaded === 'object' || typeof loaded === 'function') ? Object.keys(loaded) : [];
     told = { err: '', exposed: names.concat(served.filter(function (v) { return names.indexOf(v) === -1; })) };
   } catch (e) { told = { err: String(e && e.message || e) }; }
   say(told);

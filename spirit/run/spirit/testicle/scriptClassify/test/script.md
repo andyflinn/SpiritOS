@@ -40,7 +40,7 @@ Andy: *"you did not exclude them"*: 198 scripts had no exposed row, so publishda
 
 - A script that fails to load: no file and no exposed.set, as before.
 - A page script: handed by exposed.set with the names its page load answered, as exact spirit paths (`spirit.zzclassify.pageSide.title`), once.
-- A script that is never loaded, one under a test folder: handed with an empty list, so its row is there.
+- A script that is never loaded, spirit/server/script.js or one under a test folder (the general rule modules): handed with the keys of its top `module.exports = { ... }`, read from its text without running it, so the exposed-names rule can judge a use of it (goal/G49.75: every product script filed); keys of objects nested in a value are not its own.
 - Written after cw's code, at a2002f49a: the page test is red there and the cause is not found; the other two hold.
 
 ## A digit in a folder name is a red, 0.9 (goal/G49.60)

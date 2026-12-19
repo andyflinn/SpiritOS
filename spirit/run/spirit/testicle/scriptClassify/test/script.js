@@ -41,7 +41,7 @@ PLANTED[FOLDER] = "'use strict';\nmodule.exports = { plain: 1 };\n";
 PLANTED[CAMEL] = "'use strict';\nmodule.exports = { camelCase: 1, UpperCase: 2 };\n";
 PLANTED[BUILT] = "'use strict';\nconst o = {};\n['al' + 'pha', 'be' + 'ta'].forEach(function (k) { o[k] = 1; });\nmodule.exports = o;\n";
 PLANTED[SERVED] = "'use strict';\nconst spirit = require('../../script.js');\nspirit.requireScript('spirit/server/app/script.js').serve({ 'item.get': { handler: function () { return {}; } }, 'model.add': { handler: function () { return {}; } } });\n";
-PLANTED[NEVER] = "'use strict';\nmodule.exports = { unused: 1 };\n";
+PLANTED[NEVER] = "'use strict';\nfunction later() { return 1; }\nmodule.exports = {\n  unused: 1,\n  later: later,\n  shorthand,\n  nested: { inner: 2 },\n};\nfunction shorthand() {}\nthrow new Error('never run');\n";
 PLANTED[UNHANDED] = "'use strict';\nmodule.exports = {};\n";
 const HANDED = [NODE, PAGE, BROKEN, NEVER, DIGIT, CAMEL, FOLDER, BUILT, SERVED, BOTH];
 const MARKS = path.join(require('os').tmpdir(), 'zzclassify-marks-' + process.pid);
@@ -214,9 +214,10 @@ test.run('a member whose name holds a digit is allowed (Andy: "a function is all
 test.run('a script in folders with no digit has that test verified, whatever the case of its members', 0.8, function () {
   return (digitRow(CAMEL, true) && digitRow(NODE, true) && reportedOnce(CAMEL, true)) || false;
 }, test.limit.quick);
-test.run('a script that is never loaded (one under a test folder) is handed by exposed.set with an empty list, so its row is there', 0.8, function () {
+test.run('a script that is never loaded (one under a test folder) is handed by exposed.set with the keys of its module.exports, read from its text without running it: unused, later, shorthand and nested, no inner key', 0.8, function () {
   const e = exposedOf(NEVER);
-  return (e.length === 1 && Array.isArray(e[0].exposed) && e[0].exposed.length === 0) || false;
+  const want = ['unused', 'later', 'shorthand', 'nested'].map(function (k) { return 'spirit.zzclassify.test.never.' + k; });
+  return (e.length === 1 && Array.isArray(e[0].exposed) && JSON.stringify(e[0].exposed) === JSON.stringify(want)) || false;
 }, test.limit.quick);
 
 test.run('nothing is reported for a script it was not handed', 0.4, function () {

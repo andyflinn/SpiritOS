@@ -207,6 +207,30 @@ function compiles(rel) {
   try { new (require('vm').Script)('(function (exports, require, module, __filename, __dirname) {' + src.replace(/^#!.*/, '') + '\n})', { filename: rel }); return true; }
   catch (e) { return false; }
 }
+function exportedKeys(rel) {
+  let src = '';
+  try { src = fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return []; }
+  const at = /^module\.exports\s*=\s*\{/m.exec(src);
+  if (!at) return [];
+  const keys = [];
+  const take = function (w) { if (w && keys.indexOf(w) === -1) keys.push(w); };
+  let depth = 1;
+  let quote = null;
+  let word = '';
+  let expectKey = true;
+  for (let i = at.index + at[0].length; i < src.length && depth > 0; i += 1) {
+    const c = src[i];
+    if (quote) { if (c === '\\') i += 1; else if (c === quote) quote = null; continue; }
+    if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
+    if (c === '{' || c === '(' || c === '[') { depth += 1; continue; }
+    if (c === '}' || c === ')' || c === ']') { if (depth === 1 && expectKey) take(word); depth -= 1; word = ''; continue; }
+    if (depth !== 1) continue;
+    if (/[A-Za-z0-9_$]/.test(c)) { if (expectKey) word += c; continue; }
+    if (c === ':') { if (expectKey) take(word); expectKey = false; word = ''; continue; }
+    if (c === ',') { if (expectKey) take(word); expectKey = true; word = ''; continue; }
+  }
+  return keys;
+}
 const TOOL_DOWN = 3;
 if (AS_COMMAND && typeof process.send === 'function') process.on('disconnect', function () { process.exit(TOOL_DOWN); });
 function classify(rel, broken, loaded) {
@@ -230,7 +254,7 @@ function classify(rel, broken, loaded) {
     let told = null;
     try { told = await tell(Object.assign({ script: rel }, k, namedRequires(rel))); } catch (e) { return false; }
     const names = [];
-    [node && !node.err ? node.exposed : null, page && !page.err ? page.exposed : null].forEach(function (l) { if (Array.isArray(l)) l.forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); }); });
+    [node && !node.err ? node.exposed : null, page && !page.err ? page.exposed : null, neverLoaded(rel) ? exportedKeys(rel) : null].forEach(function (l) { if (Array.isArray(l)) l.forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); }); });
     await handExposed(rel, told, names);
     return true;
   }, test.limit.long, { script: rel, why: 'it loads the script on a scratch node and a page' });
