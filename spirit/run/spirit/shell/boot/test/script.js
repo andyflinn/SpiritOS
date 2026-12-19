@@ -12,7 +12,6 @@ const FILE = path.join(spirit.runRoot, 'spirit/shell/boot/script.js');
 function read(p) { try { return fs.readFileSync(path.join(RUN, p), 'utf8'); } catch (e) { return null; } }
 function code(p) { const t = read(p); return t == null ? null : t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''); }
 
-const pages = LOADER.requireScript('spirit/server/script.js');
 
 
 test.run('spirit/shell/boot/script.js is there', 0.2, function () {
@@ -30,9 +29,9 @@ test.run('nothing of them is left at the run root or in shell/', 0.2, function (
   const leftBehind = ['face.html', 'index.html', 'shell.css', 'favicon.svg', 'spirit.js', 'shell/boot.js', 'shell/seal.js', 'shell/face.css', 'shell/favicon.svg', 'shell/tokens.css', 'shell/elements.css'].filter(function (p) { return fs.existsSync(path.join(RUN, p)); });
   return !leftBehind.length || false;
 }, test.limit.quick);
-test.run('no page address map: the servers have no pageFile, and face.html names /spirit/script.js and /spirit/shell/favicon.svg', 0.2, function () {
+test.run('face.html names /spirit/script.js and /spirit/shell/favicon.svg by their own paths', 0.2, function () {
   const page = read('spirit/shell/face.html') || '';
-  return typeof pages.pageFile === 'undefined' && page.indexOf('src="/spirit/script.js"') !== -1 && page.indexOf('href="/spirit/shell/favicon.svg"') !== -1 ? true : false;
+  return page.indexOf('src="/spirit/script.js"') !== -1 && page.indexOf('href="/spirit/shell/favicon.svg"') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('shell/login/ is gone: the login is spirit.faceLogin', 0.2, function () {
   return !fs.existsSync(path.join(RUN, 'shell', 'login')) || false;

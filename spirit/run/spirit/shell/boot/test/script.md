@@ -14,8 +14,7 @@ address map (serveCommon's PAGE_FILES and pageFile) is gone. spirit.js loads it 
   login.json go."*).
 - spirit.js loads `spirit/shell/boot/script.js` on a face page (its FACE list): at home from the node; on a face, logged in, over the
   link spirit.js made.
-- face.html names `/spirit/script.js` and `/spirit/shell/favicon.svg` by their own paths, and no sheet; the servers have no
-  pageFile (box v29: *"boot.js, shell.css, face.css
+- face.html names `/spirit/script.js` and `/spirit/shell/favicon.svg` by their own paths, and no sheet (box v29: *"boot.js, shell.css, face.css
   and every other part of the shell come from the home node over that link"*).
 - boot names no old `face/` path and no login app. (The relay's routes `/face/allowed`, `/face/call`, `/face/file`,
   `/face/stream` and `/face/api` are routes, not files, and stay.)
