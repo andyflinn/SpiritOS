@@ -62,7 +62,7 @@ test.run('the agent server starts and answers on its pipe', 0.2, async function 
   X.client = appClient.createAppClient({ rootDir: scratch });
   X.client.register('spirit.app.agent', pipe);
   const env = Object.assign({}, process.env); delete env.SPIRIT_JOB_ID;
-  const kid = X.kid = spawn(process.execPath, [SERVER, '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'pipe', 'ipc'], env: env });
+  const kid = X.kid = spawn(process.execPath, [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/agent/server/script.js', '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'pipe', 'ipc'], env: env });
   kid.stderr.resume();
   for (let i = 0; i < 180; i++) {
     await sleep(50);

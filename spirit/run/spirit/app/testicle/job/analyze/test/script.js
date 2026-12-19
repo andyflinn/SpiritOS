@@ -80,12 +80,13 @@ const WORLD = [
 
 const W = {};
 const REL = 'spirit/app/testicle/job/analyze/script.js';
+function startedAt(root) { return ['-e', 'require(' + JSON.stringify(path.join(root, 'spirit', 'script.js')) + '); require(require("path").resolve(process.argv[1]));', REL]; }
 function run(root, args) {
   const copy = path.join(root, REL);
   if (!fs.existsSync(copy) && fs.existsSync(SUBJECT)) { fs.mkdirSync(path.dirname(copy), { recursive: true }); fs.copyFileSync(SUBJECT, copy); }
   const spiritHere = path.join(root, 'spirit', 'script.js');
-  if (!fs.existsSync(spiritHere)) fs.writeFileSync(spiritHere, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ');\n');
-  const r = spawnSync(process.execPath, [copy].concat(args || []), { cwd: root, encoding: 'utf8', timeout: 60000 });
+  if (!fs.existsSync(spiritHere)) fs.writeFileSync(spiritHere, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\nmodule.exports.runRoot = " + JSON.stringify(root) + ';\n');
+  const r = spawnSync(process.execPath, startedAt(root).concat(args || []), { cwd: root, encoding: 'utf8', timeout: 60000 });
   let json = null;
   try { json = JSON.parse(r.stdout); } catch (e) { json = null; }
   return { code: r.status, out: r.stdout || '', err: r.stderr || '', json: json };
@@ -197,7 +198,7 @@ test.run('started while testicle.db is held by a write for 2 s, it waits and ans
   const db = new DatabaseSync(path.join(W.root, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db'));
   db.exec('BEGIN EXCLUSIVE');
   db.exec('UPDATE testicle SET severity = severity WHERE id = (SELECT min(id) FROM testicle)');
-  const kid = require('child_process').spawn(process.execPath, [copy], { cwd: W.root });
+  const kid = require('child_process').spawn(process.execPath, startedAt(W.root), { cwd: W.root });
   let out = '';
   kid.stdout.on('data', function (d) { out += d; });
   let closed = false;

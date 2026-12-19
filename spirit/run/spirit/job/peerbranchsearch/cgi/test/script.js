@@ -102,7 +102,7 @@ function parent() {
     fs.writeFileSync(file, JSON.stringify({ current: CHOSEN, known: [{ key: OLD, label: 'Old' }] }));
     const out = { file: file, ino: fs.statSync(file).ino, answer: null, ms: -1, left: false, held: null, seen: [] };
     if (!fs.existsSync(CGI)) return out;
-    const kid = spawn(process.execPath, [__filename, '--child', tmp, pipe], { stdio: 'ignore' });
+    const kid = spawn(process.execPath, [path.join(RUN, 'spirit', 'server', 'script.js'), '--run', 'spirit/job/peerbranchsearch/cgi/test/script.js', '--child', tmp, pipe], { stdio: 'ignore' });
     kids.push(kid);
     let code = null;
     kid.on('exit', function (c) { code = c; });

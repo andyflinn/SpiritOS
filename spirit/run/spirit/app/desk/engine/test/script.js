@@ -65,7 +65,7 @@ test.run('a scratch desk answers, and its interface names its verbs, item.get am
   fs.mkdirSync(state, { recursive: true });
   const pipe = appClient.pipePathFor(scratch, 'spirit/app/desk', process.platform);
   if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-  W.kid = spawn(process.execPath, [path.join(DESK, 'server', 'script.js'), '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  W.kid = spawn(process.execPath, [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/desk/server/script.js', '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
   const client2 = appClient.createAppClient({ rootDir: scratch });
   if (typeof client2.register === 'function') client2.register(ID, pipe);
   const ask = W.ask = function (body, caller) { return client2.ask(body, caller).then(function (r) { return r || {}; }, function () { return {}; }); };
@@ -87,7 +87,7 @@ test.run('a desk.db holding the old tables claims, agents and files has them dro
   old.close();
   const pipe = appClient.pipePathFor(scratch, 'spirit/app/desk', process.platform);
   if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-  const kid = spawn(process.execPath, [path.join(DESK, 'server', 'script.js'), '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  const kid = spawn(process.execPath, [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/desk/server/script.js', '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
   let names = [];
   const until = Date.now() + 15000;
   while (Date.now() < until) {
