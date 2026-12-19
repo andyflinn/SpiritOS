@@ -16,9 +16,9 @@ function selfAssigned() {
   let src = '';
   try { src = require('fs').readFileSync(require('path').join(SPIRIT.runRoot, CORE), 'utf8'); } catch (e) { return []; }
   const out = [];
-  const re = /\bself\.([A-Za-z_$][\w$]*)\s*=(?!=)/g;
+  const re = /\bself\.([A-Za-z_$][\w$]*)\s*=(?!=)|defineProperty\(own, '([A-Za-z_$][\w$]*)'/g;
   let m;
-  while ((m = re.exec(src))) if (out.indexOf(m[1]) === -1) out.push(m[1]);
+  while ((m = re.exec(src))) { const n = m[1] || m[2]; if (out.indexOf(n) === -1) out.push(n); }
   return out;
 }
 function coreNames(face) {
@@ -47,7 +47,7 @@ function load(rel, tell) {
   return told;
 }
 
-module.exports = { load: load, ownMembers: ownMembers };
+module.exports = { load: load, ownMembers: ownMembers, selfAssigned: selfAssigned };
 
 if (!isMainThread && spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/scriptClassify/nodeLoad/script.js') && workerData && typeof workerData.rel === 'string') {
   process.on('uncaughtException', function (e) { try { parentPort.postMessage({ err: String(e && e.message || e) }); } catch (r) {  } process.exit(0); });

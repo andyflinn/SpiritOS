@@ -254,7 +254,7 @@ function classify(rel, broken, loaded) {
     let told = null;
     try { told = await tell(Object.assign({ script: rel }, k, namedRequires(rel))); } catch (e) { return false; }
     const names = [];
-    [node && !node.err ? node.exposed : null, page && !page.err ? page.exposed : null, neverLoaded(rel) ? exportedKeys(rel) : null].forEach(function (l) { if (Array.isArray(l)) l.forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); }); });
+    [node && !node.err ? node.exposed : null, page && !page.err ? page.exposed : null, neverLoaded(rel) ? exportedKeys(rel) : rel === 'spirit/script.js' ? SPIRIT.requireScript(NODE_LOAD).selfAssigned() : null].forEach(function (l) { if (Array.isArray(l)) l.forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); }); });
     await handExposed(rel, told, names);
     return true;
   }, test.limit.long, { script: rel, why: 'it loads the script on a scratch node and a page' });

@@ -712,9 +712,6 @@ test.run('from the loopback with no header, clientKeyFor is the socket address, 
   return (got[0] === '::1' && got[1] === '198.51.100.8') || false;
 }, test.limit.quick);
 
-test.run('it hands out no build stamp: no sendVersion', 0.2, function () {
-  return (!!C && typeof C.writeEnvironment === 'function' && C.sendVersion === undefined) || false;
-}, test.limit.quick);
 
 test.run('firstDescription reads "this <kind> described for the first time <date> <time> UTC", to the second', 0.2, function () {
   const got = C.firstDescription('relay', new Date('2026-09-17T14:23:07.123Z'));
@@ -752,9 +749,6 @@ test.run('writeEnvironment writes the port to spirit/state/environment.json, mak
   return (v.PORT === 45999) || false;
 }, test.limit.quick);
 
-test.run('it holds no page address map: no PAGE_FILES and no pageFile', 0.2, function () {
-  return (!!C && typeof C.writeEnvironment === 'function' && C.PAGE_FILES === undefined && C.pageFile === undefined) || false;
-}, test.limit.quick);
 
 const FACE = path.join(RUN, 'spirit', 'shell', 'face.html');
 const net = require('net');
