@@ -75,7 +75,7 @@ const CLASSIFIER_FAKE = function (paths) {
 const RUNNERS = ['none', 'node', 'browser'].map(function (r) { return 'spirit/app/testicle/temp/spirit/testicle/run/' + r + '/script.js'; });
 const WHOLE_TITLE = 'the fakes hold the whole rule';
 const RUNNER_FAKE = function (paths, name, over) {
-  return "'use strict';\nif (require.main === module) {\n" + head(paths) +
+  return "'use strict';\nif (require('path').resolve(process.argv[1] || '') === __filename) {\n" + head(paths) +
     'const path = require(\'path\');\nconst RUN = ' + JSON.stringify(path.dirname(path.dirname(paths.spirit))) + ';\n' +
     "test.run(" + JSON.stringify('the stand-in ' + name + ' runs') + ", 0.2, function () { return true; }, test.limit.quick);\n" +
     (over ? "const judge = function (f) { return !fs.existsSync(path.join(RUN, f) + '.bad'); };\n" +
