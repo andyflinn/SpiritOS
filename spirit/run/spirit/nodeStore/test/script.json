@@ -1099,131 +1099,143 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "35f84162f076cb9d52623d45f6825aad2474e2d39d2ec179a5021fc6aba4b105",
+    "hash": "2140199d86516dfd8ca60ac52c96fec1b25dc49b609812ea104d55ad46b74b64",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453558751,
-      "executionTime": 45964,
-      "tokensIn": 60038,
-      "tokensOut": 3664
+      "startTime": 1797701654475,
+      "executionTime": 34231,
+      "tokensIn": 60015,
+      "tokensOut": 2221
     },
     "gaps": [
       {
-        "sentence": "The doc says members.byKeys and members.each are not carried over, but the script exposes both and no test calls them",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "byKeys: function (keys) { return (keys || []).map(function (k)"
-      },
-      {
-        "sentence": "The doc says lastAt() answers '' when the log is empty; the script and the test answer 0",
+        "sentence": "Doc says lastAt answers '' when empty; the script returns 0 (and the test checks 0)",
         "severity": 0.5,
         "confidence": 0.9,
         "quote": "lastAt: function () { const r = tq.lastAt.get(); return Number(r && r.at) || 0; }"
       },
       {
-        "sentence": "The doc says ms() reads an ISO string as its milliseconds; the script returns 0 for any non-number, and the test asserts 0",
-        "severity": 0.5,
+        "sentence": "Doc says replay.ms takes an ISO string as its milliseconds; the script returns 0 for any non-number, and the test checks that",
+        "severity": 0.6,
         "confidence": 0.9,
         "quote": "return typeof at === 'number' && at > 0 ? at : 0;"
       },
       {
-        "sentence": "The doc lists auth.peer and auth.relabel (relabel refusing a key with no grant); the script has neither, and no test covers them",
+        "sentence": "Doc says members.byKeys and members.each are not carried over, but both exist in the script; they are untested and undocumented",
         "severity": 0.6,
         "confidence": 0.9,
+        "quote": "byKeys: function (keys) { return (keys || []).map("
+      },
+      {
+        "sentence": "Doc names auth.peer and auth.relabel; the script has neither, and tests do not touch them",
+        "severity": 0.5,
+        "confidence": 0.85,
         "quote": "`has`, `paths` (sorted), `peer`, `all`, `knownPath`"
       },
       {
-        "sentence": "The doc says sheddable() counts rows with neither keep nor mine, and listed() is only the kept and owned; the script also exempts and lists member rows",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "WHERE keep = 0 AND mine = 0 AND member = 0"
-      },
-      {
-        "sentence": "The providers and offers keyed tables (add/get/set/del/all) are exposed and used, but the doc does not describe them and no test exercises their CRUD beyond migrations",
+        "sentence": "Providers and offers (keyedTable) are exposed and used, but are neither documented nor tested for add/get/set/del/all",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "providers: keyedTable(db, 'provider', ['icon', 'label', 'url', 'plugin', 'secrets', 'unusable', 'refuseMultipleRequests']),"
+        "confidence": 0.85,
+        "quote": "providers: keyedTable(db, 'provider', ['icon', 'label', 'url', 'plugin', 'secrets', 'unusable', 'refuseMultipleRequests'])"
       },
       {
-        "sentence": "The never-shed cap API (neverShedCount, neverShedCap, setNeverShedCap, neverShedFullWords, roomForNeverShed) is exposed, with no doc and no test; only the cap's effect is tested",
+        "sentence": "Undocumented and untested: setNeverShedCap, neverShedCap, neverShedCount, neverShedFullWords, roomForNeverShed, store.CONTACT_FLAGS, store.fileBytes, members.bytes, store.path in some paths",
         "severity": 0.5,
         "confidence": 0.8,
-        "quote": "setNeverShedCap: function (n, words) { if (Number(n) > 0)"
+        "quote": "setNeverShedCap: function (n, words) { if (Number(n) > 0) capNeverShed = Math.floor(Number(n));"
       },
       {
-        "sentence": "The doc says the store has six flags; the script has eight (relay, seated, faceable, member also), and set() accepts them all",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "the six flags (booleans only)"
-      },
-      {
-        "sentence": "spiritTime is required but never used: dead code not marked for removal",
+        "sentence": "The test for the availability check is a tautology: it returns true whether or not the store is available",
         "severity": 0.3,
-        "confidence": 0.7,
+        "confidence": 0.8,
+        "quote": "return nodeStore.available() === true || false;"
+      },
+      {
+        "sentence": "Dead code: spirit/time requireScript is loaded and never used",
+        "severity": 0.3,
+        "confidence": 0.8,
         "quote": "const spiritTime = spirit.requireScript('spirit/time/script.js');"
       },
       {
-        "sentence": "contact.byFace is exposed, with no doc and no test",
-        "severity": 0.3,
+        "sentence": "The doc says sheddable counts rows with neither keep nor mine; the script also excludes member",
+        "severity": 0.4,
         "confidence": 0.7,
-        "quote": "byFace: function (name) { return row(q.byFace.get(String(name || ''))); },"
+        "quote": "shedCount: db.prepare('SELECT COUNT(*) AS n FROM contact WHERE keep = 0 AND mine = 0 AND member = 0')"
       },
       {
-        "sentence": "The never-shed cap and face-uniqueness tests swallow the thrown error and never check that the 'contact-full' code is raised or that it is a UNIQUE error, so the refusal is sloppily tested",
+        "sentence": "The load-bearing neverShed refusal test swallows every error and never checks the 'contact-full' code, so provoking the error is sloppy",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "try { fn(); } catch (e) {  } const r = s.contact.get(k); return !r || r[flag] !== true;"
+      },
+      {
+        "sentence": "Doc lists six flags for set; the script has eight CONTACT_FLAGS (including seated, faceable, member). sweepToBytes doc does not mention member rows",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "try { fn(); } catch (e) {  } const r = s.contact.get(k);"
+        "quote": "const CONTACT_FLAGS = ['keep', 'mine', 'relay', 'ignored', 'blocked', 'seated', 'faceable', 'member'];"
       },
       {
-        "sentence": "There is no test that calls the functions with garbage arguments (queue.put(null), members.put(null), invites.add(null), bundles.add(undefined)); these throw or coerce to 'undefined' unmentioned in the doc",
-        "severity": 0.5,
+        "sentence": "The doc's opening list omits invites, members, providers and offers tables",
+        "severity": 0.3,
         "confidence": 0.6,
-        "quote": "const key = String(m.publicKey);"
-      },
-      {
-        "sentence": "The transaction test throws inside a transaction after calling auth.grant, which itself opens BEGIN: nested BEGIN throws before the intended error, so the rollback is not properly provoked; nested use of grant/bundles.del is undocumented",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "W.a.transaction(function () { W.a.contact.set('TX2', { keep: true }); W.a.auth.grant('TX2', 'p'); throw new Error('x'); });"
-      },
-      {
-        "sentence": "Members.bytes, store.fileBytes, contact.fileBytes, contact.bytes and store.CONTACT_FLAGS are exposed; members.bytes duplicates contact.bytes and store.fileBytes (including the WAL) is untested and only the cap flood uses it; none documented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "bytes: function () { return q.cacheBytes.get().n; },\n    },\n    invites"
-      },
-      {
-        "sentence": "The doc header lists the tables held but omits providers, offers, members and invites in the intro, and the entry table, WAL settings and busy_timeout",
-        "severity": 0.3,
-        "confidence": 0.5,
         "quote": "the API grants and the bundles with their entries"
       },
       {
-        "sentence": "Open's migrations (dropping an old bundle table with an id column, dropping spentSince) and the shedding of replay rows when over the cap are untested and undocumented side effects",
+        "sentence": "No test passes garbage arguments (null or objects) to queue.put, backoff.put, bundles, entries, members.put; queue.put(null) would throw a TypeError, undocumented",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (db.prepare(\"SELECT 1 FROM pragma_table_info('bundle') WHERE name = 'id'\").get()) db.exec('DROP TABLE bundle; DROP TABLE IF EXISTS branch;');"
+        "confidence": 0.6,
+        "quote": "const seq = row.seq || (q.qMaxSeq.get().n + 1);"
       },
       {
-        "sentence": "The arrivals default limit of 200 and the available()-false path (no node:sqlite) are untested and undocumented",
+        "sentence": "The face uniqueness test swallows the exception and does not check its type",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "try { s.contact.set('F2', { face: 'andy' }); } catch (e) {  }"
+      },
+      {
+        "sentence": "The 1 ms write timing test is flaky and hardware dependent, and the doc does not mark it as such",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return ms < 1 || false;"
+      },
+      {
+        "sentence": "Migration code (dropTextTrafficLog, spentSince drop, bundle id table drop) is not covered in the doc's removal marking; the bundle migration and contact_label index drop are untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "DROP TABLE bundle; DROP TABLE IF EXISTS branch;"
+      },
+      {
+        "sentence": "The doc claims sweepToBytes sheds 'ignored or blocked' after unflagged; tests only check ignored, blocked is untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ORDER BY CASE WHEN ignored = 1 OR blocked = 1 THEN 1 ELSE 0 END ASC, lastSeen ASC"
+      },
+      {
+        "sentence": "Tests 'it leaves nothing new in the run folder', 'no temp folder', 'no process' appear in facts but not in the test file and not in the doc",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc mentions only the 22 MB flood but not shedToCap's rSweep and backoff behaviour; replay sweep path inside shedToCap is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (q.rSweep.run(Date.now() - BACKLOG_MS).changes) db.exec('PRAGMA incremental_vacuum');"
+      },
+      {
+        "sentence": "The doc's claim that the 'extra' field comes back unchanged is untested for fields colliding with column names; the byHash and arrivals limit default of 200 is undocumented",
         "severity": 0.2,
         "confidence": 0.4,
         "quote": "Number(limit) || 200"
       },
       {
-        "sentence": "The timing test of 200 writes under 1 ms is machine-dependent and so flaky; its fragility is undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return ms < 1 || false;"
-      },
-      {
-        "sentence": "Facts list tests (it leaves no temp folder behind, no process behind, nothing new in the run folder) that are not in the test file, so facts and test file do not match",
+        "sentence": "Several tests (e.g. repo-scanning ones, old-db migrations, the crash child) are not documented individually; the faceLogins-by-hash instr search and walBytes are untested/undocumented",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
+        "quote": "instr(faceLogins, ?) > 0 LIMIT 1"
       }
     ]
   }
