@@ -1,107 +1,89 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "045e542e56c72fe93f88f7066f5c99be53de9d8493fe2abbfdc3cfc776460380",
+    "hash": "26156c6f54b37fa2daa9bc695a21ef4ffc86131f39075c9f331ad355879d6299",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797458016469,
-      "executionTime": 31565,
-      "tokensIn": 4367,
-      "tokensOut": 1726
+      "startTime": 1797660088091,
+      "executionTime": 29937,
+      "tokensIn": 8886,
+      "tokensOut": 1323
     },
     "gaps": [
       {
-        "sentence": "Facts is empty ({}), so no exposed functions or tests are listed and the script's tests cannot be matched against facts",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "ITS FACTS:\n{}"
+        "sentence": "The script exports statusLists and EXCEPT, which the doc does not mention (it only lists appliesTo, resource, own, forbids, checks).",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "checks: checks, statusLists: statusLists, EXCEPT: EXCEPT"
       },
       {
-        "sentence": "The check swallows a read error and returns true (green), so a missing or unreadable file passes silently; no test provokes this error path and the spec does not mention it",
+        "sentence": "The check silently passes when the file cannot be read, so a missing or unreadable file gives green; the doc and tests do not cover this.",
         "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "try { text = fs.readFileSync(path.join(tools.run, rel), 'utf8'); } catch (e) { return true; }"
+        "confidence": 0.7,
+        "quote": "catch (e) { return true; }"
       },
       {
-        "sentence": "checks() returns early without registering any test for an empty path; untested and undocumented",
+        "sentence": "No test calls the script functions with garbage arguments (null, undefined, non-string, empty path) for appliesTo, checks or statusLists.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const rel = String(scriptPath || '').replace(/\\/g, '/');"
+      },
+      {
+        "sentence": "The doc says nothing about checks returning early with no test when the path is empty; this branch is untested.",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "if (!rel) return;"
       },
       {
-        "sentence": "No test calls appliesTo, checks or statusLists with garbage arguments (null, undefined, numbers, objects, non-.js paths) even though the script coerces inputs with String()",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "String(scriptPath || '').replace(/\\/g, '/')"
-      },
-      {
-        "sentence": "statusLists is exported but not mentioned in the spec's list of what the rule hands out and is never tested directly; the spec says it hands out only { appliesTo, resource, own, forbids, checks }",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "checks: checks, statusLists: statusLists, EXCEPT: EXCEPT };"
-      },
-      {
-        "sentence": "The spec says a rule must not judge a test, but the test only checks appliesTo on a single test path; checks() is never called on a test path or an excepted face",
+        "sentence": "statusLists is exported but never tested directly; it is only reached through checks, and its return value (array of matched lists) is never asserted.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "RULE.appliesTo('spirit/element/statusBox/test/script.js') === false"
+        "quote": "function statusLists(text) {"
       },
       {
-        "sentence": "EXCEPT is exported and used by a test but not documented as part of the interface; the spec describes the exceptions only in prose",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "EXCEPT: EXCEPT"
-      },
-      {
-        "sentence": "The regex only matches flat arrays with no nested brackets, so lists nested in other arrays or spanning calls (e.g. a Set, an object, a multi-line list with an inner index) are missed; the test only covers simple spellings, though the spec says the test must break a rule that finds only one spelling",
+        "sentence": "The LIST regex does not match nested arrays or arrays containing brackets, and multi-line or template-literal/backtick spelling is not detected; the doc claims the rule finds the list in any spelling, but tests only cover single quotes and double quotes.",
         "severity": 0.6,
         "confidence": 0.5,
         "quote": "const LIST = /\\[[^\\[\\]]*\\]/g;"
       },
       {
-        "sentence": "The detection accepts only quoted words and ignores template/backtick literals; no test covers backticks, a Set, a switch, or a regex alternative as spelled lists",
-        "severity": 0.5,
+        "sentence": "A single ending word in an array, and a list of ending words with backticks or a Set/switch variant, are not tested; the 'a word in a string' non-list claim has no test.",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "m.indexOf(\"'\" + w + \"'\") !== -1 || m.indexOf('\"' + w + '\"') !== -1"
+        "quote": "A single status word compared for display, a word in a string, or an array of other words is no list."
       },
       {
-        "sentence": "The spec says the rule is red 'billed to it' and a green for running/aliveFor, but the script never checks that running or aliveFor are used; a face with no list and no running call is green too. The test labelled 'the rule says something about it' only checks that a result exists",
+        "sentence": "The doc claims appliesTo rejects a face under the monitor task, search job row and detail, but the test only checks that EXCEPT.length is 3 and each is rejected; the actual paths are not named. The doc also does not state the non-.js rejection or the Windows backslash normalization, which are untested.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!rel || !/\\.js$/.test(rel)) return false;"
+      },
+      {
+        "sentence": "The doc says the red is 'billed to it' and the checks title and severity are never verified; the test harness stub ignores severity and the time limit, and only checks ok/false, not the title text.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('a face keeps no list of a job\\'s ending words to tell whether the job is alive: the job client\\'s running and aliveFor say it', 0.6,"
+      },
+      {
+        "sentence": "The check that the rule 'asks the job client's running or aliveFor' is not enforced: green is merely absence of lists, so a face that does neither is green; the doc claim is unverified by the script.",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "return statusLists(text).length === 0;"
       },
       {
-        "sentence": "The red tests use someRed (any red), which is a loose assertion; they do not verify the title, severity or which face is billed",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const someRed = function (r) { return r !== null && r.some(function (x) { return x.ok === false; }); };"
-      },
-      {
-        "sentence": "The word-in-a-string case in the spec ('a word in a string') is not tested; the DISPLAY fixture covers single-status comparison and OTHER covers other words, but no fixture has a bracketed string containing an ending word",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "A single status word compared for display, a word in a string, or an array of other words is no list."
-      },
-      {
-        "sentence": "The appliesTo test depends on VENDORED_FOLDERS[0] and uses a single vendored folder; the fixture with a 'lib.js' under vendored is the only case, and the test returns false if no vendored entry exists. Backslash path normalization and non-.js files are not tested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const vendored = (v.VENDORED_FOLDERS || [])[0];"
-      },
-      {
-        "sentence": "The test for the module swallows a require failure and returns null, so a broken module turns into a silent null or a false instead of a clear error; the helper hides provocation of errors",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "try { return SPIRIT.requireScript('spirit/testicle/test/any/jobAliveRules/script.js'); } catch (e) { return null; }"
-      },
-      {
-        "sentence": "The test's mock tools omit the severity and time-limit behavior; the 0.6 severity and test.limit.quick passed by checks() are never asserted",
+        "sentence": "The spec says a rule must not red a test, but the tests only run appliesTo for a test path; checks itself is never called on test files, and the test's 'forbids' is only checked as an array, never its content.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "run: function (t, severity, body) { kept.push({ title: t, body: body }); }"
+        "quote": "Array.isArray(RULE.forbids)"
+      },
+      {
+        "sentence": "The test file's comment of 'a rule that reds a display comparison' is only partially tried: display with only one status word per array is not an array, and the threshold of two words is only tested with BAD_VAR.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "if (words.length >= 2) found.push(m);"
       }
     ]
   },

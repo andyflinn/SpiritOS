@@ -834,167 +834,167 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "45825e5207d969277f8f3fe36d4ee255e6b52a3fe6dae3778fa3ce598a760fd9",
+    "hash": "d4c2f957d3c26d082743301bc70468cc7bc517f3535941d91218b1212301bebf",
     "head": {
       "job": "gaps",
       "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797547030848,
-      "executionTime": 86956,
-      "tokensIn": 24945,
-      "tokensOut": 4001
+      "startTime": 1797661002404,
+      "executionTime": 86122,
+      "tokensIn": 24606,
+      "tokensOut": 3868
     },
     "gaps": [
       {
-        "sentence": "Exposed changed() has no test in this suite. The doc hands its judging to another script's test, so the listener, unsubscribe and watch-turn logic go unverified here.",
+        "sentence": "The exposed function changed() has no test in this suite. The doc hands its judging to another file's test, which facts do not show.",
         "severity": 0.8,
         "confidence": 0.9,
         "quote": "changed: function (fn) {"
       },
       {
-        "sentence": "The test sleeps on fixed timers, yet facts lists 'no test sleeps on a fixed timer' as green. Neither the doc nor facts admits this.",
+        "sentence": "Facts list four tests that do not exist in the test file.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The browser test sleeps on fixed timers. This contradicts the green 'no fixed timer' test listed in facts, and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "setTimeout(r, 3000); }); }).then"
+      },
+      {
+        "sentence": "The doc says the 'nothing below takes a reserved word' rule stays red for hard-coded words. The test skips hard-coded words, and facts report reds: 0.",
         "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "setTimeout(r, 3000); ... setTimeout(function () { r(answers); }, 1500)"
-      },
-      {
-        "sentence": "Facts lists tests that are neither in the test file nor in any general suite.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "\"it leaves no temp folder behind\" / \"it leaves no process behind\""
-      },
-      {
-        "sentence": "The doc says the page consults spirit.required.spirit.data.fs. The script actually uses the client of spirit/fs/script.js.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "the node's file list (`spirit.required.spirit.data.fs`) holds"
-      },
-      {
-        "sentence": "The doc says the 'nothing below takes a word reserved above' rule stays red for hard-coded words. The test skips hard-coded levels, so it is green (reds: 0).",
-        "severity": 0.6,
         "confidence": 0.8,
         "quote": "if (l.at === 'hard-coded') return;"
       },
       {
-        "sentence": "No test calls check or add with garbage arguments such as numbers, null, objects or a non-string path.",
+        "sentence": "No test calls check, add or changed with garbage arguments: non-strings, undefined, objects or numbers.",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "function wordOf(word, T) { try { return T && T.isValid(word) === true"
+        "quote": "String(path || '').split('.')"
       },
       {
-        "sentence": "The capital test only checks that add returns a boolean, not false. This sloppiness is undocumented, while the doc claims add answers false.",
+        "sentence": "The capital-word add test only checks that the answer is a boolean. The doc claims false, and this sloppiness is not documented.",
         "severity": 0.5,
         "confidence": 0.8,
         "quote": "typeof mixed.answers[0] === 'boolean'"
       },
       {
-        "sentence": "The doc names the test ./word.js and calls the script word.js. The files are script.js and test/script.js.",
-        "severity": 0.3,
+        "sentence": "The doc names the test as ./word.js, but the suite is test/script.js.",
+        "severity": 0.4,
         "confidence": 0.7,
         "quote": "Its test is `./word.js`."
       },
       {
         "sentence": "The claim 'reads no run://spirit/word/script.json' is verified by no test.",
-        "severity": 0.4,
+        "severity": 0.3,
         "confidence": 0.7,
         "quote": "It reads no `run://spirit/word/script.json`."
       },
       {
-        "sentence": "Page cache invalidation is untested. 'A changed word.json is seen by the next check' is tested only in node, never on a page after a stream change.",
+        "sentence": "The page cache is invalidated by a modified:size stamp, which is untested. 'A changed word.json is seen by the next check' is only shown in node.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "if (kept[rel] && kept[rel].stamp === stamp) return kept[rel].text;"
+        "quote": "String(row.modified) + ':' + String(row.size)"
       },
       {
-        "sentence": "check returns a hard-coded word for any path, even one outside spirit or one that is not words. This is undocumented and untested.",
+        "sentence": "In node, check answers synchronously, not through a promise. The doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "var check = function (at, word) {"
+      },
+      {
+        "sentence": "A path not starting with spirit has no levels, so check falls back to hard-coded words only. This is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return parts[0] === 'spirit' ? out : [];"
+      },
+      {
+        "sentence": "heldBelow skips vendored folders. This is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (!e.isDirectory() || PATH.isVendored(below)) return false;"
+      },
+      {
+        "sentence": "Adding a valid lowercase hard-coded word (refused via HARD) is never tested.",
         "severity": 0.4,
         "confidence": 0.7,
         "quote": "if (HARD[w]) return w;"
       },
       {
-        "sentence": "The non-object or invalid-JSON word.json refusal and the no-level path refusal are never provoked by a test. The doc admits this only partially.",
-        "severity": 0.4,
+        "sentence": "A writeFileSync failure throws out of add uncaught. This error is undocumented and never provoked.",
+        "severity": 0.5,
         "confidence": 0.7,
-        "quote": "try { o = JSON.parse(text); } catch (e) { return false; }"
+        "quote": "fs.writeFileSync(file, JSON.stringify(o, null, 2) + '\\n');"
       },
       {
-        "sentence": "check returns null for any path not rooted at spirit. This is undocumented and untested.",
+        "sentence": "The page-side changed() listener swallows exceptions, filters on word.json paths and races watch turns. None of this is documented or tested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (!/(^|\\/)word\\.json$/.test(String(p || ''))) return;"
+      },
+      {
+        "sentence": "The doc says the page reads the node's file list from spirit.required.spirit.data.fs. The script uses the spirit/fs/script.js client instead.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var F = b && b.client;"
+      },
+      {
+        "sentence": "The doc says no test covers a path that is not in words. The spirit.Capital test does exactly that.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "No test holds these three yet."
+      },
+      {
+        "sentence": "The claim 'A word.json is an object of word to true' is untested. No test plants a non-true value, so the o[w] === true branch is not exercised.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "o[w] === true"
+      },
+      {
+        "sentence": "The 'asked once at most' test passes when nothing is sent. It also only intercepts fetch and XHR, not a socket, and this sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "once.length <= 1"
+      },
+      {
+        "sentence": "The browser-open test returns true even when readiness fails.",
         "severity": 0.3,
         "confidence": 0.6,
-        "quote": "return parts[0] === 'spirit' ? out : [];"
+        "quote": ".catch(function () { return false; });\n  return true;"
       },
       {
-        "sentence": "In node, check answers synchronously, not through a promise. The doc implies otherwise for the page only and never states the node behavior.",
+        "sentence": "The page waits on F.watch until the file list is ready. This internal path is reachable via check, but undocumented and untested.",
         "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "check: check,"
+        "confidence": 0.5,
+        "quote": "var off = F.watch(function () {"
       },
       {
-        "sentence": "heldBelow skips vendored folders when scanning below. This is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (!e.isDirectory() || VENDORED_FOLDERS.holds(below)) return false;"
-      },
-      {
-        "sentence": "A word.json entry with a non-true value is ignored by holds. No test covers it.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "o[w] === true;"
-      },
-      {
-        "sentence": "The browser test never checks that 'other' answers null on the page. The answers it collects for that half are unused.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "asks.push(word.check(p, \"other\"));"
-      },
-      {
-        "sentence": "The page test checks check exists and add is absent, but never checks that changed is exposed.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "typeof onPage.check === 'function' && onPage.add === undefined"
-      },
-      {
-        "sentence": "Page ask/rowOf failures resolving to null are not provoked by any test.",
+        "sentence": "ask() and rowOf() map failures to null silently. A failing fs load is never provoked, and this is undocumented.",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": ".then(null, function () { return null; });"
       },
       {
-        "sentence": "add with a path holding digits or empty segments is untested, though the regex refuses it.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "!/^[a-z]+(\\.[a-z]+)*$/.test(String(at))"
-      },
-      {
-        "sentence": "The watch-turn race guard and the unwatch logic are reachable through changed() but undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (turn !== watching || !told.length || !(b && b.client)) return;"
-      },
-      {
-        "sentence": "The doc names exposures as spirit.required.spirit.word.script.*, while facts names them spirit.word.*. The naming is inconsistent.",
+        "sentence": "Facts expose spirit.word.add, but on a page add is absent. The facts and the interface mismatch.",
         "severity": 0.2,
         "confidence": 0.4,
-        "quote": "`spirit.required.spirit.word.script.check`"
+        "quote": "\"spirit.word.add\","
       },
       {
-        "sentence": "The test 'check answers a planted word while the word type is not touched' is not documented explicitly.",
+        "sentence": "The non-object or array word.json refusal is untested. The doc admits this but gives no plan.",
         "severity": 0.2,
         "confidence": 0.4,
-        "quote": "check answers a planted word while the word type is not touched"
+        "quote": "if (!o || typeof o !== 'object' || Array.isArray(o)) return false;"
       },
       {
-        "sentence": "The tree test reads the root word.json, but check's levels never read the root word.json. The doc is silent on this mismatch.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "for (var i = parts.length; i > 1; i--)"
-      },
-      {
-        "sentence": "The guard 'if (done) off();' can never fire, because done is set only inside the callback after off is assigned. The doc does not mark this dead code for removal.",
+        "sentence": "typeOf's window fallback is dead in the node branch, and the doc does not mark it.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "if (done) off();"
+        "quote": "(typeof window !== 'undefined' ? window.spirit : null)"
       }
     ]
   }

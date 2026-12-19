@@ -440,107 +440,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "abc81a1a4c9a3237b24a99935a09a8ca4357698163e7be3a18d3287e3ecae73b",
+    "hash": "5a857437e37fa85931fe42f1e47b4c0a16a58b287cae0bd8d2a1400706ec44e3",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797458479694,
-      "executionTime": 33982,
-      "tokensIn": 10560,
-      "tokensOut": 1439
+      "startTime": 1797660341905,
+      "executionTime": 37103,
+      "tokensIn": 10460,
+      "tokensOut": 2386
     },
     "gaps": [
       {
-        "sentence": "The two old probability file checks are in the script but neither tested nor documented",
+        "sentence": "The check 'under spirit/element/search/ every name is a word, and every folder sits beside its <name>.js' is in the script but not in the spec. It is also not exercised by the test file.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "test.run('under spirit/element/search/ every name is a word, and every folder sits beside its <name>.js', 0.4"
+      },
+      {
+        "sentence": "The check 'its file is not one of the three old probability files' is reachable and undocumented. No test in the test file plants a probability file to provoke it.",
         "severity": 0.6,
         "confidence": 0.85,
-        "quote": "its file is not one of the three old probability files"
+        "quote": "test.run('its file is not one of the three old probability files', 0.4"
       },
       {
-        "sentence": "The check 'its code names none of the three old probability files' is untested and undocumented",
+        "sentence": "The check 'its code names none of the three old probability files' is reachable and undocumented. It is never provoked by a planted script.",
         "severity": 0.6,
         "confidence": 0.85,
-        "quote": "its code names none of the three old probability files"
+        "quote": "test.run('its code names none of the three old probability files', 0.4"
       },
       {
-        "sentence": "Script has check 'under spirit/element/search/ every name is a word, and every folder sits beside its <name>.js' that is never exercised by the test nor documented",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "under spirit/element/search/ every name is a word, and every folder sits beside its <name>.js"
-      },
-      {
-        "sentence": "Vendored folders exemption is not documented nor tested; vendored files are skipped",
+        "sentence": "The spec claims every form is covered (each part word with Element after it or element before it). The test plants only elementRow, tableElement, tileElement and elementTable. The forms listElement, rowElement, detailElement, elementList, elementDetail and elementTile are never planted as folders or in code. The spec does not admit this sloppiness.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "!VENDORED_FOLDERS.holds(rel)"
-      },
-      {
-        "sentence": "Facts list tests (run folder, temp folder, process) not present in test file: mismatch between facts and test",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "No test calls checks with garbage arguments (nonexistent file path, non-string, missing tools); nonexisting file path silently does nothing, undocumented",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "else if (full) oneFile();"
-      },
-      {
-        "sentence": "Doc does not mention the tests 'it leaves nothing new in the run folder', 'no temp folder behind', 'no process behind' listed in facts (not in test file; mismatch facts vs test)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Doc claims 'its code names no old search part name' green-case never tested; no test shows code without old names keeps the rule",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "Code naming elementTable is red on"
-      },
-      {
-        "sentence": "The path resolution of the file (absolute, RUN-relative, REPO-relative) is not documented or tested; files outside spirit/ are skipped silently",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)])"
-      },
-      {
-        "sentence": "Doc claims form-by-form coverage (listElement, rowElement, detailElement, elementList...) but test only plants a few forms; detail and element-before forms (except elementRow, elementTable) are not tested",
-        "severity": 0.35,
-        "confidence": 0.5,
         "quote": "a part's word (list, row, detail, tile, table) with Element after it or element before it"
       },
       {
-        "sentence": "appliesTo always returns true and scriptPath is unused; undocumented; test does not check appliesTo behavior",
+        "sentence": "The exemption of vendored folders (VENDORED_FOLDERS.holds) is reachable code and is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "!VENDORED_FOLDERS.holds(r)"
+      },
+      {
+        "sentence": "The facts list tests (nothing new in run folder, no temp folder left, no process left, no fixed-timer sleeps) that do not appear in the test file. The spec does not mention them. The facts and the test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The git failure path (the catch returns false) and the empty-file-list path of the tree check are never provoked. The spec does not mention that they turn red.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "catch (e) { return false; }\n    if (!files.length) return false;"
+      },
+      {
+        "sentence": "No test calls the module with garbage arguments, such as a non-existent path, a non-string, a non-spirit path or a directory. The spec says nothing about those cases, in which `full` stays empty and no check is registered.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "else if (full) oneFile();"
+      },
+      {
+        "sentence": "appliesTo ignores its argument and always returns true. The test only checks that it is a function. The spec does not describe this behaviour. The forbids array is empty, and the test only checks that it is an array.",
         "severity": 0.3,
         "confidence": 0.45,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "Doc does not document the 'its code names no old search part name' sole planted case for forms other than elementTable (e.g. listElement in code); only one form tested",
+        "sentence": "The tree check is described as covering folders or files. The test plants only a folder rowElement, so a file named by an old part name in the git tree is never tested. The spec also does not say the git query is limited to spirit/run/spirit.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "code naming elementTable is red"
+        "quote": "git', ['ls-files', '-z', '--', 'spirit/run/spirit']"
       },
       {
-        "sentence": "The no-file tree check is only tested via a verdict helper that returns null on failure; failures in git or the harness are indistinguishable, and the swallowed catch in the script returns false silently, undocumented",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "catch (e) { return false; }"
-      },
-      {
-        "sentence": "Doc says tree rule is 'read from git' but git failure or empty tree makes the check red, undocumented; tree check only covers spirit/run/spirit",
+        "sentence": "The code check strips comments with codeOf before matching. This is not documented and no test shows that a name in a comment is ignored. A test also never plants an unreadable file.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "'ls-files', '-z', '--', 'spirit/run/spirit'"
+        "quote": "src = codeOf(fs.readFileSync(full, 'utf8'), false)"
       },
       {
-        "sentence": "Test for 'tile' folder only; 'no folder on its path' with allowed words is weak; the test only checks the file-name rule green with list.js; unused exports/forbids empty array FORBIDS_NAMES is dead/placeholder, undocumented",
+        "sentence": "The 'tile is allowed' claim is verified only for a folder, not for a file named tile.js. The file-name check for tile is untested.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "const FORBIDS_NAMES = [];"
+        "quote": "in a folder tile, green"
+      },
+      {
+        "sentence": "The facts report no exposed functions even though the module exports appliesTo, checks, resource, own and forbids. The spec and the facts disagree about what is exposed.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "\"exposed\": []"
       }
     ]
   }

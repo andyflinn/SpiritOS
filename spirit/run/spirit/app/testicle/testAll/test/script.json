@@ -672,125 +672,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ffbef919b43c3a2500e4f47ec428e7f4252ffe8473d564a58b70a3ff234156bd",
+    "hash": "905f4a42778946a1a6e2174c47ea1ea886bd24485fc336a12809d20b37854c75",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797520095134,
-      "executionTime": 31947,
-      "tokensIn": 11402,
-      "tokensOut": 1743
+      "startTime": 1797658256793,
+      "executionTime": 29325,
+      "tokensIn": 12345,
+      "tokensOut": 1509
     },
     "gaps": [
       {
-        "sentence": "Facts list tests (scratch tree, leaves nothing new in run folder, no temp folder, no process left) that are absent from the test file; the test file has a differently titled planting test and a needsWorld test absent from facts",
+        "sentence": "Plan with no script arguments (spawns testModule and groups its output by suite) is documented only in one line and is never tested; every test passes explicit scripts.",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "a scratch tree is made with a script whose own suite holds and one whose own suite fails, and no node running on it"
-      },
-      {
-        "sentence": "Behaviour 'given none, every suite of the tree' via testModule is not tested at all",
-        "severity": 0.6,
-        "confidence": 0.8,
+        "confidence": 0.7,
         "quote": "const out = spawnSync(process.execPath, [TEST_MODULE]"
       },
       {
-        "sentence": "Facts claim tests 'it leaves no temp folder behind' and 'it leaves no process behind' exist, but the test file has none; the cleanup (put back after) is not verified",
+        "sentence": "The world() startup is never tested: the @@WORLD parsing, the env vars (SPIRIT_MOUNT_BASE, SPIRIT_CHROME_PORT, SPIRIT_WORLD_ASK), the 120 s timeout fallback and the teardown are all undocumented in detail and unverified. The planted suites need no world.",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "it leaves no process behind"
+        "quote": "const m = /@@WORLD (.*)\\r?\\n/.exec(out);"
       },
       {
-        "sentence": "Spec says planted tree is 'put back after', but the test file never restores or unplants anything and no test verifies it",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "planted through spirit/testicle/planter and put back after"
-      },
-      {
-        "sentence": "Facts list 'exposed' as empty although the script exports needsWorld; the exported function is undocumented in spec apart from behaviour",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "module.exports = { needsWorld: needsWorld };"
-      },
-      {
-        "sentence": "plan throws when testModule fails; no test provokes this error path and it is undocumented",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "if (out.status !== 0) throw new Error('testModule.js failed: '"
-      },
-      {
-        "sentence": "Suite timeout (10 minutes kill) is not documented nor tested",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "const SUITE_LIMIT_MS = 10 * 60 * 1000;"
-      },
-      {
-        "sentence": "World startup wait timeout of 120 s falling back to an empty env is untested and undocumented; failed world silently continues",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "const t = setTimeout(function () { say({}); }, WORLD_WAIT_MS);"
-      },
-      {
-        "sentence": "The test never verifies that a world is actually started and handed (env vars SPIRIT_MOUNT_BASE etc.) to the suites, only needsWorld's boolean; the world() function is untested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "env.SPIRIT_MOUNT_BASE = w.base; env.SPIRIT_MOUNT_RUN = w.run;"
-      },
-      {
-        "sentence": "Plan silently filters out scripts whose suite doesn't exist; a nonexistent or garbage argument gives 0 suites and exit 0, untested and undocumented (a false green)",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "}).filter(function (r) { return fs.existsSync(path.join(RUN, r.suite)); });"
-      },
-      {
-        "sentence": "No test calls needsWorld with garbage arguments; unreadable suite returns true silently, untested and undocumented",
+        "sentence": "The needsWorld catch branch returns true on an unreadable suite; no test and no doc line covers this fallback.",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "catch (e) { return true; }"
       },
       {
-        "sentence": "Tests check only the exit code; output lines and the summary 'testAll: N suites, M failed' are neither documented nor tested",
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file, so the facts and the test file do not match; the doc doesn't mention them either.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The suite timeout (10 minutes, kill) and the 120 s world wait are neither documented nor tested.",
         "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.6,
+        "quote": "const SUITE_LIMIT_MS = 10 * 60 * 1000;"
+      },
+      {
+        "sentence": "The plan filter silently drops scripts whose own suite does not exist, and garbage or nonexistent arguments are not tested. The doc is silent on this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": ".filter(function (r) { return fs.existsSync(path.join(RUN, r.suite)); });"
+      },
+      {
+        "sentence": "The doc claims testAll fails when anything is red on a fresh checkout and runs every suite, but there is no test of the no-argument mode. A failing testModule.js (throw) and a crashed or timed-out suite counting as failed are not provoked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (out.status !== 0) throw new Error('testModule.js failed: '"
+      },
+      {
+        "sentence": "The exit-code tests only check status !== 0 and do not check the stdout summary lines ('testAll: N suites, M failed', ✅/❌ output), which are undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "console.log('testAll: ' + runs.length + ' suites, ' + failed + ' failed');"
       },
       {
-        "sentence": "Suite stdio is ignored so failures are invisible; undocumented",
+        "sentence": "The needsWorld test checks only 3 suites. The unreadable-file path and the default root (RUN) are never exercised, so this is sloppy testing and it is undocumented.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "stdio: 'ignore'"
-      },
-      {
-        "sentence": "needsWorld test is sloppy: it uses only planted and a single slider path, with the root defaulted, and the quick limit; the slider file's existence is not checked",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "M.needsWorld({ suite: 'spirit/element/slider/test/script.js' }) === true"
       },
       {
-        "sentence": "The 'npm test' regex test is loose and 0.4-weighted; spec claims fresh checkout but nothing checks it; the 'exit non-zero' test accepts any nonzero code including a crash, not distinguishing red from failure",
+        "sentence": "The doc says the suites run 'through testicle's queue', but the script just spawns node per suite sequentially. It also sets SPIRIT_NO_TESTICLE=1, which is undocumented.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "T.both.status !== null && T.both.status !== 0"
+        "quote": "{ SPIRIT_NO_TESTICLE: '1' }"
       },
       {
-        "sentence": "Doc claims 'fails when anything is red' and flag filtering (args starting with --) is undocumented and untested",
+        "sentence": "The doc says the world is a 'node and a browser'. The script only starts the headLessChrome tool with --world, and the env variables passed are undocumented. The `--` flags are filtered from the arguments, also undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "filter(function (a) { return a.indexOf('--') !== 0; })"
       },
       {
-        "sentence": "World cleanup (stdin end, 15 s wait) is undocumented and untested",
+        "sentence": "The only exposed function, needsWorld, has a test but the doc describes the behaviour only in prose, with no signature (r, root) and no mention that it is exported.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "w.kid.stdin.end()"
+        "quote": "module.exports = { needsWorld: needsWorld };"
       },
       {
-        "sentence": "Facts report one red test overall (general intrinsic app test) which the doc does not mention",
+        "sentence": "Helpers posix and rel and the spirit/run/ prefix stripping are not documented or tested directly.",
         "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "the intrinsic app has no element of its own but element.js"
+        "confidence": 0.3,
+        "quote": ".replace(/^spirit\\/run\\//, '')"
       }
     ]
   }

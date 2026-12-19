@@ -481,119 +481,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "e03c78cda54eeebd9b4824fd1fa3090b61f17eb83243432228095eed2802892a",
+    "hash": "c808860e63c5999526e2de40fbb475db1f4bc2647625480b67bd2d52abaa9c75",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797539686869,
-      "executionTime": 35559,
-      "tokensIn": 11883,
-      "tokensOut": 1904
+      "startTime": 1797660014439,
+      "executionTime": 32126,
+      "tokensIn": 11694,
+      "tokensOut": 1432
     },
     "gaps": [
       {
-        "sentence": "Test for a type with no hash member is sloppy: asserts only !== false, so null, true and errors all pass",
+        "sentence": "The test for a type with no hash member only asserts that the verdict is not false, so it also passes on true or on a thrown error. This is sloppy and undocumented.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "return (await verdict(TYPE_NONE, TYPES)) !== false;"
+        "quote": "(await verdict(TYPE_NONE, TYPES)) !== false"
       },
       {
-        "sentence": "No tests with garbage arguments (undefined/non-string scriptPath, malformed JSON, unparsable type script, array request, non-object)",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "String(scriptPath || '')"
-      },
-      {
-        "sentence": "Walk skipping rules (dot folders, 'state' folders, vendored folders) are not tested; only the test folder exclusion is. Doc mentions state and vendored but no test verifies them",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED.holds(rel)"
-      },
-      {
-        "sentence": "Doc says a test with no row is 'red', but the test harness and test treat no row as null/not judged; the claim is contradictory and not verified by a test",
+        "sentence": "The spec says a verb file with no row at all is 'not judged, which is red'. The script's test.over returns null for an empty list, and the test only checks that a null verdict is not green. Nothing verifies that the null result is red.",
         "severity": 0.5,
         "confidence": 0.5,
         "quote": "with no row at all the test is not judged, which is red"
       },
       {
-        "sentence": "Doc does not mention that when a specific file is asked, verbs/types tests apply only to that file, and an unrelated file yields no rows",
+        "sentence": "The module exposes appliesTo, which always returns true, and the spec does not say so. No test calls appliesTo with any argument, only typeof is checked.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (asked) return verbFields(asked) ? [asked] : [];"
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "The asked-file path (non-empty scriptPath) normalisation (strips ./ and spirit/run/ prefix) is undocumented and untested",
+        "sentence": "The spec says the types test covers every script.js under a folder named type. In the script, membersOf requires the module, and a load error silently returns null so the file is skipped. This is undocumented and untested for broken modules.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { delete require.cache[require.resolve(path.join(RUN, ...rel.split('/')), m = require(path.join(RUN, ...rel.split('/'))); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "No test passes garbage, such as non-string or null scriptPath values, malformed JSON, arrays or non-object roots, or a missing tools object. The script's String(scriptPath || '') coercion and its JSON parse failure paths are not exercised or documented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const asked = String(scriptPath || '').split(path.sep).join('/')"
+      },
+      {
+        "sentence": "The spec does not mention that the walk skips dot folders, state folders and test folders, nor the VENDORED_FOLDERS handling. Only a file in a test folder is tested, and no test covers state, dot or vendored folders.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": ".replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
+        "quote": "d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && !VENDORED.holds(rel)"
       },
       {
-        "sentence": "verdict() swallows exceptions and returns null, so tests expecting null (not judged) can pass when the body throws; this is undocumented sloppiness",
+        "sentence": "A request or reply given as a type path with a trailing '?' is handled by stripping the '?'. The spec mentions the path form but not the optional form, and only the reply side is tested with '?'.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "membersOf(v[side].replace(/\\?$/, ''))"
+      },
+      {
+        "sentence": "The verdict helper turns any thrown exception into null. Tests that expect null (not judged) therefore cannot tell a genuine no-row result from a crash.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "try { return await one.body(); } catch (e) { return null; }"
       },
       {
-        "sentence": "Error paths (unreadable directory, invalid JSON, a type script that throws on require, a members array) are swallowed and not provoked by tests, nor documented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "try { v = JSON.parse(fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8')); } catch (e) { return null; }"
-      },
-      {
-        "sentence": "appliesTo always returns true and its scriptPath param is unused; behaviour is untested beyond typeof and undocumented",
+        "sentence": "The spec does not document the match on the type-path regex /^spirit\\/[\\w/.-]+\\/script\\.js$/. A request string that is not a path matching it is silently ignored and never tested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+        "quote": "if (!/^spirit\\/[\\w/.-]+\\/script\\.js$/.test(rel)) return null;"
       },
       {
-        "sentence": "Doc claims a verb file is 'a json with a request or reply' but the script accepts any JSON object and only looks at hash fields; the non-verb JSON test only uses a field without request/reply",
+        "sentence": "A test file in the facts, 'it leaves nothing new in the run folder' and the other general tests, is not in the test file and is not documented. The mismatch between facts and the test file is not explained.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (!v || typeof v !== 'object') return null;"
+        "quote": "it leaves no process behind"
       },
       {
-        "sentence": "Type-named request/reply resolution (strip '?', require module, delete require cache) is mentioned only briefly; the optional '?' on a type name, a type path that fails to load, and a non-script.js path are poorly tested/documented",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "membersOf(v[side].replace(/\\?$/, ''))"
+        "sentence": "The test suite's spec line says the test plants types for the same cases as verbs. The test does not cover a type whose hash member is optional ('?') or whose member is typed in upper case in the types test.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "typeFile({ sealedHash: WORD })"
       },
       {
-        "sentence": "Facts list tests (leaves nothing in run folder, no fixed timer, no temp folder, no process) that the doc does not describe",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Doc does not state that the type tests apply only to scripts under a 'type/' folder; the doc says it, but the asked-file branch (under(asked)) is not tested for a non-type file",
+        "sentence": "The spec says nothing about the module cache being deleted and the type modules re-required in membersOf. This is a side effect reachable through the interface.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "if (asked) return under(asked) && memberFields(asked) ? [asked] : [];"
-      },
-      {
-        "sentence": "Doc says 'every script.js under a folder named type'; script's regex also matches the 'type/' folder at the start, and the test TYPE_CASE uses a nested type folder only for word; nested/deep match semantics are not stated",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "/(^|\\/)type\\//.test(rel) && /\\/script\\.js$/.test(rel)"
-      },
-      {
-        "sentence": "Doc does not mention that the test is the 0.5 severity and quick limit, nor the test.over structure; also the hex-with-? (optional) check for members of types is not tested",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "test.over('every hash member of a type is typed spirit.type.string.hex', 0.5, typeFiles"
-      },
-      {
-        "sentence": "Doc does not document the tests for request/reply naming a type being judged (the title-level tests are covered but the 'types test' clean-tree and by-type hex are only partly described); doc lacks the test of 'it says the verbs test and the types test, and no other'",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "it says the verbs test and the types test, and no other"
-      },
-      {
-        "sentence": "Doc says verbs test row semantic includes a request or reply that names a type, but a type request with a hash member only in a reply via an array is unaddressed; no test covers a type-named request containing a non-hex hash",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "o && typeof o === 'object' && !Array.isArray(o)"
+        "quote": "delete require.cache[require.resolve("
       }
     ]
   }

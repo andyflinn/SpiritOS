@@ -1178,161 +1178,143 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "5fd092286558d7e4bb5d087e75f3e17ae1e98a89d5040fd74a51b6dbfb131715",
+    "hash": "606dbe40aa9f7f075fbcc0329d2ac9548e5001d8a3035c88a7b7ed9d5291142b",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797540667766,
-      "executionTime": 36597,
-      "tokensIn": 49070,
-      "tokensOut": 2489
+      "startTime": 1797660928857,
+      "executionTime": 33280,
+      "tokensIn": 54857,
+      "tokensOut": 1974
     },
     "gaps": [
       {
-        "sentence": "The doc has no mention of test.over, an exposed function with its own judge/files semantics, per-file rows and limit handling. It exists only in the tests.",
-        "severity": 0.7,
-        "confidence": 0.85,
+        "sentence": "Doc says the title's failure words/string is thrown away and a check with limit above quick without why fails; but the doc never documents test.over, an exposed function with many tests (red rows per file, refused files, walk limit)",
+        "severity": 0.8,
+        "confidence": 0.9,
         "quote": "test.over = function (title, severity, files, judge, limitMs, opts) {"
       },
       {
-        "sentence": "The doc does not describe test.hold, test.release, test.feed or test.drained, which are exposed and untested",
+        "sentence": "Exposed test.hold, test.release, test.feed and test.drained are not documented anywhere and have no test in the test file",
         "severity": 0.7,
-        "confidence": 0.85,
+        "confidence": 0.9,
         "quote": "test.hold = function () { holds += 1; start(); };"
       },
       {
-        "sentence": "test.hold/release/feed/drained have no test at all and no doc line",
+        "sentence": "SPIRIT_TEST_LIMITS hand limits env override (handLimits) is undocumented and untested",
         "severity": 0.6,
-        "confidence": 0.75,
-        "quote": "test.feed = function (on) { fed = !!on; start(); wake(); };"
-      },
-      {
-        "sentence": "Doc says a title said a second time fails the second time. The script runs both and marks the suite as duplicate, and the test expects both to pass (✅ ✅)",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "if (seen[once]) { dupTitles[script] = true; held[script] = false; }"
-      },
-      {
-        "sentence": "The SPIRIT_TEST_LIMITS hand-limit override env var is neither documented nor tested",
-        "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.85,
         "quote": "const file = process.env.SPIRIT_TEST_LIMITS;"
       },
       {
-        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "Doc says test titles are constrained by the description rule and at 129 bytes the test fails, printed whole. The script's cutTitle truncates at 128 bytes and the test says a 129-byte title is cut and run, which contradicts the doc",
-        "severity": 0.6,
-        "confidence": 0.65,
-        "quote": "function cutTitle(title) {"
-      },
-      {
-        "sentence": "test.forScript is exposed but the doc only mentions opts.script; forScript is used by tests but undocumented",
+        "sentence": "SPIRIT_NO_TESTICLE=1 documented but no test sets it",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "test.forScript = function (script, fn) {"
-      },
-      {
-        "sentence": "The SPIRIT_NO_TESTICLE=1 claim in the doc is not verified by any test",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.8,
         "quote": "let nowhere = process.env.SPIRIT_NO_TESTICLE === '1';"
       },
       {
-        "sentence": "The doc says that once the node is found unreachable the later reports are not sent. No test verifies the ECONNREFUSED/no-node short-circuit or the retry. lostReports with exit 1 is also undocumented and untested",
+        "sentence": "Test facts lists tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') absent from the test file; mismatch",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "report(s) to testicle were refused and are lost, the first:"
+        "confidence": 0.8,
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The counter, successCount, failureCount, startTest and reportSuccessFailureCount are exposed but undocumented; startTest is never tested directly",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "startTest: function (suite) {"
+        "sentence": "Exposed test.forScript is not documented (the doc only mentions opts.script) and only used indirectly in probes; no direct test",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "test.forScript = function (script, fn) {"
       },
       {
-        "sentence": "The test.over feature and the per-file takesRow filtering (vendored, state, .git, own tests) are undocumented and partly untested (vendored, state and .git branches)",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "if (r.split('/').some(function (part) { return part === 'state' || part === 'app-state' || part === '.git'; })) return false;"
+        "sentence": "Doc says a title said a second time fails the second time, but the script runs both and marks the suite red with reason duplicate; the test expects both ✅. Doc mismatches script and test",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "A title said a second time in one suite fails the second time"
       },
       {
-        "sentence": "No test calls the exposed functions with garbage arguments (non-function body, non-string title, NaN severity, non-function after)",
+        "sentence": "Doc says titles beyond 128 bytes fail and are printed whole; the script cuts them to 128 bytes and runs them",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function cutTitle(title) {"
+      },
+      {
+        "sentence": "Lost reports message and exit code 1 when reports refused, undocumented and untested",
         "severity": 0.5,
-        "confidence": 0.55,
+        "confidence": 0.7,
+        "quote": "report(s) to testicle were refused and are lost"
+      },
+      {
+        "sentence": "Doc claims type loading at load (warm) so page windows do not break reports; no test verifies this",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "(function warm() {"
+      },
+      {
+        "sentence": "No test passes garbage arguments (non-function body, non-string title, non-number severity, bad opts) to test.run/over/after/waits",
+        "severity": 0.5,
+        "confidence": 0.7,
         "quote": "typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function'"
       },
       {
-        "sentence": "The doc says the string a failing body returns is printed nowhere, but no test returns a string. Only true, false, throw, reject and hang are tried",
+        "sentence": "Exposed counter, successCount, failureCount, startTest and reportSuccessFailureCount are not documented as API and not directly tested",
         "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "returning a string or false fails, its title printed with ❌.\n  The string is printed nowhere."
+        "confidence": 0.6,
+        "quote": "startTest: function (suite) {"
       },
       {
-        "sentence": "The doc says nothing about the reasons hung/crashed set on suite.set, tested only for duplicate",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "reasonOf[script] = (v.hung || reasonOf[script] === 'hung') ? 'hung' : 'crashed';"
-      },
-      {
-        "sentence": "The test.waits claim (50 s cap, clock stops) is only partly tested. The WAIT_MAX_MS cap has no test and test.waits is not in the Call section",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const late = ownTimeout(hung, WAIT_MAX_MS);"
-      },
-      {
-        "sentence": "The preload (warm) in the doc is not verified by a direct test; its swallowed catch hides failures",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "} catch (e) {  }\n}());"
-      },
-      {
-        "sentence": "The tests 'a fake node...' and 'a checkout with no node runs the probe suite' return true unconditionally, a sloppy assertion",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "W.quiet = await runSuite(W.quietTree.run, 'probe/test/probe.js');\n  return true;"
-      },
-      {
-        "sentence": "The sloppy test 'a title of 128 bytes passes, and 129...' and 'an empty title fails' only check for a ❌ mark with no ✅, a weak assertion that accepts any other ❌",
-        "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "return (marks.indexOf('❌') !== -1 && marks.indexOf('✅') === -1) || false;"
-      },
-      {
-        "sentence": "Doc says a failed send is retried up to three times; the script tries once and then retries twice (once().catch(again).catch(again)), so three attempts in total, not up to three retries",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "Doc says the retry is up to three times, a second apart; the script tries once plus two retries and no test verifies retries",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "return once().catch(again).catch(again)"
       },
       {
-        "sentence": "The test says a severity out of range fails, but the severity assigned to the report and non-numeric or missing severity are not tested. Only the 2 case is covered",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "test.run('a severity out of range', 2,"
+        "sentence": "Doc claims unreachable node stops later reports; no test for ECONNREFUSED vs other-cause retry, only a no-port tree",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function unreachable(e) { return !!e && (e.code === 'no-node'"
       },
       {
-        "sentence": "The sleep-row test titles in the facts list differ from the test titles; the doc's claim that the first send waits 2 s and others 5 ms (LANDING) is not directly tested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const FIRST_LANDING_MS = 2000;"
+        "sentence": "The test.waits behavior (50 s max) is documented but the 50 s cap is untested; the failure when wait times out is not tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const WAIT_MAX_MS = 50000;"
       },
       {
-        "sentence": "Doc says exit is 1 when a test failed, but the script also exits 1 when reports are lost, and the doc says the process is ended 'then'; REPORTS_AHEAD backpressure is undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (reportsOut > REPORTS_AHEAD) await reportChain;"
+        "sentence": "Test.over with non-function judge or the opts.module stderr output and opts.why trimming are undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (t.module) process.stderr.write("
       },
       {
-        "sentence": "The doc does not describe the SCRIPT-derivation logic for general tests (plain args, --test) beyond one line; an absolute or missing argument path fallback is untested",
+        "sentence": "The 'needed' note (passes but past limit) is undocumented; the test only checks the absence of it",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "t.needed = 'needed ' + t.tookMs"
+      },
+      {
+        "sentence": "Doc says --test is documented but non-matching title (lastOf returns -1 so nothing runs) is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "queue.map(function (t) { return t.title; }).indexOf(ONLY)"
+      },
+      {
+        "sentence": "The sleep-detection wrapper of global.setTimeout is monkey-patching global; undocumented side effect; stderr output untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return String(PLAIN_ARGS[0]);"
+        "quote": "global.setTimeout = function (fn, ms) {"
+      },
+      {
+        "sentence": "Doc says the exit code is 1 on test failure and reports ✅/❌ only; script also adds the reporter's own sleep row and counts, which are tested loosely with hard-coded counts ✅:5 ❌:8",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "/✅:5\\s+❌:8/"
+      },
+      {
+        "sentence": "Doc says 'its one test is ./script.js' while the test file path/ named test is under test/; also doc says the title says 'testicle.testicle.result' while the facts expose 'testicle.result'",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its one test is `./script.js`."
       }
     ]
   }

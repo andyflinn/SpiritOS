@@ -456,101 +456,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b332f32867960b137eb5abe6bf31183d1fa4c4a904930e323e40c821bee1e291",
+    "hash": "bac504d2297478e6b513f8b910eec3dcf9d4ae99ae5cbae6ddd5852d3cc7f729",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797457401700,
-      "executionTime": 42111,
-      "tokensIn": 10316,
-      "tokensOut": 2969
+      "startTime": 1797659502309,
+      "executionTime": 32633,
+      "tokensIn": 10209,
+      "tokensOut": 1455
     },
     "gaps": [
       {
-        "sentence": "hasComment is exported by the script, but the doc lists the exports as { appliesTo, resource, forbids, checks, own } only. The export is undocumented.",
+        "sentence": "The module exports hasComment, but the doc never mentions it. Tests only reach it through checks.",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.6,
         "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, hasComment: hasComment };"
       },
       {
-        "sentence": "appliesTo also rejects empty paths, non-.js files and any test/script.js. The doc only mentions vendored files, and no test covers these branches.",
+        "sentence": "The doc does not say that appliesTo also rejects non-.js paths and the test/script.js files of any folder. The test covers neither case.",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.6,
         "quote": "if (!rel || !/\\.js$/.test(rel)) return false;\n  if (/(^|\\/)test\\/script\\.js$/.test(rel)) return false;"
       },
       {
-        "sentence": "hasComment is exported and reachable, but no test calls it directly. The export-shape test never checks for it, and the comment scanner is only exercised indirectly through the planted files.",
+        "sentence": "The hand-rolled tokenizer has regex-vs-division heuristics, template nesting, and keyword handling. The tests cover only one tricky sample. Division, nested templates, regex classes, escaped quotes, and a keyword before a regex are untested, and the doc is silent about the limits.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const regexAllowed = function () {"
+      },
+      {
+        "sentence": "No test calls the rule with garbage arguments such as undefined, null, non-string or empty paths, or hasComment with non-strings. The String() coercion paths are unexercised and undocumented.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "typeof RULE.checks === 'function') || false;"
+        "quote": "const rel = String(scriptPath || '').replace(/\\\\/g, '/');\n  if (!rel) return;"
       },
       {
-        "sentence": "An unreadable or missing script is silently treated as green (text === null passes). This behaviour is undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "return text === null || !hasComment(text);"
-      },
-      {
-        "sentence": "checks returns silently for an empty path and registers no test. This is undocumented and untested, and no test calls it with garbage arguments such as null, undefined or a non-string.",
+        "sentence": "Nothing tests the claim that appliesTo says no to a vendored file beyond one first-folder example. Non-js, test/script.js and empty paths are untested.",
         "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "RULE.appliesTo(vendored + '/lib.js') === false"
+      },
+      {
+        "sentence": "The checks branch for an empty scriptPath, which returns without registering any test, is neither documented nor tested.",
+        "severity": 0.3,
         "confidence": 0.5,
         "quote": "if (!rel) return;"
       },
       {
-        "sentence": "The test title says the comment is 'billed to the production script handed', but the test only checks that some check is red. It does not verify the title, the attribution or which file was judged. The doc claim about billing is therefore not verified.",
+        "sentence": "A missing or unreadable script file counts as green (text === null), and the doc does not state this. The behaviour is untested.",
         "severity": 0.4,
         "confidence": 0.5,
+        "quote": "return text === null || !hasComment(text);"
+      },
+      {
+        "sentence": "The tests only inspect the red/green result and do not verify the titles or the severity 0.5. The spec says a red is billed to the script, but the tests do not check that the title is attributed correctly. The 'billed to the production script' claim is asserted only through someRed.",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "return someRed(await said(LINE_IN_TEST));"
       },
       {
-        "sentence": "The scanner is a heuristic about when a / starts a regex, based on the previous token. Cases such as division after ) or ], a regex after a keyword, a / inside a regex class, escaped quotes, multi-line or nested templates and a comment inside ${} are untested. The sloppiness is not documented.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "if (last === 'w') return KEYWORDS.indexOf(word) !== -1;\n    return false;"
-      },
-      {
-        "sentence": "The test file has no garbage-argument tests. hasComment is never given null, undefined, a number or an unterminated string or template, and appliesTo is never given non-strings.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const text = String(src);"
-      },
-      {
-        "sentence": "The variable inTemplate is assigned but never read, so it is dead code. The doc does not mark it for removal.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "let inTemplate = false;"
-      },
-      {
-        "sentence": "The doc says a comment in the test/script.js is red 'line, block or trailing', but the test only plants a line comment and a block comment in the test file. A trailing comment in test/script.js is untested.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const LINE_IN_TEST = make('lineTest', CLEAN, \"'use strict';\\n// a comment of the test\\nmodule.exports = 1;\\n\");"
-      },
-      {
-        "sentence": "The doc does not say that the test/script.js check only exists when that file is present. It also does not name the two registered titles, 'no comment in the script' and 'no comment in its test/script.js'. The 'no test file' case is only tested for green.",
+        "sentence": "The test reads the 'own' test file only when it exists and is skipped otherwise. A read failure from an unreadable test file is untested and undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "if (read(tools.run, own) !== null) {"
       },
       {
-        "sentence": "The 'tricky' string test is a single positive fixture and covers only a few cases. There is no test where a real comment sits next to a string, or after a regex or template containing //, so a scanner that stops early would still pass.",
+        "sentence": "The test titled 'its resource none, own false, its forbids' checks only that forbids is an array, not that it is empty. The doc does not say what forbids holds.",
         "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Array.isArray(RULE.forbids)"
+      },
+      {
+        "sentence": "The tricky fixture does not cover a /* inside a regex, a string with an escaped quote, or a nested template, and the tests do not isolate which construct is handled. A single combined fixture is sloppy: it passes if any one of them is correct.",
+        "severity": 0.4,
         "confidence": 0.4,
         "quote": "const TRICKY = \"'use strict';\\nconst url = 'http://example.org/a';"
       },
       {
-        "sentence": "The test stub ignores severity and the over, hold and release paths. The 'test.over' branch of the stub is never used by the script, so it is dead scaffolding. Only the quick-limit run is simulated, and the real reporter is never exercised.",
-        "severity": 0.2,
+        "sentence": "The quoted() helper and the tokenizer have unreachable or odd paths, such as unterminated strings and numbers with dots followed by a regex. These are untested and undocumented.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "over: function (t, severity, files, judge) { kept.push({ title: t, over: files, judge: judge }); }"
+        "quote": "while (i < n && text[i] !== q && text[i] !== '\\n')"
       },
       {
-        "sentence": "The facts list three tests (leaves nothing new in the run folder, no temp folder, no process behind) that are not in the test file and not in the doc. They come from the general harness and are not documented as such.",
+        "sentence": "The test stub T tolerates test.over and forScript, which the script never uses. The tests also never run the real reporter, so test.limit.quick behaviour is mocked.",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "\"title\": \"it leaves no process behind\""
+        "confidence": 0.2,
+        "quote": "over: function (t, severity, files, judge)"
       }
     ]
   }

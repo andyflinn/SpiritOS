@@ -1,0 +1,108 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "1f5f2c912fdbadfd1ccec0cc171cc61b3305793aea2d8dc84af25c57c4338c7a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797658952541,
+      "executionTime": 40841,
+      "tokensIn": 7428,
+      "tokensOut": 3260
+    },
+    "gaps": [
+      {
+        "sentence": "The facts file is empty ({}), so it lists no exposed functions or tests. It cannot be reconciled with the 16 tests in the test file.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "No test passes garbage arguments (numbers, objects, undefined, non-.js names) to the path functions. Only null and '' are tried, and only on isVendored and inRun.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "!P.isVendored('') && !P.isVendored(null) || false"
+      },
+      {
+        "sentence": "The STATE_FOLDERS export is neither documented by name nor tested for its content or for being frozen. The same holds for the frozen state of TOOLS and SPECIAL.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "STATE_FOLDERS: Object.freeze(STATE_FOLDERS.slice()),"
+      },
+      {
+        "sentence": "The vendored folder spirit/element/codeMirror is never tested. Only markdownIt, chokidar and readdirp are. The spirit/element/codeEditor negative is a look-alike for codeMirror, not a positive case.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "'spirit/element/codeMirror'"
+      },
+      {
+        "sentence": "The testModule tool is never checked by isTool, although the doc and the test title both claim it as a tool. The TOOLS and SPECIAL arrays are not tested either.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "P.isTool('spirit/testicle/testReport/script.js') && P.isTool('spirit/testicle/headLessChrome/script.js')"
+      },
+      {
+        "sentence": "The runner regex accepts any kind name, so run/foo/script.js is a runner. The doc and the test title say only none, node and browser, and no test provokes an unknown kind.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "spirit\\/testicle\\/run\\/([^/]+)\\/script\\.js$/"
+      },
+      {
+        "sentence": "The claim that the module needs no fs and loads in node and in a page is only checked by a regex for 'require(' in the source plus one isProduction call. Page loading is not tested, and neither is the claim that it is not part of spirit/script.js.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return !/require\\(/.test(src) && P.isProduction('spirit/nowhere/nothing.js') || false;"
+      },
+      {
+        "sentence": "Each test chains many assertions with && and ends in '|| false'. A failure does not say which case broke, and the pattern is sloppy. The doc does not mention this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "&& !P.isVendored(null) || false;"
+      },
+      {
+        "sentence": "isSuite does not require .js, so test/x.json or test/x.md count as suites. This is undocumented and untested, and it overlaps with isTestState.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function isSuite(p) { var s = segments(p); return s.length > 1 && s[s.length - 2] === 'test'; }"
+      },
+      {
+        "sentence": "isTestState matches only a json directly in a test folder, not deeper. The test has no deeper json negative, and the doc only says 'a .json in a test folder'.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var TEST_STATE = /(^|\\/)test\\/[^/]+\\.json$/;"
+      },
+      {
+        "sentence": "The own-file conversions (ownTestOf, fileOfOwnTest, ownDocOf, fileOfOwnRecord) are untested and undocumented for edge input. These include a bare filename, a path not in a test folder, and a name without the .js or .json extension, which silently give odd results.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "return s.slice(0, -2).concat([s[s.length - 1]]).join('/');"
+      },
+      {
+        "sentence": "isProduction does not check inRun, unlike isScript. Absolute or out-of-run .js paths count as production. This is undocumented and untested.",
+        "severity": 0.35,
+        "confidence": 0.35,
+        "quote": "return /\\.js$/.test(s) && !isUnderTest(s) && !isVendored(s) && !inStateFolder(s) && !isRunner(s)"
+      },
+      {
+        "sentence": "isVendored also returns true for the vendored folder path itself (no file), and a stand-in prefix is recognised only at the start of the path. Neither behaviour is documented or tested.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "var s = '/' + slashed(p) + '/';"
+      },
+      {
+        "sentence": "isStateFolder is tested for 'state' and '.git' only. 'app-state' is not tested directly, and the STATE_FOLDERS contents are not checked.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "P.isStateFolder('state') && P.isStateFolder('.git') && !P.isStateFolder('stateful')"
+      },
+      {
+        "sentence": "The doc claims a change here re-tests only its callers. No test or script code verifies this, and it is a process claim.",
+        "severity": 0.15,
+        "confidence": 0.3,
+        "quote": "a change here re-tests only its callers, not every script"
+      }
+    ]
+  }
+}

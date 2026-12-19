@@ -557,53 +557,161 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "592ad9d55712607134911a2a7d78ef18fe091266006fd8724d0b0cb9596a8796",
+    "hash": "93a2a7619215c24f4b0cdcf6bca878a8b0f88a099ce865e9ddcadfb59cf2a3eb",
     "head": {
       "job": "gaps",
-      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
-      "provider": "Unsloth Studio",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797540157162,
-      "executionTime": 285891,
-      "tokensIn": 14888,
-      "tokensOut": 14812
+      "startTime": 1797660696593,
+      "executionTime": 90814,
+      "tokensIn": 18138,
+      "tokensOut": 3981
     },
     "gaps": [
       {
-        "sentence": "the tests listed in facts are not all found in the test file",
-        "severity": 0.9,
-        "confidence": 1,
-        "quote": "\"it leaves nothing new in the run folder\""
+        "sentence": "The doc says test one is red on the tree as it stands. The test only checks a planted temp tree, and facts list this test as green on the real tree.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "On the tree as it stands it is red."
       },
       {
-        "sentence": "the facts list zero exposed items but the script exposes five",
+        "sentence": "The doc says the owner test is red on the real tree because of the bundle verbs. No test checks the real tree, and facts show the general owner test green.",
         "severity": 0.8,
-        "confidence": 1,
+        "confidence": 0.8,
+        "quote": "On the tree as it stands it is red (the bundle verbs)."
+      },
+      {
+        "sentence": "The git grep half of the gone test (\"any tracked file names its path\") is never provoked. On a planted tree that is not a git repo, or with no git installed, the error is swallowed and the test passes. This sloppiness is undocumented.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "catch (e) { hits = String((e && e.stdout) || ''); }"
+      },
+      {
+        "sentence": "Facts list tests that appear neither in the test file nor in the generalTests lists.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "No test calls checks or appliesTo with garbage arguments (null, a number, missing tools).",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "const asked = String(scriptPath || '')"
+      },
+      {
+        "sentence": "Normalization of the asked path (separator conversion, stripping ./ and spirit/run/) is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": ".replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
+      },
+      {
+        "sentence": "The verb-file walk skips lab folders and dot folders. The doc does not say so and no test covers it.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "d.name.charAt(0) !== '.' && d.name !== 'lab'"
+      },
+      {
+        "sentence": "Vendored-folder exclusion is claimed for every rule but no test plants a vendored folder.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "VENDORED.holds(rel)"
+      },
+      {
+        "sentence": "Malformed JSON and array JSON are never planted, so the catch and Array branches of requestOf are untested.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "catch (e) { return null; }"
+      },
+      {
+        "sentence": "Facts give exposed as empty, yet the module exports appliesTo, resource, own, forbids and checks.",
+        "severity": 0.5,
+        "confidence": 0.7,
         "quote": "\"exposed\": []"
       },
       {
-        "sentence": "the purpose of the appliesTo function is not documented",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "function appliesTo(scriptPath)"
-      },
-      {
-        "sentence": "the checks function's signature and purpose are not documented",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "function checks(scriptPath, tools)"
-      },
-      {
-        "sentence": "there is no test calling script functions with garbage arguments to provoke errors like JSON parsing failures",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "try { v = JSON.parse(fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8')); } catch (e) { return null; }"
-      },
-      {
-        "sentence": "the spelling test is sloppy because it only checks for the existence of files, not their content validity",
+        "sentence": "The doc says the spelling test needs a verb file of that spelling. The script only checks that any <name>.json exists beside the script.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "return (namesOf(rel) || []).every(function (n) { return held.indexOf(n + '.json') !== -1; });"
+        "quote": "held.indexOf(n + '.json') !== -1"
+      },
+      {
+        "sentence": "Tests checking the count and order of the rule's tests (3 when a file is handed, 7 when none) are undocumented. One title understates what it checks: it also asserts branches and listed.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "handed no file it says the holders test and the gone test too"
+      },
+      {
+        "sentence": "The holders tests are not described in the doc's 'What its test must try to break' section, including the test that test and state folders are not judged.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "a test folder and a state folder are not judged by the holders test"
+      },
+      {
+        "sentence": "appliesTo always returns true and ignores its argument. It is never called in a test and its behaviour is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "function appliesTo(scriptPath) {\n  return true;"
+      },
+      {
+        "sentence": "The lab exclusion in holders is untested. The script also still judges a lab folder itself when it sits directly under app or job; it only stops descending into it.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (name !== 'lab') walk(rel);"
+      },
+      {
+        "sentence": "namesOf reads only the first verbs list and stops at the first ']'. This limitation is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "/\\bverbs\\s*:\\s*\\[([^\\]]*)\\]/.exec(text)"
+      },
+      {
+        "sentence": "The folders tests (cognitiveJob, introSpector, and red when handed no file) are missing from the 'must try to break' list.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "a verb file under a folder with a capital, at any depth, is red for the folders test"
+      },
+      {
+        "sentence": "The 'handed no file' names and folders tests judge the planted tree, not the real tree. The doc never states this.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "handed no file the names test judges every verb file of the tree: red while one holds a capital"
+      },
+      {
+        "sentence": "The doc names cognitiveJob as red for the holders test, but the holders tests plant only introSpector and joinStepsJob.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "Red for introSpector, cognitiveJob, joinStepsJob and the like."
+      },
+      {
+        "sentence": "When nothing is found, files, holders, listed and branches return null rather than an empty list. This return value is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return out.length ? out.sort() : null;"
+      },
+      {
+        "sentence": "The real-tree tests depend on a fixed ancestor depth and on the live repository. This fragility is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "path.resolve(__dirname, '..', '..', '..', '..', '..', '..')"
+      },
+      {
+        "sentence": "holders does not skip dot folders, unlike the other walks. This is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "d.isDirectory() && d.name !== 'test' && d.name !== 'state' && !VENDORED.holds"
+      },
+      {
+        "sentence": "The doc defines a verb file as one whose request is an object. The script relies on the truthiness of fieldsOf(v.request), which is not verified against non-object requests.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "fieldsOf(v.request) : null"
+      },
+      {
+        "sentence": "The owner test only judges string owners. Non-string or aliased owner types are untested and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "typeof request.owner === 'string'"
       }
     ]
   }

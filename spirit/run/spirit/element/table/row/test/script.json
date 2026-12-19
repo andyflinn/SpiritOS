@@ -862,185 +862,59 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "512f258e9f7375dbac521f8a6c91cca0a89b905eb95d60650ae29c0bda88a08c",
+    "hash": "89077d54d723d0ead82b66deae8c4fb5f24308e7e79b95098c33f8adbd30df9b",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
-      "provider": "Anthropic",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797451736779,
-      "executionTime": 85613,
-      "tokensIn": 32729,
-      "tokensOut": 3838
+      "startTime": 1797658608989,
+      "executionTime": 274119,
+      "tokensIn": 27921,
+      "tokensOut": 12566
     },
     "gaps": [
       {
-        "sentence": "Facts list three tests that do not appear in the test file.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "\"title\": \"it leaves no process behind\""
+        "sentence": "the test 'it leaves nothing new in the run folder' is listed in facts but not found in the test file",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "\"it leaves nothing new in the run folder\""
       },
       {
-        "sentence": "The kinds probability, slider and number exist in the script but are undocumented and untested.",
+        "sentence": "the test 'no test sleeps on a fixed timer: every wait ends when what it waits for comes' is listed in facts but not found in the test file",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "\"no test sleeps on a fixed timer: every wait ends when what it waits for comes\""
+      },
+      {
+        "sentence": "there is no test calling the create function with a null container, which would cause a crash",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "E.agentRow.create(U.bare, {})"
+      },
+      {
+        "sentence": "the error message for a refused 'add' call is not provoked by any test",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "if (f.kind === 'probability') { drawProbability(f, el); return; }"
+        "confidence": 0.85,
+        "quote": "note = 'Not added: ' + (r.refused || 'no row');"
       },
       {
-        "sentence": "The 'agent-row-added' CustomEvent, dispatched after Add, is undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "container.dispatchEvent(new CustomEvent('agent-row-added'"
-      },
-      {
-        "sentence": "A refused delete shows 'Not deleted:'. This error is neither provoked by a test nor documented.",
-        "severity": 0.4,
-        "confidence": 0.9,
-        "quote": "note = 'Not deleted: ' + r.refused;"
-      },
-      {
-        "sentence": "A refused get shows 'Not found:'. This is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.9,
-        "quote": "if (r.refused) { note = 'Not found: ' + r.refused; paint(); return; }"
-      },
-      {
-        "sentence": "The doc says code fields are saved 'again after the editor is drawn anew', but savedAgain types again in the same editor and never redraws it.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const again = !!(await typeAndLeave(' zztwo'));"
-      },
-      {
-        "sentence": "The doc claims the job's code text saves like the persona's; only the persona is tested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "the persona's text and the job's alike"
-      },
-      {
-        "sentence": "The doc claims picking a job's persona saves the job; only a model pick in a persona row is tested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "a job with no persona yet: picking its persona saves it, taken by the job table"
-      },
-      {
-        "sentence": "When the agent server is absent (no whenBranch), the element shows a note. This path is reachable via create but undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "the agent server does not run on this node"
-      },
-      {
-        "sentence": "A refused add, or an add answer without an id, says 'Not added: no row'. This is untested and undocumented.",
-        "severity": 0.4,
+        "sentence": "the error message for an 'add' call returning no id is not provoked by any test",
+        "severity": 0.6,
         "confidence": 0.8,
         "quote": "note = 'Not added: ' + (r.refused || 'no row');"
       },
       {
-        "sentence": "Dead or redundant code: agent/script.js is required three times, and the `path` variable is assigned but never read. The doc does not mark either for removal.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "path = branchOf(o.table) + '/' + o.id;"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments, such as a null container, a non-array fields value or a non-string id.",
+        "sentence": "the 'blur' event mechanism for saving code fields is not explicitly tested",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "U.made = E.agentRow.create(U.bare, {});"
+        "confidence": 0.75,
+        "quote": "cm.cm.on('blur', function () { if (!gone && editors[f.field] === cm && el.isConnected && changed(f)) save(); }, function () { });"
       },
       {
-        "sentence": "The save of pending code edits on destroy (lastSave) is tested in the browser but not documented.",
+        "sentence": "the internal function AG is reachable through the exposed create function but is undocumented",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "function lastSave() {"
-      },
-      {
-        "sentence": "The pick filter `only` is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "filters: f.only ? [{ name: f.field"
-      },
-      {
-        "sentence": "The code editor fallback, 'the editor is not on this page', is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "the editor is not on this page"
-      },
-      {
-        "sentence": "The doc names the test file as ./row.js, but the suite is test/script.js.",
-        "severity": 0.3,
         "confidence": 0.7,
-        "quote": "Its test is\n`./row.js`."
-      },
-      {
-        "sentence": "attach dereferences keptRows(...) without a null check, so create throws if the agent branch has not resolved yet. This is undocumented and untested.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "var B = keptRows('spirit/app/agent/script.js')[o.table];"
-      },
-      {
-        "sentence": "Unguarded window access makes the script throw where no window exists; the doc does not mention it.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve"
-      },
-      {
-        "sentence": "The doc claims a taken save says Change; no unit test checks the title flips to Change after a save.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "A save taken says `Saved.` and Change."
-      },
-      {
-        "sentence": "The doc says 'what was typed stays' after a refused Add; no test asserts that typed values persist.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "Pressed with a mandatory field (`o.required`) empty, it makes nothing and says which; what was typed stays."
-      },
-      {
-        "sentence": "The fieldInput attachment per kind (name, description, plain text) is undocumented in this doc.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "if (f.kind === 'name' && FI) FI.attach(el, 'spirit/type/string/label/script.js');"
-      },
-      {
-        "sentence": "The check for 'registers no other element' is sloppy: a regex on source text. The doc does not mention the weakness.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "return !/E\\.agentTable\\s*=/.test(fs.readFileSync(FILE, 'utf8'))"
-      },
-      {
-        "sentence": "The doc says 'a field not picked and empty is no value to send', but no test checks that an empty pick is omitted from the set.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (f.kind === 'pick' && (v === '' || v == null)) return;"
-      },
-      {
-        "sentence": "Updates during user focus (userIn) and the stream-versus-typed reconciliation in updateField are untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (now === shown[f.field] || el.value !== shown[f.field] || userIn(el)) return;"
-      },
-      {
-        "sentence": "The doc's row path <node>/agent/<table>/<id> does not match the branch path used by the script and test.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "BRANCH = function (table) { return 'spirit.app.agent/' + table; };"
-      },
-      {
-        "sentence": "The test declares an unused outer PE and shadows it with a local const; this is sloppy test code.",
-        "severity": 0.1,
-        "confidence": 0.5,
-        "quote": "const PE = viaTables('persona.add'"
-      },
-      {
-        "sentence": "The doc says the module registers spirit.required.spirit.element.table.row, but the script only does module.exports.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "module.exports = { create: createRow };"
-      },
-      {
-        "sentence": "The facts requires list contains unrelated modules (openaiChat, testicle jobs) the script never loads.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "\"spirit/api/openaiChat/client/script.js\","
+        "quote": "function AG() { return keptRows('spirit/app/agent/script.js') || { row: function () { return null; }, set: function () {}, merge: function () {} }; }"
       }
     ]
   }

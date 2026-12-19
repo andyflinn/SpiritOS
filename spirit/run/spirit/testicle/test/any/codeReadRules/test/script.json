@@ -483,107 +483,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "de685b995f665d86b2cea67f0a6ce1d0c62a257fd72fb70f50ede047837068cb",
+    "hash": "d7cecaa681e3012cde6e21708e8e3f6e268f3d8e41cedf999a7d7b4c7caeef68",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797457368503,
-      "executionTime": 31979,
-      "tokensIn": 11961,
-      "tokensOut": 1606
+      "startTime": 1797659466293,
+      "executionTime": 34359,
+      "tokensIn": 11933,
+      "tokensOut": 1877
     },
     "gaps": [
       {
-        "sentence": "The doc says `openSync` is a read the module detects, but no test plants an openSync read",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "`readFileSync`, `readFile` (callback or promise), `createReadStream`, `openSync`"
-      },
-      {
-        "sentence": "The module exports `readsCode` and the doc lists only `{ appliesTo, resource, own, forbids, checks }`; readsCode is undocumented and never called directly by a test",
+        "sentence": "`readsCode` is exported but the doc's \"hands out\" list leaves it out. The test never calls it directly.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, readsCode: readsCode };"
       },
       {
-        "sentence": "The script's APP_PART also covers face, script and client, which the doc does not mention (the doc names only cgi/element/server)",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "cgi|face|server|script|client|element"
-      },
-      {
-        "sentence": "There is no test with garbage arguments (null or non-string scriptPath, missing tools, non-string text to readsCode, unreadable or missing file); the script silently turns failures into green via catch returning false",
+        "sentence": "The doc says `loadFile` flags an app's `cgi`/`element`/`server` script. The test plants only `p.cgi`. `.face`, `.client`, `.script` and `.element` are in the script's APP_PART regex but are not mentioned in the doc and are untested. The doc also omits `face`, `script` and `client`.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "try { text = fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8'); } catch (e) { return false; }"
+        "quote": "const APP_PART = /\\.\\s*(?:cgi|face|server|script|client|element)\\b/;"
       },
       {
-        "sentence": "appliesTo ignores its argument and always returns true; the doc never states which scripts the rules apply to",
+        "sentence": "There is dead or redundant code. The first check `/\\.js\\s*['\"`]/.test(arg)` and the later `whole` check duplicate each other, because `whole` equals `arg`. The `rest` slice and the `join` branch are unreachable in effect. The doc does not mark any of this for removal.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const whole = firstArgument(code, READS.lastIndex);\n    if (/\\.js['\"`]/.test(whole)) return true;"
+      },
+      {
+        "sentence": "The script exports `appliesTo(scriptPath)` that always returns true and ignores its argument. The doc does not mention this, and no test checks it with any input.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "The doc says loadFile reads count when the file is an app's cgi/element/server script, but only the cgi (`p.cgi`) case is tested; the element and server cases and the other parts of APP_PART are not",
-        "severity": 0.3,
+        "sentence": "The doc says the module hands out five members. The script also exports `readsCode`, so the doc is untrue about the script.",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "const APP_PART = /\\.\\s*(?:cgi|face|server|script|client|element)\\b/;"
+        "quote": "It hands out `{ appliesTo, resource, own, forbids, checks }`"
       },
       {
-        "sentence": "Unreadable files and a failing git listing silently pass or return null; the doc does not mention this and no test provokes it",
+        "sentence": "The doc claims `openSync` is detected. No test plants an `openSync` read.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "catch (e) { return null; }"
+        "quote": "`createReadStream`, `openSync`, or the page's `loadFile`"
       },
       {
-        "sentence": "The code has redundant, dead logic: `rest`/`whole` duplicate the earlier `arg` computation (whole === arg), so the join branch and the `.js` check are repeated; this is not marked for removal in the doc",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const whole = firstArgument(code, READS.lastIndex);"
-      },
-      {
-        "sentence": "The doc claims a 'vendored libraries' exclusion, but no test plants a vendored file or a path in a test folder other than a sibling test/script.js",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "outside any `test` folder and outside the vendored libraries"
-      },
-      {
-        "sentence": "The doc says the module judges every production script as a row per reader, but the test calls only the verdict wrapper, which stops at the first failing file and checks a single boolean; per-script rows are not verified",
+        "sentence": "No test passes garbage arguments, such as null tools, a non-string scriptPath, or non-string text to `readsCode`. The doc does not mention this.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "a row for each"
+        "confidence": 0.5,
+        "quote": "const asked = String(scriptPath || '').split(path.sep).join('/')"
       },
       {
-        "sentence": "The `forbids` export is always empty and the doc does not say what it means",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "forbids: []"
+        "sentence": "The \"no script\" test checks only that the verdict is false. It does not check \"a row for each\", which its title promises and the doc claims. The test is sloppy and the doc does not say so.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return (await verdict('')) === false;"
       },
       {
-        "sentence": "The doc says the first known violation is monitor/task, a claim about the tree that no test verifies; the doc also says 'red where something reads code' while the test only checks a planted tree",
+        "sentence": "The doc claims production excludes vendored libraries, but no test plants a vendored path. The `test` folder exclusion is only exercised with `A_TEST`. The `appliesTo` and `reads` catch paths (unreadable file) are untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return /\\.js$/.test(rel) && !underTest(rel) && !VENDORED.holds(rel);"
+      },
+      {
+        "sentence": "The facts list tests that the doc does not describe: \"it leaves nothing new in the run folder\", \"no test sleeps on a fixed timer\", \"it leaves no temp folder behind\", and \"it leaves no process behind\". The test file contains none of them, so facts and test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc claims callback `readFile` is detected. The test plants only the promise form (`fs.promises.readFile`), not the callback form.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "the first known is `spirit/element/monitor/task/script.js`"
+        "quote": "`readFile` (callback or promise)"
       },
       {
-        "sentence": "The test plants a git repository but the git-less failure path (scripts returns null) is not tested, nor the case where the filtered list is empty; the doc is silent on this",
+        "sentence": "The `scripts()` function returns null when git fails or when the list is empty. The test then runs on a null list, which can produce a vacuous result or a crash. No test covers this and the doc is silent about it.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "} catch (e) { return null; }\n    const list = out.split(String.fromCharCode(10)).filter(Boolean).filter(production);\n    return list.length ? list : null;"
+      },
+      {
+        "sentence": "The doc says the tree is red \"where something reads code\" and names `monitor/task` as the first known offender. This is a claim about the live tree, and no test verifies it. The facts also show the test is green.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return list.length ? list : null;"
+        "quote": "On the tree as it stands the test is red where something reads code"
       },
       {
-        "sentence": "The facts list three generic tests (leaves nothing new in run folder, no temp folder, no process) that do not appear in the test file nor in the doc",
+        "sentence": "The test for \"it says one test\" and the `verdict` helper use a fake `T` and never exercise the real test.over signature, the 0.5 severity, or the `test.limit.slow` limit. The doc does not mention those values.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The test for a named .md file (basename strip) is in the test but codeOf's special regex stripping is only exercised for one form; the single-quote and backtick variants are untested, and the test of a comment ignores block comments",
-        "severity": 0.2,
         "confidence": 0.3,
-        "quote": ".replace(/(\\bbasename\\s*\\([^()]*?),\\s*(['\"`])\\.js\\2\\s*\\)/g, '$1)')"
+        "quote": "test.over('no production code reads production code', 0.5, scripts, function (rel) {"
+      },
+      {
+        "sentence": "The `codeOf` comment stripping is crude: it can mangle URLs or strings containing `//`. The `basename` stripping is a special-case hack. The doc and tests do not mention the limits, such as block comments inside strings.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1')"
       }
     ]
   }

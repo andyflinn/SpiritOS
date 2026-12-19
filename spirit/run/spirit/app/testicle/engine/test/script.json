@@ -1560,47 +1560,161 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "7aafb2a815b7cbb48760ac9a0cc5c06956e485a2f36bb29fac45335f086d43d0",
+    "hash": "8ebd251fb6b15b3ec76a17cea5d5e601a21affe8e18a7c74974d0ca61e324f55",
     "head": {
       "job": "gaps",
-      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
-      "provider": "Unsloth Studio",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
       "mode": "answered",
-      "startTime": 1797609064771,
-      "executionTime": 234410,
-      "tokensIn": 120995,
-      "tokensOut": 2152
+      "startTime": 1797657815608,
+      "executionTime": 299544,
+      "tokensIn": 116792,
+      "tokensOut": 17165
     },
     "gaps": [
       {
-        "sentence": "the script exports testSet, but the test file calls testicle.result",
-        "severity": 0.9,
-        "confidence": 1,
-        "quote": "ask('testicle.result', { script: ND, suite: NDS, test: 'node answers', verified: false, severity: 0.5, ms: 5 })"
+        "sentence": "script.search is an exposed verb with tests, but the documentation never mentions it or its response shape.",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "function scriptSearch(a) {"
       },
       {
-        "sentence": "the function runRed is exported but not documented in the doc file",
+        "sentence": "timeLimit is exposed and tested as testicle.time.limit, but the documentation never mentions the verb or its argument semantics.",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "function timeLimit(a) {"
+      },
+      {
+        "sentence": "The doc says a job running past 2 minutes is killed, but the script's production job limit is 5 minutes.",
+        "severity": 0.6,
+        "confidence": 0.95,
+        "quote": "const JOB_LIMIT_MS = 5 * 60 * 1000;"
+      },
+      {
+        "sentence": "The doc's runAll fastest-first claim is contradicted by the failing test in facts for 'runAll runs the own suites fastest first'.",
         "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "module.exports = { runRed: runRed, ...}"
+        "confidence": 0.95,
+        "quote": "The own suites run in the order of their last times, quickest first."
       },
       {
-        "sentence": "the function reds is exported but not documented in the doc file",
+        "sentence": "The doc's manual-mode ttl claim is contradicted by the failing test in facts for 'in manual the ttl counts only the run in hand'.",
+        "severity": 0.65,
+        "confidence": 0.95,
+        "quote": "in manual only the run in hand"
+      },
+      {
+        "sentence": "runLimitGet and runLimitSet are exposed and tested as run.limit.get/set, but the documentation never mentions either verb.",
+        "severity": 0.75,
+        "confidence": 0.9,
+        "quote": "function runLimitGet() { return { runLimit: runLimits.get() }; }"
+      },
+      {
+        "sentence": "The doc says every status message carries `doing`, but the script sends `running`; the test also expects `running`.",
+        "severity": 0.65,
+        "confidence": 0.9,
+        "quote": "every message carries `doing` beside `busy`"
+      },
+      {
+        "sentence": "The doc says `{interactive: <bool>}` sets preferences, but the script requires the nested `a.preferences` object.",
         "severity": 0.6,
         "confidence": 0.9,
-        "quote": "module.exports = { ..., reds: reds, ...}"
+        "quote": "const r = preferences.set(a && a.preferences);"
       },
       {
-        "sentence": "the function refused is an exported utility but is not documented as part of the public API",
+        "sentence": "The doc says nothing is read at start, but startScan reads the whole tree and adds every script to pending.",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "module.exports = { ..., refused: refused, ...}"
+        "confidence": 0.9,
+        "quote": "const names = new Set(treeScripts());"
       },
       {
-        "sentence": "the function CODES is an exported utility but is not documented as part of the public API",
+        "sentence": "The doc says testicle.red returns every failed current test, but the script caps the answer at RED_FIRST=10; the test confirms the cap.",
+        "severity": 0.65,
+        "confidence": 0.9,
+        "quote": "const RED_FIRST = 10;"
+      },
+      {
+        "sentence": "The doc says the scratch node's preferences.json sets interactive false, but the test verifies interactive true by default.",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "module.exports = { ..., CODES: CODES };"
+        "confidence": 0.85,
+        "quote": "preferences answers one object, preferences: interactive true and scriptJson false by default"
+      },
+      {
+        "sentence": "The doc names the verb `testicle.script.classify`, while the classifier fake and tests call `script.set`.",
+        "severity": 0.55,
+        "confidence": 0.85,
+        "quote": "await f['script.set'](Object.assign({ script: rel }, classOf(rel), req ? { requires: JSON.stringify(req) } : {}));"
+      },
+      {
+        "sentence": "The doc says script.get's argument is `name`, but the test calls script.get with `{script: ND}` and the script reads `a.name`.",
+        "severity": 0.5,
+        "confidence": 0.82,
+        "quote": "const a = await ask('script.get', { script: ND });"
+      },
+      {
+        "sentence": "CODES is exported but undocumented and has no direct test.",
+        "severity": 0.25,
+        "confidence": 0.78,
+        "quote": "const CODES = {"
+      },
+      {
+        "sentence": "refused is exported but undocumented and has no direct test.",
+        "severity": 0.25,
+        "confidence": 0.78,
+        "quote": "function refused(code) { return Object.assign(new Error(code), { refusal: code }); }"
+      },
+      {
+        "sentence": "The doc lists bad-title, duplicate-title and push-failed rename refusals, but the test only checks no-such-test, same-title, not-found-once and suite-has-edits.",
+        "severity": 0.45,
+        "confidence": 0.75,
+        "quote": "a title change is refused: no row of it, the same title, not once a literal in its suite file, a suite with edits of its own"
+      },
+      {
+        "sentence": "The test that no suite is handed SPIRIT_JOB_ID exists but the documentation never mentions that invariant.",
+        "severity": 0.35,
+        "confidence": 0.72,
+        "quote": "no suite testicle runs is handed its job id, SPIRIT_JOB_ID"
+      },
+      {
+        "sentence": "The test that every suite is handed SPIRIT_SCRIPT_LIST exists but the documentation never mentions it.",
+        "severity": 0.35,
+        "confidence": 0.72,
+        "quote": "every suite the engine starts is handed SPIRIT_SCRIPT_LIST, a file listing the scripts of testicle's table"
+      },
+      {
+        "sentence": "The doc claims client mode is refused, but this test file has no client-mode refusal test.",
+        "severity": 0.4,
+        "confidence": 0.65,
+        "quote": "the index and the testHash column; client mode refused."
+      },
+      {
+        "sentence": "The doc says a search with `from` is refused, but no test in the suite exercises or refuses `from`.",
+        "severity": 0.4,
+        "confidence": 0.62,
+        "quote": "one with `from` is refused."
+      },
+      {
+        "sentence": "The doc says suite.search with no script answers all suites once, but no test in the suite verifies the no-script form.",
+        "severity": 0.4,
+        "confidence": 0.58,
+        "quote": "Given no script, \"suite.search given no script answers that list\""
+      },
+      {
+        "sentence": "The doc says script.get creates rows for a new production script, but the test only checks an existing script and the no-such-file error.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "a production script with no rows gets its file row and a suite row for every suite that concerns it"
+      },
+      {
+        "sentence": "The doc describes a none-runner c.js-alone run not followed by a whole-tree run, but no test covers that branch.",
+        "severity": 0.4,
+        "confidence": 0.52,
+        "quote": "A run of the none stand-in handed c.js alone (a flagged row made by a testicle.set) follows no whole-tree run"
+      },
+      {
+        "sentence": "The doc says a suite stopped by presses waits once, but no test presses multiple times to verify it.",
+        "severity": 0.35,
+        "confidence": 0.48,
+        "quote": "A suite stopped by a press waits in the queue once, however many presses stop it."
       }
     ]
   }

@@ -472,95 +472,167 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9d5bc1c49d8cf3d4fec9285838ba331fb173f962f0515d671ecd4a35754a37cb",
+    "hash": "bfa45092df862a34f2cf857b1972698f5c38ae8449e2e192a3a61d386242b2b5",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797539723796,
-      "executionTime": 31391,
-      "tokensIn": 18377,
-      "tokensOut": 1637
+      "startTime": 1797660118800,
+      "executionTime": 80835,
+      "tokensIn": 18338,
+      "tokensOut": 3653
     },
     "gaps": [
       {
-        "sentence": "The doc says the \"it requires spirit.js first\" check is red for late.js; the test only checks a red verdict by title and script, and no test covers the 'bad' require-path rule (moduleRulesAt .bad) with a planted script",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "return !moduleRules(full).bad.length;"
-      },
-      {
-        "sentence": "The whole-tree run, every(), is never exercised by any test in the test file, and the doc does not mention it (the product scripts floor, shape, early and bad checks)",
-        "severity": 0.6,
-        "confidence": 0.6,
+        "sentence": "The whole-tree mode (no script handed) and its five checks are untested and only alluded to in the doc",
+        "severity": 0.8,
+        "confidence": 0.8,
         "quote": "if (!arg) every();"
       },
       {
-        "sentence": "The 'the file handed is there' branch for a missing file is never tested and is undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "else if (!full) test.run('the file handed is there', 0.2, function () { return false; }, test.limit.quick);"
+        "sentence": "The require-path rule (moduleRulesAt .bad) and its check 'none of its require paths breaks the rule' are neither documented nor tested",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "if (/^\\.\\.\\//.test(p)) return /\\//.test(p.replace(/^(\\.\\.\\/)+/, ''));"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments (null, a non-string, a missing file, a nonexistent path for moduleRulesAt)",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function moduleRulesAt(RUN, full) {\n  const raw = fs.readFileSync(full, 'utf8');"
+        "sentence": "moduleRulesAt returns page, spirit and bad besides early; the doc says only that it 'reads a module', and the test checks only early",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "return { early: early, page: page, spirit: isSpirit, bad: bad };"
       },
       {
-        "sentence": "Page-code detection (page, window without module.exports) and the 'it is page code: node never loads it' check are neither documented nor tested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const page = !isSpirit && !isTestFile && /\\bwindow\\b/.test(code) && !/\\bmodule\\.exports\\b/.test(code);"
+        "sentence": "The page-code branch 'it is page code: node never loads it' is reachable, but undocumented and untested",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (mr.page) test.run('it is page code: node never loads it'"
       },
       {
-        "sentence": "The doc claims 'the four published files', but the quotesTitles regexp also matches any test/<name>.json; the doc's 'beside its <name>.js' is not checked. The doc says the cut is 128 bytes, but the test never checks the cut or the pipe-escape forms",
+        "sentence": "The branch 'the file handed is there' for a missing file is undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "else if (!full) test.run('the file handed is there', 0.2"
+      },
+      {
+        "sentence": "codeOf's third parameter noRegex and its regex-literal blanking are undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "function codeOf(src, bare, noRegex)"
+      },
+      {
+        "sentence": "missingRequires exempts paths with zz/noSuch prefixes on purpose; undocumented",
         "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "return /(^|\\/)(zz|noSuch)[A-Za-z0-9]/.test(p);"
+      },
+      {
+        "sentence": "Facts list tests absent from the test file (it leaves no temp folder / process behind, nothing new in the run folder, no fixed timer)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Facts say nothing is exposed, but the module exports nine members",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "\"exposed\": [],"
+      },
+      {
+        "sentence": "The doc says quotesTitles needs test/<name>.json beside its <name>.js; the script checks only the path pattern",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "/(^|\\/)test\\/[^/]+\\.json$/"
+      },
+      {
+        "sentence": "Claim that titlesOut removes titles cut to 128 bytes or with pipes escaped is not verified: the tested title has no pipe and is short",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "t.split('|').join('\\\\|')"
+      },
+      {
+        "sentence": "The regexStarts heuristic, reachable through codeOf, is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "function regexStarts(before)"
+      },
+      {
+        "sentence": "No test feeds garbage arguments (non-string src, missing file, null) to codeOf or moduleRulesAt; moduleRulesAt throws on a missing file",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const raw = fs.readFileSync(full, 'utf8');"
+      },
+      {
+        "sentence": "Array-literal path lists followed by require are also judged as asked paths; undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "const list = /\\[((?:\\s*['\"][^'\"\\n]+\\.(?:js|css|json|html)['\"]\\s*,?)+)\\s*\\]/g;"
+      },
+      {
+        "sentence": "The shape rule also fails dotted stems and non-builtin requires after spirit; untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (stem.indexOf('.') !== -1) return true;"
+      },
+      {
+        "sentence": "appliesTo always returns true; its behavior is undocumented and only its type is tested",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "function appliesTo(scriptPath) {\n  return true;"
+      },
+      {
+        "sentence": "Facts 'requires' omits spirit/path/script.js, which the script requires",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS"
+      },
+      {
+        "sentence": "forbids is always an empty array; undocumented",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "A preload with no require at all is red (lits.length > 0); undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return lits.length > 0 && lits.every("
+      },
+      {
+        "sentence": "Tests and vendored code are excluded from the shape rule; the doc doesn't say so",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "!underTest(rel) && !VENDORED_FOLDERS.holds(rel)"
+      },
+      {
+        "sentence": "spirit.js handed alone is only tested green; the early=true case for spirit.js is never provoked",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (sets === -1 || (first && sets > first.at)) early = true;"
+      },
+      {
+        "sentence": "The whole-tree checks silently need more than 100 files (floor) or they are red; undocumented",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return list && list.length > 100 ? list : null;"
+      },
+      {
+        "sentence": "titlesOut caches compiled forms per file forever (stale after edits); undocumented",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "[title, cutTitle(title)].forEach(function (t) { [t, JSON.stringify(t).slice(1, -1), t.split('|').join('\\\\|')]"
+        "quote": "if (key in FORMS_HELD) return FORMS_HELD[key];"
       },
       {
-        "sentence": "The codeOf template/regex handling (regexStarts, noRegex parameter, template literals) is untested beyond one string/comment case; noRegex is undocumented",
-        "severity": 0.4,
+        "sentence": "Redundant branch: early is already false, a dead assignment not marked for removal",
+        "severity": 0.2,
         "confidence": 0.5,
-        "quote": "function codeOf(src, bare, noRegex) {"
+        "quote": "if (page || !requires.length) early = false;"
       },
       {
-        "sentence": "The spirit.js branch (it sets the global spirit before its first require), the early logic for the spirit file, and the native-builtin allowance are documented only through a real-file run; no planted test covers a spirit.js that fails",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const sets = code.search(/\\broot\\.spirit\\s*=|\\bglobalThis\\.spirit\\s*=|\\bglobal\\.spirit\\s*=/);"
-      },
-      {
-        "sentence": "Dead code: appliesTo always returns true and the param is unused; FORBIDS_NAMES is empty. The noRegex parameter is never passed by the visible callers. None is marked for removal",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-      },
-      {
-        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps...') that do not appear in the test file; they come from general tests, and the doc does not mention them",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "The one-file existence check ('every spirit.requireScript of a written path'), the missingRequires 'onPurpose' zz/noSuch exemption and the list form [..] of requires are undocumented; the exemption is reachable via the file name",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const onPurpose = function (p) { return /(^|\\/)(zz|noSuch)[A-Za-z0-9]/.test(p); };"
-      },
-      {
-        "sentence": "The doc says the late.js test runs red 'under that script', but the test only checks it as a substring; the scratch-tree tests are weak because lineOf returns null on any failure. The test swallows errors and the sloppiness is undocumented",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "} catch (e) { out = String((e && e.stdout) || ''); }"
-      },
-      {
-        "sentence": "The doc says only the preload stands under no spirit-first check, but the test does not verify a different path such as a look-alike being still judged; also the 'none of its require paths breaks the rule' title is never tested for the preload",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "if (rel === PRELOAD) {"
+        "sentence": "Test files are excluded from page detection (isTestFile); undocumented",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "const isTestFile = /(^|[\\\\/])test[\\\\/]/.test(path.relative(RUN, full));"
       }
     ]
   }

@@ -525,107 +525,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "940bb163c5291737fdab7bb30b97da736760d2654e91a410173379838e81eb15",
+    "hash": "148c2b703a56ad314ac20d8d4dbfa9e3cb60018bd031863e8bc24e0d56b0c0f5",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797539576107,
-      "executionTime": 44892,
-      "tokensIn": 13902,
-      "tokensOut": 3662
+      "startTime": 1797659418219,
+      "executionTime": 47171,
+      "tokensIn": 13576,
+      "tokensOut": 3823
     },
     "gaps": [
       {
-        "sentence": "The spec says a file quoting test titles is judged with rule-module titles removed by titlesOut. No test plants such a file or exercises quotes/out, so the claim and that script branch are unverified.",
-        "severity": 0.7,
+        "sentence": "The spec says files that quote test titles are judged with `titlesOut` applied. No test in the test file plants such a file or exercises `TITLES.quotes` / `TITLES.out`, so the claim is unverified.",
+        "severity": 0.6,
         "confidence": 0.8,
-        "quote": "fileHolds ... TITLES.quotes(path.relative(ROOT, abs)...) ? TITLES.out(text) : text"
+        "quote": "holdsOldWord(TITLES.quotes(path.relative(ROOT, abs).split(path.sep).join('/')) ? TITLES.out(text) : text)"
       },
       {
-        "sentence": "The exports appliesTo, resource 'none', own false and forbids are not described in the spec. The spec lists only the check behaviour, so forbids (the two forbidden names) is undocumented.",
+        "sentence": "The spec does not describe the exported `forbids` list (the word and its plural). The test only checks that it is a non-empty array, not its content.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const FORBIDS_NAMES = [HALF + 'ily', HALF + 'ilies'];"
+      },
+      {
+        "sentence": "If `git ls-files` fails, the script falls back to an empty list and the check passes silently. Likewise `rootOf` falls back to `RUN/../..`. Neither fallback is documented or tested.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
+        "quote": "} catch (e) { listed = []; }"
       },
       {
-        "sentence": "The per-batch git caching (gitOnce, tools.batch, tools.gitKept) is reachable behaviour with a test of its own, but the spec never mentions it.",
+        "sentence": "The batch cache for git output (`tools.batch`, `tools.gitKept`) is not in the spec. Its only test is weak (0.2 severity) and asserts only `outside === inBatch * 2`. It runs against the real checkout, and the sloppiness is not documented.",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;"
       },
       {
-        "sentence": "When asked about a file that does not exist or is vendored, the rule registers no check and returns silently. The spec says it 'judges that file alone', and no test covers these cases or garbage arguments.",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "if (!abs) return; ... if (spared(repoRel)) return;"
-      },
-      {
-        "sentence": "If git fails, repoFiles silently returns an empty list. The rule then passes vacuously and nothing reports it. Neither the spec nor any test covers this.",
-        "severity": 0.6,
-        "confidence": 0.5,
-        "quote": "} catch (e) { listed = []; }"
-      },
-      {
-        "sentence": "When git fails the root falls back to two folders above RUN. This is untested and undocumented.",
+        "sentence": "When a file is asked for but not found, or is vendored or node_modules, `checks` returns silently without registering a test. The spec and the tests do not cover this.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "catch (e) { return path.join(RUN, '..', '..'); }"
+        "quote": "if (!abs) return;\n    const repoRel = path.relative(ROOT, abs).split(path.sep).join('/');\n    if (spared(repoRel)) return;"
       },
       {
-        "sentence": "No test calls the rule with garbage arguments such as null, undefined, a non-string path or an empty tools object. appliesTo ignores its argument entirely.",
+        "sentence": "Only the file-asked path relative to RUN is tested. The ROOT-relative and absolute resolutions, and the `./` and backslash normalisation, are untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "[path.join(RUN, asked), path.join(ROOT, asked), path.resolve(asked)]"
+      },
+      {
+        "sentence": "The SocketAddress exemption is tested only with single quotes, one line and `ipv6`. The regex has no `i` flag, uses `[^}]*?`, and accepts either quote type. Double quotes, multiline use, ipv4 and case variants are untested, so the testing is sloppy and the gap is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "'(SocketAddress\\\\(\\\\{[^}]*?)\\\\b' + HALF + 'ily(\\\\s*:\\\\s*[\\'\"]ipv6[\\'\"])'"
+      },
+      {
+        "sentence": "There is no garbage-argument test. `appliesTo` ignores its argument, and `checks` and `holdsOldWord` are never called with undefined, non-string or odd inputs.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "The SocketAddress exemption is narrow: only ipv6, quote style, and no nested braces. Variants (double quotes, ipv4, spacing, a nested object) are untested, and the spec does not state these limits.",
-        "severity": 0.35,
-        "confidence": 0.45,
-        "quote": "'(SocketAddress\\\\(\\\\{[^}]*?)\\\\b' + HALF + 'ily(\\\\s*:\\\\s*[\\'\"]ipv6[\\'\"])'"
-      },
-      {
-        "sentence": "The batch git-count test is sloppy and the spec does not say so. It swallows every error, depends on real checkout files, monkey-patches execFileSync, and passes only on the ratio inBatch>0 and outside===2*inBatch.",
-        "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "try { RULE.checks(one, tools); } catch (e) {  }\n      for (const b of bodies) { try { await b(); } catch (e) {  } }"
-      },
-      {
-        "sentence": "When RUN is the repository root, RUN_PREFIX is empty and the outside check is vacuously true. This edge case is untested and undocumented.",
+        "sentence": "The spec says the font property is spared 'in a stylesheet, an inline style or as the CSSOM names it'. The script blanks the property in every file type, so the claim is narrower than the code.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return all().filter(function (f) { return RUN_PREFIX && f.indexOf(RUN_PREFIX) !== 0; }).every(...) || false;"
+        "quote": "OLD.test(t.replace(CSS_PROPERTY, '').replace(SOCKET_OPTION, '$1$2'))"
       },
       {
-        "sentence": "The facts list tests that are not in the test file (leaves nothing new in the run folder, no timer sleeps, no temp folder left, no process left). These come from general suites and the spec does not mention them.",
+        "sentence": "The vendored, node_modules and git-ignored exemptions are tested only inside spirit/run. The outside-run check has no test for these cases. The case-insensitive font property (`FONT-FAMILY`) is also untested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "it leaves no temp folder behind / it leaves no process behind"
+        "quote": "function spared(repoRel) { return VENDORED.holds(repoRel) || /(^|\\/)node_modules\\//.test(repoRel); }"
       },
       {
-        "sentence": "The test 'the planted repository is a git tree' only reports whether setup succeeded. It tests no script behaviour, and if git is missing the later tests fail without explanation.",
-        "severity": 0.2,
+        "sentence": "If RUN_PREFIX is empty (run equals the repo root), the outside check is vacuously true. This is undocumented and untested.",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "test.run('the planted repository is a git tree with spirit/run inside it', 0.2, function () { return GIT.made || false; }"
+        "quote": "return RUN_PREFIX && f.indexOf(RUN_PREFIX) !== 0; }).every("
       },
       {
-        "sentence": "The spec says binary files are spared but does not say that 'binary' means only 'contains a NUL character'. A binary file without NUL, or with a NUL only late, is still judged. Only one NUL case is tested.",
-        "severity": 0.25,
+        "sentence": "Binary detection only checks for a NUL character and is tested only with an embedded NUL. The spec's 'binary files' claim is broader than that. Unreadable files return false and are treated as clean, which is undocumented.",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "if (t.indexOf('\\u0000') !== -1) return false;"
       },
       {
-        "sentence": "The spec says the font property is spared 'in a stylesheet, an inline style or as the CSSOM names it'. The script blanks the property in every file type and tests only a .css, an .html and a .js case, so the scope of the exemption is loosely documented and tested.",
+        "sentence": "The facts list tests (leaves nothing in the run folder, no temp folder, no process behind, no timer sleeps) that are not in the test file. The spec does not mention them. They come from the general suite, so the facts and the test file do not match.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "OLD.test(t.replace(CSS_PROPERTY, '')"
+        "quote": "\"it leaves no temp folder behind\""
       },
       {
-        "sentence": "Test options such as spirit and forbids passed to checks are unused, and the file-resolution order in the asked branch (RUN, ROOT, cwd) is undocumented and untested beyond one RUN-relative case.",
+        "sentence": "The test 'the rule walks every file of the run' does not check that files outside the run (NOTES.md) are absent from the per-file rows. The spec's claim of a separate outside check is only partly verified.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "[path.join(RUN, asked), path.join(ROOT, asked), path.resolve(asked)]"
+        "quote": "'spirit/zzComment/script.js' in V.v && 'spirit/zzClean/script.js' in V.v"
+      },
+      {
+        "sentence": "The tests depend on the order in which they run: NOTES.md is mutated in one test and the shared `V.v` is filled in another. The git-tree test is only severity 0.2 even though every other test depends on git. This is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "test.run('the planted repository is a git tree with spirit/run inside it', 0.2"
       }
     ]
   }

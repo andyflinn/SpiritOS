@@ -663,101 +663,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "8f9f935a27e3e695ef5b26aad9488be4804accd0e7ff41709f48785a7bf4d7e3",
+    "hash": "6161c87138cd8dd8be8dab181d2ca308d94ae8d7fbf40701490100e510718848",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447549312,
-      "executionTime": 30491,
-      "tokensIn": 12334,
-      "tokensOut": 1440
+      "startTime": 1797658476586,
+      "executionTime": 31037,
+      "tokensIn": 12446,
+      "tokensOut": 1533
     },
     "gaps": [
       {
-        "sentence": "Doc claims links get target/rel handling nowhere; the script forces target=_blank and rel=noopener noreferrer on every link, which is undocumented and untested",
+        "sentence": "Links are forced to target=_blank with rel=noopener noreferrer; this is not documented and no test checks it",
         "severity": 0.5,
         "confidence": 0.7,
         "quote": "a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer');"
       },
       {
-        "sentence": "Doc says it draws 'in a style sheet of its own', but the script adds no style sheet, only inline styles on the box",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "in a style sheet of its own"
-      },
-      {
-        "sentence": "Fallback to plain preformatted text when markdown-it is missing is undocumented and untested",
+        "sentence": "No test passes garbage arguments to create or setText (null, numbers, objects, missing container, no options); the String(text==null) coercion is untested",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "if (!md) { box.appendChild(plain(source)); return; }"
-      },
-      {
-        "sentence": "No test calls create/setText with garbage arguments (null, undefined, numbers, objects, missing container); the String(text == null ? '' : text) coercion is untested and undocumented",
-        "severity": 0.5,
         "confidence": 0.7,
         "quote": "var source = String(text == null ? '' : text);"
       },
       {
-        "sentence": "Code-block coloring maps only certain languages via EXTENSION; unknown languages, alias mapping and the failure fallback (restoring the pre) are undocumented and untested",
+        "sentence": "Doc claims a style sheet of its own; the script adds no style sheet, only inline box styles, so the claim is untrue about the script and no test checks it",
         "severity": 0.5,
-        "confidence": 0.65,
+        "confidence": 0.6,
+        "quote": "in a style sheet of its own"
+      },
+      {
+        "sentence": "Fallback to plain text when markdown-it is missing is reachable but not documented and not tested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!md) { box.appendChild(plain(source)); return; }"
+      },
+      {
+        "sentence": "The language-to-extension map (js, json, css, html, xml, md aliases) is undocumented; only javascript is tested, and unknown languages left uncoloured are untested",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "var EXTENSION = { js: 'js', javascript: 'js', json: 'json', css: 'css', html: 'html', xml: 'xml', md: 'md', markdown: 'md' };"
       },
       {
-        "sentence": "The restore-on-failure path for CodeMirror creation is never provoked by a test and not documented",
-        "severity": 0.4,
+        "sentence": "The code-colouring failure fallback restores the plain pre block; this error path is never provoked by a test and is undocumented",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "Promise.resolve(made).then(null, function () { if (holder.parentNode) holder.parentNode.replaceChild(pre, holder); });"
+        "quote": "function () { if (holder.parentNode) holder.parentNode.replaceChild(pre, holder); }"
       },
       {
-        "sentence": "Doc does not list the tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', which are in facts but not in the test file shown (mismatch)",
-        "severity": 0.4,
+        "sentence": "The raw html test waits on a fixed 500 ms setTimeout, which contradicts the general rule 'no test sleeps on a fixed timer'; this sloppiness is undocumented",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
+        "quote": "setTimeout(function () { var c = document.getElementById(\"zzB\");"
       },
       {
-        "sentence": "The destroy-after-pending-colour guard (gone flag) is untested and undocumented; destroy only checked via children length, and setText after destroy is not covered",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "gone = true;"
-      },
-      {
-        "sentence": "Colouring test only checks a cm- class exists with a javascript block; mode 'read', path, trailing newline strip and other languages untested. The test is sloppy and this isn't documented",
+        "sentence": "The failure of requireScript for the code editor is silently swallowed with an empty handler; undocumented and untested",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "!!c.querySelector(\"pre [class*=cm-]\")"
+        "quote": "}, function () {  });"
       },
       {
-        "sentence": "Optional options argument and the markdown-it settings (linkify true, typographer false, html false) are undocumented; linkify is untested",
-        "severity": 0.35,
+        "sentence": "The doc does not mention the general tests in the facts (no listener leaks, no namespace pollution, empty-box and leaves-nothing-behind) nor the per-script tests 'it leaves no temp folder behind' and 'it leaves no process behind', which are in facts but not in the test file",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "make({ html: false, linkify: true, typographer: false })"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The loader test and the scratch-node test (the first two tests) are not documented as claims; the 'markdown-it by its own script tag' claim is only indirectly tested",
+        "sentence": "The facts list tests (run-folder, temp folder, process cleanup, no fixed timer) that are not in the test file; the mismatch is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The test for the table, list, link and quote only counts elements; the code block check accepts either pre code or md-code, so it is loose and this is undocumented",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "which loads markdown-it by its own script tag"
+        "confidence": 0.5,
+        "quote": "pre: !!q(\"pre code\") || (!!q(\".md-code\")"
       },
       {
-        "sentence": "Layout styles (overflow auto, min sizes, flex) in script are only tested for fill; no test of overflow scrolling with long text in this file and doc doesn't mention it",
+        "sentence": "The setText test does not check that code colouring is reapplied or that the old content is gone beyond h1; the destroy test only checks container children and not that later colouring does not run (gone flag) — untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (gone || !cm || typeof cm.create !== 'function') return;"
+      },
+      {
+        "sentence": "Linkify is enabled (bare URLs become links) and the container fill styles are undocumented; the doc says nothing of linkify and it is not tested",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "box.style.overflow = 'auto';"
+        "confidence": 0.5,
+        "quote": "linkify: true, typographer: false"
       },
       {
-        "sentence": "Tests rely on state from earlier tests (zzA shared) and silently return false when Chrome is missing, so skipped tests look failing; undocumented fragility",
-        "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "if (!X.ready) return false;"
-      },
-      {
-        "sentence": "The raw html test only checks the one text; setText with html and links getting target are not tested, and 'what the test must try to break' omits the plain fallback",
-        "severity": 0.25,
+        "sentence": "The cached parser and the exported surface are not documented; the doc names no module.exports, and the md-code/md-view class names are not described",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "Raw html drawn as real tags"
+        "quote": "holder.className = 'md-code';"
+      },
+      {
+        "sentence": "The doc says the test destroys 'empties the container', but destroy is only tested after setText, and the doc does not say the test uses test fixtures dependent on Chrome being found (returns false when no Chrome)",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (!chrome) return false;"
       }
     ]
   }

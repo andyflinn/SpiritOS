@@ -885,107 +885,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "60a0e1618d79c0678566fd4d49762e4489ba357add58958bba566061d5ecb644",
+    "hash": "abc2d4ca76ce08503b4f8b59aab3e7800f092804e1eba44bec01078416589e54",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451380140,
-      "executionTime": 32794,
-      "tokensIn": 23150,
-      "tokensOut": 1685
+      "startTime": 1797658574034,
+      "executionTime": 33987,
+      "tokensIn": 25090,
+      "tokensOut": 1908
     },
     "gaps": [
       {
-        "sentence": "The spec says to try asking on past 100 tests (HELD_MAX / most: 100). The test sets 150 greens, but no test asserts that the list holds, or stops at, 100 rows, or that it never asks past the first answer. The 150 test only sets rows and checks status.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "most: HELD_MAX,"
+        "sentence": "No test passes garbage arguments to create (null container, non-function pick, non-object options)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function create(container, options) {\n    var o = options || {};"
       },
       {
-        "sentence": "The test calls the 'it leaves nothing new in the run folder', 'no temp folder' and 'no process' checks that appear in facts, but they are not in the test file and not in the spec. The facts and the test file disagree.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "sentence": "The load-failure path 'The tests could not be loaded.' is neither tested nor documented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "container.textContent = 'The tests could not be loaded.'"
       },
       {
-        "sentence": "The options face: 'dropdown' is reachable through create options but undocumented and untested.",
+        "sentence": "The script's create takes options.face ('dropdown' or 'pane') but neither the doc nor any test covers it; the face option is untested and undocumented",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "face: o.face === 'dropdown' ? 'dropdown' : 'pane',"
       },
       {
-        "sentence": "No test calls create with garbage arguments (null container, no options, non-function pick). Unverified: container null throws on container.innerHTML.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "container.innerHTML = '<div data-tests=\"list\" class=\"fill\" style=\"overflow:hidden\"></div>';"
-      },
-      {
-        "sentence": "The load-failure error path is untested and undocumented: 'The tests could not be loaded.'",
+        "sentence": "The doc says tests are set through `testicle.testicle.set`, but the test calls 'spirit.app.testicle.testicle.result' and 'suite.set'; the doc is wrong about the verb",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "container.textContent = 'The tests could not be loaded.'"
+        "quote": "tests set through\n`testicle.testicle.set`"
       },
       {
-        "sentence": "The spec says the test sets tests through `testicle.testicle.set`; the test calls the verb `spirit.app.testicle.testicle.result` (and `suite.set`)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "call(N.base, 'spirit.app.testicle.testicle.result', a)"
-      },
-      {
-        "sentence": "The spec does not state the row order and the 'current' filter. The script has a hidden 'current' filter whose when() always returns false, and a custom order (verified, then severity); no test checks the 'current' filter, which is effectively dead code and unmentioned.",
+        "sentence": "The HELD_MAX=100 cap (most: 100) is mentioned only in the doc's break list ('asking on past 100 tests'), but no test checks the cap; the 150 greens are set but no test asserts that the list limits to 100 or that all are reachable",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "{ name: 'current', when: function () { return false; }, test: function (row) { return row && row.current === true ? 1 : 0; } }"
+        "confidence": 0.6,
+        "quote": "most: HELD_MAX,"
       },
       {
-        "sentence": "The empty-state message 'No test matches.' is never tested or documented.",
+        "sentence": "rowOfItem/rowsOf fallbacks (key parsing into script/suite/test/id, bad JSON label dropped) are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (r.script === undefined && a > 0 && b > a && z > b) {"
+      },
+      {
+        "sentence": "The empty message 'No test matches.' is neither documented nor tested",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "empty: 'No test matches.'"
+      },
+      {
+        "sentence": "The doc says the suite selector is `../suite.js`, but the script uses spirit/element/search/suite/script.js; the doc path is stale",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "empty: 'No test matches.',"
+        "quote": "a suite selector (`../suite.js`)"
       },
       {
-        "sentence": "The spec says a suite of two scripts is listed once with no script chosen. The test only checks that the suite picked shows rows for both scripts; it never checks that the suite is listed once.",
+        "sentence": "The doc says both filters off is refused, but the test only checks green is kept on after red was off; the red-alone keepOne case (turning green off while red is on, leaving red) is not tested",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "keys.length !== 1) return false;"
+        "confidence": 0.5,
+        "quote": "{ name: 'result', multi: true, keepOne: true, off: ['green'],"
       },
       {
-        "sentence": "The initial red prefetch, ask({text:'', result:'red'}), swallows errors silently; this is untested and undocumented.",
+        "sentence": "The hidden 'current' filter is dead code or unreachable (when always returns false) and is not documented or tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "{ name: 'current', when: function () { return false; }"
+      },
+      {
+        "sentence": "The initial ask({text:'', result:'red'}) prefetch, whose errors are swallowed, is undocumented and its effect untested",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "ask({ text: '', result: 'red' }).then(null, function () {  });"
       },
       {
-        "sentence": "Error-swallowing paths (rowsOf catching JSON.parse failure, rowOfItem key parsing fallback for rows without a script) are untested and undocumented; the rows parse from key 'script|suite|test|id'.",
+        "sentence": "Tests in the test file (e.g. 'it leaves no temp folder behind', 'it leaves no process behind', general tests) listed in facts are not in the test file and not documented; the facts/test mismatch",
         "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not describe the order function (unverified first, then severity descending) beyond 'most severe first', and green-first ordering is not tested; the sort among greens is untested",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "try { return rowOfItem(i); } catch (e) { return null; }"
+        "quote": "order: function (a, b) { return (a.verified ? 1 : 0) - (b.verified ? 1 : 0)"
       },
       {
-        "sentence": "The test for 'a script chosen narrows... and the suite selector to it' is weak: it checks only the suite popup list; the test 'both off is refused' only checks green stays on, not that the red/green requests argsOf logic works (result: 'green'/'red' is only checked for green).",
+        "sentence": "The doc claims the suite selector narrows to the script, but the script reset of the suite (drawSuites clearing the suite value on script change) is not tested. The doc's claim 'a suite of two scripts listed once' is only partly verified",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "if (off.red && !off.green) a.result = 'green';"
+        "confidence": 0.4,
+        "quote": "pick: function (row, key) { scriptSel.value = row && key ? String(key) : ''; drawSuites(); changed(scriptSel); },"
       },
       {
-        "sentence": "Scripts are required in the same list twice and the `production` filter depends on ANSWER set asynchronously; if the file module isn't loaded, production returns false — untested and undocumented. Also keepAnswer repeats requires (redundant code).",
+        "sentence": "The sloppy test for destroy checks only the container is empty; it does not verify the child lists are destroyed or that the listeners are removed, and the sloppiness is not documented",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "return /\\.js$/.test(p) && !!K && !K.underTest(p);"
+        "confidence": 0.4,
+        "quote": "return after === '' || false;"
       },
       {
-        "sentence": "Test uses sleeps and loose waits (sleep(300), sleep(1500)); the sloppiness is not documented, and the 'pressing' tests do not check the rows shown.",
+        "sentence": "The doc claims the script selector excludes vendored files and runners as 'spirit/path judges' but the script's production() returns false when spirit/path is not loaded; this fallback is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return !!P && P.isProduction(p);"
+      },
+      {
+        "sentence": "The doc says the red/green request is sent as 'green sent', but the script sends the opposite of whichever is off; the doc omits that red alone is sent too (argsOf result:'red'), which is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (off.green && !off.red) a.result = 'red';"
+      },
+      {
+        "sentence": "The doc says 'Owed since... box v72' and the 'with a pick option' only; the test file has non-documented test 'the provided node comes up again...' and the tests all use fixed severity 0.2, so the doc does not record the setup tests",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "await sleep(300);"
-      },
-      {
-        "sentence": "Spec says the production scripts test shows 'no other kind of file', but the planted notes.md is never positively checked against the key filter beyond .js regex, and the test is limited to the zzTlist keys.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "PLANT[Z + 'notes.md'] = '# no script\\n';"
+        "quote": "the provided node comes up again for this suite with testicle on and its data set aside"
       }
     ]
   }

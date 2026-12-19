@@ -525,113 +525,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "cec1cbd26ed490d7dd40091ae17dbb8d0d9581754786e90bc128253d9bab241d",
+    "hash": "2a991558310801669f85835d0be9b927872153b68d205681698c5dce2ae02e21",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797539788421,
-      "executionTime": 54053,
-      "tokensIn": 18364,
-      "tokensOut": 3853
+      "startTime": 1797660234288,
+      "executionTime": 32174,
+      "tokensIn": 17962,
+      "tokensOut": 1604
     },
     "gaps": [
       {
-        "sentence": "The script carries many rules the doc never mentions: fieldRules, buildStamp, spirit/client/packet.js, contact.faceable, relabel/peer request, .processJob, the /api/ route and the deleted verifier. None has a doc line.",
+        "sentence": "Most of the rules run when no file is given are not documented or tested: the fieldRules, buildStamp, client/packet.js, contact.faceable, relabel, processJob, /api/ route and deleted verifier checks have no spec line and no test in the test file",
         "severity": 0.7,
-        "confidence": 0.85,
+        "confidence": 0.8,
         "quote": "test.over('spirit/fieldRules/ is gone, and no product script names it'"
       },
       {
-        "sentence": "Those undocumented rules are never exercised by the test. It only requests the warning, six-folder, backup, forbidden-word and commit titles, so these rules could be broken without any test going red.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "test.over('no product script reaches processJob as a member: none names .processJob', 0.4, products"
-      },
-      {
-        "sentence": "The doc claims that a file quoting test titles is judged with the rule titles taken out by titlesOut and quotesTitles. That quotedOnly path is never exercised by any planted case. The test never plants a records file or a file holding a title.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "A file that quotes test titles, a script record or one of the four published files moduleRules' `quotesTitles` names"
-      },
-      {
-        "sentence": "The exported forbids list (buildStamp, fieldRules, relabel, ...) and the mechanism that blanks those names in the module's own scripts and tests (unforbidden) are not documented. The doc lists forbids only as a key. The test checks only that forbids is an array.",
-        "severity": 0.5,
-        "confidence": 0.65,
-        "quote": "const FORBIDS_NAMES = ['buildStamp', 'fieldRules', 'spirit/client/packet.js', 'contact.faceable', '.processJob', 'relabel'];"
-      },
-      {
-        "sentence": "The doc says the rule has four own files, including test/script.json. The rule titles say 'own three files', and the test plants only three of them in bkAside. The script.json exemption is never tested.",
-        "severity": 0.5,
+        "sentence": "The spec says the 'no tracked file names one of the six folders' rule has a test with a mixed-case folder going red, but that test is red (green:false), and this is not documented",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "The rule's own files are four: its `script.js`, its `test/script.js` and `test/script.md`, and its record, `test/script.json`"
-      },
-      {
-        "sentence": "The test 'a file naming spirit.type.string.commit with dots is red for the commit rule' is red in facts, and the test 'a mixed-case folder ... red for the names rule' is also red. The doc does not mention these failures. The dotted-name test is listed at severity 0.7 in facts but 0.4 in the test file.",
-        "severity": 0.7,
-        "confidence": 0.6,
-        "quote": "test.run('a file naming spirit.type.string.commit with dots is red for the commit rule', 0.4"
-      },
-      {
-        "sentence": "The checks only register rules when no script path is given. appliesTo always returns true and ignores its argument. With a script path, checks registers nothing. This is undocumented, and the test only ever passes ''. No test passes garbage or non-empty arguments.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-      },
-      {
-        "sentence": "Rules that take products() return null (red) when fewer than 100 product files exist. The test plants 101 files to get past this. The threshold is undocumented, and the doc does not say why the test plants 101 files.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return files.length < 100 ? null : files; };"
-      },
-      {
-        "sentence": "The mock harness is sloppy. T.over turns any judge exception or non-array file list into a plain false. A 'red' expectation can therefore pass because the rule crashed, not because it detected the violation. This is not documented.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false;"
-      },
-      {
-        "sentence": "The doc says the vendored folders are skipped by the names rule. The script also skips vendored folders in the /api/ and six-folder rules. The test never plants a vendored folder, so that claim is unverified.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "return repoFiles().map(asRun).filter(function (f) { return !vendoredFolders.holds(f); });"
-      },
-      {
-        "sentence": "The forbidden-word exemption is documented for both IPv4 and IPv6 and for font-, voice- and camel-case forms. The test plants only the 'ipv6' address option, not ipv4, so the claim is only partly verified.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const a = { \" + FW + \": 'ipv6' };"
-      },
-      {
-        "sentence": "The doc says the six-folder test plants four repositories. The test plants four, but the stand rule, tested against sixKeeps and sixMissing, only checks a few of the folders. The mixed-case path test is red in facts, so the documented behaviour is unverified.",
-        "severity": 0.4,
-        "confidence": 0.4,
         "quote": "a mixed-case folder in a planted repository is red for the names rule"
       },
       {
-        "sentence": "The doc never says the rule works only with git. It runs git ls-files and git grep, and gitIn on '../..'. The REPO path is computed from run/../.. for the warning rule while the other rules use rev-parse. The inconsistency is undocumented and untested.",
+        "sentence": "The test for the forbidden word in capitals is red in facts. The spec claims it as verified and does not mention the failure",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "the forbidden word in capitals inside a file is red"
+      },
+      {
+        "sentence": "The forbids list (buildStamp, fieldRules, etc.) and the unforbidden mechanism are not documented, and the test only checks that forbids is an array, never its contents or the unforbidden behaviour (tests pass forbids: {})",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const FORBIDS_NAMES = ['buildStamp', 'fieldRules', 'spirit/client/packet.js', 'contact.faceable', '.processJob', 'relabel'];"
+      },
+      {
+        "sentence": "The quotedOnly/titlesOut treatment is documented but no test checks it with a quoting file (record or published file). The own-rule four files include test/script.json, but the aside test plants only three files",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "quotedOnly(f, function (t) { return /backup/i.test(t); })"
+      },
+      {
+        "sentence": "Facts list tests (leaves nothing in run folder, no temp folder, no process, no sleeps) that do not appear in the test file, so the facts and the test file do not match. They are not documented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "appliesTo ignores its argument and always returns true; the parameter scriptPath is unused and this is not tested or documented. No test calls with garbage arguments",
         "severity": 0.3,
-        "confidence": 0.35,
+        "confidence": 0.5,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "The spec says the six-folders rule is applied to repository files outside vendored folders, but the test never exercises vendored exclusion",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return repoFiles().map(asRun).filter(function (f) { return !vendoredFolders.holds(f); });"
+      },
+      {
+        "sentence": "The spec says the rule skips only its own files, but the six-folders and names rules do not skip them and the six-folder rule's test does not cover this. The own-file list in the script has four entries while the spec's first mention says three",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const OWN_RULE = ['spirit/testicle/test/any/oldNameRules/script.js'"
+      },
+      {
+        "sentence": "Tests for the checks with a scriptPath argument are absent: only '' is passed, so the non-empty path branch (which registers no tests) is never tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!String(ARGS[0] || '')) {"
+      },
+      {
+        "sentence": "The spec says the dotted form test and others check the commit rule, but there is no test for a stand-alone commitSelect folder path. The words rule's content test only uses one dot form",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "-e', 'type/string/commit', '-e', 'type.string.commit'"
+      },
+      {
+        "sentence": "The test harness runs a fake T where over reports false for non-array results, so failure modes of git errors (a non-git folder) are not provoked and not documented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!Array.isArray(l)) return false;"
+      },
+      {
+        "sentence": "The module has an unused variable and unused helpers (SH/rawText/products limit 100). The threshold of 100 product files is undocumented; tests plant 101 files to get past a guard, which is nowhere documented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return files.length < 100 ? null : files;"
+      },
+      {
+        "sentence": "The spec says the warning-file check uses the test's sides, but the rule examines REPO = RUN/../.. while the test plants the repository root at ROOT/side, so the claim of a planted git repository is loose",
+        "severity": 0.2,
+        "confidence": 0.2,
         "quote": "const REPO = path.join(RUN, '..', '..');"
-      },
-      {
-        "sentence": "The doc speaks of the rule titles loosely: 'no tracked file says the word' versus the real title, 'says the old word for a branch'. The doc paraphrases the titles, so the tests are not traceable by title. The six-folder 'stand' rule is listed with its title, but the quick-limit tests are not described.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "*no tracked file says the word, in any case, by path or by content*"
-      },
-      {
-        "sentence": "Dead or unused code: the sixPaths variable is assigned but never read elsewhere, the REPO/fs/path constants are mixed with other helpers, and the SH wrapper is redundant. None of it is marked for removal in the doc.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "let sixPaths = null;"
-      },
-      {
-        "sentence": "Facts list general tests (e.g. 'it leaves no process behind', 'it leaves no temp folder behind') that are not in the unique test file. The doc does not mention the general tests applied to this script.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "it leaves no temp folder behind"
       }
     ]
   }

@@ -758,119 +758,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "6aa3406af5a5a2e7733456dc6745427ee4857e8c312b024b60235950b5df4dd7",
+    "hash": "579593639e76c7241766dc583f953f8bf1133c3d5e9d39e6f0ffb7b687656f08",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451156728,
-      "executionTime": 32526,
-      "tokensIn": 15580,
-      "tokensOut": 1822
+      "startTime": 1797658540188,
+      "executionTime": 33427,
+      "tokensIn": 16356,
+      "tokensOut": 1870
     },
     "gaps": [
       {
-        "sentence": "The exposed function `view` (kinds script/test/document, shows file text via codeMirror or mdViewer) is not documented and not tested at all.",
+        "sentence": "The doc says the element's exposed interface is only create, but the script also exports and exposes `view`, which is undocumented and has no test",
         "severity": 0.8,
         "confidence": 0.9,
         "quote": "module.exports = { create: create, view: view };"
       },
       {
-        "sentence": "The script draws three buttons (Script, Test, Document) that call options.open; this is neither documented nor tested.",
-        "severity": 0.6,
+        "sentence": "The `view` function (kinds script/test/document, mdViewer, codeEditor, 'no such file') is reachable through the interface and has no test and no doc line",
+        "severity": 0.7,
         "confidence": 0.85,
-        "quote": "[['script', '✏️Script'], ['test', '🔴Test'], ['document', '📖Document']]"
+        "quote": "function view(container, options) {"
       },
       {
-        "sentence": "The script draws a dates block (last modified of script, suite, md via fs.statFile and time.local); undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.85,
-        "quote": "['script last modified', f.script], ['own suite last modified', f.test], ['own md file last modified', f.md]"
-      },
-      {
-        "sentence": "Doc only names the signature of create; view and its options.kind are missing from doc and tests.",
+        "sentence": "The doc says the box has a title line, an own-test line and the part below. The script also draws a dates block and three buttons (Script/Test/Document, calling options.open), none of which is documented or tested",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "spirit.required.spirit.element.search.script.detail.create(container, { script }) -> { destroy() }"
+        "quote": "[['script', '✏️Script'], ['test', '🔴Test'], ['document', '📖Document']].forEach"
       },
       {
-        "sentence": "Doc says the element loads testicle's api.js and data.js cache manager; the script instead uses the requireScript of testicle/script.js and the suite search (KEPT_BRANCHES, ANSWER). The doc describes the wrong loading mechanism.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "testicle's `api.js` and its cache manager (`data.js`, which the page's one stream feeds)"
+        "sentence": "drawDates (file modification dates via fs.statFile and time.local) is undocumented and untested",
+        "severity": 0.55,
+        "confidence": 0.8,
+        "quote": "var lines = [['script last modified', 'script'], ['own suite last modified', 'test'], ['own md file last modified', 'md']];"
       },
       {
-        "sentence": "Doc says the own test is read from the fs branch's mirror (spirit.required.spirit.data.fs), only once the tree is whole. The script actually runs suite.search through testicle and keeps rows in the testicle branch's 'suite' rows.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "read from the fs branch's mirror of the tree\n  (`spirit.required.spirit.data.fs`), only once the tree is whole"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments (null container, non-string script, non-function open); options.script is coerced by String().",
+        "sentence": "The options.open callback is undocumented and no test clicks the buttons",
         "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "if (options && typeof options.open === 'function') options.open(file, b[0]);"
+      },
+      {
+        "sentence": "The doc says the element loads testicle's api.js and data.js and reads the fs branch mirror (spirit.required.spirit.data.fs). The script instead loads spirit/app/testicle/script.js, keeps its client rows, and uses spirit/path/script.js, so the doc is untrue about the script",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "['spirit/app/testicle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p))"
+      },
+      {
+        "sentence": "The doc claims a node with no testicle refuses the interface and the refusal is never left unhandled. No test provokes that, and the script swallows errors silently in many catch blocks",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "parts.catch(function () {});"
+      },
+      {
+        "sentence": "The doc says an answer arriving after destroy() is ignored, and that destroy stops the mirror watch and the suite search. Only the empty container is tested, not the late answer, the watch release or the child destroy",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "gone = true;\n        if (typeof release === 'function') release();"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, non-string script, options with non-function open)",
+        "severity": 0.4,
         "confidence": 0.7,
         "quote": "var file = String((options && options.script) || '');"
       },
       {
-        "sentence": "The claim that destroy stops the watch, destroys the suite search and ignores late answers is only tested as an empty container; the other parts are unverified.",
+        "sentence": "The facts list tests (no sleeps on a fixed timer, leaves no temp folder, leaves no process behind, leaves nothing new in the run folder) that are not in the test file, so facts and test mismatch. The doc does not mention them",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "an\n  answer that arrives after it is ignored."
+        "quote": "test.after(function () {"
       },
       {
-        "sentence": "The doc's box description (title, own-test line, part below) omits the dates line and buttons, so it is untrue about the script.",
+        "sentence": "Duplicate keepAnswer calls for the same testicle script are redundant (dead or duplicate code) and not marked for removal",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "one `.testicle-detail` into its container, with a title line, a line for the own test, and the part below"
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
       },
       {
-        "sentence": "Duplicated dead code: keepAnswer of testicle script is requested twice, and the KEPT_BRANCHES loader duplicates the ANSWER loader. It is not marked for removal.",
+        "sentence": "Silent swallowing of errors (statFile failures, asked() rejection, paths failure) is undocumented and untested",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});\n  if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
+        "confidence": 0.55,
+        "quote": "}, function () {  }); });"
       },
       {
-        "sentence": "The doc claims a refusal by a node with no testicle is never left unhandled; no test provokes this.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "A node with no testicle refuses the interface; that refusal is never left unhandled."
+        "sentence": "The empty-box test says it asks nothing but never checks that no call went out",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "r.title === '' && r.below === '' && r.kids === 1"
       },
       {
-        "sentence": "Errors are swallowed silently (empty catch handlers); failures of the suite search, stat or branch loading are never shown, and no test provokes them.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "asked().then(function () { ... }, function () {  });"
-      },
-      {
-        "sentence": "Tests listed in facts (leaves nothing in run folder / temp folder / process) are not in the test file and not documented; they come from the shared harness.",
+        "sentence": "The doc claim that the own test is drawn only once the tree is whole is not verified by a test",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder"
+        "quote": "if (gone || !T || !loaded || !own) return;"
       },
       {
-        "sentence": "The doc says the 'no script' case asks nothing, but the test only checks the DOM and never verifies that no request was made.",
+        "sentence": "The overflow test is sloppy: it checks only overflowY !== 'visible', and the red-colour check tolerates a wide range of values; the doc does not note this",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "asks nothing"
-      },
-      {
-        "sentence": "The tests for the own-test line, overflow and destroy are weak: the overflow test only checks not 'visible', and the 'nothing in that place' test depends on a sleep.",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "return (o && o !== 'visible') || false;"
       },
       {
-        "sentence": "The doc says the test file is `./script.js` and that the element was `fileDetail` in `../element.js`, but the real test lives in test/script.js; the doc also references outdated paths (search/suite.js, element/scriptDetail.js).",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "Its test: `./script.js`."
+        "sentence": "The doc is stale: it names the files `fileDetail`, `../element.js`, `search/suite.js` and `./script.js`, and uses the `spirit.required` namespace, while the script is under spirit.element.search.script.detail",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "It was `fileDetail` in `../element.js`. Its test: `./script.js`."
       },
       {
-        "sentence": "The doc says the suite search is mounted with { script }, but the test only counts list elements under .testicle-below; the script passed is not verified.",
+        "sentence": "The doc does not say that a script tab's error message is shown only when script.get fails, and the 'script get failed' fallback is untested",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "below.textContent = String((e && e.message) || e || 'script get failed');"
+      },
+      {
+        "sentence": "KEPT_BRANCHES loads the testicle script a second time alongside ANSWER, a redundant duplicate mechanism that is undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "list: function (id) {"
+        "quote": "var KEPT_BRANCHES = {};"
       }
     ]
   }

@@ -618,107 +618,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "2b7563f947d203d019e14419e1df21ba0b927dd648def74ed31c2db3fd9ffd9f",
+    "hash": "d3a0cd9b3192f06ea529c5f0d9c9377fde8266e8d00a7c104a83fb677e45ad8f",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797495394410,
-      "executionTime": 30212,
-      "tokensIn": 12726,
-      "tokensOut": 1618
+      "startTime": 1797660896920,
+      "executionTime": 30452,
+      "tokensIn": 16388,
+      "tokensOut": 1688
     },
     "gaps": [
       {
-        "sentence": "The exposed isRunner is not documented and not directly tested; only used indirectly through runner entries",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "function isRunner(rel) { return RUNNER.test(String(rel)); }"
-      },
-      {
-        "sentence": "No test calls testsFor/branchesOf with garbage arguments (non-string file, nonexistent root, null opts)",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "target = posix(path.isAbsolute(file) ? path.relative(root, file) : file)"
-      },
-      {
-        "sentence": "The exposed TOOLS and SPECIAL constants are only partly documented (no mention of exported arrays), and not tested directly (the test redefines its own TOOLS)",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "module.exports = { testsFor: testsFor, branchesOf: branchesOf, isRunner: isRunner, TOOLS: TOOLS, SPECIAL: SPECIAL };"
-      },
-      {
-        "sentence": "The doc does not document the stand-in world logic (spirit/app/testicle/temp) that scopes runners to modules; no test covers it",
+        "sentence": "No test passes garbage arguments to testsFor or branchesOf (null, numbers, objects, nonexistent files, absolute paths). The doc does not mention this.",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "const STAND_IN = 'spirit/app/testicle/temp';"
+        "quote": "function testsFor(file, opts) {"
       },
       {
-        "sentence": "The doc does not document the CLI entry (require.main) that prints testsFor results; untested",
+        "sentence": "The doc does not document the command-line entry point. It prints the test list when run directly, and no test covers it.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "if (require.main === module) {"
+        "quote": "if (require.main === module) {\n  testsFor(process.argv[2] || '').forEach("
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file, and the test 'the three runners...' etc. mismatch; doc doesn't mention them either",
-        "severity": 0.5,
+        "sentence": "The absolute-path branch and the 'spirit/run/' prefix stripping in testsFor are untested and undocumented.",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "it leaves nothing new in the run folder"
+        "quote": "target = posix(path.isAbsolute(file) ? path.relative(root, file) : file).replace(/^\\.\\//, '');\n    if (!opts || !opts.root) target = target.replace(/^spirit\\/run\\//, '');"
       },
       {
-        "sentence": "Dead code: unused `has` helper in testsFor, unused TOOLS-independent parts, and unused `under` world; not marked for removal",
+        "sentence": "The unused `has` helper in testsFor is dead code, and the doc does not mark it for removal.",
         "severity": 0.3,
         "confidence": 0.6,
         "quote": "const has = function (m) { return !!isModule[m]; };"
       },
       {
-        "sentence": "Undocumented: absolute-path normalisation and stripping of 'spirit/run/' prefix in testsFor; untested",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "target = target.replace(/^spirit\\/run\\//, '');"
+        "sentence": "Facts list SPECIAL, TOOLS and isRunner as exposed, but the script exports only testsFor and branchesOf. isRunner is only used, never exported, and SPECIAL and TOOLS are not defined here. The facts and the script disagree, and the doc does not mention it.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "module.exports = { testsFor: testsFor, branchesOf: branchesOf };"
       },
       {
-        "sentence": "Undocumented behavior: walk skips SKIP folders (state, app-state, .git) and vendored folders; untested",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "const SKIP = ['state', 'app-state', '.git'];"
-      },
-      {
-        "sentence": "Doc says testModule.js looks for ./spirit.js and refers to spirit/run/spirit/; the script and tests use spirit/script.js and spirit/peer/door/script.js (outdated paths in doc)",
+        "sentence": "The doc says nothing about the opts.root parameter, or about testsFor and branchesOf as the exposed API, even though the script defines them.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "a product module under `spirit/run/spirit/`"
+        "quote": "function testsFor(file, opts) {\n  const root = (opts && opts.root) || RUN;"
       },
       {
-        "sentence": "Branch finding of apps under spirit/app relies on manifest.json; sort comparator never returns 0; app kind 'system' vs 'app' output fields not documented/tested",
+        "sentence": "The branchesOf 'app' and 'system' kinds, the sort order, and the exclusion of test and state folders are not documented. The tests check only dir membership, not the kind field or name.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "kind: 'system' }); });\n  dirs('spirit/app')"
+      },
+      {
+        "sentence": "The test 'the three tools are in spirit/test/' has a title that contradicts the doc and code, which place the tools in spirit/testicle/. The doc does not note this.",
         "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "out.push({ dir: dir, name: n, kind: 'app' })"
+        "confidence": 0.5,
+        "quote": "test.run('the three tools are in spirit/test/'"
       },
       {
-        "sentence": "Sloppy tests: most use boolean `|| false` checks and severity 0.2, and the branchesOf tests only check presence by indexOf; sloppiness not documented",
+        "sentence": "The doc says the whole list holds every general test and that 'spirit/test/' holds no general test. The script classifies by PATH.isSuite, isTool and isSpecial, and the doc does not describe the exclusion rules (state folders, vendored folders, tools and specials). The tests cover the tools and the classifier only indirectly, through the live tree.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (PATH.isStateFolder(d.name) || PATH.isVendored(full)) continue;\n      const rel = posix(path.relative(root, full));\n      if (PATH.isTool(rel) || PATH.isSpecial(rel)) continue;"
+      },
+      {
+        "sentence": "The doc claims the runners are 'each listed once' on the blast radius, but the runner-stand-in logic (STAND_IN world scoping) is neither documented nor tested. The test for 'once' checks only hit.length === 1 for one module.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const world = r.indexOf(PATH.STAND_IN + '/') === 0 ? PATH.STAND_IN : '';"
+      },
+      {
+        "sentence": "The doc and tests say the general-test checks are weak. Several tests assert only `all().length > 0` or `some(...)`, and the doc does not note this sloppiness. 'The whole list names entries' is such a check.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return (dirs.indexOf('spirit/zznewbranch') !== -1 && dirs.indexOf('spirit/app/zznew') !== -1) || false;"
+        "quote": "return all().length > 0 || false;"
       },
       {
-        "sentence": "Many tests depend on the live tree (peer/door, desk); doc claims 'read only' but tests also plant temp trees and the doc doesn't mention it; the 'name' and 'kind' of branchesOf are untested",
+        "sentence": "The doc is outdated or untrue. It says the module is under 'spirit/run/spirit/' and that testModule 'looks for ./spirit.js', and it refers to 'spirit/test/' holding the tools. The tests and script put the tools in spirit/testicle/.",
         "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "`testsFor()` of `../script.js` on this tree, read only"
-      },
-      {
-        "sentence": "Facts' requires list contains many modules (grant, peer client, etc.) not required by the script; script/facts mismatch unnoticed in doc",
-        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "const S = require('../../script.js');"
+        "quote": "a product module under `spirit/run/spirit/` with its own test"
       },
       {
-        "sentence": "Doc claim that the node runner judges desk.js is described only by the test, in the doc it's spirit/app/desk/server/script.js 'itself' ambiguous; the dedupe behavior (each listed once) is verified only for one module",
-        "severity": 0.2,
-        "confidence": 0.25,
-        "quote": "each is listed once with that module as the file it judges"
+        "sentence": "Test titles are named in the facts but not in the doc. Examples are 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer'. They are absent from the test file shown (they come from a general test) and the doc does not describe them.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it leaves no temp folder behind"
       }
     ]
   }

@@ -669,113 +669,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9d62a8e904a296234dc95e8abf7bf80df40bf65ff5308182de7a1453d1199331",
+    "hash": "9ffaf9ea211563da1fbde22ecca0ba020a30aeb4369b64a7205e7e287cdd61d9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453669244,
-      "executionTime": 30071,
-      "tokensIn": 17025,
-      "tokensOut": 1611
+      "startTime": 1797658994563,
+      "executionTime": 32921,
+      "tokensIn": 18131,
+      "tokensOut": 2060
     },
     "gaps": [
       {
-        "sentence": "createCallDoor is exposed and reachable (reply, answer-too-large fallback, isKnown, info.re filter, post failure logging) but has no test and no doc line",
+        "sentence": "createCallDoor is an exposed function with no test and no doc line; its guards (non-string text, wrong app, replies, unknown key), the reply path and the answer-too-large fallback are untested and undocumented",
         "severity": 0.8,
-        "confidence": 0.8,
+        "confidence": 0.9,
         "quote": "function createCallDoor(opts) {"
       },
       {
-        "sentence": "branchTable is exposed but has no direct test and no doc line: the apps path, AUTO_VERBS and handles filter are untested",
+        "sentence": "store-unavailable refusal when auth.pathsOf throws is not tested and not documented",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "function branchTable(servers) {"
-      },
-      {
-        "sentence": "The envelope validation (bad-request 400 for non-object, extra keys, missing args, array args) is not tested and not documented",
-        "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "if (keys.length !== 2 || typeof ask.call !== 'string' || !ask.call) return null;"
-      },
-      {
-        "sentence": "The store-unavailable refusal when auth.pathsOf throws is not tested or documented",
-        "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.8,
         "quote": "return Promise.resolve(refusal('store-unavailable', 'the grants cannot be read: ' + e.message));"
       },
       {
-        "sentence": "The doc speaks of `apiDoor.js` while the file is spirit/peer/door/script.js; the doc names an obsolete file and `./appServer.js`",
+        "sentence": "Malformed envelopes (extra keys, empty call, array args, non-object) get a 400 bad-request; no test and the spec does not mention it. No garbage-argument tests exist (null ask, numeric call, etc.).",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (keys.length !== 2 || typeof ask.call !== 'string' || !ask.call) return null;"
+      },
+      {
+        "sentence": "branchTable is exposed but has no direct test and no doc line (only used indirectly via answer)",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "module.exports = { createCallDoor: createCallDoor, answer: answer, branchTable: branchTable };"
+      },
+      {
+        "sentence": "The spirit.peer block in granted() also refuses spirit.api.* branches for members; spec and tests mention only spirit.peer, and spirit.api.* refusal is untested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (branch === 'spirit.peer' || branch.indexOf('spirit.api.') === 0) return false;"
+      },
+      {
+        "sentence": "Registered apps (servers.apps) with AUTO_VERBS, and servers.handles filtering in branchTable, are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const auto = apps.length ? appServer.AUTO_VERBS : [];"
+      },
+      {
+        "sentence": "bounded() caps the lists via the probability bucket at PLAINTEXT_MAX; truncation is untested and the doc does not mention the cap",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "const bucket = listLimiter.createProbabilityBucket(cap);"
+      },
+      {
+        "sentence": "Spec says the door is for member packets; the owner path (loopback, label, key passthrough to servers.ask) is undocumented and untested beyond the owner mark",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "`apiDoor.js` names no `FS.` verb."
-      },
-      {
-        "sentence": "The tests feed garbage ('api', old nested objects) but only assert not-200 lists; no test checks the 400 bad-request code, null, numbers or arrays, so garbage args are loosely tested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const r = await answer(servers(), 'api', member([C]));"
-      },
-      {
-        "sentence": "The grant check blocks spirit.api.* branches for members; untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "branch.indexOf('spirit.api.') === 0"
-      },
-      {
-        "sentence": "The owner path passes key, label and loopback through to the server; untested and undocumented (label lookup via auth.labelOf also untested)",
-        "severity": 0.5,
         "confidence": 0.6,
         "quote": "if (c.loopback === true) own.loopback = true;"
       },
       {
-        "sentence": "The spirit.peer refusal message/loopback logic is documented only partly: the tests check peer refusal but not the not-granted code; the doc has no peer requirement",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (split.branch === 'spirit.peer') return Promise.resolve(refusal('not-granted'"
-      },
-      {
-        "sentence": "splitCall longest-prefix and fallback to last dot is untested and undocumented; a member call with no dot or unknown branch is not tested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "function splitCall(call, table) {"
-      },
-      {
-        "sentence": "bounded() cuts lists through a probability bucket at PLAINTEXT_MAX, which may truncate results; undocumented and untested, though the doc claims 'sorted'",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const bucket = listLimiter.createProbabilityBucket(cap);"
-      },
-      {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process behind') that do not appear in the test file; mismatch, not documented",
+        "sentence": "The spec says the file is `apiDoor.js` but the script is spirit/peer/door/script.js; the spec refers to a stale name and stale `./appServer.js`",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "\"title\": \"it leaves no process behind\""
+        "confidence": 0.6,
+        "quote": "`apiDoor.js` names no `FS.` verb."
       },
       {
-        "sentence": "The test 'for every grant set tried' judges only spirit.contact, and the 'owner asking spirit.branch named spirit.contact' and similar are low-severity; spirit.verb with which for unknown branch and unknown verb is not tested though doc claims it is []",
+        "sentence": "The spec says the owner is named 'every branch' but the test only checks spirit.contact, spirit.app and sorting; not every branch is verified. Relay branch and vendored/test folder exclusion in treeBranches are untested.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "an ungranted or unknown one `[]`."
-      },
-      {
-        "sentence": "The docs claim 'the owner named every branch' but the test only checks owner is named spirit.contact/spirit.app, not every branch",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "the owner named\n  every branch."
-      },
-      {
-        "sentence": "Dead/unused code: the SKIP/treeBranches relay and spirit/app special cases, and requires like fs/path RUN_ROOT, are not documented; refusal helper's 403 only",
-        "severity": 0.2,
-        "confidence": 0.3,
+        "confidence": 0.5,
         "quote": "if (q === 'spirit.relay' && !S.IS_RELAY) return;"
       },
       {
-        "sentence": "Facts list requires (error, grant, peer/client, streamBundle...) that the script does not use; the script's real dependencies differ from the facts",
+        "sentence": "The FS test is sloppy: it merely regexes for 'FS.' after stripping comments, and the script contains no FS verbs. The sloppiness is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return !/FS\\./.test(fs.readFileSync("
+      },
+      {
+        "sentence": "Spec claims 'an ungranted or unknown one []' for spirit.verb; unknown branch/verb is not tested; the owner's spirit.verb with which is untested, and the spirit.branch/spirit.verb args are not validated (args.branch missing)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const verbs = reachable(table, paths, String(args.branch || ''));"
+      },
+      {
+        "sentence": "splitCall fallback (lastIndexOf '.' for an unknown branch) and longest-prefix matching are untested; the doc is silent on it",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!best) { const at = c.lastIndexOf('.'); best = at > 0 ? c.slice(0, at) : ''; }"
+      },
+      {
+        "sentence": "The try/catch around auth.labelOf silently swallows errors, and the label passed to servers is not tested or documented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "} catch (e) {  }"
+      },
+      {
+        "sentence": "The spec says nothing of the dedicated spirit.peer refusal branch in answer (not-granted message about own node faces and loopback), nor is the code path tested beyond the status",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "spirit.peer answers only its own node\\'s faces and loopback clients"
+      },
+      {
+        "sentence": "Weak tests: the 'the ask api is not answered' tests pass on any non-list result, and the peer owner/faceable owner tests have severity 0.2 while the spec says the owner must not be refused.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return !(r && r.status === 200 && (Array.isArray(r.body)"
+      },
+      {
+        "sentence": "verbNamesAt is a thin wrapper and the module-level cache nodeBranches is never invalidated, so newly added branches never appear; this is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (nodeBranches) return nodeBranches;"
+      },
+      {
+        "sentence": "The spec's claim 'A refusal is judged the gate's only where the same member, granted the verb as well, reaches it' is implemented by helpers, not described; the 'probe' test covers only the ping verb, with a 0.2 severity for the grant-reach test",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "require('../../script.js');"
+        "quote": "test.run('a member granted <name>.ping reaches it', 0.2"
       }
     ]
   }

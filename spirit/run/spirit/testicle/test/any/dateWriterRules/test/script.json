@@ -486,119 +486,161 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "8ce23553c29a231ff59c50535565f58817641ea0c88870fbf946a73b1d9e6c8d",
+    "hash": "d4b474ebee9e11d2a75a580216955acf777a50b7ad40ebda393d5b33d8819bb5",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797457632243,
-      "executionTime": 32515,
-      "tokensIn": 13763,
-      "tokensOut": 1954
+      "startTime": 1797659691022,
+      "executionTime": 81767,
+      "tokensIn": 13472,
+      "tokensOut": 3691
     },
     "gaps": [
       {
-        "sentence": "The spec says new Date, Date.parse and the BY_HAND checks are by hand, but BY_HAND also bans getFullYear, getHours, setDate, Date.UTC and others, which the spec does not mention (it names only new Date and Date.parse)",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "getFullYear|getMonth|getDate|getDay|getHours|getMinutes|getSeconds|getMilliseconds|getTimezoneOffset|setHours|setDate|setMonth|setFullYear"
+        "sentence": "appliesTo/inScope behaviour is undocumented and untested beyond typeof: the spirit/*.js filter, skipped test/state/temp/.git dirs, vendored folders, and empty path meaning true.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "return !scriptPath || inScope(scriptPath);"
       },
       {
-        "sentence": "Most BY_HAND methods (getFullYear, getMonth, setHours, setDate, etc.) are not tested; only getHours and Date.UTC are tested",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "test.run('a script that reads a date with getHours is red on the rule', 0.4"
+        "sentence": "Facts list tests that do not exist in the test file: 'it leaves no temp folder behind', 'it leaves no process behind' and 'it leaves nothing new in the run folder'.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no process behind\""
       },
       {
-        "sentence": "The appliesTo and inScope functions (scope, SKIP_DIRS, VENDORED) are not tested for behavior (only typeof) and not documented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function appliesTo(scriptPath) {\n  return !scriptPath || inScope(scriptPath);"
+        "sentence": "The doc claims red until spirit/time hands out utc, but no test checks the 'the one shared painter' test; the NO_HELPER test only checks the doc-writer rule.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (ABOUT_TIME) test.run('the one shared painter, spirit/time/script.js, is there, handing out utc'"
       },
       {
-        "sentence": "The spec says the rule is red until spirit/time/script.js hands out utc, but the script only checks that the word utc appears in the file (a comment would satisfy it), and the test never covers a helper without utc",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "return /\\butc\\b/.test(read(TIME)) || false;"
-      },
-      {
-        "sentence": "The code stripper does not strip // comments after a quote or colon char, and treats URLs and strings poorly; a call after ':' or a quote on the same line escapes detection, and this is untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
-      },
-      {
-        "sentence": "The code stripper is never tested with block comments (/* */) containing calls; only line comments are planted",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "replace(/\\/\\*[\\s\\S]*?\\*\\//g"
-      },
-      {
-        "sentence": "The first check, 'there are production scripts to judge', is not documented or tested in the test file; its body also computes callers() uselessly and returns a trivial value",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "test.run('there are production scripts to judge for the dates they write', 0.2"
-      },
-      {
-        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'no temp folder behind', 'no process behind') that are not in the test file; they are general tests, undocumented, and the test file/facts mismatch",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "No test calls the module with garbage arguments (null, non-string scriptPath, missing tools); the walk swallows read errors silently",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }"
-      },
-      {
-        "sentence": "The single-script mode (scriptPath given) is undocumented in the spec; the tests for it (handed one script) are not described",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "Single-script mode (checks with a scriptPath) is undocumented, though three tests exercise it.",
+        "severity": 0.6,
+        "confidence": 0.8,
         "quote": "const FILES = scriptPath ? [scriptPath] : walk(path.join(RUN, 'spirit'), 'spirit', []);"
       },
       {
-        "sentence": "The spec requires 'the helper itself judged as a violator' to be tried, but no test plants a helper with new Date to prove the helper is exempt from the hand rule; HELPER uses new Date and is only incidentally exempt",
+        "sentence": "The handed-script tests (judges that script alone; broken script red; reads only its own file) are undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "test.run('handed one script, it reads no file and no folder of the tree but its own'"
+      },
+      {
+        "sentence": "BY_HAND also forbids getters, setters and getTimezoneOffset, while the doc names only new Date and Date.parse.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "\\.(getFullYear|getMonth|getDate|getDay|getHours|getMinutes|getSeconds|getMilliseconds|getTimezoneOffset|setHours|setDate|setMonth|setFullYear)"
+      },
+      {
+        "sentence": "Of all the getters and setters, only getHours is tested; the sloppy coverage is undocumented.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "the helper itself judged as a violator"
+        "confidence": 0.8,
+        "quote": "return d.getHours();"
       },
       {
-        "sentence": "The check 'the one shared painter, spirit/time/script.js, is there, handing out utc' is not documented in the spec's requirements nor tested by name in the test file",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "the one shared painter, spirit/time/script.js, is there, handing out utc"
+        "sentence": "No test passes garbage arguments to appliesTo or checks (non-string path, missing tools).",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const p = String(rel || '');"
       },
       {
-        "sentence": "The spec lists four doc writers (WRITERS includes spirit/time) but the spec text says 'three, beginning with'; the list is only partially documented, and the test uses only cgi as writer example",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const WRITERS = ['spirit/app/testicle/job/publishdata/agentReadme/script.js'"
+        "sentence": "The doc says 'the four doc writers and the helper', but WRITERS holds three publishdata scripts plus the helper itself: four entries in total, not five.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "'spirit/app/testicle/job/publishdata/measure/script.js', 'spirit/time/script.js'];"
       },
       {
-        "sentence": "The forbids array is empty and exposed but undocumented and its content is untested; the doc never says it is empty",
+        "sentence": "ABOUT_TIME gating is undocumented and untested: the helper tests run only when no script, or the time script, is handed.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "const ABOUT_TIME = !scriptPath || scriptPath === TIME;"
+      },
+      {
+        "sentence": "The 'there are production scripts to judge' test is never exercised by the suite, and is undocumented.",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.7,
+        "quote": "test.run('there are production scripts to judge for the dates they write', 0.2"
+      },
+      {
+        "sentence": "The ISO_CALL exception for a line that declares function iso is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "!/function\\s+iso\\s*\\(/.test(l)"
+      },
+      {
+        "sentence": "The exports.iso form of handing out iso is untested; only the module.exports object literal is tried.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "!/exports\\.iso\\b/.test(src)"
+      },
+      {
+        "sentence": "Block-comment stripping and URL/quote protection in code() are untested; only // comments are planted.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
+      },
+      {
+        "sentence": "The walk skipping SKIP_DIRS and vendored folders is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (SKIP_DIRS.indexOf(d.name) === -1 && !VENDORED.holds(r)) walk("
+      },
+      {
+        "sentence": "Facts 'exposed' is empty, yet the script exports five members.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
+      },
+      {
+        "sentence": "Swallowed read and readdir errors are undocumented, and no test provokes them.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return ''; }"
+      },
+      {
+        "sentence": "The empty forbids list is not documented.",
+        "severity": 0.2,
+        "confidence": 0.6,
         "quote": "const FORBIDS_NAMES = [];"
       },
       {
-        "sentence": "The iso check's ISO_CALL regex also matches any object's .iso( call and is weak; the helper exports check also misses `exports.iso` forms like module.exports.iso or multi-line exports",
+        "sentence": "The doc claim that writers write 'through utc(ms) of the same helper' is not verified by any test.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "!/module\\.exports\\s*=\\s*\\{[^}]*\\biso\\b/.test(src) && !/exports\\.iso\\b/.test(src)"
+        "confidence": 0.6,
+        "quote": "written through utc(ms) of the same helper"
       },
       {
-        "sentence": "The doc check about the 'not in a comment' claim for Date.parse is untested; only new Date is planted in a comment (HAND_NONE)",
+        "sentence": "Dead code in the test: plant() is never called, and handTree duplicates run.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "function plant(rel, text) {"
+      },
+      {
+        "sentence": "The first test's assignment `all = all || callers()` is a side effect with no bearing on its verdict; this sloppy, partly dead code is not marked.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "all = all || callers(); return FILES.filter(function (f) { return /\\.js$/.test(f); }).length > 0 || false;"
+      },
+      {
+        "sentence": "In scriptPath mode the doc-writer rule returns FILES unfiltered by .js; this is undocumented and untested for non-js paths.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "// a new Date(t) is not built here"
+        "confidence": 0.5,
+        "quote": "if (scriptPath) return FILES;"
       },
       {
-        "sentence": "Unused variable 'all' and callers() call in the first test and dead PLANT/plant helper in the test are dead code, not marked for removal",
+        "sentence": "TIME is redefined as a literal in isoCallers and byHand, a sloppy duplicate of the constant.",
+        "severity": 0.1,
+        "confidence": 0.5,
+        "quote": "f !== 'spirit/time/script.js' && BY_HAND.test"
+      },
+      {
+        "sentence": "The test 'a helper that hands out utc alone keeps the rule' is not explicitly documented.",
         "severity": 0.2,
         "confidence": 0.4,
-        "quote": "function plant(rel, text)"
+        "quote": "test.run('a helper that hands out utc alone keeps the rule'"
       }
     ]
   }

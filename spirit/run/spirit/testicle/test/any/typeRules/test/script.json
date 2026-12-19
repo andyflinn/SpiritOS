@@ -497,101 +497,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "bbec674eb185fdd088b0a3207636d412952f53316739caa79effbf0b3963e5ba",
+    "hash": "0612c41d063dd43e841eed6a5e4c2ecd1e41293e0b4b3af291be1abcd18b8d45",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797539999385,
-      "executionTime": 32094,
-      "tokensIn": 17507,
-      "tokensOut": 1566
+      "startTime": 1797660508507,
+      "executionTime": 33522,
+      "tokensIn": 17184,
+      "tokensOut": 1928
     },
     "gaps": [
       {
-        "sentence": "The face rule is tested but not documented in the spec",
+        "sentence": "Spec says the module hands out its exports only. It does not document the other rules in checks: the defaultValue/isValid/ruleDescription object shape rule, isValid(defaultValue) true, and the ruleDescription length rule, none of which appear in the doc.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "every type file, under spirit/type/ or any folder's own type/, is an object holding defaultValue, isValid and ruleDescription"
+      },
+      {
+        "sentence": "The doc does not mention the Select rules (descriptionSelect/fileSelect exist, line.js is gone, Select requires sibling, takes \"\", own ruleDescription). None are tested by the test file, and the doc is silent on them.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "every <type>Select.js has its <type>.js beside it and requires it"
+      },
+      {
+        "sentence": "The New rules (IDNew exists, New requires sibling, throws for number/object/true, own ruleDescription) are undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "every <type>New.js takes what its <type>.js takes, and throws for a number, an object and true"
+      },
+      {
+        "sentence": "The face rule is tested but the doc does not document it.",
         "severity": 0.5,
         "confidence": 0.7,
         "quote": "for every type file that names a face, the face is an element script that exists"
       },
       {
-        "sentence": "Many checks in the script have no test and the spec does not mention them: defaultValue isValid on own default, ruleDescription 1-128 bytes, object shape check",
-        "severity": 0.6,
+        "sentence": "The ruleDescription rule (1 to 128 bytes, via the description type) is neither documented nor tested. The test never plants a type with a bad description.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes"
+      },
+      {
+        "sentence": "The 'isValid answers true for its own defaultValue' rule is neither tested (no planted type breaks it) nor documented.",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "for every type file, isValid answers true for its own defaultValue()"
       },
       {
-        "sentence": "The Select rules (descriptionSelect/fileSelect exist, line files gone, takes '', same as base, own ruleDescription) are neither tested nor documented",
-        "severity": 0.6,
+        "sentence": "The test file's own tests are largely undocumented: face tests, app type tests, 'it applies to an app's own type folder', 'planted run is a git tree'.",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "every <type>Select.js takes \"\", and its defaultValue() is \"\""
+        "quote": "a planted type that names a face with no element script there is red"
       },
       {
-        "sentence": "The New rules (IDNew exists, requires sibling, throws for number/object/true, own ruleDescription) are neither tested nor documented",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "every <type>New.js takes what its <type>.js takes, and throws for a number, an object and true"
-      },
-      {
-        "sentence": "The spec says the test is only for null/undefined throwing, but the module also checks object shape, defaultValue validity and ruleDescription; the doc does not list these, and no test provokes their failure",
+        "sentence": "The doc says it applies to a type file under spirit/type/ only, but appliesTo also accepts any branch's own type/ folder (spirit/app/x/type/...) and an empty path. The test for the app folder is not documented.",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "typeof T.ruleDescription === 'function'"
+        "confidence": 0.6,
+        "quote": "It applies to a type file under `spirit/type/` and to no script outside it."
       },
       {
-        "sentence": "Tests for appliesTo with an app's own type folder, face rule, and placement are not all listed in spec requirements (app type test not documented)",
+        "sentence": "No test calls appliesTo or checks with garbage arguments (numbers, objects, null scriptPath types). The sloppy handling via String() is untested and undocumented.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "it applies to a type file under an app's own type folder"
+        "quote": "isTypeTree(String(scriptPath).replace(/\\\\/g, '/')"
       },
       {
-        "sentence": "No test calls appliesTo or checks with garbage arguments (numbers, objects, undefined paths, backslashes, ./ prefix, spirit/run/ prefix)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "String(scriptPath).replace(/\\\\/g, '/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
-      },
-      {
-        "sentence": "The users() scan paths (code scanning, type members scan, JSON request/reply, VENDORED_FOLDERS skip, manifest parse failure) are tested only partly: no test for a type named by code or by another type's members, and a type nobody names is not tested",
+        "sentence": "The users() scan reaches types through verb JSON request/reply, code scans, and type members. The doc describes it, but the test does not cover the code-name or type-member user paths, and does not test 'a type nobody names keeps the rule'. It also does not cover a vendored folder skip.",
         "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const scan = function (v, user)"
+      },
+      {
+        "sentence": "The doc mentions the 'nobody names keeps the rule' claim, but the code returns true (rule kept) for a type with no users, and no test plants such a type.",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "if (!u.length) return true;"
       },
       {
-        "sentence": "The spec claims a type nobody names keeps the rule, but no test verifies it",
-        "severity": 0.4,
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that do not appear in the test file; they come from general tests and are not documented.",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "A type nobody names keeps the rule."
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The git-tracked-file check of the name rule is only tested with a planted tree; the test for 'the planted run is a git tree' is undocumented and the name rule's git failure path (execFileSync throws) is not handled or tested",
-        "severity": 0.4,
+        "sentence": "The test for the name rule does not run the real git ls-files failure path. A git failure throws, which is not tested. The 'no script names' rule is judged on a tree where untracked files are used. The spec does not say the rule needs git.",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard']"
       },
       {
-        "sentence": "Spec doesn't document that malformed manifest.json is treated as non-intrinsic (intrinsic false), and no test covers it",
+        "sentence": "The test's verdict helper returns false whenever the file list is not an array, and its fake `over` swallows judge exceptions as false. This sloppiness lets rules look red for the wrong reason, and it is undocumented. Also, only the quick/slow limit is ignored.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; }"
+      },
+      {
+        "sentence": "The doc does not document that the 'forbids' export is FORBIDS_NAMES = ['spirit.type.string.line'] and that the 'unforbidden' blanking only applies to a module's own script.js and its test folder. Only one direction is tested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "try { m = JSON.parse(fs.readFileSync(path.join(RUN, dir, 'manifest.json'), 'utf8')); } catch (e) { m = null; }"
+        "quote": "const FORBIDS_NAMES = ['spirit.type.string.line'];"
       },
       {
-        "sentence": "Spec lists facts tests ('leaves nothing new in the run folder', 'no process behind', 'no temp folder') and general tests not described in the spec; test file lacks them (they come from general suites)",
+        "sentence": "The ownerOf default branch 'spirit' intrinsic when no manifest is found and the malformed manifest case are untested and unspecified; the test never plants a malformed manifest.json.",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "The test file's 'the planted run is a git tree' is weak, and the test harness's fake T.over swallows errors, making failures indistinguishable (sloppy verdict returns null)",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
-      },
-      {
-        "sentence": "Unused/dead code: the SELECTS/NEWS 'selects' helper `typeDirs` filters, `ownerOf` fallback, `FORBIDS` unforbidden only own path; `LOADER` unused default; `ARGS` redundant; not marked for removal",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "const ARGS = scriptPath ? [scriptPath] : [];"
+        "confidence": 0.4,
+        "quote": "return { branch: 'spirit', intrinsic: true };"
       }
     ]
   }

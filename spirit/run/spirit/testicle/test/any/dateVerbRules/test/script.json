@@ -466,113 +466,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "e84bc9ddf69802755394cc2acccadc31f76328db1ee323b1bf121d9e9a94acca",
+    "hash": "bfe2fc801294de409b70c62734e458c38ca6bae104cc4b690d28d5e220211ace",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797501928239,
-      "executionTime": 40924,
-      "tokensIn": 12514,
-      "tokensOut": 3137
+      "startTime": 1797659649008,
+      "executionTime": 41258,
+      "tokensIn": 12574,
+      "tokensOut": 3193
     },
     "gaps": [
       {
-        "sentence": "The spec lists `since` among time fields that must be typed UTC. The script's TIMEY regex does not match `since`, and the test explicitly treats `since` as a plain number that keeps the rule.",
-        "severity": 0.6,
+        "sentence": "The spec lists `since` as a time field that must be typed UTC. In the script `since` does not match TIMEY, and the test KEEPS explicitly keeps `since` as a plain integer, so the spec is untrue.",
+        "severity": 0.7,
         "confidence": 0.8,
         "quote": "(or `modifiedAt`, `mtimeMs`, `since`...) is typed spirit/type/number/UTC"
       },
       {
-        "sentence": "The second rule, 'every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks', and its EXPECTED map are not in the spec. Only the first rule is described.",
+        "sentence": "The second rule (claimed, and created on the desk chat and checks, must be UTC) is not in the spec. Its EXPECTED table of hard-coded verb files and its second test.over are undocumented.",
         "severity": 0.6,
-        "confidence": 0.75,
-        "quote": "const EXPECTED = { 'spirit/app/desk/item.chat.json': ['reply.chat.created'], 'spirit/app/desk/item.checks.json': ['reply.checks.created'], 'spirit/contact/claim.json': ['reply.claimed'] };"
-      },
-      {
-        "sentence": "`appliesTo` and `inScope` are exposed and carry real logic: the path regex, SKIP_DIRS and VENDORED. The spec does not describe them, and the test only checks `typeof RULE.appliesTo === 'function'`, never calling it.",
-        "severity": 0.6,
-        "confidence": 0.75,
-        "quote": "function inScope(rel) {\n  const p = String(rel || '');"
-      },
-      {
-        "sentence": "The single-script mode (checks called with a scriptPath, judging only the verb files beside it, scoped by HOME and `besides`) is undocumented. Three tests cover it and none is mentioned in the spec.",
-        "severity": 0.5,
         "confidence": 0.7,
-        "quote": "const FILES = scriptPath ? besides() : walk(path.join(RUN, 'spirit'), 'spirit', []);"
+        "quote": "const EXPECTED = { 'spirit/app/desk/item.chat.json': ['reply.chat.created']"
       },
       {
-        "sentence": "The function `code` is defined but never called. It is dead code and the spec does not mark it for removal.",
+        "sentence": "`code()` is defined but never called, so it is dead code. The spec does not mark it for removal.",
         "severity": 0.4,
         "confidence": 0.7,
         "quote": "function code(src) {"
       },
       {
-        "sentence": "The `membersOf` feature is undocumented and untested. It resolves request and reply given as spirit/type paths into their `members`. Every test plants plain object requests and replies.",
-        "severity": 0.5,
-        "confidence": 0.65,
-        "quote": "const membersOf = function (spec) {"
+        "sentence": "`appliesTo` and `inScope` are exported and reachable. Their scope logic (spirit/**/script.js, SKIP_DIRS, VENDORED) is not in the spec. The tests only check `typeof RULE.appliesTo === 'function'` and never call it.",
+        "severity": 0.55,
+        "confidence": 0.7,
+        "quote": "function appliesTo(scriptPath) {\n  return !scriptPath || inScope(scriptPath);"
       },
       {
-        "sentence": "The positive case of the second rule is never tested. It is only tried on an empty run, which goes red. The desk chat and checks entries are never planted, and a run where all expected numbers are UTC is never shown green.",
-        "severity": 0.5,
+        "sentence": "The second rule is only tested as red on an empty run. No test shows a green case, or a red case where claimed or created holds the wrong type, so it is sloppily tested and this is not documented.",
+        "severity": 0.55,
         "confidence": 0.6,
-        "quote": "return (await verdict('every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks', EMPTY)) === false;"
+        "quote": "a run holding none of the new numbers is red on the rule that asks for them"
       },
       {
-        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file. The three 'handed' tests in the test file are missing from the facts. Tests and facts do not match.",
-        "severity": 0.4,
+        "sentence": "The single-script mode (`scriptPath` given) is not in the spec. Neither are the folder-walk mode, the 'there are verb files to judge' test (never run by the test), or the skipping of test, state, temp and .git folders.",
+        "severity": 0.45,
+        "confidence": 0.6,
+        "quote": "if (!scriptPath) test.run('there are verb files to judge', 0.2"
+      },
+      {
+        "sentence": "`forbids` is an always-empty array (FORBIDS_NAMES). It is exported but its role is neither documented nor behaviourally tested. The test only checks that it is an array.",
+        "severity": 0.35,
         "confidence": 0.55,
-        "quote": "test.run('handed one script, it judges that script alone: a broken script elsewhere in the tree leaves it green'"
+        "quote": "const FORBIDS_NAMES = [];"
       },
       {
-        "sentence": "No test passes garbage input, such as malformed JSON, a non-object request or a missing run folder. The script swallows these errors silently (`catch (e) { return; }`), and the spec does not say so.",
-        "severity": 0.4,
+        "sentence": "No test calls the module with garbage arguments, such as non-string or null scriptPath, missing tools, malformed JSON files, non-object request or reply, or unreadable dirs. The error branches are not provoked and the spec does not say so.",
+        "severity": 0.5,
         "confidence": 0.55,
         "quote": "try { j = JSON.parse(read(f)); } catch (e) { return; }"
       },
       {
-        "sentence": "The `forbids` and `checks` exports, and `own` and `resource`, are only vaguely covered by the 'options...' wording. `forbids` is an empty array that is never exercised, and its purpose is not documented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const FORBIDS_NAMES = [];"
+        "sentence": "Resolving a request or reply given as a type-script path through `members` (with the optional `?`) is reachable but undocumented and untested. The test only plants inline objects.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "const membersOf = function (spec) {"
       },
       {
-        "sentence": "The check 'there are verb files to judge', which runs only when no script path is given, is undocumented. No test provokes it: it would need a run with no verb files at all.",
-        "severity": 0.3,
+        "sentence": "The test file's tests do not match facts. Facts lists tests that are not in the test file: 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind' and 'it leaves no process behind'. The spec documents none of them.",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "test.run('there are verb files to judge', 0.2"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The name heuristics are sloppily tested and undocumented. TIMEY covers many names (date, ts, stamp, born, until, claimed, and so on) and the suffixes Time/Date/Modified. Only at, modifiedAt, mtimeMs, seen and expires are exercised. The SPAN exclusion regex is broad (`age`, `limit`, `wait`) and can wrongly exempt names such as 'message' or 'usage'.",
-        "severity": 0.45,
+        "sentence": "The TIMEY name list and the SPAN exclusion list are mostly untested. Names such as time, date, ts, when, until, created, expires, ttl, interval, duration and delay are never planted. Substring matches like 'age' could wrongly exclude time fields. The spec only gives examples.",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "const SPAN = /execution|timeout|interval|duration|delay|elapsed|ttl|age|wait|limit|budget|granted|patience/i;"
       },
       {
-        "sentence": "Optional-typed fields (`?` suffix), nested objects and arrays in request or reply, and the walk that skips test, state, temp, .git and vendored folders are undocumented. Only the `?` case is tested, and only for `modifiedAt`. The skip dirs and nested or array walk are untested.",
-        "severity": 0.35,
-        "confidence": 0.5,
-        "quote": "if (SKIP_DIRS.indexOf(d.name) === -1 && !VENDORED.holds(r)) walk(path.join(dir, d.name), r, out);"
+        "sentence": "Nested objects and arrays in request or reply (walkType recursion) are reachable but never tested or documented. Only flat objects are planted.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "if (Array.isArray(o)) { o.forEach(function (e) { walkType(e, at); }); return; }"
       },
       {
-        "sentence": "The rule goes red when no time field exists, 'never green on nothing'. The spec does not state this behaviour, although a test enforces it.",
+        "sentence": "The spec says the rule is red when there is nothing to judge ('never green on nothing'). This is a behaviour the spec omits. The spec also does not say that the optional '?' suffix on UTC is accepted.",
         "severity": 0.3,
-        "confidence": 0.5,
+        "confidence": 0.45,
         "quote": "return scriptPath || all.length ? all.map(function (x) { return x.key; }) : null;"
       },
       {
-        "sentence": "The spec says only 'a field that names a length of time (`timeoutMs`)' is left out. The script and test also exempt `grantedMs`, `patienceMs`, `changed` and `since`, and the spec does not say how a span differs from a change number.",
+        "sentence": "The spec says a time-length field is 'left out', but the claim is only partly tested. Only timeoutMs, grantedMs and patienceMs are tried. The 'changed' and 'since' cases are not documented either.",
         "severity": 0.3,
-        "confidence": 0.45,
+        "confidence": 0.4,
         "quote": "a field that names a length of time (`timeoutMs`) is no time and is left out."
       },
       {
-        "sentence": "The test mocks the test reporter (`T`) with simplified `run` and `over`, so the real severity and limit handling is never exercised. The spec does not note this weakness.",
-        "severity": 0.25,
-        "confidence": 0.3,
-        "quote": "const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }"
+        "sentence": "The spec only says 'resource none, own false' and 'options...'. It does not document `forbids` or `checks`, nor the rule titles it registers.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };"
       }
     ]
   }

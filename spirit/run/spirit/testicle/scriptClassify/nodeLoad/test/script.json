@@ -501,95 +501,47 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "f153feee5eb31dead6882ae800d0655b2df8ec0b3f2f0dc6c55687dcf89b885c",
+    "hash": "69d1bd450ac5b12562d73f111262003fa3a9e78aa9136e91ec42cff54e962af8",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
-      "provider": "Anthropic",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797457105535,
-      "executionTime": 30809,
-      "tokensIn": 8662,
-      "tokensOut": 1453
+      "startTime": 1797659140840,
+      "executionTime": 161198,
+      "tokensIn": 7528,
+      "tokensOut": 9513
     },
     "gaps": [
       {
-        "sentence": "Spec omits the `exposed` field of the answer (exports plus verbs served by app.serve); the script returns it and no test checks it",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "told = { err: '', requires: pulled(), exposed: names.concat(served.filter("
-      },
-      {
-        "sentence": "The app.serve override (swapping serve for a recorder so verbs are collected) is undocumented and untested; it also mutates the shared module",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "A.serve = function (verbs) { served = Object.keys(verbs && typeof verbs === 'object' ? verbs : {}); }"
-      },
-      {
-        "sentence": "Spec says requires leave out the script itself and test folders; tests check only the script itself is excluded and never that test files are filtered out",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "!SPIRIT.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(r) && r !== rel"
-      },
-      {
-        "sentence": "The uncaughtException handler that reports the error and exits with code 0 is not documented or tested; the spec mentions only 'adds no handler' for non-worker loading",
+        "sentence": "it loads nothing, adds no handler, and hands out load",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "process.on('uncaughtException', function (e) { try { parentPort.postMessage({ err: String(e && e.message || e) }); } catch (r) {  } process.exit(0); });"
-      },
-      {
-        "sentence": "No test calls load with garbage arguments (non-string rel, null, non-function tell, missing file); the failure path of a non-existent script is not tested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function load(rel, tell) {"
-      },
-      {
-        "sentence": "The filtering of requires (only .js, no paths outside the run folder, no absolute paths) is not documented or tested",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": ".filter(function (r) { return /\\.js$/.test(r) && r.indexOf('..') !== 0 && !path.isAbsolute(r)"
-      },
-      {
-        "sentence": "The non-function `tell` fallback to parentPort.postMessage, including the swallowed error when no parentPort exists, is not tested or documented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const say = typeof tell === 'function' ? tell : function (o) { try { parentPort.postMessage(o); } catch (e) {  } };"
-      },
-      {
-        "sentence": "The worker-entry guard requires workerData.rel to be a string; the case of a worker started without it, or not main, is undocumented and untested (the 'loads nothing' test only checks load is a function)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (!isMainThread && require.main === module && workerData && typeof workerData.rel === 'string')"
-      },
-      {
-        "sentence": "The test for 'loads nothing' is sloppy: it checks only load is a function and listener count, not that nothing was loaded; the weakness is not documented",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.9,
         "quote": "return (typeof NODE_LOAD.load === 'function' && process.listenerCount('uncaughtException') === listening) || false;"
       },
       {
-        "sentence": "The worker-with-a-load test checks only one require entry (label) and one exclusion, which is a weak check of the requires list; the weakness is not documented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "r.requires.indexOf('spirit/type/string/label/script.js') !== -1"
+        "sentence": "Its test is ./script.js.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "Its test is `./script.js`."
       },
       {
-        "sentence": "Spec has a stray fragment 'Once code in a string the classifier evaluated.' that is unclear and matches nothing in the script",
-        "severity": 0.2,
-        "confidence": 0.4,
+        "sentence": "there is no test calling script functions with garbage arguments.",
+        "severity": 0.3,
+        "confidence": 0.9,
+        "quote": "const r = NODE_LOAD.load('spirit/fs/filter/live/script.js', function (o) { heard.push(o); });"
+      },
+      {
+        "sentence": "Once code in a string the classifier evaluated.",
+        "severity": 0.7,
+        "confidence": 0.8,
         "quote": "Once code in a string the classifier evaluated."
       },
       {
-        "sentence": "The facts list three tests (leaves nothing new in run folder, no temp folder, no process) that are absent from the test file and spec; the test list mismatches",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Spec says the worker's port is the default hearer; a throw in the load is caught and told as err, but the err message in the worker path is not tested for a non-Error throw",
+        "sentence": "not every error is properly provoked by the tests, not documented",
         "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "catch (e) { told = { err: String(e && e.message || e) }; }"
+        "confidence": 0.7,
+        "quote": "try { parentPort.postMessage(o); } catch (e) { }"
       }
     ]
   }

@@ -1853,59 +1853,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9bf35c4b47bcb85603ea71e190d090689ea06ad27fdb4d0b0e52e0d60602ae1b",
+    "hash": "e1cc79ff7dd4b6b9c4e71678ffb0b7b0b5fe3e896e24dde8d6a4cbc3fc92f628",
     "head": {
       "job": "gaps",
-      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
-      "provider": "Unsloth Studio",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
       "mode": "answered",
-      "startTime": 1797608725930,
-      "executionTime": 335380,
-      "tokensIn": 85224,
-      "tokensOut": 8557
+      "startTime": 1797657363474,
+      "executionTime": 448168,
+      "tokensIn": 81754,
+      "tokensOut": 13634
     },
     "gaps": [
       {
-        "sentence": "the doc says spirit.required but the script is spirit/app/testicle/element/script.js",
-        "severity": 0.8,
-        "confidence": 1,
-        "quote": "spirit.required.spirit.app.testicle.element.create(container, options)"
+        "sentence": "Doc claims the ETA tiles and what a job row does when its job ends are 'Not tested yet', but the test file has many such tests",
+        "severity": 0.9,
+        "confidence": 0.95,
+        "quote": "Not tested yet, because the box names no way for the page to receive an ETA message: the ETA tiles, and what a job row does when its job ends."
       },
       {
-        "sentence": "the script contains a duplicate Promise.resolve block",
+        "sentence": "Doc says the workBench left strip holds two icons, 📁 then ⚙; the script draws four (files, run, documentation, configuration) and the test checks four",
+        "severity": 0.75,
+        "confidence": 0.95,
+        "quote": "A workBench whose left strip holds two icons, 📁 then ⚙"
+      },
+      {
+        "sentence": "Doc says the page counts a job's ETA down, while the script holds the last reported eta and the test asserts it still reads 2m after 4 s",
+        "severity": 0.85,
+        "confidence": 0.9,
+        "quote": "four seconds after 120 s was fed it reads between 114 s and 117 s"
+      },
+      {
+        "sentence": "Doc says the centre holds the testicle search's tab alone; the script creates three fixed tabs (testicle search, cognitive, status) and the test checks three",
+        "severity": 0.75,
+        "confidence": 0.9,
+        "quote": "the centre holds the testicle search's tab alone (below)"
+      },
+      {
+        "sentence": "Doc says the file viewer/left list is spirit/element/search/file/script.js; the left file pane is created with spirit/element/search/script/script.js (search/file is only used for the 📖 docs panel)",
+        "severity": 0.65,
+        "confidence": 0.85,
+        "quote": "the existing file list (`spirit/element/search/file/script.js`)"
+      },
+      {
+        "sentence": "Doc says the ⚙ panel has one switch; the script/test shows two toggles (interactive and scriptJson)",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "one switch, the toggle form the app list uses (rowFormToggle)"
+      },
+      {
+        "sentence": "Doc gives the test-row key as script|suite|test|flipped; the test asserts script|suite|test|id",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "The page keeps every test row by its full key, `script|suite|test|flipped`"
+      },
+      {
+        "sentence": "Doc still lists 'a second icon on the strip' as a break case, but the script and test now require four left-strip icons",
+        "severity": 0.45,
+        "confidence": 0.85,
+        "quote": "A second icon on the strip, or a right strip."
+      },
+      {
+        "sentence": "Doc names monitor-driven ETA tiles 'ETA tests' and 'ETA classify'; the script labels the single monitor ttl tile just 'ETA'",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "ETA tests and ETA classify show from the monitor row"
+      },
+      {
+        "sentence": "Doc documents create(container, options), but the script's create takes only container",
         "severity": 0.4,
-        "confidence": 1,
+        "confidence": 0.8,
+        "quote": "`spirit.required.spirit.app.testicle.element.create(container, options)`"
+      },
+      {
+        "sentence": "The script contains two identical consecutive requireScript('spirit/app/testicle/script.js') catch lines; the doc does not mark this duplication for removal",
+        "severity": 0.35,
+        "confidence": 0.8,
         "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});"
       },
       {
-        "sentence": "no test calls create with null",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "E.create(b, {})"
+        "sentence": "Doc claims a first press of Run All Suites arms it and a second within 10 s starts the run, but no test exercises that arming flow",
+        "severity": 0.4,
+        "confidence": 0.75,
+        "quote": "The first press of Run All Suites arms it (\"Run All Suites? Press again\"), a second within 10 s starts the run"
       },
       {
-        "sentence": "the doc says create accepts options but the script signature does not",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "function create(container)"
-      },
-      {
-        "sentence": "no test calls create with garbage arguments like a string",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "E.create(b, {})"
-      },
-      {
-        "sentence": "no test provokes the catch block in nowRunning by passing malformed JSON to m.running",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "try { r = m && typeof m.running === 'string' && m.running ? JSON.parse(m.running) : null; } catch (e) { r = null; }"
-      },
-      {
-        "sentence": "the doc refers to the file viewer in the singular but there are two distinct views",
-        "severity": 0.2,
+        "sentence": "Doc claims pressing Run Red asks testicle's run.red and says 'started', but no test presses Run Red or checks that message",
+        "severity": 0.35,
         "confidence": 0.7,
-        "quote": "The file viewer is the existing file list with a filter for production *.js files: no new list."
+        "quote": "pressed, it asks testicle's run.red and says started."
+      },
+      {
+        "sentence": "Doc says the face stands at spirit.required.spirit.app.testicle.element; facts expose spirit.app.testicle.element.create and the test reads window.spirit.app.testicle.element",
+        "severity": 0.35,
+        "confidence": 0.7,
+        "quote": "stands at `spirit.required.spirit.app.testicle.element`"
+      },
+      {
+        "sentence": "Doc claims the monitor row has constant height, is ellipsed and never wrapped; no test asserts the constant height/ellipsis/wrap properties",
+        "severity": 0.3,
+        "confidence": 0.55,
+        "quote": "The row has a constant height, and the message is ellipsed, never wrapped"
+      },
+      {
+        "sentence": "Doc says a refusal is said below the toggle form, but no test provokes or checks a refusal message",
+        "severity": 0.3,
+        "confidence": 0.55,
+        "quote": "A refusal is said below the form."
+      },
+      {
+        "sentence": "Doc says the face is mounted in a real Chrome on /face.html; the test navigates to N.base + '/'",
+        "severity": 0.25,
+        "confidence": 0.55,
+        "quote": "and the face mounted in a real Chrome on `/face.html`"
+      },
+      {
+        "sentence": "The contrast >=4.5 test for the Document tab's markdown is not described in the doc (doc only says 'prettily decorated')",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "the Document tab's markdown is readable: its text, headings and links keep a contrast of at least 4.5 with the ground they stand on"
       }
     ]
   }

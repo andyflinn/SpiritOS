@@ -648,89 +648,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "75e23e608556b91dd42416113c01b4c081cb18cc9c4afdbd6c29185643d82ef9",
+    "hash": "490ba854c0738f12911c28b774b8241324c6dfb696e8847a512a1bd7fc54ac3c",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797546311545,
-      "executionTime": 30764,
-      "tokensIn": 10855,
-      "tokensOut": 1390
+      "startTime": 1797660962552,
+      "executionTime": 38716,
+      "tokensIn": 11132,
+      "tokensOut": 2592
     },
     "gaps": [
       {
-        "sentence": "The stand-in temp prefix handling in named() is untested: no test passes a path under spirit/app/testicle/temp/",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "String(path).indexOf(STAND_IN) === 0 ? String(path).slice(STAND_IN.length) : path"
+        "sentence": "The facts list tests the test file does not contain: 'it leaves no temp folder behind' and 'it leaves no process behind'. They are not in the test file or the doc, so the tests listed in facts and the tests found disagree.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"it leaves no temp folder behind\" / \"it leaves no process behind\""
       },
       {
-        "sentence": "No test calls the functions with garbage arguments (null, undefined, objects, empty string) for underTest, ownTest and isValid. Only the number 5 is tried on isValid",
+        "sentence": "No test calls isValid with garbage arguments such as null, undefined, an object, an empty string or an array. Only the number 5 and a few odd paths are tried.",
         "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.6,
         "quote": "['spirit/app/desk/test/script.md', '../test/script.js', '/test/script.js', 5].every(throws)"
       },
       {
-        "sentence": "The error path 'a testicle script needs spirit.type.string.file.script, not loaded yet' is never provoked by a test",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "no('a testicle script needs spirit.type.string.file.script, not loaded yet')"
-      },
-      {
-        "sentence": "The doc says the doc job's folder is named, but the script's NAMED_FOLDERS is a doc-job-only constant and the stand-in 'spirit/app/testicle/temp/' prefix is documented nowhere",
+        "sentence": "The error paths 'a testicle script needs spirit/path, not loaded yet' and 'needs spirit.type.string.file.script, not loaded yet' are never provoked. The asynchronous-load branches are untested and undocumented.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "var STAND_IN = 'spirit/app/testicle/temp/';"
+        "quote": "if (!PATH || typeof PATH.isUnderTest !== 'function') no('a testicle script needs spirit/path, not loaded yet'); return PATH;"
       },
       {
-        "sentence": "The test titled 'it asks its parent first' is sloppy: it cannot show that the parent is asked first rather than the check being refused by testicle's own rule. '../test/script.js' would also fail the testicle rule if the parent were not asked",
+        "sentence": "Tests the facts attribute to this script ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer') are not documented in the doc.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "The refusal tests only check that some Error is thrown, never which one. The error from the parent can't be told from the script's own 'one testicle runs to judge another' error, and the doc doesn't mention this.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "it asks its parent first: a spec under a test folder, a path leaving the run folder and a number are refused"
+        "quote": "return e instanceof Error; } };"
       },
       {
-        "sentence": "The doc says the 3 runners and the doc job's folder are taken, but the test only checks the runners and two paths in the gaps folder; the doc is vague about which folder (job/gaps) and that the match is by prefix, including sub-folders",
+        "sentence": "The doc claims it asks its parent first, but no test proves the order. A refusal from the parent can't be told apart from a refusal from the testicle's own rules.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "It asks its parent, the script type, first."
+      },
+      {
+        "sentence": "The doc says 'every general rule module' is taken, but the test checks only one rule module (branchFileRules). That is sloppy testing, and the doc doesn't say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "'spirit/testicle/test/any/branchFileRules/script.js'].every(takes)"
+      },
+      {
+        "sentence": "The doc says product and rule code ask underTest and ownTest instead of using patterns of their own. No test in this file verifies that claim.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "var NAMED_FOLDERS = ['spirit/app/testicle/cognitive/job/gaps/'];"
-      },
-      {
-        "sentence": "The doc doesn't mention the errors thrown or the exact messages, nor that isValid returns true",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "no('a testicle script is one testicle runs to judge another')"
-      },
-      {
-        "sentence": "The facts list tests that the test file and doc don't contain ('leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'no temp folder behind', 'no process behind'). They are general tests, undocumented in this doc",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "underTest's regex matches a 'test/' segment anywhere, including a leading 'test/' at the path start; the tests don't cover edge cases such as 'test/script.js' or 'mytest/script.js', and underTest('test.js') is the only boundary case. ownTest isn't tested with garbage or short paths",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "var UNDER = /(^|\\/)test\\//;"
-      },
-      {
-        "sentence": "The doc doesn't state that the default value is the none runner and that the description is a fixed string; the default test is tagged low severity 0.2 and only checks type string and non-empty",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "defaultValue: function () { return NAMED[0]; }"
-      },
-      {
-        "sentence": "The doc says 'Product and rule code ask these instead of patterns of their own' but no test verifies it",
-        "severity": 0.3,
-        "confidence": 0.3,
         "quote": "Product and rule code ask these instead of patterns of their own."
       },
       {
-        "sentence": "The doc says the script refuses 'every other script' but the test only checks 5 examples, and named runner-named files under other paths (such as the stand-in) aren't refused or checked",
+        "sentence": "The doc does not describe the defaultValue (a runner path, 'spirit/testicle/run/none/script.js') or the ruleDescription text. The test only checks that it is a non-empty string.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return 'spirit/testicle/run/none/script.js'; }"
+      },
+      {
+        "sentence": "The named-folder rule is a raw prefix match with no path normalisation (e.g. './spirit/app/...'). It also accepts any file under the gaps folder, and the doc and tests don't cover those edge cases.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "It refuses every other script."
+        "quote": "String(path).indexOf(f) === 0"
+      },
+      {
+        "sentence": "The doc says the runners and the doc job's folder are 'named', but it doesn't say they are accepted via the isRunner check in the path module. NAMED_FOLDERS is a hard-coded list the doc doesn't mention.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "var NAMED_FOLDERS = ['spirit/app/testicle/cognitive/job/gaps/'];"
+      },
+      {
+        "sentence": "underTest and ownTest are tested only with a few strings. Garbage, non-string input and Windows or normalised paths are not tested, and the doc doesn't flag this.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "T.underTest('test.js') === false"
+      },
+      {
+        "sentence": "The tests depend on the first test setting the shared T. If loading fails, every later test fails by order dependence, and the doc doesn't say so.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "let T = null;"
       }
     ]
   }

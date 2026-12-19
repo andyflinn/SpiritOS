@@ -1,101 +1,101 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "11a3c8fa445f88b0394803319d7041f9ec1cd9018d76198d669c813252f7afd8",
+    "hash": "704ccb610981cfeef2141306edcade590a9c605e94326d9cc85995f95b9cda5a",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797630503977,
-      "executionTime": 28249,
+      "startTime": 1797658921325,
+      "executionTime": 30168,
       "tokensIn": 12109,
-      "tokensOut": 1449
+      "tokensOut": 1537
     },
     "gaps": [
       {
-        "sentence": "Doc says SEAL_ENVELOPE is 185, script and test use 169",
+        "sentence": "Doc says SEAL_ENVELOPE is 185, but the script and the test use 169",
         "severity": 0.8,
-        "confidence": 0.9,
+        "confidence": 0.95,
         "quote": "`SEAL_ENVELOPE` 185"
       },
       {
-        "sentence": "No test calls any function with garbage arguments (null, objects, NaN, negative caps, non-string src)",
+        "sentence": "The doc says the rule uses this machine's own idle figure and a platform with no figure takes the largest, but no test checks the ownIdleBytes fallback for an unknown platform",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "function boundedGet(answer, maxBytes)"
+        "quote": "Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES).map("
       },
       {
-        "sentence": "Doc claims a platform with no figure counts with the largest, and that the rule counts with this machine's own; no test exercises the fallback to the largest (ownIdleBytes) or the idleBytes override argument of membersFor/idleMembersFor",
+        "sentence": "No test passes garbage arguments (null, NaN, negative, strings, objects) to boundedGet, membersFor, fitsWrapped or fitsSealed",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "return MEMBER_IDLE_BYTES[platformName()] ||\n    Math.max.apply"
+        "quote": "var cap = typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX;"
       },
       {
-        "sentence": "SEAT_STREAMS is exported but not documented as a named export and not directly tested (only the 3 literal in the test)",
+        "sentence": "The third parameter idleBytes of membersFor and idleMembersFor is untested and undocumented. The doc only mentions the (ramMB, atRestMB) signature.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "SEAT_STREAMS: SEAT_STREAMS,"
+        "confidence": 0.55,
+        "quote": "function membersFor(ramLimitMB, atRestMB, idleBytes) {"
       },
       {
-        "sentence": "Facts file is empty ({}), so there is no listing of exposed functions or tests to match against the test file",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "ITS FACTS:\n{}"
-      },
-      {
-        "sentence": "Test for platformFrom only covers ARM for debian and freebsd; the browser branch (window) export and the empty platformName return are neither documented nor tested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "} else if (typeof window !== 'undefined') {"
-      },
-      {
-        "sentence": "Test for membersFor null/zero is sloppy: it does not check negative, NaN, strings or the idleBytes parameter; idleMembersFor null is untested",
+        "sentence": "The facts file is empty, so the tests cannot be matched against it; the doc lists no individual tests",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "L.membersFor(0, 10) === null && L.membersFor(undefined, 10) === null && L.membersFor(10, 20) === 0"
+        "quote": "ITS FACTS: {}"
       },
       {
-        "sentence": "Doc says MAX_LAB_NODES is enforced by spirit.type.object.lab, but the limits test only checks it's an integer >=1; the value 8 and refusal behavior are unverified here",
-        "severity": 0.3,
+        "sentence": "The membersFor and idleMembersFor tests depend on the host platform. The idle figure is only checked on the machine running them and the test returns false when the platform has no figure (for example fedora). This sloppiness is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const IDLE = function () { return (L.MEMBER_IDLE_BYTES || {})[ownPlatform()]; };"
+      },
+      {
+        "sentence": "The test checks only a MAX_LAB_NODES positive integer, and the doc claim that spirit.type.object.lab refuses larger lists is not verified here. The value 8 is not documented.",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "`spirit.type.object.lab` refuses a list of more slots than this number."
       },
       {
-        "sentence": "WIRE_OVERHEAD is described as measured but never used in the script and never verified against anything (dead constant)",
-        "severity": 0.4,
+        "sentence": "The exported constants SEAT_STREAMS and MEMBER_IDLE_BYTES values, and the BODY_MAX and WIRE_OVERHEAD role, are undocumented or untested. SEAT_STREAMS is exported and untested, and the doc only mentions 3 x STREAM_BACKLOG_MAX.",
+        "severity": 0.35,
         "confidence": 0.5,
-        "quote": "var WIRE_OVERHEAD = 246;"
+        "quote": "var SEAT_STREAMS = 3;"
       },
       {
-        "sentence": "The MEMBER_IDLE_BYTES ubuntu figure in the script (29700) differs from the test's sample (29319); the doc gives no figures, so the values are unverified. The test only checks each is above zero",
+        "sentence": "The optional maxBytes parameter of boundedGet is not clearly documented. The doc does not say the cap is in UTF-8 bytes of the JSON.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "var MEMBER_IDLE_BYTES = { ubuntu: 29700, windows: 63555, wsl: 54990 };"
+        "quote": "function boundedGet(answer, maxBytes) {"
       },
       {
-        "sentence": "boundedGet counts bytes with the deprecated unescape(encodeURIComponent()), and for undefined answer JSON.stringify returns undefined and throws; undocumented and untested",
-        "severity": 0.4,
+        "sentence": "The platformFrom ARM branch is only tested for linux and freebsd. Darwin or win32 with ARM is not covered, and win32 ignores the arm suffix. This is undocumented.",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "var bytes = unescape(encodeURIComponent(JSON.stringify(answer))).length;"
+        "quote": "if (m.platform === 'win32') return 'windows';"
       },
       {
-        "sentence": "Doc claims about the require('../script.js') load side effect and the nodeFs/nodeOs set-up are undocumented",
-        "severity": 0.2,
-        "confidence": 0.3,
+        "sentence": "The test only checks the CACHE_MAX_PAGE and CACHE_MAX_NODE values, not that they are actually enforced. The doc claims they are used for every cache",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "for every cache a node or a process keeps, never below 4 MB"
+      },
+      {
+        "sentence": "The module's side-effect load of ../script.js in node and the browser export path are untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.35,
         "quote": "require('../script.js');"
       },
       {
-        "sentence": "Doc claims the headroom Andy quote and the derived-chain items; the 'measured' WIRE_OVERHEAD is only compared with a literal, not measured",
+        "sentence": "WIRE_OVERHEAD is exported but not used in any derivation. It is a constant with no use in the script, and the doc does not mark it for removal.",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "`WIRE_OVERHEAD` 246 (measured)"
+        "confidence": 0.35,
+        "quote": "var WIRE_OVERHEAD = 246;"
       },
       {
-        "sentence": "fitsWrapped's null/undefined coercion (from||'' etc.) is undocumented and untested",
+        "sentence": "The test for the unlimited cache cap is trivial. The test of the cache caps just repeats the constants.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "from: String(from || ''), to: String(to || '')"
+        "quote": "return L.CACHE_MAX_PAGE === 1024 * 1024 || false;"
       }
     ]
   }

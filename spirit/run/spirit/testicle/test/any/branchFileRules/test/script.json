@@ -427,95 +427,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b1e1cd126fb2a207e8c50ba5e8a78816126a2e0fa299d2a67897af6ed434c68d",
+    "hash": "fe06c4b0651c74ad64f87a6e3862f9aba5209f31c5bebd74c64b61b6f6593da9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797457168842,
-      "executionTime": 30056,
-      "tokensIn": 9648,
-      "tokensOut": 1513
+      "startTime": 1797659337218,
+      "executionTime": 29946,
+      "tokensIn": 9548,
+      "tokensOut": 1319
     },
     "gaps": [
       {
-        "sentence": "The spec claims that with no file, the 'no branch keeps an api.js or a data.js' rule judges every product file. No test exercises the every() path (no-argument mode).",
+        "sentence": "Spec claims the every-file mode (no file given) judges every product file, but no test calls checks without a file, so the test.over rules are unverified",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "if (!arg) every();"
+        "quote": "Given no file, \"no branch keeps an api.js or a data.js: its reads are its client/script.js\" judges every product file."
       },
       {
-        "sentence": "The every() check 'no product file loads a branch file by the branch name: each is required by its full path' is never tested, and the spec does not mention it.",
+        "sentence": "The second every() rule (no product file loads a branch file by branch name) is not documented in the spec and not tested",
         "severity": 0.6,
         "confidence": 0.8,
         "quote": "test.over('no product file loads a branch file by the branch name: each is required by its full path'"
       },
       {
-        "sentence": "The test fake T.over runs only the judge and ignores the floor; the every-mode of the rule (floor of 100 files, git ls-files) is never provoked.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return floor(products(), 100);"
-      },
-      {
-        "sentence": "The tests do not use garbage arguments (null, undefined, nonexistent file, directory, non-js file) with checks(); the `else if (full)` branch where the file does not exist silently runs nothing, and this goes untested and undocumented.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "else if (full) oneFile();"
-      },
-      {
-        "sentence": "The spec does not document the behaviour that the 'loads no branch file by the branch name' check is skipped for files that are themselves under test (underTest), and no test covers that skip.",
+        "sentence": "The spec does not mention that the by-name loader rule is skipped for files under test (underTest), and no test covers that branch",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "if (!underTest(rel)) test.run('it loads no branch file by the branch name"
       },
       {
-        "sentence": "The FORBIDS/unforbidden masking logic (blanking forbidden names in an owner module's script and test) is reachable through tools.forbids but never tested (the tests pass forbids: {}) nor documented.",
+        "sentence": "The `forbids` option / unforbidden masking logic is reachable but undocumented and untested (the test passes empty forbids); FORBIDS_NAMES is an empty array",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "FORBIDS[own].forEach(function (n) { t = t.split(n).join(String(n).replace(/[^\\n]/g, ' ')); });"
+        "quote": "function unforbidden(rel, text) {"
       },
       {
-        "sentence": "The spec says only 'script.js' is kept green and 'cacheManager' is red. Html files, the bare-match mode (`bare` param of codeLinesMatching) is dead code: never passed true, not marked for removal.",
-        "severity": 0.4,
+        "sentence": "No test passes garbage arguments (nonexistent file, non-js file, undefined tools, empty path), and the non-js, missing-file and nonexistent-path branches are untested and undocumented",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "function codeLinesMatching(rel, re, bare) {"
+        "quote": "else if (full) oneFile();"
       },
       {
-        "sentence": "The test file has tests (leaves nothing new in run folder, no temp folder, no process) listed in facts but absent from the test file text, and the spec does not document them; mismatch between facts and test.",
+        "sentence": "Facts list no exposed functions, yet the module exports appliesTo, checks, resource, own, forbids. appliesTo (always true) is only type-checked, never called",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The appliesTo function always returns true and takes an unused parameter; its behavior is not tested beyond typeof and not documented.",
-        "severity": 0.3,
         "confidence": 0.5,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "The path resolution of the argument (absolute, RUN-relative, REPO-relative) and the readSource failure returning [] silently are untested and undocumented; the unreadable file passes the rule.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "try { src = unforbidden(rel, readSource(rel)); } catch (e) { return []; }"
-      },
-      {
-        "sentence": "The 'its file is no api.js and no data.js' check has `|| false` that is redundant; the check is trivial and tests only a regex on a name. The spec does not document the sloppy test, which plants but never runs the OLD_BRANCH_FILE on a nested path such as a client/api.js.",
+        "sentence": "The old-file-name check contains dead code: `|| false` is pointless and the OLD_BRANCH_FILE test is redundant",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "return !OLD_BRANCH_FILE.test(rel) || false;"
       },
       {
-        "sentence": "The spec says it hands out `forbids`, but the script exports an empty FORBIDS_NAMES array and the test checks only that it is an array; it is unverified that it is empty and undocumented.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const FORBIDS_NAMES = [];"
+        "sentence": "The by-name rule is tested only with one cacheManager('zz') pattern; the bare regex /\\bcacheManager\\s*\\(/ and the use of codeOf (comments excluded) is not tested or documented, e.g. commented-out use or a space before the paren",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const BY_NAME_LOADER = /\\bcacheManager\\s*\\(/;"
       },
       {
-        "sentence": "The module hands out the `checks` that also loads with unused `unforbidden` forbids; test creates a temp tree and removes it, but only the cacheManager( pattern is tested and not other forms like a require by name in html files.",
+        "sentence": "The 'floor' threshold of 100 product files, git ls-files dependence, and the VENDORED_FOLDERS exclusion are undocumented, and an error in git leaves the elementFiles undefined silently",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return floor(products(), 100);"
+      },
+      {
+        "sentence": "Tests in facts not in the test file (leaves nothing new in run folder, no fixed timer, no temp folder, no process behind) are general tests and are not documented in the spec",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The spec says the test uses a planted script, but the test's fake tools stub (test.over judge, the run path) means the real test runner is not exercised; the over variant's behavior is sloppily tested with no mention",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "over: function (t, severity, files, judge) { kept.push("
+      },
+      {
+        "sentence": "The spec says handed a script.js the old-file rule is green, but the test only checks one script.js (KEEPS); the data.js/api.js 'red' result could be a false from missing files, since no check proves a failure is provoked properly",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "const BY_NAME_LOADER = /\\bcacheManager\\s*\\(/;"
+        "quote": "(await verdict('one', KEEPS, OLD_TITLE)) === true"
       }
     ]
   }
