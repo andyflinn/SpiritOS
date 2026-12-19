@@ -110,4 +110,4 @@ The classifier runs the browser rules on the page it already loaded and files th
 
 ## test.wholeLab() (goal/G49.75)
 
-A suite needing the whole lab calls `test.wholeLab()` at its top. Before the first test the reporter sends testicle's verb `suite.wholeLab {suite}` and waits for its answer; a refusal, or no testicle, runs the suite all the same.
+A suite needing the whole lab calls `test.wholeLab()` at its top. Before the first test the reporter sends testicle's verb `suite.whole.lab {suite}` and waits for its answer; a refusal, or no testicle, runs the suite all the same.

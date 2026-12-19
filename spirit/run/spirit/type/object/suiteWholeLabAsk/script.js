@@ -6,7 +6,7 @@
   var T = {
     members: MEMBERS,
     defaultValue: function () { return {"suite":""}; },
-    ruleDescription: function () { return "what spirit.app.testicle.suite.wholeLab asks for"; },
+    ruleDescription: function () { return "what spirit.app.testicle.suite.whole.lab asks for"; },
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) no("a suiteWholeLabAsk is an object");
       var sp = spiritOf();

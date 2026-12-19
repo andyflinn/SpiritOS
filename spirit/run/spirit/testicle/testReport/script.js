@@ -158,7 +158,7 @@ function askWholeLab() {
   if (!wholeLabAsked || nowhere) return Promise.resolve(null);
   return Promise.resolve(SPIRIT.requireScript('spirit/app/testicle/script.js')).then(function (f) {
     if (f instanceof Error) return null;
-    return f['suite.wholeLab']({ suite: SUITE_FILE });
+    return f['suite.whole.lab']({ suite: SUITE_FILE });
   }).then(null, function () { return null; });
 }
 test.hold = function () { holds += 1; start(); };

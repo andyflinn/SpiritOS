@@ -1,6 +1,6 @@
 # spirit/type/object/suiteWholeLabAsk/script.js
 
-The request type of spirit.app.testicle.suite.wholeLab (goal/G49.75): what that verb asks for, as one type.
+The request type of spirit.app.testicle.suite.whole.lab (goal/G49.75): what that verb asks for, as one type.
 
 ## Requirements
 
