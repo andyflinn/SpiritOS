@@ -19,7 +19,7 @@
   }
   function iconsIn(hosts) {
     var I = window.spirit.requireScript('spirit/element/icon/script.js');
-    if (I instanceof Error) I = null;
+    if (I instanceof Error || typeof (I && I.then) === 'function') I = null;
     if (!hosts || !I || typeof I.create !== 'function') return;
     var p = hosts.presence;
     if (p && typeof p.querySelectorAll === 'function') {
@@ -35,7 +35,7 @@
   }
   function labelProblem(v) {
     var T = window.spirit.requireScript('spirit/type/string/label/script.js');
-    if (T instanceof Error) T = null;
+    if (T instanceof Error || typeof (T && T.then) === 'function') T = null;
     if (!T) return '';
     try { T.isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a label'; }
   }

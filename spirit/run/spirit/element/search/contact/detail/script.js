@@ -136,7 +136,7 @@ function cdTitle() {
 function cdArming(id, label, armedLabel, run) {
   var button = cdById(id);
   var E = window.spirit.requireScript('spirit/element/armingButton/script.js');
-  if (E instanceof Error) E = null;
+  if (E instanceof Error || typeof (E && E.then) === 'function') E = null;
   if (!button || !E) return;
   E.attach(button, { label: label, armedLabel: armedLabel, run: run });
 }
@@ -246,7 +246,7 @@ function panel(ndContainer, ndOptions) {
 var ndEscapeHtml = spirit.escapeHtml;
 function ndIconHtml(glyph) {
   var I = window.spirit.requireScript('spirit/element/icon/script.js');
-  if (I instanceof Error) I = null;
+  if (I instanceof Error || typeof (I && I.then) === 'function') I = null;
   if (!I || typeof I.create !== 'function') return ndEscapeHtml(glyph);
   var hold = document.createElement('span');
   I.create(hold, { glyph: glyph });
@@ -553,7 +553,7 @@ function ndEmailHtml() {
 
 function ndFaceHtml() {
   var form = window.spirit.requireScript('spirit/element/faceForm/script.js');
-  if (form instanceof Error) form = null;
+  if (form instanceof Error || typeof (form && form.then) === 'function') form = null;
   if (!ndBadge || !form || !form.offers([ndBadge])) return '';
   return ndPanel('face', '🌐', 'A face name', '<div class="nd-face-form"></div>', 'natter-face');
 }
@@ -832,7 +832,7 @@ function ndSetTitle() {
 
 function ndArming(body) {
   var E = window.spirit.requireScript('spirit/element/armingButton/script.js');
-  if (E instanceof Error) E = null;
+  if (E instanceof Error || typeof (E && E.then) === 'function') E = null;
   if (!E) return;
   var each = function (selector, fn) { Array.prototype.forEach.call(body.querySelectorAll(selector), fn); };
   var attach = function (button, armedLabel, run) {
@@ -873,9 +873,9 @@ function ndRender() {
 function ndMountForms(body) {
   var here = Object.assign({ url: ndUrl, label: (ndBadge && ndBadge.label) || ndUrl, key: ndKey }, ndBadge || {});
   var claimed = function () { ndChanged = true; if (typeof ndLayer.close === 'function') ndLayer.close(); };
-  Array.prototype.forEach.call(body.querySelectorAll('.nd-join-form'), function (box) { if (window.spirit.requireScript('spirit/element/joinForm/script.js')) window.spirit.requireScript('spirit/element/joinForm/script.js').mount(box, { relays: [here], fixed: ndUrl, claimed: claimed }); });
+  Array.prototype.forEach.call(body.querySelectorAll('.nd-join-form'), function (box) { if (typeof window.spirit.requireScript('spirit/element/joinForm/script.js').mount === 'function') window.spirit.requireScript('spirit/element/joinForm/script.js').mount(box, { relays: [here], fixed: ndUrl, claimed: claimed }); });
   var face = body.querySelector('.nd-face-form');
-  if (face && window.spirit.requireScript('spirit/element/faceForm/script.js')) window.spirit.requireScript('spirit/element/faceForm/script.js').mount(face, { relays: [here], fixed: ndUrl, reload: function () { return Promise.resolve(); } });
+  if (face && typeof window.spirit.requireScript('spirit/element/faceForm/script.js').mount === 'function') window.spirit.requireScript('spirit/element/faceForm/script.js').mount(face, { relays: [here], fixed: ndUrl, reload: function () { return Promise.resolve(); } });
 }
 
 

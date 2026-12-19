@@ -397,7 +397,7 @@ function deskMountList() {
 
 function deskTime(ms) {
   var T = window.spirit.requireScript('spirit/time/script.js');
-  if (T instanceof Error) T = null;
+  if (T instanceof Error || typeof (T && T.then) === 'function') T = null;
   return deskEsc(T && Number(ms) ? T.clock(Number(ms)) : '');
 }
 var deskParts = Promise.resolve(typeof spirit !== 'undefined' && spirit.requireScript
@@ -454,7 +454,7 @@ function deskHeader() {
 function deskHeaderMove() {
   var old = document.getElementById('desk-bars');
   var AH = window.spirit.requireScript('spirit/app/desk/element/appHeader/script.js');
-  if (AH instanceof Error) AH = null;
+  if (AH instanceof Error || typeof (AH && AH.then) === 'function') AH = null;
   if (!old || !old.parentNode || !AH) return;
   var head = AH.create(old.parentNode);
   old.parentNode.insertBefore(head, old);
@@ -482,7 +482,7 @@ module.exports = { create: function (container, opts) {
       '</div>' +
       '</div>';
     var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
-    if (FI instanceof Error) FI = null;
+    if (FI instanceof Error || typeof (FI && FI.then) === 'function') FI = null;
     var goalTitle = FI ? container.querySelector('#desk-goal-title') : null;
     if (goalTitle) FI.attach(goalTitle, 'spirit/type/string/label/script.js');
     deskHeader();
@@ -531,7 +531,7 @@ module.exports = { create: function (container, opts) {
     deskSearchItems();
     deskLoad();
     }
-    if (typeof deskOpts.open !== 'function') Promise.resolve(window.spirit.requireScript('spirit/element/panel/script.js')).then(function () { if (!deskStack && container.firstElementChild && window.spirit.requireScript('spirit/element/panel/script.js')) deskStack = window.spirit.requireScript('spirit/element/panel/script.js').create(container, container.firstElementChild); });
+    if (typeof deskOpts.open !== 'function') Promise.resolve(window.spirit.requireScript('spirit/element/panel/script.js')).then(function () { if (!deskStack && container.firstElementChild && typeof window.spirit.requireScript('spirit/element/panel/script.js').create === 'function') deskStack = window.spirit.requireScript('spirit/element/panel/script.js').create(container, container.firstElementChild); });
     return { destroy: function () {
       deskHeard = [];
       if (deskList && typeof deskList.destroy === 'function') deskList.destroy();

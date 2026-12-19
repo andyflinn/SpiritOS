@@ -60,7 +60,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         var del = h.delete && typeof h.delete.querySelector === 'function' ? h.delete.querySelector('[data-action="delete"]') : null;
         if (del) window.spirit.requireScript('spirit/element/armingButton/script.js').attach(del, { label: 'Delete', run: function () { return el.act('delete', {}); } });
       }
-      if (window.spirit.requireScript('spirit/element/armingButton/script.js')) controls(); else parts.then(controls);
+      if (typeof window.spirit.requireScript('spirit/element/armingButton/script.js').attach === 'function') controls(); else parts.then(controls);
       return el;
     };
     return el;

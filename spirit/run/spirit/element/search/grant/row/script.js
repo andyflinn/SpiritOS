@@ -60,7 +60,7 @@
         var b = h.revoke && typeof h.revoke.querySelector === 'function' ? h.revoke.querySelector('[data-action="revoke"]') : null;
         if (b) window.spirit.requireScript('spirit/element/armingButton/script.js').attach(b, { label: 'Revoke', run: function () { return el.act('revoke', {}); } });
       }
-      if (window.spirit.requireScript('spirit/element/armingButton/script.js')) controls(); else parts.then(controls);
+      if (typeof window.spirit.requireScript('spirit/element/armingButton/script.js').attach === 'function') controls(); else parts.then(controls);
       return el;
     };
     return el;

@@ -35,7 +35,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
 
   function iconHtml(glyph, size) {
     var I = window.spirit.requireScript('spirit/element/icon/script.js');
-    if (I instanceof Error) I = null;
+    if (I instanceof Error || typeof (I && I.then) === 'function') I = null;
     if (!I || typeof I.create !== 'function') return '<span style="font-size:' + size + 'em">' + esc(glyph) + '</span>';
     var hold = document.createElement('span');
     I.create(hold, { glyph: String(glyph || ''), size: size });
@@ -63,7 +63,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
   }
   function providerNarrowing() {
     var P = window.spirit.requireScript('spirit/element/search/provider/script.js');
-    if (P instanceof Error) P = null;
+    if (P instanceof Error || typeof (P && P.then) === 'function') P = null;
     if (!P || typeof P.create !== 'function') return null;
     var element = P.create(document.createElement('span'), { ofApi: 'spirit/api/openaichat', placeholder: 'all providers', all: 'all providers' });
     var byOffer = {};

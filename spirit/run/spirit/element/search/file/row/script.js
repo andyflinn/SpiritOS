@@ -19,7 +19,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   }
   function iconHtml(glyph) {
     var I = window.spirit.requireScript('spirit/element/icon/script.js');
-    if (I instanceof Error) I = null;
+    if (I instanceof Error || typeof (I && I.then) === 'function') I = null;
     if (!I || typeof I.create !== 'function' || typeof document === 'undefined') return esc(glyph);
     var hold = document.createElement('span');
     I.create(hold, { glyph: glyph });
@@ -33,7 +33,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   function when(ms) {
     if (!ms) return '';
     var T = window.spirit.requireScript('spirit/time/script.js');
-    if (T instanceof Error) T = null;
+    if (T instanceof Error || typeof (T && T.then) === 'function') T = null;
     return !T || !Number(ms) ? String(ms) : T.local(Number(ms));
   }
 

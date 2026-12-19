@@ -76,7 +76,7 @@
     var log = root.querySelector('#' + pre + 'log');
     Promise.resolve(window.spirit.requireScript('spirit/element/fieldInput/script.js')).then(function () {
       var F = window.spirit.requireScript('spirit/element/fieldInput/script.js');
-      if (F instanceof Error) F = null;
+      if (F instanceof Error || typeof (F && F.then) === 'function') F = null;
       if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }
       if (!gone && F) F.attach(line, 'spirit/type/string/paragraph/script.js');
     }, function () {  });

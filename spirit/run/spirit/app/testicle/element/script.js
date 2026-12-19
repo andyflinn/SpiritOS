@@ -51,7 +51,7 @@
     function statusTab(box) {
       var D = window.spirit.requireScript('spirit/app/testicle/script.js').client;
       var V = window.spirit.requireScript('spirit/element/monitor/value/script.js');
-      if (V instanceof Error) V = null;
+      if (V instanceof Error || typeof (V && V.then) === 'function') V = null;
       var jobsNow = window.spirit.requireScript('spirit/job/script.js') && window.spirit.requireScript('spirit/job/script.js').client;
       var grid = document.createElement('div');
       grid.className = 'stats-grid';
@@ -170,14 +170,14 @@
     function open(file) {
       if (gone || !tabs) return;
       var W = window.spirit.requireScript('spirit/element/testicleWords/script.js');
-      if (W instanceof Error) W = null;
+      if (W instanceof Error || typeof (W && W.then) === 'function') W = null;
       tabs.add({ name: file, label: '📜 ' + (W && typeof W.name === 'function' ? W.name(file) : file.slice(file.lastIndexOf('/') + 1)), closable: true, mount: function (box) { return window.spirit.requireScript('spirit/element/search/script/detail/script.js').create(box, { script: file, open: openFile }); } });
     }
     function makeRun(box) {
       box.className = 'fill';
       box.innerHTML = '<div data-run="all"></div><div data-run="red"></div><div data-run="publish"></div><div data-run="gaps"></div><div data-run="clear"></div>';
       var T = window.spirit.requireScript('spirit/app/testicle/script.js');
-      if (T instanceof Error) T = null;
+      if (T instanceof Error || typeof (T && T.then) === 'function') T = null;
       var jobsNow = window.spirit.requireScript('spirit/job/script.js') && window.spirit.requireScript('spirit/job/script.js').client;
       var bound = [];
       function bindJobRow(host, icon, idle, id, start, cancel, arming) {
@@ -290,7 +290,7 @@
       var name = kind === 'script' ? file + '|source' : path;
       var MARK = { test: '🔴', document: '📖', script: '✏️' };
       var W = window.spirit.requireScript('spirit/element/testicleWords/script.js');
-      if (W instanceof Error) W = null;
+      if (W instanceof Error || typeof (W && W.then) === 'function') W = null;
       var label = MARK[kind] + ' ' + (W && typeof W.name === 'function' ? W.name(file) : file.slice(file.lastIndexOf('/') + 1));
       tabs.add({ name: name, label: label, closable: true, mount: function (box) {
         box.className = 'fill';

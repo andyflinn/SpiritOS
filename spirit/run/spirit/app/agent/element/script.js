@@ -17,7 +17,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
       container.innerHTML = '<div id="agent-bench" class="fill" style="overflow:hidden"></div>';
       var benchBox = container.querySelector('#agent-bench');
-      var loaded = Promise.all([window.spirit.requireScript('spirit/element/workBench/script.js') ? null : window.spirit.requireScript('spirit/element/workBench/script.js'), window.spirit.requireScript('spirit/element/icon/script.js'), window.spirit.requireScript('spirit/element/tabContainer/script.js')]);
+      var loaded = Promise.all([window.spirit.requireScript('spirit/element/workBench/script.js'), window.spirit.requireScript('spirit/element/icon/script.js'), window.spirit.requireScript('spirit/element/tabContainer/script.js')]).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); });
       loaded.then(function () { if (gone) return; build(); }, function () { benchBox.textContent = 'The workbench could not be loaded.'; });
       var bench = null;
       var tabs = null;
@@ -48,7 +48,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
           var adding = !s.id;
           var name = adding ? s.table + '/new' + (++unsaved) : (s.chat ? 'chat/' : s.table + '/') + s.id;
           var T = window.spirit.requireScript('spirit/element/table/list/script.js');
-          if (T instanceof Error) T = null;
+          if (T instanceof Error || typeof (T && T.then) === 'function') T = null;
           var kept = !adding && keptRows('spirit/app/agent/script.js') ? keptRows('spirit/app/agent/script.js').row(s.table, s.id) : null;
           var off = null;
           tabs.add({ name: name, label: adding ? 'new ' + s.table + '*' : header(s, Object.assign({}, s.row || {}, kept || {})), closable: true, mount: function (box) {
@@ -84,7 +84,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
           box.className = 'fill';
           Promise.resolve(window.spirit.requireScript('spirit/element/table/list/script.js')).then(function () {
             var D = window.spirit.requireScript('spirit/element/table/list/script.js');
-            if (D instanceof Error) D = null;
+            if (D instanceof Error || typeof (D && D.then) === 'function') D = null;
             box.innerHTML = '<div class="fill">' + D.titleRow({ icon: '💬' }, ['Select Persona']) + '<div id="agent-personas" class="fill" style="margin-top:1em"></div></div>';
             own(D.search(box.querySelector('#agent-personas'), { table: 'persona' }, { face: 'pane', pick: function (row, key) {
               var picked = { id: String((row && row.id) || key || ''), label: String((row && row.label) || '') };

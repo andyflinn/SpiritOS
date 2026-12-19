@@ -21,7 +21,7 @@
     function openTab(row) {
       var tabs = options.tabs;
       var name = 'bundle-' + String(row.owner) + '-' + String(row.label);
-      if (window.spirit.requireScript('spirit/element/search/bundle/detail/script.js')) return add();
+      if (typeof window.spirit.requireScript('spirit/element/search/bundle/detail/script.js').create === 'function') return add();
       Promise.resolve(window.spirit.requireScript('spirit/element/search/bundle/detail/script.js')).then(add);
       function add() {
         var said = typeof options.tabLabel === 'function' ? options.tabLabel(row) : String(row.label || '');

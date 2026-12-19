@@ -148,9 +148,9 @@ function ddDropReview() {  }
 function ddReviewSay(text) { var said = ddEl('dd-review-said'); if (said) said.textContent = text; }
 function ddMakeReview(n) {
   var R = window.spirit.requireScript('spirit/element/rowForm/script.js');
-  if (R instanceof Error) R = null;
+  if (R instanceof Error || typeof (R && R.then) === 'function') R = null;
   var T = window.spirit.requireScript('spirit/element/table/list/script.js');
-  if (T instanceof Error) T = null;
+  if (T instanceof Error || typeof (T && T.then) === 'function') T = null;
   var row = ddEl('dd-review-row');
   if (n !== ddFrameN || !R || typeof R.create !== 'function' || !T || typeof T.whenBranch !== 'function' || !row || row.firstChild) return;
   R.create(row, { icon: '🔦', button: 'Review', press: function () { return ddReview(); } });
@@ -185,9 +185,9 @@ var ddAddParts = typeof spirit !== 'undefined' && spirit.requireScript
   : Promise.resolve(null);
 function ddMakeAdd(n) {
   var R = window.spirit.requireScript('spirit/element/rowForm/script.js');
-  if (R instanceof Error) R = null;
+  if (R instanceof Error || typeof (R && R.then) === 'function') R = null;
   var F = window.spirit.requireScript('spirit/element/fieldInput/script.js');
-  if (F instanceof Error) F = null;
+  if (F instanceof Error || typeof (F && F.then) === 'function') F = null;
   var row = ddEl('dd-add-row');
   if (n !== ddFrameN || !R || typeof R.create !== 'function' || !row || row.firstChild) return;
   var form = R.create(row, { icon: '➕', button: 'Add', press: function () { return ddAdd(); } });
@@ -218,7 +218,7 @@ function ddShowLeft(name) {
 }
 function ddMakeBench(n) {
   var W = window.spirit.requireScript('spirit/element/workBench/script.js');
-  if (W instanceof Error) W = null;
+  if (W instanceof Error || typeof (W && W.then) === 'function') W = null;
   var host = ddEl('dd-bench');
   var hold = ddEl('dd-hold');
   var centre = ddEl('dd-centre');

@@ -33,7 +33,7 @@
     var jobsBox = container.querySelector('.testicle-jobs');
     function paint(box, glyph) {
       var I = window.spirit.requireScript('spirit/element/icon/script.js');
-      if (I instanceof Error) I = null;
+      if (I instanceof Error || typeof (I && I.then) === 'function') I = null;
       if (!I) return false;
       box.innerHTML = '';
       I.create(box, { glyph: glyph });
@@ -90,7 +90,7 @@
     }
     function readFaces() {
       var F = window.spirit.requireScript('spirit/fs/script.js');
-      if (F instanceof Error) F = null;
+      if (F instanceof Error || typeof (F && F.then) === 'function') F = null;
       JOBS.forEach(function (id) {
         Promise.resolve(F.loadFile(S.appParts(S.slashedPath(id)).manifest)).then(function (text) {
           var m = null;

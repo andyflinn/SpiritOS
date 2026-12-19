@@ -9,7 +9,7 @@
   function create(row) {
     var r = row || {};
     var R = window.spirit.requireScript('spirit/element/row/script.js');
-    if (R instanceof Error) R = null;
+    if (R instanceof Error || typeof (R && R.then) === 'function') R = null;
     var name = String(r.name || r.key || '');
     index = index || R.index(function () {});
     return R.create({

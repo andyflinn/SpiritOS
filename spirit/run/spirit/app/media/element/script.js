@@ -7,7 +7,7 @@
 
   function view(host, path) {
     var FS = window.spirit.requireScript('spirit/element/fstat/script.js');
-    if (FS instanceof Error) FS = null;
+    if (FS instanceof Error || typeof (FS && FS.then) === 'function') FS = null;
     var body = host;
     var mime = FS.mimeOf(path);
     var tag = tagFor(FS.kindOf(mime));
@@ -74,7 +74,7 @@
     parts.then(function () {
       if (gone) return;
       var FS = window.spirit.requireScript('spirit/element/fstat/script.js');
-      if (FS instanceof Error) FS = null;
+      if (FS instanceof Error || typeof (FS && FS.then) === 'function') FS = null;
       var row = document.createElement('div');
       row.className = 'shell-bubble shell-row-form';
       window.spirit.requireScript('spirit/element/icon/script.js').create(row, { glyph: '🎬' });

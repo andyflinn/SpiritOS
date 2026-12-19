@@ -116,7 +116,7 @@
         }).join('') +
         '<button type="button" data-is="call">call</button>';
       var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
-      if (FI instanceof Error) FI = null;
+      if (FI instanceof Error || typeof (FI && FI.then) === 'function') FI = null;
       Array.prototype.forEach.call(form.querySelectorAll('[data-is-field]'), function (x) {
         if (x.type === 'checkbox') return;
         if (x.type === 'number') { x.maxLength = 32; return; }

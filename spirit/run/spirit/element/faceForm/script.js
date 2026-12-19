@@ -44,7 +44,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       '<input type="text" class="sp-face-name" placeholder="face name: one word, letters and digits" value="' +
         escape(o.name != null ? o.name : ((picked && picked.face && picked.face.name) || '')) + '">';
     var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
-    if (FI instanceof Error) FI = null;
+    if (FI instanceof Error || typeof (FI && FI.then) === 'function') FI = null;
     if (FI) FI.attach(f.span.querySelector('.sp-face-name'), 'spirit/type/string/word/script.js');
     if (!picked) box.querySelector('.sp-face-out').textContent = String(o.none);
   }

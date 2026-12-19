@@ -12,7 +12,7 @@
     var icon = document.createElement('span');
     icon.className = 'icon';
     var I = window.spirit.requireScript('spirit/element/icon/script.js');
-    if (I instanceof Error) I = null;
+    if (I instanceof Error || typeof (I && I.then) === 'function') I = null;
     if (I && typeof I.create === 'function') I.create(icon, { glyph: String(r.icon || '') });
     else icon.textContent = String(r.icon || '');
     var bar = document.createElement('div');

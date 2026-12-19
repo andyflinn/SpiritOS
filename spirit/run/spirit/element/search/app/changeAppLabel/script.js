@@ -20,7 +20,7 @@
     input.type = 'text';
     form.span.appendChild(document.createTextNode('Label '));
     form.span.appendChild(input);
-    if (window.spirit.requireScript('spirit/element/fieldInput/script.js')) window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(input, 'spirit/type/string/label/script.js');
+    if (typeof window.spirit.requireScript('spirit/element/fieldInput/script.js').attach === 'function') window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(input, 'spirit/type/string/label/script.js');
     function paint() {
       if (gone) return;
       var r = row();

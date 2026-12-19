@@ -55,10 +55,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       (mail ? '<input type="email" class="sp-join-email" placeholder="your email" autocomplete="email" value="' + escape(w.email) + '">' : '');
     if (!mail) f.button.hidden = true;
     var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
-    if (FI instanceof Error) FI = null;
+    if (FI instanceof Error || typeof (FI && FI.then) === 'function') FI = null;
     if (FI && mail) FI.attach(f.span.querySelector('.sp-join-email'), 'spirit/type/string/email/script.js');
     var IF = window.spirit.requireScript('spirit/element/inviteForm/script.js');
-    if (IF instanceof Error) IF = null;
+    if (IF instanceof Error || typeof (IF && IF.then) === 'function') IF = null;
     if (IF && typeof IF.create === 'function' && !mail && !(picked.claimed || picked.owned)) IF.create(box.querySelector('.sp-join-invite'), { claimed: o.claimed, key: function () {
       var u = (box.querySelector('.sp-join-relay') || {}).value;
       return (list.filter(function (r) { return r.url === u; })[0] || {}).key || '';

@@ -5,7 +5,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/type/object/iconRow/script.js');
   function iconRows(set) {
     var T = window.spirit.requireScript('spirit/type/object/iconRow/script.js');
-    if (T instanceof Error) T = null;
+    if (T instanceof Error || typeof (T && T.then) === 'function') T = null;
     if (!T || typeof T.isValid !== 'function') return set;
     var kept = {};
     Object.keys(set).forEach(function (g) { try { if (T.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g]; } catch (e) {  } });

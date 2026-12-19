@@ -28,7 +28,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
     }
     function open(key, words, line) {
       var FS = window.spirit.requireScript('spirit/element/fstat/script.js');
-      if (FS instanceof Error) FS = null;
+      if (FS instanceof Error || typeof (FS && FS.then) === 'function') FS = null;
       var name = String(key).split('/').pop();
       var opener = OPENERS[FS.kindOf(FS.mimeOf(key))];
       var layer = null;

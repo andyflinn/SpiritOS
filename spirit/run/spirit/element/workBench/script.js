@@ -26,7 +26,7 @@
     }
     function paintIcons() {
       var I = window.spirit.requireScript('spirit/element/icon/script.js');
-      if (I instanceof Error) I = null;
+      if (I instanceof Error || typeof (I && I.then) === 'function') I = null;
       ['left', 'right'].forEach(function (side) {
         var s = part('strip-' + side);
         if (!s) return;

@@ -14,7 +14,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     if (row.kind === 'folder' || accept == null) return true;
     if (typeof accept === 'function') return !!accept(row);
     var name = String(row.path || '').toLowerCase();
-    var mime = window.spirit.requireScript('spirit/element/fstat/script.js') ? String(window.spirit.requireScript('spirit/element/fstat/script.js').mimeOf(name)) : '';
+    var mime = typeof window.spirit.requireScript('spirit/element/fstat/script.js').mimeOf === 'function' ? String(window.spirit.requireScript('spirit/element/fstat/script.js').mimeOf(name)) : '';
     return (Array.isArray(accept) ? accept : [accept]).some(function (a) {
       a = String(a).toLowerCase();
       return a.charAt(0) === '.' ? name.slice(-a.length) === a : mime.indexOf(a) === 0;
@@ -53,7 +53,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var lines = Object.create(null);
     var made = Object.create(null);
     var tiles = Object.create(null);
-    function tileIcon(row, p) { return row.kind === 'folder' ? (opened[p] ? '📂' : '📁') : (window.spirit.requireScript('spirit/element/fstat/script.js') ? window.spirit.requireScript('spirit/element/fstat/script.js').iconOf(p) : '❔'); }
+    function tileIcon(row, p) { return row.kind === 'folder' ? (opened[p] ? '📂' : '📁') : (typeof window.spirit.requireScript('spirit/element/fstat/script.js').iconOf === 'function' ? window.spirit.requireScript('spirit/element/fstat/script.js').iconOf(p) : '❔'); }
     var list = null;
     var flat = o.flat === true || typeof o.folder === 'function';
     var folderPick = typeof o.folder === 'function' ? o.folder : null;
@@ -101,7 +101,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         if (!list.words()) { if (opened[key]) delete opened[key]; else opened[key] = true; }
         if (made[key]) made[key].apply({ open: !!opened[key] });
         var t = tiles[key];
-        if (t && window.spirit.requireScript('spirit/element/icon/script.js')) { var ic = t.node.querySelector('.icon'); if (ic) { ic.innerHTML = ''; window.spirit.requireScript('spirit/element/icon/script.js').create(ic, { glyph: tileIcon(t.row, key) }); } }
+        if (t && typeof window.spirit.requireScript('spirit/element/icon/script.js').create === 'function') { var ic = t.node.querySelector('.icon'); if (ic) { ic.innerHTML = ''; window.spirit.requireScript('spirit/element/icon/script.js').create(ic, { glyph: tileIcon(t.row, key) }); } }
         return true;
       },
       pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row ? Object.assign({}, row, { line: lines[key] || 0 }) : row, key); },

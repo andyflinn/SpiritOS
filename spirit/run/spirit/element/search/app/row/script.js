@@ -30,7 +30,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
 
   function esc(s) { return window.spirit.escapeHtml(s); }
   function iconHtml(glyph) {
-    if (!window.spirit.requireScript('spirit/element/icon/script.js')) return esc(glyph);
+    if (!(typeof window.spirit.requireScript('spirit/element/icon/script.js').create === 'function')) return esc(glyph);
     var hold = document.createElement('span');
     window.spirit.requireScript('spirit/element/icon/script.js').create(hold, { glyph: glyph });
     return hold.innerHTML;

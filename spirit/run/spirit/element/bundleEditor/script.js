@@ -12,7 +12,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     Promise.resolve(window.spirit.readyPromise)]));
   function labelOf(text) {
     var T = window.spirit.requireScript('spirit/type/string/label/script.js');
-    if (T instanceof Error) T = null;
+    if (T instanceof Error || typeof (T && T.then) === 'function') T = null;
     var v = window.spirit.normalizeString(String(text == null ? '' : text));
     var bad = '';
     if (!v) bad = 'a bundle needs a label';

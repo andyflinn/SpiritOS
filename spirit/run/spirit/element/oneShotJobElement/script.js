@@ -41,7 +41,7 @@
           var input = document.createElement('input');
           input.type = f.type === 'checkbox' ? 'checkbox' : f.type === 'number' ? 'number' : 'text';
           var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
-          if (FI instanceof Error) FI = null;
+          if (FI instanceof Error || typeof (FI && FI.then) === 'function') FI = null;
           if (FI && typeof FI.attach === 'function') FI.attach(input, 'spirit/type/string/paragraph/script.js'); else input.maxLength = 2048;
           cell.appendChild(input);
           readers[f.key] = function () { return f.type === 'checkbox' ? input.checked : input.value; };

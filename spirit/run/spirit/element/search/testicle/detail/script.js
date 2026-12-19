@@ -45,7 +45,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
       body.innerHTML = rows.map(function (r) {
         var el = window.spirit.requireScript('spirit/element/search/testicle/row/script.js').create(r);
         drawn.push(el);
-        var ran = r.tested && window.spirit.requireScript('spirit/time/script.js') ? window.spirit.requireScript('spirit/time/script.js').local(Number(r.tested)) : '';
+        var ran = r.tested && typeof window.spirit.requireScript('spirit/time/script.js').local === 'function' ? window.spirit.requireScript('spirit/time/script.js').local(Number(r.tested)) : '';
         return '<tr data-key="' + esc(r.key) + '"' + (r.current ? ' data-current="true" style="font-weight:bold"' : '') + '><td data-field="tested">' + esc(ran) + '</td>' +
           el.cells().filter(function (c) { return c.name !== 'test' && c.name !== 'script' && c.name !== 'suite'; }).map(function (c) { return '<td data-field="' + esc(c.name) + '">' + c.html + '</td>'; }).join('') + '</tr>';
       }).join('') || '<tr><td colspan="3">' + esc('No row of this test.') + '</td></tr>';
@@ -65,7 +65,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
     function said(text) { var el = container.querySelector('[data-history="said"]'); if (el) el.textContent = text || ''; }
     function forms() {
       var RF = window.spirit.requireScript('spirit/element/rowForm/script.js');
-      if (RF instanceof Error) RF = null;
+      if (RF instanceof Error || typeof (RF && RF.then) === 'function') RF = null;
       var run = RF.create(container.querySelector('[data-history="runForm"]'), { icon: '🏃‍♂️', button: 'run',
         press: function () { return script && suite ? window.spirit.requireScript('spirit/app/testicle/script.js').run({ script: script, suite: suite }) : undefined; } });
       run.button.title = 'run this suite now';

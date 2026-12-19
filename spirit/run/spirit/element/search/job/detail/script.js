@@ -54,7 +54,7 @@
       var l = lines();
       if (!l.length) return '<div class="job-log-empty">(no events heard yet)</div>';
       return l.map(function (e, i) {
-        return '<div class="job-log-entry" data-event="' + i + '" title="' + esc(window.spirit.requireScript('spirit/time/script.js') ? window.spirit.requireScript('spirit/time/script.js').local(Number(e.at) || 0) : '') +
+        return '<div class="job-log-entry" data-event="' + i + '" title="' + esc(typeof window.spirit.requireScript('spirit/time/script.js').local === 'function' ? window.spirit.requireScript('spirit/time/script.js').local(Number(e.at) || 0) : '') +
           '" style="cursor:pointer;white-space:nowrap">' + esc(e.json) + '</div>';
       }).join('');
     }
@@ -74,7 +74,7 @@
         ['Status', (STATUS_ICON[j.status] || '') + ' ' + String(j.status || '')],
         ['Id', String(j.id)],
         ['Kind', String(j.kind || '') + (j.module ? ' (' + j.module + ')' : '')],
-        ['Updated', j.updatedAt && window.spirit.requireScript('spirit/time/script.js') ? window.spirit.requireScript('spirit/time/script.js').local(Number(j.updatedAt)) : ''],
+        ['Updated', j.updatedAt && typeof window.spirit.requireScript('spirit/time/script.js').local === 'function' ? window.spirit.requireScript('spirit/time/script.js').local(Number(j.updatedAt)) : ''],
       ]) + '<div class="start-job-form card">' + buttonsHtml(j) + '</div>';
       var stick = log.scrollHeight - log.scrollTop - log.clientHeight < 20;
       var top = log.scrollTop;

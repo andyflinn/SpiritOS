@@ -53,7 +53,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     });
 
     parts.then(function () {
-      if (!gone && window.spirit.requireScript('spirit/element/fieldInput/script.js')) window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(input, 'spirit/type/string/label/script.js');
+      if (!gone && typeof window.spirit.requireScript('spirit/element/fieldInput/script.js').attach === 'function') window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(input, 'spirit/type/string/label/script.js');
     }, function () {  });
     input.addEventListener('keydown', function (e) {
       if (!e || e.key !== 'Enter') return;

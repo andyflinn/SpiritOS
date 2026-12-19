@@ -140,7 +140,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       if (adding) { container.querySelector('#' + pre + 'addnew').addEventListener('click', addNew); return; }
       var del = container.querySelector('#' + pre + 'delete');
       needs(['spirit/element/armingButton/script.js']).then(function () {
-        if (gone || !del || !del.isConnected || !window.spirit.requireScript('spirit/element/armingButton/script.js')) return;
+        if (gone || !del || !del.isConnected || !(typeof window.spirit.requireScript('spirit/element/armingButton/script.js').attach === 'function')) return;
         window.spirit.requireScript('spirit/element/armingButton/script.js').attach(del, { label: 'Delete', run: remove });
       });
     }
@@ -224,7 +224,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
       if (f.kind === 'probability') { drawProbability(f, el); return; }
       if (f.kind === 'slider') { drawRange(f, el); return; }
       var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
-      if (FI instanceof Error) FI = null;
+      if (FI instanceof Error || typeof (FI && FI.then) === 'function') FI = null;
       if (f.kind === 'name' && FI) FI.attach(el, 'spirit/type/string/label/script.js');
       else if (f.kind === 'description' && FI) FI.attach(el, 'spirit/type/string/description/script.js');
       else if (f.kind !== 'number' && FI && el.tagName === 'INPUT' && el.type === 'text') FI.attach(el, 'spirit/type/string/label/script.js');

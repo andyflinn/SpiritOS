@@ -8,7 +8,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function iconHtml(glyph) {
     var I = window.spirit.requireScript('spirit/element/icon/script.js');
-    if (I instanceof Error) I = null;
+    if (I instanceof Error || typeof (I && I.then) === 'function') I = null;
     if (!I || typeof I.create !== 'function' || typeof document === 'undefined') return esc(glyph);
     var hold = document.createElement('span');
     I.create(hold, { glyph: glyph });

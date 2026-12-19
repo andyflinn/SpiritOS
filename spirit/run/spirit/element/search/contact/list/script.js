@@ -102,7 +102,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     var idIndex = null;
     function idElement(row, key) {
       var R = window.spirit.requireScript('spirit/element/row/script.js');
-      if (R instanceof Error) R = null;
+      if (R instanceof Error || typeof (R && R.then) === 'function') R = null;
       idIndex = idIndex || R.index(function () {});
       var el = R.create({ kind: 'id', key: String(key), index: idIndex, row: Object.assign({ mark: 0 }, row, { key: String(key) }),
         fields: [

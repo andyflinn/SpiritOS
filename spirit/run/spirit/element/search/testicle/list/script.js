@@ -31,7 +31,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
   function production(row) {
     var p = String((row && row.path) || '');
     var P = window.spirit.requireScript('spirit/path/script.js');
-    if (P instanceof Error) P = null;
+    if (P instanceof Error || typeof (P && P.then) === 'function') P = null;
     return !!P && P.isProduction(p);
   }
   var HELD_MAX = 100;

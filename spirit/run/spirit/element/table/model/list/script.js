@@ -16,7 +16,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.
         var provider = pick && pick.value ? String(pick.value) : '';
         say(provider ? 'Asking the provider…' : 'Asking all providers…');
         var T = window.spirit.requireScript('spirit/element/table/list/script.js');
-        if (T instanceof Error) T = null;
+        if (T instanceof Error || typeof (T && T.then) === 'function') T = null;
         return T.call('model', 'fill', provider ? { provider: provider } : {}).then(function (r) {
           if (r.refused) { say('Not answered: ' + r.refused); return; }
           say('Added ' + counted(r.added) + ', removed ' + r.removed + '.' + (r.failed && r.failed.length ? ' Not answered: ' + r.failed.join('; ') : ''));

@@ -56,7 +56,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     function mark(glyph) { return '<span data-icon="' + glyph + '">' + glyph + '</span>'; }
     function icons() {
       var I = window.spirit.requireScript('spirit/element/icon/script.js');
-      if (I instanceof Error) I = null;
+      if (I instanceof Error || typeof (I && I.then) === 'function') I = null;
       if (!I || typeof I.create !== 'function') return;
       Array.prototype.forEach.call(host.querySelectorAll('[data-icon]'), function (p) {
         if (p.querySelector('.shell-icon')) return;
@@ -66,7 +66,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
     }
     function where() {
       var J = window.spirit.requireScript('spirit/element/joinSteps/script.js');
-      if (J instanceof Error) J = null;
+      if (J instanceof Error || typeof (J && J.then) === 'function') J = null;
       if (!J || !job || !steps) return null;
       var facts = J.fromJob(job, false);
       var open = J.current(steps, facts);
@@ -109,11 +109,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       }, function () { relays = []; }).then(function () { if (!gone) then(); });
     }
     function form(step, box, facts) {
-      if (step.until === 'email' && window.spirit.requireScript('spirit/element/joinForm/script.js')) {
+      if (step.until === 'email' && typeof window.spirit.requireScript('spirit/element/joinForm/script.js').create === 'function') {
         withRelays(function () { if (host.contains(box)) made.push(window.spirit.requireScript('spirit/element/joinForm/script.js').create(box, { relays: relays })); });
         return;
       }
-      var list = window.spirit.requireScript('spirit/element/search/script.js') && window.spirit.requireScript('spirit/element/search/contact/script.js') && window.spirit.requireScript('spirit/element/search/contact/list/script.js');
+      var list = window.spirit.requireScript('spirit/element/search/contact/list/script.js');
+      if (!list || typeof list.create !== 'function') list = null;
       if (step.until === 'contact' && list) {
         box.innerHTML = '<div class="join-find-list"></div><div class="job-manifest-note join-find-said"></div>';
         made.push(list.create(box.querySelector('.join-find-list'), {

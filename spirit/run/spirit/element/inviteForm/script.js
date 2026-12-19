@@ -10,7 +10,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   function esc(s) { return window.spirit.escapeHtml(s == null ? '' : s); }
   function labelProblem(name) {
     var T = window.spirit.requireScript('spirit/type/string/label/script.js');
-    if (T instanceof Error) T = null;
+    if (T instanceof Error || typeof (T && T.then) === 'function') T = null;
     if (!T) return '';
     try { T.isValid(name); return ''; } catch (e) { return (e && e.message) || 'not a label'; }
   }
@@ -59,7 +59,7 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       '<div class="job-manifest-note sp-invite-out"></div>' +
       '</div>';
     var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
-    if (FI instanceof Error) FI = null;
+    if (FI instanceof Error || typeof (FI && FI.then) === 'function') FI = null;
     var one = function (sel) { return container.querySelector(sel); };
     if (FI) {
       FI.attach(one('.sp-invite-label'), 'spirit/type/string/word/script.js');

@@ -138,7 +138,7 @@
     var ROW = 'display:flex;flex-wrap:wrap;align-items:center;';
     function iconHtml(glyph) {
       var I = window.spirit.requireScript('spirit/element/icon/script.js');
-      if (I instanceof Error) I = null;
+      if (I instanceof Error || typeof (I && I.then) === 'function') I = null;
       if (!I || typeof I.create !== 'function' || typeof document === 'undefined') return '<span>' + esc(glyph) + '</span>';
       var hold = document.createElement('span');
       I.create(hold, { glyph: glyph });
@@ -184,7 +184,7 @@
     var own = container.firstElementChild || container;
     function holdWords() {
       var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js');
-      if (FI instanceof Error) FI = null;
+      if (FI instanceof Error || typeof (FI && FI.then) === 'function') FI = null;
       if (FI && live && el('text')) { FI.attach(el('text'), 'spirit/type/string/description/script.js'); return true; }
       return false;
     }

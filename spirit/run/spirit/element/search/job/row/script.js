@@ -41,7 +41,7 @@
 
   function glyphOf(glyph) {
     var I = window.spirit.requireScript('spirit/element/icon/script.js');
-    if (I instanceof Error) I = null;
+    if (I instanceof Error || typeof (I && I.then) === 'function') I = null;
     if (!I || typeof I.create !== 'function') return esc(glyph);
     var hold = document.createElement('span');
     I.create(hold, { glyph: glyph });
@@ -56,7 +56,7 @@
   function create(row, options) {
     var o = options || {};
     var R = window.spirit.requireScript('spirit/element/row/script.js');
-    if (R instanceof Error) R = null;
+    if (R instanceof Error || typeof (R && R.then) === 'function') R = null;
     var job = row || {};
     var latest = typeof o.latest === 'function' ? o.latest : function () { return ''; };
     index = index || R.index(function () {});
@@ -71,7 +71,7 @@
         { name: 'name', paint: function (j) { return esc(nameOf(j)); } },
         { name: 'kind', paint: function (j) { return esc(kindOf(j)); } },
         { name: 'progress', paint: function (j) { return progressOf(j); } },
-        { name: 'updated', paint: function (j) { return j.updatedAt ? esc(window.spirit.requireScript('spirit/time/script.js') ? window.spirit.requireScript('spirit/time/script.js').local(Number(j.updatedAt)) : '') : ''; } },
+        { name: 'updated', paint: function (j) { return j.updatedAt ? esc(typeof window.spirit.requireScript('spirit/time/script.js').local === 'function' ? window.spirit.requireScript('spirit/time/script.js').local(Number(j.updatedAt)) : '') : ''; } },
       ],
       actions: [],
     });
