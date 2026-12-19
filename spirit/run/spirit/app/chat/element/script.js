@@ -1,19 +1,10 @@
 'use strict';
 (function () {
-var KEPT_BRANCHES = {};
-if (typeof window !== 'undefined' && window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/app/chat/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).then(function (b) { KEPT_BRANCHES[p] = b || null; }, function () {  }); });
-function keptRows(p) { var b = KEPT_BRANCHES[p]; return b ? b.client || null : null; }
+var chChatBranch = null;
+var chUse = null;
+function loaded(p) { return spirit.requireScript(p).then(null, function (e) { throw new Error(p + ' could not be loaded: ' + ((e && e.message) || String(e))); }); }
 
 (function () {
-  var ANSWER = {};
-  function keepAnswer(p) {
-    var a = window.spirit.requireScript(p);
-    if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  }); else ANSWER[p] = a;
-    return a;
-  }
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/app/chat/element/contactLabel/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/fieldInput/script.js');
-  if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }
 var chRoot = null;
 var chPane = null;
 var chPeer = '';
@@ -32,20 +23,14 @@ var CH_STYLES = ['plain', 'bubbles'];
 
 var chParts = {};
 function chEl(id) { return chParts[id] || null; }
-var chIconPart = window.spirit && typeof window.spirit.requireScript === 'function'
-  ? Promise.resolve(keepAnswer('spirit/element/icon/script.js')).then(null, function () {  })
-  : Promise.resolve();
-var chInterfaces = window.spirit && typeof window.spirit.requireScript === 'function'
-  ? Promise.all(['spirit/app/chat/script.js', 'spirit/script.js', 'spirit/contact/script.js'].map(function (p) { return Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); })
-    .concat([typeof window.spirit.requireScript === 'function' ? Promise.resolve(keepAnswer('spirit/app/chat/script.js')).catch(function () {}) : null]))
-  : Promise.resolve();
+var chInterfaces = Promise.all(['spirit/app/chat/script.js', 'spirit/script.js', 'spirit/contact/script.js'].map(function (p) { return spirit.requireScript(p).catch(function () {}); }));
 
-function chData() { return (window.spirit && keptRows('spirit/app/chat/script.js')) || null; }
+function chData() { return chChatBranch ? chChatBranch.client || null : null; }
 function chKeep(peer, lines) { var C = chData(); if (C && peer) C.keep(peer, lines); }
 
 function chAsk(verb, args) {
   var S = window.spirit;
-  return Promise.resolve(keepAnswer('spirit/app/chat/script.js')).then(function (b) { return b[verb](args || {}); }).then(function (body) {
+  return spirit.requireScript('spirit/app/chat/script.js').then(function (b) { return b[verb](args || {}); }).then(function (body) {
     if (!body || body.ok === false) throw new Error((body && (body.code || body.error)) || 'the chat server did not answer');
     return body;
   }, function (e) { throw new Error((e && (e.code || e.message)) || 'the chat server did not answer'); });
@@ -215,7 +200,7 @@ function chOpen(key) {
   var slot = chEl('ch-title-name');
   if (slot) {
     slot.innerHTML = '';
-    ANSWER['spirit/app/chat/element/contactLabel/script.js'].create(slot, { key: key, editable: true });
+    chUse.contactLabel.create(slot, { key: key, editable: true });
   }
   var row = chData() ? chData().chat(key) : null;
   chShowCount(chWaiting(key) ? Number(row.unanswered) : 0);
@@ -305,11 +290,15 @@ function chApplyStyle() {
 }
 
 
-var chElements = Promise.all(['spirit/element/search/contact/script.js', 'spirit/app/chat/element/contactLabel/script.js', 'spirit/element/fieldInput/script.js'].map(function (p) { return keepAnswer(p); }));
+var chElements = Promise.all(['spirit/element/search/contact/script.js', 'spirit/app/chat/element/contactLabel/script.js', 'spirit/element/fieldInput/script.js', 'spirit/app/chat/script.js'].map(loaded));
 
 function create(container) {
   var gone = false;
-  chElements.then(function () { if (!gone) chMount(container); }, function () { container.textContent = 'Chat could not be loaded.'; });
+  chElements.then(function (got) {
+    chUse = { searchContact: got[0], contactLabel: got[1], fieldInput: got[2] };
+    chChatBranch = got[3];
+    if (!gone) chMount(container);
+  }, function (e) { container.textContent = e.message; });
   return { destroy: function () {
     gone = true;
     chStops.splice(0).forEach(function (stop) { try { stop(); } catch (e) {  } });
@@ -391,7 +380,7 @@ function chMount(container) {
     centre.appendChild(make('div', 'ch-status', 'ch-status'));
     var input = make('textarea', 'ch-input', 'ch-input', { placeholder: 'Enter sends, Shift+Enter a new line' });
     input.disabled = true;
-    ANSWER['spirit/element/fieldInput/script.js'].attach(input, 'spirit/type/string/paragraph/script.js');
+    chUse.fieldInput.attach(input, 'spirit/type/string/paragraph/script.js');
     centre.appendChild(input);
     root.appendChild(centre);
     root.appendChild(make('div', 'ch-divider-right', 'ch-divider', { 'data-divider': 'right', title: 'drag to resize' }));
@@ -413,19 +402,18 @@ function chMount(container) {
       var btn = chEl('ch-fold-' + which);
       var paneEl = chEl(paneId);
       var divider = chEl(dividerId);
+      var icon = null;
       function paint() {
-        var glyph = paneEl.hidden ? foldedGlyph : openGlyph;
-        var I = ANSWER['spirit/element/icon/script.js'];
+        if (!icon) return;
         btn.textContent = '';
-        if (I && typeof I.create === 'function') I.create(btn, { glyph: glyph }); else btn.textContent = glyph;
+        icon.create(btn, { glyph: paneEl.hidden ? foldedGlyph : openGlyph });
       }
       btn.addEventListener('click', function () {
         paneEl.hidden = !paneEl.hidden;
         divider.hidden = paneEl.hidden;
         paint();
       });
-      paint();
-      chIconPart.then(paint);
+      loaded('spirit/element/icon/script.js').then(function (I) { icon = I; paint(); }, function (e) { btn.textContent = e.message; });
     }
     fold('peers', 'ch-left', 'ch-divider-left', '◀️' || '◀', '▶️' || '▶');
     fold('objects', 'ch-right', 'ch-divider-right', '▶️' || '▶', '◀️' || '◀');
@@ -456,7 +444,7 @@ function chMount(container) {
     var left = document.createElement('div');
     left.className = 'fill';
     chEl('ch-left').appendChild(left);
-    chPane = ANSWER['spirit/element/search/contact/script.js'].create(left, {
+    chPane = chUse.searchContact.create(left, {
       face: 'pane', filters: [CH_OFFERED],
       statuses: [{ status: 'none' }, { status: 'unanswered', glyph: '⌛' }],
     });
@@ -465,8 +453,8 @@ function chMount(container) {
 
     var chSearchRows = null;
     var chPaint = null;
+    var R = null;
     function chSearchRow(row) {
-      var R = ANSWER['spirit/element/row/script.js'];
       var l = row || {};
       chSearchRows = chSearchRows || R.index(function () {});
       return R.create({
@@ -479,10 +467,12 @@ function chMount(container) {
         actions: [],
       });
     }
-    Promise.all([keepAnswer('spirit/element/search/script.js'), keepAnswer('spirit/element/row/script.js'), keepAnswer('spirit/app/chat/script.js'), Promise.resolve(window.spirit.requireScript('spirit/time/script.js')).then(function (m) { chPaint = m; })]).then(function () {
+    Promise.all(['spirit/element/search/script.js', 'spirit/element/row/script.js', 'spirit/time/script.js'].map(loaded)).then(function (got) {
+      R = got[1];
+      chPaint = got[2];
       var C = chData();
       if (!C) return;
-      chSearch = ANSWER['spirit/element/search/script.js'].create(chEl('ch-search'), {
+      chSearch = got[0].create(chEl('ch-search'), {
         data: C.branch,
         search: function (body) {
           var a = body || {};
@@ -519,7 +509,7 @@ function chMount(container) {
         },
         empty: 'Type words to search this chat.',
       });
-    }, function () {  });
+    }, function (e) { var at = chEl('ch-search'); if (at) at.textContent = e.message; });
 
     var lines = chEl('ch-lines');
     lines.addEventListener('click', function (event) {
@@ -555,17 +545,13 @@ function chMount(container) {
     });
 
 
-    Promise.resolve(keepAnswer('spirit/app/chat/script.js')).then(function () {
-      var C = chData();
-      if (!C) return;
+    var C = chData();
+    if (C) {
       chKeep(C.watch(function (peer, line) { if (peer && peer === chPeer) chUpsert(line); }));
       chKeep(C.published(chArrived));
-    }, function () {  });
-    Promise.resolve(keepAnswer('spirit/app/chat/script.js')).then(function () {
-      var C = chData();
-      if (C && typeof C.forgot === 'function') chKeep(C.forgot(function () { if (chPane) chPane.refresh(); chMarkChats(); if (chPeer) chOpen(chPeer); }));
-    }, function () {  });
-    Promise.all([window.spirit.readyPromise, chInterfaces]).then(function () { return keepAnswer('spirit/script.js'); }).then(function (n) { return n.card({}); }).then(function (b) {
+      if (typeof C.forgot === 'function') chKeep(C.forgot(function () { if (chPane) chPane.refresh(); chMarkChats(); if (chPeer) chOpen(chPeer); }));
+    }
+    Promise.all([window.spirit.readyPromise, chInterfaces]).then(function () { return spirit.requireScript('spirit/script.js'); }).then(function (n) { return n.card({}); }).then(function (b) {
       chSelf = String((b && (b.publicKey || (b.card && b.card.publicKey))) || '');
     }, function () {  });
 }
