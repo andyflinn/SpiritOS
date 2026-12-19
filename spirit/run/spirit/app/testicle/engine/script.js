@@ -167,6 +167,15 @@ function soon() {
 }
 const CLASSIFY = (DEBUG ? DEBUG_SCOPE + 'temp/' : '') + 'spirit/testicle/scriptClassify/script.js';
 const CLASSIFYABLE = 'it loads, so it can be classified';
+const MOUNT_PAGE = 'spirit/app/testicle/pages/mount.html';
+function classifierParts() {
+  let text = '';
+  try { text = fs.readFileSync(path.join(RUN, CLASSIFY), 'utf8'); } catch (e) { text = ''; }
+  return [CLASSIFY].concat(PATH.scriptsNamedIn(text, CLASSIFY), [MOUNT_PAGE]);
+}
+function classifierHash() {
+  return crypto.createHash('sha256').update(classifierParts().map(function (p) { return p + ' ' + hashOf(p); }).join('\n')).digest('hex');
+}
 const CLASSIFY_SEVERITY = 0.8;
 const TOOL_DOWN = 3;
 const CLASSIFY_RETRY_MS = 60000;
@@ -412,7 +421,7 @@ function nextJob() {
   const sr = many ? null : scripts.get(n.script);
   const ur = many ? null : suiteTable.get(n.script, n.suite);
   const j = { script: n.script, suite: n.suite, title: n.title || '', scriptHash: (sr && sr.hash) || (many ? '' : hashOf(n.script)),
-    suiteHash: (ur && ur.hash) || hashOf(n.suite), started: Date.now(), kid: null, timer: null, killed: false,
+    suiteHash: n.classify ? classifierHash() : (ur && ur.hash) || hashOf(n.suite), started: Date.now(), kid: null, timer: null, killed: false,
     classify: !!n.classify, batch: !!n.batch, scripts: n.scripts || [], hashes: n.hashes || null, done: 0, seen: Object.create(null),
     reported: Object.create(null), whole: !!n.whole };
   j.expect = expectedOf(j);
@@ -896,25 +905,26 @@ function apply(changed, P) {
     if (there(own) && suites.indexOf(own) === -1) suites.push(own);
     suiteTable.ofScript(rel).forEach(function (r) { if (!r.deleted && isCognitive(r.suite) && there(r.suite) && suites.indexOf(r.suite) === -1) suites.push(r.suite); });
     suites.forEach(function (suite) { suiteUp(rel, suite); });
-    if (there(CLASSIFY)) { touched(rel, CLASSIFY); suiteTable.put(rel, CLASSIFY, hash(CLASSIFY), now); }
+    if (there(CLASSIFY)) { touched(rel, CLASSIFY); suiteTable.put(rel, CLASSIFY, classifierHash(), now); }
   };
   let shaped = false;
   db.exec('BEGIN');
   try {
     changed.forEach(function (rel) {
-      if (!/\.js$/.test(rel)) { shaped = true; return; }
-      if (rel === CLASSIFY && there(rel)) {
-        const stale = new Set(testTable.classifiedBy(rel, hash(rel)));
-        suiteTable.ofSuite(rel).forEach(function (r) { if (!r.deleted && r.hash !== hash(rel)) stale.add(r.script); });
+      if (there(CLASSIFY) && classifierParts().indexOf(rel) !== -1) {
+        const ch = classifierHash();
+        const stale = new Set(testTable.classifiedBy(CLASSIFY, ch));
+        suiteTable.ofSuite(CLASSIFY).forEach(function (r) { if (!r.deleted && r.hash !== ch) stale.add(r.script); });
         stale.forEach(function (name) {
           if (!scripts.get(name)) return;
-          touched(name, rel);
-          suiteTable.put(name, rel, hash(rel), now);
+          touched(name, CLASSIFY);
+          suiteTable.put(name, CLASSIFY, ch, now);
           before('script|' + name, function () { return scripts.get(name); });
           if (scripts.reclassify(name, now)) files.add(name);
         });
         if (stale.size) wake = true;
       }
+      if (!/\.js$/.test(rel)) { shaped = true; return; }
       if (isSuite(rel)) {
         if (!there(rel) || !suiteTable.ofSuite(rel).length) shaped = true;
         if (!there(rel)) {
@@ -1069,7 +1079,7 @@ function onFile(event, rel) {
   if (PATH.isTestState(rel)) return;
   treeChangedAt = Date.now();
   const script = /\.js$/.test(rel);
-  if (!script && event === 'change') return;
+  if (!script && event === 'change' && rel !== MOUNT_PAGE) return;
   pending.add(rel);
   if (script) { try { topFix(rel); } catch (e) { logError('topFix ' + rel, e); } }
   kick();
@@ -1484,7 +1494,7 @@ function suiteSuccess(a) {
     : job && job.script === script && job.suite === suite ? job.scriptHash : null;
   const sr = scripts.get(script);
   if (ran && sr && sr.hash !== ran) return { script: script, suite: suite, success: a.success };
-  if (suite === CLASSIFY) classifierRow(script, job && job.classify ? job.suiteHash : hashOf(suite));
+  if (suite === CLASSIFY) classifierRow(script, job && job.classify ? job.suiteHash : classifierHash());
   else if (there(suite) && !suiteTable.get(script, suite)) suiteTable.put(script, suite, hashOf(suite), Date.now());
   if (!suiteTable.get(script, suite)) throw refused('no-such-file');
   if (ran && job && job.suite === suite && job.reported) { job.reported[script] = true; if (job.batch && job.timer) armLimit(job); }

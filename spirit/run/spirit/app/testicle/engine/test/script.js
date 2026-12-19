@@ -59,9 +59,11 @@ const GENERAL_FAKE = function (paths, kind) {
     "const whole = " + JSON.stringify({ general: THREE, node: [ND, NONE], browser: [BR, NONE] }[kind]) + ";\n" +
     "if (C.stall) for (;;) {} (given.length ? given : whole).forEach(function (rel) { (C.tests || [{ title: " + JSON.stringify(kind + ' judges it') + ", outcome: 'green' }]).forEach(function (t) { const slow = (C.slowFor || {})[rel]; test.run(t.title, (C.severityFor || {})[rel] || t.severity || 0.5, body(slow ? { outcome: 'slow', ms: slow } : t), slow ? test.limit.slow : test.limit.quick, slow ? { script: rel, why: 'it waits on purpose' } : { script: rel }); }); });\n";
 };
+const CLS_PART = 'spirit/app/testicle/temp/zzClassifyPart/script.js';
 const CLASSIFIER_FAKE = function (paths) {
   return head(paths) +
     'const spirit = require(' + JSON.stringify(paths.spirit) + ');\n' +
+    'const PART = ' + JSON.stringify(CLS_PART) + ';\n' +
     "function classOf(rel) { return /\\/browser\\/script\\.js$/.test(rel) ? { browserOnly: true, nodeOnly: false } : /\\/node\\/script\\.js$/.test(rel) ? { browserOnly: false, nodeOnly: true } : { browserOnly: false, nodeOnly: false }; }\n" +
     "given.forEach(function (rel) { test.run(" + JSON.stringify(CLASSIFYABLE) + ", 0.8, async function () {\n" +
     "  if (C.wait) await passed(C.wait);\n" +
@@ -100,6 +102,7 @@ function scratch() {
   const paths = PATHS;
   THREE.forEach(function (f) { put(f, "'use strict';\n// " + f + '\n'); put(OWN[f], OWN_FAKE(paths(OWN[f]), path.posix.basename(path.posix.dirname(f)))); });
   put(CLS, CLASSIFIER_FAKE(paths(CLS)));
+  put(CLS_PART, "'use strict';\nmodule.exports = { part: 1 };\n");
   put(GEN, GENERAL_FAKE(paths(GEN), 'general')); put(GNODE, GENERAL_FAKE(paths(GNODE), 'node')); put(GBR, GENERAL_FAKE(paths(GBR), 'browser'));
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
   put(path.relative(run, path.join(on, 'node.json')), JSON.stringify({ active: true }));
@@ -956,6 +959,19 @@ test.run('when the classifier changes, every fake is classified again, browser t
   const ok = await until(function () {
     const t = tables();
     return Promise.resolve(THREE.every(function (f) { const c = current(t, f, CLS, CLASSIFYABLE); const r = scriptRow(t, f); return !!c && Number(c.tested) >= t0 && yes(c.verified) && !!r && !yes(r.reClassify); }));
+  }, 15000);
+  await idle(15000);
+  return !!ok || false;
+}, test.limit.long, { why: 'it waits for a classifying run' });
+
+test.run('a change to a script the classifier names, one of its parts, classifies every fake again too, as a change to the classifier itself does', 0.8, async function () {
+  if (!unclassified) return false;
+  await idle(15000);
+  const t0 = Date.now();
+  touch(CLS_PART);
+  const ok = await until(function () {
+    const t = tables();
+    return Promise.resolve(THREE.every(function (f) { const c = current(t, f, CLS, CLASSIFYABLE); return !!c && Number(c.tested) >= t0 && yes(c.verified); }));
   }, 15000);
   await idle(15000);
   return !!ok || false;

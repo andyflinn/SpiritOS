@@ -599,3 +599,7 @@ run.red (goal/G49.73) marks every script and suite pair that holds a red current
 ## suite.whole.lab (goal/G49.75)
 
 The engine names no suite. The running suite asking before its first result gets the whole lab, `{started: true}`: the shared node and Chrome are shut for it and its silence limit is the job limit; asked for a suite that is not running it refuses `suite-not-running`, after the suite's first result `suite-past-first-test`. Judged: a planted suite of two slow tests asking with `test.wholeLab()` runs green, and the verb asked before, during the first and during the second test answers so.
+
+## The classifier and its parts (goal/G49.75)
+
+A classification is judged against the classifier and its parts together: the scripts its code names by a written full path (spirit/path's scriptsNamedIn) and the mount page it loads scripts on. A change to any of them classifies every script again, as a change to the classifier itself does. Judged: the planted fake classifier names a planted part; a change to that part classifies every fake again.
