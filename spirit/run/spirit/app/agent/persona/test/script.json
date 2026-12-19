@@ -819,12 +819,103 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/app/agent/persona/script.js",
-      "at": 1797267665994,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: prism-ml/Ternary-Bonsai-2.5-27B-GGUF is not loaded; unsloth/gemma-4-26B-A4B-it-GGUF is loaded"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ba4a596ae57e183eeaa01ca40e2f532fd3150b7839391d40607ded104b5d6e7d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797690957497,
+      "executionTime": 39731,
+      "tokensIn": 19084,
+      "tokensOut": 2686
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says a search answers only id, icon and label. The script lists temperature too, and the test asserts the keys icon, id, label and temperature, even though its title says 'nothing else'.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "listed: ['icon', 'label', 'temperature']"
+      },
+      {
+        "sentence": "The doc contradicts itself on columns. One place says the columns are the key set, icon, label, persona and model 'and nothing else'. The temperature section says there are nine columns including temperature.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "then `persona` and `model` (below), and nothing else."
+      },
+      {
+        "sentence": "The doc's editor field list omits the temperature slider. The test and the script have temperature as a fourth field.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "Its fields are the label, the persona in a CodeMirror editor, then the model (below)."
+      },
+      {
+        "sentence": "The doc speaks of server.js and server.js(ctx). The script is persona/script.js and exports an object with `table`, which the doc never names. The export-shape test is not documented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "`server.js(ctx)` makes the `persona` table on `ctx.db`"
+      },
+      {
+        "sentence": "The doc says the table is built with the shared Add. The test asserts there is no add option, even though its title says 'and the shared Add'.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "o.detail === detail && !o.add"
+      },
+      {
+        "sentence": "The doc describes the data branch as `<node>/agent/persona` and `spirit.required.spirit.data.agent.data`. The test uses the branch `spirit.app.agent/persona` and `spirit.app.agent.client`. The doc is untrue about the test.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "X.BRANCH = 'spirit.app.agent/persona';"
+      },
+      {
+        "sentence": "The temperature column is only checked for existence. No test sets, keeps, validates or bounds a temperature value, and the doc says nothing about the temperature type or its range.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "temperature: 'spirit/type/number/temperature/script.js?'"
+      },
+      {
+        "sentence": "No test calls the verbs with garbage arguments: a non-string icon or label, a malformed model key, a bad temperature, a missing or unknown id for get, set or delete, or a null argument. The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "call(X.t.verbs.set, { id: B.pid, model: M });"
+      },
+      {
+        "sentence": "The `has` function is documented and exposed, but only its type is checked. It is never called.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "typeof t.has === 'function'"
+      },
+      {
+        "sentence": "The test 'the model is not mandatory' only repeats the required-fields check. It never adds a persona without a model. A set with an invalid model is also not tried.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "test.run('the model is not mandatory, as the job\\'s is not'"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer'. The facts and the test file do not match, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The grants test is weak: it compares the length of the same array before and after. The dropJob stub would be recorded only if delete called it. The weakness is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "dropped.length === 0 && (call(X.t.verbs.delete"
+      },
+      {
+        "sentence": "The bundle test swallows exceptions from the set with try/catch. It cannot tell a refused set from a silent one.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "try { call(X.t.verbs.set, { id: B.pid, bundle: '7' }); } catch (e) {  }"
+      },
+      {
+        "sentence": "The doc says a description field is absent from the detail. No test checks that directly; the check is only implicit in the field-order test and the column count.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "The persona table has no description column, and its detail no Description field."
+      }
+    ]
   }
 }

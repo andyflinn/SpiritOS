@@ -842,5 +842,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3b7fd0a61f094d782b47b56e30e529ef9da6d4f7a784a7e2016aa72bf0337bdc",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691244765,
+      "executionTime": 30969,
+      "tokensIn": 17599,
+      "tokensOut": 1331
+    },
+    "gaps": [
+      {
+        "sentence": "The script attaches fieldInput to the input (loaded via requireScript), but no test verifies the attach call, nor the failure message 'spirit/element/fieldInput/script.js could not be loaded'. The doc names only the label-type failure.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "FI.attach(input, 'spirit/type/string/label/script.js')"
+      },
+      {
+        "sentence": "The doc does not mention that the input is attached to fieldInput, nor the fieldInput load-failure message, though the script does it and it is reachable by click.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "why.textContent = unloaded('spirit/element/fieldInput/script.js', e)"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, missing options, non-string key, non-string caption, editable non-true). The doc does not mention the handling of these.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "options = options || {}; var key = String(options.key || '');"
+      },
+      {
+        "sentence": "The Enter key calls preventDefault, and the input click stops propagation. The doc does not mention this and no test checks it. Clicking inside the input would otherwise re-trigger open.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "editing.addEventListener('click', function (event) { if (event.stopPropagation) event.stopPropagation(); });"
+      },
+      {
+        "sentence": "The doc does not say that editable is strictly `=== true`, or that an empty or missing key never asks contact.get. A label with no key is untested.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!caption && key) {"
+      },
+      {
+        "sentence": "The root style overflow hidden is set by the script and is not documented. It is only covered by a general test, with no unique test.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (root.style) root.style.overflow = 'hidden';"
+      },
+      {
+        "sentence": "The documented 'a refusal is said and the old name kept' is checked only for node refusal. A fallback message 'not renamed' or 'not a label' is untested and undocumented.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "why.textContent = (e && e.message) || 'not renamed'"
+      },
+      {
+        "sentence": "The doc says the error is cleared on close, but a prior refusal message stays when Escape is pressed. close() clears it. This is not tested; the error clearing is only tested after a success.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "text.hidden = false;\n      why.textContent = '';"
+      },
+      {
+        "sentence": "A stale-listener edge case is untested and undocumented: a label that was never connected (isConnected undefined) never unregisters, and the isConnected===false and placed logic leaves a leak. The doc states the behaviour only loosely.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "else if (root.isConnected === false && placed) {"
+      },
+      {
+        "sentence": "The case of the contact.get answer carrying a caption is tested only via the string path. A body with a non-string caption or a null body is not tested separately. The failed ask is tested only with a rejection.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (person && typeof person.caption === 'string') known[key] = person.caption;"
+      },
+      {
+        "sentence": "The test for the Enter key with a late-loading label type checks the refusal but not the success path while loading. The test for the missing label type loads a stand-in and is sloppy, relying on double ticks as timing.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "await tick(); await tick();"
+      },
+      {
+        "sentence": "The doc says the label 'keeps no loaded script of its own', but the script caches names in a module-level `known` map and `asking` map, a page-wide state that the doc describes only partly. The 'asking' dedupe of concurrent asks is only tested on the success path.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "var known = Object.create(null);"
+      }
+    ]
   }
 }

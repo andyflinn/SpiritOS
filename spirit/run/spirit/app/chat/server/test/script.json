@@ -699,5 +699,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "2aa00e875c23657aa3932df9e87d76db891323be0f9d6e3a9f07c64e8d83593a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691373813,
+      "executionTime": 27880,
+      "tokensIn": 12815,
+      "tokensOut": 1190
+    },
+    "gaps": [
+      {
+        "sentence": "Exposed functions chat.read, chat.search, line.receive and line.write have no test and no doc line. Only chats.search is exercised.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "spirit.app.chat.server.chat.read"
+      },
+      {
+        "sentence": "line.write and line.receive are never called by the test and are undocumented, so message writing and receiving are untested.",
+        "severity": 0.8,
+        "confidence": 0.7,
+        "quote": "spirit.app.chat.server.line.write"
+      },
+      {
+        "sentence": "The doc names only chats.search as served and does not mention the other four exposed verbs.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "Switched on, its server answers `chat.chats.search`"
+      },
+      {
+        "sentence": "The script is a one-line re-export of the engine, and the doc does not describe this. The engine's behaviour is not covered by the test file.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = spirit.requireScript('spirit/app/chat/engine/script.js');"
+      },
+      {
+        "sentence": "chats.search is only checked for status 200 and never for content. The result of the search is not verified, so the test is sloppy and this is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return r.status === 200;"
+      },
+      {
+        "sentence": "No test passes garbage or invalid arguments to any chat verb. Only an empty args object is sent.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "X.call('spirit.app.chat.chats.search', {})"
+      },
+      {
+        "sentence": "The doc says nothing about error cases or error provocation. The test never provokes errors such as a missing chat, a bad line or a denied grant.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "What its test must try to break"
+      },
+      {
+        "sentence": "The facts list tests that are not in the test file: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and the no-fixed-timer test. They are neither in the test file nor in the doc.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc says the server draws nothing and reaches no old shell, but the test only greps for innerHTML and activateApp. It does not check for the old shell.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "!/innerHTML|activateApp/.test(X.src)"
+      },
+      {
+        "sentence": "The doc says the icon is not tested, but the test only checks that it is a non-empty string. The tile test does check 💬, which contradicts 'not tested'.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "which one is Andy's and not tested"
+      },
+      {
+        "sentence": "The linux process-check test and the non-linux job-check test are platform-dependent, and the doc mentions only the process.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "the job the node runs for it names spirit/app/chat/server/script.js"
+      },
+      {
+        "sentence": "The doc describes chat.js and chat/server/server.js, which are an old layout that does not match the actual script.js files.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "In node it requires chat/server/server.js."
+      },
+      {
+        "sentence": "The test with 'the app selector's tiles are drawn' returns false when Chrome is missing, so the test is fragile and this is undocumented. The client script and the interface script are only checked for existence.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "if (!chrome) return false;"
+      }
+    ]
   }
 }

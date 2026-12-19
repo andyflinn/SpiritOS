@@ -583,12 +583,145 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/api/openaichat/client/script.js",
-      "at": 1797267612028,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: prism-ml/Ternary-Bonsai-2.5-27B-GGUF is not loaded; unsloth/gemma-4-26B-A4B-it-GGUF is loaded"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3e834131bc222a3e187b6d9dd0e2ed0f92cb2358d0a11aeb2dc845fde73f585a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797690666045,
+      "executionTime": 18596,
+      "tokensIn": 7912,
+      "tokensOut": 3965
+    },
+    "gaps": [
+      {
+        "sentence": "Facts lists six tests for this script's own test file (the 'it leaves nothing new in the run folder', 'no temp folder', 'no process behind' and 'no test sleeps' tests), but the test file contains only two tests.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "\"title\": \"it leaves nothing new in the run folder\", \"green\": true, \"severity\": 0.7"
+      },
+      {
+        "sentence": "Spec says the test must try to break 'a client that starts keeping answers', but no test stores or sends an answer and checks that nothing is kept; the test only checks three property names.",
+        "severity": 0.8,
+        "confidence": 0.85,
+        "quote": "return (!!C && C.row === undefined && C.rows === undefined && C.watch === undefined) || false;"
+      },
+      {
+        "sentence": "Spec says the test must try to break 'a branch loaded without its client', but the test never loads the branch without the client or checks the failure.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "S.requireScript('spirit/api/openaichat/script.js');"
+      },
+      {
+        "sentence": "Facts 'requires' lists about 40 modules, but the script requires only spirit/client/script.js and spirit.requireScript; the list does not match the code.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "var D = typeof require === 'function' ? spirit.requireScript('spirit/client/script.js') : given;"
+      },
+      {
+        "sentence": "The asynchronous fallback branch (got.then, window.spirit.requireScript) is reachable but neither tested nor documented.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "if (got && typeof got.then === 'function') got.then(function (g) { if (g && typeof g.getPath === 'function') client(g, OUT); });"
+      },
+      {
+        "sentence": "No test calls the script with garbage arguments (non-object given, non-object out, or a bogus out), so there is no garbage-argument coverage.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "function client(given, out) {"
+      },
+      {
+        "sentence": "Facts lists 'exposed: []' but the script exports OUT through module.exports and places the client at spirit.api.openaichat.client.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+      },
+      {
+        "sentence": "The error path when no client is found (D missing and got missing) silently returns; no test provokes it and the doc does not describe it.",
+        "severity": 0.7,
+        "confidence": 0.75,
+        "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js');"
+      },
+      {
+        "sentence": "The synchronous fallback path when requireScript returns a client object is reachable but untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "else if (got && typeof got.getPath === 'function') client(got, OUT); return;"
+      },
+      {
+        "sentence": "The script's own 'given' argument is used as the client when D is absent, and no test passes a given argument or garbage arguments.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "spirit.requireScript('spirit/client/script.js') : given;"
+      },
+      {
+        "sentence": "The out argument path: when out is supplied, module.exports is not set and OUT is the caller's object; no test covers this and the doc says nothing.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var OUT = out || {};"
+      },
+      {
+        "sentence": "The spec documents only two behaviours; the fallback logic, the out argument, and the module.exports behaviour are all absent from the doc.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "- Loading the branch puts it at `spirit.api.openaichat.client`."
+      },
+      {
+        "sentence": "The no-rows check tests only row, rows and watch; any other storage that makeStore adds to the client is not checked, so 'keeps no rows' is not fully verified.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "D.makeStore(OUT, 'spirit.api.openaichat');"
+      },
+      {
+        "sentence": "The doc does not state the dependency on makeStore from spirit/client/script.js, which is the core behaviour of the script.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "D.makeStore(OUT, 'spirit.api.openaichat');"
+      },
+      {
+        "sentence": "The test uses an ordering assumption: C is required before the branch is loaded, so the first test only passes if the client was already loaded by the time the branch loads; this is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const C = S.requireScript('spirit/api/openaichat/client/script.js');"
+      },
+      {
+        "sentence": "The first test checks identity with C and typeof object, but does not check the client's makeStore-produced shape beyond being an object, so it is weakly tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (!!S.api && !!S.api.openaichat && S.api.openaichat.client === C && typeof C === 'object') || false;"
+      },
+      {
+        "sentence": "The doc does not mention the exported surface (module.exports in Node, global spirit in the browser) that the script depends on.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+      },
+      {
+        "sentence": "The test does not verify idempotence: loading the branch twice or calling the client a second time is never tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "S.requireScript('spirit/api/openaichat/script.js');"
+      },
+      {
+        "sentence": "The script references the global spirit directly inside a require check; the browser path using window.spirit and the node path using spirit are inconsistent and untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var D = typeof require === 'function' ? spirit.requireScript('spirit/client/script.js') : given;"
+      },
+      {
+        "sentence": "The spec does not mention that the test file checks nothing about the reporter's time limits, severities or the 'use strict' header, although the general tests check them for this script.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "test.limit.quick"
+      },
+      {
+        "sentence": "Facts marks the test 'it keeps no rows' severity 0.2 while the spec calls it a core behaviour; the severity is not justified against the spec's aim.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "\"title\": \"it keeps no rows: it has no row, rows or watch\", \"green\": true, \"severity\": 0.2"
+      }
+    ]
   }
 }

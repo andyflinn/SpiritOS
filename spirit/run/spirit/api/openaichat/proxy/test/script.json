@@ -500,12 +500,91 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/api/openaichat/proxy/script.js",
-      "at": 1797267621423,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: prism-ml/Ternary-Bonsai-2.5-27B-GGUF is not loaded; unsloth/gemma-4-26B-A4B-it-GGUF is loaded"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "eb6d94245c96ba2719120331feb7699fffbac79e5e6c0f36617da965c26b33a7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797690685297,
+      "executionTime": 28799,
+      "tokensIn": 7481,
+      "tokensOut": 1393
+    },
+    "gaps": [
+      {
+        "sentence": "The script reads and acts on body.thinking (effort validation, refusal 'bad-effort', mapping 'on' to reasoning_effort 'medium', deletion of thinking). The doc says the body is posted as given, and no test covers any of this.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "if (effort === 'on') body.reasoning_effort = 'medium';"
+      },
+      {
+        "sentence": "The refusal path ({refused:{code:'bad-effort'}}) is reachable and undocumented, and no test provokes it.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "return { refused: { code: 'bad-effort', why: 'the effort ' + effort + ' is not one of ' + EFFORTS.join(', ') } };"
+      },
+      {
+        "sentence": "The doc says the reply is `{ path, method, headers, body }` with the body as given, but the script returns an extra `thinking: true` field for complete, undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "body: JSON.stringify(body), thinking: true };"
+      },
+      {
+        "sentence": "The script loads effort.json from disk, a dependency the doc does not mention. Its allowed values are unspecified and untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const EFFORTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'effort.json'), 'utf8'));"
+      },
+      {
+        "sentence": "The exported `api` constant ('spirit/api/openaichat') is exposed but neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "module.exports = { api: 'spirit/api/openaichat', request: request };"
+      },
+      {
+        "sentence": "No test calls request with garbage arguments (unknown verb, missing args, null body, non-object thinking). args.body is dereferenced when args is undefined for a non-models verb, which throws.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const body = Object.assign({}, args.body);"
+      },
+      {
+        "sentence": "The doc says the signature is request(verb, args, settings), but the script takes only (verb, args) and ignores settings. Tests pass settings (model, key) that have no effect, so the 'no key' and 'no model added' tests prove little.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function request(verb, args) {"
+      },
+      {
+        "sentence": "Any verb other than 'models' is treated as a completion, so an unknown verb posts to /chat/completions. This is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (verb === 'models') return { path: '/models', method: 'GET', headers: {} };"
+      },
+      {
+        "sentence": "The 'body as given' test checks only one body that has no thinking field. It does not cover a body that carries thinking, so the 'nothing taken' claim is untrue for that input.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "the body goes as given, nothing added and nothing taken"
+      },
+      {
+        "sentence": "The 'no host' test is weak. It only checks that the path starts with '/' and has no '//'. The 'no key' check looks only for an 'authorization' header and ignores other key headers or a key in the body.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "r.path.charAt(0) === '/' && r.path.indexOf('//') === -1 && !('authorization' in r.headers)"
+      },
+      {
+        "sentence": "The doc lists the test goals only, with no per-test list. The facts also list suite-level tests (leaves nothing in the run folder, no temp folder, no process left behind, no fixed-timer sleeps) that the test file does not contain, which is a mismatch between facts and test.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc says the models request has no body, but the models branch never reads thinking or any other argument. This is fine. The doc does not say whether the models headers are empty, yet the test does not check them.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "return { path: '/models', method: 'GET', headers: {} };"
+      }
+    ]
   }
 }

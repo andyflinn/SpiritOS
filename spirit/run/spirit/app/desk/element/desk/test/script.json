@@ -1018,5 +1018,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "059791d006aaf7a6cfdd51a6337bcc618c2374f70b5413558837912cdf179a7e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691584973,
+      "executionTime": 34358,
+      "tokensIn": 42919,
+      "tokensOut": 1772
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the page has a Rules list and rules; script has no Rules at all (doc header and fill-box section describe rules.search list) – contradicts doc's own later removal section",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "The Desk app's page: the List of goals and items, and the Rules."
+      },
+      {
+        "sentence": "Doc claims each item opens in one details layer and there must be one layer; the script opens a separate dialog per item key and the test asserts two layers",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "Every item opens in the one details layer, every rule in the one rule layer."
+      },
+      {
+        "sentence": "Doc says there must be one layer, not two; the test asserts layers === 2",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "return second.layers === 2 || false;"
+      },
+      {
+        "sentence": "Several tests in facts are not in the test file (run folder, temp folder, process, no fixed timer sleeps) and are not documented; the doc's note on them is absent",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Dead code: deskLoad has an empty reads array; deskRowCells etc. unused variables (K in deskRowShown, title in deskRowPresses, S in deskHear, element param in deskDialog) not marked for removal",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var reads [];  return Promise.all(reads.map("
+      },
+      {
+        "sentence": "Many behaviours undocumented and untested: add-goal form (goal.add then make-current), Go all, search coalescing, deskOnPublished change ordering, alert mark, status colouring, the tab strip waiting count",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "deskAsk('goal.add', { title: title })"
+      },
+      {
+        "sentence": "No test calls create or handlers with garbage arguments (null opts, malformed published objects, bad item JSON); error paths (deskWriteError, deskPress failure, refusal text) unprovoked and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function deskRefusalText(body) {"
+      },
+      {
+        "sentence": "Doc says the fill-box check covers the Rules list (rules.search) and a dropdown; test only checks items.search",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return fillOf('items.search');"
+      },
+      {
+        "sentence": "Doc says armingButton is 'handed the app's api'; script attaches with only label/armedLabel/run, and the test checks no 'api' in opts",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "A.attach(button, { label: button.textContent, armedLabel: armedLabel, run: run });"
+      },
+      {
+        "sentence": "Dead/unreachable code: deskVia.onReconnect is never defined, so reconnect handler never runs; undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (typeof deskVia.onReconnect === 'function') deskVia.onReconnect(function () { deskForgetKept(); deskSearchItems(); deskLoad(); });"
+      },
+      {
+        "sentence": "Add Goal form, goals-only toggle visibility and goal title field attached to fieldInput are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "add.hidden = !deskFilter.goalsOnly;"
+      },
+      {
+        "sentence": "Many tests are source-text greps (regex on code) and merely confirm glyph presence, sloppy and undocumented as such",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return readCode().indexOf('📁') !== -1 || false;"
+      },
+      {
+        "sentence": "destroy is exposed but has no desk-specific test and no doc; it does not reset module state (deskTab, deskHeard stays, deskStack)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return { destroy: function () {"
+      },
+      {
+        "sentence": "Doc claims Close arming for goal's Close 'with nothing under it open'; script arms any goal Close regardless and no test of the under-open condition",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (what === 'close' && row.status !== 'done' && !(row.goal === '')) return false;"
+      },
+      {
+        "sentence": "Doc refers to desk-opened.html and 'the Rules fill-box check goes' / noPlugins test; doc says the test is 'desk.js' but tests live in test/script.js; stale references",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its test is the noPlugins part of `./desk.js`"
+      },
+      {
+        "sentence": "Doc claims 'no push from the stream is needed' and 'The search and the rows follow' but only mocked/Chrome stand-in, not verified for item-details caching claims (nothing asked from cache) which doc doesn't mention",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "its facts taken from the cache"
+      },
+      {
+        "sentence": "Design-mode tab, Verifier removal test claims only checks required list; the script still requires job script and desk branches undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "['spirit/job/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+      }
+    ]
   }
 }

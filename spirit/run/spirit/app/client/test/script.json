@@ -798,5 +798,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "2b00542e069d653cb68b482d223f783474233399ec4f37fa5b8902cd4b1ea62b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691402532,
+      "executionTime": 32647,
+      "tokensIn": 16835,
+      "tokensOut": 1969
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions the exposed `watch` function (its two call forms, whole-list callback and per-key callback) nor that it is exposed; the only per-key watch use is incidental inside a test.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "watch: function (key, fn) {"
+      },
+      {
+        "sentence": "The exposed `branch` getter is not documented and is not tested directly anywhere.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "get branch() { return HOME.path(APPS); }"
+      },
+      {
+        "sentence": "The exposed `rows` function is not documented. The doc never says it returns the branch of app rows. It is used only via held() in the test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "rows: function () { return HOME.branch(APPS); }"
+      },
+      {
+        "sentence": "The doc does not state that the job translator deletes rows whose keys are missing from the job. No test provokes the removal of an app; the tests only relabel.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (!Object.prototype.hasOwnProperty.call(all, k)) V.del(APPS + '/' + k);"
+      },
+      {
+        "sentence": "The doc doesn't mention the default coercions (nodeRemote defaults true when missing; others default false; label and icon become strings). Tests only check field names, never values or defaults, so this is sloppily tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "nodeRemote: r.nodeRemote !== false"
+      },
+      {
+        "sentence": "The translator's guard clauses (job id other than spirit.app, missing data, non-object apps) are never exercised with a garbage job and are not documented. No test calls anything with garbage arguments.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!all || typeof all !== 'object') return;"
+      },
+      {
+        "sentence": "The doc says the test is judged against the row `spirit/app/manager/script.js` makes, but the test never reads or compares to the manager's row. It compares to a hard-coded ROW_FIELDS list.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const ROW_FIELDS = ['active', 'branch', 'cgi', 'icon', 'intrinsic', 'key', 'label', 'nodeMount', 'nodeRemote', 'shellMount'];"
+      },
+      {
+        "sentence": "The row-fields test checks only the fields of one plain app. It checks no values of the other fields (label, icon, active, intrinsic, nodeMount, branch), so the sloppiness is undocumented. The doc claims 'every row' while the test judges only the plain app's seen rows, plus the cgi row later.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const values = (W.seen[W.plain.key] || []).filter(Boolean);"
+      },
+      {
+        "sentence": "Tests listed in facts (it leaves nothing new in the run folder, no test sleeps on a fixed timer, no temp folder, no process left behind) are not in the test file shown, and the doc doesn't mention them. This is a mismatch between facts and test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc doesn't document the test 'a scratch node comes up with a Chrome page on its face' or the loading and setup tests ('the app search and the app detail load', 'the tree has an app with a face...'), nor the label-write test 'a new app.label for the app is taken'.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "test.run('a scratch node comes up with a Chrome page on its face'"
+      },
+      {
+        "sentence": "The fallback branches for a null row, `all[k] || {}`, are unreachable by the tests and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var r = all[k] || {};"
+      },
+      {
+        "sentence": "The word-helper rule is judged only on apps listed by searchApp from spirit/app/script.js. The test swallows load errors silently with catch, and the doc doesn't say this. The createApp test also passes on any non-empty keys.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return Promise.resolve(S.requireScript(p)).then(null, function () { return null; });"
+      },
+      {
+        "sentence": "The script's browser/Node loading fallback path (promise-based requireScript, window.spirit) is reachable but undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "if (got && typeof got.then === 'function') got.then(function (g)"
+      },
+      {
+        "sentence": "The doc claims 'no shell' is in rows, but the test's field list omits explicit checks for run, runOnly and shell. It relies on an exact key set.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "no `run`, `runOnly` or `shell`"
+      },
+      {
+        "sentence": "The doc's claim that the apps are found by manifest.json 'never by name' is only partially verified. The test selects the first matching app, and the 'tree has an app' test returns false if none exists.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "The apps are found in the tree by their manifest.json and folders (goal/G49.29), never by name."
+      },
+      {
+        "sentence": "The word-rule tests exercise spirit.app in general, not this script's code. They are documented as the script's own rules, which is misleading for a client store script.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "No function on it, or on an app it holds, is a word."
+      },
+      {
+        "sentence": "The doc says the `branch` field was named `api` until goal/G49.45, an unverifiable history claim. No test checks that `api` is absent except via the exact key set.",
+        "severity": 0.15,
+        "confidence": 0.25,
+        "quote": "(named `api` until goal/G49.45)"
+      }
+    ]
   }
 }

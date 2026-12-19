@@ -825,5 +825,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "88011bd50c035b40acca1880bb266b25d6ddb8ad038749e78dba8841306fc042",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691343043,
+      "executionTime": 29977,
+      "tokensIn": 15202,
+      "tokensOut": 1448
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file, a mismatch between facts and test; the doc does not mention them",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc claims that a call carrying an unlisted argument is refused 400, but the test checks only chats.search with {zz:1}. The other four verbs are not checked; this sloppiness is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "an argument it does not list is refused 400"
+      },
+      {
+        "sentence": "Only chat.read and line.write are tested for a missing required argument; chat.search, line.receive and the other required arguments are not. No garbage-typed arguments (wrong types, null, huge values) are sent to any verb.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const noPeer = await X.call('spirit.app.chat.chat.read', { before: 0, after: 0 });"
+      },
+      {
+        "sentence": "The 'is a verb of the node' tests only check status !== 404 and the absence of 'no such verb'. Any 400/500 passes, so the check is sloppy. The doc says 'none answers no-such-verb' but does not admit the weakness.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return r.status !== 404 && !/no.such.verb/i.test(r.text) ? true : false;"
+      },
+      {
+        "sentence": "The doc does not document that the verb-list tests are redundant one-by-one indexOf checks; the verbs array is never checked against the exact five (extra verbs would pass) or for duplicates.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return X.verbs && X.verbs.indexOf('line.write') !== -1 ? true : false;"
+      },
+      {
+        "sentence": "The facts list many exposed items (chatRead, chatSearch, chatsSearch, lineReceive, lineWrite, listener, remote, replies, subscribe, unsubscribe, client, debug, verb) that the doc never mentions; only the five verbs are documented, and the script only reaches them through its requires.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "spirit.requireScript('spirit/app/chat/client/script.js');"
+      },
+      {
+        "sentence": "The doc says the test is 'read from the disc' and the box's moves are tested, but the 'no production file names its old paths' test depends on git ls-files and excludes all test folders, so old paths in tests are not covered; the doc does not say this.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "!/(^|\\/)test\\//.test(f)"
+      },
+      {
+        "sentence": "The doc says the interface's requires are 'the spirit object, however written'. The test only accepts 'spirit/script.js' (or relative forms), and the script has no require of the spirit object at all, so this is unverified. The test regex also finds only require/requireScript calls.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "its requires are the spirit object, however written"
+      },
+      {
+        "sentence": "The old-branch test uses 'chatclerver' in lower case while the doc says 'chatClerver'; the test does not check other old names. The test only checks the branch answers an empty list.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "branch: 'spirit.app.chatclerver'"
+      },
+      {
+        "sentence": "The test 'on a scratch node ... the chat server answers' sets up the node and is a precondition for all later tests. If it fails, the others fail silently (return false), and the doc does not mention this dependence. The test.after hook is also a no-op that reads X.node and does not stop the node.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "test.after(function () {\n  const node = X.node;\n});"
+      },
+      {
+        "sentence": "The doc's 'each test with its script' is only checked for a fixed list of paths, in the MOVED list; the .md test docs are checked but the doc does not say so. Also the type chatWho check covers only the script and its test.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "['test/api.js', 'test/script.js'], ['test/api.md', 'test/script.md'],"
+      }
+    ]
   }
 }

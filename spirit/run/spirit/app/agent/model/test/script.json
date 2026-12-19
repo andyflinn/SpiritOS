@@ -824,12 +824,109 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/app/agent/model/script.js",
-      "at": 1797267662196,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: prism-ml/Ternary-Bonsai-2.5-27B-GGUF is not loaded; unsloth/gemma-4-26B-A4B-it-GGUF is loaded"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5404f6ad41809301e5e54fd90386a171e0c278df5c875e1183e746e361bbdb9b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797690924108,
+      "executionTime": 32628,
+      "tokensIn": 22082,
+      "tokensOut": 1747
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says fill is covered by the shared test (../../test/), but this suite never exercises fill's real behaviour (dropGone, update add/remove/set, failure handling, provider-failed refusals, timeout), only that an extra argument is refused",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "async function fill(providerId) {\n    const gone = await dropGone();"
+      },
+      {
+        "sentence": "The update function (add/remove/retask models per offer) is reachable via fill and untested here, and the doc does not describe it",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "function update(offerId, models) {"
+      },
+      {
+        "sentence": "The doc does not describe fill's behaviour: it drops models of offers that are gone, reports added/removed/failed, refuses with provider-failed when all fail, and waits at most 8 s per provider",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (offers.length && done.failed.length === offers.length) throw refuse('provider-failed', done.failed.join('; '));"
+      },
+      {
+        "sentence": "The pairing/icon lookup (offerIcon from offer.get, with 'no-such-offer' handling) is only tested for the no-pairing case; the offer icon with a real pairing is never tested",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "return r.body.api === API ? { there: true, icon: String(r.body.icon || '') } : { there: false };"
+      },
+      {
+        "sentence": "namesIn parses provider replies (status, truncation, non-JSON, no list) with several error branches, none provoked by the tests and not documented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (r.body.finished !== true) return { why: 'the provider\\'s answer was cut short' };"
+      },
+      {
+        "sentence": "dropGone removes models whose offer is gone or no longer chat-api; untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (p.there === false) removed += atOnce(function () { return removeAll(id); });"
+      },
+      {
+        "sentence": "Doc claims every row shown carries offerIcon from its pairing's icon; the test verifies only the empty case, never a non-empty icon",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "shows: function (row) { return { offerIcon: icons[row.offer] || '' }; }"
+      },
+      {
+        "sentence": "The fill argument check refuses with bad-request/no-such-argument; the test only checks that some refusal occurs, not the code, and a bad provider type is not tried",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throw refuse(bad.code === 'no-such-argument' ? 'no-such-argument' : 'bad-request', bad.message);"
+      },
+      {
+        "sentence": "No test calls the verbs with garbage arguments (null, non-object, wrong types for id, offer, task); only a few bad values for useProbability and capabilities",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "call(X.t.verbs.add, { label: 'Lost', capabilities: '{\"text\":true}' })"
+      },
+      {
+        "sentence": "The doc does not mention that the task column is kept and updated by fill, nor the capabilities/task field types, nor the task being truncated to 64 characters; the truncation is untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "task: typeof m.task === 'string' ? m.task.slice(0, 64) : ''"
+      },
+      {
+        "sentence": "The test 'rows keep fill refusing when provider serves no chat api' is not tested; the reachable refusal 'that provider serves no chat api' is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "throw refuse('provider-failed', 'that provider serves no chat api')"
+      },
+      {
+        "sentence": "Doc says the test 'must try to break' a search answering more than the list shows, an Add button, and a picker, but the test only partly checks them: no test of the search answer size limit, and the picker check only tests kinds of the fields",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "A search answering more than the list shows."
+      },
+      {
+        "sentence": "Several tests are weak: the 'providerId refused' test accepts any refusal, and the column tests only check names, with no check of types",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return !!call(X.t.verbs.add, { label: 'Old', providerId: gone }).refusal || false;"
+      },
+      {
+        "sentence": "The facts list tests (e.g. 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file, a mismatch; the facts also lack the 'sealPrivateKey'-style useProbability column test ordering, and the doc does not mention these",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the columns are the key set, icon and label; the test only checks the number of columns is 10, so it does not prove the 'nothing else' by name",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return X.cols.length === 10 ? true : false;"
+      }
+    ]
   }
 }

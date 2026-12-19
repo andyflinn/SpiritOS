@@ -745,5 +745,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "42aabbb38120c8f6e9797e3246c340768557d610a5c042f52d50f4c0bbcbafb6",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691212966,
+      "executionTime": 30741,
+      "tokensIn": 13884,
+      "tokensOut": 1731
+    },
+    "gaps": [
+      {
+        "sentence": "`keep(peer, lines)` is exposed and used to load fetched lines, but no test calls it and the spec does not document it",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "keep: function (peer, lines) { (lines || []).forEach(function (l) { put(HOME, peer, l); }); },"
+      },
+      {
+        "sentence": "`watch(fn)` is exposed, has no test and no spec line",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "watch: function (fn) { return HOME.watch(LINES, function (whole, v) { if (v && typeof fn === 'function') fn(v.peer, v); }); },"
+      },
+      {
+        "sentence": "`forgot(fn)` is exposed, has no test and no spec line (it fires when the whole branch is cleared)",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "forgot: function (fn) { return HOME.watch(LINES, function (whole, v) { if (v === undefined && String(whole) === String(HOME.path(LINES)) && typeof fn === 'function') fn(); }); },"
+      },
+      {
+        "sentence": "`keyOf` is exposed and never tested directly or documented in the spec",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "keyOf: keyOf,"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null, undefined, non-function, malformed lines, a non-object job) to the functions",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var l = job && job.module === 'spirit.app.chat' && job.app && job.app.line;"
+      },
+      {
+        "sentence": "The spec says keepChats keeps one row per peer, but the test checks only one valid row and one bad label. A non-object JSON label, a missing key, and an empty answer are not tried. A single assertion on seq is weak.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return !!w.C.chat(PEER) && w.C.chat(PEER).seq === 2 ? true : false;"
+      },
+      {
+        "sentence": "The empty catch around reader callbacks (a throwing reader must not break others) is reachable but untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { fn(kept.peer, kept, fresh); } catch (e) {  }"
+      },
+      {
+        "sentence": "The `branch` getter is exposed; the test checks only its name via regex and the spec does not describe it as an exposed item",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "get branch() { return HOME.path(LINES); },"
+      },
+      {
+        "sentence": "The 'row with bad label' test only checks that chat(OTHER) is null. It never checks that a JSON row that is not an object (e.g. '5' or 'null') is rejected, and the `catch` that swallows the parse error is never shown to be reached. The spec does not mention this weakness.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return w.C.chat(OTHER) === null ? true : false;"
+      },
+      {
+        "sentence": "The ordering tie-break by seq when `created` is equal, and sorting by created, are not tested properly. The test only has distinct created times, and the 'oldest first' test has seq inverted against sent.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "a.created < b.created ? -1 : a.created > b.created ? 1 : a.seq - b.seq"
+      },
+      {
+        "sentence": "The spec says only that published readers are told fresh. The test never checks that the reader is told after the line is kept, only the count and the fresh flag. The 'after it is kept' claim is unverified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return X.told.length === 2 && X.told[0].fresh === true ? true : false;"
+      },
+      {
+        "sentence": "Defaults applied in lineOf (created 0, text '', re, refused, received) and the Number coercion are undocumented and untested. A line missing seq or sent being dropped by put is untested.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!peer || !l || l.seq === undefined || l.sent === undefined) return;"
+      },
+      {
+        "sentence": "Tests depend on one another through shared state X (each test uses the previous test's world), which is fragile and not documented. A failure in the first test cascades.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const X = { w: null, told: [], off: null };"
+      },
+      {
+        "sentence": "The spec describes only a window beside the real spirit.data but omits the Node/browser dual loading paths (module.exports, the async window.spirit.requireScript fallback), which are untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function')"
+      },
+      {
+        "sentence": "The spec quotes goal text and says 'cache is spirit.required.spirit.data.chat', which does not match the script's actual path spirit.app.chat.client. The 'chat' branch claim is imprecise.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "*\"chatClerver goes everywhere: the cache is spirit.required.spirit.data.chat\"*"
+      }
+    ]
   }
 }

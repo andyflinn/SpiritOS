@@ -1131,12 +1131,151 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/app/agent/script.js",
-      "at": 1797267689659,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: prism-ml/Ternary-Bonsai-2.5-27B-GGUF is not loaded; unsloth/gemma-4-26B-A4B-it-GGUF is loaded"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a224c6990a5fb815ca21d3ca6783706c756cd9341bb4733fa43d812d3bab0deb",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691137070,
+      "executionTime": 35434,
+      "tokensIn": 33055,
+      "tokensOut": 2320
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the branch has a verb for each action of persona, model and job (job.add/set/delete/get/search), but the script and test show only job.run remains",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "with a verb for each action of persona, model and job"
+      },
+      {
+        "sentence": "Doc says job fields (job, maxTokens, temperature) and job.add/set/search/get declare temperature; the test confirms job tables, job module, and Jobs tab are gone",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "job: `job`, `maxTokens`, `temperature`."
+      },
+      {
+        "sentence": "Doc says a job's add or set naming a model is refused; job.add/set no longer exist",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "a job takes none (goal/G49.51, box v15, point 2): a job's add or set naming a model is refused"
+      },
+      {
+        "sentence": "Doc says the test is ./api.js; the test is now test/script.js, and the doc is stale on api.js, data.js and the folder moves",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "Its test is `./api.js`: the tree read as it is, comments stripped"
+      },
+      {
+        "sentence": "The test 'no file names spirit/app/agent/api/' is red in facts (reds: 1), yet the doc states requirement 4 as satisfied",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "- **4. No file names the agent's old api folder.**"
+      },
+      {
+        "sentence": "Doc's job table temperature migration and job.get/job.search never answering a model are claims with no test; the job module is gone",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "`job.get` and `job.search` never answer\n  it, and nothing is migrated."
+      },
+      {
+        "sentence": "Doc says job.run takes {id, values, callback}; the test declares job, values, files, timeBudget, json and callback",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "`job.run {id, values, callback: {call, args, into}} -> {run}`"
+      },
+      {
+        "sentence": "The doc's migration moves (manifest.json, engine, server, client, element, row, model, persona folders, v19) and the intrinsic manifest requirement are tested but undocumented",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "every file v19 moves stands at its new place in spirit/app/agent"
+      },
+      {
+        "sentence": "Many exposed items are undocumented: client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs, and camelCase aliases like modelAdd and personaSet. Only subscribe/unsubscribe is mentioned",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "`subscribe` and `unsubscribe` are not its own"
+      },
+      {
+        "sentence": "The manifest test (icon 🤖, label Agent, intrinsic true) and the isAppPath test are undocumented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "spirit/app/agent/manifest.json is the box's: icon 🤖, label Agent, intrinsic true"
+      },
+      {
+        "sentence": "The script exports only verbs; client/debug/remote/listener/replies come from required scripts and are not in the doc, and there are no tests for them",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "spirit.requireScript('spirit/app/agent/client/script.js');"
+      },
+      {
+        "sentence": "Tests that providerOp and secret types are gone, and that the agent answers no provider verb, are not documented as written; the doc covers only 'no provider verb'",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "- There is no `provider` verb."
+      },
+      {
+        "sentence": "The doc says nothing about the test's lack of garbage-argument testing: only a few bad useProbability, temperature, and stray provider values; add/get/delete with missing or invalid ids are untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "for (const v of [-0.1, 1.5, 'high'])"
+      },
+      {
+        "sentence": "Verb declaration tests only check shape via JSON files; persona.delete, model.delete and persona.search/get behaviour are never exercised through calls, and the doc does not mention this",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return declares('persona.delete', { id: NEED }, ['id'], true);"
+      },
+      {
+        "sentence": "The doc's persona.set 'naming provider is refused' is tested only for persona; the test passes provider equal to the persona id, which is sloppy and could be refused for another reason",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "refused(await agent('persona.set', { id: N.persona, provider: N.persona }))"
+      },
+      {
+        "sentence": "TEMP_OF still defines a job entry though no job verbs exist: dead test code",
+        "severity": 0.3,
+        "confidence": 0.55,
+        "quote": "const TEMP_OF = { job: { icon: '🧰', job: 'zz' }, persona: { icon: '🧙', persona: 'zz' } };"
+      },
+      {
+        "sentence": "The 'refused' helper accepts any 4xx, so errors are not provoked for the right reason; the doc does not say so",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500; };"
+      },
+      {
+        "sentence": "The persona temperature test loops over a single-element list ['persona'] and the job table is dropped: leftover generic code, dead code not marked for removal",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "for (const kind of ['persona'])"
+      },
+      {
+        "sentence": "Facts list tests not in the test file (it leaves nothing new in the run folder, a scratch node comes up..., no temp folder, no process, no sleeps); the test file's scratch node test title differs from facts",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a scratch node comes up with the agent on and two pairings of a stand-in provider"
+      },
+      {
+        "sentence": "The doc's claim that the verbs subscribe/unsubscribe are described in spirit/server/app/verbs is untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "described in\n    `spirit/server/app/verbs` (goal/G49.68)"
+      },
+      {
+        "sentence": "The test's job.run check only inspects description text; job.run behaviour (run answer, callback) is never exercised, and the doc admits it is not covered",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Not covered here: which model a run asks"
+      },
+      {
+        "sentence": "Test describes persona.add/model.add and persona.search/model.search behaviour only partially: the search 'fields to narrow', 'more' pagination and add requirements (icon, label) are never tested through calls",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`search {text?, fields? to narrow} -> {items, more}`."
+      }
+    ]
   }
 }

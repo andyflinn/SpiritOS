@@ -736,119 +736,197 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ee1c858a47beaabb742f95c2a76774a5320d17b029d6d91fad3a611e9ec365d3",
+    "hash": "5f7006982f82bedf283e286a218b4bf7ef871ff5c17bc86d7a6d50f6ba1ca831",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797530093781,
-      "executionTime": 32810,
-      "tokensIn": 22043,
-      "tokensOut": 1860
+      "startTime": 1797690775808,
+      "executionTime": 79756,
+      "tokensIn": 21991,
+      "tokensOut": 4083
     },
     "gaps": [
       {
-        "sentence": "The ask() input validation (bad-request, app-not-served) is untested with garbage arguments and not documented",
+        "sentence": "The test requires script.md to mention '107' and 'socket'. The doc contains neither, so this test cannot pass against the current doc.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "return (/pipePathFor/.test(md) && /107/.test(md) && /socket/i.test(md))"
+      },
+      {
+        "sentence": "Facts lists a test title that is not in the test file; the test file's actual title differs.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "the scratch node and its zzbig server come up"
+      },
+      {
+        "sentence": "The serve/register switch-off test is in the test file but missing from facts.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "a permanent app switched off is served no more, and registered again it is served"
+      },
+      {
+        "sentence": "Four Linux-only tests are in the test file but missing from facts.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "a call that breaks icons's verb file, with text 42 instead of words, is refused 400"
+      },
+      {
+        "sentence": "The Windows pipe-name branch of pipePathFor is never tested; every test passes 'linux'.",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "if (!isPlain(body) || Object.keys(body).length !== 1) return Promise.resolve(error('bad-request'"
+        "confidence": 0.9,
+        "quote": "if ((platform || process.platform) === 'win32') {"
       },
       {
-        "sentence": "register, registerOneShot name validation, reserved-name refusal (node branch) are untested and undocumented",
+        "sentence": "The exported DOOR_WAIT_MS, ANSWER_MAX and STATUS are neither documented nor tested.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "refused, the name is a node branch"
-      },
-      {
-        "sentence": "The spec says Windows gets its own pipe name, but there is no test of the win32 branch of pipePathFor (sha256 tag pipe name)",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "return '\\\\\\\\.\\\\pipe\\\\spirit-' + tag + '-app-' + spirit.dottedPath(d);"
-      },
-      {
-        "sentence": "Exposed constants DOOR_WAIT_MS and STATUS are not tested directly nor documented in the spec",
-        "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.9,
         "quote": "DOOR_WAIT_MS: DOOR_WAIT_MS,\n  ANSWER_MAX: ANSWER_MAX,\n  STATUS: STATUS,"
       },
       {
-        "sentence": "Spec says the door lives in spirit/state/<name>/ but the script puts it via tempFolder.doorPath in the temp folder; the test confirms temp folder, so the spec is untrue",
+        "sentence": "No test calls ask() with garbage arguments, so the bad-request refusals are never provoked.",
         "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "A server of spirit/app/ has its door in spirit/state/<name>/"
+        "confidence": 0.9,
+        "quote": "return Promise.resolve(error('bad-request', { why: 'one app as {app: {verb: {args}}}' }))"
       },
       {
-        "sentence": "Error mapping (callerHeaders, refused codes, non-JSON answer -> handler-failed, app-not-running when pipe fails) is untested and undocumented",
+        "sentence": "The apps() method is exposed but undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "apps: function () { return Object.keys(table); },"
+      },
+      {
+        "sentence": "Refusing a reserved (node branch) name in register and registerOneShot is undocumented and untested.",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.9,
+        "quote": "if (taken.indexOf(n) !== -1) { log('server process: ' + n + ' refused, the name is a node branch'); return false; }"
+      },
+      {
+        "sentence": "The handler-failed (not JSON) error path is never provoked or documented.",
+        "severity": 0.5,
+        "confidence": 0.9,
         "quote": "return error('handler-failed', { app: row.app, why: 'not JSON' });"
       },
       {
-        "sentence": "Caller headers (X-Spirit-Owner, Loopback, Caller, Label) forwarding is undocumented and untested directly",
+        "sentence": "The doc says the door lives in spirit/state/<name>/. The script uses tempFolder doorPath, and the test asserts the door is in os.tmpdir, outside the checkout.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "A server of spirit/app/ has its door in spirit/state/<name>/"
+      },
+      {
+        "sentence": "The doc says a permanent server runs as spirit/server/app/script.js. The test regex checks spirit/server/script.js --app instead.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "/spirit[\\\\/]server[\\\\/]script\\.js\\s+--app\\s/"
+      },
+      {
+        "sentence": "registerOneShot is never called directly by a test, and its argument checks (start must be a function) are undocumented.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (caller.owner === true) h['X-Spirit-Owner'] = '1';"
+        "confidence": 0.8,
+        "quote": "if (!APP_RE.test(n) || !pipe || typeof start !== 'function') return false;"
       },
       {
-        "sentence": "Facts list tests ('the scratch node and its zzbig server come up', 'it leaves nothing new in the run folder', 'no temp folder', 'no process') that differ from the test file titles (e.g. 'the provided node, started again...'); mismatch",
+        "sentence": "The doc says registering again serves the app again. serve(name, true) and serve on an unknown name are never tested.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (!row) return false;"
+      },
+      {
+        "sentence": "The second-run test only checks status>=400; it never checks the already-running code. This sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "return (r.status >= 400 && C.second.ms < 2000 && !(r.body && r.body.started))"
+      },
+      {
+        "sentence": "The app-not-served error path is never provoked or documented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "return Promise.resolve(error('app-not-served', { app: app }));"
+      },
+      {
+        "sentence": "The doc claim 'A run in progress has no limit' is not verified by any test.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "the provided node, started again with zzbig and zzcgi planted in its tree, comes up with its zzbig server"
+        "confidence": 0.8,
+        "quote": "- A run in progress has no limit."
       },
       {
-        "sentence": "Spec's 107-character limit and temp-folder door tests are not described in the spec requirement; tests are undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "on Linux an app's door path is at most 107 characters, however deep the checkout stands"
-      },
-      {
-        "sentence": "The spec claims relay-refused app-answer-too-large is not tested; the bounded answer for non-loopback callers is never verified (sloppy)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "Not tested here yet: the same answer asked through the relay is refused `app-answer-too-large`."
-      },
-      {
-        "sentence": "The serve(false) test only covers a permanent row; one-shot off and ask returning app-not-served after switch-off are not tested; serve of unknown name untested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "row.off = on === false;"
-      },
-      {
-        "sentence": "The spec's early check of verb request as a type's path is claimed but has no test; refusedAhead non-matching paths untested",
+        "sentence": "The doc claim that the early check also handles a type's-path request is not verified by any test.",
         "severity": 0.5,
-        "confidence": 0.5,
+        "confidence": 0.8,
         "quote": "The early check of a one-shot's request also runs when the verb's request is one type's path"
       },
       {
-        "sentence": "Test 'appClient.js loads no api.js' is a weak regex check over source, sloppy and the spec names appClient.js while the file is adapter/script.js; and the script itself requires scripts via requireScript(branchScript) in refusedAhead (loads app code in the node)",
-        "severity": 0.6,
-        "confidence": 0.5,
-        "quote": "declared = spirit.requireScript(branchScript);"
-      },
-      {
-        "sentence": "Queue/runOnce failure paths (start throwing, null child, kill on no answer) are untested and undocumented",
+        "sentence": "The caller headers (X-Spirit-Owner, Loopback, Caller, Label) are reachable through ask but undocumented and not checked by any test.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "try { child = row.start(row.pipe); } catch (e) { return Promise.resolve(error('app-not-running'"
+        "confidence": 0.8,
+        "quote": "if (typeof caller.key === 'string' && caller.key) h['X-Spirit-Caller'] = caller.key;"
       },
       {
-        "sentence": "Spec says a run in progress has no limit, yet no test verifies the absence of the kill timer for a detached run beyond a short duration; the LEAVE_MS/NEXT_WAITS_MS constants are undocumented",
+        "sentence": "The kind 'background' pass-through is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "if (a.kind === 'background') out.kind = 'background';"
+      },
+      {
+        "sentence": "The doc claims the adapter loads none of an app's code. refusedAhead requires the app's script.js, and the api-only regex test misses this.",
+        "severity": 0.8,
+        "confidence": 0.7,
+        "quote": "try { declared = spirit.requireScript(branchScript); }"
+      },
+      {
+        "sentence": "The doc says pipePathFor is judged in appServerMount.md, but its tests are in this file.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const LEAVE_MS = 30000;\nconst NEXT_WAITS_MS = 3000;"
+        "confidence": 0.7,
+        "quote": "Judged in `./appServerMount.md`."
       },
       {
-        "sentence": "Duplicate logic: knock and runOnce duplicate the answer-parsing code; 'job' field on rows is never used (dead)",
+        "sentence": "Facts lists leftover-check tests ('run folder', 'temp folder', 'process behind') that are not in the test file.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The kill limit (LEAVE_MS 30 s) and the next-call wait (NEXT_WAITS_MS) are undocumented; the doc only says 'after its limit'.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "const LEAVE_MS = 30000;"
+      },
+      {
+        "sentence": "The row field 'job' is always set to null and never read. This is dead code, not marked for removal.",
         "severity": 0.2,
-        "confidence": 0.4,
+        "confidence": 0.7,
         "quote": "table[n] = { app: n, pipe: String(pipe), job: null };"
       },
       {
-        "sentence": "apps(), served(), servers() accessors are only partly tested and undocumented",
+        "sentence": "The doc says icons' verbs are its api.js's. The script and test use the app's script.js.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "its verbs are its own `api.js`'s."
+      },
+      {
+        "sentence": "The Linux-only gating of several tests is undocumented; on other platforms those doc claims go unverified.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (process.platform === 'linux') {"
+      },
+      {
+        "sentence": "The doc names 'icons.js' and '<name>/<name>.js'; the code resolves the app's script via appParts. The doc is stale.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "Icons switched on and idle: nothing runs `icons.js`."
+      },
+      {
+        "sentence": "Facts 'requires' lists many scripts (e.g. chokidar, grant) that the script does not require.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "\"spirit/fs/chokidar/index.js\","
+      },
+      {
+        "sentence": "The app-request-too-large and app-answer-too-large STATUS entries are never produced by this script. They are dead mappings unless the request function returns them, and none is tested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "apps: function () { return Object.keys(table); },"
+        "quote": "'app-request-too-large': 413,"
       }
     ]
   }

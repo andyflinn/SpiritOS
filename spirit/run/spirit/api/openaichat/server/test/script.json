@@ -516,12 +516,85 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/api/openaichat/server/script.js",
-      "at": 1797267630885,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: prism-ml/Ternary-Bonsai-2.5-27B-GGUF is not loaded; unsloth/gemma-4-26B-A4B-it-GGUF is loaded"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "cfbda17674d067026505733713bca4dfbb0cdbb98f2fb6ce9462b2fdcfa46bae",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797690746466,
+      "executionTime": 28297,
+      "tokensIn": 8086,
+      "tokensOut": 1228
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions that verbs() calls provider.startOnce with offer.JOB and offer.shown, a side effect of loading the verbs. The test does not check it directly.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "provider.startOnce(node, { job: offer.JOB, shown: offer.shown });"
+      },
+      {
+        "sentence": "The doc says a call the script does not allow is refused. The test only checks that complete with no body gets a 4xx status. Nothing tests a call that the branch's script disallows, and the refusal logic is not in this script.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "A call the branch's own script does not allow is refused and reaches no provider."
+      },
+      {
+        "sentence": "The doc says both calls answer {status, body, finished}. The test checks finished only for models; for complete it checks only the body.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Both calls reach the provider and answer `{status, body, finished}`."
+      },
+      {
+        "sentence": "No test sends garbage arguments such as malformed JSON, non-object args, or a wrong type for body. Only an empty args object is tried. The doc does not say this is missing.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const r = await call('spirit.api.openaichat.complete', {});"
+      },
+      {
+        "sentence": "The doc says each verb writes its answer as it comes (streaming). No test sends a streamed response or checks chunked delivery.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "writing its answer as it comes"
+      },
+      {
+        "sentence": "The 'complete' test only checks that the proxy path /v1/chat/completions was reached. It does not check that the request body is forwarded, nor the status or finished flag.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "r.body.body === '{\"at\":\"/v1/chat/completions\"}'"
+      },
+      {
+        "sentence": "The test 'loading it hands out verbs' only checks that verbs is a function. The doc does not note that this check is shallow, nor that it does not check that complete and models are mounted.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "typeof S.requireScript('spirit/api/openaichat/server/script.js').verbs === 'function' || false;"
+      },
+      {
+        "sentence": "The doc has no entry for the exposed function spirit.api.openaichat.server.verbs beyond a prose line. It has no parameter or return description, and the readJsonBody and relay behaviour is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "module.exports = { verbs: verbs };"
+      },
+      {
+        "sentence": "The doc does not list the tests in the test file, such as the scratch-node setup test, or the general tests (run folder, temp folder, process left behind).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('a scratch node comes up with a pairing of a stand-in provider'"
+      },
+      {
+        "sentence": "The 'What its test must try to break' section lists a verb not mounted, a bad call sent on, and an answer reshaped. The 'verb not mounted' case is not tested, and the 'answer reshaped' case is only partly tested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "A verb not mounted; a bad call sent on; an answer reshaped."
+      },
+      {
+        "sentence": "The test's error handling swallows failures (status 0, null body), which hides errors. A refusal test that sees status 0 would not pass (it needs >=400), but the call() helper masks network errors, and the doc says nothing about this.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "catch (e) { return { status: 0, body: null }; }"
+      }
+    ]
   }
 }

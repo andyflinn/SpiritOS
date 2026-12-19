@@ -829,12 +829,115 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/app/agent/server/script.js",
-      "at": 1797267693927,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: prism-ml/Ternary-Bonsai-2.5-27B-GGUF is not loaded; unsloth/gemma-4-26B-A4B-it-GGUF is loaded"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "64a0d68c30fe3aa516a4f0648db31f171e474931ec4ba224d1f3dbc8a6cea95c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691172922,
+      "executionTime": 38900,
+      "tokensIn": 19237,
+      "tokensOut": 2757
+    },
+    "gaps": [
+      {
+        "sentence": "Two tests are red in facts: the restart does not give a working tile or the earlier persona row. The doc's claim 'A restarted node starts it while it is active, and the rows made before are there' is therefore not verified.",
+        "severity": 0.9,
+        "confidence": 0.8,
+        "quote": "after the restart, the agent's tile opens the app / the persona row made before the restart is there (green:false)"
+      },
+      {
+        "sentence": "The doc says the model, persona and job tables each show their row. The test checks only model and persona, and no job table or job row is ever planted or checked.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "The model, persona and job tables each show their row."
+      },
+      {
+        "sentence": "Exposed verbs model.fill, model.get, model.search, model.set, persona.get, persona.search, persona.set and job.run are never exercised by the test, and are not documented either.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "spirit.app.agent.server.model.fill ... persona.set ... job.run"
+      },
+      {
+        "sentence": "The doc never lists the exposed verbs (model/persona add, delete, get, search, set, fill, job.run), their arguments or their replies. The doc is a user-level story of the whole Agent, not of this script.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "The Agent in `spirit/app/agent/`, as Andy sees it"
+      },
+      {
+        "sentence": "The doc says rows reach `spirit.required.spirit.data.agent`, with `data.js` taking the id `spirit.app.agent`. The test checks `spirit.app.agent.client.row(...)`, so the doc contradicts the test.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "A row the server adds reaches the page's `spirit.required.spirit.data.agent` with no reload"
+      },
+      {
+        "sentence": "No test calls any exposed verb with garbage arguments such as a missing id, a wrong type or an unknown id. Error paths are never provoked, and the doc says nothing about them.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "MODULE + '.model.add', { icon: '🧬', label: ROWS.model }"
+      },
+      {
+        "sentence": "model.delete and persona.delete are called only in the cleanup hook. No test asserts that they work, and the doc does not describe them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "await call(N.base, MODULE + '.' + k + '.delete', { id: id })"
+      },
+      {
+        "sentence": "The script is a one-line re-export of the engine script. The doc describes `agent/server/server.js` and `agent.js`, which do not match this file or its test, and it never mentions the re-export.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = spirit.requireScript('spirit/app/agent/engine/script.js');"
+      },
+      {
+        "sentence": "The 'panel hides, never destroys: what it drew stays' claim is checked only as 'no client rects'. The 'never destroys' half is not verified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return !e.getClientRects().length"
+      },
+      {
+        "sentence": "The doc says rows made before the restart are there. The test checks only the persona row, not the model row.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "await tool('persona'); return (await shows(ROWS.persona))"
+      },
+      {
+        "sentence": "Several tests are listed in facts but absent from the doc: 'it leaves no temp folder behind', 'it leaves no process behind', 'it leaves nothing new in the run folder' and 'no test sleeps on a fixed timer'. They do not appear in this test file, so the facts and the test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind / it leaves no process behind"
+      },
+      {
+        "sentence": "Almost every test returns false silently when STOP is set, so failures cascade and hide the real cause. The test also swallows errors from `call()` and `parsed()`.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (STOP) return false;"
+      },
+      {
+        "sentence": "The doc says 'no code or test of the agent names a sidecar'. The test excludes itself, only scans .js files, and the old-folder test skips the test folders. This weaker scope is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": ".filter(function (f) { return f !== path.relative(RUN, __filename); })"
+      },
+      {
+        "sentence": "The doc says `agent.DEBUG {}` answers true. The test calls the verb `spirit.app.agent.debug` and reads `.debug`, so the verb name differs.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Pressed, `agent.DEBUG {}` says true"
+      },
+      {
+        "sentence": "The doc claims the server runs under job id `spirit.app.agent`. The test only finds a running server job whose module is spirit.app.agent and never checks the id.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "j.kind === 'server' && j.module === MODULE"
+      },
+      {
+        "sentence": "The doc says the panel shows the icon, then the label, then serverDEBUG. The test matches loose regexes such as /Icon/ and /Label/, which is sloppy and not documented.",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "/^✏️? ?Icon/.test(t) || /Icon/.test(t)"
+      }
+    ]
   }
 }

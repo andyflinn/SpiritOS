@@ -791,12 +791,103 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/app/agent/client/script.js",
-      "at": 1797267642635,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: prism-ml/Ternary-Bonsai-2.5-27B-GGUF is not loaded; unsloth/gemma-4-26B-A4B-it-GGUF is loaded"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "ceb98de01c9abcf0a58b8097dffcde29e25d6c9f8b53ee6d59afbd176823c4d7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797690856874,
+      "executionTime": 30114,
+      "tokensIn": 14844,
+      "tokensOut": 1399
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the tables are job, model, persona and provider; the script has only model and persona, and the test checks only those two.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "var TABLES = ['model', 'persona'];"
+      },
+      {
+        "sentence": "The doc does not mention the exposed set and merge functions. No test calls them. The doc names only branch, row, watch and tables.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "set: function (table, id, row) { if (TABLES.indexOf(String(table)) !== -1 && id) HOME.set(String(table) + '/' + id, row); },"
+      },
+      {
+        "sentence": "The merge function is exposed, reachable, untested and undocumented.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "merge: function (table, id, fields) { if (TABLES.indexOf(String(table)) !== -1 && id) HOME.merge("
+      },
+      {
+        "sentence": "The doc says the module stands at spirit.required.spirit.data.agent.data; the script uses spirit.app.agent and the test reads spirit.app.agent.client.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "D.makeStore(OUT, 'spirit.app.agent', function (HOME) {"
+      },
+      {
+        "sentence": "The doc says the branch is <node>/agent/<table>; the script and test use spirit.app.agent/<table>.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "branch(table)` is `<node>/agent/<table>`"
+      },
+      {
+        "sentence": "The test never passes garbage arguments, such as null or non-string tables, a non-object row, or a null job, to branch, row, watch or the translator.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "W.A.row('bundle', 'P1') === null"
+      },
+      {
+        "sentence": "The doc says a row of another node must not land in the page's branches. No test publishes a row from a different node, even though the tests pass a 'from' argument.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "a row of another table, module or node landing in the page's branches"
+      },
+      {
+        "sentence": "Tests depend on each other through shared state W and on their order (releaseAll, heardAll, releaseOne). This is sloppy and not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "W.releaseAll = release; W.heardAll = heard;"
+      },
+      {
+        "sentence": "The doc says nothing about the whole-table listener's behaviour on release, or about the case where a table's watch is given an id but no function; the script quietly ignores a non-function fn.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof fn === 'function') fn(v);"
+      },
+      {
+        "sentence": "The test for a removed row without an id, and the case of a row that is not an object or removal without an id, are not provoked. The 'removed' test uses an id from a different table row only.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "if (a.removed) { if (a.id) V.del(a.table + '/' + String(a.id)); return; }"
+      },
+      {
+        "sentence": "The row-watch tests never check that a watch on one id ignores a row removal for another id. The 'every change' watch is never checked for the removal event.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "all(HOME.row(whole, t), v)"
+      },
+      {
+        "sentence": "The node-side test does not check that the client stands at the documented path. It also loads only one branch.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "typeof A.row === 'function' && typeof A.branch === 'function'"
+      },
+      {
+        "sentence": "The code path when the data module is missing (the window.spirit.requireScript promise fallback) is reachable but is neither tested nor documented.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "if (got && typeof got.then === 'function') got.then(function (g)"
+      },
+      {
+        "sentence": "The doc says tests must try to break a watch that is still told after release. The id-watch release is checked only by the length of the result, and the all-table release only by the count. The check is weak.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return W.heardOne.length === 2 || false;"
+      }
+    ]
   }
 }

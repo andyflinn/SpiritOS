@@ -718,5 +718,177 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d8d05a95f432aa3143ce9bf35048ae3bd5a73f96e98d272ab21cc86df4e0e3f9",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691491611,
+      "executionTime": 59292,
+      "tokensIn": 15800,
+      "tokensOut": 3293
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says item.checks went, but answer still serves item.checks. The doc is untrue about the script.",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "if (verb === 'item.checks' && Array.isArray(whole.checks)) return { checks: whole.checks };"
+      },
+      {
+        "sentence": "The item.checks branch is reachable through answer but no test calls it.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "`item.checks` and `item.files` went (goal/G48.8"
+      },
+      {
+        "sentence": "Dead code in keep: p is computed and never used, and the doc does not mark it for removal.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "var p = place(row);"
+      },
+      {
+        "sentence": "Removed side rows are keyed by `at`. This is reachable through keep, but untested and undocumented.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "if (row.removed) return String(row.at || '');"
+      },
+      {
+        "sentence": "The current-row identity is tested but not documented in the doc.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "if (typeof row.current === 'string' && !row.item && !row.table) return 'current';"
+      },
+      {
+        "sentence": "shed can return rows still over the limit, when there is no goal or no chat line to drop. This is undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "if (goals.size !== 1) break;"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments, such as shed(null), rules(undefined) or keep with a non-array.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "var kept = rows.slice();"
+      },
+      {
+        "sentence": "The fallback that parses goal/item from the id string is reachable, but untested and undocumented. All test rows carry numeric goal or key.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "var m = /^goal\\/G(\\d+)(?:\\.(\\d+))?$/.exec(String(id || ''));"
+      },
+      {
+        "sentence": "The test for current rows is undocumented in the doc.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "a current row kept again takes the old current row out, and the other rows stay"
+      },
+      {
+        "sentence": "shed always keeps rows without a place, such as current rows, and skips removed chat lines. This is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (line === -1 && r.table === 'chat' && !r.removed && place(r)) line = i;"
+      },
+      {
+        "sentence": "The exposure test, which spawns a child process, is undocumented in the doc.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "exposes an object holding rules, never a bare function"
+      },
+      {
+        "sentence": "A missing args.id returning null is reachable but untested.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "var id = String((args && args.id) || '');"
+      },
+      {
+        "sentence": "When the newest chat line alone overflows the room, answer gives an empty chat. This is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (bytes({ chat: [whole.chat[i]].concat(lines), chatMore: true }) > room) break;"
+      },
+      {
+        "sentence": "The doc claim that no rule rows come any more is not verified by any test.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "No rule rows come any more (goal/G47.4, box v36)"
+      },
+      {
+        "sentence": "The item.box version defaulting to 0 is untested and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "version: Number(whole.version) || 0"
+      },
+      {
+        "sentence": "Facts lists tests that are absent from the test file: the run folder, timer, temp folder and process tests.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "Chat identity is tested sloppily: same time with a different author is never tried, and the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return String(r.created || 0) + '|' + String(r.by || '');"
+      },
+      {
+        "sentence": "Checks with no number all collapse to one identity. This is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (table === 'checks') return String(r.number || '');"
+      },
+      {
+        "sentence": "The doc says null is returned when the cache does not hold it all, but item.get answers without any parts.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Null when the cache does not hold it all"
+      },
+      {
+        "sentence": "The doc claims files and their rows went, which no test verifies.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "Files and their rows went (goal/G48.8)"
+      },
+      {
+        "sentence": "The 'shed returns a copy' check in the test is undocumented.",
+        "severity": 0.1,
+        "confidence": 0.5,
+        "quote": "out !== rows"
+      },
+      {
+        "sentence": "Errors such as non-object rows or a missing Buffer are never provoked by any test.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!row || typeof row !== 'object') return '';"
+      },
+      {
+        "sentence": "The internal helpers place, identity, touched and oldest are reachable through the exported interface, and the doc does not mention them.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "function touched(rows, groupOf) {"
+      },
+      {
+        "sentence": "The doc's break-target 'an item shed while two goals stand' is not explicitly tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "an item shed while two goals\nstand"
+      },
+      {
+        "sentence": "The break-target 'a chat answer that overflows its room' is only checked by exact fit, never by asserting the size is below room.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "or overflows its\nroom"
+      },
+      {
+        "sentence": "A check of the box test is sloppy: only distinct items are tried, never two boxes under different ids of the same item.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (row.table === 'box') return '';"
+      }
+    ]
   }
 }

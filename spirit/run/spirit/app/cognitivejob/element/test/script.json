@@ -789,5 +789,33 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3d6f162f2ffe451d6d2078aa7144991ba4fd1a0fb54f480a4b54383fd0e0235a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691436312,
+      "executionTime": 22102,
+      "tokensIn": 11856,
+      "tokensOut": 241
+    },
+    "gaps": [
+      {
+        "sentence": "The doc claims the test 'must try to break' an app with its own editor, one that doesn't load the element, and a destroy leaving the picker. The tests only check positive cases. They never plant a broken variant, so the claim is unverified.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "Its test must try to break: an app that draws an editor of its own; one that does not load the element; a destroy that leaves the picker."
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null or undefined container, non-object opts). The script dereferences container unguarded and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "function create(container, opts) {"
+      }
+    ]
   }
 }

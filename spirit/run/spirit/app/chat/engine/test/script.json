@@ -737,5 +737,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "dc54f72533a813042592fef7ecd3903fc8b63aee7c5422faa9ce9ca345fd5152",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691310286,
+      "executionTime": 32109,
+      "tokensIn": 20255,
+      "tokensOut": 1896
+    },
+    "gaps": [
+      {
+        "sentence": "The doc states nothing about line.receive, the verb peers call to deliver lines. It is exposed and has real logic (bad-request, dedupe, the missing re publish), but no test calls it and the doc does not mention it.",
+        "severity": 0.9,
+        "confidence": 0.9,
+        "quote": "'line.receive': {\n    handler: function (a, caller) {"
+      },
+      {
+        "sentence": "The peer-blocked refusal (409) and the contact-lookup error paths (404, 4xx, no-answer) in line.write are untested and undocumented.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (person.blocked === true) throw refused('peer-blocked');"
+      },
+      {
+        "sentence": "Owner-only enforcement (not-owner) is in the script but no test calls any verb as a non-owner, and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "function ownerOnly(caller) { if (!caller || caller.owner !== true) throw refused('not-owner'); }"
+      },
+      {
+        "sentence": "chats.search skips blocked peers and truncates to ANSWER_ROOM. Neither is tested or documented.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "if (person && person.blocked === true) return offerRow(i + 1);"
+      },
+      {
+        "sentence": "The doc says nothing about the chat.read verb's before/after paging or its size limit (READ_ROOM, more). Only the paging test touches it, and the more flag is never tested for chat.read.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "return newestFirst(pairs, READ_ROOM);"
+      },
+      {
+        "sentence": "The doc does not mention the MAX_SCANNED_LINES 1000 cap in chat.search, its 'more' flag, or its ranking. The test covers it (severity 0.6) but the doc has no line for it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (i >= MAX_SCANNED_LINES) { stopped = true; break; }"
+      },
+      {
+        "sentence": "The doc says the line too large is refused 'line-too-large', but the test only checks that some 4xx code is not handler-failed. The exact code is never verified.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "typeof big.body.code === 'string' && big.body.code !== 'handler-failed'"
+      },
+      {
+        "sentence": "Append-only DB triggers (a line written is a line kept) are not documented or tested. A delete or update is never attempted.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "'a line written is a line kept'"
+      },
+      {
+        "sentence": "chat.read is never documented in the spec's requirements (only 'chat.read holds it'). Its before/after paging is not described.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const before = a.before ? Number(a.before) : 0;"
+      },
+      {
+        "sentence": "No test calls verbs with garbage arguments (non-string text or to, a missing peer, a negative before or after). String(undefined) would make the text 'undefined' or the peer 'undefined'.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const text = String(a.text);"
+      },
+      {
+        "sentence": "The retry round, the 60s patience and the 'pending' outcome after the 10s ANSWER_BY_MS are only loosely tested: the test accepts either refused or pending. The doc does not describe the retry of unsent lines or the in-order halt at the first refusal.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (o !== 'sent') return outcome;"
+      },
+      {
+        "sentence": "The doc is silent on the answered/missing-reply publish behaviour (re handling, publishLine events), which has no test.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "publishLine(peer, 0, seq, ans === undefined ? { missing: re } : null);"
+      },
+      {
+        "sentence": "The already-granted 409 handling and the store-unavailable refusal on grant failure are neither tested nor documented.",
+        "severity": 0.35,
+        "confidence": 0.55,
+        "quote": "if (g.status !== 200 && !already) throw refused('store-unavailable');"
+      },
+      {
+        "sentence": "The doc says the grant is checked via auth.query, but the test uses spirit.grant.get. The chat.search 'who them' test never receives a line, so it proves nothing about the filter.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const grant = await X.call('spirit.grant.get'"
+      },
+      {
+        "sentence": "The doc is silent on the tests for 'no temp folder / no process behind', the leftover-run-folder check and the large-search tests, which facts lists but the test file does not contain. Facts and the test file disagree on those tests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "test.after(function () {\n  const node = X.node;\n});"
+      },
+      {
+        "sentence": "The doc says a line too large is refused and 'the chat keeps only its lines', but the test only checks that 2 lines are held. The doc claim that 'a line with no to' is refused is tested only as a 4xx, without a code.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return noTo.status >= 400 && noTo.status < 500 ? true : false;"
+      },
+      {
+        "sentence": "Dead code: the 'unanswered' count and the lines/peers helper fields (the refusedMs column, refused handling) are only partly used. The test also keeps an unused `const node = X.node;` in test.after, which cleans nothing. Neither is flagged for removal in the doc.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const rows = peerRows();"
+      }
+    ]
   }
 }

@@ -1038,137 +1038,149 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "fb3fd54fff6e95c998328adac38a6154028e4da720a753669a3bcbbad8633812",
+    "hash": "3fb36b88f0f33e648912db7a132180d03be55e908b4199d80a0c50020f36e7de",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797519140878,
-      "executionTime": 45392,
-      "tokensIn": 43019,
-      "tokensOut": 3449
+      "startTime": 1797691084718,
+      "executionTime": 51221,
+      "tokensIn": 43010,
+      "tokensOut": 4061
     },
     "gaps": [
       {
-        "sentence": "The doc does not mention the timeBudget argument, the 'too slow' callback, the 600-second default, or that a late answer is dropped. The test covers the 'too slow' callback but not the dropped late answer.",
+        "sentence": "The doc says the test is asked on its own with no node and that model picking and the callback reply are tested elsewhere in ../../job/test/. The test file starts a scratch node and tests model choice and the reply itself.",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "const BUDGET_SECONDS = 600;"
+        "confidence": 0.8,
+        "quote": "asked on its own with no node. A run that picks a model by its use probability, and the reply it wraps for its callback (goal/G49.51), are asked of a scratch node, in `../../job/test/`"
       },
       {
-        "sentence": "The doc does not mention the one-run-per-callback-verb rule, which refuses a second run with already-running. A test covers it.",
+        "sentence": "The files/@word feature is undocumented. Named files are read from the run root, and .js files have their comments stripped by stripComments. The tests cover it, but the doc does not mention it.",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "throw refuse('already-running'"
+        "confidence": 0.8,
+        "quote": "const named = (files || []).filter(function (f) { return f.word === name; })[0];"
       },
       {
-        "sentence": "The doc does not describe the files argument with @word substitution, or the stripping of comments from .js files. The test covers both but the doc never says so.",
+        "sentence": "The doc never mentions the one-run-per-callback-verb rule (already-running refusal) or timeBudget with its 600s default and the 'too slow' callback. The tests cover both.",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "return /\\.js$/.test(named.file) ? stripComments(text) : text;"
+        "confidence": 0.8,
+        "quote": "if (active[verb]) throw refuse('already-running'"
       },
       {
-        "sentence": "The doc does not mention the payload-limit handling: trimmedJson cutting lists, asking the first model to shorten, and cutToFit. The tests are undocumented.",
-        "severity": 0.6,
-        "confidence": 0.7,
+        "sentence": "The oversize-answer handling is undocumented. The doc does not describe trimming a JSON list, asking the first rated model to shorten the text, or cutting at a whole character.",
+        "severity": 0.55,
+        "confidence": 0.75,
         "quote": "const trimmed = trimmedJson(got.reply, room);"
       },
       {
-        "sentence": "Facts lists tests that the test file does not contain: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. This is a mismatch between facts and test.",
+        "sentence": "The doc does not say that a job is now a job file (<branch>/cognitive/job/<name>.json) with prompt, temperature, maxTokens and replyType. The refusals for a bad job file are undocumented.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
+        "confidence": 0.7,
+        "quote": "is not a job file, <branch>/cognitive/job/<name>.json"
       },
       {
-        "sentence": "Facts and test disagree on titles. Facts says 'verbName type' and 'by its whole name'; the test and doc say 'route type'. Facts also says 'openaiChat' where the test says 'openaichat'. The listed tests do not match the file.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "callback.call by the verbName type"
-      },
-      {
-        "sentence": "The doc says the test is asked on its own with no node. The test file starts a scratch node with the agent and desk apps, a stand-in HTTP server and a sink app, and does most of its judging there.",
+        "sentence": "The doc says json true only sends response_format. The script also rejects replies that are not a JSON object or array, accepts code-fenced JSON, and falls through to the next model. The doc does not say this.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "asked on its own with no node"
+        "confidence": 0.7,
+        "quote": "tried.push(got.answered.model + ': its reply is no JSON object or array');"
       },
       {
-        "sentence": "The doc does not mention that a job is a job file, <branch>/cognitive/job/<name>.json, with prompt, temperature, maxTokens and replyType. It also omits jobFile's validation and refusal rules. Run now returns jobFile, which is exposed but not documented or tested directly.",
-        "severity": 0.6,
+        "sentence": "The spiritTime import is never used, so it is dead code. The doc does not mark it for removal.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "const spiritTime = spirit.requireScript('spirit/time/script.js');"
+      },
+      {
+        "sentence": "The doc does not describe the retry limits. It says retry 'until the app is back', but the code retries every 2s for at most 60s, then gives up. It also does not say that a refused callback gets a second 'Not delivered' callback. The give-up after 60s is never tested.",
+        "severity": 0.5,
+        "confidence": 0.65,
+        "quote": "const RETRY_FOR_MS = 60000;"
+      },
+      {
+        "sentence": "The jobFile export is returned by runs() but is neither documented nor tested directly. It is only exercised through the verb via a node.",
+        "severity": 0.45,
         "confidence": 0.6,
         "quote": "return { run: run, jobFile: jobFile };"
       },
       {
-        "sentence": "The doc does not describe model selection by useProbability, the fall-through to the next model, the busy and not-loaded handling, the temperature or max_tokens sent, the cut-short mode, the token counts, or the control-character cleaning in visible().",
-        "severity": 0.5,
+        "sentence": "The doc does not document how a model is picked: useProbability > 0, descending order, label as the tie-break. It also omits the busy and not-loaded handling, the head fields and tokens, and the 'not answered' why texts. The tests cover all of these.",
+        "severity": 0.45,
         "confidence": 0.6,
         "quote": "ORDER BY useProbability DESC, label ASC, id ASC"
       },
       {
-        "sentence": "The module requires spirit/time but never uses spiritTime. This is dead code, and the doc does not mark it for removal.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "const spiritTime = spirit.requireScript('spirit/time/script.js');"
+        "sentence": "The doc's 'Not covered' note covers only repeated refused or timed-out callbacks. The 60s retry give-up, the ECONNREFUSED/no-node retry cases, and the app-did-not-answer / app-answer-too-large non-retry cases are also untested and not listed as gaps.",
+        "severity": 0.45,
+        "confidence": 0.55,
+        "quote": "Not covered: that a refused or a timed-out callback is not repeated."
       },
       {
-        "sentence": "The doc says the model-picking and reply behaviour is tested in ../../job/test/. This test file covers it itself: model ordering, busy, not loaded, cut short and the like.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "are asked of a\nscratch node, in `../../job/test/`"
-      },
-      {
-        "sentence": "The doc does not say that a refused callback gets a second 'Not delivered' callback. It does not say that the 60-second retry window gives up. 'Not covered' lists only the not-repeated case.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const RETRY_FOR_MS = 60000;"
-      },
-      {
-        "sentence": "The give-up after the 60 s retry window, and the retry interval, are never tested. The retry test only covers an app that comes back.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (surelyNotArrived(e) && Date.now() < until)"
-      },
-      {
-        "sentence": "No test calls run, jobFile or runs with garbage arguments, such as a null callback, a non-object a, a missing job, or a '..' path traversal. Argument checking is left to the verb file, and only its shape is tested.",
+        "sentence": "No test calls run() directly with garbage arguments, such as an undefined job, an undefined callback, or non-object values. The direct tests check only the bad-request refusal for a missing variable or an empty job. a.callback.call is dereferenced unguarded.",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "function run(a, job) {"
+        "confidence": 0.55,
+        "quote": "const verb = String(a.callback.call);"
       },
       {
-        "sentence": "Several error branches are never provoked. These are: the model table unreadable, the pairing gone (no-such-offer), the provider lookup failing, the 5 s model-list timeout, and the shorten request failing. The doc does not say these are untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "the pairing ' + model.label + ' came from is gone from Providers"
+        "sentence": "Several error paths are never provoked by any test. These are the models table read failure ('the models could not be read'), a pairing gone from Providers, the 5s model-list wait timeout, and the catch path in run() when asked() rejects. None is documented as untested.",
+        "severity": 0.45,
+        "confidence": 0.55,
+        "quote": "head.why = 'the models could not be read: '"
       },
       {
-        "sentence": "The test for a callback that names no verb is loose. It accepts anywhere from 2 to 4 published items and relies on a 5 s wait. The doc does not mention this sloppiness.",
+        "sentence": "The visible() filter strips control and invisible characters from the reply. It is undocumented and only the answer path is tested, not the 'answer' typed path.",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
+        "quote": "const BAD = [[0x0, 0x8], [0xB, 0x1F]"
+      },
+      {
+        "sentence": "The temperature and maxTokens semantics are undocumented. Temperature -1 or unset means none, and maxTokens 0 means no limit. Negative maxTokens and out-of-range values are not tested.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "if (job.temperature >= 0) body.temperature = job.temperature;"
+      },
+      {
+        "sentence": "The 'no hand check' test reads the script source with regexes. This is brittle and weak evidence, and the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "!/typeof a\\.values\\[k\\]/.test(SOURCE)"
+      },
+      {
+        "sentence": "The 'callback that names no verb' test is loose. It allows 2 to 4 published items and depends on the leftover published array from other direct runs. The doc does not note this.",
+        "severity": 0.3,
+        "confidence": 0.45,
         "quote": "published.length >= 2 && published.length <= 4"
       },
       {
-        "sentence": "Many tests depend on fixed timings, such as under 5 s, under 10 s, and a 14 s stand-in. Tests also share state in the N object, such as N.activeFirst and N.busyFirst. This makes them order-dependent and flaky, and the doc does not say so.",
-        "severity": 0.3,
+        "sentence": "The doc says the replyType answer is checked, but the script calls isValid and ignores its return value. A type whose isValid returns false rather than throwing would pass. No test covers this.",
+        "severity": 0.45,
         "confidence": 0.4,
-        "quote": "const quick = Date.now() - began < 5000;"
+        "quote": "spirit.requireScript(replyType).isValid(v);"
       },
       {
-        "sentence": "The doc says a replyType takes effect when json is true. The script also ignores replyType when json is not true, and no test covers this. The doc does not mention the case.",
+        "sentence": "The replyType behaviour is documented only for json true. A replyType with json false or absent is silently ignored, which is undocumented and untested.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "if (got.answered && json === true && job.replyType) {"
       },
       {
-        "sentence": "The test declares an unused constant ID. The doc says nothing about it.",
-        "severity": 0.1,
+        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer' as this script's tests. The test file does not contain them. The test file does use fixed setTimeout polling, and a 14s stand-in timer.",
+        "severity": 0.35,
         "confidence": 0.4,
-        "quote": "const ID = 'MCowBQYDK2VwAyEA'"
+        "quote": "await new Promise(function (r) { setTimeout(r, 50); });"
       },
       {
-        "sentence": "The doc says a callback whose app is 'not running' or 'not served' is retried. Other retry triggers, ECONNREFUSED and no-node, are undocumented and untested.",
+        "sentence": "The 'tried again' claim is tested only for the app-not-served case (desk switched off). The app-not-running and no-node/ECONNREFUSED cases the doc names are not tested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "e.code === 'no-node' || (e.cause && e.cause.code === 'ECONNREFUSED')"
+        "quote": "A callback whose app is not running, or switched off and so not served"
+      },
+      {
+        "sentence": "readsAsJson and answerOf duplicate the fence-stripping and parsing logic. This looks like redundant code that the doc does not mention.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function readsAsJson(text) {"
       }
     ]
   }

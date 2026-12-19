@@ -860,5 +860,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "3aeb98ea3f92440c7f73ebe67ce5b0829ff7d54d41968144f68ab2d0d1ae6387",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797691552016,
+      "executionTime": 31517,
+      "tokensIn": 21946,
+      "tokensOut": 1745
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says a goal pushed whole becomes current() and drops other goals' rows; the script's published only sets current from a 'current' row, goal.whole changes nothing, and tests assert the opposite (other goals stay)",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "A goal pushed whole** (`verb: 'goal.whole'`) becomes `current()`, and nothing kept of other goals goes"
+      },
+      {
+        "sentence": "Doc says took keeps only item.box and item.chat and that item.checks went; the script's took still handles item.checks, and no test covers it",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "else if (verb === 'item.checks' && Array.isArray(answer.checks)) keep(id, { checks: answer.checks });"
+      },
+      {
+        "sentence": "Plugin stackFrameChecks handling is dead code (nothing publishes it) and has no test; the doc only mentions it as a discrepancy, not as due for removal",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (o.plugin === 'stackFrameChecks') {"
+      },
+      {
+        "sentence": "doors and doorRuns (keep, watch) are exposed but untested and not documented in the API section",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "doors.keep = function (door) { if (door && door.id) V.set(DOORS + '/' + String(door.id), door); };"
+      },
+      {
+        "sentence": "hear/hearers listener API is exposed, undocumented, and untested (swallows listener errors silently)",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "hear: function (fn) {"
+      },
+      {
+        "sentence": "Exposed functions seat, keepPart, forget, forgetAll, parts, branch, answer, cacheRules have no test and no doc line",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "forgetAll: function () { Object.keys(V.branch(PARTS)).forEach"
+      },
+      {
+        "sentence": "Doc claims translator reads module 'spirit/app/desk' and data under spirit.required.spirit.data.desk.data, and a per-node (fromNode) view; script uses module 'spirit.app.desk' and no fromNode handling; test reads spirit.app.desk.client",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "job.module === 'spirit.app.desk'"
+      },
+      {
+        "sentence": "Test 'a second goal pushed whole' contradicts the doc statement that nothing of other goals is kept; the doc is untrue about the test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "the first goal's items, parts and boxes stay in the cache"
+      },
+      {
+        "sentence": "answer delegates to the cache and returns null in the browser; untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "answer: function (verb, args, room) { return cache ? cache.answer(verb, args, HOME, room) : null; }"
+      },
+      {
+        "sentence": "Doc's 'what the test must try to break' items (late file mark, old file left, cache rules in api.js) are not about this script or tested here; late file mark claim is unverified",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "A late file losing its mark, or a mark appearing on a row that had none."
+      },
+      {
+        "sentence": "The stackFrameChecks test absent; deskDoors and deskDoorRuns branch deletions are unverified",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "V.del(DOOR_RUNS + '/' + door);"
+      },
+      {
+        "sentence": "No test passes garbage to forget, keepPart, hear, items, or doors.keep. Garbage tests only for took and published",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "keepPart: function (id, fields) { keep(String(id || ''), fields); }"
+      },
+      {
+        "sentence": "Doc says 'without spirit.required.spirit.data it does nothing', but the script has a fallback loading path; untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!D) { var got = window.spirit.requireScript"
+      },
+      {
+        "sentence": "The G0 test is sloppy: a regex on stripped source for a quote-terminated 'goal/G0' string, not documented as weak",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!/goal\\/G0['\"]/.test(cache)"
+      },
+      {
+        "sentence": "A removed side row for chat/box and the chat line removal for an unread part are only partly provoked; the hearers' try/catch error path is never provoked",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { h(job.app); } catch (e) {  }"
+      },
+      {
+        "sentence": "The unused 'o' parameter in rowOf and the redundant V = HOME reassignments are dead code, not marked for removal",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function rowOf(o, f) {"
+      },
+      {
+        "sentence": "Doc requires the test of cache keep/shed/answer only for existence of functions, not behavior; sloppy test undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['keep', 'shed', 'answer'].every(function (f) { return typeof CACHE[f] === 'function'; })"
+      }
+    ]
   }
 }

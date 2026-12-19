@@ -916,12 +916,169 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/app/agent/row/script.js",
-      "at": 1797267671171,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: prism-ml/Ternary-Bonsai-2.5-27B-GGUF is not loaded; unsloth/gemma-4-26B-A4B-it-GGUF is loaded"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7d06f58d16e11ebb76952e66013ced7661fed689fc7662de413bef25c1117812",
+    "head": {
+      "job": "gaps",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797690998517,
+      "executionTime": 85559,
+      "tokensIn": 24864,
+      "tokensOut": 3815
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says an old description column is dropped at start with its rows kept. The script only ever adds missing columns and never drops one, so this claim is untrue.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "if (has.indexOf(f) === -1) db.exec('ALTER TABLE ' + t + ' ADD COLUMN ' + column(f))"
+      },
+      {
+        "sentence": "The doc lists 'A description column made' as something the test must try to break, but no test covers description columns.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "- A description column made."
+      },
+      {
+        "sentence": "def.boost is reachable through def and changes search scores, but it is neither documented nor tested.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "const worth = typeof def.boost === 'function' ? Math.min(1, Math.max(0, Number(def.boost(row)) || 0)) : 1;"
+      },
+      {
+        "sentence": "The REAL column type for probability and temperature rules, and number defaults taken from the type's defaultValue, are undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "if (r === 'spirit/type/number/probability/script.js' || r === 'spirit/type/number/temperature/script.js') return 'REAL';"
+      },
+      {
+        "sentence": "def.shows is named in the doc's def shape, but its effect (merged into every shown row, publish and search) is not described and no test uses it.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (def.shows) Object.assign(out, def.shows(out));"
+      },
+      {
+        "sentence": "The returned `required` copy is documented but never asserted by any test.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "required: required.slice(),"
+      },
+      {
+        "sentence": "Each verb's accepts() is exposed but never tested, and no test calls a handler with garbage such as null, an array or a number.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "accepts: function (a) { return !!a && typeof a === 'object' && !Array.isArray(a); },"
+      },
+      {
+        "sentence": "The bad-request refusal from checkArgs for a wrongly typed argument is never provoked; tests only provoke no-such-argument.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "throw refuse(bad.code === 'no-such-argument' ? 'no-such-argument' : 'bad-request', bad.message);"
+      },
+      {
+        "sentence": "Set and get on a missing row are refused no-such-row only for get and delete; set on a missing id is untested.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (!r) throw refuse('no-such-row', name + ' has no row ' + a.id);"
+      },
+      {
+        "sentence": "The 'one answer at most' size limit, the SEARCH_ROOM truncation and more:true are never tested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "const r = bucket.serialize(null, SEARCH_ROOM);"
+      },
+      {
+        "sentence": "Bad stored JSON silently answers [] on get; this is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "function parsed(text) { try { return JSON.parse(text || '[]'); } catch (e) { return []; } }"
+      },
+      {
+        "sentence": "Search accepts secret fields as narrowing arguments and compares them against the raw stored value. Filtering by a guessed apiKey therefore works as an oracle on the secret. This is undocumented and untested, and it contradicts the claim that secrets never leave the table.",
+        "severity": 0.9,
+        "confidence": 0.7,
+        "quote": "if (narrow.some(function (f) { return String(r[f] == null ? '' : r[f]) !== String(stored(f, a[f])); })) return;"
+      },
+      {
+        "sentence": "Facts lists tests that are not in the test file: run folder, temp folder, process and timer checks.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The 'check is asked before the row is made' test only checks what check received, not the ordering, so it is sloppy and the sloppiness is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "return X.checked && X.checked.label === 'Second' ? true : false;"
+      },
+      {
+        "sentence": "The 'refused add writes no row' test performs no add itself and relies on a row count left by earlier tests, so it is sloppy and undocumented as such.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "return before === 2 ? true : false;"
+      },
+      {
+        "sentence": "A def.check refusal is tested on add only; a refusal on set or delete is untested.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "const why = def.check ? def.check(a, db) : '';"
+      },
+      {
+        "sentence": "A narrowed search adding the narrowing fields to each item is documented but not asserted; the test checks only keys.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "listed.concat(narrow).forEach(function (k) { if (row[k] !== undefined) slim[k] = row[k]; });"
+      },
+      {
+        "sentence": "The secret-leak check of published rows runs before the set that replaces the secret. Later published rows, from set and delete, are never checked for leaks.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return X.published.length >= 2 && !X.published.some(leaks) ? true : false;"
+      },
+      {
+        "sentence": "The doc says check receives (args, db), but no test verifies that db is passed.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "check(args, db)"
+      },
+      {
+        "sentence": "Search iterates rows ordered by label then id, and ties are broken by insertion order. This ordering is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "all: db.prepare('SELECT * FROM ' + t + ' ORDER BY label, id'),"
+      },
+      {
+        "sentence": "A set with no fields, which only republishes, is untested and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "if (set.length) {"
+      },
+      {
+        "sentence": "Search narrowed by a bool or list field, compared via stored(), is untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "String(stored(f, a[f]))"
+      },
+      {
+        "sentence": "A list is stored exactly as given: the caller must pass JSON text, and the script never serializes an array. The doc's 'a list as JSON text' does not say this.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return rule === 'bool' ? (v ? 1 : 0) : v;"
+      },
+      {
+        "sentence": "The doc's test path and name ('./rowTable.js', '# rowTable.js') and its path prefix do not match the script's file.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "Its test is `./rowTable.js`."
+      },
+      {
+        "sentence": "The secret-search test reads i.probability || i.score, which items may not have, so that check is weak.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "Number(i.probability || i.score || 0) > 0"
+      }
+    ]
   }
 }

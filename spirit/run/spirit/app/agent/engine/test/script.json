@@ -831,12 +831,121 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/app/agent/engine/script.js",
-      "at": 1797267657932,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: prism-ml/Ternary-Bonsai-2.5-27B-GGUF is not loaded; unsloth/gemma-4-26B-A4B-it-GGUF is loaded"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "341ad6365613366c50eaa628f2a4e64e6df59bf47bb512b32fed46a97c2c7366",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797690887912,
+      "executionTime": 34808,
+      "tokensIn": 20063,
+      "tokensOut": 2013
+    },
+    "gaps": [
+      {
+        "sentence": "Spec says agent.db holds three tables including job, but the tests assert there is NO job table and the script only creates model and persona tables; spec contradicts itself and the script.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "agent.db holds three tables, model, persona and job"
+      },
+      {
+        "sentence": "model.fill, model.get, model.search, model.set, model.delete and job.run are exposed but only checked for not answering 'no-such-verb' with empty args; no functional test of their behaviour, and the spec doesn't mark this sloppiness.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "for (const v of ACTIONS) answers.push(await ask(v, {}));"
+      },
+      {
+        "sentence": "Spec says `job.add` exists / takes no model and a job row has maxTokens/temperature, yet the script serves only job.run and the test asserts no job.add/set/delete/get/search.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "`persona.add` takes a model, `job.add` none; setting a model on a job is refused."
+      },
+      {
+        "sentence": "Spec describes a publish format { agent: { table, row } } / removed, but no test verifies rows are actually published; the test only greps source for 'publish('. The spec itself admits it is not asserted.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "/publish\\(/.test(srvCode + fs.readFileSync(CODE, 'utf8'))"
+      },
+      {
+        "sentence": "job.run (which runs a job file via running.run/jobFile) has no functional test and no doc beyond a mention; its handler and accepts guard are undocumented.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "verbs['job.run'] = { accepts: function (a) { return !!a && typeof a === 'object' && !Array.isArray(a); }"
+      },
+      {
+        "sentence": "The error codes 'no-such-row' (404) and 'provider-failed' (502) are not documented nor tested; no test provokes error paths. 'provider-failed' refers to a provider though the spec says provider is gone.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "codes: { 'no-such-row': { status: 404, text: 'no such row' }, 'provider-failed': { status: 502, text: 'the provider gave no model list' } }"
+      },
+      {
+        "sentence": "No test calls any verb with garbage arguments (wrong types, nonexistent ids, malformed keys); verbs only get {} or valid input. The doc doesn't state this.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "answers.push(await ask(v, {}))"
+      },
+      {
+        "sentence": "Spec says model.get/search/model.set/delete exist but no test covers model delete/get/set/search or model row leaks of private keys; only persona leaks are tested.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "'model.add', 'model.set', 'model.delete', 'model.get', 'model.search', 'model.fill',"
+      },
+      {
+        "sentence": "Spec says every table has an `icon` column, but the test's required key set (KEYSET) omits icon, so it is never verified.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const KEYSET = [/^id$/, /^privateKey$/, /^sealPublicKey$/, /^sealPrivateKey$/, /^label$/];"
+      },
+      {
+        "sentence": "The --state missing branch (exit code 2) is not documented in detail or tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (!STATE) { console.error('agent: no --state; the node that starts a server names its state folder'); process.exit(2); }"
+      },
+      {
+        "sentence": "Spec says state stream bootstrap is an empty list and no read verb; test only checks regex of the source, not that a subscriber receives an empty list at runtime.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "publisher: { bootstrap: function () { return []; } }"
+      },
+      {
+        "sentence": "Spec says the script is the server the node starts via agent.js and that the interface lives in spirit/app/agent/script.js, but the script is engine/script.js and is required by server/script.js; the file description is stale (agent.js is not a file the tests check).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "The node starts `agent.js` (`./agent.md`), which loads it."
+      },
+      {
+        "sentence": "The 'the server serves no verb persona, model or job' test passes when a.status !== 200 even for failure/refusal, so it is loose and not documented as such.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "answers.every(function (a) { return a.status !== 200 || (a.body && a.body.ok === false); })"
+      },
+      {
+        "sentence": "Server-dependent tests (22 red per facts) fail when the server does not start; the doc doesn't note these are currently red and all depend on one start test.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!X.up) return false;"
+      },
+      {
+        "sentence": "The doc claims the test 'must try to break' only debug and config.json, and says the 'No private key' stream claim is not asserted; many doc claims (model has no model name column, label holds it; useProbability range 0..1; temperature range 0..2) are unverified by tests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a number from 0 to 1, 0 when none is given"
+      },
+      {
+        "sentence": "The persona.add / job claim 'a key the call may leave out' and the model requirement are only checked via type shape; persona.add with a model is never exercised.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "p.model || '')) && !('provider' in p)"
+      },
+      {
+        "sentence": "The test for the debug.json says 'api/debug.json is gone' in doc but test checks agent folder's debug.json, not api/debug.json (separately checks api folder).",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "path.join(path.dirname(API), 'debug.json')"
+      }
+    ]
   }
 }

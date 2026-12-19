@@ -721,12 +721,103 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/api/openaichat/script.js",
-      "at": 1797267626363,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: prism-ml/Ternary-Bonsai-2.5-27B-GGUF is not loaded; unsloth/gemma-4-26B-A4B-it-GGUF is loaded"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b465289bae3c78f934b2d11ca31970c3a805e5c483e83a8ae88c7e71ee8e7757",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797690715574,
+      "executionTime": 30017,
+      "tokensIn": 16764,
+      "tokensOut": 1365
+    },
+    "gaps": [
+      {
+        "sentence": "The test for the branch verbs is red in facts, so the claim 'Its verbs are complete and models' is not currently verified",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "the branch holds the verbs complete and models"
+      },
+      {
+        "sentence": "The script exposes client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs, but the doc mentions only complete and models. These exposed functions are undocumented and untested.",
+        "severity": 0.7,
+        "confidence": 0.6,
+        "quote": "spirit.api.openaichat.subscribe"
+      },
+      {
+        "sentence": "No test calls complete or models with garbage arguments (non-object body, missing messages, wrong offer id, nonexistent offer).",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "complete({}, 'models')"
+      },
+      {
+        "sentence": "A nonexistent or unknown offer id is never tested, nor is an offer belonging to another api.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "complete(Object.assign({ offer: X.two }, hello()))"
+      },
+      {
+        "sentence": "The 'refused' test is sloppy: it only checks a 4xx status and a body, not the reason; and it passes if W.offer is non-empty, which is unrelated.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "r.status >= 400 && r.status < 500"
+      },
+      {
+        "sentence": "The doc claims 'whether it finished whole', but finished:false is never tested (only true).",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "b.finished === true"
+      },
+      {
+        "sentence": "The test file contains the verbs test, but it is not listed in the doc's requirements as a verified item; the spec only lists 'Its verbs are complete and models' while the test fails.",
+        "severity": 0.6,
+        "confidence": 0.4,
+        "quote": "Its verbs are `complete` and `models`."
+      },
+      {
+        "sentence": "The script only lists verbs and loads the client. The doc says the api is worked out from the table with no switch, and describes behaviour (proxying, key, thinking) living elsewhere. The doc does not say where the logic lives.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "spirit.requireScript('spirit/api/openaichat/client/script.js');"
+      },
+      {
+        "sentence": "The unusable flag test only checks complete and not models with a spoiled key; the doc says a refusal comes back as it is, but the test accepts either body.status or out.status, which is loose.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "typeof r.out.body.status === 'number' ? r.out.body.status : r.out && r.out.status"
+      },
+      {
+        "sentence": "Doc says 'What its test must try to break: An api that stays listed or answers with no provider behind it', but only the delete-after-listing case is tested; stale listing after the provider is deleted is not tested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "An api that stays listed or answers with no provider behind it."
+      },
+      {
+        "sentence": "Streaming has no doc line apart from a Known note; the streamed test is only documented via 'nothing is added'. Streaming collection is undocumented as a requirement.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a streamed answer is collected whole, and nothing is added to the request"
+      },
+      {
+        "sentence": "Thinking budget claims are only checked for the no-plugin row; the doc does not say plugin rows, and the budget handling is untested elsewhere.",
+        "severity": 0.4,
+        "confidence": 0.3,
+        "quote": "A row of\n  no plugin is never sent a thinking field or a budget"
+      },
+      {
+        "sentence": "The doc says 'It is worked out from the table, with no switch of its own' but no test shows no switch exists.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "It is worked out from the table, with no switch of its own."
+      },
+      {
+        "sentence": "The tests for the leak of the key only cover the success and refusal paths; the models refusal path is not checked for the key.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "the key is nowhere in what models answers"
+      }
+    ]
   }
 }
