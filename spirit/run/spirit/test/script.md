@@ -114,6 +114,8 @@ path requireScript refuses is answered the same way. An interface is bound by as
 it resolves with the bound interface or with the error, never rejects, and once bound the interface is answered at once.
 On a page the same holds: what stands at the place is answered at once, a load under way is the one promise.
 
+**A suite is loaded, never placed** (goal/G49.75, cw's find): a script whose folder is `test` (spirit/path's `isSuite`) is loaded and answered, but stands nowhere on the spirit object, so it is never a key on its subject's exports; node's own cache of loaded files is its only cache, and a failed load of a suite answers its error without standing.
+
 **One load step** (goal/G49.75, Andy: *"in spirit/script.js all product scripts MUST be loaded with requireScript()"*): on the
 node, requireScript's step nodeScript is the one place a script file is loaded. It answers what stands at the script's place
 on the spirit object, or loads, marks and places it there; the place is the only cache. A branch's interface, a verb's node

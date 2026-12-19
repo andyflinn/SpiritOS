@@ -562,6 +562,7 @@
     return typesAsked[q];
   }
   function nodeFiles() { return nodeScript('spirit/fs/fileSystem/script.js'); }
+  var PATH_SCRIPT = 'spirit/path/script.js';
   function nodeScript(p) {
     var at = placedAt(p);
     if (at && at._spiritPath === p) { if (at instanceof Error) throw at; return at; }
@@ -570,10 +571,14 @@
       if (!NODE_FS.existsSync(NODE_PATH.join(RUN_ROOT, p))) throw refusal('not-found', p + ' is not there');
       mod = nodeLoad(p);
       if (!placeable(mod)) throw refusal('not-placeable', p + ' exposes ' + typeof mod + ': a script exposes an object');
-    } catch (e) { throw standsFailed(p, e); }
+    } catch (e) { throw isSuitePath(p) ? notLoaded(p, e) : standsFailed(p, e); }
+    if (isSuitePath(p)) return mod;
     markPath(mod, p);
     placeAt(required, p, mod);
     return mod;
+  }
+  function isSuitePath(p) {
+    return p !== PATH_SCRIPT && nodeScript(PATH_SCRIPT).isSuite(p);
   }
   function notLoaded(p, e) {
     if (e instanceof Error && e._spiritPath === p) return e;

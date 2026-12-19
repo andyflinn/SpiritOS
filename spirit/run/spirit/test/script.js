@@ -1074,6 +1074,9 @@ test.run('on the node, spirit/app/manager/script.js stands at spirit.app.manager
   const manager = s.requireScript('spirit/app/manager/script.js');
   return (!!manager && !!s.app && s.app.manager === manager) || false;
 }, test.limit.quick);
+test.run('on the node, a suite is loaded but never placed: this suite, started by --run, stands nowhere on the spirit object', 0.2, function () {
+  return spirit.test !== module.exports && s.requireScript('spirit/test/script.js') === module.exports;
+}, test.limit.quick);
 test.run('on the node, the first ask of a branch interface not yet bound is a promise, since it is bound by asking a node', 0.2, function () {
   const iface = s.requireScript('spirit/job/script.js');
   return !!iface && typeof iface.then === 'function';
