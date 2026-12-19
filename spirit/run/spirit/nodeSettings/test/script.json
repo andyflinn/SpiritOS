@@ -544,95 +544,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ee8c415bdd89d23978ba2d90379ee41eeeb5e00eba4ee8f8bcfbc1617b3fe6bb",
+    "hash": "58ccec4106604904f04dc410b861025794bdfdbd0dceabf855af788287712e2f",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797453526977,
-      "executionTime": 30318,
-      "tokensIn": 9251,
-      "tokensOut": 1469
+      "startTime": 1797701622529,
+      "executionTime": 29832,
+      "tokensIn": 10031,
+      "tokensOut": 1396
     },
     "gaps": [
       {
-        "sentence": "No test calls load/cacheMaxBytes/filePath with garbage arguments (undefined, null, number, object rootDir); path.resolve would throw a TypeError, undocumented",
-        "severity": 0.5,
+        "sentence": "No test passes garbage arguments (undefined, null, number, object) as rootDir to load, cacheMaxBytes or filePath; path.resolve(undefined) would throw, and the spec does not say so",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "function load(rootDir) {\n  const key = path.resolve(rootDir);"
+        "quote": "const key = path.resolve(rootDir);"
       },
       {
-        "sentence": "Doc claims cacheMaxBytes is megabytes as 1024x1024 bytes, but the test only checks integer MB values (7 and 4); the rounding via Math.round for fractional values is untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "return Math.round(load(rootDir).cacheMaxMB * 1024 * 1024);"
-      },
-      {
-        "sentence": "Valid JSON that is not an object (null, number, array, string) is silently accepted with no problem reported; untested and undocumented",
+        "sentence": "The `problems` array and the return shape of load ({cacheMaxMB, problems}) are not documented in the spec, nor the exact problem messages",
         "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "settings.problems.push('node.json is not valid JSON; using the defaults');"
+      },
+      {
+        "sentence": "Branch where node.json is valid JSON but not an object (null, a number, an array, a string) is untested and undocumented; a non-object is silently accepted with no problem reported",
+        "severity": 0.5,
         "confidence": 0.5,
         "quote": "if (parsed && parsed.cacheMaxMB !== undefined) {"
       },
       {
-        "sentence": "Numeric strings, booleans, null or arrays for cacheMaxMB are coerced by Number() (e.g. \"7\" accepted, null/[] treated as 0 -> default); coercion is untested and undocumented. Only \"lots\" is tested",
+        "sentence": "Unreadable node.json (e.g. a directory or permission error) is silently swallowed as if absent; undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "catch (e) {  }"
+      },
+      {
+        "sentence": "Coercion via Number() accepts strings such as \"7\", true, null, [], or \"\" (null/\"\"→0 → default, true→1); untested and undocumented. Test only covers 'lots'",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "const n = Number(parsed.cacheMaxMB);"
       },
       {
-        "sentence": "The script requires '../script.js' but facts list many requires (error, grant, peer, search, server...) the script never uses; the doc does not mention them",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "require('../script.js');"
+        "sentence": "The spec says the tests are only the 11 listed, but facts list extra tests (leaves nothing in run folder, no process behind, no temp folder) that are not in the test file and not in the spec: mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Doc says nothing about the unreadable-file case: a read failure (missing or unreadable, e.g. a directory) is swallowed silently by an empty catch and untested beyond the missing file",
+        "sentence": "The spec claims `cacheMaxBytes` is the megabytes as 1024x1024 bytes. The only test is a single integer case; the Math.round on fractional values (e.g. 1.5 MB or 2.0000001) is never exercised",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "catch (e) {  }"
+        "quote": "return Math.round(load(rootDir).cacheMaxMB * 1024 * 1024);"
       },
       {
-        "sentence": "Infinity/NaN and huge values are not tested; the doc says nothing about an upper bound (huge values are accepted)",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!isFinite(n) || n <= 0) {"
-      },
-      {
-        "sentence": "Doc's 'read once per home' is tested, but the cache is never cleared and no reset is exposed; cache keyed by path.resolve (relative vs absolute equivalence) untested; the problems array is shared and mutable by callers",
-        "severity": 0.3,
+        "sentence": "Spec does not document the scripts' mutable cache (read_ Map) being process-wide and never cleared, and the returned settings object is shared and mutable (callers could alter problems/cacheMaxMB)",
+        "severity": 0.4,
         "confidence": 0.4,
         "quote": "read_.set(key, settings);\n  return settings;"
       },
       {
-        "sentence": "The below-floor test uses a single value (0.01) and does not test boundary exactly 1 or the zero/negative cases for the 'problems' wording; the problem-message tests check only regex fragments, not the full message",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "/below the floor/.test(s.problems[0])"
-      },
-      {
-        "sentence": "Facts list tests (leaves nothing in run folder, no temp folder, no process behind) that are not in the test file and not documented; mismatch between facts and test file",
+        "sentence": "Infinity/NaN and exactly-1 boundary values are untested; the boundary n === MIN is not covered",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "quote": "} else if (n < MIN_CACHE_MAX_MB) {"
       },
       {
-        "sentence": "The doc says a bad file 'crashes the boot' must be tried, yet the test checks only loading and never boot or consumers (contact/hub, contact/server); the callers' use is undocumented",
+        "sentence": "Spec doesn't document that the test for 'zero, negative or not a number' bundles cases; a parse-failure leaves cacheMaxMB at default without distinguishing, and cacheMaxBytes is only tested with a valid value, never with the default or floor-raised values",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "A node that writes its owner's file (it would become a lever); a floor refused instead of raised; a bad file that\ncrashes the boot"
+        "quote": "S.cacheMaxBytes(h) === 7 * MB"
       },
       {
-        "sentence": "Doc claims 'each test writes node.json into a scratch home of its own', but the filePath test and the constants test write nothing, and the 'zero, negative' test shares the same loop; the claim is partly untrue",
-        "severity": 0.2,
+        "sentence": "The test for filePath uses a fake '/x' path and returns `|| false`; the 'two homes' and 'read once' tests are weak (same-process caching isn't cleared, relative vs resolved path keys untested)",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "Each test writes `node.json`\ninto a scratch home of its own."
+        "quote": "return S.filePath('/x') === path.join('/x', 'spirit', 'state', 'node.json') || false;"
       },
       {
-        "sentence": "The 'never writes' test only covers a file that exists; its no-file branch is checked elsewhere, and the 'owner's text byte for byte' claim only covers the below-floor case, not invalid JSON",
+        "sentence": "The spec asserts the constant 'MUST be a constant to the governor' and 'read once at startup' but there is no test showing consumers use it; the quotes of Andy are unverified claims",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const text = '{ \"cacheMaxMB\": 0.5 }\\n';"
+        "confidence": 0.2,
+        "quote": "a ceiling like available-ram, taken from the startup-configuration, MUST be a constant to the governor"
       }
     ]
   }
