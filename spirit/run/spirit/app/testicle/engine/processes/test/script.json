@@ -1,125 +1,107 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "163723d57b260339b0af9c6b124346dffaf154b5f80eba76f891d1c3bc46469d",
+    "hash": "30910e8d404fa8290ba467b54f1e4c67012eb987c0d3a242faf3d4c37777b811",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797493207293,
-      "executionTime": 58813,
-      "tokensIn": 4006,
-      "tokensOut": 2998
+      "startTime": 1797697260994,
+      "executionTime": 29270,
+      "tokensIn": 11253,
+      "tokensOut": 1355
     },
     "gaps": [
       {
-        "sentence": "The facts file is empty: it lists no exposed functions and no tests, while the test file holds five tests exercising list() and close().",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "ITS FACTS: {}"
-      },
-      {
-        "sentence": "The doc says list() answers null when no list could be made, but no test provokes that path (ps failing, PowerShell missing, shell exiting or timing out).",
+        "sentence": "Doc claims list answers null when no list could be made, but no test provokes a failure (ps error, shell crash, 30s timeout, spawn error)",
         "severity": 0.7,
         "confidence": 0.8,
-        "quote": "It answers null when no list could be made; the engine then ends nothing."
+        "quote": "if (err) { resolve(null); return; }"
       },
       {
-        "sentence": "The 30 s limit is undocumented and untested. On timeout the PowerShell is killed, the kept shell is dropped and the answer is null.",
+        "sentence": "The 30 s timeout path (kill the shell and answer null) is untested and the 30 s limit is undocumented",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "const late = setTimeout(function () { if (shell === s) shell = null; s.kid.kill(); s.answer(null); }, LIMIT_MS);"
+        "confidence": 0.7,
+        "quote": "const LIMIT_MS = 30000;"
       },
       {
-        "sentence": "The timing claims (0.9 to 1.0 s against 0.25 s) are not verified by any test.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "a new PowerShell for every list took 0.9 to 1.0 s on Andy's machine, the kept one 0.25 s"
-      },
-      {
-        "sentence": "The non-Windows path (execFile 'ps', made always 0, 16 MB maxBuffer) is reachable through list() but the doc never describes it.",
+        "sentence": "The non-Windows execFile ps fallback (ps -A -o pid=,ppid=,args=) is not mentioned in the doc, which describes only Windows",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "execFile('ps', ['-A', '-o', 'pid=,ppid=,args='], { timeout: LIMIT_MS, maxBuffer: 1 << 24 }"
+        "quote": "execFile('ps', ['-A', '-o', 'pid=,ppid=,args=']"
       },
       {
-        "sentence": "The doc claims close() ends the kept shell, but on non-Windows there is no shell and close() does nothing. This is undocumented, and the test 'closed, the next list is answered all the same' checks nothing meaningful there.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "const s = shell;\n  if (!s) return;"
-      },
-      {
-        "sentence": "The random end-marker claim is untested: no test lists a process whose command line holds a marker-like word.",
+        "sentence": "Doc claim that the end marker is a fresh random word is untested; no test plants a command line with a fixed word",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "The end of a list is marked with a fresh random word, because the list itself holds the command lines of other processes"
+        "quote": "s.end = 'end-' + randomUUID();"
       },
       {
-        "sentence": "The claim 'never blocked' is only loosely tested: the test merely requires no pause of 500 ms or more, which is sloppy and undocumented.",
+        "sentence": "Doc says made is 0 where the system does not say, but the non-Windows ps path always returns made 0 and no test verifies this; the test checks made only on win32",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "made: 0, line: m[3]"
+      },
+      {
+        "sentence": "The Windows branch and the non-Windows branch are each tested only on the platform the test runs on; the other branch is never exercised",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "process.platform === 'win32' ? askShell : askPs"
+      },
+      {
+        "sentence": "Doc claim that lists asked at once are made one after the other is not verified: the test only checks that each answer contains the pids, not serialisation",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "three lists asked at once are each answered whole"
+      },
+      {
+        "sentence": "Doc claim that the kept shell is reused across lists (0.25 s vs 0.9 s) is not verified by any test",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "return (!!rowOf(rows, process.pid) && worst < 500) || false;"
+        "confidence": 0.6,
+        "quote": "if (shell) return shell;"
       },
       {
-        "sentence": "The 'made' field is checked only on Windows, with a 3000 ms tolerance. On other platforms the doc's '0 where the system does not say' is never asserted.",
+        "sentence": "Doc says the process that asks is never blocked, but the test only checks a 500 ms threshold, a loose check, undocumented",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "(process.platform !== 'win32' || Math.abs(me.made - born) < 3000)"
+        "confidence": 0.5,
+        "quote": "worst < 500"
       },
       {
-        "sentence": "The fallback branch of close(), which kills the shell when stdin.end throws, is untested and undocumented.",
+        "sentence": "No test calls the functions with garbage arguments, and close() with no open shell or called twice is untested",
         "severity": 0.3,
-        "confidence": 0.7,
+        "confidence": 0.5,
+        "quote": "function close() {\n  const s = shell;\n  if (!s) return;"
+      },
+      {
+        "sentence": "close() fallback branch (stdin.end throws then kill) is untested and the doc does not say close ends the shell gracefully through stdin",
+        "severity": 0.3,
+        "confidence": 0.5,
         "quote": "try { s.kid.stdin.end(); } catch (e) { s.kid.kill(); }"
       },
       {
-        "sentence": "Shell death mid-request (error or exit answering null and dropping the shell) is reachable but neither documented nor tested.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "const over = function () { if (shell === s) shell = null; if (s.answer) s.answer(null); };"
+        "sentence": "Generic tests (no leftovers in run folder, temp folder, process) are in facts but absent from the test file and undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
       },
       {
-        "sentence": "The command-line check is sloppy: it only requires the substring 'processes', and the line-break merging is verified only on Windows.",
-        "severity": 0.3,
-        "confidence": 0.6,
+        "sentence": "A process with a line break test only asserts the second line on Windows; on ps Linux the newline splits the row, so the one-line claim is not enforced there",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "(process.platform !== 'win32' || /second line/.test(mine[0].line))"
       },
       {
-        "sentence": "No test calls list() or close() with garbage arguments, and the doc does not say arguments are ignored.",
+        "sentence": "The first test asserts the command line contains 'processes', a weak check, and the born-time tolerance of 3000 ms is undocumented",
         "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "module.exports = { list: list, close: close };"
-      },
-      {
-        "sentence": "The doc's claims about engine usage (before and after every run, after every suite) are not verified by this test.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "The engine asks for it before and after every run, to end what loiters, and after every suite"
-      },
-      {
-        "sentence": "Internal helpers rowsOf, opened, askShell and askPs are reachable through list() but are not mentioned in the doc. The parsing rules are undocumented, e.g. non-matching lines silently dropped.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "return m ? { pid: Number(m[1]), parent: Number(m[2]), made: Number(m[3]), line: m[4] } : null;"
-      },
-      {
-        "sentence": "The second test's title claims 'a process started since the last list is in the next', but the test makes only one list after spawning and never compares two lists.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "a process started since the last list is in the next"
-      },
-      {
-        "sentence": "The rejection handler in list() looks practically dead, since askShell and askPs always resolve. The doc does not mark it for review.",
-        "severity": 0.2,
         "confidence": 0.4,
-        "quote": ".then(null, function () { return null; });"
+        "quote": "me.line.indexOf('processes') !== -1"
       },
       {
-        "sentence": "The doc says the end of a list is marked with a random word, but omits that stderr is ignored and that PowerShell is started -NoProfile -NonInteractive. These are undocumented and untested details.",
-        "severity": 0.1,
+        "sentence": "Rows whose command line is empty or the regex skip of malformed lines is silently dropped; not documented or tested",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "stdio: ['pipe', 'pipe', 'ignore']"
+        "quote": "return m ? { pid: Number(m[1])"
       }
     ]
   },

@@ -696,95 +696,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0c64be7edea4e09bdb2cf6f8a35c5fcab8752bcefcf5f0d60cca3861d0c317c5",
+    "hash": "253b829fcdaa1037fccbcff45bcfe3fac02235ced309a3218b36b33c89851e8a",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797445842242,
-      "executionTime": 30250,
-      "tokensIn": 11087,
-      "tokensOut": 1311
+      "startTime": 1797698121037,
+      "executionTime": 29556,
+      "tokensIn": 12502,
+      "tokensOut": 1257
     },
     "gaps": [
       {
-        "sentence": "The doc says set writes the file as {\"runLimit\": n}, but the script writes compact JSON {\"runLimit\":n}. The doc's spaced form is untrue about the script; only the test shows the exact text.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "fs.writeFileSync(file, JSON.stringify({ runLimit: limit }) + '\\n')"
-      },
-      {
-        "sentence": "set has no error handling, so a failed write throws; the doc and tests never mention or provoke this, for example with an unwritable path.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "fs.writeFileSync(file, JSON.stringify({ runLimit: limit }) + '\\n');"
-      },
-      {
-        "sentence": "No test calls open or set with garbage arguments, such as a missing say function, a non-string file, null, NaN or Infinity. A missing say would throw inside the timer callback.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "function open(file, say) {"
-      },
-      {
-        "sentence": "set with Infinity, a huge number or a negative value is not covered. A negative is stored and written, but read later gives 0; the doc says nothing about this. Only 1234.9, 'x' and 0 are tested.",
-        "severity": 0.5,
-        "confidence": 0.5,
+        "sentence": "set() is never tested with garbage such as null, NaN, Infinity, negative numbers, objects or strings of digits. A negative limit is written to the file, although read() would reject it on the next open (written as -5, read back as 0).",
+        "severity": 0.6,
+        "confidence": 0.6,
         "quote": "limit = Math.floor(Number(given)) || 0;"
       },
       {
-        "sentence": "A large limit above the setTimeout maximum of 2^31-1 would fire immediately; this is undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (armed > 0) timer = setTimeout("
+        "sentence": "No test passes garbage arguments to open (non-function say, a missing file argument, an unwritable path). set() throws if the file write fails, and the doc does not mention this error path. A say that is not a function throws on the first tell.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "fs.writeFileSync(file, JSON.stringify({ runLimit: limit }) + '\\n');"
       },
       {
-        "sentence": "The doc says nothing about set accepting a negative number. It is written to the file and kept by get, but the next open reads it as 0, so the in-memory and file states differ. Start would also not arm a timer.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "return limit;"
+        "sentence": "The doc and tests never cover set() with a negative value: the file keeps a negative and get() returns it, which disagrees with open() reading negatives as 0 ('count'). With a negative limit, start never arms a timer.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "set takes the whole part of what it is given, 0 for what is no number"
       },
       {
-        "sentence": "Calling end without a prior start gives took computed from began=0, a huge value, but armed is 0 so nothing is said. If a limit were armed this edge is untested and undocumented. end before start is also untested.",
+        "sentence": "The doc does not mention the tests of the general checks (no process left, no temp folder left, nothing new in the run folder, no fixed-timer sleep) listed in the facts but absent from the test file; the facts and the test file disagree.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "end() before any start() is reachable (began = 0, so took is enormous), and the doc and tests do not mention it. With armed = 0 it says nothing, so the result is harmless but unspecified and untested.",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "const took = Date.now() - began;"
       },
       {
-        "sentence": "A second start while a run is going resets the timer and began. This is reachable but undocumented and untested.",
-        "severity": 0.3,
+        "sentence": "The doc does not describe that the 'runs on' text embeds the armed limit rather than the current limit. The tests check only a limit of 60 and use regex matches, never the N value (the elapsed time), so the correctness of N is sloppily tested.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "began = Date.now();\n      clearTimeout(timer);"
+        "quote": "' ms and runs on, past its limit ' + armed"
       },
       {
-        "sentence": "The doc claims the module knows no engine, but the script does require '../../../script.js', and the facts list many requires such as server/app and grant. The test checks only for specific strings. The doc does not mention that load dependency.",
-        "severity": 0.3,
+        "sentence": "The spec claims the file is read once and that read gives 0 for anything else. The test for non-count values omits cases such as a string number '5', a float like 5.0, a huge number or an array. A numeric string '5000' is accepted via Number() but this is undocumented and untested.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "require('../../../script.js');"
+        "quote": "const n = Number(JSON.parse(fs.readFileSync(file, 'utf8')).runLimit);"
       },
       {
-        "sentence": "The tests rely on real sleeps and timing with a 60 ms limit, which makes them potentially flaky. This is not documented.",
+        "sentence": "The doc says end() says the over-limit text if the run took longer than its limit; the tests do not check the boundary (took == armed). The end alarm after an ongoing alarm is deduplicated only by text difference, which is not tested for identical texts.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "await sleep(200);"
+        "quote": "tell(armed > 0 && took > armed ?"
       },
       {
-        "sentence": "The doc's list of engine names (RUNLIMIT_FILE etc.) is not verified by any test, and the facts show the script's own tests list is empty. The test checks only a regex over the script's source.",
-        "severity": 0.2,
+        "sentence": "The doc says the module knows no engine, but the facts list many requires (appServer etc.) for the script; the requires list in the facts does not match the script, which requires only fs. The no-engine test is a regex over source text, a weak check.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "The names are this test's suggestion"
+        "quote": "!/appServer|node:sqlite|testicle\\/engine/.test(c)"
       },
       {
-        "sentence": "The doc says the file is read once, but the test for bad values checks only the get result, not that the file is not re-read. Reading only at open is thinly verified.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "let limit = read(file);"
-      },
-      {
-        "sentence": "The check that a limit is not re-armed after the alarm is sloppy; the one-time nature of the ongoing alarm is verified only once.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "during.length === 1 && ONGOING.test(during[0])"
+        "sentence": "The doc never says that set() rewrites the file even when the limit is unchanged, that it does not touch the running timer, or that start() clears a pending timer, so a double start is possible. A double start is untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "clearTimeout(timer);\n      tell('');"
       }
     ]
   }

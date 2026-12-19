@@ -855,5 +855,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5a0780a6239f3dd9a1306c331c345c6eca3c93b0c3225773bd096f0d875f817e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696681966,
+      "executionTime": 43346,
+      "tokensIn": 18401,
+      "tokensOut": 3361
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test is './api.js', but the script is script.js and its test is test/script.js. The doc names the old file layout in its heading line.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "Its test is `./api.js`."
+      },
+      {
+        "sentence": "Many exposed items are not in the doc: client, debug, listener, remote, replies, subscribe, unsubscribe, verb, verbs, and the camelCase aliases iconAdd, iconDelete, iconGet, iconSearch, iconSet. The doc covers only the dotted verbs and spirit.verb, and none of these items has a test of its own.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "module.exports = {\n  verbs: ['icon.search', 'icon.get', 'icon.add', 'icon.set', 'icon.delete'],\n};"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file (it leaves nothing new in the run folder, no test sleeps on a fixed timer, it leaves no temp folder behind, it leaves no process behind). The doc does not mention them either.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "icon.get, icon.set and icon.delete are never called. Only the shape of their verb files is checked, and no test runs add, set, delete or get against the node. The doc requirement that a call it allows starts a run is verified only for icon.search.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const r0 = await call(ID + '.icon.search', { text: '' });"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin. Only icon.search and icon.add are probed, with a few bad values. Null, arrays, empty or oversized glyphs, bad keyword elements and non-object args are never tried, and get, set and delete get no garbage at all. The doc does not admit this.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const c = await crooked(ID + '.icon.add', { glyph: 5 });"
+      },
+      {
+        "sentence": "The verbs test only requires at least one verb. The doc says five verbs and nothing checks that the list equals them. The spirit.verb test only checks that each interface verb is in the list, not that the two lists are equal.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return W.verbs.length >= 1 || false;"
+      },
+      {
+        "sentence": "The refusal tests only check for a 4xx status. They do not check that the refusal comes from validation of the named argument, so another cause such as a missing field would pass them. The doc claims specific refusals.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return { refused: r.status >= 400 && r.status < 500 };"
+      },
+      {
+        "sentence": "The doc says the app's run, not the node, checks calls, and also says the node knows the valid verbs from script.js. The two claims contradict each other. The tests call a node and never verify which of them refuses.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "The node knows the valid verbs and arguments from spirit/app/icons/script.js, so no run of the app is needed for it"
+      },
+      {
+        "sentence": "The verb-shape tests read the verb JSON files and the type members, not the script.js interface. A request or reply declared differently in script.js would not be caught. The doc does not say this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "j = JSON.parse(fs.readFileSync(path.join(ICONS, verb + '.json'), 'utf8'))"
+      },
+      {
+        "sentence": "The rule-check test accepts any lowercase word or type path through a loose regex. It does not check that the rule matches the verb. The doc claims each argument carries a rule but does not state how loosely that is tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "/^[a-z]+\\??$/i.test(r)"
+      },
+      {
+        "sentence": "The 'handles nothing' test strips only // comments and runs a regex over the source. It exempts spirit/script.js requires and can miss non-literal requires. The doc states a flat claim without saying so.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const code = fs.readFileSync(FILE, 'utf8').replace(/\\/\\/.*$/gm, '');"
+      },
+      {
+        "sentence": "The tests have tolerance for the old layout (FRESH, api.js, data.js fallbacks). The doc only mentions this at the end and does not say the suite passes in either layout. Its 'judged from the run folder' claim is therefore loose.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const FILE = path.join(spirit.runRoot, 'spirit/app/icons', FRESH ? 'script.js' : 'api.js');"
+      },
+      {
+        "sentence": "The old-path test relies on git ls-files and fails if git is unavailable. It skips test folders and only checks a fixed list of old paths. The doc does not mention these limits or the 'git' dependency.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard']"
+      },
+      {
+        "sentence": "The doc cites stale box and goal references (box v16, G43.19, 'api.js at the app's top'). It speaks of 'api.js is the branch's interface' while the file is now script.js. This contradicts the new-format section.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "api.js is the branch's interface, the verbs and arguments the node checks a call against"
+      },
+      {
+        "sentence": "The page tests cover only icon.search. The doc claims 'its verbs, which answer a search' but no page test checks that the other four verbs are bound as functions.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return typeof (api && api[\"icon.search\"]);"
+      }
+    ]
   }
 }

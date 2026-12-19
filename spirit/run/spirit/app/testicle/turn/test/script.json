@@ -695,89 +695,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0f87546dd11ecad6d54ad0dcc55c8747b9e5b85f37d94faa5679dd46d5155af2",
+    "hash": "eeb6ca93d0ab1fcb8d3d366857231332c9b9624bc58a111b34b03d770e1f2539",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797493816389,
-      "executionTime": 31540,
-      "tokensIn": 13006,
-      "tokensOut": 1420
+      "startTime": 1797698346494,
+      "executionTime": 28542,
+      "tokensIn": 10941,
+      "tokensOut": 1145
     },
     "gaps": [
       {
-        "sentence": "No test calls take or open with garbage arguments other than the string 'lab' (undefined, null, numbers, objects, inherited names like 'constructor' or 'toString' not tested); the doc says 'any other refused' but only one value is verified",
+        "sentence": "Facts list tests (no sleep on fixed timer, leaves nothing new in run folder, no temp folder, no process left) that are absent from the test file: mismatch between facts and test",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "No test calls take with garbage arguments such as undefined, null, numbers or objects; only the string 'lab' is tried, and the rejection message is never checked",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "try { await t.take('lab'); } catch (e) { refused = e instanceof Error; }"
       },
       {
-        "sentence": "The script requires '../../../script.js' (the loader), which pulls in many modules (fs, grant, server etc.) while the doc and the test claim the module reads no file and starts no process; the test only regex-checks for direct requires of fs/path/child_process, so the claim is weakly verified and the loader require is undocumented",
-        "severity": 0.5,
+        "sentence": "The spec does not document the facts-listed test 'it leaves no process behind', which the test file does not contain",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "require('../../../script.js');"
+        "quote": "\"it leaves no process behind\""
       },
       {
-        "sentence": "The 'reads no file' test is a regex over source text, sloppy: it cannot catch indirect file access (import, require via another module, spirit.requireScript), and this weakness is not documented",
-        "severity": 0.5,
+        "sentence": "The spec claims 'the module reads no file and starts no process', but the test only regex-checks for require of fs/path/child_process; it misses other ways (node: prefixed variants are covered, but import, process.binding and dynamic require are not). Sloppy and undocumented",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "!/require\\(\\s*['\"](node:)?(fs|path|child_process)['\"]\\s*\\)/.test(c)"
       },
       {
-        "sentence": "Facts list tests (run folder, temp folder, process leftovers) that are not in the test file and are not documented; mismatch between facts and test file (they come from general suites)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The test for 'a second run while a run is held waits' is only indirectly checked; the classify-while-classify held case is not tested, and doc claim 'every take waits, run or classify' for classify-held-classify is unverified",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "while a run or a classify is held, every take waits, run or classify"
-      },
-      {
-        "sentence": "The doc says the engine hands its choice of next thing to the module, but nothing in the script or test verifies any engine interaction; the claim is unverified and unclear",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "The engine hands its choice of next thing to it"
-      },
-      {
-        "sentence": "The refusal rejects with a message including String(kind), a Promise rejection rather than a throw; doc says only 'refused' and the message text is not tested or documented",
+        "sentence": "Spec does not say that a release called twice is a silent no-op (never throws). The test checks only that the next holder is not freed, not the first double release freeing the turn",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return Promise.reject(new Error('a turn is taken by run or classify, not ' + String(kind)));"
+        "quote": "if (freed) return;"
       },
       {
-        "sentence": "The classify-priority test does not verify that classify keeps priority repeatedly (starvation of run when classifies keep arriving is a consequence in the script but undocumented)",
+        "sentence": "The classify-first priority is tested only when released from a run; classify priority when a classify is released, and starvation of run by repeated classifies, is neither tested nor documented. Classify can starve run forever",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "const kind = waiting.classify.length ? 'classify' : (waiting.run.length ? 'run' : '');"
       },
       {
-        "sentence": "The holder() test with 'classify' as holder after release is checked, but holder() returning 'classify' while directly held on an idle turn is never tested; the empty-text return after the last release for classify is untested",
+        "sentence": "The spec does not document the busy/holder values after release with waiting items, or the error message text for a refused kind; the rejection message is undocumented and untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "holder() (`run`, `classify` or an empty text)"
+        "quote": "'a turn is taken by run or classify, not ' + String(kind)"
       },
       {
-        "sentence": "Doc states the 'goal/G49.60, issues 11 and 12' and the names being 'this test's suggestion', which are unverifiable by any test; the doc lacks the error behavior and the fact that the module is exported only as open",
+        "sentence": "The spec says 'Two turns opened apart are apart' but the test only checks one direction (holding a leaves b idle)",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "The names are this test's suggestion."
+        "quote": "return (a.busy() === true && b.busy() === false) || false;"
       },
       {
-        "sentence": "The doc doesn't mention that busy() returns a boolean, that release is idempotent per release function, nor that the release handed to waiters hands the turn on synchronously within release call",
+        "sentence": "The spec says take 'answers a release function when it is that kind's turn' but the test for the 'classify waits' case checks holder only, not that the release is a function",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "busy: function () { return holder !== ''; }"
+        "quote": "return (waited && w.done === true && t.holder() === 'classify') || false;"
       },
       {
-        "sentence": "The double-release test does not cover a release from a waiter after hand-off, nor that a take can be called with a kind and no waiting being dropped; no cancellation of a waiting take exists and is undocumented (a waiting take can never be withdrawn)",
+        "sentence": "The spec calls the names 'this test's suggestion' while the script exports only open; the KINDS constant is unexported but its contents are not documented. The 'the engine hands its choice' claim is not verified by any test",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "waiting[kind].shift()(kind);"
+        "quote": "The engine hands its choice of next thing to it"
+      },
+      {
+        "sentence": "The facts list a long requires list for a script that requires nothing; the spec does not mention it",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "\"requires\": ["
       }
     ]
   }

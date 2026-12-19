@@ -778,5 +778,141 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d6ec96611e36756bbc9aacdf5158e82b248ce7314b435eae745eba4acdeb495e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696352853,
+      "executionTime": 36985,
+      "tokensIn": 39990,
+      "tokensOut": 2496
+    },
+    "gaps": [
+      {
+        "sentence": "Most exposed verbs have no test and no doc line: box.write, check.add, check.set, item.rename, item.delete, item.status, all press.* verbs, item.checks, item.chat, items.search, chat.search, item.box. The spec is about plugin removal and grants, so none of these are documented or exercised.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "'press.go': pressVerb('go'),\n  'press.go.all': pressVerb('go-all'),"
+      },
+      {
+        "sentence": "The spec says desk.db's `files` table keeps its core and grant_status columns, but the script drops the files table at start (DROP TABLE IF EXISTS files). The test confirms it is dropped, which contradicts the spec.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "DROP TABLE IF EXISTS files;"
+      },
+      {
+        "sentence": "The shedding mechanism (SHED_BYTES, goal deletion past a byte limit) is undocumented and untested, even though it deletes data.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "function shed() {"
+      },
+      {
+        "sentence": "The red Q rules (one open Q per agent per item, 200-byte one-sentence limit, 'q: clear' by the owner) are not documented or tested.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "if (/[\\r\\n]/.test(t) || /[.!?]+[\"')\\]]*\\s+\\S/.test(t))"
+      },
+      {
+        "sentence": "Error refusals (not-owner, not-granted for goals created by an agent without grant, box-moved, not-offered, no-such-item, no-row) are neither provoked by any test nor documented.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "throw refused('box-moved');"
+      },
+      {
+        "sentence": "The spec does not document the schema migration that drops the old tables rules, rule_drafts, rule_chat, claims, agents and files. Only the test covers claims, agents and files; rules, rule_drafts and rule_chat are untested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "DROP TABLE IF EXISTS rules; DROP TABLE IF EXISTS rule_drafts; DROP TABLE IF EXISTS rule_chat;"
+      },
+      {
+        "sentence": "The size limit refusals (line-too-large, box too large) are untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "e.refusal = 'line-too-large';"
+      },
+      {
+        "sentence": "No test calls verbs with garbage arguments. Missing ids, wrong kinds, invalid states, malformed answer heads and a non-object a.answer in chat.reply all go untested; chat.reply would throw a TypeError if a.answer is missing.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "const h = a.answer.head;"
+      },
+      {
+        "sentence": "Dead code: placerOf ignores its s argument, deleteRow has an empty branch for box, and the unused parameters (written, body) in persistItem and the unused `jobOutput`-style helpers are not marked for removal. The unused `parsed` function is never called, and the `ownOpenQ` and `shownChecks`-adjacent helpers are also unused.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "function parsed(json) {"
+      },
+      {
+        "sentence": "ownOpenQ is never called, which makes it dead code.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "function ownOpenQ(s, it, w) {"
+      },
+      {
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file, so facts and test do not match. The spec does not mention them either.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "The spec says the goal grant is an owner line saying 'add goal' but does not document that a plain agent goal.add is refused with not-granted, nor that newGoal refuses when a goal is open. The grants for agents are tested only for items, and the positive 'add goal' grant is not tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "an agent creates a goal only while Andy\\'s newest line says \"add goal\""
+      },
+      {
+        "sentence": "The spec claims chat.reply as the owner posts 'as Andy', but chat.reply for a non-owner caller posts as the agent. The tokensIn/tokensOut validation and the paragraph validation in chat.reply are undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "tokensIn and tokensOut are both given or both left out"
+      },
+      {
+        "sentence": "The spec says the plugin test targets desk/server/server.js, but the test reads engine/script.js. It also says the interface is read from spirit/app/desk/script.js, and the file names differ from the script under review (engine/script.js).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its test is `./server/server.js`"
+      },
+      {
+        "sentence": "The test 'its api serves no verb of a plugin' depends on W.verbs, which is read from desk/script.js, not from the running server. It only checks the interface file, so the claim about the served api is not verified. The server verbs that are served are never listed.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const v = require(at).verbs; own = Array.isArray(v) ? v.slice() : [];"
+      },
+      {
+        "sentence": "The test for item.box only checks that the verb exists in the interface list. item.box itself is never called, and the spec requirement that 'item.box' is served is not verified against the server.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "verbs.indexOf('item.box') !== -1"
+      },
+      {
+        "sentence": "The static tests (no plugins, no G0, no bundled) read engine/script.js with comments stripped via regex. They are weak, and they pass vacuously if the file is absent, so they are sloppy and this is not documented.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "return (!!desk && !/goal\\/G0['\"]/.test(desk)) || false;"
+      },
+      {
+        "sentence": "The spec says 'no core grant' and other core checks, which the test covers with a regex, but the script has no core logic. The test 'nothing in the desk folder works out core' is not documented as a code scan.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "coreFiles|isCore|data-core|CORE_GRANT|coreGrant"
+      },
+      {
+        "sentence": "The functions lineJson, MAX_SCANNED_ITEMS and the fallback walked() are reachable but undocumented. The scan cap (1000 items) silently truncates searches.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (scanned >= MAX_SCANNED_ITEMS) { more = true; break; }"
+      },
+      {
+        "sentence": "The spec and the test (fresh desk holds no goal/G0) check that item.get answers no item, but item.get of a missing id throws no-such-item, so the test passes even when the server returns an error. It does not distinguish a refusal from an empty answer.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const held = !!(g0.body && g0.body.item);"
+      }
+    ]
   }
 }

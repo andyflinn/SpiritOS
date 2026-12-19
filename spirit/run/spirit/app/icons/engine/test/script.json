@@ -822,5 +822,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "aee49ea6a89d9438a718457cfe9eaa3289d377f7fed0c22e221c9b2cf3099df5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696649206,
+      "executionTime": 32351,
+      "tokensIn": 18584,
+      "tokensOut": 1714
+    },
+    "gaps": [
+      {
+        "sentence": "The doc's 'keywords ... not text' refusal is tested only for numbers and a non-list string. A non-string keywords value (a real array) and a non-string text for search are not tested. The tests never call the other verbs with garbage (get with no glyph, a set with garbage keywords, delete with a number, search with a bad text or an extra argument).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if ('text' in a && typeof a.text !== 'string') return false;"
+      },
+      {
+        "sentence": "publish swallows every failure silently, so publish errors are neither documented nor tested. The doc only claims the job holds a row after add. Set and delete publishing, including the removed:true row, are untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function publish(row) { return appServer.publishAndWait(row).then(function () {}, function () {}); }"
+      },
+      {
+        "sentence": "The doc says the test is ./server/server.js and mentions ./node<Name>.js, but the script is spirit/app/icons/engine/script.js; the file names and the 'only server.js writes' claim don't match the script and test.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "Its test is `./server/server.js`."
+      },
+      {
+        "sentence": "The doc does not document the search ranking or the scoring and ordering of results (probability bucket, with an empty text giving every row score 1). The test does not check the order.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "bucket.seatFor(score * (1 - 1e-9) + 1e-9 / (1 + n), itemOf(g, kw));"
+      },
+      {
+        "sentence": "Facts lists 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind', which are not in the test file; the doc does not mention them either.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Refusal tests only check for a 4xx status. They do not check the refusal's 'bad-request' content or its why message. Refused calls for set and delete are tested for the missing-glyph case only. The doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return r.status >= 400 && r.status < 500 ? true : false;"
+      },
+      {
+        "sentence": "The tests do not cover add with keywords omitted (empty list), keyword trimming or dropping blanks (words()), or glyph trimming. The doc is silent on this behaviour.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function words(json) { return (listOf(json) || []).map(function (w) { return String(w).trim(); }).filter(Boolean); }"
+      },
+      {
+        "sentence": "The fallback when the own set is corrupt or missing and the invalid-row filtering in readSet are untested and undocumented (silently dropping invalid rows, falling back to {} on bad JSON). The system-set fallback is not described.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (ICON_ROW.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g]; } catch (e) {  } });"
+      },
+      {
+        "sentence": "A missing --state makes the script exit with code 2; this is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!STATE) { console.error('icons: no --state; the node that starts an app names its state folder'); process.exit(2); }"
+      },
+      {
+        "sentence": "The doc claims 'two saves never write iconSet.json at once' and atomic writes (tmp then rename). The test checks only that eight adds all land, not that writes are serialized. Concurrent set/delete is untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "fs.renameSync(tmp, SET);"
+      },
+      {
+        "sentence": "The set and delete outcomes are checked loosely, mainly the body flags. The row or glyph in the answer is not checked. The set test of a system icon with a selector variant, and set/get with the selector variant, are untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return c1.body && c1.body.changed === true"
+      },
+      {
+        "sentence": "The test for the job check is weak: its OR condition passes if any one of the eight glyphs is found, so it does not prove that the last add was published. Delete and set publishing are untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "eight.some(function (g) { return last.indexOf(g) !== -1; })"
+      },
+      {
+        "sentence": "The handler's 'accepts' is exposed on every verb but is not documented. The doc does not say how the 'bad-request' refusal is built.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "accepts: function (a) { return accepts(action, a); },"
+      },
+      {
+        "sentence": "The search test only checks that the output fits the limit and that more is true. The 512 byte margin and the result order are neither documented nor tested. The 4000-icon test overwrites the set file with no explicit check of the final state.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "limits.ANSWER_MAX - 512"
+      }
+    ]
   }
 }

@@ -705,5 +705,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "bc4be15f1e978443be3b7764c589fe4c2c37476ec49308dafe481d58622dc98c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797697164441,
+      "executionTime": 31080,
+      "tokensIn": 10256,
+      "tokensOut": 1432
+    },
+    "gaps": [
+      {
+        "sentence": "Four general tests (no run-folder leftovers, no fixed-timer sleep, no temp folder, no process left behind) are listed in facts for this script, but the doc and test file do not document them. The test file shown contains only two tests, so facts and test disagree.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc says nothing about the 'leaves nothing new in the run folder' and 'no test sleeps' tests, which facts lists for this script, so the doc omits them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "The 'writes nothing' test is weak. rowsHeld returns -1 when there is no _store, and the test does not tell that case apart from 'empty'. It also checks the table row count only after one job, not after other jobs, errors or state changes.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return rowsHeld(w.B) === 0 || false;"
+      },
+      {
+        "sentence": "No test passes garbage arguments, such as a malformed job, a missing module or a bad key, to takeJob. The error paths of the loader (the promise branch, or a missing D) are never provoked.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.testicle.cognitive.job.gaps', data: {}, app: { job: { state: 'done', text: 'asked 1 of 1' } } }, HOME_KEY);"
+      },
+      {
+        "sentence": "The script's fallback branch, where D is missing and the code waits on window.spirit.requireScript (promise or sync), is reachable but untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function')"
+      },
+      {
+        "sentence": "The doc claims the client 'translates nothing' and 'keeps no rows', but no test checks translation. Only the row count is tested, and a single job whose state is 'done' is the only input.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "it keeps no rows and translates nothing"
+      },
+      {
+        "sentence": "The script's facts list `exposed` as empty, so no exposed function exists and the doc names none. Yet the script exports OUT, the store at its path, and the doc never says what that export holds beyond 'no row'.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "D.makeStore(OUT, 'spirit.app.testicle.cognitive.job.gaps', function () { return {}; });"
+      },
+      {
+        "sentence": "The doc says the client 'stands at spirit.app.testicle.cognitive.job.gaps.client', but the script calls makeStore on '...job.gaps' and the path ending in 'client' is never created or checked by the script. The test only checks that an object exists at that path.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "D.makeStore(OUT, 'spirit.app.testicle.cognitive.job.gaps', function () { return {}; });"
+      },
+      {
+        "sentence": "The script's Node and browser load paths (module.exports when no `out`, the recursive client(g, OUT) call) are untested, since the test only loads it in a vm page. The doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+      },
+      {
+        "sentence": "The 'What its test must try to break' section names a client at no path, but the test only checks that the path exists in a successful load. A broken load is swallowed by try/catch returning false, so the failure cause is hidden.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
+      },
+      {
+        "sentence": "The doc says the script is 'the first cognitive job app' client, and cites a goal and box that cannot be checked. The facts list a long set of requires (about 40 modules) that the script itself never uses, so the doc ignores that mismatch.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "goal/G49.58, step 5"
+      }
+    ]
   }
 }

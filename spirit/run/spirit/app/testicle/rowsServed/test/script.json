@@ -694,113 +694,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "73e23ae99cf8108f53b65ad4f897e4535171d14ee1b719e055ffa7862eae9d07",
+    "hash": "2b7199d747c1bdadf83299e33f5a520010d434e556db79e1109b163836cd0ace",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797493700612,
-      "executionTime": 52489,
-      "tokensIn": 11432,
-      "tokensOut": 2623
+      "startTime": 1797698056570,
+      "executionTime": 31143,
+      "tokensIn": 12580,
+      "tokensOut": 1382
     },
     "gaps": [
       {
-        "sentence": "Facts list no unique tests for the script, but the test file holds ten test.run checks.",
+        "sentence": "Spec says the test claim that `status` yields 'still red'/'green' is documented, but `status` with test truthy and non-boolean values (1, null) is only partly checked; garbage arguments (null/undefined rows, non-objects) are never tested for test(), script(), suite() or lean(): they would throw a TypeError, undocumented",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "\"tests\": []"
+        "confidence": 0.6,
+        "quote": "function lean(row) {\n  return { current: row.current, verified: row.verified, tested: row.tested, severity: row.severity };"
       },
       {
-        "sentence": "No test calls the functions with garbage such as a null or undefined row. test(null) and the others would throw TypeError, and this is undocumented.",
+        "sentence": "The spec does not document the behaviour of non-numeric input: Number(r.id), Number(r.severity), Number(r.tested) and Number(row.changed) yield NaN for missing or garbage values and the tests never provoke this",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "tested: Number(r.tested), judged: r.judged, suiteHash: String(r.suiteHash || ''), severity: Number(r.severity)"
+      },
+      {
+        "sentence": "The independence test is a regex on source text, sloppy: it does not check that other modules are not required (it misses require('node:fs'), requires through spirit.requireScript), and the spec does not state this weakness",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "key: r.script + '|' + r.suite + '|' + r.test + '|' + Number(r.id)"
-      },
-      {
-        "sentence": "The doc says all five functions take a row and answer a new object. status takes (test, outcome) and returns a string.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "It hands out five plain functions, each taking a row as the table stores it and answering a new object"
-      },
-      {
-        "sentence": "The non-mutation test claims 'none of the five' but never calls status. Only four functions are exercised.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "E.test(a); E.script(a); E.suite(a); E.lean(a);"
-      },
-      {
-        "sentence": "A missing or non-numeric id, tested, severity or changed becomes NaN, including inside the key. This is neither tested nor documented; the doc only says they are numbers.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "id: Number(r.id), ... tested: Number(r.tested), ... severity: Number(r.severity)"
-      },
-      {
-        "sentence": "The doc says the module needs no file system or app server. The script requires the spirit root, and facts show it pulls in spirit/fs/coreFiles and spirit/server/app.",
-        "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "require('../../../script.js');"
-      },
-      {
-        "sentence": "The independence test only matches literal require('fs') and similar patterns. It misses fs and app server reached transitively through the spirit root, and this sloppiness is undocumented.",
-        "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.5,
         "quote": "!/appServer|node:sqlite|testicle\\/engine|child_process|require\\('fs'\\)|require\\('path'\\)/.test(c)"
       },
       {
-        "sentence": "The doc's claim about the engine's statusOf/testServed/served/suiteServed/leanRow being taken over is verified by no test.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "the engine's `statusOf`, `testServed`, `served`, `suiteServed` and `leanRow` are what it takes over"
-      },
-      {
-        "sentence": "The doc does not state that suite's changed is coerced to a number or that deleted becomes a boolean.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "`deleted`, `outcome` as stored, `reason` (`''` when missing) and `changed`"
-      },
-      {
-        "sentence": "The doc does not mention that facts report two red general tests for this script.",
+        "sentence": "The non-mutation test is sloppy: it calls only four of the five functions (status takes no row) yet is titled 'none of the five', and the spec claim 'none changes the row' is checked with a single row",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "\"reds\": 2"
-      },
-      {
-        "sentence": "script(row) passes name and hash through unchanged, so a missing hash stays undefined. This is untested and undocumented, unlike test's suiteHash which becomes ''.",
-        "severity": 0.2,
         "confidence": 0.5,
-        "quote": "return { name: row.name, hash: row.hash"
+        "quote": "E.test(a); E.script(a); E.suite(a); E.lean(a);"
       },
       {
-        "sentence": "The ms and limitMs fallback (|| 0) also turns NaN and text strings into 0. Only undefined is tested.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "ms: Number(r.ms) || 0, limitMs: Number(r.limitMs) || 0"
-      },
-      {
-        "sentence": "The doc's provenance claims (goal/G49.60, issue 11, 'fifth of the engine's other modules') are verified by no test.",
-        "severity": 0.1,
+        "sentence": "Spec says `suite(row)` changed is a number but missing or invalid changed yields NaN, untested and undocumented; suite status test is only checked with limited outcomes",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "the fifth of the engine's other modules (goal/G49.60, issue 11)"
+        "quote": "changed: Number(r.changed) };"
       },
       {
-        "sentence": "In the test(row) test, the 'other' column check runs indexOf on a joined key string. It is redundant and sloppy (a substring match), though same() already covers exactness.",
-        "severity": 0.1,
-        "confidence": 0.3,
-        "quote": "keys(got).indexOf('other') === -1"
+        "sentence": "The facts list shared tests (run folder, temp folder, process, timers) that the spec does not mention for this script; the spec lists no general tests",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The doc does not mention that status treats any truthy test value (e.g. 1 or a string) as a test row. This is only partially tested, with 1.",
-        "severity": 0.1,
+        "sentence": "Spec says lean serves values 'as stored' but the test only checks one row; the spec is silent that lean does no type coercion unlike the others (inconsistent) and that a missing key yields undefined fields",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "return test ? 'needs running'"
+        "quote": "return { current: row.current, verified: row.verified, tested: row.tested, severity: row.severity };"
       },
       {
-        "sentence": "The doc omits that the module runs in both browser and node, and that its users are the engine and server, as facts state.",
-        "severity": 0.1,
+        "sentence": "The spec says the test row key uses the id as a number (Number(r.id)) but doesn't state that the key uses the converted id; a non-numeric id gives key '...|NaN'. The spec and tests do not address this",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "\"requiredBy\": [\"spirit/app/testicle/engine/script.js\""
+        "quote": "key: r.script + '|' + r.suite + '|' + r.test + '|' + Number(r.id)"
+      },
+      {
+        "sentence": "Spec describes status outcomes but the test of the 'still red'/'green' branch with test truthy only covers a few values; and the spec does not say that status's nested ternary treats any falsy/other outcome (e.g. 'crashed') as 'needs running' beyond a brief mention",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "return test ? 'needs running' : outcome === 'red' ? 'still red' : outcome === 'green' ? 'green' : 'needs running';"
+      },
+      {
+        "sentence": "Spec says script() flags are booleans but nodeOnly null case only; the spec does not say what the engine-name mapping means, and the engine's names are 'taken over' yet the engine/server modules that require this are not documented or tested for use",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "The names are this test's suggestion; the engine's `statusOf`, `testServed`, `served`, `suiteServed` and `leanRow` are what it takes over."
       }
     ]
   }

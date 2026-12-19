@@ -740,125 +740,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "e0217dc47b43cc7fcd2640717100bd9218dfecfdab815c18a055b07affb7ff13",
+    "hash": "c78d6caa81c69f0c6261331693d3473fa622999a55fa670265040eef28317656",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797500723646,
-      "executionTime": 36852,
-      "tokensIn": 17596,
-      "tokensOut": 1787
+      "startTime": 1797697944861,
+      "executionTime": 49496,
+      "tokensIn": 17374,
+      "tokensOut": 4024
     },
     "gaps": [
       {
-        "sentence": "The doc says nothing about the 90 s node start timeout and the refusal node-not-up, and no test provokes it",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "throw refused('node-not-up');"
+        "sentence": "Facts report 6 red tests (each hand its own slot, reap takes back, hand waits when full, held slot has node up, restart keeps folder, bad-request path). The doc does not say these suites currently fail.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "\"reds\": 6"
       },
       {
-        "sentence": "The doc never mentions the lab-full refusal after the 600 s wait; the tests only check that a hand waits, never that it times out",
+        "sentence": "The 'lab-full' refusal after WAIT_MAX_MS (600000 ms) is neither tested nor documented. The doc only says a full lab waits.",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "if (Date.now() > until) throw refused('lab-full');"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments (missing id, null args, non-object files, undefined caller); hand(undefined) would throw TypeError on a.files",
+        "sentence": "The 'node-not-up' refusal after NODE_UP_MS is untested and undocumented. The cleanup path when hand fails to start a node (release then rethrow) is also unverified.",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "async function hand(a, caller) {"
+        "quote": "await endNode(s);\n  throw refused('node-not-up');"
       },
       {
-        "sentence": "Facts list the tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind', which are not in the test file; the doc does not mention them",
+        "sentence": "No test calls the functions with garbage arguments (missing id, undefined args or caller, non-object files, non-string id). hand(undefined) would throw a TypeError on a.files, and restart/give with no args throw an untyped error.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "async function give(a) {\n  const s = slotOf(a.id);"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file (leaves nothing new in run folder, no temp folder behind, no process behind, no fixed timer). The doc mentions none of them, and the test file and facts do not match.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The pid in holder is taken from caller.pid||by||key, which is not documented; the doc only mentions the pid, and a caller with none gets an empty holder, which reap then treats as Number('')=0 (pid 0 is signalled, perhaps counted alive)",
+        "sentence": "The debug test is sloppy. It passes whenever the reply is not 200 with debug true, including an error or a failed JSON parse, so it does not prove debug is off. This weakness is not documented.",
         "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return !(r.status === 200 && body && body.debug === true) || false;"
+      },
+      {
+        "sentence": "The holder fallback (caller.pid, caller.by, caller.key, or '') is undocumented and only the pid case is tested. An empty holder becomes Number('') = 0, and process.kill(0, 0) succeeds, so reap never takes that slot back. This is undocumented and untested.",
+        "severity": 0.6,
         "confidence": 0.5,
         "quote": "s.holder = String((caller && (caller.pid || caller.by || caller.key)) || '');"
       },
       {
-        "sentence": "The alive() check treats EPERM as alive; this is undocumented and untested",
-        "severity": 0.3,
+        "sentence": "The Origin test only checks that the allow-origin header is absent. It would pass for any failing response and never checks that the call was served. The weakness is not documented.",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "return e.code === 'EPERM';"
+        "quote": "return r.headers.get('access-control-allow-origin') === null || false;"
       },
       {
-        "sentence": "The git worktree creation from a LabNodes snapshot, the serialised treeTurn queue and the lab repo are not tested (the serialisation claim in the doc has no test) and the lab-wide serialisation is only documented in prose",
-        "severity": 0.5,
+        "sentence": "The path-escape check is tested only with '../escape.txt'. Absolute paths, nested escapes and a key equal to the folder itself are not tested, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (at !== s.folder && at.indexOf(s.folder + path.sep) !== 0) throw refused('bad-request');"
+      },
+      {
+        "sentence": "The doc claims 'Nodes are started by spirit.job.run' and that the git checkouts are serialised (one worktree add at a time). Neither is verified by any test. The concurrency test only checks that slots are handed out.",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "treeTurn = mine.then(null, function () {});"
       },
       {
-        "sentence": "Failed hand cleanup (release on a plant/startNode error) is not tested except for bad-request; node-not-up or git failures are not provoked",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "catch (e) { await release(s); throw e; }"
-      },
-      {
-        "sentence": "The doc says 'Nodes are started by spirit.job.run', which no test verifies. The node-config writing (spiritHome in config.json) is neither documented nor tested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "cfg.spiritHome = path.join(s.folder, '.spiritHome')"
-      },
-      {
-        "sentence": "The doc claims 'the small stand-in server may stay only where a test uses it', but the script has none and no test uses one; the claim is stale",
+        "sentence": "The doc says a small stand-in server may stay where a test uses it. The script and tests contain no stand-in, so the claim is stale and unverified.",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": "The small stand-in server may stay only where a test uses it."
       },
       {
-        "sentence": "The doc says slots are named laba to labh, but the script builds folders with digits (lab1..) while ids are letters; the folder naming is not documented and no test checks ids or folder names",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "folder: TEMP.path('spirit/app/testicle/lab/lab' + n)"
-      },
-      {
-        "sentence": "The reap of a held slot with a non-numeric holder (by/key) is undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "!alive(Number(s.holder))"
-      },
-      {
-        "sentence": "The doc says 'reap is no verb', but facts list spirit.app.testicle.lab.reap as exposed; the contradiction is unexplained",
+        "sentence": "The doc says reap is no verb, but facts list spirit.app.testicle.lab.reap among the exposed functions. The doc and the exposed list disagree, and the doc does not explain.",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "`reap` is a function of the module, no verb."
       },
       {
-        "sentence": "The give of a free slot is allowed and runs release (rmSync, worktree remove) silently; undocumented and untested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "async function give(a) {\n  const s = slotOf(a.id);\n  await release(s);"
-      },
-      {
-        "sentence": "The test for the 'waits' behaviour is sloppy: waiting is judged by a 600 ms window, and the reap-while-waiting path in hand is never tested",
-        "severity": 0.3,
+        "sentence": "The wait loop in hand calls reap, so a waiting hand reclaims dead holders' slots. This reachable behaviour is undocumented and untested. A reap racing a slot still being planted or started (state 'held', holder dead) is also not covered.",
+        "severity": 0.4,
         "confidence": 0.4,
         "quote": "await reap();\n    await new Promise(function (r) { setTimeout(r, WAIT_MS); });"
       },
       {
-        "sentence": "The doc does not say that the slots() result is a copy, and nothing is tested about the mutation of the returned copies",
+        "sentence": "give on an already free slot (releases anyway) and restart failing to start a node (slot stays held with port 0) are reachable behaviours that are undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "await endNode(s);\n  await startNode(s);\n  return copy(s);"
+      },
+      {
+        "sentence": "startNode writes a spiritHome into the node's config.json, and the script depends on LABNODES.snapshot and LAB_REPO. These behaviours are undocumented, and no test checks the config or spiritHome.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!cfg.spiritHome) { cfg.spiritHome = path.join(s.folder, '.spiritHome');"
+      },
+      {
+        "sentence": "The hand test checks the time only as 'since > 0', not that it is current. It never checks that the returned slot is a copy rather than the internal object, or that slots() returns copies. The weakness is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "s.since > 0 &&"
+      },
+      {
+        "sentence": "The reap tests use a pid taken from an exited process, which the OS may reuse, so the tests are flaky. The doc does not mention this. The test also never covers a holder that is not a number (NaN).",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const c = require('child_process').spawnSync(process.execPath"
+      },
+      {
+        "sentence": "The doc names the slots laba to labh, but the test checks only the count (MAX_LAB_NODES) and the id 'laba'. The 'lab'+n folder names (with a digit) and the 8-slot limit are not documented or tested.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "slots: function () { return slots.map(copy); }"
-      },
-      {
-        "sentence": "The check for restart on a free slot is sloppy: it only covers laba, and a restart that fails to start the node (leaving a held slot with port 0) is untested",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "await endNode(s);\n  await startNode(s);"
-      },
-      {
-        "sentence": "The path check uses the plant function only; a files value which is a list, or whose content is non-string (String() coerced), is untested",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "fs.writeFileSync(at, String(files[rel]));"
+        "quote": "folder: TEMP.path('spirit/app/testicle/lab/lab' + n)"
       }
     ]
   }

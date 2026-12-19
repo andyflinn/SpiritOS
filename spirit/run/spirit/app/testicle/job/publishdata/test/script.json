@@ -751,5 +751,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "163967e318ba95c654de9a05cc007be766e5221243d74e7ab4c9c35b8e78820a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797697818984,
+      "executionTime": 26557,
+      "tokensIn": 11291,
+      "tokensOut": 1108
+    },
+    "gaps": [
+      {
+        "sentence": "The facts list exposed items (client, debug, listener, remote, replies, run, subscribe, unsubscribe, verb, verbs) but the doc only mentions verbs, run and client; debug, listener, remote, replies, subscribe, unsubscribe and verb are undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "spirit.app.testicle.job.publishdata.listener"
+      },
+      {
+        "sentence": "The test for the verb 'run' only checks its shape is empty; nothing calls run, so its behavior (publishing data) is never executed or tested; the doc claims nothing about what it does",
+        "severity": 0.6,
+        "confidence": 0.55,
+        "quote": "JSON.stringify(VR.shapeOf(b.verbs.run)) === '{}'"
+      },
+      {
+        "sentence": "Doc claims 'no node is started' and 'Judged on disc and in node', but the doc does not mention the general tests (leaves nothing new in run folder, no temp folder, no process left, no fixed timer sleeps) that facts list for this script",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Judged on disc and in node; no node is started."
+      },
+      {
+        "sentence": "The facts list tests 'it leaves no temp folder behind' and 'it leaves no process behind' that are not in the test file or the doc; the test file and facts mismatch",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "No test calls the script or its verbs with garbage arguments; run.json 'takes nothing' is only checked by shape and no invalid input is provoked",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "run takes nothing"
+      },
+      {
+        "sentence": "The require test uses a regex over comment-stripped source, which is sloppy: it only matches single-quoted literal paths, and the sloppiness is not documented; the title also says 'five verbs' description' without explaining it",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "requireScript\\(\\s*'([^']+)'\\s*\\)"
+      },
+      {
+        "sentence": "The doc does not mention that the folder must have no server or face. It says 'no server/script.js and no element/script.js', but the test checks p.server and p.face from appParts, whose paths are not named in the doc",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "no `server/script.js` and no `element/script.js`"
+      },
+      {
+        "sentence": "The required list in facts (many requires such as testicle/client, grant, peer) differs from the script, which only requires two scripts; doc says 'no other script' while the facts show many more requires (probably transitive)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "and no other script"
+      },
+      {
+        "sentence": "The doc cites run.json but does not say that the description must be a non-empty string, which the test checks; also the doc does not state the manifest.json and cgi/script.js file checks are verified",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its `run.json` describes `run` and takes nothing"
+      },
+      {
+        "sentence": "The first test passes if verbs is any object, including an array; the doc says 'declares its verbs' loosely, so sloppy testing is undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "typeof W.m.verbs === 'object'"
+      }
+    ]
   }
 }

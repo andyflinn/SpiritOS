@@ -715,5 +715,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "040953a7fd531e4697e5def72d6d4b5b938a22d4e19e57873a92c6ea085a7708",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696988270,
+      "executionTime": 28306,
+      "tokensIn": 10786,
+      "tokensOut": 1219
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list many exposed items (debug, listener, remote, replies, run, subscribe, unsubscribe, verb) that the script does not declare and no test exercises; the doc does not mention them",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "module.exports = {\n  verbs: ['run'],\n};"
+      },
+      {
+        "sentence": "The doc says nothing about the tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and the no-fixed-timer test; they appear in facts but not in the test file shown, and the doc omits them (mismatch)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc does not document the exposed items spirit.app.pushorigin.debug, listener, remote, replies, run, subscribe, unsubscribe, verb, verbs",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "\"spirit.app.pushorigin.listener\", \"spirit.app.pushorigin.remote\", \"spirit.app.pushorigin.replies\""
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no process behind') that are not in the test file; the test file has only 6 tests (mismatch)",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "No test passes garbage arguments to run or the verbs; run 'takes nothing' is only checked by shape, never by invocation",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "JSON.stringify(VR.shapeOf(b.verbs.run)) === '{}'"
+      },
+      {
+        "sentence": "The script's run verb behavior is never exercised, and no error path is provoked; the doc states 'no node is started' without admitting that run is untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "Judged on disc and in node; no node is started."
+      },
+      {
+        "sentence": "The doc claims the manifest.json exists and run.json describes run, yet the test only checks that run.json has a non-empty description string; the doc claims no element/script.js while the test checks has(p.face), whose identity with element/script.js is not verified; sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "typeof j.description === 'string' && !!j.description.trim()"
+      },
+      {
+        "sentence": "The doc claims the manifest is valid or present, but the test only checks file existence; manifest content is not verified",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "has(p.manifest)"
+      },
+      {
+        "sentence": "The test 'loads in node' accepts any object as verbs (array or object), a weak check; and the require-test strips comments with a regex heuristic — sloppiness undocumented",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "typeof W.m.verbs === 'object'"
+      },
+      {
+        "sentence": "The doc says the script requires 'the five verbs' description' while the script's verbs only lists one verb; the 'five verbs' claim is unverified by a test",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "the five verbs' description `spirit/server/app/verbs/script.js`"
+      },
+      {
+        "sentence": "The doc mentions the goal references (G49.32, G49.68) and box v7 quotes that no test verifies",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "goal/G49.32, box v7"
+      }
+    ]
   }
 }

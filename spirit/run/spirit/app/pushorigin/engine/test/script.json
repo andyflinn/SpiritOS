@@ -711,5 +711,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c88e5473ae551d4d56aa463ba3fe3026f64b2da69a7f04a77cb47e4e8368b5a7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696955545,
+      "executionTime": 31692,
+      "tokensIn": 16230,
+      "tokensOut": 1503
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list tests (leaves nothing new in run folder, no temp folder, no process left, no fixed timer sleeps) that are not in the test file, a mismatch between facts and the test file",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not document the exposed function ownClone: what it returns (the top-level of the git clone holding the script) and its behaviour when git fails (empty string)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function ownClone() { return (spawnSync('git', ['rev-parse', '--show-toplevel']"
+      },
+      {
+        "sentence": "ownClone has only a typeof check; its return value is never tested. The doc does not mark this as sloppy",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "typeof m.ownClone === 'function'"
+      },
+      {
+        "sentence": "The doc does not say the command line takes a JSON argument (process.argv[2]) and falls back silently to {} on bad JSON; this is untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { return JSON.parse(process.argv[2] || '{}'); } catch (e) { return {}; }"
+      },
+      {
+        "sentence": "The doc says nothing about the failure paths 'git add failed' and 'the commit was refused'; no test provokes them",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return 'git add failed: '"
+      },
+      {
+        "sentence": "The commit message 'pushorigin: <platform>' and its use of limits.platformName are undocumented; the doc says the words are not judged",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "'pushorigin: ' + platform"
+      },
+      {
+        "sentence": "Garbage arguments (non-object, string, number, array, nonexistent repo path, non-git directory) are not tested; only undefined, null, {} and an empty repo",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "for (const a of [undefined, null, {}, { repo: '' }])"
+      },
+      {
+        "sentence": "The pushorigin command-line exit paths (a rejection handler, exit code 1, the stderr message) are untested; only exit 0 is tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "console.error('pushorigin: ' + ((e && e.message) || e));"
+      },
+      {
+        "sentence": "The rollback of a failed push (reset --soft and read-tree) is not documented as a mechanism, only its result",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "spawnSync('git', ['reset', '-q', '--soft', before]"
+      },
+      {
+        "sentence": "With no repo, pushorigin delegates to push(a) with the raw args, so a.to and other options pass through. The doc/test only check that the result is not ok, not that push's reason is given",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!a.repo) return push(a);"
+      },
+      {
+        "sentence": "The doc says run with no argument happens 'from a folder that is no repo', but the test runs with cwd W.run, inside the clone; the doc is untrue about the test",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "run with no argument from a folder that is no repo"
+      },
+      {
+        "sentence": "The force-to-master push ({to:'master'}) is hardcoded and ignores a.to; the doc does not say that a caller's branch choice is ignored when repo is given",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "push({ repo: a.repo, to: 'master' })"
+      },
+      {
+        "sentence": "Rollback is tested only for the merge conflict case; the rollback of the commit when push fails for other reasons is untested. The test 'holds no git push of its own' is a source regex and is sloppy: it cannot detect other forms",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!/['\"]push['\"]\\s*,\\s*['\"]--/.test(c)"
+      },
+      {
+        "sentence": "The doc says no rebase of its own, but the script does a reset and read-tree of its own, which is undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "spawnSync('git', ['read-tree', staged]"
+      },
+      {
+        "sentence": "The doc claims that the run with no argument pushes the commit of the repo the script lives in, but the test copies 2700 tree files; the doc does not mention that this setup is heavy",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "copies the tree\\'s 2700 files into the clone"
+      }
+    ]
   }
 }

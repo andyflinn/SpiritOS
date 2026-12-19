@@ -684,5 +684,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "31c872f2c408dcc634afc399456facfbbc736fe971a68f2f50a55ce18e42a2fd",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696923852,
+      "executionTime": 30744,
+      "tokensIn": 10686,
+      "tokensOut": 1424
+    },
+    "gaps": [
+      {
+        "sentence": "The spec says the store holds nothing at `<node>/spirit.app.pushorigin`, but the test counts rows in the client's `_store` tables across all tables. It also builds a separate world w, then measures W.B from the first world, so the job went into a different world and the check is vacuous (sloppy test, undocumented).",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const w = world();\n  w.D.takeJob({ id: 'j1'"
+      },
+      {
+        "sentence": "The spec says requiring the interface in node brings the client in, but that test never checks that the interface is the only script that requires it. Facts list four requiredBy scripts (manager, cgi, engine, interface), contradicting the spec's 'the one script that requires it'.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the one script that requires it"
+      },
+      {
+        "sentence": "The 'no read, kept or watched' test is a regex on source text, not behavior. It strips comments with a crude regex and bans any .get/.set( in the code, so it is brittle and unlike the claim it verifies. The spec doesn't mention it is a static text check.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "!/\\.(?:set|get|watch|del)\\(/.test(own)"
+      },
+      {
+        "sentence": "The spec's 'what its test must try to break' lists a store kept in it, a translator that keeps job rows, and reads at an old .data place. No test tries the old .data place, and no test feeds garbage arguments or a missing/invalid D.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "its reads at an old `.data` place."
+      },
+      {
+        "sentence": "The script has a fallback branch for when D is missing (window.spirit.requireScript, promise handling, recursion). No test exercises it, and the spec doesn't document it. The branch is reachable but untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function')"
+      },
+      {
+        "sentence": "Facts' node-test title is truncated ('...spirit.app.pushorigin.cli'), so the title in facts doesn't match the title in the test file.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "and it stands at its path, spirit.app.pushorigin.cli"
+      },
+      {
+        "sentence": "The script exports onto the given `out` object, or onto module.exports when `out` is absent. This re-entrant OUT/out parameter handling is not documented or tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var OUT = out || {};\n  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+      },
+      {
+        "sentence": "The spec describes makeStore only as 'a branch with no reads'. It does not say that the store is registered under 'spirit.app.pushorigin' via D.makeStore, nor what makeStore adds to the exported object beyond keep/status/watch/branch (e.g. other members), and the test checks only four names absent.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "D.makeStore(OUT, 'spirit.app.pushorigin', function () { return {}; });"
+      },
+      {
+        "sentence": "rowsHeld returns -1 if there is no _store, and the test only accepts 0. This is sloppy: an absent _store is treated as a failure, but the spec does not say so. The test also reads a store that may be shared.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return T ? Object.keys(T[t]).length; }, 0) : -1;"
+      },
+      {
+        "sentence": "The script exposes no functions, and the spec never says so explicitly. There are no direct functional tests and the module's surface is not enumerated.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"exposed\": []"
+      },
+      {
+        "sentence": "The spec claims the window runs 'beside the real spirit/client/script.js', but the test builds a restricted vm context with a hand-picked global set, which the spec does not document. The browser run is a vm, not a real Chrome page.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const win = { JSON: JSON, Object: Object, Array: Array,"
+      }
+    ]
   }
 }

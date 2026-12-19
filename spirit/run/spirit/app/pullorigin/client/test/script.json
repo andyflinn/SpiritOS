@@ -688,71 +688,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "f50a1a178e867d77e4b6034cdd8259d5f9677c243497869a937b5517f2321761",
+    "hash": "219fc538e6e8efa5d944dae312106a01a641d789500f9f175831a2a7c724b83d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797325366451,
-      "executionTime": 28442,
-      "tokensIn": 3142,
-      "tokensOut": 1196
+      "startTime": 1797696792745,
+      "executionTime": 39571,
+      "tokensIn": 10703,
+      "tokensOut": 2566
     },
     "gaps": [
       {
-        "sentence": "Spec claims the test must try to break a store kept in it, a translator keeping job rows, and reads at an old .data place; the tests do not try the translator or the old .data place, and only check the store through a single job",
+        "sentence": "The title in facts is cut off ('...spirit.app.pullorigin.cli') and does not match the test file ('...pullorigin.client'), so facts and test disagree.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "it stands at its path, spirit.app.pullorigin.cli"
+      },
+      {
+        "sentence": "Facts list tests unique to this script ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file and not in the doc.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The 'writes nothing' test loads a fresh world `w`, feeds the job to `w.D`, then counts rows in `W.B`, the client from the first world. It never checks the store that received the job, so the check is sloppy and the doc does not say so.",
         "severity": 0.6,
         "confidence": 0.6,
+        "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.pullorigin'"
+      },
+      {
+        "sentence": "The doc says its branch is 'the one script that requires it', but facts list five requirers: manager, cgi, engine, the interface script and the console command.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "the one script that requires it"
+      },
+      {
+        "sentence": "The fallback branch in the script (`if (!D)` with `window.spirit.requireScript`, the promise `.then`, and the recursive `client(g, OUT)`) is reachable but not documented. No test exercises the promise path or the case where `given` is missing.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function')"
+      },
+      {
+        "sentence": "No test passes garbage arguments, such as a bad `given`, a bad `out`, or a D without `makeStore` or `getPath`. Error paths are not provoked and this is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "(function client(given, out) {"
+      },
+      {
+        "sentence": "The doc says the test must try to break a translator that keeps a job's rows and reads at an old `.data` place. No test tries an old `.data` read or a translator, and the doc does not admit the gap.",
+        "severity": 0.5,
+        "confidence": 0.5,
         "quote": "A store kept in it; a translator that keeps a job's rows; its reads at an old `.data` place."
       },
       {
-        "sentence": "The 'writes nothing' test only checks that the row count is 0 on W.B, a client object from a different world than the one the job was fed to (w.B is not used, W.B is). The check is sloppy and nearly vacuous, and the sloppiness is not documented.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "const w = world();\n  w.D.takeJob({ id: 'j1'... return rowsHeld(w.B) === 0 || false;"
-      },
-      {
-        "sentence": "The code-inspection test is a regex over source with comment stripping, a fragile check that the doc does not mention. The doc says 'in its code' but does not say that it is a regex check on the source text, which is brittle.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "/makeStore\\(\\s*OUT\\s*,\\s*'spirit\\.app\\.pullorigin'"
-      },
-      {
-        "sentence": "No test passes garbage arguments (null, non-object out, missing D) to the client function; the fallback branch for a missing D (window.spirit.requireScript promise path) is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (!D) { window.spirit.requireScript('spirit/client/script.js').then(function (got) { if (got) client(got, OUT); }); return; }"
-      },
-      {
-        "sentence": "rowsHeld returns -1 when no _store exists, and the test only accepts 0, so it passes or fails on an implementation detail not mentioned in the doc; the spec says '<node>/spirit.app.pullorigin holds nothing' but the test inspects the _store tables of the client object",
+        "sentence": "The doc says `<node>/spirit.app.pullorigin` holds nothing, but the test only counts table rows in the client's `_store`, and returns -1 if that is absent. The claim is not verified as written.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "return T ? Object.keys(T)...: -1; };"
+        "quote": "return rowsHeld(w.B) === 0 || false;"
       },
       {
-        "sentence": "The script has a reachable code path when out is passed in, and a module.exports path in node; the doc only says it is in node 'with its branch's interface', and does not document the exported OUT behaviour or the async loading fallback.",
-        "severity": 0.3,
+        "sentence": "The `out` parameter and the `module.exports = OUT` behaviour in node are reachable and not documented. No test passes `out` or checks `module.exports`.",
+        "severity": 0.4,
         "confidence": 0.4,
         "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
       },
       {
-        "sentence": "The doc cites goal/G49.32 and box v7 and goal/G49.23 claims about the loader/cgi app convention; no test verifies those claims, nor the claim that the job's run outcomes go out on the app's job.",
+        "sentence": "The 'keeps nothing' test only checks four names. makeStore may put other members on OUT, and the doc says nothing about what the store exposes.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "what its runs did goes out on its app's job"
+        "quote": "['keep', 'status', 'watch', 'branch'].every"
       },
       {
-        "sentence": "The test for a window load swallows errors and the first test leaves shared state W that all later tests depend on; if it fails, the other tests fail without independent verification. Undocumented.",
-        "severity": 0.3,
+        "sentence": "The 'empty branch' test relies on regexes over the source text and strips comments by regex. It does not run the branch, so it is a weak check and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "!/\\.(?:set|get|watch|del)\\(/.test(own)"
+      },
+      {
+        "sentence": "The window test swallows every exception and returns false, so a failure cause is hidden. The node test does the same.",
+        "severity": 0.2,
         "confidence": 0.3,
         "quote": "try { Object.assign(W, world()); } catch (e) { return false; }"
       },
       {
-        "sentence": "Doc says it runs 'beside the real spirit/client/script.js', but the test uses a hand-made win with a limited global set, not a real page; also the 'keeps nothing' test checks only four names, not any other keys on the object.",
-        "severity": 0.3,
+        "sentence": "The doc does not mention that the facts count general tests (run folder, temp folder, process, window namespace pollution) as covering this script. The doc lists only the five own tests.",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "['keep', 'status', 'watch', 'branch'].every"
+        "quote": "- In node, requiring `spirit/app/pullorigin/script.js` brings it, and it stands at `spirit.app.pullorigin.client`."
       }
     ]
   }

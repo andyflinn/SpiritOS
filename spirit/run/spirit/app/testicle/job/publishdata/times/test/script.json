@@ -690,5 +690,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9502553cf2fd68860f869069e1d8cf283d76e147c44c4ef7c5bc1e2c94c762ab",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797697883448,
+      "executionTime": 30414,
+      "tokensIn": 11868,
+      "tokensOut": 1369
+    },
+    "gaps": [
+      {
+        "sentence": "perFile() is exposed and reachable but neither documented nor tested; the optional perFile field written by write is also undocumented and untested",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "function perFile() {"
+      },
+      {
+        "sentence": "stored() is exposed and reachable but neither documented nor tested",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "function stored() {"
+      },
+      {
+        "sentence": "write validation (throws on non-number ms or steps) is neither documented nor tested; no test provokes the error",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "throw new Error('times needs ms and a list of step times, all numbers');"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments (NaN, negative, strings, null, non-array steps, non-object times)",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "const given = times && typeof times === 'object' ? times : {};"
+      },
+      {
+        "sentence": "write's perFile option (saved.perFile) is stored only when a positive number is given; the doc says the file is {ms, steps} only, and no test covers perFile",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (number(given.perFile) && given.perFile > 0) saved.perFile = given.perFile;"
+      },
+      {
+        "sentence": "Doc says the module has 'two functions' but the script exports four (write, read, perFile, stored)",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "the module and its two functions are cw's"
+      },
+      {
+        "sentence": "Doc says nothing about read's coercion of done/into via Number(x)||0 (strings, NaN); untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "slice(Number(done) || 0)"
+      },
+      {
+        "sentence": "Doc does not mention that read returns nothing when the file is corrupt or has non-number steps; only missing file and length mismatch are tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "!saved.steps.every(number)) return undefined;"
+      },
+      {
+        "sentence": "Atomic write via temp file and rename and mkdir of the data folder are undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "fs.renameSync(tmp, FILE);"
+      },
+      {
+        "sentence": "Doc claim 'the checkout's state is never touched' and 'written at the end of a finished run only' are not verified by any test in this file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the checkout's state is never touched"
+      },
+      {
+        "sentence": "Tests listed in facts (no process left, no temp folder, run folder clean, no sleeping timers) are not in the test file and are not documented; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc cites state path spirit/state/job/publishdata/times.json in the goal quote, while the script and test use spirit/state/app/testicle/job/publishdata/data/times.json (inconsistent)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "spirit/state/job/publishdata/times.json: {ms, steps}"
+      },
+      {
+        "sentence": "Test for 'a second write replaces' and 'write' only check the written file, not the ms value being used by read; ms is stored but never read by any function in the script (read uses only steps)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "saved.steps.slice(Number(done) || 0)"
+      },
+      {
+        "sentence": "Each call test spawns a process and swallows errors (call returns null on failure), so the failing write is indistinguishable from a no-result; sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "try { return JSON.parse(r.stdout); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The 'nothing' check accepts null, undefined or false, so a read returning false would pass; the doc says nothing and the check is loose",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "r.v === null || r.v === undefined || r.v === false"
+      }
+    ]
   }
 }

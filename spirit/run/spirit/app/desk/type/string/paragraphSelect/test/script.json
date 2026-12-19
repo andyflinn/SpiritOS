@@ -742,5 +742,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5aabf6a9941511fd4dc5d9a6a1e2d77745d8f6081031a7f9f8fb13903b8ef3ad",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696527114,
+      "executionTime": 28751,
+      "tokensIn": 10498,
+      "tokensOut": 1418
+    },
+    "gaps": [
+      {
+        "sentence": "defaultValue is exposed but the doc never says it returns '' and no test in this file calls it. Only general tests touch it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return ''; }"
+      },
+      {
+        "sentence": "ruleDescription is exposed with two branches (base type loaded or not), but neither the doc nor this test file covers it. The doc never states its output.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return 'empty for none, else ' + (D ? D.ruleDescription() : 'a paragraph');"
+      },
+      {
+        "sentence": "The 'not loaded yet' error path, thrown when the base type is missing, is undocumented and never provoked by a test. The async-load race is unmentioned.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (!D) no('a paragraph select needs spirit.app.desk.type.string.paragraph, not loaded yet');"
+      },
+      {
+        "sentence": "The doc cites the paragraph type as the one the script requires, but the script requires spirit/app/desk/type/string/paragraph/script.js, a different module. The doc says only 'spirit.type.string.paragraph'.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "a paragraph as spirit.type.string.paragraph takes"
+      },
+      {
+        "sentence": "The throw test bundles several garbage values in one every() call. It never checks the message, never tests undefined, objects, arrays or booleans, and the 2049 boundary (2048 passing) is untested. The sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[\"a\".repeat(2049), 5, null].every(throws)"
+      },
+      {
+        "sentence": "The doc says nothing about the asynchronous loading of the base type (promise handling), the silent rejection handler, or the fallback when spirit.requireScript is absent. This reachable code is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "asked.then(function (m) { DESC = m; }, function () {  });"
+      },
+      {
+        "sentence": "The doc does not list the three exposed functions by name, and defers all coverage to an external typeRules test. Facts list no tests of that file here, so the claim is unverified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`"
+      },
+      {
+        "sentence": "The doc claims the paragraph type's checks are delegated, but no test shows the delegation (e.g. a valid non-empty paragraph returning true, or the 2049 limit coming from the base type). The test only has one multi-line valid string.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "else a paragraph as spirit.type.string.paragraph takes"
+      },
+      {
+        "sentence": "The valid-case test is thin: it checks only '' and one two-line string, not a single-line paragraph, the 2048 boundary or whitespace. The doc does not flag this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "[\"\", \"one line\\nand another\"].every"
+      },
+      {
+        "sentence": "The facts list general tests (leaves nothing in the run folder, no fixed-timer sleeps, no temp folder, no process left behind) that the doc does not mention. The doc lists only 3 tests.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "It exists and loads; isValid answers true for \"\", \"one line\\nand another\"; isValid throws an error for \"a\".repeat(2049), 5, null."
+      },
+      {
+        "sentence": "The module-export guard and the fallback for a missing root are never tested or documented; the test is node-only for this file, though facts say it also runs in a browser.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+      },
+      {
+        "sentence": "The doc says 'static functions' but the spec only describes isValid in terms of a quoted goal; the cited goal G48.4 quote contains a garbled sentence and the doc does not describe the non-string behavior (throws on 5 and null).",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it otherwise it lets <type>.js handle the check"
+      }
+    ]
   }
 }

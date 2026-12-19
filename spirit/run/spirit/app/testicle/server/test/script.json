@@ -776,113 +776,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "29a0ecd30d551a5c38f0ac7d14e0d29c86e3687c773eaac3df212bce0c873fc5",
+    "hash": "11b9878bb3c0c1bc0debe2827275cebb1634e259a058e9d746626d1a967c44a9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797610061412,
-      "executionTime": 33674,
-      "tokensIn": 16731,
-      "tokensOut": 1799
+      "startTime": 1797698220529,
+      "executionTime": 29498,
+      "tokensIn": 16011,
+      "tokensOut": 1497
     },
     "gaps": [
       {
-        "sentence": "Many exposed verbs have no test and no doc line: exposed.set, exposed.get, lab.hand, lab.restart, lab.give, script.json.clear, run.all, run.all.cancel (reachable, untested, undocumented)",
-        "severity": 0.7,
+        "sentence": "Many exposed verbs have no test and no doc line: script.json.clear, run.all, run.all.cancel, exposed.get, exposed.set, lab.hand, lab.restart, lab.give, suite.whole.lab. The script wires them but the doc never mentions them.",
+        "severity": 0.8,
         "confidence": 0.8,
-        "quote": "'lab.hand': { accepts: anObject, handler: function (a, caller) { return lab.hand(a, caller); } }"
+        "quote": "'run.all.cancel': {\n    accepts: anObject,"
       },
       {
-        "sentence": "testicle.time.limit, run.limit.get and run.limit.set are only checked as 'not refused' in the served-verbs test, with no behavioural test or doc. The doc omits them from its served list.",
-        "severity": 0.55,
-        "confidence": 0.6,
+        "sentence": "run.limit.get, run.limit.set, testicle.time.limit and red are served and checked only for presence in SERVED. The doc does not list them and no test exercises them.",
+        "severity": 0.6,
+        "confidence": 0.7,
         "quote": "'testicle.time.limit': verb(function (a) { return engine.timeLimit(a); }),"
       },
       {
-        "sentence": "The red verb and run, run.red are called only with empty args in the served test; no behaviour is tested, though the doc lists them as served.",
+        "sentence": "The doc lists run and run.red as served, but the test only asks for them with empty arguments and checks that they are not refused as unknown verbs. Their behavior is never tested.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "red: verb(function () { return engine.redVerb(); }),"
+        "quote": "'run', 'run.red', 'busy', 'preferences', 'subscribe', 'unsubscribe'"
       },
       {
-        "sentence": "The facts list 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and the no-fixed-timer test, but none is in the test file shown (facts/test mismatch). They are undocumented too.",
+        "sentence": "The testicle.search special branch (result red with no other filters goes to engine.reds, otherwise testSearch) is only partly tested. The non-red path and the filters are untested and undocumented.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "it leaves no process behind"
+        "quote": "if (a.result === 'red' && !a.text && a.script === undefined && a.suite === undefined && a.test === undefined) return engine.reds();"
       },
       {
-        "sentence": "No test passes garbage arguments (non-object, null, arrays, wrong types) to any verb; only an op argument and a missing test are tried.",
+        "sentence": "No test sends garbage arguments such as non-objects, wrong types or null. The only argument checks are the op refusal and a missing test.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "accepts: anObject"
       },
       {
-        "sentence": "The doc lists subscribe and unsubscribe as served, but the script does not declare them; the test SERVED list includes them and tolerates any non-refused answer. The doc claim is untrue about the script.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "busy, preferences, subscribe and unsubscribe; none is refused as a verb it has not."
-      },
-      {
-        "sentence": "The preferences verb accepts arguments that set preferences (setPreferences), but only the no-argument read is tested and documented; setting is unverified.",
-        "severity": 0.45,
-        "confidence": 0.5,
-        "quote": "handler: function (a) { return engine.setPreferences(a); }"
-      },
-      {
-        "sentence": "Doc says suite.search with result green lists green suites, but the test only checks absence of the red suite. Also 'testicle.rename' success is never tested, nor is its wiring (a rename taken for a hold) – only the failure path.",
-        "severity": 0.45,
-        "confidence": 0.5,
-        "quote": "'testicle.rename': verb(function (a) { return engine.testTitle(a); }),"
-      },
-      {
-        "sentence": "The doc says testicle.hold with a holder is not tested; only the no-holder path is covered. The caller parameter path is untested.",
+        "sentence": "The test title says 'the eight table verbs', but SERVED has 19 entries. The doc lists 15 and omits several served verbs, so the title and doc counts do not match the test.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "handler: function (a, caller) { return engine.hold(a, caller); }"
+        "quote": "it serves the eight table verbs, run, busy, preferences, subscribe and unsubscribe"
       },
       {
-        "sentence": "The doc lists run.red as served, but the test only checks that it is not refused; the run.all and run.all.cancel verbs are missing from the doc and the SERVED list.",
+        "sentence": "The doc claims testicle.rename and testicle.hold are wired correctly, but no test renames successfully or holds with a holder. Only the refusal cases are tested.",
         "severity": 0.4,
-        "confidence": 0.45,
-        "quote": "'run.all.cancel': {"
+        "confidence": 0.5,
+        "quote": "testicle.rename of a\n  title no row has: `no-such-test`, 404."
       },
       {
-        "sentence": "The script has a special branch in testicle.search that routes to engine.reds() when result is red with no other filters. It is documented only loosely and the test checks only a loose containment.",
+        "sentence": "The facts list tests such as 'it leaves no temp folder behind' and 'it leaves no process behind'. The test file shown does not contain them, so facts and test file do not match, and the doc does not mention them.",
         "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc claims suite.search with result green lists the green suites, but the test only asserts that the red suite is absent from the green list. It never checks that green suites are listed.",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (a.result === 'red' && !a.text && a.script === undefined && a.suite === undefined && a.test === undefined) return engine.reds();"
+        "quote": "suite.search with result red lists the red suites, result green the green ones."
       },
       {
-        "sentence": "The script exports a module with a codes option and a publisher bootstrap that returns an empty list; these are undocumented and untested.",
+        "sentence": "The busy verb has no accepts, unlike the other verbs. This inconsistency is untested and undocumented. The busy test also accepts two different reply shapes, which is sloppy.",
         "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "publisher: { bootstrap: function () { return []; } },\n  codes: engine.CODES,"
+        "confidence": 0.4,
+        "quote": "(typeof r.body === 'boolean' || (!!r.body && typeof r.body.busy === 'boolean'))"
       },
       {
-        "sentence": "The doc says preferences answers interactive true by default, while the test setup plants debug:true preferences. The scriptJson claim sits in the section about what the test must break rather than in the requirements, so the doc is inconsistent.",
+        "sentence": "The doc says preferences answers interactive true by default, but the test sets debug true in a planted state. The preferences setter path (setPreferences with arguments) is untested.",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "JSON.stringify({ debug: true })"
+        "confidence": 0.4,
+        "quote": "preferences: { accepts: anObject, handler: function (a) { return engine.setPreferences(a); } }"
       },
       {
-        "sentence": "The 'busy' verb has no accepts, unlike the others, so non-object args behave differently. This is untested and undocumented.",
+        "sentence": "The doc says subscribe and unsubscribe are served, but the script defines neither. They come from the app server, and nothing in the doc or the script explains this.",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "busy: {\n    handler: function () { return engine.busy(); },"
+        "confidence": 0.4,
+        "quote": "publisher: { bootstrap: function () { return []; } }"
       },
       {
-        "sentence": "The suite.set test is sloppy: it asserts only that red.every row is 'still red', and does not check the green search result beyond the absence of one suite.",
-        "severity": 0.25,
-        "confidence": 0.3,
-        "quote": "red.every(function (i) { return i.row.status === 'still red'; })"
-      },
-      {
-        "sentence": "The test mutates state (script.set, suite.set, testicle.result) without checking or restoring it, and the sloppiness is undocumented. Errors are swallowed in call (status 0), so network failures look like refusals.",
+        "sentence": "testicle.hold and lab.hand pass a caller argument. The caller path is untested, and the doc does not describe it.",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "} catch (e) { return { status: 0, text: '', body: null }; }"
+        "confidence": 0.4,
+        "quote": "handler: function (a, caller) { return engine.hold(a, caller); }"
       }
     ]
   }

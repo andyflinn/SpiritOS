@@ -801,5 +801,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "aa61075fde78657074b2fbc05da3fdfb69c0e05f2d0f946a2c67d5a79bc4463b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696587493,
+      "executionTime": 30652,
+      "tokensIn": 18146,
+      "tokensOut": 1674
+    },
+    "gaps": [
+      {
+        "sentence": "The script is a one-line shim that only loads the engine. The doc describes old files (api.js, data.js, icons.js, server/server.js, browserIcons.js) that no longer exist, and the test checks client/, cgi/, engine/ and element/ instead.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "`api.js` at the app's top with no `api/` folder, `data.js`, `icons.js`, `icons/server/server.js`, `browserIcons.js`"
+      },
+      {
+        "sentence": "The doc says the test is ./icons.js and that icons.js does require('./server/server.js'). The test actually checks that cgi/script.js loads engine/script.js through spirit.requireScript.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "`icons.js`, run in node, does `require('./server/server.js')`"
+      },
+      {
+        "sentence": "The test 'switched off, nothing runs icons.js' is red in facts. The doc claims nothing runs when Icons is off, and does not mention the failure.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "switched off, nothing runs icons.js"
+      },
+      {
+        "sentence": "The doc claims a manifest with node mount false and shell mount true. The test asserts the opposite: no shell and no node in manifest.json.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "`icons.json` keeps node mount false and shell mount true"
+      },
+      {
+        "sentence": "The doc says the exposed verbs are read from api.js. The test reads verbs from script.js and requires a <verb>.json file for each. The five exposed cgi verbs (icon.add/get/set/delete/search) are not named in the doc. Only add is functionally exercised, and the test never calls get, set, delete or search.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "Its verbs are read from its own `api.js`"
+      },
+      {
+        "sentence": "No test calls the verbs with garbage arguments such as an empty glyph, bad keywords, or an unknown icon. The only error provoked is the page-write refusal and app-not-served.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "ask(ID + '.' + W.verbs[0], {})"
+      },
+      {
+        "sentence": "Several facts tests are missing from the test file and the doc: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer'. This is a mismatch between facts and test.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The refusal test inspects only the G1 key and does not check the saveFile result. The test discards the result and passes trivially if the call fails for any reason. The doc does not flag this sloppiness.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "return W.G1 in (json(W.SET) || {}) ? true : false;"
+      },
+      {
+        "sentence": "The doc does not mention the test that the node names exactly the five icon verbs and no 'icon' verb. The doc just says 'every verb'.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`spirit.verb` names every verb of its interface (goal/G49.45)"
+      },
+      {
+        "sentence": "The static tests of cgi and element check by regex that there is no activateApp and no fs write. They are weak, and the doc claims this about icons.js and browserIcons.js, not about cgi/element.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const writes = /\\bfs\\s*\\.\\s*(saveFile|save|deleteFile|delete)\\b|\\.saveFile\\s*\\(/;"
+      },
+      {
+        "sentence": "The five-Adds test only requires seen>=1 or pids>=2, and the 'file is whole JSON' test never checks the five glyphs. The test's 'whole JSON' claim is weak and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return w.seen >= 1 || w.pids >= 2 ? true : false;"
+      },
+      {
+        "sentence": "The doc mentions ➕ and the add row, but the test never looks for ➕. It only checks the glyph field, keywords field and Add button.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "the add row, ➕, an icon to paste"
+      },
+      {
+        "sentence": "The doc says the face is found by Andy's words, but the test finds it by the 'Icons' tile text and placeholder regexes. The doc also does not say that the Desk app is switched on.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "the face found by Andy's words for it"
+      },
+      {
+        "sentence": "The script file is a bare 109-byte shim, and the doc does not describe its role. It also names the cgi/script.js file as the app's one file, yet requires the engine and client files that are not documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "spirit.requireScript('spirit/app/icons/engine/script.js');"
+      }
+    ]
   }
 }

@@ -1042,5 +1042,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "223452512d72df96ba065e8302f5733df429743ccfa6fe7cfaeaf9c228ab9cd1",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797697225104,
+      "executionTime": 34777,
+      "tokensIn": 38733,
+      "tokensOut": 1994
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the prompt gives the severity in five steps (0.1, 0.3, 0.5, 0.7, 0.9); the test now checks only 'a severity from 0 to 1' and its title says Andy's edit replaced the five fixed steps",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "gives the severity in five steps (0.1, 0.3, 0.5, 0.7, 0.9)"
+      },
+      {
+        "sentence": "Doc does not say gaps are sorted by confidence (surest first, stable), though tests check it for both run and complain",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "the gaps are filed sorted by confidence, the surest first"
+      },
+      {
+        "sentence": "Doc does not say that a gap with an empty or missing quote, or a quote found in no file, is still filed, or that same-confidence gaps are allowed; tests cover these",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "a gap whose quote is empty or missing is still filed"
+      },
+      {
+        "sentence": "Doc says a repeated sentence is filed once at the higher severity, but the test shows a tie keeps the first entry's confidence and quote. The tie rule is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "a sentence the model repeats at the same severity keeps the first entry's confidence and quote"
+      },
+      {
+        "sentence": "The script exposes client, debug, listener, remote, replies, subscribe, unsubscribe, verb and verbs, but the doc and tests mention only run and complain. These are undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "spirit.app.testicle.cognitive.job.gaps.listener"
+      },
+      {
+        "sentence": "No test calls run or complain with garbage arguments (wrong types, null, missing answer, non-string script). Only a non-script path and a plain-words reply are tried.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "complain refuses a script that is no script, naming nothing written"
+      },
+      {
+        "sentence": "Test titles that check the progress (bytes, 'estimating', 'left') are not in the doc: the doc lacks bytes-of-three-files progress and the 'estimating' text.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "says how many bytes its three files were"
+      },
+      {
+        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind' and 'it leaves no process behind'. They are not found in the test file and not documented, so the facts and the test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The script is only a verbs declaration; the doc claims the run, eta and judgement logic live here, but the code is in cgi/script.js and client. The tests are integration tests of other files, so the script's own logic is not unit tested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "module.exports = {\n  verbs: ['run', 'complain'],\n};"
+      },
+      {
+        "sentence": "Doc says a failed attempt without an earlier judgement leaves an object holding attempt alone and no hash. No test checks that. The 'refused' test only checks no hash, and the failure tests start from objects that already exist (bare, direct).",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "with no earlier judgement the failure makes the object hold `attempt` alone, and no hash"
+      },
+      {
+        "sentence": "Doc says a callback taken tells the run on the job's stream which script it heard, and that complain ends the run's wait at once. The test covers only the refused-answer case, not the script-heard message or the scriptJson-off case.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "tells the run on the job's stream which script it heard"
+      },
+      {
+        "sentence": "The doc says the attempt note goes through the scriptJson check and the failure is told only in the progress for such a file, but no test verifies the progress message in this case",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "so for such a file the failure is told in the job's progress and not noted in the file"
+      },
+      {
+        "sentence": "The doc says the run asks testicle.search with 'due', but the tests check only the outcomes. The eta formula (mean of finished scripts, the running one counted by what is left) is verified only by a loose upper bound of 3 s per script.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "at most 3 s for every script of the run"
+      },
+      {
+        "sentence": "The sloppy test for the 'locked' script only waits for the model to be asked and then runs another script. It never checks the unwritable file, the failure note or the absence of a report. The looseness is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a script run after it is still filed"
+      },
+      {
+        "sentence": "The doc says the stand-in holds a slow answer only while a watching test asks it to, but the doc does not mention the many other stand-in marks and tests that rely on them (e.g. 60 pre-judged scripts, sixty-script search limit). The test about 'scripts already judged do not use up the search answer' is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "scripts already judged do not use up the search answer"
+      },
+      {
+        "sentence": "Doc says a judging that succeeds replaces the whole object so an earlier attempt is gone. The test checks only that attempt is undefined after the slow run, not the replacement after a failure.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a judging that succeeds replaces the whole object, so an earlier `attempt` is gone"
+      },
+      {
+        "sentence": "Doc says the test starts the app by naming it in the servers, and the Run-without-node.json test has a weak check: status 200 only. It does not check that the Run did anything.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "r.status === 200 && !(r.body && r.body.code === 'app-not-served')"
+      }
+    ]
   }
 }

@@ -961,167 +961,149 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "95a5fa310a0b7f89276520e46c7071befb2fca6845f8b1a76c15118379c5f987",
+    "hash": "235c4dbea958b178963543ea48ed675ed907f67b9f45f67e3692ea7423ad1d08",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797658158341,
-      "executionTime": 64026,
-      "tokensIn": 31056,
-      "tokensOut": 3303
+      "startTime": 1797697846643,
+      "executionTime": 36435,
+      "tokensIn": 31002,
+      "tokensOut": 2371
     },
     "gaps": [
       {
-        "sentence": "The doc says factOf never builds exposed and leaves it to the classifier, but the script builds exposed from the exposed table and tests check it.",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "exposed: exposedOf(db, script),"
+        "sentence": "Doc says exposed is never built in factOf, but the script builds it from the exposed table and tests check it",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "(exposed is written by the classifier, never built here"
       },
       {
-        "sentence": "The writeRecord section names gaps as the third root, which contradicts the cognitive section, the script and the tests.",
-        "severity": 0.7,
-        "confidence": 0.9,
+        "sentence": "Doc says writeRecord writes spec, fact and gaps as the three roots; the script, tests and a later doc section use cognitive, so the doc contradicts itself",
+        "severity": 0.6,
+        "confidence": 0.8,
         "quote": "It writes spec, fact and gaps as the three roots of the script's test json"
       },
       {
-        "sentence": "The doc says writeRecord leaves any other root as it is, but scriptJson validation refuses foreign roots and the test confirms the refusal.",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "It leaves any other root of the file as it is."
-      },
-      {
-        "sentence": "The doc says left counts only the reClassify-flagged scripts, but writeAll also counts scripts with a stale or missing exposed hash and scripts spelled otherwise on disc.",
+        "sentence": "Doc says writeAll leaves out only deleted and reClassify scripts; the script also leaves out scripts with stale or missing exposed rows (exposedStale), which counts toward left. Tested but not documented.",
         "severity": 0.6,
         "confidence": 0.8,
         "quote": "if (exposedStale(db, row.name, own ? own.hash : '')) { told.left += 1; return; }"
       },
       {
-        "sentence": "The exported mergeText is neither documented nor tested directly.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "mergeText: mergeText, recordFile: recordFile"
-      },
-      {
-        "sentence": "The exported recordFile is neither documented nor tested.",
+        "sentence": "Doc says the module has two functions, but it exports six (specOf, mergeText, recordFile, writeAll, ...). mergeText and recordFile are undocumented, and have no direct tests",
         "severity": 0.5,
         "confidence": 0.8,
-        "quote": "function recordFile(run, script) {"
-      },
-      {
-        "sentence": "writeAll's told.refused counter is undocumented and its error path is never provoked by a test.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "catch (e) { told.refused = (told.refused || 0) + 1; }"
-      },
-      {
-        "sentence": "writeAll skips scripts whose on-disc spelling differs; this is undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "if (spelledOtherwise(run, row.name)) { told.left += 1; return; }"
-      },
-      {
-        "sentence": "factOf excludes suites under cognitive/job json; this filter is undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "const NOT_COGNITIVE = \"NOT (suite LIKE '%.json' AND"
-      },
-      {
-        "sentence": "specOf ignores headings inside fenced code; this is undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "if (/^```/.test(line)) { fenced = !fenced; return; }"
-      },
-      {
-        "sentence": "The writeRecord part specMake, applied only when the held spec is invalid, is undocumented as a writeRecord part.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "else if (given.specMake && !specStands(held.spec)) held.spec = given.specMake;"
-      },
-      {
-        "sentence": "factOf adds non-json suites from the suite table that have no current tests; this is undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "Object.keys(hashes).filter(function (s) { return s !== own && !seen[s] && s.slice(-5) !== '.json'; })"
-      },
-      {
-        "sentence": "Facts list tests that are absent from the test file.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "\"title\": \"it leaves no process behind\""
-      },
-      {
-        "sentence": "The key-presence test omits exposed, so the factOf shape is sloppily checked; this is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "['scriptFile', 'reds', 'browser', 'node', 'requires', 'requiredBy', 'testFile', 'tests', 'generalTests'].every"
-      },
-      {
-        "sentence": "No test calls factOf, specOf, writeAll or writeRecord with garbage arguments such as a null db, a non-string script or a bad dbFile.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "function factOf(db, script, run) {"
-      },
-      {
-        "sentence": "Segments drop parenthesised text and titles drop backticks; neither behaviour is documented or tested.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": ".replace(/\\([^)]*\\)/g, ' ')"
-      },
-      {
-        "sentence": "The fallback segments and titles 'doc', 'untitled' and 'part' are undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "title: label(heads[0].text) || 'untitled'"
-      },
-      {
-        "sentence": "The doc says the module has two functions, but it exports six.",
-        "severity": 0.4,
-        "confidence": 0.7,
         "quote": "cw names the module and its two functions"
       },
       {
-        "sentence": "The title-cut test only checks <=64 bytes and length >40, not the exact cut or trimming; this sloppiness is undocumented.",
-        "severity": 0.3,
+        "sentence": "Doc says factOf's fact has nine keys and omits exposed, which the script returns",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "scriptFile, reds, browser, node, requires, requiredBy, testFile, tests and generalTests"
+      },
+      {
+        "sentence": "Doc says left counts only the flagged ones, but spelledOtherwise and stale-exposed scripts are counted too",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "`left` counts the flagged ones"
+      },
+      {
+        "sentence": "recordFile is exported but has no doc line and no direct test",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "recordFile: recordFile }"
+      },
+      {
+        "sentence": "The refused count (told.refused) is returned by writeAll when writeRecord throws, but is undocumented and untested; the answer is documented as only {written, left}",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "told.refused = (told.refused || 0) + 1;"
+      },
+      {
+        "sentence": "mergeText is exported and reachable but is undocumented and not tested directly. Its specMake logic is only covered indirectly.",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "Buffer.byteLength(last.title) <= 64 && last.title.length > 40"
+        "quote": "function mergeText(was, parts) {"
       },
       {
-        "sentence": "specFor answers null when the generated spec is invalid; this is undocumented and untested.",
-        "severity": 0.3,
+        "sentence": "The spelledOtherwise case-mismatch guard (a script spelled differently on disc) is undocumented in writeAll and untested; only the dependency filter is partly tested",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "catch (e) { return null; }"
+        "quote": "if (spelledOtherwise(run, row.name)) { told.left += 1; return; }"
       },
       {
-        "sentence": "The catch paths of exposedOf and exposedStale are never provoked.",
-        "severity": 0.3,
+        "sentence": "The NOT_COGNITIVE filter that excludes cognitive job json suites from testicle rows is undocumented and untested",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "catch (e) { return []; }"
+        "quote": "const NOT_COGNITIVE = \"NOT (suite LIKE '%.json'"
       },
       {
-        "sentence": "Dead or redundant code: specOf recomputes the folder segment it already holds in folder; the doc does not mark it for removal.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "segment: letters(path.posix.basename(path.posix.dirname(String(script)))).slice(0, 32)"
+        "sentence": "Suites known only from the suite table (without current tests), excluding .json, are listed as general tests with empty tests. This is undocumented and untested.",
+        "severity": 0.35,
+        "confidence": 0.6,
+        "quote": "s.slice(-5) !== '.json'; }).forEach(function (s) { seen[s] = []; general.push(s); });"
       },
       {
-        "sentence": "The atomic tmp-file-and-rename write is undocumented and untested.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "const tmp = file + '.' + process.pid + '.tmp';"
+        "sentence": "Code fences in markdown are skipped by headingsOf, CRLF is normalised, parenthetical text is stripped in firstWords; none are documented or tested",
+        "severity": 0.35,
+        "confidence": 0.6,
+        "quote": "if (/^```/.test(line)) { fenced = !fenced; return; }"
       },
       {
-        "sentence": "The browser and node flags of a script with no script row default to true; this is untested and undocumented.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "|| { hash: '', browserOnly: 0, nodeOnly: 0 }"
+        "sentence": "No test calls functions with garbage arguments (null parts, non-string markdown, a db without tables, a corrupt existing JSON record); mergeText silently resets bad JSON and non-object roots, undocumented",
+        "severity": 0.45,
+        "confidence": 0.6,
+        "quote": "try { held = JSON.parse(was); } catch (e) { held = {}; }"
       },
       {
-        "sentence": "The fact that the root segment is cut to 32 letters is undocumented and untested.",
-        "severity": 0.2,
+        "sentence": "Deleted suites (deleted = 0 filter) and the severity of nonexistent files (sizeOf returns 0) are undocumented and untested",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "letters(folder).slice(0, 32)"
+        "quote": "try { return fs.statSync(path.join(run, file)).size; } catch (e) { return 0; }"
+      },
+      {
+        "sentence": "Doc's 'its title the last folder' for the no-heading case conflicts with the 'title the first heading' sentence. The paragraph placeholder 'nothing written yet' and the 'part'/'untitled' fallbacks are undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const NOTHING = 'nothing written yet';"
+      },
+      {
+        "sentence": "Doc claims mutations the tests must catch (a valid spec overwritten, etc.), but the suffix-letter test only checks a and b; the 30-char segment cap and the 32-char root cap are untested. The unusual n>26 letter overflow is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "segment = base + String.fromCharCode(96 + n)"
+      },
+      {
+        "sentence": "The doc says the prefill of the spec by publishdata 'is not in this item', yet specOf and the specMake prefill are now documented and tested; the stale statement is contradictory",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "The prefill of the spec by publishdata is not in this item."
+      },
+      {
+        "sentence": "Test for 'writeAll run again' leans on shared state W1 and test ordering; tests depend on earlier ones and return false when state is missing, which is sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!W1.told) return false;"
+      },
+      {
+        "sentence": "The doc states that writeRecord reports no result; the script returns {written} which is undocumented, and the atomic tmp+rename write is undocumented and untested",
+        "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "fs.renameSync(tmp, file);"
+      },
+      {
+        "sentence": "The documentation says the Andy-quoted fixture claims 'FACT and GAPS' are valid and the old foreign-root test was replaced, but the test still plants documentationJudged only as a refusal; GAPS fixture naming is stale in doc",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "The fixtures `FACT` and `GAPS` are now whole, valid parts."
+      },
+      {
+        "sentence": "The root segment in specFor is derived twice (folder duplicated in specOf); specFor returns null when invalid, and an invalid spec silently drops specMake. This is undocumented, and the reachable dead branch of the 'folder' variable is duplicated code.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const root = { segment: letters(path.posix.basename(path.posix.dirname(String(script)))).slice(0, 32)"
       }
     ]
   }

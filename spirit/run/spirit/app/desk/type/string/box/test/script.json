@@ -709,5 +709,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "d53db5cbd7db8d0203fcdae833b213fe50b42202a646d0710fc0f50861975f68",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696470713,
+      "executionTime": 28146,
+      "tokensIn": 10197,
+      "tokensOut": 1439
+    },
+    "gaps": [
+      {
+        "sentence": "Doc does not mention MAX_BYTES as an exposed member, nor its default fallback of 22528 bytes; no test checks the value against limits PAYLOAD_MAX.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return at && typeof at.PAYLOAD_MAX === 'number' ? at.PAYLOAD_MAX : 22528;"
+      },
+      {
+        "sentence": "defaultValue is exposed and returns '' but is not documented specifically nor tested in this test file (only by a general test elsewhere).",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return ''; },"
+      },
+      {
+        "sentence": "ruleDescription is exposed but its returned text is not documented nor tested here; the text says 'node's payload limit' without the number.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { return 'a box: any text, empty too, at most the node\\'s payload limit'; },"
+      },
+      {
+        "sentence": "Limit is measured in UTF-8 bytes, not characters; the tests only use ASCII, so multibyte boundary is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (bytes(v) > T.MAX_BYTES) no('a box is at most ' + T.MAX_BYTES + ' bytes');"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin: only 5 and null are tried; undefined, objects, arrays, booleans, and Buffers are not tested, and error messages are not checked (only instanceof Error), so the two error paths are not told apart.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return [\"a\".repeat(T.MAX_BYTES + 1), 5, null].every(throws) || false;"
+      },
+      {
+        "sentence": "MAX_BYTES is computed once at load via limit(); if spirit/limits loads asynchronously (promise), L is null at that time and MAX_BYTES stays 22528 forever, so the limit may not follow the node's payload limit. Doc claims 'at most the node's payload limit' with no test of it.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "MAX_BYTES: limit(),"
+      },
+      {
+        "sentence": "Several throw cases are bundled into one test, so a failure doesn't show which input failed; sloppy testing is undocumented. Likewise the valid cases are lumped together.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "[\"a\".repeat(T.MAX_BYTES + 1), 5, null].every(throws)"
+      },
+      {
+        "sentence": "Doc says the test is `./script.js` and defers to typeRules for the type-file contract, but those general tests (e.g. isValid throws for null/undefined, defaultValue valid, ruleDescription 1–128 bytes) are not listed as covering this script; undefined is never tested here.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`."
+      },
+      {
+        "sentence": "Doc does not mention the dependency on spirit/limits/script.js (requireScript, sync or promise) nor the browser/node dual export behavior; the promise branch is dead/untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (askedL && typeof askedL.then === 'function') askedL.then(function (m) { L = m; }, function () {  }); else L = askedL;"
+      },
+      {
+        "sentence": "Facts list tests like 'it leaves nothing new in the run folder' and others that run against this script but are not in the test file or the doc; mismatch between facts and test file.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The limit() function is called only once; the dynamic function is effectively reachable only at load. The doc claims 'at most the node's payload limit' without noting that the limit is fixed at load time.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "function limit() {"
+      },
+      {
+        "sentence": "Test 'exists and loads' only checks the type is an object, not that it has the exposed functions.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (!!T && typeof T === 'object') || false;"
+      }
+    ]
   }
 }

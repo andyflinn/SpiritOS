@@ -659,119 +659,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b17ae7cbaa1744eb6db533bb5d68ee9556344ebaedd40cb6846116578726af68",
+    "hash": "07a23a499b8961e15bc9bcd4eeee143c8523ab52483d4663e83036eeb2fa3bd5",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797325396098,
-      "executionTime": 29818,
-      "tokensIn": 8903,
-      "tokensOut": 1809
+      "startTime": 1797696832679,
+      "executionTime": 35156,
+      "tokensIn": 16149,
+      "tokensOut": 2102
     },
     "gaps": [
       {
-        "sentence": "Cherry-pick and revert in-progress states are ended by the script, but the doc only mentions rebase and merge, and no test covers them",
+        "sentence": "The doc says nothing about cherry-pick or revert in progress being ended; the script handles both and no test exercises them",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "{ path: 'CHERRY_PICK_HEAD', abort: ['cherry-pick', '--abort'], name: 'a cherry-pick' }"
+        "quote": "{ path: 'CHERRY_PICK_HEAD', abort: ['cherry-pick', '--abort'], name: 'a cherry-pick' },"
       },
       {
-        "sentence": "The fetch failure path (no origin) is neither documented nor tested",
+        "sentence": "Branch checkout from a named non-master branch (head !== BRANCH) is neither documented nor tested, including its failure reason",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "did.push('the clone went from ' + head + ' to ' + BRANCH);"
+      },
+      {
+        "sentence": "Failure paths (commit failure, fetch failure, push failure, checkout failure) return ok:false with reasons but are not tested or documented; the doc claims only for no repo",
         "severity": 0.6,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "reason: 'fetch failed: ' + out(fetched)"
       },
       {
-        "sentence": "The push failure path ('the push did not go through') is neither documented nor tested",
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are absent from the test file, so facts and test file do not match, and the doc does not mention them",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"it leaves no process behind\""
+      },
+      {
+        "sentence": "The stash/pop path for a detached HEAD (uncommitted work kept through checkout, with conflict fallback to --theirs/reset/drop) is neither documented nor tested; the detached test has no uncommitted work",
         "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "git(['stash', 'push', '-u', '-m', label], repo);"
+      },
+      {
+        "sentence": "The doc says the sync pushes; the push goes through spirit/git/push whose failure ('the push did not go through') is never provoked by tests",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "reason: 'the push did not go through: '"
       },
       {
-        "sentence": "Branch checkout failures (detached HEAD cannot go back to master, or the clone is on another branch) are undocumented and untested",
+        "sentence": "The CLI mode accepts JSON args via argv[2] (with a fallback to {} on parse error and repo default) and exit codes; the doc only mentions running with no argument, and the argument path and failure exit code (1) are untested",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "the detached HEAD could not go back to ' + BRANCH"
+        "quote": "const args = (function () { try { return JSON.parse(process.argv[2] || '{}'); } catch (e) { return {}; } })();"
       },
       {
-        "sentence": "A clone on a different named branch being switched to master is not documented or tested; only detached HEAD is",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "did.push('the clone went from ' + head + ' to ' + BRANCH)"
-      },
-      {
-        "sentence": "The stash/pop logic for uncommitted changes on a detached HEAD, including the fallback that takes --theirs and drops the stash, is undocumented and untested. The test commits before the run, so nothing is stashed.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "git(['checkout', '--theirs', '--', '.'], repo); git(['reset', '-q'], repo); git(['stash', 'drop', '--quiet'], repo);"
-      },
-      {
-        "sentence": "The 'am' (rebase-apply) abort path and its fallback are not documented, and no test provokes an am session",
+        "sentence": "The doc says a rebase or merge in progress is ended; the 'am' (rebase-apply) abort path with fallback `also` is untested and undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "{ path: 'rebase-apply', abort: ['am', '--abort'], also: ['rebase', '--abort'], name: 'a rebase or am' }"
+        "quote": "{ path: 'rebase-apply', abort: ['am', '--abort'], also: ['rebase', '--abort'], name: 'a rebase or am' },"
       },
       {
-        "sentence": "The commit failure path is undocumented and untested",
+        "sentence": "The `did` report array is returned (and printed) but the doc does not specify it, and only the clash message is checked; messages like 'nothing to push' and commit counts are untested",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "the changes could not be committed:"
+        "quote": "did.push(ahead + ' commit' + (ahead === '1' ? '' : 's') + ' pushed');"
       },
       {
-        "sentence": "The CLI JSON argument parsing, which swallows parse errors, and the failure exit code 1 are undocumented and untested. The spec says only 'run with no argument'.",
+        "sentence": "No test calls pullorigin with garbage arguments (non-object, number, non-string repo); only undefined, {}, empty string and a non-clone folder are tried, so a non-string repo is not covered",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "try { return JSON.parse(process.argv[2] || '{}'); } catch (e) { return {}; }"
-      },
-      {
-        "sentence": "The doc says the answer 'says so' for the clash, but the test only matches a regex. The doc does not name the 'did' list as part of the result, and the doc says only { ok, reason }.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "its answer says so"
-      },
-      {
-        "sentence": "The doc says 'nothing in progress' for the end state, but atFront checks only rebase-merge, rebase-apply and MERGE_HEAD, not cherry-pick or revert. The check is sloppy and the sloppiness is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "['rebase-merge', 'rebase-apply', 'MERGE_HEAD']"
-      },
-      {
-        "sentence": "There is no garbage-argument test with non-object or wrong-type values, such as a number or a non-string repo. Only undefined, {}, '' and a non-clone folder are tried.",
-        "severity": 0.4,
-        "confidence": 0.4,
         "quote": "for (const a of [undefined, {}, { repo: '' }, { repo: tmp }])"
       },
       {
-        "sentence": "The detached HEAD test does not cover the case where HEAD is already an ancestor of master, where no branch is made. The spec says only that its own commit is kept on a branch.",
+        "sentence": "The doc says the run-with-no-argument case is 'from a folder that is no repo', but the test copies the tree into a world clone and runs in a folder inside that clone, so the claim does not match the test; the test is also rated sloppy (severity 0.2) and copies the whole tracked tree",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "cwd: path.join(w.clone, 'spirit', 'run')"
+      },
+      {
+        "sentence": "The doc says the branch is named pullorigin-<time>; the stamp format (UTC with dashes, seconds resolution) is undocumented, and same-second collisions make the branch creation fail ('(none: the branch could not be made)') without a test or doc",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "(b || '(none: the branch could not be made)')"
+      },
+      {
+        "sentence": "The clash test only covers origin-deleted, not rebase failures in general; the fallback hard reset to origin is lossy if keepOnBranch fails, a risk not documented and not tested",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "git(['reset', '-q', '--hard', 'origin/' + BRANCH], repo);"
+      },
+      {
+        "sentence": "The doc 'its owner's line wins' hides the `-X theirs` rebase semantic and the BRANCH constant 'master' being hardcoded; neither a repo with a different default branch nor a missing origin is tested or documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "git(['rebase', '--quiet', '-X', 'theirs', 'origin/' + BRANCH], repo)"
+      },
+      {
+        "sentence": "The detached HEAD branch where HEAD is already an ancestor of master (no keep-branch) is untested and the doc does not state it",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "if (!onMaster) { const b = keepOnBranch(repo, 'HEAD');"
       },
       {
-        "sentence": "The doc does not mention the hard-coded master branch, the 60-second git timeout, or the 'nothing to push' result and 'N commits pushed' messages. The 'did' messages are untested except for the kept-branch one.",
+        "sentence": "Test for 'nothing of its own' checks only origin head unchanged, not that no commit was made locally; the 'no commit' claim is weakly verified",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "did.push('nothing to push')"
+        "quote": "return (!!r && r.ok === true && w.originHead() === was && w.atFront()) || false;"
       },
       {
-        "sentence": "The test for running with no argument depends on copying the real tree and checks only the ok line. The failure output and the exit code are untested, and the sloppiness is undocumented.",
+        "sentence": "The 'in progress' tests check atFront with only rebase-merge/rebase-apply/MERGE_HEAD, ignoring CHERRY_PICK_HEAD and REVERT_HEAD, so the 'nothing in progress' definition is only partly verified",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "/^pullorigin: ok/.test(r.stdout || '')"
-      },
-      {
-        "sentence": "The doc says its test is './pullorigin.js' and that the clones are made in the temp folder. The test file path and the engine location are not stated; the script lives in app/pullorigin/engine.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "Its test is `./pullorigin.js`"
-      },
-      {
-        "sentence": "The pullorigin-<time> branch name uses a stamp. A name collision when two runs happen in the same second makes the branch creation fail, which is handled as '(none)'. This is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "(b || '(none: the branch could not be made)')"
+        "quote": "['rebase-merge', 'rebase-apply', 'MERGE_HEAD']"
       }
     ]
   }

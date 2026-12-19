@@ -705,5 +705,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "447f57150910884c96797311d13d5b216c73167edd0209d36a518c035d5ce9dd",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797697056803,
+      "executionTime": 37760,
+      "tokensIn": 12903,
+      "tokensOut": 2452
+    },
+    "gaps": [
+      {
+        "sentence": "No test calls the verbs with garbage arguments, such as a missing key, a non-string key, a non-boolean active, a non-string label or icon, or a null body. Only an unknown key is tried.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "{ key: 'spirit.app.zznosuchapp', label: 'Zz' }"
+      },
+      {
+        "sentence": "The facts list tests that the test file never defines: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', and 'no test sleeps on a fixed timer…'. Neither the spec nor the test file mentions them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The relay test only compares the key names of the answers. It never shows that a relay handler works or that it is a function. The spec says 'the same answers' on a relay.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "same(Object.keys(got).sort(), node)"
+      },
+      {
+        "sentence": "The icon not-an-app test accepts any 4xx status. The spec only says 'refused', so the status is undocumented and loosely tested, unlike the label and active tests that require 404.",
+        "severity": 0.35,
+        "confidence": 0.55,
+        "quote": "r.status >= 400 && r.status < 500 && !!r.body && r.body.ok !== true"
+      },
+      {
+        "sentence": "The spec says each answer is judged against its own description, spirit/app/<verb>.json. No test reads those json files or checks the request and reply types, so the claim is not verified.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "against the verb's own description, `spirit/app/<verb>.json`"
+      },
+      {
+        "sentence": "The spec says the app is left as active as it was found, but only a test.after hook does this and it is not a test. Label and icon changes are not restored on failure, although the node is shared.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the app is left as active as it was found, the node being shared"
+      },
+      {
+        "sentence": "The active test checks node.json only for the 'on' state. The 'off' state is checked only through the search row, not in the file. The spec says the switch happens in node.json.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "!!onFile && onFile.active === true &&"
+      },
+      {
+        "sentence": "The q search test only passes the exact label of an app. It does not test q that matches nothing, partial matches, ranking beyond first place, or the `more` flag (only its type is checked). Pagination and limits are undocumented.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "typeof r.body.more === 'boolean'"
+      },
+      {
+        "sentence": "Test 'the provided node is up' is a setup step that the spec does not document.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "test.run('the provided node is up'"
+      },
+      {
+        "sentence": "The verbs tests use a Proxy stub for the node. No test shows that each handler reaches the matching apps.search, apps.active, apps.label or apps.icon call. This is only exercised through the live node, and the label and icon wiring is not checked individually.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "node.proxyVerb(function (b) { return apps.label(b); })"
+      },
+      {
+        "sentence": "The 409 and 'active' tests depend on W.plain and W.intrinsic existing. When no such app exists the tests simply fail or return false instead of covering the behaviour. This dependency is not documented.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "if (!W.intrinsic) return false;"
+      },
+      {
+        "sentence": "Empty, whitespace-only, and overlong labels and icons are not tested. Only '' and one sample value are tried. The spec does not define these cases.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "label: 'Zz Quokka'"
+      },
+      {
+        "sentence": "The facts list many requires (client, grant, search and others) for a script that requires nothing. The spec does not explain this, and the facts probably come from the test.",
+        "severity": 0.15,
+        "confidence": 0.2,
+        "quote": "module.exports = { verbs: verbs };"
+      }
+    ]
   }
 }

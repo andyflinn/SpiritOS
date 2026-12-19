@@ -1193,161 +1193,143 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "bdb8c0c4ae08dff33d49ed4a9141303252e0570984560afd98ed4d7d40bb3680",
+    "hash": "5d8dba46b5d617d12315b1315687e70f6d671d6a71e0619e03bd82cedcdaf0f7",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797325080511,
-      "executionTime": 55206,
-      "tokensIn": 26246,
-      "tokensOut": 2077
+      "startTime": 1797696726150,
+      "executionTime": 34973,
+      "tokensIn": 39827,
+      "tokensOut": 2238
     },
     "gaps": [
       {
-        "sentence": "Doc says the branch folder holds api.js and data.js; the test checks script.js and client/script.js",
+        "sentence": "The publish/news mechanism (ownNews 'spirit.app' 'apps', job-updated watcher) is entirely undocumented and untested.",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "which holds what every core branch holds: `api.js`, `AGENTS.md`, `data.js`, `search.json`."
-      },
-      {
-        "sentence": "Doc says search does not find the editor on words that fit nothing; the test asserts it still lists it, because words only rank",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "and not on words that fit nothing"
-      },
-      {
-        "sentence": "Doc says intrinsic apps are always active, but intrinsic apps with a server are off by default and toggleable. This is tested but not documented",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "active: (i.intrinsic === true && facts.server !== true) || s.active === true"
-      },
-      {
-        "sentence": "Row fields nodeMount, nodeRemote, cgi, shellMount (with runArguments) and branch are tested but undocumented",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "shellMount: facts.face === true && facts.runArguments !== true,"
-      },
-      {
-        "sentence": "Doc says there is one verb, app.search; the script and test expose four verbs: search, active, label and icon",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "One verb, `app.search`, one optional search string, no filters"
-      },
-      {
-        "sentence": "Doc says text's manifest has identity.icon and identity.label; the manifest is flat (icon, label)",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "`spirit/app/text/manifest.json` has `identity.icon` and `identity.label`"
-      },
-      {
-        "sentence": "Nested app keys for active, label and icon are tested but undocumented",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "active takes the key of a nested app"
-      },
-      {
-        "sentence": "Empty label or icon falls back to the manifest values, and an empty icon is deleted; this is untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "if (state.icon === '') delete state.icon;"
-      },
-      {
-        "sentence": "The 404 not-found code is never checked; tests only assert status !== 200",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "return r.status !== 200 || false;"
-      },
-      {
-        "sentence": "The intrinsic refusal code 'app-intrinsic' and status 409 are not asserted; the test only checks for a non-empty code",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "typeof refused.body.code === 'string' && refused.body.code !== ''"
-      },
-      {
-        "sentence": "Doc says intrinsic is read from <name>.json identity.intrinsic; the script reads manifest facts",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "An app whose `<name>.json` says `identity.intrinsic` true is always active"
-      },
-      {
-        "sentence": "Doc references G43.21 lines 'below' that do not exist in the doc",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "the two G43.21 lines below."
-      },
-      {
-        "sentence": "The app list following the tree via job-updated publish (ownNews) is undocumented, and the publish path is not directly tested",
-        "severity": 0.5,
         "confidence": 0.7,
         "quote": "o.jobs.ownNews('spirit.app', 'apps', { apps: table() });"
       },
       {
-        "sentence": "The followApp hook call after write is undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.7,
+        "sentence": "Doc says the first activate copies from <name>.json, identity.icon/label; the script and tests use a flat manifest.json read via appFacts. The doc describes old format.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "`spirit/app/text/manifest.json` has `identity.icon` and `identity.label`"
+      },
+      {
+        "sentence": "Intrinsic apps with a server (G43.21 path): the script makes them active only by press (server !== true), and the doc says an intrinsic app is always active. Doc does not mention this exception, though tests cover it.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "active: (i.intrinsic === true && facts.server !== true) || s.active === true"
+      },
+      {
+        "sentence": "Doc states that active 'starts or stops the app's server' via writes, but the script only calls o.jobs.followApp; that is not tested at all. The hand-edit claim is likewise untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "if (o.jobs && typeof o.jobs.followApp === 'function') o.jobs.followApp(o.rootDir, dir);"
       },
       {
-        "sentence": "No garbage arguments are tested (non-string key, non-boolean active, non-object body); 'active' as a string coerces silently to false",
+        "sentence": "The job-updated listener (isManifest, isAppPart) that republishes is reachable, undocumented and untested; the try/catch swallows errors silently.",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.6,
+        "quote": "if (!isManifest(p) && !isAppPart(p) && !(tree().file(p) || {}).app) return;"
+      },
+      {
+        "sentence": "Empty label/icon resets to the app's own value (and icon deleted when empty) is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (state.label === '') state.label = String(own.label || baseOf(dir));"
+      },
+      {
+        "sentence": "There is no test with garbage arguments (non-string key, null body, non-boolean active, array q, huge q); only strings are tried.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const key = String((body && body.key) || '');"
+      },
+      {
+        "sentence": "The test file contains tests absent from the doc: the testicle manifest, nested app keys, runArguments and tile, intrinsic-with-server and cgi checks. Nested-key and testicle behavior are not in the doc.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "a nested app with a long key is planted and its row comes in the app list"
+      },
+      {
+        "sentence": "Doc says 'Not asserted... the two G43.21 lines below' but no lines follow; the doc claim is dangling and stale.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "Not asserted by this test (`spirit/app/manager/script.js` does it; no test asserts it yet): the two G43.21 lines below."
+      },
+      {
+        "sentence": "The doc says the search finds 'not on words that fit nothing', but the test and the script show words only rank and nothing is cut; the doc is untrue.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "and not on words that fit nothing"
+      },
+      {
+        "sentence": "Doc says app.shell/Allow row and shell in node.json; script and tests say app.shell is gone. The doc is stale about label/icon/shell verbs and the first-activate copy of shell.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it just holds active (boolean), icon (glyph), label(string) and shell (boolean)"
+      },
+      {
+        "sentence": "Doc says intrinsic is read from <name>.json identity.intrinsic, but the script reads it from appFacts (manifest.json); the doc is outdated.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "An app whose `<name>.json` says `identity.intrinsic` true is always active"
+      },
+      {
+        "sentence": "Row fields nodeRemote, nodeMount, cgi, shellMount, branch are documented only partly (runArguments, remote, branch semantics and the 409 'app-intrinsic' refusal for intrinsic apps with no server are not described).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "nodeRemote: facts.remote !== false,"
+      },
+      {
+        "sentence": "bindVerbs retries (up to 60 times) and the exclusion of verb-named folders is untested for retry/failure; error branch is unprovoked and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (tries < 60) { const t = setTimeout(function () { bindVerbs(tries + 1); }, 1000);"
+      },
+      {
+        "sentence": "The facts list tests like 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer' and 'no process behind' that are not in the test file as test.run; the mismatch is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The doc says the list is 'read from the disk', but the script reads the fs dataset cache and a test forbids readdirSync.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "read from the disk: a second one is found"
+      },
+      {
+        "sentence": "The createApp export is not documented (the opts rootDir and jobs) and is not called directly; it is tested only through the node.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "module.exports = { createApp: createApp };"
+      },
+      {
+        "sentence": "The refusal tests for app.active only check status !== 200, not the 404 'not-found' code and message.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return r.status !== 200 || false;"
+      },
+      {
+        "sentence": "active with a non-true value (e.g. 'yes') silently means false; this is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "const on = !!(body && body.active === true);"
       },
       {
-        "sentence": "Search result truncation (ROOM / more flag) is untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "const r = bucket.serialize(null, ROOM);"
-      },
-      {
-        "sentence": "The bindVerbs retry loop on failure is unreachable by tests and undocumented",
+        "sentence": "A test that shows the search seat sorting is sloppy: 'an empty search' does not verify the ordering or the ROOM truncation (more flag).",
         "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (tries < 60) { const t = setTimeout"
-      },
-      {
-        "sentence": "Doc claims writing active starts or stops the app server; this test does not verify it",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "Writing it also starts or stops the app's server, if it has one (goal/G43.12)."
-      },
-      {
-        "sentence": "Doc says label/icon never write <name>.json; the test checks manifest.json",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "and never writes `<name>.json`."
-      },
-      {
-        "sentence": "Doc says app.icon is held the same way, but its preservation of other node.json content and its override of search results are untested",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "`app.icon` is held the same way."
-      },
-      {
-        "sentence": "Test names are not mirrored in the doc: the face-rule refusal of spirit.contact.faceable and the source-code scan tests (dataset require, no readdirSync)",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "scans no folder on disc: no readdirSync and no existsSync"
-      },
-      {
-        "sentence": "The intrinsic refusal is tested only with active false, not with active true",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "'spirit.app.active', { key: idOf('contact'), active: false }"
-      },
-      {
-        "sentence": "The test for 'the first activate copies label and icon' does not verify that it keeps a prior icon, and its icon check is only weakly asserted",
-        "severity": 0.2,
         "confidence": 0.4,
-        "quote": "typeof chosen.icon === 'string' && chosen.icon !== ''"
+        "quote": "return { status: 200, items: r.items, more: !!r.more };"
       },
       {
-        "sentence": "The 'none of the refused keys wrote anything' test checks only a few paths, not appSelector or test state",
-        "severity": 0.2,
+        "sentence": "The test 'the file to ask for is there' is weak: it only checks activeIn('agent'), and the 'plain GET' check passes on any non-200.",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "!fs.existsSync(path.join(root, 'spirit', 'run', 'spirit', 'state', 'nosuchapp'))"
+        "quote": "return (got.status !== 200 && gotText.indexOf('active') === -1) || false;"
       }
     ]
   }

@@ -898,5 +898,129 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b1258b2458cb1450af2139d0f1c63f598f201e94a5cf2dd40cde001de91737f5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696426675,
+      "executionTime": 43282,
+      "tokensIn": 28739,
+      "tokensOut": 3375
+    },
+    "gaps": [
+      {
+        "sentence": "Exposed verbs chat.reply, goal.add, item.chat, item.delete, item.rename and item.status have no test and no doc line.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "spirit.app.desk.server.chat.reply / goal.add / item.delete / item.rename / item.status"
+      },
+      {
+        "sentence": "Exposed verbs check.add, check.set and item.checks are neither documented nor tested. They are reachable through the exposed interface.",
+        "severity": 0.7,
+        "confidence": 0.75,
+        "quote": "spirit.app.desk.server.check.add / check.set / item.checks"
+      },
+      {
+        "sentence": "The doc says all item.checks verbs and their logic were removed, yet item.checks, check.add and check.set are still exposed. The doc names none of them and no test calls them.",
+        "severity": 0.8,
+        "confidence": 0.7,
+        "quote": "\"get rid of all item.checks verbs and their logic\""
+      },
+      {
+        "sentence": "The doc has no per-verb list of the exposed API. The 27 exposed functions are mostly absent from it. chat.add, item.get, items.search and item.delete are never described as verbs.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "The desk server: Andy's goals and items, their boxes, chats and checks"
+      },
+      {
+        "sentence": "The doc says verbs are refused by the argument check when served. The test only checks that the code is not no-such-verb, so the refusal itself is never verified. Only four verbs are probed with garbage, and no other verb gets garbage arguments.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "r.body.code !== 'no-such-verb'"
+      },
+      {
+        "sentence": "The doc says the seeded items carry no blocks, and that the auto-cap, box hold, phase wake, agent bubbles and claim pull were removed. No test verifies any of these claims.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "the seeded items carry no blocks"
+      },
+      {
+        "sentence": "item.box and item.chat are exposed. item.box is only touched indirectly through the version it answers. Neither has its own test or doc line.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "spirit.app.desk.server.item.box"
+      },
+      {
+        "sentence": "The doc says a delivery left unanswered drops its subscriber. The pretend node has a 'deaf' set for this, but no test ever fills it, so that path is dead test code and the claim is unverified. The doc does not mark it as untested.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "answer = { heard: true };\n        if (deaf.has(String(b.to)))"
+      },
+      {
+        "sentence": "Facts list tests that are not in the test file: leaves nothing new in the run folder, leaves no temp folder behind, leaves no process behind, and the no-fixed-timer test. These tests are undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"it leaves no process behind\""
+      },
+      {
+        "sentence": "The box-too-big test only checks that extra.max is above 0. It does not check that the write is refused, and it does not check the refusal code. The weak check is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return W.room > 0 || false;"
+      },
+      {
+        "sentence": "The doc requires the goal's row to carry the waiting count and the design state. The test only allows the field 'waiting' and never asserts it is present.",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "GOAL_FIELDS.indexOf(k) !== -1"
+      },
+      {
+        "sentence": "The tests 'a desk server starts', 'a desk of its own starts...', and 'the goal leaves design mode' are setup or vague tests. They are not described in the doc. 'the goal leaves design mode' only checks that change is truthy.",
+        "severity": 0.25,
+        "confidence": 0.45,
+        "quote": "test.run('the goal leaves design mode'"
+      },
+      {
+        "sentence": "The doc says the unsubscribe and remote verbs are served, but no test calls them with real arguments or checks their behaviour. Subscribe is covered only for since 0 or none, not with other since values.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "serves listener, subscribe, unsubscribe and remote in server mode"
+      },
+      {
+        "sentence": "The doc says a subscriber is another node's desk in client mode, with deliveries to desk.listener. The test only uses a pretend node and checks neither client mode nor the listener verb directly.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A subscriber is another node's desk in client mode"
+      },
+      {
+        "sentence": "The doc's 'what its test must try to break' lists a Go refused for an empty file list. The test only checks that his Go on an item with no files is taken. It is loosely checked, by change and ok only.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (!!go.change && go.ok !== false) || false;"
+      },
+      {
+        "sentence": "The script is a bare re-export of the engine. The test never loads it directly and only runs a spawned server. It does not check what the module exports, and the doc does not say the module only delegates.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "module.exports = spirit.requireScript('spirit/app/desk/engine/script.js');"
+      },
+      {
+        "sentence": "The doc says the rest of the behaviour is added as the test folder grows. This is an admitted partial spec. It leaves undocumented the check, chat.reply and delete functionality that is reachable.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "the rest of the module's behaviour\nis added here as its test folder grows"
+      },
+      {
+        "sentence": "The bring-back and design-complete verbs are called by a member, but the doc's refusal rules for them (not-owner or not-offered) are not tested.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "bring-back and design-complete are a member's too"
+      }
+    ]
   }
 }

@@ -681,5 +681,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "fe641e96f088eaea80a0fefd744ae126fd7041ae06c72be12a2664f2ee968b7c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797697915181,
+      "executionTime": 28945,
+      "tokensIn": 11510,
+      "tokensOut": 1316
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says start takes {suite, cwd, limitMs}, but the script also forwards args and env options, which are not documented or tested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "args: spirit.requireScript('spirit/path/script.js').startArgs(suite, o.args), cwd: o.cwd, env: o.env"
+      },
+      {
+        "sentence": "The doc does not mention the starter-dies guarantee (suite ends within five seconds when its starter node dies), which a test verifies",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "a suite whose starter dies (testicle switched off, its node gone) does not run on alone: it ends within five seconds"
+      },
+      {
+        "sentence": "No test passes garbage arguments (undefined options, non-string suite, null, bad limitMs)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const o = options || {}; const suite = String(o.suite || '');"
+      },
+      {
+        "sentence": "The doc does not mention the manifest/intrinsic check test (no verb files, no 'verbs' export)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the job is intrinsic and internal: its manifest says intrinsic, and it serves no node verb"
+      },
+      {
+        "sentence": "The doc says nothing about the starter script (STARTERS[0]) that the suite is run through, or about the path module startArgs; the real command is not 'node <suite>'",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "command: process.execPath, args: spirit.requireScript('spirit/path/script.js').startArgs(suite, o.args)"
+      },
+      {
+        "sentence": "Facts list a failing test 'it leaves no temp folder behind' (green false), which the doc does not mention",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no temp folder behind\", \"green\": false"
+      },
+      {
+        "sentence": "Falsy suite is coerced to an empty string and the behaviour is neither documented nor tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const suite = String(o.suite || '');"
+      },
+      {
+        "sentence": "The watch option passed as empty object is undocumented and untested; its meaning (watch for the starter's death) is unexplained",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "watch: {}"
+      },
+      {
+        "sentence": "The doc claims ms in done and that limit/kill leave no descendant processes; the limit test checks only the pid, not the child processes",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const gone = await until(function () { return !alive(h.pid); }, 800);"
+      },
+      {
+        "sentence": "The env and cwd forwarding are untested (env never passed in tests); the args are also never tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "env: o.env"
+      },
+      {
+        "sentence": "General tests listed in facts (no process left, run folder unchanged, no fixed-timer sleeps) do not appear in the test file and the doc does not explain where they live",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The nonexistent suite test only checks a non-zero exit code, with no error output or specific code check; sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (d.exitCode !== 0 && d.ended === 'exit') || false;"
+      },
+      {
+        "sentence": "The doc states the test's 'start' name is only a suggestion, which is vague, while the exposed function is tested as fixed",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "The `start` name and its options are this test's suggestion"
+      },
+      {
+        "sentence": "The doc does not explain that the handle includes onLine delivering lines in order, nor the output-line behaviour tested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "seen.join() === 'one,two'"
+      }
+    ]
   }
 }

@@ -1185,5 +1185,129 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e6bfaef520b30f349c159905b66f4032d1792f6bf8909f739bf1404f7cf4ead0",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696390817,
+      "executionTime": 34660,
+      "tokensIn": 27164,
+      "tokensOut": 2270
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says a startTime that is no ISO 8601 time is refused; the test and the facts use a UTC number type (spirit/type/number/UTC), and the test passes Date.UTC numbers. The doc is untrue about the script and test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a `startTime` that is no ISO 8601 time"
+      },
+      {
+        "sentence": "The 'Found while reading' section says desk.js serves item.rules.add/remove and rule.add/rule.version and the test does not assert it. The same doc later says the rule verbs are gone, so the section is stale and contradicts the doc and the test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "desk.js serves `item.rules.add` and\n`item.rules.remove`, which this file does not list"
+      },
+      {
+        "sentence": "The verbs goal.add, item.box, item.chat, item.checks, item.delete, item.get, item.rename and chat.search have little or no argument test beyond file existence. goal.add, item.delete, item.rename, item.box, item.chat and item.checks are never called with valid or invalid arguments.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "'goal.add', 'item.add', 'item.box', 'item.chat', 'item.checks', 'item.delete', 'item.get', 'item.rename'"
+      },
+      {
+        "sentence": "The doc says the script lists subscribe and unsubscribe as not its own, but the facts expose them (subscribe, unsubscribe, debug, remote, listener, replies, client, verb) on spirit.app.desk, and none of these is documented or tested here. Only the verbs table is described.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "\"spirit.app.desk.subscribe\",\n      \"spirit.app.desk.unsubscribe\""
+      },
+      {
+        "sentence": "The camelCase aliases (boxWrite, chatAdd, pressGoAll, etc.) are exposed but neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"spirit.app.desk.pressGoAll\""
+      },
+      {
+        "sentence": "check.set has no argument test (only a declared-in-W.verbs check). The doc claims the argument rules are the tightest values, which is not verified for check.set. check.add is tested only with empty words and test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "check.add and check.set are still declared, for the red Qs"
+      },
+      {
+        "sentence": "There is no garbage-argument test: no call with null, a number or an array as the whole args, and no wrong-type id. Only an extra argument and a missing or empty id are tried, on item.get.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "refusedAs('item.get', { id: 'goal/G1.1', extra: 1 }) === 'no-such-argument'"
+      },
+      {
+        "sentence": "The doc says the refusal tests for chat.reply refuse bad values, but the tests only assert !passes, not the error code or reason. A call refused for the wrong reason (for example a missing field) would still pass. This sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "!passes('chat.reply', replyWith({ mode: 'finished' }))"
+      },
+      {
+        "sentence": "The doc does not document the 2048-byte and multi-line paragraph rule for chat.add, nor the paragraph type for chat.add text. Both tests exist with no doc line. The 2049-byte refusal is never tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "chat.add takes a pasted block: two lines, a runner emoji with its joiner, 2048 bytes"
+      },
+      {
+        "sentence": "The doc says the whole-tree test and the run-folder tests exist in the facts (it leaves nothing new, no temp folder, no process, no sleeps) but the test file shows none of them. The facts and test file disagree.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The script requires spirit/app/desk/client/script.js, which creates the client, remote, listener and replies exposures. The doc says it exports { verbs } and nothing else, and does not mention this require.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "spirit.requireScript('spirit/app/desk/client/script.js');"
+      },
+      {
+        "sentence": "The doc claims 'the rule is the tightest every value the handler takes still passes', but no test verifies tightness. The tests only check a few passes and a few refusals.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "the rule\n  is the tightest every value the handler takes still passes"
+      },
+      {
+        "sentence": "The doc says the interface is judged by the test, but the test for 'each verb listed is a handler' uses a loose regex over the engine source. It could match a string in a comment, so this is sloppy and the sloppiness is not documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "\\\\ball\\\\.' + esc(v) + '\\\\s*='"
+      },
+      {
+        "sentence": "The doc says 'press.start.design takes an empty id', but the test title says 'press.start-design' with a hyphen. The test title and the verb name mismatch. The 'a goal's id passes every press verb' test also never tries a bad id for the other press verbs.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "press.start-design takes an empty id, as a start with nothing open sends"
+      },
+      {
+        "sentence": "The doc does not list the title length limit (label rule), and the test uses only 200 chars; the exact boundary is not tested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "title: 'x'.repeat(200)"
+      },
+      {
+        "sentence": "The doc says item.status tone is optional, but it does not document the other arguments (word, id). The tone value type (statusTone) is never tested with a bad value.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "passes('item.status', { id: 'goal/G1.1', word: 'w', tone: 'test' })"
+      },
+      {
+        "sentence": "The doc says the cut verbs' argument checks go, and the item.checks verb stays, but item.checks has no test or doc line beyond a mention. Required types such as deskPressAbandonAsk (in the requires) are not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "item.checks stays too (Q8, Andy: *\"whatever you want\"*)"
+      },
+      {
+        "sentence": "The doc does not mention that the move tests depend on git ls-files, which fails outside a git repo and returns false. The 'no production file names its old paths' claim is verified only by that fragile test.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "execFileSync('git', ['ls-files'"
+      }
+    ]
   }
 }

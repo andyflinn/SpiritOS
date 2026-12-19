@@ -743,5 +743,87 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "e7ea03a46bfaf69d697727d9ecc91a3a26586371ce5a02e07d25e97f716a0767",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696499426,
+      "executionTime": 26920,
+      "tokensIn": 10542,
+      "tokensOut": 1186
+    },
+    "gaps": [
+      {
+        "sentence": "ruleDescription is exposed and reachable but no test in the file calls it, and the doc's test list does not mention it",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "ruleDescription: function () { var D = baseType(); return 'empty for none, else ' + (D ? D.ruleDescription() : 'a deskId'); }"
+      },
+      {
+        "sentence": "defaultValue is exposed but is not tested in this test file (only by general tests) and the doc says nothing of what it returns",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "defaultValue: function () { return ''; }"
+      },
+      {
+        "sentence": "The fallback branch where deskId is not loaded (throws 'not loaded yet') is never provoked by a test and is not documented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (!D) no('a deskId select needs spirit.app.desk.type.string.deskId, not loaded yet');"
+      },
+      {
+        "sentence": "Asynchronous loading of the base type (promise branch) is reachable but neither tested nor documented; the doc does not mention that isValid may throw before the base type loads",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (asked && typeof asked.then === 'function') asked.then(function (m) { DESC = m; }, function () {  }); else DESC = asked;"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin: only 5 and null are tried; undefined, objects, arrays, booleans, and whitespace-only or other strings are not tested, and this is not documented as a limit",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "[\"G48\", \"goal/G48.4.1\", 5, null].every(throws)"
+      },
+      {
+        "sentence": "The rejection handler of the promise silently swallows load errors; undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function () {  }"
+      },
+      {
+        "sentence": "The throw test checks only that an Error is thrown, not the message or that it comes from the base type vs. the not-loaded path; sloppy and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc does not mention the tests listed in facts that run on this script (leaves nothing new in the run folder, no fixed timer sleeps, no temp folder, no process left behind)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "It exists and loads; isValid answers true for \"\", \"goal/G48.4\"; isValid throws an error for \"G48\", \"goal/G48.4.1\", 5, null."
+      },
+      {
+        "sentence": "The positive test uses a single non-empty valid id, so delegation to deskId is only thinly verified; the doc doesn't say so",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "[\"\", \"goal/G48.4\"].every(function (v) { return T.isValid(v) === true; })"
+      },
+      {
+        "sentence": "The doc does not mention the dependency on the deskId script and its load-order caveat",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "S0.requireScript('spirit/app/desk/type/string/deskId/script.js')"
+      },
+      {
+        "sentence": "The doc claims isValid throws for invalid values 'as deskId takes', but the doc never states that isValid throws rather than returns false, nor that the module exports via module.exports only when defined",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "else an id as spirit.app.desk.type.string.deskId takes"
+      }
+    ]
   }
 }

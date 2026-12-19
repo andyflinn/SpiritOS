@@ -686,83 +686,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "dad6160c44ab46476a58684a7907f6d5f2adb4617066c6534e919d003fd3095e",
+    "hash": "917fc61d9c6fabe3ddcac6f41470f98936bdd7e201a421fa0a95a41a950d121f",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797654273823,
-      "executionTime": 28781,
-      "tokensIn": 11051,
-      "tokensOut": 1201
+      "startTime": 1797697196213,
+      "executionTime": 28060,
+      "tokensIn": 10980,
+      "tokensOut": 1243
     },
     "gaps": [
       {
-        "sentence": "The script has no garbage-argument test: judgedHash is never called with null, undefined, numbers or objects as the script path, nor with a bogus run",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "const rel = String(script).replace(/\\\\/g, '/');"
-      },
-      {
-        "sentence": "Missing files are silently hashed as empty (sha256('')), and no test covers this and the doc does not mention it",
+        "sentence": "A missing file is silently hashed as sha256 of the empty string (fileHash catch). The spec does not document this, and no test provokes a missing script, test or spec file.",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "try { return sha256(fs.readFileSync(file)); } catch (e) { return sha256(''); }"
       },
       {
-        "sentence": "The doc does not mention that a missing file hashes as the empty string, so absent and empty files give the same hash",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "catch (e) { return sha256(''); }"
+        "sentence": "No test calls judgedHash with garbage arguments (undefined, null, numbers, objects). String(script) coerces anything, so undefined hashes as 'undefined'. Not documented.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "const rel = String(script).replace(/\\\\/g, '/');"
       },
       {
-        "sentence": "The test claiming to verify own bytes never compares the result with an independently computed hash. The test is sloppy: it only checks that rewriting the same bytes gives the same hash, and the computed 'same' is only regex-tested",
+        "sentence": "The backslash-to-slash normalization of the script path is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": ".replace(/\\\\/g, '/')"
+      },
+      {
+        "sentence": "The spec claims each file is hashed 'in that order', but the order test only swaps script and test. The spec file is never swapped, so the full order is not verified.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "the order counts: the script text and the test text swapped give another hash"
+      },
+      {
+        "sentence": "The spec says the hash is made of per-file sha256 digests joined in one more sha256, but no test computes the expected recipe independently. The 'own bytes' test only checks that the hash is stable and that a separate digest matches the hex pattern, so it is sloppy.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "first === again && /^[0-9a-f]{64}$/.test(same)"
       },
       {
-        "sentence": "The doc does not document that backslashes in the script path are normalized to forward slashes, and no test covers it",
+        "sentence": "The real-run test only checks that the hash equals the one with the real run handed in. It never shows that the real run's files are actually read; a planted run could be ignored, or both calls could hash empty files. This is not documented.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "String(script).replace(/\\\\/g, '/')"
-      },
-      {
-        "sentence": "The doc says each file is hashed whole and the three joined in one more sha256, but never says each file is first hashed individually and the hex digests concatenated. The test does not verify the exact recipe either, it never recomputes the expected hash",
-        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "sha256(files.map(function (f) { return fileHash(path.join(root, f)); }).join(''))"
+        "quote": "return (typeof a === 'string' && /^[0-9a-f]{64}$/.test(a) && a === b) || false;"
       },
       {
-        "sentence": "The doc does not mention that the test and spec paths come from spirit/path ownTestOf and ownDocOf, and no test checks it for non-standard paths",
+        "sentence": "The helper `judged` swallows exceptions and returns null, so error paths are masked. Errors thrown by judgedHash, such as an unavailable path module, are never provoked or checked.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { return M.judgedHash(rel, run); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The doc does not describe the reliance on spirit/path/script.js (ownTestOf and ownDocOf) to locate the test and doc files. It also says the test is test/script.md while the code derives the name through ownDocOf, and no test checks that mapping independently. The spec file's location is therefore assumed.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "P.ownTestOf(rel), P.ownDocOf(rel)"
+        "quote": "const files = [rel, P.ownTestOf(rel), P.ownDocOf(rel)];"
       },
       {
-        "sentence": "The spec says the hash depends on the files' order, but the swap test swaps only script and test, not the spec. The ordering claim is only partly verified",
+        "sentence": "Falsy run values such as an empty string or 0 fall back to the real run. This is undocumented and untested; the doc only says none handed means the real run.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "set(REL, t); set(TEST, s);"
-      },
-      {
-        "sentence": "The doc mentions a spec at test/script.md but the facts list unrelated checks as tests of the script (leaves no temp folder, no process, no run folder change) which the doc and test file do not show; the facts and the test file mismatch",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The default-run test uses the real run's spirit/time files and compares only two calls. It never proves that the planted run is not ignored when handed, and the real-run root is computed differently in test (8 levels) than in the script",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "const real = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..', '..');"
-      },
-      {
-        "sentence": "The script requires the root script and exposes the whole spirit tree, while the doc says nothing of the side effect or the dependency on spirit.requireScript; the 'run' argument being falsy falls back to the real run, untested for empty string",
-        "severity": 0.2,
-        "confidence": 0.2,
         "quote": "const root = run ? String(run) : REAL_RUN;"
+      },
+      {
+        "sentence": "The doc lists no tests. The listed requirements are not mapped to tests, and the general tests (no temp folder, no process left, nothing new in the run folder) are not mentioned.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## What its test must try to break"
+      },
+      {
+        "sentence": "The test title is truncated in facts, which is a mismatch with the test file's full title, and the three general tests are in facts but not in the test file.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "which the answer depends on and no other text"
       }
     ]
   }

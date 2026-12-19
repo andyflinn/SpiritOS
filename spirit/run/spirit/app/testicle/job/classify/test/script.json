@@ -684,83 +684,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b8224c8745899ff5feb6e954e899829da92b18290fb519612976252071c77246",
+    "hash": "6e053c73f124dc1b1c915d7ef82332d5d9fcb5af0d301f2749fed6859de1369e",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797445455882,
-      "executionTime": 28832,
-      "tokensIn": 11207,
-      "tokensOut": 1151
+      "startTime": 1797697614189,
+      "executionTime": 27878,
+      "tokensIn": 11208,
+      "tokensOut": 1135
     },
     "gaps": [
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that do not appear in the test file: mismatch between facts and test",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "\"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "The spec mentions only options classifier, scripts, cwd, limitMs; the script also passes through env, which is undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "env: o.env"
-      },
-      {
-        "sentence": "No test calls start with garbage arguments (no options, null, non-string scripts, undefined classifier). The script silently turns a missing classifier into an empty string and coerces scripts with String, none of it documented or tested",
+        "sentence": "The script accepts env and watch options, and passes watch: {} to JOB.run. The doc lists only classifier, scripts, cwd and limitMs. env and the fixed watch are undocumented and untested.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "args: [String(o.classifier || '')].concat((o.scripts || []).map(String))"
+        "quote": "cwd: o.cwd, env: o.env, limitMs: o.limitMs, watch: {} }"
       },
       {
-        "sentence": "The spec says the default for options is not documented: start() with no options is accepted and falls back to {}, untested and undocumented",
-        "severity": 0.35,
+        "sentence": "No test calls start with garbage arguments such as no options, undefined, a non-string classifier or non-array scripts. The script silently coerces them with String(o.classifier || '') and passes scripts through unchecked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const o = options || {}; ... String(o.classifier || '')"
+      },
+      {
+        "sentence": "The doc says the process and every process it started are gone after limit and kill. The test checks the child tree only for kill. The limit test checks only h.pid, not the descendants.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const gone = await until(function () { return !alive(h.pid); }, 800);"
+      },
+      {
+        "sentence": "The doc has no line on the tests listed in facts: no run-folder leftovers, no temp folder left behind, no process left behind, and no fixed-timer sleeps. The doc does not mention these hygiene tests, and they are not in the test file either, so facts and the test file do not match.",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "const o = options || {};"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The spec does not document the watch: {} option passed to JOB.run, nor the job name; behavior of the watch is untested",
+        "sentence": "The doc says done ends with {exitCode, ended, ms}. The tests check ms is a number only in the green case. In the limit and cancelled cases, ms and exitCode are never checked.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "watch: {}"
+        "quote": "typeof d.ms === 'number'"
       },
       {
-        "sentence": "The cwd option is documented but the test always passes cwd; the default (cwd undefined) is untested and the cwd effect is not verified",
+        "sentence": "The doc says start answers a handle at once. The test only checks that pid is a number after creation, not that the handle is returned synchronously.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "cwd: o.cwd"
+        "quote": "typeof h.pid === 'number'"
       },
       {
-        "sentence": "The test for a nonexistent classifier is sloppy: only checks non-zero exit and ended exit; the spec says 'at once' and 'never hangs', but there is no timing check and the exit code or output is not examined",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "return (d.exitCode !== 0 && d.ended === 'exit') || false;"
-      },
-      {
-        "sentence": "The spec claims the handle answers pid, kill, onLine, done, but the script returns the JOB.run handle whole; extra members are undocumented. The ms field in done is only checked for type number",
+        "sentence": "The doc claims the job is intrinsic with no node verb. The test checks the manifest and file list, but the check is loose: it only checks that J has no 'verbs' key.",
         "severity": 0.3,
         "confidence": 0.35,
-        "quote": "return JOB.run({"
+        "quote": "!('verbs' in J)"
       },
       {
-        "sentence": "The spec says 'answers a handle at once' but the test only checks pid is a number, not promptness; the limit/kill tests rely on sleeps, which is sloppy and timing-dependent",
-        "severity": 0.3,
+        "sentence": "The doc is silent that the script depends on spirit/path/script.js startArgs and STARTERS. The classifier is started via a starter file, which the test has to plant, and this is undocumented.",
+        "severity": 0.4,
         "confidence": 0.35,
-        "quote": "typeof h.pid === 'number' && d.exitCode === 0"
+        "quote": "spirit.requireScript('spirit/path/script.js').startArgs("
       },
       {
-        "sentence": "The manifest/intrinsic test claim ('intrinsic and internal') is checked only by reading manifest.json and the absence of verbs, and the spec's 'built on spirit.job.run' is not verified by any test",
-        "severity": 0.25,
+        "sentence": "The doc says a classifier that does not exist ends with a non-zero exit code. The test does not check the 'never hangs' claim except by awaiting done, and has no timeout of its own.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "built on `spirit.job.run`"
+        "quote": "a classifier that does not exist ends at once with a non-zero exit code, and never hangs the job"
       },
       {
-        "sentence": "The spec says the names are this test's suggestion, and the engine and server (requiredBy) use the job; the spec does not mention the engine/server consumers, and the engine's test of one-at-a-time is claimed but not verified here",
-        "severity": 0.2,
-        "confidence": 0.25,
-        "quote": "One thing at a time across run and classify (a classify asked during a run waits) is the engine's, with its own test"
+        "sentence": "The doc says the cancelled ended state comes from kill, but the handle's onLine, pid and kill methods and the env/cwd options are not described in detail. The cwd option is never tested apart from the default, and the env option is never tested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "cwd: o.cwd, env: o.env"
       }
     ]
   }

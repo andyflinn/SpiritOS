@@ -698,5 +698,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b6da5d0fb1e9debc6822796a74dae336272a2ba136e9095fa5b9e1d88df26d0c",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797698025820,
+      "executionTime": 30322,
+      "tokensIn": 12850,
+      "tokensOut": 1351
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never mentions the `debug` property that open() returns (read from the file when it is true, otherwise false), although a test checks it",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "debug = p.debug === true;"
+      },
+      {
+        "sentence": "The test 'debug is true when the file holds debug true...' has no line in the doc",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "debug is true when the file holds debug true, and false for a file without it"
+      },
+      {
+        "sentence": "A write failure in set is not provoked by any test and is not documented: writeFileSync may throw, for instance on a missing folder, and then held stays unchanged",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "fs.writeFileSync(file, text);"
+      },
+      {
+        "sentence": "The doc says the module 'knows no app server, database or engine', but this is checked only by a regex on the source text, which is weak, and the doc does not say so",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "!/appServer|node:sqlite|testicle\\/engine/.test(c)"
+      },
+      {
+        "sentence": "No test passes garbage to open(file): a non-string path, undefined, a directory, or an unreadable file",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const p = JSON.parse(fs.readFileSync(file, 'utf8'));"
+      },
+      {
+        "sentence": "The facts list a large require list (client, grant, peer, type files, etc.) while the script requires only fs; the doc's claim of what the module knows contradicts the facts, and the discrepancy goes unexplained",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const fs = require('fs');"
+      },
+      {
+        "sentence": "The suite-wide tests (no run-folder residue, no temp folder, no process left, no fixed timers) are in the facts but not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The refusal test does not check the error's message or that it is an Error; the doc says it is an error with `refusal`. Only the refusal code is checked",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return String((e && e.refusal) || '')"
+      },
+      {
+        "sentence": "The doc says a file with a non-object gives defaults, but a parse error resets everything while a non-boolean key only falls back for that key; the doc does not say that a JSON array or primitive yields defaults and that debug is read from it",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (p && typeof p === 'object') {"
+      },
+      {
+        "sentence": "The `changed` flag that includes labsHeld is documented, but a debug-only change or the case where an array file is read is not tested; an array JSON file is not tested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const changed = next.interactive !== held.interactive || next.scriptJson !== held.scriptJson || next.labsHeld !== held.labsHeld;"
+      },
+      {
+        "sentence": "The doc names the engine's PREFS_FILE, readPrefs etc. as what this module takes over, which cannot be verified by the test or the script; the doc says 'the names are this test's suggestion', which is vague",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "The names are this test's suggestion; the engine's `PREFS_FILE`"
+      },
+      {
+        "sentence": "The test for a copy-returning get() checks only that a mutated copy does not leak, and not for set's returned preferences or was; the doc says only get answers a copy, while set's preferences and was are copies too",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return { preferences: Object.assign({}, held), was: was, changed: changed };"
+      },
+      {
+        "sentence": "The doc says a file that is not an object gives defaults, but nothing explains that file-read booleans for a non-JSON file also reset an earlier partial read; the catch branch is partly redundant",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "} catch (e) { held = Object.assign({}, DEFAULTS); }"
+      }
+    ]
   }
 }

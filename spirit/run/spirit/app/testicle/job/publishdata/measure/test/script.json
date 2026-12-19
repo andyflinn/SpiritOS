@@ -824,5 +824,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "197bcc9fae9d2c160fda69fbddd08d44487447277070e6cc32cf7e2831c2c269",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797697785193,
+      "executionTime": 32805,
+      "tokensIn": 25229,
+      "tokensOut": 1918
+    },
+    "gaps": [
+      {
+        "sentence": "memberCost is exposed and reachable, but the doc has no section on it (members cost, perSender slope, atRest, member answer). Only the test line 'what a member costs' checks that a say is heard; the figures are never checked.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "module.exports = { measure: measure, rssOf: rssOf, memberCost: memberCost, plan: plan };"
+      },
+      {
+        "sentence": "Nothing tests the member figures (atRest, perSender, n, steps). The test never checks M.got.member.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "return { atRest: atRest, perStream: Math.max(0, Math.round(perStream)), n: MEMBERS_STEP, steps: MEMBERS_STEPS };"
+      },
+      {
+        "sentence": "The doc's answer shape for measure omits the `member` key, which the script returns, so the doc is untrue about the script.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "member: member,"
+      },
+      {
+        "sentence": "The error paths are never provoked: 'a lab node did not come up', 'the lab relay did not come up', 'no node answers', the failed invite or claim, and the inspector failure. The doc says the lab is freed 'whether it succeeds or throws', but no test makes measure throw.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (!up) { await stop(child); got.release(); throw new Error('a lab node did not come up'); }"
+      },
+      {
+        "sentence": "The doc says measure takes two lab nodes and one relay, but the script grows up to six nodes and also takes a second relay for memberCost; the doc claim is false.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "Takes two lab nodes and one lab relay from `spirit/testicle/labNodes/script.js`, and frees all three"
+      },
+      {
+        "sentence": "The doc says rounds carry `{ nodes, senders, perSender, perPeer, posts, slowest, fastest, average, refused }` but the script also adds `runtime`, which is documented only in passing and never tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "refused: refused, runtime: runtime, relay: asked ? cpuUsed / asked : 0,"
+      },
+      {
+        "sentence": "The plan test with divisor 12 and the mesh test per/(n-1) never assert the Math.floor rounding when perSender is not divisible, and plan is not called with garbage (0, negative, NaN, strings); the fallback to the default is untested. Nothing tests rssOf, measure or plan with garbage arguments such as null, a string or a negative pid.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const d = Number(divisor) > 0 ? Number(divisor) : DIVISOR;"
+      },
+      {
+        "sentence": "The doc says rssOf gives digits 'grouped as the locale groups them'. The script strips non-digits, and no test covers the Windows path or the grouping. The Windows tasklist branch and cpuOf are never tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Number(m[1].replace(/[^\\d]/g, '')) * 1024"
+      },
+      {
+        "sentence": "The doc states the node at rest is measured '30 s after its start', but the test only checks for at least 20 s, so the 30 s claim is unverified. AT_REST_MS is not asserted.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const AT_REST_MS = 30000;"
+      },
+      {
+        "sentence": "The doc says the relayed figure comes from 'both seated on it' and 'the first owns it', but no test verifies seating or invites. Only a loose check proves the figures are above 0.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "await seatInvited(a, r, b, 'b', packet);"
+      },
+      {
+        "sentence": "The doc says the crypto figure is timed on packets 'of the same size'; the script builds answerText from the first reply, which may be empty. The test only checks that crypto is above 0 and below median, which is loose.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "answerText = JSON.stringify({ v: 1, body: got.body || {} });"
+      },
+      {
+        "sentence": "The doc says nodeAtRestMB is a lab node's memory; the test bound 'below this machine's RAM' is sloppy, and nothing is documented about it. rssOf is checked within 25% of process.memoryUsage, a loose check.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "mb < require('os').totalmem() / 1048576"
+      },
+      {
+        "sentence": "The unused function max/median edge cases and the helper `slope` have no direct tests. The `stop` timeout of 6000 ms and the tries and refused counting (got.tries > 1) are never verified, so refused is checked only to lie between 0 and posts.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!got.ok || got.tries > 1) refused++;"
+      },
+      {
+        "sentence": "The doc says the whole lab is 'five minutes silent' and gives test.wholeLab as claimed; the test calls wholeLab but never verifies the claim.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "test.wholeLab();"
+      },
+      {
+        "sentence": "The doc says the lab uses 'the lab's six personal nodes' and the test's 'round N of 7' messages; neither the six-node limit nor the 'WORDS' mapping is tested. The tests only check that a stage message is heard, not that rounds are measured.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const WORDS = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' };"
+      }
+    ]
   }
 }

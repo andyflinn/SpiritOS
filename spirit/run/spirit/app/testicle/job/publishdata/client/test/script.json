@@ -749,5 +749,81 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "c896422ac20f89f02f9db47e002324c56c45f6cc01d33a5d17d334784928e8a7",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797697754483,
+      "executionTime": 29378,
+      "tokensIn": 11504,
+      "tokensOut": 1416
+    },
+    "gaps": [
+      {
+        "sentence": "The doc says the test checks that `<node>/spirit.app.testicle.job.publishdata` holds nothing, but the test only counts rows in the client's own `_store` (rowsHeld(w.B)). This is a different store, and rowsHeld returns -1 if there is no store, so the check is weakly verified.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "return rowsHeld(w.B) === 0 || false;"
+      },
+      {
+        "sentence": "The 'writes nothing' test builds a fresh world w but checks w.B. It also guards on W.B, not w.B. A job on a stream that wasn't hooked up to the client could pass vacuously, and no positive evidence shows the job reached the client.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "w.D.takeJob({ id: 'j1', module: 'spirit.app.testicle.job.publishdata', data: {}, app: { job: { state: 'done', text: 'publishdata: ok' } } }, HOME_KEY);"
+      },
+      {
+        "sentence": "The 'empty branch' test is a regex over the source text with comment stripping, not a behavioural check. It is sloppy and the doc does not say so. It also forbids any .set/.get/.watch/.del call.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "!/\\.(?:set|get|watch|del)\\(/.test(own)"
+      },
+      {
+        "sentence": "No test calls the script with garbage arguments, such as a non-function factory or a malformed given. It also never exercises the error branch when D is missing. The unavailable-D branch (window.spirit.requireScript returns a promise) is untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function') got.then("
+      },
+      {
+        "sentence": "The script's fallback paths are reachable but neither tested nor documented: the `out` parameter, the module.exports assignment, the async promise path, and the `given` argument.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (!out && typeof module !== 'undefined' && module) module.exports = OUT;"
+      },
+      {
+        "sentence": "The doc says the test must try to break a translator that keeps rows and reads at an old `.data` place. Only a source regex and a store count cover these; no test provokes them. The old .data claim has no test at all.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "A store kept in it; a translator that keeps a job's rows; its reads at an old `.data` place."
+      },
+      {
+        "sentence": "The facts list tests (run folder, temp folder, process, no fixed timer) that are not in the test file and not in the doc. The test file itself has only 5 tests, so facts and test file mismatch, and the doc does not mention these general tests.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc says 'no keep, status, watch or branch', but the test checks only for the absence of those four names on W.B. Other extra exports, such as a 'data' or 'get', are not checked. The script exposes nothing, yet the doc gives no explicit statement of that.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "['keep', 'status', 'watch', 'branch'].every(function (f) { return !(f in W.B); })"
+      },
+      {
+        "sentence": "The first and fifth tests swallow errors (catch returns false) and only check that an object exists at the path. This is weak, and the doc says nothing about the node test depending on the global spirit.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return (!!B && typeof B === 'object') || false;"
+      },
+      {
+        "sentence": "The doc says the client's job is to 'stand' at the path, but the script calls makeStore with the name 'spirit.app.testicle.job.publishdata'. The path with '.client' is derived by the loader and not verified in the script. The doc's claim about '.client' rests on the loader.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "D.makeStore(OUT, 'spirit.app.testicle.job.publishdata', function () { return {}; });"
+      }
+    ]
   }
 }

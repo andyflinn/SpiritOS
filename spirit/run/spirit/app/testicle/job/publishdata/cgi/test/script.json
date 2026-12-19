@@ -1516,119 +1516,23 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "adb8bfd76db7842aa3dee8be92deed7abefb87b63108fb680a02d1d900ed2e60",
+    "hash": "7fd31291a26dc184530023eefd649ff0fc9d35448f13fbfaf31b10caf7b779a2",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797658119324,
-      "executionTime": 37814,
-      "tokensIn": 90422,
-      "tokensOut": 2075
+      "startTime": 1797697711532,
+      "executionTime": 42501,
+      "tokensIn": 90688,
+      "tokensOut": 2187
     },
     "gaps": [
       {
-        "sentence": "Spec says the rounds come under step 3 of 4, but the script and test use step 4 of 5",
+        "sentence": "The doc says the rounds come under 'step 3 of 4'. The script has STEPS = 5 and the test checks step 4 of 5.",
         "severity": 0.5,
         "confidence": 0.8,
         "quote": "the rounds come under step 3 of 4, measuring"
-      },
-      {
-        "sentence": "Spec says the optional `--divide` and `--stall` flags are not documented in the usage line. The script accepts them and the test uses `--stall`, but the spec's usage omits `--divide` and `--stall`",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "[--asks N] [--only packets] [--out <dir>]"
-      },
-      {
-        "sentence": "Spec says the cgi calls times `write({ms, steps})`, but the script also writes `perFile`, and uses saveSoFar and rateOf for partial writes, none of it documented",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "times.write({ ms: Math.max(1, now - startedAt), steps: steps, perFile: filedPerFile })"
-      },
-      {
-        "sentence": "Spec says times are written only at the end of a finished run, but saveSoFar writes times.json mid-run as steps finish; the spec's claim is untrue, though a test covers it",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function saveSoFar(finished) {"
-      },
-      {
-        "sentence": "Script writes relayMemory.md, and limits file member cost text, in a run; the spec only mentions relayMemory.md in the dated-document list, with no description of its content, and no test checks its content",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "fs.writeFileSync(path.join(out, 'relayMemory.md'), ["
-      },
-      {
-        "sentence": "Script files per-script records (scriptRecord) to the repo for owner nodes, with refused counts and merge; the spec mentions it only in passing and no test covers the owner-key path where records ARE filed",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "text = RECORD.mergeText(was, { fact: JSON.parse("
-      },
-      {
-        "sentence": "Spec says commit is pushed through pushorigin; script uses git commit-tree and a plain git push with a retry loop (LIST_TRIES), and spirit/git/push for own commits, undocumented. Spec says `git commit --only`",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const p = git(['push', '--quiet', 'origin', sha + ':refs/heads/master'], clone);"
-      },
-      {
-        "sentence": "No test calls the script with garbage arguments (non-numeric port, negative --asks, bad --divide or --stall); and the retry exhaustion after LIST_TRIES, fetch failure and commit refusal paths are not provoked, nor documented as untested (spec only says a push refused is not tested)",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);"
-      },
-      {
-        "sentence": "The --divide flag and the debug flag behaviour are reachable through the interface but not documented nor tested (--divide)",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "const divide = Number(flag('--divide')) > 0 ? Number(flag('--divide')) : 0;"
-      },
-      {
-        "sentence": "Many full-run tests are red (28 reds in facts), including the whole run, commit, push and times.json tests; the spec does not document this sloppiness",
-        "severity": 0.7,
-        "confidence": 0.5,
-        "quote": "\"reds\": 28"
-      },
-      {
-        "sentence": "Spec says the testState is read read-only and the first step is described, but classification waiting, the stall watchdog (--stall, 5 minutes default) and TESTICLE_IDLE_MS 11 minute wait are barely documented; the idle-timeout expiry is not tested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const TESTICLE_IDLE_MS = 11 * 60 * 1000;"
-      },
-      {
-        "sentence": "Spec requires deskClient.js names no publishdata and that no agent is asked, but no test checks deskClient or any agent-name absence beyond chat.add",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "No agent starts it: `deskClient.js` names no publishdata."
-      },
-      {
-        "sentence": "Test sleeps / title list 'no test sleeps on a fixed timer', 'it leaves nothing new in the run folder' etc. appear in facts but not in the test file: mismatch between facts and test",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
-      },
-      {
-        "sentence": "Spec says README second line gives the day only, while the test and the script require day and UTC time",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "for repository commit **<commit-id>**`\n  (the run's day"
-      },
-      {
-        "sentence": "The 'ownSuites.md' and 'generalTests.md' content (own suite lines, 'none run yet') is only weakly tested; the own-suite line check only needs 2 numbers and a /test/ path",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const ownLine = function (l) { return /\\/test\\/[\\w.-]+\\.js\\b/.test(l)"
-      },
-      {
-        "sentence": "Dead/unreachable code: the `--pipe` closeRun branch and the `crashed`'s unused paths; `ownerHolds` shows `none` branches; the `if (!ending)` in end then always throws; `GENERAL_SUITE` regex duplicated; unused `LIMITS_REL` duplication. Not marked for removal",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "function closeRun(J, code, text) {\n  if (argv.indexOf('--pipe') !== -1)"
-      },
-      {
-        "sentence": "Spec says testState.md holds 'no table of the suites' and the spec requires ten scripts top table, yet the test for the top table needs more than 10 red files and is planted-only; the `redFiles().length > 10` coupling is undocumented",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "redFiles().length > 10 &&"
       }
     ]
   }

@@ -610,95 +610,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "6d67aa5c3087d0a057c639388dac26bbae3e4417c93a9a129a748e3f27962cc4",
+    "hash": "16ba06556dfaec98ca8a4005b8f709fff35a776d44f324fc058c5e81d6fed229",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446200423,
-      "executionTime": 26834,
-      "tokensIn": 9668,
-      "tokensOut": 1302
+      "startTime": 1797698376130,
+      "executionTime": 45470,
+      "tokensIn": 10893,
+      "tokensOut": 1737
     },
     "gaps": [
       {
-        "sentence": "Doc says rows are kept by numeric id as { id, label, owner }; script keeps { owner, label } keyed by owner+newline+label, with no id",
+        "sentence": "Doc says rows are kept by id as { id, label, owner }; the script keys rows by owner+newline+label and stores only { owner, label }, dropping id, as the test confirms.",
         "severity": 0.9,
-        "confidence": 0.95,
+        "confidence": 0.9,
         "quote": "V.set(b, { owner: String(r.owner), label: String(r.label) });"
       },
       {
-        "sentence": "Doc says a row with no id keeps nothing and a row naming no owner keeps none; script drops rows with no owner or no label and has no id check",
-        "severity": 0.8,
+        "sentence": "Doc says a row with no id keeps nothing; the script never checks id. It rejects rows that lack an owner or a label.",
+        "severity": 0.7,
         "confidence": 0.9,
         "quote": "if (!d || !d.row || !d.row.owner || !d.row.label) return;"
       },
       {
-        "sentence": "Doc says row(id) takes an id; script's row takes a composite owner\\nlabel key",
-        "severity": 0.7,
-        "confidence": 0.85,
-        "quote": "row: function (key) { return key != null && key !== '' ? HOME.get(ROWS + '/' + key) || null : null; }"
-      },
-      {
-        "sentence": "Doc does not mention keyOf, an exposed function that is tested",
+        "sentence": "Doc says the label is an empty string when not named; the script instead discards any row without a label.",
         "severity": 0.6,
-        "confidence": 0.85,
-        "quote": "keyOf: keyOf,"
-      },
-      {
-        "sentence": "Doc says branch is under the node that served it and that rows of different nodes are filed apart; script's branch is a plain path with no node, and the test asserts 'no node in it'. The multi-node claim is untested",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "`branch` under the node that served it. Another node's rows are filed under that node"
-      },
-      {
-        "sentence": "Doc says label is empty when not named; script rejects rows with no label, so the claim is false and untested",
-        "severity": 0.6,
-        "confidence": 0.8,
+        "confidence": 0.9,
         "quote": "label a string (empty when not named)"
       },
       {
-        "sentence": "Doc 'what its test must try to break' lists owner made up and two nodes mixed; the test has neither, and nothing tests a row with an invented owner",
-        "severity": 0.6,
-        "confidence": 0.75,
-        "quote": "An owner made up for a row that named none; a gone row kept; a row of another job taken; two nodes mixed."
+        "sentence": "Doc claims two nodes' rows are kept apart, and lists 'two nodes mixed' as a breaking case; no test sends jobs from two nodes, since every job uses the single SENDER.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "job: function (job, from) { D.takeJob(job, from || SENDER); }"
       },
       {
-        "sentence": "Doc claims 'a row changed replaces the one kept' but no test updates an existing row",
-        "severity": 0.5,
+        "sentence": "The exposed keyOf function is not documented anywhere in the doc.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "keyOf: keyOf,"
+      },
+      {
+        "sentence": "Doc says branch sits under the node that served it, and that another node's rows are filed under that node; the script uses one fixed path with no node in it, and the test asserts 'no node in it'.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "branch is the rows' whole path, spirit.bundle/ and its table, no node in it"
+      },
+      {
+        "sentence": "Doc says row(id) and that watch reports the id; the script and the test take and report the owner\\nlabel key instead.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "row: function (key) { return key != null && key !== '' ? HOME.get(ROWS + '/' + key) || null : null; }"
+      },
+      {
+        "sentence": "No test calls the reads with garbage arguments, such as watch with a non-function or row with a number or object.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v);"
+      },
+      {
+        "sentence": "The test 'keyOf names a row by its owner, a newline and its label' is not documented in the doc.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "keyOf names a row by its owner, a newline and its label"
+      },
+      {
+        "sentence": "Doc claims 'a row changed replaces the one kept', but no test sends the same row twice to check replacement.",
+        "severity": 0.4,
         "confidence": 0.7,
         "quote": "A row changed replaces the one kept"
       },
       {
-        "sentence": "No test passes garbage arguments (null job, non-string owner, non-function watch callback, job with no data); the watch non-function guard is untested",
-        "severity": 0.5,
+        "sentence": "Facts list general tests (no leftover run folder, temp folder or process) as unique tests, but these are not in the test file: a mismatch between facts and the test.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The browser fallback path (window.spirit.requireScript with promise handling) is reachable but neither documented nor directly tested.",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "if (typeof fn === 'function') fn(HOME.row(whole, ROWS), v);"
+        "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function')"
       },
       {
-        "sentence": "Doc doesn't mention tests: no-process-left, no-temp-folder and nothing-new-in-run-folder, which appear in facts but not in the test file (mismatch between facts and test)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no process behind"
+        "sentence": "Doc does not describe the rule that a row is deleted only when gone === true exactly; a truthy non-true gone stores the row instead, and this is untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (d.gone === true) V.del(b);"
       },
       {
-        "sentence": "Sloppy test: the branch test only checks prefix and length; the watch test does not check the rows after the change. The rows() test is weak, and the doc does not mention it",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "The branch test is sloppy: it checks only the prefix and length, not the exact path, and the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.6,
         "quote": "w.X.branch.indexOf(pre) === 0 && w.X.branch.length > pre.length"
       },
       {
-        "sentence": "Doc says watch gives id and row; the script passes the composite key and HOME.row(whole, ROWS)",
-        "severity": 0.4,
+        "sentence": "Doc says the owner is kept 'as the node said it', but the script converts it with String(); no test checks owner fidelity for non-string owners.",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "watch: function (fn) { return HOME.watch(ROWS, function (whole, v)"
+        "quote": "owner: String(r.owner)"
       },
       {
-        "sentence": "The test relies on order: tests share state in w, and the 'row gone' check is an implicit dependency not documented. The job's sender (from) is never checked, and other senders are never tried",
-        "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "job: function (job, from) { D.takeJob(job, from || SENDER); }"
+        "sentence": "The test file declares path, vm's RUN and the page flag, but RUN and path are unused; the world(true) page mode is never exercised, so browser behaviour is undocumented in the test.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "const RUN = spirit.runRoot;"
+      },
+      {
+        "sentence": "Tests depend on shared state w and run in order, an undocumented weakness: the later tests assert the rows hold exactly the 'friends' row.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "same(Object.keys(w.X.rows()), [K('node', 'friends')])"
+      },
+      {
+        "sentence": "Doc does not mention that rows() returns HOME.branch, an object keyed by row key.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "rows: function () { return HOME.branch(ROWS); },"
       }
     ]
   }

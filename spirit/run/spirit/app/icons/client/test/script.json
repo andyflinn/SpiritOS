@@ -773,5 +773,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "43114340ed002968c1475881b28a1fab1405c63d0c04d71a55ec29fdea69649e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696619500,
+      "executionTime": 29301,
+      "tokensIn": 13059,
+      "tokensOut": 1364
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never documents the exposed `branch` getter, which has no test either",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "get branch() { return HOME.path(ICONS); }"
+      },
+      {
+        "sentence": "The removal test is sloppy: `snap() === was || !!r2` is true whenever r2 exists, so it cannot fail, and the weakness is not documented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return snap() === was || !!r2 ? true : false;"
+      },
+      {
+        "sentence": "The doc says the test is `./data.js` and names `spirit.required.spirit.data.icons.data`, but the test file is a different one and the script exposes spirit.app.icons.client",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "Its test is `./data.js`."
+      },
+      {
+        "sentence": "The doc lists requirements for rows, row and watch but says nothing of the `branch` getter",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "answers `rows()`, `row(glyph)` and `watch(fn)`."
+      },
+      {
+        "sentence": "Keyword normalisation (String mapping of items, non-array becomes []) is not documented, and the test is weak: it passes if the row is absent or keywords is an array, never checking they equal []",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return !r2 || Array.isArray(r2.keywords) ? true : false;"
+      },
+      {
+        "sentence": "The row() lookup with an empty or garbage glyph (null, number) is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "row: function (glyph) { return glyph ? HOME.get(ICONS + '/' + glyph) || null : null; }"
+      },
+      {
+        "sentence": "Watch with a non-function callback is guarded in the script but untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (typeof fn === 'function') fn(HOME.row(whole, ICONS), v);"
+      },
+      {
+        "sentence": "Facts list tests such as 'it leaves nothing new in the run folder', 'no temp folder', 'no process behind' that are not in the test file, and the doc does not mention them; facts and test file mismatch",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says crooked publishes 'throw nothing', and the test does check this, but 'no row' (icons: {}) is not tested; only a null row is",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a list, no row, a row with no glyph"
+      },
+      {
+        "sentence": "The crooked tests compare against a snapshot `was` taken earlier, before later rows were added, so they can fail or pass wrongly; the weakness is undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return !threw && snap() === was ? true : false;"
+      },
+      {
+        "sentence": "The doc says the translator ignores a job of another module and tests only one other module name; a job with no app, or a missing job, is not tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A row on another app's job (`spirit.app.desk`) is not taken."
+      },
+      {
+        "sentence": "The doc describes the test world as a separate window but does not mention the shared mutable state between tests (order dependence on `w`, `heard`, `off`)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "let w = null;"
+      },
+      {
+        "sentence": "The doc never mentions the browser fallback path (window.spirit.requireScript, promise handling), which is reachable and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js');"
+      },
+      {
+        "sentence": "A removal with glyph but with row also present, or removed:true with a falsy glyph, is a reachable branch where removal takes priority and is not documented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (a.removed) { if (a.glyph) V.del(ICONS + '/' + String(a.glyph)); return; }"
+      }
+    ]
   }
 }

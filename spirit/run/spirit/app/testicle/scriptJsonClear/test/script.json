@@ -691,95 +691,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "34852ed3d3c764a34bd4d11583e0b8d8d9439501f91e5c9c42402e082bf8256a",
+    "hash": "5208433bb28023c766c76eb16964ef3e514135c0c0eda3d39078dc3b8c493a6d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797658222753,
-      "executionTime": 32571,
-      "tokensIn": 13136,
-      "tokensOut": 1503
+      "startTime": 1797698188655,
+      "executionTime": 31128,
+      "tokensIn": 13103,
+      "tokensOut": 1561
     },
     "gaps": [
       {
-        "sentence": "Facts list a test 'only a file named script.json in a folder named test is touched...' but the test file has a differently titled test about a .json in a test folder (test/b.json, other.json cleared); the facts and test file titles mismatch",
+        "sentence": "Facts lists a test title that differs from the test file's title: facts says 'only a file named script.json in a folder named test is touched...' while the test file says 'only a record, a .json right in a folder named test, is touched...'. The facts and test file are out of sync.",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "only a record, a .json right in a folder named test, is touched: script.json in any other folder, and a .json.bak, stay as they are"
       },
       {
-        "sentence": "The test file has a test for test/b.json (a script not called script.js) that facts do not list, a mismatch between facts and test file",
-        "severity": 0.5,
+        "sentence": "The test for fail is skipped in effect (returns false) when run as root, and chmod-based provocation only covers a write failure. The unreadable-folder path (readdir catch) and the clearOne unlink failure are never tested. The spec claims 'A folder that cannot be read is passed over', but no test verifies it.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "the record of a script not called script.js, test/b.json beside b.js, is cleared the same way"
+        "quote": "try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }"
       },
       {
-        "sentence": "No test passes garbage arguments (non-function skip/fail, non-string or null root, undefined); open with a missing skip throws on first directory; this is undocumented",
-        "severity": 0.6,
+        "sentence": "The spec says a folder that cannot be read is passed over, but no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "A folder that cannot be read is passed over."
+      },
+      {
+        "sentence": "No test calls open or clear with garbage arguments (non-function skip or fail, null root, non-string root). A missing skip or fail would throw a TypeError, undocumented.",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "function open(root, skip, fail) {"
       },
       {
-        "sentence": "The doc claims classification is by spirit/path's isTestState, but no test checks the delegation or a direct isTestState contract; the behavior is tested only through examples (e.g. nested test dirs, a folder named test containing subfolders, a file in test/sub/)",
+        "sentence": "Facts lists tests that are not in the test file ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer'). They are general tests and are not documented in the spec.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "PATH.isTestState(path.relative(root, full))"
-      },
-      {
-        "sentence": "The unreadable-folder pass-over is documented but not tested; the readdir catch is only exercised by a nonexistent root, not a permission-denied folder",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }"
-      },
-      {
-        "sentence": "The failure test is skipped, returning false, when running as root, so the error path is not provoked in every environment; the doc does not mention it. The fail path is only provoked via chmod on a delete or rewrite path, and not both",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "if (typeof process.getuid === 'function' && process.getuid() === 0) return false;"
-      },
-      {
-        "sentence": "Facts list tests not in the test file (leaves nothing new in run folder, no test sleeps on fixed timer, leaves no temp folder, leaves no process behind); they are general tests, and the doc does not mention them",
-        "severity": 0.4,
-        "confidence": 0.4,
         "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Facts list a large 'requires' list for the script (appServer, engine, etc.) that does not match the script's actual requires (fs, path, spirit/path); the doc claim of no engine is only checked by regex",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const PATH = spirit.requireScript('spirit/path/script.js');"
-      },
-      {
-        "sentence": "The doc says 'compact' output and 'exactly {\"spec\": …}', yet a spec of null is treated as a file with spec root (undefined check only) and kept as {spec:null}; this edge is neither documented nor tested",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "j.spec !== undefined ? { spec: j.spec } : null"
-      },
-      {
-        "sentence": "The no-engine test is only a regex over source text, a sloppy check that is not documented as such (it also does not catch the spirit/path require)",
+        "sentence": "The no-engine test is sloppy: it only regex-scans the source text and never checks for the spirit/path dependency. The spec does not document that this check is a textual check.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "!/appServer|node:sqlite|testicle\\/engine|child_process|execFile|spawn/.test(c)"
       },
       {
-        "sentence": "A symlinked directory or a file is not followed (Dirent.isDirectory false for symlinks); symlinks are undocumented and untested",
+        "sentence": "The spec says a file with a spec root is written back as exactly {spec}, but a spec whose value is null or an inner value of undefined is handled only implicitly. The 'j.spec !== undefined' edge (spec: null kept) is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "j.spec !== undefined ? { spec: j.spec } : null"
+      },
+      {
+        "sentence": "The test file has a test for test/b.json, a script not called script.js, which the spec mentions only in passing.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "the record of a script not called script.js, test/b.json beside b.js, is cleared the same way"
+      },
+      {
+        "sentence": "The spec says the walk delegates to spirit/path isTestState but the script's dependency is untested and unmentioned in the require/dependency claims. Facts lists a long requires list that includes none of spirit/path, so the facts are inconsistent with the script.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const PATH = spirit.requireScript('spirit/path/script.js');"
+      },
+      {
+        "sentence": "The spec says fail is told 'file, error', but the script also swallows a failure of the fail callback, and a fail that throws would abort the walk. No test or spec covers this.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "try { clearOne(full); cleared.push(full); } catch (e) { fail(full, e); }"
+      },
+      {
+        "sentence": "The spec does not state that a symlink to a folder is not followed or that a symlinked file is ignored. Dirent semantics are untested.",
         "severity": 0.3,
         "confidence": 0.3,
         "quote": "if (d.isDirectory()) {"
       },
       {
-        "sentence": "The doc refers to goal/G49.60, issue 11 and 'the engine's clearScriptJson' which are unverifiable by tests or the script, and says 'The names are this test's suggestion'",
+        "sentence": "The spec declares the names are only a suggestion and the engine's clearScriptJson is what it takes over, but there is no test of the engine integration, and the claim about the engine keeping skip and logging is not verified.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "the engine's `clearScriptJson` is what it takes over"
+        "quote": "The engine keeps `skip` (its state folders, `.git`, `node_modules`, the vendored folders)"
       },
       {
-        "sentence": "The doc says the root is not asked of skip, but the test only loosely checks it; the doc statement 'every folder below the root' lacks a precise test of the order and of the call count",
+        "sentence": "The root test passes skip a root of a nonexistent folder, but there is no test that root itself, when it is a file, or a skip that throws, is handled.",
         "severity": 0.2,
         "confidence": 0.2,
-        "quote": "!asked.some(function (x) { return x[1] === dir; })"
+        "quote": "E.open(path.join(ROOT, 'none'), never, function (f) { failed.push(f); })"
       }
     ]
   }

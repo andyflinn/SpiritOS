@@ -711,101 +711,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "13cdf8c0c187b97b85d8859fd467b511eee3d6f5ba1d66689e33bff3145d4c13",
+    "hash": "cfebc0c7f293e5f3b2bb0af3bbc62bc7f9698ad1058590e07aea653e1408ad53",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446105000,
-      "executionTime": 32874,
-      "tokensIn": 9598,
-      "tokensOut": 1725
+      "startTime": 1797698314709,
+      "executionTime": 30669,
+      "tokensIn": 16311,
+      "tokensOut": 1568
     },
     "gaps": [
       {
-        "sentence": "Facts lists no tests for the script itself, although the test file has 14 tests; facts and test file mismatch",
-        "severity": 0.5,
+        "sentence": "Errors thrown by the script's synchronous steps (file read, missing suite file, bad arguments) happen inside the Promise executor. No test passes a missing suite file or non-string or garbage arguments, and the doc does not mention it.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "\"tests\": []"
+        "quote": "const text = fs.readFileSync(suiteFile, 'utf8');"
       },
       {
-        "sentence": "No test calls open or rename with garbage arguments (null repo, non-string title, missing git, empty title). An empty old title makes countOf loop and behave oddly, and this is undocumented",
+        "sentence": "No test covers garbage arguments: non-string old or title, empty title, null repo, or a git that is not a function.",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "function rename(suiteRel, old, title) {"
       },
       {
-        "sentence": "The facts list requires (appServer, grant, peer, etc.) that the script does not have; the script only requires ../../../script.js, fs and path. The doc says no app server, no engine and so on, and the test checks only a regex",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "\"requires\": [\n      \"spirit/error/script.js\","
-      },
-      {
-        "sentence": "The doc does not mention that refusals not-found-once and duplicate-title are thrown inside the Promise executor, and so they are turned into rejections. A synchronous fs read failure (missing suite file) is also rejected with a plain error that has no refusal code, which is undocumented and untested",
+        "sentence": "The doc says the module's names are this test's suggestion and mentions engine's `renameTitle`, `execFile` and a retitle of the testicle table. None of these exist in the script, so the doc is stale and unclear about what the script holds.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "const text = fs.readFileSync(suiteFile, 'utf8');"
+        "quote": "The names are this test's suggestion; the engine's `literalsOf`, `countOf` and `renameTitle` up to the push are what it takes over."
       },
       {
-        "sentence": "The doc says the spec has every mention of the old title replaced, as a plain substring. This can corrupt unrelated text containing the title as a substring, which the doc does not warn about and the test does not cover",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "spec.split(old).join(title)"
-      },
-      {
-        "sentence": "The spec rewrite happens even if the title appears in the spec only as part of other text. The test only covers simple cases. Also the suite text replace uses a string replacement, so $ patterns in the new title (such as $& or $') are interpreted by String.replace and corrupt the title. This is untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "text.replace(olds[form], literalsOf(title)[form])"
-      },
-      {
-        "sentence": "The doc says the rebase is aborted ignoring failure and the unstage is done, but the failure of the first push before a fetch or rebase error is not distinguished. A failure in fetch or rebase, or in add or commit, is also routed to the same push-failed refusal even though it is not a push failure. This is undocumented and untested",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "throw refused('push-failed');"
-      },
-      {
-        "sentence": "The doc claims that the unstage step ignores failures and that the soft reset only happens when HEAD is unchanged. The test for the unmoved-HEAD case checks only that no soft reset happens, not that the unstage still occurs",
+        "sentence": "The doc says the push-failed path ignores a rebase abort failure and unstages the files. The test never makes rebase --abort fail, and the unstage failure is swallowed silently. This is undocumented and untested.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "a failed push is not undone softly when HEAD is no longer the commit made"
+        "quote": "git(['rebase', '--abort']).catch(function () { })"
       },
       {
-        "sentence": "The doc says the commit is made with the branch push to origin/<branch> and the rebase uses origin/<branch>. The rebase path is tested only for master. The branch-specific rebase target is not verified",
-        "severity": 0.3,
+        "sentence": "A failure in the git steps after the commit that is not a push failure (add, commit, rev-parse) also triggers the push-failed rollback path. This is undocumented and untested. A failed add or commit is reported as push-failed.",
+        "severity": 0.5,
         "confidence": 0.4,
-        "quote": "git(['rebase', '-q', 'origin/' + target])"
+        "quote": "}, function () {\n            return git(['rebase', '--abort'])"
       },
       {
-        "sentence": "The module-independence test is only a regex on the source and is sloppy: it passes even though the script requires '../../../script.js', and this is undocumented",
-        "severity": 0.3,
+        "sentence": "The status check failing (git rejects) is not covered by any test and not documented. The rejection propagates as a non-refusal error.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "!/appServer|node:sqlite|testicle\\/engine|child_process|execFile|spawn/.test(c)"
-      },
-      {
-        "sentence": "The doc says 'A refusal writes nothing and runs nothing more', but the refusal checks (not-found-once) happen before git status while suite-has-edits has run git status. The doc does not say that if git status itself rejects, the error propagates raw. This is untested",
-        "severity": 0.3,
-        "confidence": 0.3,
         "quote": "resolve(git(['status', '--porcelain', '--'].concat(files)).then(function (dirty) {"
       },
       {
-        "sentence": "The doc describes the engine's names 'renameTitle' and the 'names are this test's suggestion', which is vague. It says the engine keeps execFile, while the script is a separate module. The doc statement is unverifiable and refers to external code",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "The names are this test's suggestion; the engine's `literalsOf`, `countOf` and `renameTitle`"
+        "sentence": "The doc says the spec has every mention of the old title changed. The script does a plain substring replacement in the spec, so it also changes partial matches inside longer words. The test has only one simple spec case, and the sloppiness is not documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "spec.split(old).join(title)"
       },
       {
-        "sentence": "The test 'open(repo, git) answers rename' only checks a promise comes back for a missing title; it is a weak test. The doc does not note this",
-        "severity": 0.2,
+        "sentence": "The duplicate-title check is a substring search of the file. A new title that is only a prefix or substring of an existing quoted title is not found, but the check also matches the new title inside code. Edge cases are untested and the behaviour is undocumented. The new title is also checked before the old one is known to differ (old === title).",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "const p = r.rename(SUITE, 'no such title', 'new one');"
+        "quote": "if (literalsOf(title).some(function (l) { return text.indexOf(l) !== -1; })) throw refused('duplicate-title');"
       },
       {
-        "sentence": "The doc does not document that the rename handles the same title in both quote forms. If the old title is found once in each form, found[0]+found[1] is 2 and it is refused. The doc says 'together', and the test covers it",
-        "severity": 0.1,
-        "confidence": 0.2,
-        "quote": "if (found[0] + found[1] !== 1) throw refused('not-found-once');"
+        "sentence": "The doc says the rebase is onto origin/<branch> and that a fetch is done, but the test only checks origin/master. Rebasing onto a non-master branch is untested. The doc also says the commit is read a second time, which the test checks only through the answered commit.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "git(['rebase', '-q', 'origin/' + target])"
+      },
+      {
+        "sentence": "The doc says the soft reset is `reset -q --soft HEAD~1`, but the test only checks for `--soft` and the unstage args. The exact arguments, and the commit message format 'testicle.title, ...', are not documented or tested precisely.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "'testicle.title, ' + suiteRel + ': \"' + old + '\" is now \"' + title + '\"'"
+      },
+      {
+        "sentence": "The doc does not mention that the files are rewritten before git is asked to commit, so a crash leaves the suite changed. It also does not say that the spec is only written when it contains the old title. The spec-untouched case is untested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (spec !== null && spec.indexOf(old) !== -1) fs.writeFileSync(specFile, spec.split(old).join(title));"
+      },
+      {
+        "sentence": "The facts list a 'requires' set of many modules and the tests 'leaves nothing in run folder', 'no temp folder', 'no process behind', which are absent from the test file. Facts and the test file disagree, and the doc mentions none of them. The script itself requires only fs and path.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
       }
     ]
   }

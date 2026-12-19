@@ -713,95 +713,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "bc7d86c9e8786d1244908bb926034288c855a665df9ef2050719f2b27a978094",
+    "hash": "4591118a9b88cb9eb34c6e460db099d9e14ed0c17d063d1eb2778ec9cd6f0984",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797493667810,
-      "executionTime": 32180,
-      "tokensIn": 13649,
-      "tokensOut": 1647
+      "startTime": 1797697995005,
+      "executionTime": 29672,
+      "tokensIn": 13577,
+      "tokensOut": 1292
     },
     "gaps": [
       {
-        "sentence": "Spec says the report carries `required`, but the test (and the page) read `loaded`; the doc field name does not match the test",
-        "severity": 0.5,
-        "confidence": 0.5,
+        "sentence": "The doc says the report field is `required`, but the test reads `loaded` from the report. The doc and the test name different fields.",
+        "severity": 0.6,
+        "confidence": 0.6,
         "quote": "`required`, true once spirit.requireScript of the module has answered"
       },
       {
-        "sentence": "No test passes garbage arguments to url, such as no arguments, objects, arrays, NaN, Infinity or very large ports; only a few types are tried. Port upper bound (65535) is not checked by the script or tested, yet the doc says only 'positive integer'",
+        "sentence": "The doc says `exposed` is sorted. No test checks the order beyond a two-name case that is already alphabetical.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (!Number.isInteger(port) || port <= 0) return null;"
+        "quote": "`exposed`, the names the script hands out, sorted"
       },
       {
-        "sentence": "The spec says `exposed` is sorted, but the test only checks one case with two names already in order; sorting is not verified, and the claim that exposed is empty is checked only for the throwing script",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "the names the script hands out, sorted, empty when it hands out nothing"
-      },
-      {
-        "sentence": "The url-refusal test bundles all bad inputs in one every() check, so a failure does not say which case failed. Some refusals are not exercised separately: a module containing '..' as a plain substring such as 'spirit/a..b/x' (accepted by the regex but refused by indexOf) and a NaN/Infinity port. Sloppy, undocumented",
+        "sentence": "No test calls url with garbage arguments such as undefined, objects, NaN, Infinity or a missing port. The refusal test covers only a few bad values.",
         "severity": 0.5,
-        "confidence": 0.4,
-        "quote": "const bad = ['spirit/../x/script', 'spirit/%2e%2e/script', 'spirit/a b/script'"
+        "confidence": 0.5,
+        "quote": "const ports = [0, -1, 1.5, '45500', null];"
       },
       {
-        "sentence": "The `..` indexOf check is partly redundant: a segment '..' is already allowed by the regex (dots are allowed), but a name like 'a..b' is rejected too, which is stricter than the doc says (the doc only says 'climbs'). Behavior unspecified and untested",
+        "sentence": "The refusal test is sloppy. It uses one combined every() check, so a failure does not say which input broke. Module cases such as 'spirit/' and a trailing slash are missing. Nothing documents this weakness.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "bad.every(function (m) { return P.url(45500, m) === null; })"
+      },
+      {
+        "sentence": "The `..` check in the script is redundant with the regex, because the regex already allows dots. A name like 'spirit/a..b/script' is refused by `indexOf('..')`. This is untested and undocumented. The doc speaks only of a module that 'climbs'.",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "module.indexOf('..') !== -1"
       },
       {
-        "sentence": "The report-based tests silently return false if Chrome is absent, and `reported` returns null, so the failure is not told apart from a real failure; this dependence on Chrome is undocumented",
+        "sentence": "The doc does not mention that the module is not URL-encoded or that the port is not validated for an upper bound. A port above 65535 is accepted, and no test covers it.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "const chrome = H.findChrome();\n  if (!chrome) return null;"
+        "quote": "if (!Number.isInteger(port) || port <= 0) return null;"
       },
       {
-        "sentence": "Test 'the module names neither spirit/DEBUG...' uses a regex on the source of `handle|forward` — a sloppy text check that would match words in comments or names and does not prove there is no hook; not documented as weak",
+        "sentence": "The doc does not describe the facts' general tests, which the script is subject to, such as 'it leaves nothing new in the run folder', 'no temp folder' and 'no process left'. It also does not cover the no-sleep test.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "!/spirit\\/DEBUG|\\/DEBUG\\/|handle|forward|http\\.request|createServer/.test(c)"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Mount-page tests only grep the html source with regexes (mount-box, requireScript, startPage); they do not prove the page rejects bad paths on its own; the page-side validation is only checked by one climbing case in Chrome. Sloppy, undocumented",
-        "severity": 0.5,
-        "confidence": 0.4,
-        "quote": "/\\^spirit\\\\\\/|\\^spirit\\//.test(c) && /requireScript/.test(c) && /startPage/.test(c)"
-      },
-      {
-        "sentence": "The test for a module that has no file or climbs only checks state 'failed', not the error or loadErrors; the climbing case builds the URL by hand because url returns null, so the script's url is not what is tested there",
+        "sentence": "The Chrome-dependent tests silently return false or null when Chrome is not found. This conditional weakness is not documented.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "P.url(s.port, w[0]) || ('http://127.0.0.1:'"
+        "quote": "const chrome = H.findChrome();\n  if (!chrome) return false;"
       },
       {
-        "sentence": "The doc says the page opened reports with a mount-box and shell style, but the 'the shell style' check and /DEBUG/ answers 'nothing' test only checks status !== 200, which would accept 500 or 0 (connection error), not 'nothing'",
+        "sentence": "The doc's claim that the page holds the path test itself is checked only by regex on the page text. The page's behaviour is not tested with a bad module such as an encoded one or one with a space. Only the 'climbs' case is opened in the browser.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "/\\^spirit\\\\\\/|\\^spirit\\//.test(c) && /requireScript/.test(c)"
+      },
+      {
+        "sentence": "The doc says `/DEBUG/` 'answers nothing'. The test only checks status !== 200, which is weak.",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "old.status !== 200"
       },
       {
-        "sentence": "The script requires `../../../script.js` while the test loads it through LOADER.requireScript; facts list many requires (grant, peer, streamBundle...) the script does not make, an unexplained mismatch",
-        "severity": 0.3,
+        "sentence": "The doc says the module holds no handle, forward or hook, but the test checks this with a crude regex over the source. It would match any occurrence of the word 'handle' and prove little.",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "require('../../../script.js');"
+        "quote": "!/spirit\\/DEBUG|\\/DEBUG\\/|handle|forward|http\\.request|createServer/.test(c)"
       },
       {
-        "sentence": "The module path regex also accepts a trailing slash-less 'spirit/.' or 'spirit/.hidden' segments and a single dot segment 'spirit/./x'; the doc does not mention it and the test does not try it",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "/^spirit(\\/[A-Za-z0-9._-]+)+$/"
-      },
-      {
-        "sentence": "The doc says the classifier loads from this page, but nothing in the test or script checks the classifier; the claim is unverified",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "The classifier loads each script once, on this page"
+        "sentence": "The facts list requires for the script (client, lab, grant and many others) that the script file does not use. The doc does not explain them. The script itself requires nothing.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "module.exports = { url };"
       }
     ]
   }

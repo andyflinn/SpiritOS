@@ -775,89 +775,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "d4f5edb941c9053ee61dd71fec6d0bf25721168ce87a32b57d67efacf435383e",
+    "hash": "11b05174c31b22085546e659dada2af1b3bc5a4f7572f3fba1aba2910fad4611",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797493783676,
-      "executionTime": 31916,
-      "tokensIn": 15132,
-      "tokensOut": 1566
+      "startTime": 1797698283040,
+      "executionTime": 30428,
+      "tokensIn": 22615,
+      "tokensOut": 1567
     },
     "gaps": [
       {
-        "sentence": "Facts list no unique tests (tests: []) although the test file contains about 28 tests; mismatch between facts and test file",
+        "sentence": "No test calls any verb with garbage arguments (null, undefined, wrong types, a non-number n for redsBySeverity); nothing documents that open(db) or add(...) with missing options just throws.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "\"tests\": [],"
+        "quote": "add: function (script, suite, title, o) { return Number(S.add.run(script, suite, title, o.verified, o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms, o.limitMs).lastInsertRowid); }"
       },
       {
-        "sentence": "No test calls any verb with garbage arguments (undefined, wrong types, missing option object); add with missing o throws TypeError, undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "add: function (script, suite, title, o) { return Number(S.add.run(script, suite, title, o.verified"
+        "sentence": "The doc says nothing of redsBySeverity's LIMIT or its tie order; the test only checks one case with distinct severities and does not cover cognitive exclusion, n=0 or n larger than the number of reds.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "redsBySeverity: p('SELECT script, suite, severity FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' ORDER BY severity DESC, tested DESC LIMIT ?')"
       },
       {
-        "sentence": "The test only checks redCount/blueCount with a handful of rows; the blueCount claim 'scripts holding a cognitive red' is tested only in a combined test and NOT_COGNITIVE edge cases (non-json file in cognitive/job, json outside cognitive/job, nested folders) are not tested",
-        "severity": 0.5,
-        "confidence": 0.5,
+        "sentence": "The doc says blueCount counts scripts holding a cognitive red, but the test title for redCount/blueCount is the only check, and nothing tests that a cognitive suite whose name is not .json, or not under cognitive/job, is excluded from blueCount. The NOT_COGNITIVE boundary is only sloppily tested.",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "const NOT_COGNITIVE = \"NOT (suite LIKE '%.json' AND '/' || rtrim(suite, replace(suite, '/', '')) LIKE '%/cognitive/job/')\";"
       },
       {
-        "sentence": "The doc claims named() returns every name; script filters out empty names, undocumented and untested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": ".filter(Boolean)"
-      },
-      {
-        "sentence": "Doc does not describe the exposed verbs' return values/behaviour precisely: it does not say row/current return null when missing, titleInSuite returns boolean, or that open is idempotent and returns the verb object",
+        "sentence": "The doc cites engine statements (purgeGone, purgeMissing, startScan, the gone-suite sweep) that are not in this script. It is unclear whether those are exposed verbs, so the claim cannot be verified against this script or its tests.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "const one = function (r) { return r || null; };"
+        "quote": "purgeGone, purgeMissing, redsBySeverity, redSuitesOf, redCount, blueCount, topTest, topScript, startScan, the gone-suite sweep and testsSince."
       },
       {
-        "sentence": "Doc says 'The names are this test's suggestion' and refers to engine functions (purgeGone, purgeMissing, startScan) that are not in the script/test, unverifiable claim",
+        "sentence": "The test file's titles are cut off in the facts (the open test title and others are truncated), and the facts list tests absent from the test file (run folder, temp folder, no process behind, no fixed timer sleeps). The test list and the test file do not match.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "the inline ones of classifiedBy, purgeGone, purgeMissing, redsBySeverity"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Doc says 'The branch reads no file' but the test only checks the source by regex for fs/path/child_process; it does not verify the script's require('../../../script.js') loader behaviour; claim weakly verified",
+        "sentence": "The doc doesn't say that the ordering of currents, reds, topTest and topScript ties is fixed. The tests don't check tie-breaking on n (the MAX(severity) second key) either.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "!/require\\(\\s*['\"](node:)?(fs|path|child_process)['\"]\\s*\\)/.test(c)"
-      },
-      {
-        "sentence": "Several verbs are tested only together in one combined test with weak assertions (retire/hold/setLimit; classifiedBy/redScriptsOf; titleInSuite/ofTitle/retitle), sloppy and undocumented; tie-ordering of topTest/topScript not tested",
-        "severity": 0.4,
-        "confidence": 0.4,
+        "confidence": 0.35,
         "quote": "ORDER BY n DESC, MAX(severity) DESC LIMIT 1"
       },
       {
-        "sentence": "Doc says redsBySeverity(n) only; the test does not check cognitive exclusion or the limit exceeding row count for redsBySeverity, nor reds' tie ordering by tested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "redsBySeverity: p('SELECT script, suite, severity FROM testicle WHERE current = 1 AND verified = 0 AND '"
+        "sentence": "The doc says titlesElsewhere and titlesOf count retired rows, but titlesElsewhere is not tested with retired rows. named() filters empty names, which is undocumented and untested.",
+        "severity": 0.2,
+        "confidence": 0.35,
+        "quote": "return S.named.all().map(function (r) { return r.name; }).filter(Boolean); }"
       },
       {
-        "sentence": "Facts list requires (error, fs/coreFiles, grant, peer, server/app...) and 'exposed' as spirit.app.testicle.testicle.open, but the script has only require('../../../script.js') and no such deps; facts and script mismatch, not documented",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "require('../../../script.js');"
-      },
-      {
-        "sentence": "The migration test only checks defaults on a table of the oldest shape; doesn't check each partial-migration state; doc claim of adding 'the five columns an older table lacks' only partly verified",
+        "sentence": "The doc claims the old table's rows are kept and the 5 columns are added, but the migration is tested only from the oldest shape. Partial shapes, with some of the columns already present, are not tested, and the doc doesn't mention this.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "if (!has('heldSince')) db.exec('ALTER TABLE testicle ADD COLUMN heldSince INTEGER NOT NULL DEFAULT 0');"
+        "quote": "if (!has('testHash')) db.exec(\"ALTER TABLE testicle ADD COLUMN testHash TEXT NOT NULL DEFAULT ''\");"
       },
       {
-        "sentence": "Doc's reads of rows say history/rowsOf/ofTitle/timed ordering and cognitive filtering but redSuitesOf also excludes cognitive suites, undocumented; and testicle_current index partial condition not documented",
+        "sentence": "The doc doesn't state that the 'no fs' test is a regex on source text, nor that the test relies on SUBJECT being in the run folder; it is weak and misses imports like import() or other forms.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, severity DESC, tested DESC) WHERE current = 1"
+        "quote": "!/require\\(\\s*['\"](node:)?(fs|path|child_process)['\"]\\s*\\)/.test(c)"
+      },
+      {
+        "sentence": "The test for `tested`, `hold` and `retire` doesn't check an unknown id (no-op) or that the row's current state is unaffected. history of a missing key is also untested.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "tested: function (id, o) { S.tested.run(o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms, id); }"
       }
     ]
   }

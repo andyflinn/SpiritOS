@@ -851,5 +851,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "854cc35fd78ffbc00e32e3ca14b5963d94ecae2e6a47206353ceeb9a6ea1e993",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797697016951,
+      "executionTime": 38790,
+      "tokensIn": 14440,
+      "tokensOut": 2830
+    },
+    "gaps": [
+      {
+        "sentence": "Facts list exposed items spirit.app.client, debug, listener, remote, replies, subscribe, unsubscribe and verb. The doc describes none of them and the test exercises none of them.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "\"spirit.app.client\", \"spirit.app.debug\", \"spirit.app.listener\", \"spirit.app.remote\", \"spirit.app.replies\", \"spirit.app.subscribe\", \"spirit.app.unsubscribe\", \"spirit.app.verb\""
+      },
+      {
+        "sentence": "The script loads the client script for its side effect, which makes the client functions (searchApp etc.) reachable. The doc says it exports only { verbs, functions } and never mentions this require. No test checks that the client script loads or that the functions exist.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "spirit.requireScript('spirit/app/client/script.js');"
+      },
+      {
+        "sentence": "The doc says each verb has a function that implements it. The test only compares names in the functions map and never checks that spirit.app.searchApp, activeApp, labelApp or iconApp exist or are callable.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "functions: { search: 'searchApp', active: 'activeApp', label: 'labelApp', icon: 'iconApp' }"
+      },
+      {
+        "sentence": "The doc says every rule is one of spirit.ruleNames. The test also accepts spirit/type/.../script.js paths and a trailing '?' for optional, and the doc mentions neither. The claim is untrue relative to the test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Every rule is one of `spirit.ruleNames`."
+      },
+      {
+        "sentence": "No test calls the verbs with garbage arguments such as null, undefined, arrays, nested objects or empty strings. checkArgs is only given a few wrong types. The doc does not mention this gap.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "refusedAs('active', { key: 'spirit.app.desk', active: 'yes' }) === 'bad-request'"
+      },
+      {
+        "sentence": "The negative cases are sloppy. 'no-such-argument' is only tried for search. A non-text key is never tried for active, label or icon. A missing label or icon is never tried, and a missing key is not tried for label. Extra arguments are not tried for active, label or icon. None of this is documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "refusedAs('label', { key: 'spirit.app.desk' }) === 'bad-request' && refusedAs('label', { key: 'spirit.app.desk', label: 1 })"
+      },
+      {
+        "sentence": "The facts list tests (nothing new in the run folder, no temp folder left, no process left, no fixed-timer sleep) that are not in the test file. The doc does not mention them, so facts and test file disagree.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "\"it leaves no temp folder behind\" / \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The node-mounting test uses a Proxy fake node, stubbed mount and check, and a blanket try/catch that returns false. This weakens it, and the doc does not say the 'mounted exactly' claim is only checked against this fake. The doc says nothing about the slow limit either.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const node = new Proxy({ rootDir: RUN }, { get: function (o, k) {"
+      },
+      {
+        "sentence": "The doc says label and icon take 'texts', but the script's types are the narrower label and glyph types and the test never checks them. An empty or overlong text or a non-glyph icon is not tried.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "`label { key, label }`, `icon { key, icon }`: texts, required"
+      },
+      {
+        "sentence": "The tests chain through the shared state W and a first test that swallows load errors. One failing load turns every other test into a bare false with no diagnosis. This is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "try { delete require.cache[require.resolve(FILE)]; W.api = require(FILE); } catch (e) { return false; }"
+      },
+      {
+        "sentence": "The script's verbs is an array of names while the node's verbs is an object of argument shapes. The doc says 'exports { verbs, functions }' without saying the exported verbs are names only. The test requires the key order of the array to equal the key order of the node's verbs, which the doc does not say.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (W.names.join() !== Object.keys(W.verbs).join()) return false;"
+      },
+      {
+        "sentence": "The test titles speak of 'the app branch's api.js', but the file under test is script.js. The doc does not explain the stale naming.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "the app branch\\'s api.js loads"
+      },
+      {
+        "sentence": "The doc's section on what the test must try to break lists four cases. The test also checks the rule form and the optional '?' rule, so it covers more than the doc says. The general suite tests that apply to this script are not described in the doc either.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "## What its test must try to break"
+      }
+    ]
   }
 }

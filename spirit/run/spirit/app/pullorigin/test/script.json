@@ -719,143 +719,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9e88adc4bac59379b663a4d7ab14f74ee20d2d3bc067b4fcf5cab73bdb1e2c62",
+    "hash": "56611af8bef5e61654b4c2cd48b86a7e924a0240338a4feffdcd6d8bdfa803c1",
     "head": {
       "job": "gaps",
-      "model": "claude-haiku-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797325426758,
-      "executionTime": 17828,
-      "tokensIn": 2952,
-      "tokensOut": 3882
+      "startTime": 1797696868506,
+      "executionTime": 26330,
+      "tokensIn": 10812,
+      "tokensOut": 1078
     },
     "gaps": [
       {
-        "sentence": "Test 3 accepts a run.json with no request field, because `j.request || {}` turns a missing request into {}, so 'run takes nothing' is not really verified.",
+        "sentence": "The facts list many exposed items (debug, listener, remote, replies, run, subscribe, unsubscribe, verb) that the doc never mentions; only client and verbs are described. The script itself only sets verbs.",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "JSON.stringify(j.request || {}) === '{}'"
-      },
-      {
-        "sentence": "The doc says run.json takes nothing 'as script.js declares it', but script.js declares no request or arguments for run; it only lists verbs: ['run'].",
-        "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.6,
         "quote": "module.exports = {\n  verbs: ['run'],\n};"
       },
       {
-        "sentence": "Test 4 claims 'no other script' but the own() regex only detects single-quoted literal requireScript calls, so double-quoted, template or dynamic requires evade the check.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "own().match(/requireScript\\(\\s*'([^']+)'\\s*\\)/g)"
-      },
-      {
-        "sentence": "The doc says the script requires 'the five verbs' description', but neither the script nor any test verifies that the verbs file describes five verbs.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "requireScript('spirit/server/app/verbs/script.js')"
-      },
-      {
-        "sentence": "The browser branch of the script (window.spirit.requireScript) is never exercised by any test, and the doc does not say the browser path is untested.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "else window.spirit.requireScript('spirit/app/pullorigin/client/script.js');"
-      },
-      {
-        "sentence": "The doc claims run takes nothing, but no test calls run or passes garbage or extra arguments to it, so rejection of arguments is unverified and undocumented.",
+        "sentence": "The doc does not cover the generic tests listed in facts for this script (leaves nothing new in the run folder, no temp folder, no process left behind, no fixed-timer sleeps). The test file does not contain them either, so facts and test file disagree.",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "test.run('its one verb is run, and run takes nothing'"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The cgi/script.js file is only checked for existence; the doc claims it is a cgi app for run but nothing verifies its content or that it invokes the run verb.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "has(p.cgi) && has(p.script)"
-      },
-      {
-        "sentence": "run.json is checked only for a non-empty description string; nothing checks that it names the verb run or matches the verb declared in script.js.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "!!j.description.trim()"
-      },
-      {
-        "sentence": "Test 2 checks that run takes nothing by reading b.verbs.run from the loaded client/verbs description, not from this script, so the claim 'run takes nothing' is verified against another file than the one the doc attributes it to.",
+        "sentence": "The facts list 'it leaves no temp folder behind' and 'it leaves no process behind', which are absent from the test file and from the doc.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "JSON.stringify(b.verbs.run) === '{}'"
+        "quote": "it leaves no process behind"
       },
       {
-        "sentence": "Test 1 only checks that verbs is any object, which also accepts null-like or wrong shapes; the doc claim 'declares its verbs' is weakly tested.",
-        "severity": 0.3,
+        "sentence": "The doc says 'no node is started', but the test only reads files and never runs the verb. The run verb is never executed, so its behaviour is untested and the doc does not say so.",
+        "severity": 0.6,
         "confidence": 0.5,
-        "quote": "typeof W.m.verbs === 'object'"
+        "quote": "Judged on disc and in node; no node is started."
       },
       {
-        "sentence": "The doc says the folder has no element/script.js, but the test checks p.face, not element; the doc and test do not agree on what is being excluded.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "!has(p.face)"
-      },
-      {
-        "sentence": "No test calls the module's exposed interface with garbage arguments; the only exposed item, verbs, is only checked for presence and shape.",
+        "sentence": "No test calls run with garbage arguments or checks that extra arguments are rejected. 'run takes nothing' is checked only by shape.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "module.exports = {"
+        "quote": "JSON.stringify(VR.shapeOf(b.verbs.run)) === '{}'"
       },
       {
-        "sentence": "Test 5 checks only that spirit.app.pullorigin.client is an object and never checks that the verbs description is brought in, although the doc lists it as a requirement.",
+        "sentence": "The doc says the test checks the verbs description script is required, but the test only checks that the path string appears in the source. It does not check that the verbs are actually registered through it. The 'no other script' check strips comments with a loose regex.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const c = s.app && s.app.pullorigin && s.app.pullorigin.client;"
-      },
-      {
-        "sentence": "Test 5 swallows requireScript errors and returns false, so failure reasons are not reported; error provocation is not tested or documented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "try { await Promise.resolve(s.requireScript(DIR + '/script.js')); } catch (e) { return false; }"
-      },
-      {
-        "sentence": "Test 1 swallows the require error and returns false, so load failures are indistinguishable from a missing verbs declaration; error paths are not provoked.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "try { W.m = require(FILE); } catch (e) { W.m = null; }"
-      },
-      {
-        "sentence": "The doc states 'Judged on disc and in node', but test 6 uses SPIRIT.appParts, isAppPath and isBranchPath, which are helpers in another script; their correctness is assumed and not documented.",
-        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "SPIRIT.isAppPath(DIR, has, read) === true && SPIRIT.isBranchPath(DIR, has) === true"
-      },
-      {
-        "sentence": "The doc cites goal/G49.32, goal/G49.68 and box v7 without any test or script reference that verifies these citations.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "(goal/G49.32, box v7:"
-      },
-      {
-        "sentence": "Test 2's requirement that the loaded verbs object has exactly the keys ['run'] is weakly tied to script.js's array form, so a mismatch in shape between array and object is not documented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "JSON.stringify(Object.keys(b.verbs || {})) === '[\"run\"]'"
-      },
-      {
-        "sentence": "The comment stripping in own() is a regex that can mis-handle '//' inside strings, so the 'no other script' test may read a wrong view of the file.",
-        "severity": 0.2,
-        "confidence": 0.3,
         "quote": "replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
       },
       {
-        "sentence": "The doc does not mention that the test titles promise 'five verbs' while the spec lists one verb; the mismatch between test wording and doc is undocumented.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "the five verbs\\' description"
+        "sentence": "The doc does not say that the test of loading in node swallows errors and accepts any object as verbs, even an array, so it is weak.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "typeof W.m.verbs === 'object'"
       },
       {
-        "sentence": "The script's module-level requires for the client and verbs use a branch on typeof require; the node path is the only one tested, and the dead else path is not marked as such in the doc.",
-        "severity": 0.2,
+        "sentence": "The doc says run.json 'describes run', but the test only checks that a description string exists and the request is empty. It does not check the reply field.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "typeof j.description === 'string' && !!j.description.trim()"
+      },
+      {
+        "sentence": "The doc claims a manifest.json and cgi/script.js exist. The test checks only that the files exist, not their content or validity. The doc's 'no element/script.js' is also checked only through the face part.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "if (typeof require === 'function') require('../../script.js')"
+        "quote": "has(p.manifest) && !has(p.server) && !has(p.face)"
+      },
+      {
+        "sentence": "The script's verbs is an array ['run'], while the test treats the loaded module's verbs as an object with a key run (via requireScript). The doc says only 'declares its verbs' and does not describe this form.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "verbs: ['run'],"
       }
     ]
   }

@@ -742,5 +742,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "11601876cc2cec98329775250ebfe3e7d5d338f5cb886f523d42b267bced9a0b",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797696556744,
+      "executionTime": 29420,
+      "tokensIn": 10431,
+      "tokensOut": 1287
+    },
+    "gaps": [
+      {
+        "sentence": "The doc never describes defaultValue() returning '' and no test in the file calls it; it is only covered by a general test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return ''; }"
+      },
+      {
+        "sentence": "ruleDescription is exposed, but neither the doc nor the unique test covers it. Its text ('empty for none, else ...') and its fallback to 'a word' are undocumented and untested here.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return 'empty for none, else ' + (D ? D.ruleDescription() : 'a word');"
+      },
+      {
+        "sentence": "The lazy or async loading of the base word type is undocumented. The fallback when the base is not loaded, which throws 'not loaded yet', is never tested and the doc does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (!D) no('a word select needs spirit.app.desk.type.string.word, not loaded yet');"
+      },
+      {
+        "sentence": "The doc says the word base is spirit.type.string.word, but the script requires spirit/app/desk/type/string/word/script.js (spirit.app.desk.type.string.word); the doc points to the wrong module.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "else a word as spirit.type.string.word takes"
+      },
+      {
+        "sentence": "The branch where the base is not yet loaded (requireScript returns a promise, rejected promise swallowed) is untested and undocumented. A rejected load is silently ignored.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "asked.then(function (m) { DESC = m; }, function () {  });"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin: only 5 and null are tried. undefined, objects, arrays, booleans and an empty-ish string such as ' ' are not, and the doc does not note this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "[\"two words\", \"a/b\", 5, null].every(throws)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so the test does not check that the right error is thrown. It would pass when the base is not loaded, so it is sloppy and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "The doc's 'What its test judges' omits the generic tests listed in the facts (leaves nothing in run folder, no temp folder, no process, no fixed-timer sleep). The suite file itself does not contain them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The facts list tests that are absent from the test file, so facts and test file do not match: the run-folder, temp-folder, process and timer tests.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The exposed API is not enumerated in the doc, which only points to typeRules. The module's exports (defaultValue, isValid, ruleDescription) are not individually documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription)"
+      },
+      {
+        "sentence": "The doc claims the empty string passes without the base word type, but no test checks that '' is accepted independently of the base module.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (v === '') return true;"
+      },
+      {
+        "sentence": "The doc says the test throws for \"two words\" and \"a/b\", but the actual rules of the base word type (letters a-z, length) are not specified. Rejections are asserted only by example.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "isValid throws an error for \"two words\", \"a/b\", 5, null."
+      }
+    ]
   }
 }

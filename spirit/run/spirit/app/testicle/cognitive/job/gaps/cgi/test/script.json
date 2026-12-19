@@ -680,113 +680,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "49b69e073af07b9be769ca219be02d100402f8b93e616afbe9e458a30087b247",
+    "hash": "2fe9fcab64a7d0063ac70a95d6dbb716811980ccf4f259f02be5dbedabd49c8e",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797654239026,
-      "executionTime": 33549,
-      "tokensIn": 20448,
-      "tokensOut": 1946
+      "startTime": 1797697129604,
+      "executionTime": 34423,
+      "tokensIn": 20484,
+      "tokensOut": 1856
     },
     "gaps": [
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file; the test file and facts do not match",
+        "sentence": "Garbage answers are not tested: gapsOf rejections (not JSON, no gaps list, missing sentence, severity or confidence out of range) are never provoked, and the doc does not mention it",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "\"title\": \"it leaves nothing new in the run folder\""
+        "quote": "throw new Error('a gap has no severity from 0 to 1')"
       },
       {
-        "sentence": "The doc says the script writes only the test/script.json, but the script also writes a facts copy into spirit/state/.../facts; the test title mentions this but the doc's bullet does not",
+        "sentence": "The doc does not describe the callback's behaviour on a good answer: gaps are sorted by confidence, duplicate sentences are merged keeping the higher severity, and the result is filed in the script.json; none of this is tested",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "return order.map(function (sentence, at) { return { gap: kept[sentence], at: at }; }).sort("
+      },
+      {
+        "sentence": "Waiting for the answer, with its timeout, the 'agent gave up' path, cancellation and the 'no answer came back' failure, is untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.65,
+        "quote": "no answer came back in"
+      },
+      {
+        "sentence": "Doc says the one file it writes is test/script.json, but the script also writes a facts copy into a temp folder under spirit/state, and the test allows both writes",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "the one file it writes is the `test/script.json` of a script"
       },
       {
-        "sentence": "No test feeds garbage to complain or run: malformed JSON replies, missing gaps list, out-of-range severity/confidence, empty sentence, non-object args or an absent script are never exercised, and the doc does not say so",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "if (!inRange(g.severity)) throw new Error('a gap has no severity from 0 to 1');"
-      },
-      {
-        "sentence": "gapsOf parsing (code fence stripping, dedupe by sentence keeping the higher severity, sort by confidence) is untested and undocumented",
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are absent from the test file and undocumented; the facts and the test file do not match",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "if (!(sentence in kept)) { kept[sentence] = entry; order.push(sentence); } else if (entry.severity > kept[sentence].severity) kept[sentence] = entry;"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "Timeout, agent gave-up, 'already-running' retry and cancellation paths are neither tested nor documented. The stand-in job.get always returns running",
+        "sentence": "The retry loop on 'already-running', its 10-minute timeout and the 'agent never took it' failure are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return 'the agent never took it: still running another';"
+      },
+      {
+        "sentence": "The due-script search (dueScripts with paging via 'more') is stubbed to return nothing and never tested; the doc does not mention that run without a script asks testicle for due scripts",
         "severity": 0.55,
-        "confidence": 0.55,
-        "quote": "if (Date.now() > until) return 'the agent never took it: still running another';"
+        "confidence": 0.6,
+        "quote": "testicle['testicle.search']({ script: '', suite: JOB_FILE, test: TITLE, due: true, text: '' })"
       },
       {
-        "sentence": "Several tests are source-regex checks (verbs, job file, store) rather than behavioural; this sloppiness is not documented. The run tests only check file cleanup and not the content written to script.json (hash, head, gaps)",
+        "sentence": "Reporting to testicle (testicle.result with verified, severity, ms) is untested (the stub returns {}) and undocumented; severityOf (the mean of the top 3 gaps) is also untested and undocumented",
+        "severity": 0.55,
+        "confidence": 0.6,
+        "quote": "return testicle['testicle.result'](row);"
+      },
+      {
+        "sentence": "The preference switch scriptJson decides whether script.json is written at all (jsonOn); this behaviour is undocumented and only the true case is tested",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "const served = /appServer\\.serve\\((?:module\\.exports = )?\\{([\\s\\S]*)\\}\\);/.exec(code());"
-      },
-      {
-        "sentence": "The ETA, progress, severity average (TOP 3) and result reporting to testicle (report/severityOf) are reachable but undocumented and untested; the stand-in testicle.result ignores its row",
-        "severity": 0.45,
-        "confidence": 0.5,
-        "quote": "const row = { script: script, suite: JOB_FILE, test: TITLE, verified: verified, severity: severityOf(script) };"
-      },
-      {
-        "sentence": "The failure notes written by note() (state failed, attempt entry in script.json) are not verified by any test, and the doc does not describe them. The refused test only checks files unchanged",
-        "severity": 0.45,
-        "confidence": 0.45,
-        "quote": "said.attempt = { script: script, at: Date.now(), state: String(entry.state), by: String(entry.by) }"
-      },
-      {
-        "sentence": "Run without a script argument (the due-scripts search loop with 'more' paging) is reachable and undocumented; the stand-in search returns empty items, so it is never really tested",
-        "severity": 0.45,
-        "confidence": 0.45,
-        "quote": "const answer = await testicle['testicle.search']({ script: '', suite: JOB_FILE, test: TITLE, due: true, text: '' });"
-      },
-      {
-        "sentence": "The doc never describes the facts file as a fourth file in its contract bullets, nor the stale-temp-folder cleanup (tempFolder/clearTemp) when a run starts, which is tested but not documented in the bullet list",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "fs.rmSync(FACTS_DIR, { recursive: true, force: true }); fs.mkdirSync(FACTS_DIR, { recursive: true });"
-      },
-      {
-        "sentence": "The doc says the time-left words are written by formatTime, but the test only greps the source for formatTime( and never checks real output; the stand-in formatTime returns a plain string, so the claim is weakly verified, and the 'lasting is gone' claim is only a regex",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "/\\bformatTime\\(/.test(own) && !/\\blasting\\b/.test(own)"
-      },
-      {
-        "sentence": "The skipped case (no doc file for the script) is reachable but undocumented and untested",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "if (!fs.existsSync(path.join(RUN, doc))) return { skipped: 'no ' + doc };"
-      },
-      {
-        "sentence": "The scriptJson switch (jsonOn) decides whether anything is written to script.json; only the true case is tested and the doc says nothing about it",
-        "severity": 0.4,
-        "confidence": 0.4,
+        "confidence": 0.55,
         "quote": "if (jsonOn) {"
       },
       {
-        "sentence": "The doc speaks of 'state.json' in the test title but the file written is script.json; the doc and the test disagree on the name",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "the state.json of a script"
+        "sentence": "A script with no doc is skipped ('no <doc>'); this is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "return { skipped: 'no ' + doc };"
       },
       {
-        "sentence": "Possibly dead/unreachable code: the `else delete said.attempt` branch of note is never called with a falsy entry, and the `shell/other` fallbacks like `more` are not flagged for removal",
-        "severity": 0.25,
-        "confidence": 0.3,
-        "quote": "} else delete said.attempt;"
+        "sentence": "The ETA and progress estimates (etaNow, weightOf, 'about X left') are untested; the test checks only that formatTime appears in the source by regex. The doc's claim about 'N min left' is not verified",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "', about ' + spirit.formatTime((Date.now() - began) / done * (total - done)) + ' left'"
       },
       {
-        "sentence": "The doc 'What its test must try to break' lists a third verb, a callback to another verb and a database; the test checks the callback only by regex on the source and does not try to break any of these",
-        "severity": 0.25,
-        "confidence": 0.25,
+        "sentence": "The note() attempt record, including failed states with the model head info and the reply truncated to 4000 characters, is untested for most paths and undocumented; only the refused path is run",
+        "severity": 0.45,
+        "confidence": 0.5,
+        "quote": "reply: String(answer.reply === undefined ? '' : answer.reply).slice(0, 4000)"
+      },
+      {
+        "sentence": "The run verb takes args.script, and without one it processes all due scripts; garbage arguments to run or complain (missing answer, non-string script) are never tested",
+        "severity": 0.45,
+        "confidence": 0.5,
+        "quote": "goThrough(String(args.script || ''))"
+      },
+      {
+        "sentence": "The test that checks verbs and the source reads the code by regex: it is sloppy (source-text matching), and the doc does not say so; the run is stubbed with fake requires",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "const served = /appServer\\.serve\\("
+      },
+      {
+        "sentence": "The doc says the test reads the file's contract and mentions '../../test/script.js', and its 'must try to break' list does not match the tests (no third verb or other callback is tried)",
+        "severity": 0.3,
+        "confidence": 0.35,
         "quote": "A third verb served; a callback to another verb; a database opened."
+      },
+      {
+        "sentence": "The doc says nothing about a fourth-file test that checks the facts is only checked loosely (regex /zz spec|\"zz\"/); the doc's claim that the file rule holds for all four files is checked only via a stub",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "/zz spec|\"zz\"/.test(f.text)"
+      },
+      {
+        "sentence": "Dead or unused code: the cancelled() ENDED check and the run's 'given' single script path; the 'job.status' of the stub is always 'running'. The cancellation path is never exercised",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const ENDED = ['cancelled', 'stopped', 'failed', 'completed'];"
       }
     ]
   }
