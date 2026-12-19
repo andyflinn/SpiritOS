@@ -570,8 +570,11 @@
     try {
       if (!NODE_FS.existsSync(NODE_PATH.join(RUN_ROOT, p))) throw refusal('not-found', p + ' is not there');
       var was = root.spirit;
+      var win = root.window && typeof root.window === 'object' ? root.window : null;
+      var wasWin = win ? win.spirit : undefined;
       root.spirit = self;
-      try { mod = nodeLoad(p); } finally { if (root.spirit === self) root.spirit = was; }
+      if (win) win.spirit = self;
+      try { mod = nodeLoad(p); } finally { if (root.spirit === self) root.spirit = was; if (win && win.spirit === self) win.spirit = wasWin; }
       if (!placeable(mod)) throw refusal('not-placeable', p + ' exposes ' + typeof mod + ': a script exposes an object');
     } catch (e) { throw isSuitePath(p) ? notLoaded(p, e) : standsFailed(p, e); }
     if (isSuitePath(p)) return mod;

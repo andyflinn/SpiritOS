@@ -108,6 +108,13 @@ const STANDIN = [
   "globalThis.spirit = { zzStandIn: true };",
   "test.run('stand-in, it passes', 0.2, function () { return globalThis.spirit.zzStandIn === true; }, test.limit.quick);",
 ].join('\n');
+const WINDOWED = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "global.window = { spirit: { zzStandIn: true, requireScript: function () { return Promise.resolve(null); } } };",
+  "globalThis.spirit = window.spirit;",
+  "test.run('windowed, it passes', 0.2, function () { return window.spirit.zzStandIn === true; }, test.limit.quick);",
+].join('\n');
 const REFUSED = [
   "'use strict';",
   "const test = " + REPORTER + ";",
@@ -187,6 +194,7 @@ function probeTree(port) {
   put('spirit/zzprobe/test/waited.js', WAITED);
   put('spirit/zzprobe/test/burst.js', BURST);
   put('spirit/zzprobe/test/standin.js', STANDIN);
+  put('spirit/zzprobe/test/windowed.js', WINDOWED);
   put('spirit/zzprobe/test/refused.js', REFUSED);
   put('spirit/zzprobe/test/sleepy.js', SLEEPY);
   put('spirit/zzprobe/test/awake.js', AWAKE);
@@ -641,6 +649,11 @@ test.run('a test\'s result reaches the node before the next test, blocking the p
 test.run('a suite that sets a stand-in global spirit object still gets its results recorded on the node', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/standin.js');
   const got = (W.node.sets || []).filter(function (a) { return a.suite === 'spirit/zzprobe/test/standin.js' && a.test === 'stand-in, it passes'; });
+  return got.length === 1 && got[0].verified === true && run.code === 0;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+test.run('a suite that sets a stand-in window with a spirit of its own, as element suites do, still gets its results recorded: the types its reports are checked by are the real spirit object\'s', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/windowed.js');
+  const got = (W.node.sets || []).filter(function (a) { return a.suite === 'spirit/zzprobe/test/windowed.js' && a.test === 'windowed, it passes'; });
   return got.length === 1 && got[0].verified === true && run.code === 0;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a report the node refuses is sent once, never again, counted lost, and the suite ends red', 0.6, async function () {
