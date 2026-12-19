@@ -31,7 +31,7 @@ TextEditor app are gone. It replaces the old textView element, which is gone.
 - **The syntax by extension**: `.js`/`.mjs` javascript, `.json` javascript with `json: true`, `.css` css, `.html`/`.htm`
   htmlmixed, `.xml`/`.svg` xml, `.md` markdown; any other none. Line numbers and line wrapping on, the theme
   `material-darker`.
-- **Marks**: every match of the words by the list's one marking rule (`window.spirit.matchRanges`) is marked with the
+- **Marks**: every match of the words by the list's one marking rule (`matchRanges`, which the search element exports: `spirit.element.search.matchRanges`) is marked with the
   class `text-view-match`; the first match gets the cursor and is scrolled into view. A `line` wins over the first match.
 - **Drawn once the page shows it**: CodeMirror is refreshed after the turn in which it was made, since a box still
   hidden measures nothing.

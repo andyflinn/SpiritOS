@@ -55,14 +55,14 @@ function world() {
     elements: {
       fstat: { read: function (p) { w.read.push(String(p)); return Promise.resolve({ status: 200, type: 'text/css', bytes: new TextEncoder().encode('/* ' + p + ' */') }); } },
     },
-    matchRanges: function (text, words) {
+    element: { search: { matchRanges: function (text, words) {
       const out = [];
       String(words || '').toLowerCase().split(/\s+/).filter(Boolean).forEach(function (word) {
         const low = String(text).toLowerCase(); let at = low.indexOf(word);
         while (at !== -1) { out.push([at, at + word.length]); at = low.indexOf(word, at + word.length); }
       });
       return out.sort(function (a, b) { return a[0] - b[0]; });
-    },
+    } } },
     requireScript: function (p) {
       const q = String(p).replace(/^\/+/, '');
       w.required.push(q);
@@ -250,7 +250,7 @@ test.run('the provided node answers, with a Chrome page on it', 0.2, async funct
   if (!L.page || L.page.error) return false;
   await L.page.send('Page.navigate', { url: L.node.base + '/' });
   const ready = await H.until(function () { return L.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
-  await H.until(function () { return L.page.evaluate('document.readyState === "complete" && typeof window.CodeMirror === "function" && typeof window.spirit.matchRanges === "function"').then(Boolean); }, H.WAIT);
+  await H.until(function () { return L.page.evaluate('document.readyState === "complete" && typeof window.CodeMirror === "function" && !!(window.spirit.element && window.spirit.element.search) && typeof window.spirit.element.search.matchRanges === "function"').then(Boolean); }, H.WAIT);
   return !!ready || false;
 }, test.limit.long, { why: 'it opens the provided node\'s face page in Chrome' });
 test.run('the page starts with CodeMirror on it, from face.html\'s script tags', 0.2, async function () {

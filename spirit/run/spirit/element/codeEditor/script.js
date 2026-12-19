@@ -35,7 +35,8 @@
       function mark(words) {
         marks.forEach(function (m) { m.clear(); });
         marks = [];
-        var ranges = typeof sp().matchRanges === 'function' ? sp().matchRanges(cm.getValue(), words) : [];
+        var found = sp().element && sp().element.search;
+        var ranges = found && typeof found.matchRanges === 'function' ? found.matchRanges(cm.getValue(), words) : [];
         var first = null;
         ranges.forEach(function (r) {
           var from = cm.posFromIndex(r[0]);

@@ -287,7 +287,7 @@ test.run('with words the ranking wins over a sort', 0.2, function () {
   return (r[0].key === 'k3' && r[0].rank > 0) ? true : false;
 }, test.limit.quick);
 test.run('the marks cover every place a word stands, partial and in any case, in order', 0.2, function () {
-  M = window.spirit.matchRanges;
+  M = PS.matchRanges;
   return (JSON.stringify(M('Anna and ANNE', 'an')) === '[[0,2],[5,7],[9,11]]') ? true : false;
 }, test.limit.quick);
 test.run('every word is marked', 0.2, function () {

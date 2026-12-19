@@ -203,7 +203,7 @@
     }
     function mark(text) {
       var s = String(text == null ? '' : text);
-      var ranges = typeof window.spirit.matchRanges === 'function' ? window.spirit.matchRanges(s, words()) : [];
+      var ranges = matchRanges(s, words());
       var out = '';
       var at = 0;
       ranges.forEach(function (r) { out += esc(s.slice(at, r[0])) + '<mark>' + esc(s.slice(r[0], r[1])) + '</mark>'; at = r[1]; });
@@ -733,6 +733,5 @@
     }
     return out;
   }
-  module.exports = { create: create, order: order };
-  window.spirit.matchRanges = matchRanges;
+  module.exports = { create: create, order: order, matchRanges: matchRanges };
 }());
