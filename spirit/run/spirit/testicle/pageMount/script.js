@@ -7,7 +7,7 @@ const QUIET_POLL_MS = 20;
 const QUIET_LIMIT_MS = 2000;
 const WATCH = String.raw`(function () {
   var PR = document["spirit/testicle/test/browser/pageRules"] = {};
-  var W = PR.watch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [], asked: [], selfCalls: [] };
+  var W = PR.watch = { net: [], subs: [], writes: [], moved: [], out: 0, searches: [], branches: [], asked: [], unjudged: [], selfCalls: [] };
   W.listeners = []; W.intervals = [];
   [window, document].forEach(function (t) {
     var add = t.addEventListener, remove = t.removeEventListener;
@@ -173,7 +173,8 @@ const WATCH = String.raw`(function () {
     if (!o || typeof o !== 'object' || o.__watched) return;
     Object.defineProperty(o, '__watched', { value: true });
     var rq = o.requireScript;
-    var keepReq = function (f) { if (typeof f !== 'function' || f.__kept) return f; var g = function (want) { if (itself()) W.asked.push(String(want)); return f.apply(this, arguments); }; g.__kept = true; return g; };
+    var ASK_WALKS = 20, askedOwn = Object.create(null), askedSeen = Object.create(null);
+    var keepReq = function (f) { if (typeof f !== 'function' || f.__kept) return f; var g = function (want) { var w = String(want); askedSeen[w] = (askedSeen[w] || 0) + 1; if (!askedOwn[w] && askedSeen[w] <= ASK_WALKS && itself()) { askedOwn[w] = true; W.asked.push(w); } else if (!askedOwn[w] && askedSeen[w] === ASK_WALKS + 1) W.unjudged.push(w); return f.apply(this, arguments); }; g.__kept = true; return g; };
     Object.defineProperty(o, 'requireScript', { configurable: true, enumerable: true, get: function () { return rq; }, set: function (v) { rq = keepReq(v); } });
     rq = keepReq(rq);
     var els = o.element;

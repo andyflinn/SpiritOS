@@ -38,13 +38,13 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
   }
 
   var WORD_COLOUR = { holds: '#87cefa', red: '#d8b4fe' };
-  function wordColours(p) {
+  function wordColours(p, W) {
     var parts = String(p || '').split('/');
-    if (parts[0] !== 'spirit' || !(window.spirit.requireScript('spirit/word/script.js') || {}).check) return Promise.resolve({});
+    if (parts[0] !== 'spirit' || !W || typeof W.check !== 'function') return Promise.resolve({});
     var out = { spirit: WORD_COLOUR.holds };
     return Promise.all(parts.slice(1).map(function (part, i) {
       var stem = part.split('.')[0];
-      return window.spirit.requireScript('spirit/word/script.js').check(parts.slice(0, i + 1).join('.'), stem).then(function (word) {
+      return W.check(parts.slice(0, i + 1).join('.'), stem).then(function (word) {
         if (!word) return;
         var at = window.spirit;
         parts.slice(1, i + 1).forEach(function (up) { at = at ? at[up.split('.')[0]] : undefined; });
@@ -118,15 +118,16 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       },
     });
     var live = true;
-    var paintWords = function () { wordColours(p).then(function (words) { if (live) el.apply({ words: words }); }); };
+    var paintWords = function (W) { wordColours(p, W && typeof W.check === 'function' ? W : window.spirit.requireScript('spirit/word/script.js')).then(function (words) { if (live) el.apply({ words: words }); }); };
     var offWords = null;
-    var listen = function () {
-      if (!live || !(window.spirit.requireScript('spirit/word/script.js') || {}).check) return;
-      offWords = window.spirit.requireScript('spirit/word/script.js').changed(paintWords);
-      paintWords();
+    var listen = function (W) {
+      if (!live || !W || typeof W.check !== 'function') return;
+      offWords = W.changed(function () { paintWords(); });
+      paintWords(W);
     };
-    if ((window.spirit.requireScript('spirit/word/script.js') || {}).check) listen();
-    else if (window.spirit.requireScript) Promise.resolve(window.spirit.requireScript('spirit/word/script.js')).then(listen, function () {  });
+    var word = window.spirit.requireScript('spirit/word/script.js');
+    if (word && typeof word.check === 'function') listen(word);
+    else Promise.resolve(word).then(listen, function () {  });
     var destroy = el.destroy;
     el.destroy = function () { live = false; if (offWords) offWords(); return destroy.apply(el, arguments); };
     var cells = null;

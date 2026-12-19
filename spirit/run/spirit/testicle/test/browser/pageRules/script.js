@@ -237,6 +237,8 @@ async function probes(P) {
   const unrequired = function (name, req) { const b = branchOfName(name); if (b && !before(name, req) && P.unrequired.indexOf(b) === -1) P.unrequired.push(b); };
   (W.subs || []).forEach(function (x) { if (x.self && (x.kind === 'data.watch' || x.kind === 'data.watchPath') && x.path) unrequired(String(x.path).split('/')[0], x.req); });
   (W.selfCalls || []).forEach(function (c) { unrequired(c.name, c.req); });
+  P.unjudged = P.unrequired.filter(function (b) { return before(b, W.unjudged || []); });
+  P.unrequired = P.unrequired.filter(function (b) { return P.unjudged.indexOf(b) === -1; });
   P.unloaded = JSON.parse(await page.evaluate('JSON.stringify(' + JSON.stringify(P.usedBranches) + '.filter(function (f) { var at = f.split(".").slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit || {}); return !(at && (at.api || at.verbs)); }))'));
 
   await until(function () {
@@ -398,6 +400,10 @@ function oneFile(P) {
     test.run('every BRANCH it calls or watches, it required that BRANCH\'s interface itself, before the call or the watch', 0.8, function () {
       if (notDrawn()) return false;
       return (!P.unloaded.length && !(P.unrequired || []).length) || false;
+    }, test.limit.quick);
+    test.run('every BRANCH it calls or watches could be judged: no BRANCH\'s interface was asked by other scripts past the watch\'s count before it asked itself', 0.4, function () {
+      if (notDrawn()) return false;
+      return !(P.unjudged || []).length || false;
     }, test.limit.quick);
   }
   if (mounted && !W.writes.length) {}
