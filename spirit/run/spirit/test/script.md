@@ -111,7 +111,17 @@ asked only to answer each call, never for its `api.js`, and nothing a peer hands
 wrapper."*): a script's `module.exports`, not a promise, the same answer every time it is asked. An interface is still
 bound by asking a node, so it stays a promise.
 
+**One load step** (goal/G49.75, Andy: *"in spirit/script.js all product scripts MUST be loaded with requireScript()"*): on the
+node, requireScript's step nodeScript is the one place a script file is loaded. It answers what stands at the script's place
+on the spirit object, or loads, marks and places it there; the place is the only cache. A branch's interface, a verb's node
+half, the file layer, the branch test and verbNamesOf ask that step; the core requires nothing else but node's fs and path.
+
 ## Its other members
+
+### `runRoot` (goal/G49.75)
+
+The run folder spirit/script.js stands in, on the node; an empty string on a page. Scripts ask it instead of climbing `..`
+from their own folder.
 
 ### `peerPost(peer, app, body, how)`
 

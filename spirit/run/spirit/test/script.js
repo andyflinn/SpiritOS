@@ -348,7 +348,10 @@ test.run('the source sets the global before its first require', 0.2, function ()
 test.run('nothing in spirit.js but isNode() and isBrowser() asks where it runs', 0.2, function () {
   return !/typeof (window|module|process|require|TextDecoder|Buffer)/.test(code.replace(/function isNode\(\)[^\n]*\n|function isBrowser\(\)[^\n]*\n/g, '')) || false;
 }, test.limit.quick);
-const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'appParts', 'appPath', 'base26ToNumber', 'branch', 'callOutcome', 'checkArgs', 'checkRefusal', 'checkReply', 'childPath', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'formatTime', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'jsonPath', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'numberToBase26', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'slashedPath', 'statePath', 'verbNamesOf'];
+const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'appParts', 'appPath', 'base26ToNumber', 'branch', 'callOutcome', 'checkArgs', 'checkRefusal', 'checkReply', 'childPath', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'formatTime', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'jsonPath', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'numberToBase26', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'runRoot', 'slashedPath', 'statePath', 'verbNamesOf'];
+test.run('spirit.runRoot is the run folder spirit/script.js stands in, on the node, and empty on a page', 0.4, function () {
+  return (s.runRoot === RUN && !!T.w && !!T.w.spirit && T.w.spirit.runRoot === '') || false;
+}, test.limit.quick);
 test.run('in node the instance holds exactly its members, and the branches it binds', 0.2, function () {
   return JSON.stringify(Object.keys(s).filter(function (k) { return typeof s[k] !== 'object' || ['MIME_TYPES', 'eventStream', 'nodeFacts'].indexOf(k) !== -1 || Array.isArray(s[k]); }).sort()) === JSON.stringify(MEMBERS) || false;
 }, test.limit.quick);

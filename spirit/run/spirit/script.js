@@ -888,6 +888,7 @@
   self.base26ToNumber = base26ToNumber;
   self.jsonPath = jsonPath;
   self.statePath = statePath;
+  self.runRoot = RUN_ROOT;
   self.dottedPath = dottedPath;
   self.slashedPath = slashedPath;
   self.isBranchPath = isBranchPath;
