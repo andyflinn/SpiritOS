@@ -378,8 +378,7 @@
     if (isNode()) {
       var p = pathOf[fam];
       if (!p || !nodeFiles().statFile(p)) return Promise.reject(refusal('no-interface', 'no interface for the branch ' + fam));
-      if (!Object.prototype.hasOwnProperty.call(nodeOnce, p)) { nodeOnce[p] = nodeLoad(p); placeAt(required, p, nodeOnce[p]); }
-      return Promise.resolve(nodeOnce[p]);
+      try { return Promise.resolve(nodeScript(p)); } catch (e) { return Promise.reject(e); }
     }
     if (scriptDefs[fam]) return Promise.resolve(scriptDefs[fam]);
     return Promise.resolve(requireScript(pathOf[fam] || appParts(slashedPath(fam)).script)).then(function () {
@@ -390,7 +389,7 @@
   function nodeHalf(def) {
     if (!isNode() || !def || typeof def.node !== 'string') return null;
     var half = null;
-    try { half = nodeLoad(def.node); } catch (e) { half = null; }
+    try { half = nodeScript(def.node); } catch (e) { half = null; }
     return half && typeof half.answer === 'function' ? half : null;
   }
   function bindOn(ask, getFile, fam, own) {
@@ -423,7 +422,7 @@
       return own;
     }
     var p = apiPathOf(fam);
-    var def = (isNode() && nodeOnce[p]) || interfaceDefs[fam] || null;
+    var def = interfaceDefs[fam] || null;
     if (!p || !def || typeof def !== 'object') return m;
     var api = {};
     Object.keys(def).forEach(function (k) { api[k] = def[k]; });
@@ -562,7 +561,17 @@
     }
     return typesAsked[q];
   }
-  function nodeFiles() { return nodeLoad('spirit/fs/fileSystem/script.js'); }
+  function nodeFiles() { return nodeScript('spirit/fs/fileSystem/script.js'); }
+  function nodeScript(p) {
+    var at = placedAt(p);
+    if (at && at._spiritPath === p) return at;
+    if (!NODE_FS.existsSync(NODE_PATH.join(RUN_ROOT, p))) throw refusal('not-found', p + ' is not there');
+    var mod = nodeLoad(p);
+    if (!placeable(mod)) throw refusal('not-placeable', p + ' exposes ' + typeof mod + ': a script exposes an object');
+    markPath(mod, p);
+    placeAt(required, p, mod);
+    return mod;
+  }
   var requiredOnce = Object.create(null);
   var collecting = null;
   function loadedByTag(p) {
@@ -616,7 +625,6 @@
     if (o && (typeof o === 'object' || typeof o === 'function') && !isHolder(o)) return o;
     return placeAt(required, p, {});
   }
-  var nodeOnce = Object.create(null);
   function branchNameOf(p) {
     if (p === 'spirit/server/app/verbs/script.js') return '';
     var m = /^(spirit\/.+)\/script\.js$/.exec(p);
@@ -626,14 +634,10 @@
   function nodeBranchName(p) {
     var name = branchNameOf(p);
     if (!name || !isNode()) return '';
-    if (!Object.prototype.hasOwnProperty.call(nodeOnce, p)) {
-      if (!nodeFiles().statFile(p)) return '';
-      var mod = nodeLoad(p);
-      if (!placeable(mod)) return '';
-      nodeOnce[p] = markPath(mod, p);
-      placeAt(required, p, mod);
-    }
-    return isInterface(nodeOnce[p]) ? name : '';
+    if (!nodeFiles().statFile(p)) return '';
+    var mod = null;
+    try { mod = nodeScript(p); } catch (e) { return ''; }
+    return isInterface(mod) ? name : '';
   }
   var branchFolder = Object.create(null);
   var STORE = null;
@@ -701,9 +705,6 @@
       return both;
     }
     var fam = nodeBranchName(p);
-    if (fam && isNode() && !Object.prototype.hasOwnProperty.call(nodeOnce, p)) {
-      if (nodeFiles().statFile(p)) { nodeOnce[p] = markPath(nodeLoad(p), p); placeAt(required, p, nodeOnce[p]); }
-    }
     if (fam && key) { pathOf[fam] = pathOf[fam] || p; return bindPeer(key, fam, how); }
     if (fam) {
       pathOf[fam] = pathOf[fam] || p;
@@ -712,15 +713,7 @@
       return bindsTo;
     }
     if (isNode()) {
-      if (Object.prototype.hasOwnProperty.call(nodeOnce, p)) return nodeOnce[p];
-      var file = NODE_PATH.join(RUN_ROOT, p);
-      if (!NODE_FS.existsSync(file)) return Promise.reject(refusal('not-found', p + ' is not there'));
-      var mod = nodeLoad(p);
-      if (!placeable(mod)) return Promise.reject(refusal('not-placeable', p + ' exposes ' + typeof mod + ': a script exposes an object'));
-      markPath(mod, p);
-      nodeOnce[p] = mod;
-      placeAt(required, p, mod);
-      return mod;
+      try { return nodeScript(p); } catch (e) { return Promise.reject(e); }
     }
     if (requiredOnce[p]) {
       var once = requiredOnce[p];
@@ -903,7 +896,7 @@
   self.childPath = function (dotted, name) { return String(dotted == null ? '' : dotted) + '.' + String(name == null ? '' : name); };
   self.verbNamesOf = function (scriptPath) {
     try {
-      var v = nodeLoad(String(scriptPath)).verbs;
+      var v = nodeScript(String(scriptPath)).verbs;
       return Array.isArray(v) ? v.slice() : Object.keys(v || {});
     } catch (e) { return []; }
   };

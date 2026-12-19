@@ -420,12 +420,16 @@ test.run('spirit.statePath keeps every token of a product path after its leading
     return s.statePath(['spirit'].concat(t).join('/')) === ['spirit', 'state'].concat(t).join('/');
   }) || false;
 }, test.limit.quick);
+function bodyIn(src, name) {
+  const at = src.indexOf('function ' + name + '(');
+  if (at === -1) return '';
+  let depth = 0, i = src.indexOf('{', at);
+  for (; i < src.length; i++) { if (src[i] === '{') depth++; else if (src[i] === '}') { depth--; if (!depth) break; } }
+  return src.slice(at, i + 1);
+}
 function bodyOf(name) {
-  const at = SOURCE.indexOf('function ' + name + '(');
-  if (at === -1) return null;
-  let depth = 0, i = SOURCE.indexOf('{', at);
-  for (; i < SOURCE.length; i++) { if (SOURCE[i] === '{') depth++; else if (SOURCE[i] === '}') { depth--; if (!depth) break; } }
-  return SOURCE.slice(at, i + 1).replace(/\/\/[^\n]*/g, '');
+  const body = bodyIn(SOURCE, name);
+  return body ? body.replace(/\/\/[^\n]*/g, '') : null;
 }
 function stringsOf(body) { return (body.match(/'[^'\n]*'|"[^"\n]*"/g) || []).map(function (q) { return q.slice(1, -1); }); }
 const SPARED_STRINGS = {
@@ -447,6 +451,25 @@ test.run('the spared path functions hold no path of their own, only separators, 
     if (!body) return false;
     return stringsOf(body).every(function (v) { return SPARED_STRINGS[name].indexOf(v) !== -1; });
   }) || false;
+}, test.limit.quick);
+function directLoads(src) {
+  const step = bodyIn(src, 'nodeScript');
+  const load = bodyIn(src, 'nodeLoad');
+  if (!step || !load || step.indexOf('nodeLoad(') === -1) return -1;
+  const rest = src.replace(step, '').replace(load, '');
+  const loads = (rest.match(/\bnodeLoad\(/g) || []).length;
+  const requires = (rest.match(/\brequire\([^)]*\)/g) || []).filter(function (r) { return r !== "require('fs')" && r !== "require('path')"; }).length;
+  return loads + requires;
+}
+test.run('spirit/script.js loads no product script but through requireScript: nodeLoad is called by its node step, nodeScript, alone, and its only other requires are fs and path', 0.6, function () {
+  return directLoads(SOURCE) === 0 || false;
+}, test.limit.quick);
+test.run('a copy of spirit/script.js calling nodeLoad outside requireScript\'s node step, or requiring a script itself, is red on that rule', 0.6, function () {
+  const at = 'function branch() {';
+  if (SOURCE.indexOf(at) === -1) return false;
+  const loads = SOURCE.replace(at, at + "\n    nodeLoad('spirit/zz/script.js');");
+  const requires = SOURCE.replace(at, at + "\n    require(NODE_PATH.join(RUN_ROOT, 'spirit/zz/script.js'));");
+  return (directLoads(loads) > 0 && directLoads(requires) > 0) || false;
 }, test.limit.quick);
 const LOADS = {
   'spirit/zzLoads/script.js': 'module.exports = { top: true };\n',
