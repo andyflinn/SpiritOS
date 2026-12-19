@@ -672,8 +672,16 @@ function open(rootDir, opts) {
   return store;
 }
 
+function isDiscFailure(e) {
+  const code = e && typeof e.errcode === 'number' ? (e.errcode & 0xff) : null;
+  if (code === 13 || code === 8 || code === 10 || code === 14) return true;
+  const said = String((e && e.message) || e);
+  return /database or disk is full|readonly database|attempt to write|disk I\/O|unable to open database|no space|ENOSPC|EROFS|EACCES|EPERM/i.test(said);
+}
+
 module.exports = {
   open: open,
+  isDiscFailure: isDiscFailure,
   MAX_DB_BYTES: MAX_DB_BYTES,
   MAX_NEVER_SHED: MAX_NEVER_SHED,
   available: available,

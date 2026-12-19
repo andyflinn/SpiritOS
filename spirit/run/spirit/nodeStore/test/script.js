@@ -937,3 +937,9 @@ test.run('a node.db made before, whose traffic log keeps its time as text, is op
   s.close();
   return none === 0 && rows.length === 1 && rows[0].at === 1234 || false;
 }, test.limit.quick);
+test.run('isDiscFailure says a full, read-only or unreachable disc by the driver\'s code: SQLITE_FULL 13, READONLY 8, IOERR 10, CANTOPEN 14, extended codes included', 0.6, function () {
+  return ([13, 8, 10, 14, 13 + 256].every(function (c) { return nodeStore.isDiscFailure({ errcode: c, message: 'x' }) === true; }) && nodeStore.isDiscFailure({ errcode: 19, message: 'UNIQUE constraint failed' }) === false) || false;
+}, test.limit.quick);
+test.run('isDiscFailure says one by its words when no code came: disk full, ENOSPC, EROFS; any other error is no disc failure', 0.6, function () {
+  return (['database or disk is full', 'ENOSPC: no space left on device', 'EROFS: read-only file system'].every(function (m) { return nodeStore.isDiscFailure(new Error(m)) === true; }) && nodeStore.isDiscFailure(new Error('SQLITE_ERROR: no such table')) === false && nodeStore.isDiscFailure(null) === false) || false;
+}, test.limit.quick);
