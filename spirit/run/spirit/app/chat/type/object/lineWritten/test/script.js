@@ -26,6 +26,9 @@ test.run('spirit/app/chat/type/object/lineWritten/script.js exists and loads', 0
 test.run('it holds its members under the one name members, as its answer names them', 0.2, function () {
   return (!!T && JSON.stringify(T.members) === JSON.stringify(MEMBERS)) || false;
 }, test.limit.quick);
+test.run('its ruleDescription says what it is: a written chat line, its sequence number and how it went', 0.2, function () {
+  return !!T && T.ruleDescription() === 'a written chat line: its sequence number and how it went' || false;
+}, test.limit.quick);
 test.run('its defaultValue passes its own isValid', 0.2, function () {
   return (!!T && valid(T.defaultValue())) || false;
 }, test.limit.quick);
