@@ -1,0 +1,5 @@
+{
+  "description": "The running suite asks for the whole lab (goal/G49.75, Andy's A): {suite}. A suite says so with test.wholeLab() at its top; its reporter sends this before its first test and waits for the answer. testicle shuts its shared test node and Chrome for that suite alone and lets it go 5 minutes silent before it counts as hung. Answers {started: true}. Refused: \"suite-not-running\" when the suite named is not the one running, \"suite-past-first-test\" when it has already run a test.",
+  "request": "spirit/type/object/suiteWholeLabAsk/script.js",
+  "reply": "spirit/type/object/started/script.js"
+}

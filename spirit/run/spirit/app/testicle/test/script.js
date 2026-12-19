@@ -19,7 +19,7 @@ const SHAPES = {
   'script.set': ['script browserOnly? nodeOnly? requires?', 'browserOnly changed deleted hash name nodeOnly reClassify'],
   'script.search': ['text?', 'items more'],
   'suite.search': ['script? text? result?', 'items more'],
-  'suite.set': ['script suite success reason? requires?', 'script success suite'],
+  'suite.set': ['script suite success reason?', 'script success suite'],
   'testicle.search': ['script? suite? test? result? text? due?', 'items more'],
   'testicle.result': ['script suite test verified severity testHash? ms?', null],
   'testicle.rename': ['script suite oldTitle title', 'renamed'],
@@ -29,7 +29,7 @@ const TABLE_VERBS = Object.keys(SHAPES);
 const LAB_SLOT = 'id state holder port folder since';
 const LAB = { 'lab.hand': ['files', LAB_SLOT], 'lab.restart': ['id', LAB_SLOT], 'lab.give': ['id', LAB_SLOT] };
 const LAB_VERBS = Object.keys(LAB);
-const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'run.red', 'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences', 'run.all.cancel']);
+const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['suite.wholeLab', 'testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'run.red', 'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences', 'run.all.cancel']);
 const OLD = ['script', 'suite', 'testicle', 'hold', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title'];
 const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'a title' };
 
@@ -60,7 +60,7 @@ test.run("every rule is one of spirit.js's standard rules or a type's path, a tr
   });
   return bad === 0 || false;
 }, test.limit.quick);
-test.run('script.js names exactly the nine table verbs, lab.hand, lab.restart and lab.give, the run limits, red, run, runAll, run.red, scriptJson.clear, exposed.set, exposed.get, busy, preferences and run.all.cancel', 0.2, function () {
+test.run('script.js names exactly the nine table verbs, lab.hand, lab.restart and lab.give, suite.wholeLab, the run limits, red, run, runAll, run.red, scriptJson.clear, exposed.set, exposed.get, busy, preferences and run.all.cancel', 0.2, function () {
   if (!W.api) return false;
   return W.names.slice().sort().join() === VERBS.slice().sort().join() || false;
 }, test.limit.quick);
@@ -81,7 +81,11 @@ const declares = function (v) {
 test.run('script.get.json declares script, answering the script row', 0.4, function () { return declares('script.get'); }, test.limit.quick);
 test.run('script.set.json declares script, browserOnly?, nodeOnly? and requires?, answering the script row', 0.4, function () { return declares('script.set'); }, test.limit.quick);
 test.run('suite.search.json declares script?, text? and result?, answering items and more', 0.4, function () { return declares('suite.search'); }, test.limit.quick);
-test.run('suite.set.json declares script, suite, success, reason? and requires?, answering script, suite and success', 0.4, function () { return declares('suite.set'); }, test.limit.quick);
+test.run('suite.set.json declares script, suite, success and reason?, answering script, suite and success', 0.4, function () { return declares('suite.set'); }, test.limit.quick);
+test.run('suite.wholeLab.json declares suite, answering started', 0.4, function () {
+  const j = jsonOf('suite.wholeLab');
+  return (!!j && typeof j.description === 'string' && said(j.request) === 'suite' && said(j.reply) === 'started') || false;
+}, test.limit.quick);
 test.run('testicle.search.json declares script?, suite?, test?, result?, text? and due?, answering items and more', 0.4, function () { return declares('testicle.search'); }, test.limit.quick);
 test.run('testicle.result.json declares script, suite, test, verified, severity, testHash? and ms?, and the test row it answers', 0.4, function () { return declares('testicle.result'); }, test.limit.quick);
 test.run('testicle.rename.json declares script, suite, oldTitle and title, answering renamed', 0.4, function () { return declares('testicle.rename'); }, test.limit.quick);

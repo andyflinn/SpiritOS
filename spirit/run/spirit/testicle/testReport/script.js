@@ -152,6 +152,15 @@ test.forScript = function (script, fn) {
 let holds = 0;
 let woken = null;
 function wake() { if (woken) { const w = woken; woken = null; w(); } }
+let wholeLabAsked = false;
+test.wholeLab = function () { wholeLabAsked = true; };
+function askWholeLab() {
+  if (!wholeLabAsked || nowhere) return Promise.resolve(null);
+  return Promise.resolve(SPIRIT.requireScript('spirit/app/testicle/script.js')).then(function (f) {
+    if (f instanceof Error) return null;
+    return f['suite.wholeLab']({ suite: SUITE_FILE });
+  }).then(null, function () { return null; });
+}
 test.hold = function () { holds += 1; start(); };
 test.release = function () { holds = Math.max(0, holds - 1); wake(); };
 let drains = [];
@@ -303,6 +312,7 @@ function cutTitle(title) {
   return out;
 }
 async function runAll() {
+  await askWholeLab();
   test.startTest(SUITE_FILE);
   const seen = Object.create(null);
   const lastOf = function () { return ONLY === null ? queue.length - 1 : queue.map(function (t) { return t.title; }).indexOf(ONLY); };

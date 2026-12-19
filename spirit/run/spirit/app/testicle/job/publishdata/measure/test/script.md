@@ -54,3 +54,7 @@ its test is `./measure.js`.
 Andy: *"do it. i wonder."*, on cw's proposal to read the relay process's processor time before and after each round. Every round
 carries `relay`, the relay's processor time over the round divided by its posts, in ms, above 0 (cw named it
 relay, 600e0b310).
+
+## The whole lab (goal/G49.75)
+
+It calls `test.wholeLab()` at its top: testicle shuts its shared test node and Chrome before its first test and lets it go five minutes silent, so its RAM numbers are its own nodes' alone; testicle names no suite for it.

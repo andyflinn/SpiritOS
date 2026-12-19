@@ -5,9 +5,9 @@ The request type of spirit.app.testicle.suite.set (goal/G49.70, Andy: *"EVERY RE
 ## Requirements
 
 - It is a type script.js: `defaultValue()`, `ruleDescription()` and `isValid(v)`, which answers true or throws; its members are judged by the one argument check, spirit.checkArgs.
-- Its members: `script` "spirit/type/string/fileSelect/script.js"; `suite` "spirit/type/string/fileSelect/script.js"; `success` "spirit/type/boolean/script.js"; `reason` "spirit/type/string/word/script.js?"; `requires` "spirit/type/string/json/script.js?".
+- Its members: `script` "spirit/type/string/fileSelect/script.js"; `suite` "spirit/type/string/fileSelect/script.js"; `success` "spirit/type/boolean/script.js"; `reason` "spirit/type/string/word/script.js?". A `requires` is refused: no one sends it since goal/G49.75, a script's requires being what its code names.
 - A value missing any of script, suite, success is refused.
-- reason, requires may be left out.
+- reason may be left out.
 - A member it does not name is refused, and so is what is no object.
 - Its defaultValue passes its own check.
 

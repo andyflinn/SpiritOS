@@ -595,3 +595,7 @@ Andy, 2026-12-16: the lab nodes are updated once per run. Testicle takes the lab
 The running field names the suite, the script it runs now, when it started and how many tests it has told, and for a general suite over many scripts their number (`total`), not their list: the list of hundreds of paths grew testicle's job row past the payload limit, and the node dropped its app part whole, busy included, so the page showed nothing running while it ran (Andy's Windows node, 2026-12-18).
 
 run.red (goal/G49.73) marks every script and suite pair that holds a red current test row as needing to run, and only those, and runs them on the same queue; a whole-tree run with a red row is owed again; the pairs run.all leaves out stay out; the job running is not stopped. Tested: of three own suites, one red and two green, run.red runs the red one again though nothing changed, and neither green one.
+
+## suite.wholeLab (goal/G49.75)
+
+The engine names no suite. The running suite asking before its first result gets the whole lab, `{started: true}`: the shared node and Chrome are shut for it and its silence limit is the job limit; asked for a suite that is not running it refuses `suite-not-running`, after the suite's first result `suite-past-first-test`. Judged: a planted suite of two slow tests asking with `test.wholeLab()` runs green, and the verb asked before, during the first and during the second test answers so.

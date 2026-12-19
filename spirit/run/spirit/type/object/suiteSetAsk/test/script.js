@@ -8,8 +8,8 @@ const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/type/object/suiteSetAsk/script.js';
 const FILE = path.join(RUN, SUBJECT);
-const MEMBERS = {"script":"spirit/type/string/fileSelect/script.js","suite":"spirit/type/string/fileSelect/script.js","success":"spirit/type/boolean/script.js","reason":"spirit/type/string/word/script.js?","requires":"spirit/type/string/json/script.js?"};
-const FULL = {"script":"","suite":"","success":false,"reason":"word","requires":"{}"};
+const MEMBERS = {"script":"spirit/type/string/fileSelect/script.js","suite":"spirit/type/string/fileSelect/script.js","success":"spirit/type/boolean/script.js","reason":"spirit/type/string/word/script.js?"};
+const FULL = {"script":"","suite":"","success":false,"reason":"word"};
 
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
@@ -41,9 +41,9 @@ test.run('what is no object is refused: null, a list, a string, a number', 0.2, 
 test.run('a value missing any of script, suite, success is refused', 0.2, function () {
   return (!!T && ["script","suite","success"].every(function (k) { return throws(without(k)); })) || false;
 }, test.limit.quick);
-test.run('a value without reason, requires passes, those members being optional', 0.2, function () {
+test.run('a value without reason passes, that member being optional', 0.2, function () {
   if (!T) return false;
-  const r = full(); ["reason","requires"].forEach(function (k) { delete r[k]; });
+  const r = full(); ["reason"].forEach(function (k) { delete r[k]; });
   return valid(r) || false;
 }, test.limit.quick);
 test.run('a script its type refuses is refused', 0.2, function () {
@@ -58,6 +58,6 @@ test.run('a success its type refuses is refused', 0.2, function () {
 test.run('a reason its type refuses is refused', 0.2, function () {
   return (!!T && throws(with_("reason", {"x":1}))) || false;
 }, test.limit.quick);
-test.run('a requires its type refuses is refused', 0.2, function () {
-  return (!!T && throws(with_("requires", {"x":1}))) || false;
+test.run('a requires is refused: suite.set takes none since goal/G49.75', 0.2, function () {
+  return (!!T && throws(with_("requires", "[]"))) || false;
 }, test.limit.quick);

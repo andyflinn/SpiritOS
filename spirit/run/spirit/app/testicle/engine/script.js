@@ -110,7 +110,7 @@ const SILENT_LIMIT_MS = 60 * 1000;
 const DEBUG_LIMIT_MS = 10000;
 function jobLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : JOB_LIMIT_MS; }
 function generalLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : SILENT_LIMIT_MS; }
-function silentLimitMs(j) { return WHOLE_LAB.indexOf(j.suite) !== -1 ? jobLimitMs() : generalLimitMs(); }
+function silentLimitMs(j) { return j.wholeLab ? jobLimitMs() : generalLimitMs(); }
 function armLimit(j, ms) {
   if (j.timer) clearTimeout(j.timer);
   j.limitMs = ms || (j.batch ? generalLimitMs() : jobLimitMs());
@@ -458,7 +458,6 @@ function nextJob() {
   };
   held.then(function () { return sweep('before the run'); }).then(labEnv).then(function (lab) {
     if (DEBUG) launch(lab);
-    else if (WHOLE_LAB.indexOf(j.suite) !== -1) { dropWorld(); launch(lab); }
     else handWorld().then(function (w) { launch(Object.assign({}, lab, w.env)); }, function () { launch(lab); });
   });
   armLimit(j, jobLimitMs());
@@ -478,7 +477,6 @@ function labEnv() {
   }, function () { return {}; });
 }
 const WORLD_TOOL = 'spirit/testicle/headLessChrome/script.js';
-const WHOLE_LAB = ['spirit/app/testicle/job/publishdata/measure/test/script.js'];
 function handWorld() {
   if (world && treeChangedAt >= world.since) dropWorld();
   if (world) return Promise.resolve(world);
@@ -1123,6 +1121,15 @@ function mostSevereFirst(rows, lean) {
   return { items: out.items, more: !!out.more };
 }
 function refused(code) { return Object.assign(new Error(code), { refusal: code }); }
+function wholeLab(a) {
+  const suite = posix(String((a && a.suite) || '')).replace(/^\.?\//, '');
+  if (!job || job.classify || job.suite !== suite) throw refused('suite-not-running');
+  if (job.tested) throw refused('suite-past-first-test');
+  job.wholeLab = true;
+  dropWorld();
+  armLimit(job, jobLimitMs());
+  return { started: true };
+}
 
 
 function run(a) {
@@ -1619,6 +1626,8 @@ const CODES = {
   'lab-full': { status: 409, text: 'every slot of the lab is held' },
   'not-a-production-script': { status: 400, text: 'not a production script' },
   'not-a-suite': { status: 400, text: 'not a suite' },
+  'suite-not-running': { status: 409, text: 'that suite is not the one running' },
+  'suite-past-first-test': { status: 409, text: 'that suite has already run a test' },
   'no-such-file': { status: 404, text: 'no such file' },
   'not-applicable': { status: 409, text: 'this suite does not apply to this script' },
   'no-such-test': { status: 404, text: 'no row of that script, suite and title' },
@@ -1634,5 +1643,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { runRed: runRed, exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, runAllCancel: runAllCancel, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { wholeLab: wholeLab, runRed: runRed, exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, runAllCancel: runAllCancel, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };

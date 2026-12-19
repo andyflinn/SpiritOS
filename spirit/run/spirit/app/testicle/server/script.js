@@ -17,6 +17,7 @@ appServer.serve(module.exports = {
     return engine.suiteSearch(Object.assign({ text: '' }, a));
   }),
   'suite.set': verb(function (a) { return engine.suiteSuccess(a); }),
+  'suite.wholeLab': verb(function (a) { return engine.wholeLab(a); }),
   'testicle.search': verb(function (a) {
     if (a.result === 'red' && !a.text && a.script === undefined && a.suite === undefined && a.test === undefined) return engine.reds();
     return engine.testSearch(Object.assign({ text: '' }, a));

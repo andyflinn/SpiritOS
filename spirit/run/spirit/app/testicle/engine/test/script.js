@@ -49,6 +49,7 @@ const OWN_FAKE = function (paths, name) {
     "if (C.grandchild) { const k = require('child_process').spawn(process.execPath, ['-e', " + JSON.stringify(GRANDCHILD) + "], { stdio: ['ignore', 'pipe', 'ignore'] }); k.stdout.on('data', function (d) { log('grandchild', { grandchild: Number(String(d).trim()) }); }); }\n" +
     "if (C.litter) fs.mkdirSync(require('path').join(process.cwd(), 'zzLitter'), { recursive: true });\n" +
     "if (C.deep) fs.writeFileSync(require('path').join(process.cwd(), 'spirit', 'zzDeep.js'), 'left by a test\\n');\n" +
+    "if (C.wholeLab) test.wholeLab();\n" +
     "if (C.stray) require(" + JSON.stringify(paths.temp) + ").tempFolder(ME.replace(/\\.js$/, '') + '/kept');\n" +
     "(C.tests || [{ title: " + JSON.stringify(name + ' answers') + ", outcome: 'green' }]).forEach(function (t) { if (t.ms > 900) test.run(t.title, t.severity || 0.5, body(t), test.limit.slow, { why: 'it waits on purpose' }); else test.run(t.title, t.severity || 0.5, body(t), test.limit.quick); });\n" +
     "if (C.throwTop) throw new Error('zz thrown at the top level');\n";
@@ -1007,6 +1008,22 @@ test.run('a script\'s own test run adds nothing to its requires: none\'s own tes
   const added = depRows().filter(function (r) { return r.script === NONE && /tempFolder\/script\.js$/.test(String(r.requires)); });
   return (!!ran && added.length === 0) || false;
 }, test.limit.long, { why: 'it runs none\'s own test and waits for testicle to be idle again' });
+test.run('suite.wholeLab grants the whole lab to the running suite before its first result alone: refused suite-not-running when it is not running, started while its first test runs, refused suite-past-first-test after; the suite asking for it with test.wholeLab() runs green', 0.8, async function () {
+  if (!up()) return false;
+  await idle(15000);
+  const idleAsk = await ask('suite.wholeLab', { suite: NONES });
+  say(NONES, { wholeLab: true, tests: [{ title: 'zz first, slow', outcome: 'slow', ms: 3000 }, { title: 'zz second, slow', outcome: 'slow', ms: 3000 }] });
+  const from = runlog().length;
+  await press(NONE, NONES);
+  await until(function () { return Promise.resolve(runlog().slice(from).some(function (l) { return l.ev === 'start' && l.suite === NONES; })); }, 15000);
+  const during = await ask('suite.wholeLab', { suite: NONES });
+  await until(function () { const c = current(tables(), NONE, NONES, 'zz first, slow'); return Promise.resolve(!!c); }, 15000);
+  const after = await ask('suite.wholeLab', { suite: NONES });
+  await idle(20000);
+  say(NONES, {});
+  const green = current(tables(), NONE, NONES, 'zz second, slow');
+  return (idleAsk.status === 409 && /suite-not-running/.test(idleAsk.text) && during.status === 200 && !!during.body && during.body.started === true && after.status === 409 && /suite-past-first-test/.test(after.text) && !!green && yes(green.verified)) || false;
+}, test.limit.long, { why: 'it runs a planted suite of two slow tests and asks during it' });
 test.run('a change to browser re-runs the own test of none, which depends on it', 0.8, async function () {
   if (!linked) return false;
   const from = runlog().length;
