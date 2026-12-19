@@ -14,6 +14,7 @@ test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: tr
 const RUN = spirit.runRoot;
 const CHECKOUT = path.resolve(RUN, '..', '..');
 const SUBJECT = 'spirit/testicle/labNodes/script.js';
+const STAND_IN_CORE = "'use strict';\nconst S = { runRoot: require('path').join(__dirname, '..'), requireScript: function (p) { return require(require('path').join(__dirname, '..', p)); } };\nglobalThis.spirit = S;\nmodule.exports = S;\n";
 function askCopy(run) {
   const code = 'const S = require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const L = S.requireScript(' + JSON.stringify(SUBJECT) + ');' +
     ' let refused = ""; try { L.handOutSync("node"); } catch (e) { refused = String(e && e.message || e); }' +
@@ -79,7 +80,7 @@ test.run('a copy in a tree with no lab around it finds none, and hands out nothi
   const copy = path.join(run, ...SUBJECT.split('/'));
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.copyFileSync(path.join(RUN, ...SUBJECT.split('/')), copy);
-  fs.writeFileSync(path.join(run, 'spirit', 'script.js'), "'use strict';\nmodule.exports = { requireScript: function (p) { return require(require('path').join(__dirname, '..', p)); } };\n");
+  fs.writeFileSync(path.join(run, 'spirit', 'script.js'), STAND_IN_CORE);
   const r = askCopy(run);
   return (!!r && r.found === false && /^no lab/.test(r.refused) && !fs.existsSync(path.join(run, '..', '..', 'lab'))) || false;
 }, test.limit.slow, { why: 'a process of its own loads a planted copy' });
@@ -90,14 +91,15 @@ test.run('a lab node holds the checkout\'s files as they stand: its commit, an e
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.mkdirSync(path.join(repo, 'lab'), { recursive: true });
   fs.copyFileSync(path.join(RUN, ...SUBJECT.split('/')), copy);
-  fs.writeFileSync(path.join(run, 'spirit', 'script.js'), "'use strict';\nmodule.exports = { requireScript: function (p) { return require(require('path').join(__dirname, '..', p)); } };\n");
+  fs.writeFileSync(path.join(run, 'spirit', 'script.js'), STAND_IN_CORE);
   fs.writeFileSync(path.join(run, 'spirit', 'zzCommitted.js'), 'committed\n');
   fs.writeFileSync(path.join(run, 'spirit', 'zzEdited.js'), 'committed\n');
   const g = function (args) { execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid'].concat(args), { cwd: repo, stdio: 'ignore' }); };
   try { g(['init', '-q', '-b', 'main']); g(['add', 'spirit']); g(['commit', '-q', '-m', 'base']); } catch (e) { return false; }
   fs.writeFileSync(path.join(run, 'spirit', 'zzEdited.js'), 'edited\n');
   fs.writeFileSync(path.join(run, 'spirit', 'zzNew.js'), 'new\n');
-  const code = 'const L = require(' + JSON.stringify(copy) + '); const h = L.handOutSync("node"); const fs = require("fs"), path = require("path");' +
+  fs.writeFileSync(path.join(run, 'spirit', 'script.js'), STAND_IN_CORE);
+  const code = 'require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const L = spirit.requireScript(' + JSON.stringify(SUBJECT) + '); const h = L.handOutSync("node"); const fs = require("fs"), path = require("path");' +
     ' const read = function (n) { try { return fs.readFileSync(path.join(h.run, "spirit", n), "utf8"); } catch (e) { return ""; } };' +
     ' process.stdout.write(JSON.stringify({ run: h.run, committed: read("zzCommitted.js"), edited: read("zzEdited.js"), fresh: read("zzNew.js") })); h.release();';
   let r = null;

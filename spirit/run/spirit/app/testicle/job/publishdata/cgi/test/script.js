@@ -51,10 +51,10 @@ function testicleCounts() {
   try { db.exec('PRAGMA busy_timeout = 5000'); return { all: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1 AND suite NOT LIKE \'%/cognitive/job/%.json\'').get().n, red: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1 AND verified = 0 AND suite NOT LIKE \'%/cognitive/job/%.json\'').get().n }; } finally { db.close(); }
 }
 test.run('publishdata reads testicle\'s testicle.db where testicle keeps it, in its state folder spirit/state/app/testicle/data/', 0.2, function () {
-  const lines = code(FILE).split('\n').filter(function (l) { return /const\s+\w+\s*=\s*path\.join\(__dirname[^;]*testicle\.db/.test(l); });
+  const lines = code(FILE).split('\n').filter(function (l) { return /const\s+\w+\s*=\s*path\.join\(spirit\.runRoot[^;]*testicle\.db/.test(l); });
   line = (/=\s*([^;]+);/.exec(lines[0] || '') || [])[1];
   at = '';
-  try { at = line ? new Function('path', '__dirname', 'return ' + line)(path, path.dirname(FILE)) : ''; } catch (e) { at = ''; }
+  try { at = line ? new Function('path', 'spirit', 'return ' + line)(path, { runRoot: RUN }) : ''; } catch (e) { at = ''; }
   return (path.resolve(String(at)) === TESTICLE_DB && !/verify\.db/.test(code(FILE))) ? true : false;
 }, test.limit.quick);
 test.run('agentReadme.js stands beside publishdata.js and loads', 0.2, function () {
@@ -114,7 +114,7 @@ function plantTree() {
   fs.writeFileSync(IDENTITY_FILE, JSON.stringify({ publicKey: OWNER_KEY }));
   const TIMES_REL = path.join('spirit', 'app', 'testicle', 'job', 'publishdata', 'times', 'script.js');
   if (fs.existsSync(path.join(RUN, TIMES_REL))) { fs.mkdirSync(path.dirname(path.join(TREE_RUN, TIMES_REL)), { recursive: true }); fs.copyFileSync(path.join(RUN, TIMES_REL), path.join(TREE_RUN, TIMES_REL)); }
-  fs.writeFileSync(PLANTED_SPIRIT, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\n");
+  fs.writeFileSync(PLANTED_SPIRIT, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\nmodule.exports.runRoot = " + JSON.stringify(TREE_RUN) + ";\n");
   fs.mkdirSync(path.dirname(PLANTED_STARTER), { recursive: true });
   fs.writeFileSync(PLANTED_STARTER, "'use strict';\nrequire(" + JSON.stringify(PLANTED_SPIRIT) + ");\nprocess.argv.splice(1, 2);\nrequire(require('path').join(" + JSON.stringify(TREE_RUN) + ", process.argv[1]));\n");
   fs.mkdirSync(path.dirname(PLANTED_DB), { recursive: true });

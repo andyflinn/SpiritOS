@@ -25,7 +25,7 @@ function mixed(w) { return w.split('').map(function (c, i) { return i % 2 ? c : 
 
 
 function asks(run, list) {
-  const code = 'const w = require(' + JSON.stringify(path.join(run, 'spirit', 'word', 'script.js')) + ');' +
+  const code = 'require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const w = spirit.requireScript("spirit/word/script.js");' +
     'Promise.all(' + JSON.stringify(list) + '.map(function (a) { return Promise.resolve(w.check(a[0], a[1])); }))' +
     '.then(function (r) { console.log("ANSWER" + JSON.stringify({ answers: r })); process.exit(0); },' +
     ' function () { console.log("ANSWER" + JSON.stringify({ threw: true })); process.exit(0); });';
@@ -37,7 +37,7 @@ function answerOf(run, code) {
   try { return JSON.parse(line.slice('ANSWER'.length)); } catch (e) { return { threw: true }; }
 }
 function adds(run, list) {
-  const code = 'const w = require(' + JSON.stringify(path.join(run, 'spirit', 'word', 'script.js')) + ');' +
+  const code = 'require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const w = spirit.requireScript("spirit/word/script.js");' +
     'try { console.log("ANSWER" + JSON.stringify({ answers: ' + JSON.stringify(list) + '.map(function (a) { return w.add(a[0], a[1]); }) })); }' +
     ' catch (e) { console.log("ANSWER" + JSON.stringify({ threw: true })); }' +
     ' process.exit(0);';
@@ -118,7 +118,7 @@ function patched(run, list) {
   const code = 'require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + ');' +
     'const t = spirit.requireScript("spirit/type/string/word/script.js");' +
     't.isValid = function () { throw new Error("refused"); };' +
-    'const w = require(' + JSON.stringify(path.join(run, 'spirit', 'word', 'script.js')) + ');' +
+    'const w = (require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '), spirit.requireScript("spirit/word/script.js"));' +
     'try { console.log("ANSWER" + JSON.stringify({ answers: ' + JSON.stringify(list) + '.map(function (a) { return w.check(a[0], a[1]); }) })); }' +
     ' catch (e) { console.log("ANSWER" + JSON.stringify({ threw: true })); }' +
     ' process.exit(0);';

@@ -21,7 +21,8 @@ test.run('a scratch node identity is asked fifty times, saved anew and asked aga
   fs.mkdirSync(path.join(root, 'spirit', 'state'), { recursive: true });
   const src = [
     "const fs = require('fs'), path = require('path');",
-    "const auth = require(" + JSON.stringify(AUTH) + ");",
+    "require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");",
+    "const auth = spirit.requireScript('spirit/relayAuth/script.js');",
     "const root = process.argv[1];",
     "const file = path.join(root, 'spirit', 'state', 'identity.json');",
     "const id = auth.generateIdentity('first');",
