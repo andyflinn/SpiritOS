@@ -232,6 +232,40 @@ test.run('an element that declares a const outside any function is judged red fo
 test.run('the same element with every name inside its one function is judged green', 0.4, async function () {
   return (await judged(planted('', true))) === 'green' || false;
 }, test.limit.long, { why: 'it runs the browser runner on a planted element' });
+const JUDGE_IF = 'spirit/zzjudge/script.js';
+const JUDGE_HELPER = 'spirit/zzjudge/helper/script.js';
+const JUDGED = 'every BRANCH it calls or watches could be judged';
+function judgeBranch() {
+  plant(JUDGE_IF, '\'use strict\';\nmodule.exports = { verbs: {} };\n');
+  plant('spirit/zzjudge/client/script.js', '\'use strict\';\nmodule.exports = {};\n');
+  plant(JUDGE_HELPER, ['\'use strict\';', '(function () {', '  for (var i = 0; i < 25; i += 1) window.spirit.requireScript(\'' + JUDGE_IF + '\');', '  module.exports = { ready: true };', '}());', ''].join('\n'));
+}
+function judging(first) {
+  const own = '      S.requireScript(\'' + JUDGE_IF + '\');';
+  return ['\'use strict\';', '(function () {', '  var S = window.spirit;', '  function create(container) {']
+    .concat(first ? [own] : [])
+    .concat(['    return Promise.resolve(S.requireScript(\'' + JUDGE_HELPER + '\')).then(function () {'])
+    .concat(first ? [] : [own])
+    .concat(['      var el = document.createElement(\'div\'); el.style.overflow = \'hidden\'; container.appendChild(el);',
+      '      var un = S.client.watchPath(\'spirit.zzjudge/x\', function () {});',
+      '      return { destroy: function () { if (typeof un === \'function\') un(); el.remove(); } };',
+      '    });', '  }', '  module.exports = { create: create };', '}());', '']).join('\n');
+}
+async function judgedLine(rel, src, title) {
+  if (!(await provided())) return '';
+  judgeBranch();
+  plant(rel, src);
+  const out = await ranOn(rel);
+  const lines = out.split('\n');
+  if (!lines.some(function (l) { return l.indexOf('it mounts by itself on a bare page') !== -1 && /\u2705\s*$/.test(l); })) return '';
+  return lines.filter(function (l) { return l.indexOf(title) !== -1; }).map(function (l) { return /\u2705\s*$/.test(l) ? 'green' : /\u274c\s*$/.test(l) ? 'red' : ''; })[0] || '';
+}
+test.run('an element that watches a BRANCH whose interface other scripts asked 25 times before it asked itself mounts, and is red on could be judged', 0.4, async function () {
+  return (await judgedLine('spirit/element/zzJudgeLate.js', judging(false), JUDGED)) === 'red' || false;
+}, test.limit.long, { why: 'it runs the browser runner on a planted element' });
+test.run('the same element asking the BRANCH\'s interface itself before the others mounts, and is green on could be judged', 0.4, async function () {
+  return (await judgedLine('spirit/element/zzJudgeFirst.js', judging(true), JUDGED)) === 'green' || false;
+}, test.limit.long, { why: 'it runs the browser runner on a planted element' });
 test.run('the real tree\'s git status is as it was before this test began', 0.4, function () {
   const now = gitStatus();
   return (STATUS_BEFORE !== null && now === STATUS_BEFORE) || false;
