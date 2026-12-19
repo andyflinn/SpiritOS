@@ -84,7 +84,7 @@ test.run('createPresence refuses to be built without the router it posts from (h
 }, test.limit.quick);
 test.run('doorUrl is the relay\'s one door, /spirit, a trailing slash dropped, and streamUrl is gone', 0.2, function () {
   const u = PN.doorUrl('https://r.example//');
-  return (u === 'https://r.example/spirit' && PN.streamUrl === undefined) || false;
+  return (u === 'https://r.example/spirit' && Object.keys(PN).indexOf('streamUrl') === -1) || false;
 }, test.limit.quick);
 
 test.run('a scratch node with an identity, seated on two relays, is started', 0.2, async function () {

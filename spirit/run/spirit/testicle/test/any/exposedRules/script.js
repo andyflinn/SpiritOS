@@ -31,13 +31,16 @@ function holderBefore(code, at) {
   return null;
 }
 
-function onlyBinding(code, name) {
+function boundOnce(code, name) {
   const n = name.replace(/\$/g, '\\$');
   const declared = (code.match(new RegExp('(?:const|let|var)\\s+' + n + '(?![\\w$])', 'g')) || []).length;
-  const kept = new RegExp('(?:const)\\s+' + n + '(?![\\w$])').test(code);
   const assigned = new RegExp('(?<![\\w$.])' + n + '\\s*=(?!=)').test(code.replace(new RegExp('(?:const|let|var)\\s+' + n + '\\s*=', 'g'), ''));
   const param = new RegExp('function\\s*[\\w$]*\\s*\\([^)]*(?<![\\w$])' + n + '(?![\\w$])[^)]*\\)|\\(([^()]*,\\s*)?' + n + '(\\s*,[^()]*)?\\)\\s*=>|(?<![\\w$.])' + n + '\\s*=>').test(code);
-  return declared === 1 && kept && !assigned && !param;
+  return declared === 1 && !assigned && !param;
+}
+
+function onlyBinding(code, name) {
+  return boundOnce(code, name) && new RegExp('(?:const)\\s+' + name.replace(/\$/g, '\\$') + '(?![\\w$])').test(code);
 }
 
 function isScriptAt(run, segs) {
@@ -48,6 +51,7 @@ function chainUse(run, segs, computed) {
   let k = 0;
   for (let i = segs.length; i >= 1; i -= 1) if (isScriptAt(run, segs.slice(0, i))) { k = i; break; }
   const path = k ? 'spirit/' + segs.slice(0, k).join('/') + '/script.js' : CORE;
+  if (k < segs.length && require('fs').existsSync(require('path').join(run, 'spirit', segs.slice(0, k + 1).join('/')))) return null;
   if (k < segs.length) return { path: path, name: segs[k] };
   return computed ? { path: path, computed: true } : null;
 }
@@ -56,7 +60,7 @@ function spiritHolders(code) {
   const out = ['spirit'];
   const re = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:(?:window|globalThis|root|self)\s*\.\s*)?spirit\s*[;,\n)]/g;
   let m;
-  while ((m = re.exec(code))) if (out.indexOf(m[1]) === -1) out.push(m[1]);
+  while ((m = re.exec(code))) if (out.indexOf(m[1]) === -1 && boundOnce(code, m[1])) out.push(m[1]);
   return out;
 }
 
@@ -83,6 +87,12 @@ function usesOf(text, run) {
       if (next && next.name !== 'then') uses.push(Object.assign({ path: h.path }, next));
     }
   });
+  const planted = [];
+  spiritHolders(bare).forEach(function (h) {
+    const set = new RegExp('(?<![\\w$.])(?:(?:window|globalThis|root|self)\\s*\\.\\s*)?' + h.replace(/\$/g, '\\$') + '\\s*\\.\\s*([A-Za-z_$][\\w$]*)\\s*=(?![=>])', 'g');
+    let w;
+    while ((w = set.exec(bare))) if (planted.indexOf(w[1]) === -1) planted.push(w[1]);
+  });
   spiritHolders(bare).forEach(function (h) {
     const re = new RegExp('(?<![\\w$])(?:(?:window|globalThis|root|self)\\s*\\.\\s*)?' + h.replace(/\$/g, '\\$') + '((?:\\s*\\.\\s*[A-Za-z_$][\\w$]*)+)(\\s*\\[)?', 'g');
     let u;
@@ -91,7 +101,7 @@ function usesOf(text, run) {
       if (lead === '.') continue;
       const segs = u[1].split('.').map(function (s) { return s.trim(); }).filter(Boolean);
       const use = chainUse(run, segs, !!u[2]);
-      if (use) uses.push(use);
+      if (use && !(use.path === CORE && planted.indexOf(use.name) !== -1)) uses.push(use);
     }
   });
   return uses;

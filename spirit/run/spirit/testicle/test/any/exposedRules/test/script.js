@@ -20,6 +20,7 @@ plant('spirit/zzBranch/part/script.js', "'use strict';\nmodule.exports = { open:
 const FILED = {
   'spirit/zzTool/script.js': ['spirit.zzTool.shown'],
   'spirit/zzBranch/part/script.js': ['spirit.zzBranch.part.open'],
+  'spirit/zzBranch/hall/room/script.js': ['spirit.zzBranch.hall.room.open'],
   'spirit/script.js': ['spirit.' + ASK, 'spirit.runRoot'],
 };
 const exposedOf = function (p) { return Promise.resolve(FILED[p] ? RULE.namesIn(p, FILED[p]) : null); };
@@ -35,6 +36,10 @@ const CORE_PAST = plant('spirit/zzCorePast/script.js', "'use strict';\nmodule.ex
 const UNFILED = plant('spirit/zzUnfiled/script.js', "'use strict';\nconst B = " + load('spirit/zzBranch/script.js') + ";\nmodule.exports = { one: function () { return B.anything; } };\n");
 const OWN = plant('spirit/zzOwn/script.js', "'use strict';\nfunction inner() { return 3; }\nconst table = { a: inner };\nmodule.exports = { one: function (k) { return table[k]() + inner(); } };\n");
 const STRUNG = plant('spirit/zzStrung/script.js', "'use strict';\nconst planted = \"const T = " + load('spirit/zzTool/script.js').replace(/'/g, "\\'") + "; T.hidden(); spirit.zzNoSuchMember;\";\nmodule.exports = { planted: planted };\n");
+plant('spirit/zzBranch/hall/room/script.js', "'use strict';\nmodule.exports = { open: function () {} };\n");
+const WALK = plant('spirit/zzWalk/script.js', "'use strict';\nmodule.exports = { one: function () { return spirit.zzBranch.hall && spirit.zzBranch.hall.room.open(); } };\n");
+const PLANTED = plant('spirit/zzPlanted/script.js', "'use strict';\nwindow.spirit.zzMine = { a: 1 };\nmodule.exports = { one: function () { return spirit.zzMine.a; } };\n");
+const SHADOW = plant('spirit/zzShadow/script.js', "'use strict';\nfunction a() { const o = spirit; return o.runRoot; }\nfunction b() { const o = 'xy'; return o.slice(1); }\nmodule.exports = { a: a, b: b };\n");
 const CALLED = plant('spirit/zzCalled/script.js', "'use strict';\nconst got = " + load('spirit/zzTool/script.js') + ".shown();\nmodule.exports = { one: function () { return got.whatever; } };\n");
 
 const judged = function (rel) { return RULE.judgeFile(rel, fs.readFileSync(path.join(RUN, rel), 'utf8'), RUN, exposedOf); };
@@ -74,6 +79,12 @@ test.run('judgeFile: a computed name on a loaded script is red, and a use of a s
 }, test.limit.quick);
 test.run('judgeFile: a script reaching its own functions, by name or computed on its own table, is green', 0.6, async function () {
   return (await judged(OWN)) === true && (await judged(STRUNG)) === true;
+}, test.limit.quick);
+test.run('judgeFile: a spirit path walked through a folder to a script placed deeper is no use of the script above it, and a name a script puts on the spirit object itself is its own: both green', 0.6, async function () {
+  return (await judged(WALK)) === true && (await judged(PLANTED)) === true && (await judged(CORE_PAST)) === false;
+}, test.limit.quick);
+test.run('judgeFile: a name that holds the spirit object in one function and something else in another is no holder of the spirit object: green', 0.6, async function () {
+  return (await judged(SHADOW)) === true;
 }, test.limit.quick);
 test.run('checks judges a script through testicle\'s filing on the node it runs with: a reach past what spirit/time exposes is red, its exposed local is green', 0.6, async function () {
   const good = plant('spirit/zzTimeGood/script.js', "'use strict';\nconst T = " + load('spirit/time/script.js') + ";\nmodule.exports = { one: function () { return T.local(1); } };\n");
