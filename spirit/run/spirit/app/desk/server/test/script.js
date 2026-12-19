@@ -19,11 +19,16 @@ const SKIP = ['app-state', 'media', 'published', 'test'];
 function runCopy(dir, port) {
   fs.cpSync(RUN, dir, { recursive: true, filter: function (src) {
     const rel = path.relative(RUN, src).split(path.sep);
-    return !(rel.length === 1 && SKIP.indexOf(rel[0]) !== -1) && !/\.log$/.test(src) && !isVendored(path.relative(RUN, src)) && rel.indexOf('state') === -1;
+    return !(rel.length === 1 && SKIP.indexOf(rel[0]) !== -1) && !/\.log$/.test(src) && rel.indexOf('state') === -1;
   } });
   fs.mkdirSync(path.join(dir, 'spirit', 'state'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: port }));
   return path.join(dir, 'spirit', 'app', 'desk', 'server', 'script.js');
+}
+
+function appArgs(server, rest) {
+  const root = path.dirname(path.dirname(path.dirname(path.dirname(path.dirname(server)))));
+  return [path.join(root, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/desk/server/script.js'].concat(rest);
 }
 
 const ID = 'spirit.app.desk';
@@ -152,7 +157,7 @@ const startDesk = async function (name, values, sessions) {
   if (process.platform !== 'win32') fs.mkdirSync(path.dirname(p), { recursive: true });
   const c = appClient.createAppClient({ rootDir: root });
   c.register(ID, p);
-  W.pullKids.push(spawn(process.execPath, [server, JSON.stringify(values), '--pipe', p, '--state', st], {
+  W.pullKids.push(spawn(process.execPath, appArgs(server, [JSON.stringify(values), '--pipe', p, '--state', st]), {
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }) }));
   let on = false;
   for (let i = 0; i < 180 && !on; i++) { await sleep(50); try { on = listens(await c.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) {  } }
@@ -175,7 +180,7 @@ test.run('a desk server starts for this suite', 0.2, async function () {
   const node = W.node = pretendNode();
   await new Promise(function (r) { node.server.listen(0, '127.0.0.1', r); });
   W.SERVER = runCopy(path.join(scratch, 'run'), node.server.address().port);
-  W.kid = spawn(process.execPath, [W.SERVER, '{}', '--pipe', pipe, '--state', state], {
+  W.kid = spawn(process.execPath, appArgs(W.SERVER, ['{}', '--pipe', pipe, '--state', state]), {
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }),
   });
