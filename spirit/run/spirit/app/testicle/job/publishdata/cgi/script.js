@@ -137,20 +137,16 @@ function median(a) { if (!a.length) return 0; const s = a.slice().sort(function 
 function max(a) { return a.length ? Math.max.apply(null, a) : 0; }
 
 function closingRows(clone, since) {
-  const src = path.join(clone, 'spirit', 'run', 'spirit', 'state', 'node.db');
-  if (!fs.existsSync(src)) end(1, 'publishdata: no traffic log at ' + src + ' (is the node run from this clone?)');
-  const tmp = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/nodeDb');
-  const copy = path.join(tmp, 'node.db');
-  ['', '-wal', '-shm'].forEach(function (x) { if (fs.existsSync(src + x)) fs.copyFileSync(src + x, copy + x); });
-  const { DatabaseSync } = require('node:sqlite');
-  const db = new DatabaseSync(copy, { readOnly: true });
+  const store = spirit.requireScript('spirit/nodeStore/script.js');
+  const at = path.join(clone, 'spirit', 'run');
+  const db = store.read(at);
+  if (!db) end(1, 'publishdata: no traffic log at ' + store.dbPath(at) + ' (is the node run from this clone?)');
   try {
-    return db.prepare("SELECT outcome, code, ms, extra FROM traffic WHERE at >= ? AND " +
-      "((dir = 'in' AND kind = 'reply') OR (dir = 'out' AND kind = 'request' AND outcome IN ('refused', 'no-answer')))").all(since)
-      .map(function (r) { let x = {}; try { x = r.extra ? JSON.parse(r.extra) : {}; } catch (e) { x = {}; } return { outcome: r.outcome, code: r.code || '', ms: Number(r.ms) || 0, waitMs: x.waitMs, attempts: x.attempts }; });
+    return db.traffic.since(since).filter(function (r) {
+      return (r.dir === 'in' && r.kind === 'reply') || (r.dir === 'out' && r.kind === 'request' && (r.outcome === 'refused' || r.outcome === 'no-answer'));
+    }).map(function (r) { return { outcome: r.outcome, code: r.code || '', ms: Number(r.ms) || 0, waitMs: r.waitMs, attempts: r.attempts }; });
   } finally {
     db.close();
-    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {  }
   }
 }
 

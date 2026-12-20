@@ -5,8 +5,6 @@
   var onNode = typeof module === 'object' && !!module && typeof require === 'function' && typeof __dirname === 'string';
   var fs = onNode ? require('fs') : null;
   var path = onNode ? require('path') : null;
-  var sqlite = null;
-  try { sqlite = onNode ? require('node:sqlite') : null; } catch (e) { sqlite = null; }
   var knows;
   var ownOnDisc = '';
   var pageContacts = null;
@@ -24,17 +22,14 @@
     knows = null;
     try {
       var state = path.join(spirit.runRoot, 'spirit/state');
-      var dbFile = path.join(state, 'node.db');
-      if (!fs.existsSync(dbFile)) return knows;
+      var db = spirit.requireScript('spirit/nodeStore/script.js').read(spirit.runRoot);
+      if (!db) return knows;
       var own = ownOnDisc = '';
       try { own = ownOnDisc = String(JSON.parse(fs.readFileSync(path.join(state, 'identity.json'), 'utf8')).publicKey || ''); } catch (e) { own = ownOnDisc = ''; }
-      var db = new sqlite.DatabaseSync(dbFile, { readOnly: true });
-      var q = db.prepare('SELECT 1 AS k FROM contact WHERE publicKey = ?');
-      var g = db.prepare('SELECT 1 AS k FROM grants WHERE peer_id = ? LIMIT 1');
       knows = function (k) {
         var N = root && root.spirit && root.spirit.nodeFacts;
         if (k === own || (N && N.key === k)) return true;
-        try { return !!q.get(k) || !!g.get(k); } catch (e) { return true; }
+        try { return !!db.contact.get(k) || db.auth.granted(k); } catch (e) { return true; }
       };
     } catch (e) { knows = null; }
     return knows;

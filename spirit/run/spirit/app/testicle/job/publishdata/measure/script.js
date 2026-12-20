@@ -150,17 +150,14 @@ function plan(divisor) {
   return { divisor: d, pairs: pairs, mesh: mesh };
 }
 function trafficOf(node, since) {
-  const file = path.join(node.lab.run, 'spirit', 'state', 'node.db');
-  if (!fs.existsSync(file)) return [];
-  const { DatabaseSync } = require('node:sqlite');
   let db = null;
   try {
-    db = new DatabaseSync(file, { readOnly: true });
-    return db.prepare("SELECT ms, extra FROM traffic WHERE at >= ? AND dir = 'in' AND kind = 'reply'").all(since).map(function (r) {
-      let x = {}; try { x = r.extra ? JSON.parse(r.extra) : {}; } catch (e) { x = {}; }
-      return { ms: Number(r.ms) || 0, wait: Number(x.waitMs) || 0 };
+    db = spirit.requireScript('spirit/nodeStore/script.js').read(node.lab.run);
+    if (!db) return [];
+    return db.traffic.since(since).filter(function (r) { return r.dir === 'in' && r.kind === 'reply'; }).map(function (r) {
+      return { ms: Number(r.ms) || 0, wait: Number(r.waitMs) || 0 };
     }).filter(function (r) { return r.ms > 0; });
-  } catch (e) { return []; } finally { try { if (db) db.close(); } catch (e) {  } }
+  } catch (e) { return []; } finally { if (db) db.close(); }
 }
 async function round(senders, perPeer, packet, relayPid) {
   const since = Date.now();

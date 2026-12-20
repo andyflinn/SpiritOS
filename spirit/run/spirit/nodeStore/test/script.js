@@ -943,3 +943,39 @@ test.run('isDiscFailure says a full, read-only or unreachable disc by the driver
 test.run('isDiscFailure says one by its words when no code came: disk full, ENOSPC, EROFS; any other error is no disc failure', 0.6, function () {
   return (['database or disk is full', 'ENOSPC: no space left on device', 'EROFS: read-only file system'].every(function (m) { return nodeStore.isDiscFailure(new Error(m)) === true; }) && nodeStore.isDiscFailure(new Error('SQLITE_ERROR: no such table')) === false && nodeStore.isDiscFailure(null) === false) || false;
 }, test.limit.quick);
+test.run('read of a home with no node.db answers null and makes nothing there', 0.6, function () {
+  const h = home();
+  return (nodeStore.read(h) === null && !fs.existsSync(path.join(h, 'spirit'))) || false;
+}, test.limit.quick);
+test.run('read answers what open wrote, in the same shapes as open\'s store: a contact, a grant, a member, an invite, the traffic since a time', 0.8, function () {
+  const h = home();
+  const s = nodeStore.open(h);
+  const K = 'MCowBQYDK2VwAyEAzzReadKeyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+  s.contact.set(K, { myLabel: 'zz' });
+  s.auth.grant(K, 'spirit.zz');
+  s.members.put({ publicKey: K, publicLabel: 'zzMember', claimedAt: 5 });
+  s.invites.add({ token: 'zzT', label: 'zzInvite', expiresAt: 9 });
+  s.traffic.add({ at: 100, dir: 'in', kind: 'reply', ms: 7, waitMs: 3 });
+  s.traffic.add({ at: 200, dir: 'out', kind: 'request', outcome: 'refused', attempts: 2 });
+  const r = nodeStore.read(h);
+  try {
+    const since = r.traffic.since(150);
+    return (JSON.stringify(r.contact.get(K)) === JSON.stringify(s.contact.get(K)) && r.auth.granted(K) === true && r.auth.granted('zzNobody') === false
+      && JSON.stringify(r.members.get(K)) === JSON.stringify(s.members.get(K)) && r.members.byLabel('zzMember', 5).length === 1 && r.members.count() === 1
+      && JSON.stringify(r.invites.all()) === JSON.stringify(s.invites.all())
+      && r.traffic.since(0).length === 2 && r.traffic.since(0)[0].waitMs === 3 && since.length === 1 && since[0].outcome === 'refused' && since[0].attempts === 2) || false;
+  } finally { r.close(); s.close(); }
+}, test.limit.quick);
+test.run('read writes nothing: the file is the same bytes after a read and its close, while open\'s store of a running node still holds it', 0.8, function () {
+  const h = home();
+  const s = nodeStore.open(h);
+  s.traffic.add({ at: 1, dir: 'in', kind: 'reply', ms: 1 });
+  const bytes = function () { return ['', '-wal'].map(function (x) { try { return fs.readFileSync(s.path + x).toString('base64'); } catch (e) { return ''; } }).join('|'); };
+  const before = bytes();
+  const r = nodeStore.read(h);
+  const seen = r.traffic.since(0).length;
+  r.close();
+  const after = bytes();
+  s.close();
+  return (seen === 1 && before === after) || false;
+}, test.limit.quick);

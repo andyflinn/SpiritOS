@@ -215,13 +215,9 @@ async function publish(cwd, args, extraEnv) {
 }
 
 function trafficLog(clone, rows) {
-  const dir = path.join(clone, 'spirit', 'run', 'spirit', 'state');
-  fs.mkdirSync(dir, { recursive: true });
-  const db = new DatabaseSync(path.join(dir, 'node.db'));
-  db.exec('CREATE TABLE traffic (at INTEGER, dir TEXT, kind TEXT, outcome TEXT, code TEXT, ms INTEGER, extra TEXT)');
-  const add = db.prepare('INSERT INTO traffic (at, dir, kind, outcome, code, ms, extra) VALUES (?, ?, ?, ?, ?, ?, ?)');
-  rows.forEach(function (r) { add.run(r[0], r[1], r[2], r[3], r[4], r[5], r[6] === null ? null : JSON.stringify(r[6])); });
-  db.close();
+  const store = SP.requireScript('spirit/nodeStore/script.js').open(path.join(clone, 'spirit', 'run'));
+  rows.forEach(function (r) { store.traffic.add(Object.assign({ at: r[0], dir: r[1], kind: r[2], outcome: r[3], code: r[4], ms: r[5] }, r[6] || {})); });
+  store.close();
 }
 const NEW = Date.UTC(2999, 0, 1);
 const ROWS = [
@@ -733,7 +729,7 @@ test.run('run with --out, publishdata commits nothing and posts nothing', 0.2, f
   if (!WR.ready) return false;
   return (git(CLONE, ['rev-parse', 'HEAD']).out === headBefore && r.asks.every(function (a) { return a.args.name !== 'chat.add'; })) ? true : false;
 }, test.limit.quick);
-test.run('the node\'s own traffic log is read from a copy, untouched', 0.2, function () {
+test.run('the node\'s own traffic log is read in place, untouched', 0.2, function () {
   if (!WR.ready) return false;
   origDb = new DatabaseSync(path.join(CLONE, 'spirit', 'run', 'spirit', 'state', 'node.db'), { readOnly: true });
   rowsNow = origDb.prepare('SELECT COUNT(*) AS n FROM traffic').get().n;

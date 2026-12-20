@@ -46,6 +46,50 @@ const MAX_NEVER_SHED = 20000;
 const WAL_PAGES = 256;
 const WAL_BYTES = 1024 * 1024;
 const BACKLOG_MS = 24 * 60 * 60 * 1000;
+const CONTACT_FLAGS = ['keep', 'mine', 'relay', 'ignored', 'blocked', 'seated', 'faceable', 'member'];
+const SQL = {
+  contactGet: 'SELECT * FROM contact WHERE publicKey = ?',
+  granted: 'SELECT 1 FROM grants WHERE peer_id = ? LIMIT 1',
+  memberGet: 'SELECT * FROM contact WHERE publicKey = ? AND member = 1',
+  memberByLabel: 'SELECT * FROM contact WHERE trim(label) = ? AND member = 1 LIMIT ?',
+  memberCount: 'SELECT COUNT(*) AS n FROM contact WHERE member = 1',
+  inviteAll: 'SELECT * FROM invites ORDER BY expiresAt',
+  trafficSince: 'SELECT * FROM traffic WHERE at >= ? ORDER BY seq',
+};
+
+function row(r) {
+  if (!r) return null;
+  const out = {
+    publicKey: r.publicKey, label: r.label, labelRank: r.labelRank, labelAt: r.labelAt,
+    present: r.present < 0 ? null : !!r.present,
+    myLabel: r.myLabel || '', card: r.card || '', face: r.face || '', firstSeen: r.firstSeen, lastSeen: r.lastSeen,
+    url: r.url || '',
+  };
+  CONTACT_FLAGS.forEach(function (f) { out[f] = !!r[f]; });
+  return out;
+}
+function member(r) {
+  if (!r) return null;
+  return {
+    publicKey: r.publicKey, publicLabel: r.label || '', claimedAt: Number(r.claimedAt) || 0, card: r.card || '',
+    faceName: r.face || '', faceEmail: r.faceEmail || '', email: r.email || '', emailVerified: !!r.emailVerified,
+  };
+}
+function invite(r) { return r ? { token: r.token, label: r.label, expiresAt: Number(r.expiresAt) || 0, invitedBy: r.invitedBy } : null; }
+function trafficRow(r) {
+  const out = {};
+  TRAFFIC_COLUMNS.forEach(function (c) {
+    if (r[c] === null || r[c] === undefined) return;
+    out[c] = TRAFFIC_TYPES[c] === 'bool' ? r[c] === 1 : TRAFFIC_TYPES[c] === 'int' ? Number(r[c]) : r[c];
+  });
+  if (r.extra) {
+    try {
+      const x = JSON.parse(r.extra);
+      Object.keys(x).forEach(function (k) { out[k] = x[k]; });
+    } catch (e) {  }
+  }
+  return out;
+}
 
 function keyedTable(db, name, columns) {
   const quoted = function (c) { return '"' + c + '"'; };
@@ -85,7 +129,6 @@ function open(rootDir, opts) {
   db.exec('PRAGMA secure_delete = ON');
 
 
-  const CONTACT_FLAGS = ['keep', 'mine', 'relay', 'ignored', 'blocked', 'seated', 'faceable', 'member'];
   const GRANT_NAME = "COALESCE(NULLIF(s.myLabel, ''), s.label, '')";
   const CONTACT_COLUMNS = [
     ['label', "TEXT NOT NULL DEFAULT ''"], ['labelRank', 'INTEGER NOT NULL DEFAULT 4'], ['labelAt', 'INTEGER NOT NULL DEFAULT 0'],
@@ -217,7 +260,7 @@ function open(rootDir, opts) {
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS contact_face ON contact (face) WHERE face <> ''");
 
   const q = {
-    get: db.prepare('SELECT * FROM contact WHERE publicKey = ?'),
+    get: db.prepare(SQL.contactGet),
     byUrl: db.prepare("SELECT * FROM contact WHERE url = ? AND url <> ''"),
     byFace: db.prepare("SELECT * FROM contact WHERE face = ? AND face <> ''"),
     qPut: db.prepare(`INSERT INTO queue
@@ -245,7 +288,7 @@ function open(rootDir, opts) {
     aAll: db.prepare(`SELECT g.peer_id AS key, ${GRANT_NAME} AS label, g.path AS path FROM grants g
       LEFT JOIN contact s ON s.publicKey = g.peer_id ORDER BY label, g.path`),
     aKnownPath: db.prepare('SELECT 1 FROM grants WHERE path = ? LIMIT 1'),
-    aGranted: db.prepare('SELECT 1 FROM grants WHERE peer_id = ? LIMIT 1'),
+    aGranted: db.prepare(SQL.granted),
     aGrantPut: db.prepare('INSERT INTO grants (peer_id, path) VALUES (?, ?)'),
     aGrantDel: db.prepare('DELETE FROM grants WHERE peer_id = ? AND path = ?'),
     bundleGet: db.prepare('SELECT owner, label FROM bundle WHERE owner = ? AND label = ?'),
@@ -288,9 +331,9 @@ function open(rootDir, opts) {
   const mq = {
     neverShed: db.prepare('SELECT COUNT(*) AS n FROM contact WHERE keep = 1 OR mine = 1 OR member = 1'),
     isNeverShed: db.prepare('SELECT 1 FROM contact WHERE publicKey = ? AND (keep = 1 OR mine = 1 OR member = 1)'),
-    get: db.prepare('SELECT * FROM contact WHERE publicKey = ? AND member = 1'),
-    byLabel: db.prepare('SELECT * FROM contact WHERE trim(label) = ? AND member = 1 LIMIT ?'),
-    count: db.prepare('SELECT COUNT(*) AS n FROM contact WHERE member = 1'),
+    get: db.prepare(SQL.memberGet),
+    byLabel: db.prepare(SQL.memberByLabel),
+    count: db.prepare(SQL.memberCount),
     all: db.prepare('SELECT * FROM contact WHERE member = 1 ORDER BY claimedAt'),
     seat: db.prepare(`UPDATE contact SET member = 1, label = ?, claimedAt = CASE WHEN ? > 0 THEN ? ELSE claimedAt END,
       card = CASE WHEN ? = '' THEN card ELSE ? END WHERE publicKey = ?`),
@@ -303,7 +346,7 @@ function open(rootDir, opts) {
     loginsGet: db.prepare('SELECT faceLogins FROM contact WHERE publicKey = ? AND member = 1'),
     loginsSet: db.prepare('UPDATE contact SET faceLogins = ? WHERE publicKey = ? AND member = 1'),
     loginsBy: db.prepare('SELECT * FROM contact WHERE member = 1 AND instr(faceLogins, ?) > 0 LIMIT 1'),
-    inviteAll: db.prepare('SELECT * FROM invites ORDER BY expiresAt'),
+    inviteAll: db.prepare(SQL.inviteAll),
     inviteGet: db.prepare('SELECT * FROM invites WHERE token = ?'),
     inviteByLabel: db.prepare('SELECT * FROM invites WHERE label = ?'),
     invitePut: db.prepare('INSERT INTO invites (token, label, expiresAt, invitedBy) VALUES (?, ?, ?, ?)'),
@@ -311,37 +354,17 @@ function open(rootDir, opts) {
     inviteDelLabel: db.prepare('DELETE FROM invites WHERE label = ?'),
     inviteSweep: db.prepare('DELETE FROM invites WHERE expiresAt < ?'),
   };
-  function member(r) {
-    if (!r) return null;
-    return {
-      publicKey: r.publicKey, publicLabel: r.label || '', claimedAt: Number(r.claimedAt) || 0, card: r.card || '',
-      faceName: r.face || '', faceEmail: r.faceEmail || '', email: r.email || '', emailVerified: !!r.emailVerified,
-    };
-  }
   let capNeverShed = opts && Number(opts.maxNeverShed) > 0 ? Number(opts.maxNeverShed) : MAX_NEVER_SHED;
   let capWords = 'memory is full of the people you added';
   function roomForNeverShed(key) {
     if (mq.isNeverShed.get(key)) return;
     if (mq.neverShed.get().n >= capNeverShed) throw Object.assign(new Error('the never-shed rows are at their cap of ' + capNeverShed), { code: 'contact-full' });
   }
-  function invite(r) { return r ? { token: r.token, label: r.label, expiresAt: Number(r.expiresAt) || 0, invitedBy: r.invitedBy } : null; }
   const byFlag = {};
   CONTACT_FLAGS.forEach(function (f) {
     byFlag[f] = db.prepare('SELECT * FROM contact WHERE ' + f + ' = 1 ORDER BY lastSeen DESC');
   });
   const SET_TEXT = ['myLabel', 'card', 'face', 'url'];
-
-  function row(r) {
-    if (!r) return null;
-    const out = {
-      publicKey: r.publicKey, label: r.label, labelRank: r.labelRank, labelAt: r.labelAt,
-      present: r.present < 0 ? null : !!r.present,
-      myLabel: r.myLabel || '', card: r.card || '', face: r.face || '', firstSeen: r.firstSeen, lastSeen: r.lastSeen,
-      url: r.url || '',
-    };
-    CONTACT_FLAGS.forEach(function (f) { out[f] = !!r[f]; });
-    return out;
-  }
 
   const listeners = [];
   function changed(publicKey, before) {
@@ -372,21 +395,6 @@ function open(rootDir, opts) {
     bytes: db.prepare(`SELECT COALESCE(SUM(pgsize), 0) AS n FROM dbstat
       WHERE name IN (SELECT name FROM sqlite_schema WHERE tbl_name = 'traffic')`),
   };
-
-  function trafficRow(r) {
-    const out = {};
-    TRAFFIC_COLUMNS.forEach(function (c) {
-      if (r[c] === null || r[c] === undefined) return;
-      out[c] = TRAFFIC_TYPES[c] === 'bool' ? r[c] === 1 : TRAFFIC_TYPES[c] === 'int' ? Number(r[c]) : r[c];
-    });
-    if (r.extra) {
-      try {
-        const x = JSON.parse(r.extra);
-        Object.keys(x).forEach(function (k) { out[k] = x[k]; });
-      } catch (e) {  }
-    }
-    return out;
-  }
 
   function walBytes() { try { return fs.statSync(dbPath(rootDir) + '-wal').size; } catch (e) { return 0; } }
   function fileBytes() { return q.pages.get().page_count * q.pageSize.get().page_size + walBytes(); }
@@ -672,6 +680,28 @@ function open(rootDir, opts) {
   return store;
 }
 
+function read(rootDir) {
+  const file = dbPath(rootDir);
+  if (!fs.existsSync(file)) return null;
+  const db = new (driver().DatabaseSync)(file, { readOnly: true });
+  db.exec('PRAGMA busy_timeout = 100');
+  const made = {};
+  const st = function (name) { return made[name] || (made[name] = db.prepare(SQL[name])); };
+  return {
+    path: file,
+    traffic: { since: function (at) { return st('trafficSince').all(Number(at) || 0).map(trafficRow); } },
+    contact: { get: function (publicKey) { return row(st('contactGet').get(String(publicKey || ''))); } },
+    auth: { granted: function (key) { return !!st('granted').get(String(key || '')); } },
+    members: {
+      get: function (publicKey) { return member(st('memberGet').get(String(publicKey || ''))); },
+      byLabel: function (label, limit) { return st('memberByLabel').all(String(label == null ? '' : label).trim(), limit || 2).map(member); },
+      count: function () { return st('memberCount').get().n; },
+    },
+    invites: { all: function () { return st('inviteAll').all().map(invite); } },
+    close: function () { try { db.close(); } catch (e) {  } },
+  };
+}
+
 function isDiscFailure(e) {
   const code = e && typeof e.errcode === 'number' ? (e.errcode & 0xff) : null;
   if (code === 13 || code === 8 || code === 10 || code === 14) return true;
@@ -681,6 +711,7 @@ function isDiscFailure(e) {
 
 module.exports = {
   open: open,
+  read: read,
   isDiscFailure: isDiscFailure,
   MAX_DB_BYTES: MAX_DB_BYTES,
   MAX_NEVER_SHED: MAX_NEVER_SHED,
