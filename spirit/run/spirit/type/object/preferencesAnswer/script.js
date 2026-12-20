@@ -5,7 +5,7 @@
   function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }
   var T = {
     members: MEMBERS,
-    defaultValue: function () { return {"preferences":{"interactive":true,"scriptJson":false,"labsHeld":false}}; },
+    defaultValue: function () { return {"preferences":{"interactive":true,"scriptJson":false}}; },
     ruleDescription: function () { return "testicle's preferences, as its preferences verb answers them"; },
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) no("a preferencesAnswer is an object");

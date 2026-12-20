@@ -1919,7 +1919,7 @@ test.run('a run on its stored times, most of each suite its start, streams no tt
 const learnTimes = async function () {
   say(NONES, { tests: [{ title: 'none takes a second', outcome: 'slow', ms: 1000 }] });
   say(BRS, { tests: [{ title: 'browser takes a second and a half', outcome: 'slow', ms: 1500 }] });
-  await call('spirit.app.testicle.preferences', { preferences: { interactive: true, labsHeld: false } });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
   const t = tables();
   const known = function (script, suite, title, ms) { const r = current(t, script, suite, title); return !!r && Number(r.ms) >= ms; };
@@ -1939,7 +1939,7 @@ const heardTtls = async function (setup, wait) {
   return ttlsIn(heard.text);
 };
 const settle = async function () {
-  await call('spirit.app.testicle.preferences', { preferences: { interactive: true, labsHeld: false } });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(60000);
 };
 test.run('in auto the ttl counts every suite flagged to run, less the one running: two scripts changed together, the first ttl heard holds both suites\' times, and the last is 0', 0.9, async function () {
@@ -1976,7 +1976,7 @@ test.run('in auto busy is one flag: with two suites flagged it is heard true fro
 }, test.limit.long, { why: 'it changes two scripts in auto and reads the busy flags of testicle\'s stream until it is idle again' });
 test.run('in auto while testicle is busy no message of the stream carries a ttl of 0, every status message carries busy, running and ttl, and its job row the reported owed, reds and blues', 0.9, async function () {
   if (!up()) return false;
-  await call('spirit.app.testicle.preferences', { preferences: { interactive: false, labsHeld: false } });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   await idle(30000);
   const heard = listen();
   await heardOn(heard);
@@ -2029,11 +2029,11 @@ test.run('in manual the ttl counts only the run in hand: two scripts changed and
   await settle();
   return (seen.length >= 1 && Math.max.apply(null, seen) > 0 && Math.max.apply(null, seen) <= 1800) || false;
 }, test.limit.long, { why: 'it changes two scripts in manual, presses one suite and listens to testicle\'s stream' });
-test.run('with the labs held the queue is not counted: scripts changed in auto while labsHeld is set, no ttl above zero is heard', 0.9, async function () {
+test.run('while a publishdata job runs the queue is not counted: scripts changed in auto during it, no ttl above zero is heard', 0.9, async function () {
   if (!up()) return false;
   await learnTimes();
-  await call('spirit.app.testicle.preferences', { preferences: { interactive: false, labsHeld: true } });
-  await until(function () { return call('spirit.app.testicle.preferences', {}).then(function (r) { return !!r.body && !!r.body.preferences && r.body.preferences.labsHeld === true; }); }, 1500);
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  if ((await hold(true)).status !== 200) return false;
   const heard = listen();
   await heardOn(heard);
   touch(NONE);
@@ -2041,7 +2041,7 @@ test.run('with the labs held the queue is not counted: scripts changed in auto w
   await until(function () { return Promise.resolve(ttlsIn(heard.text).some(function (x) { return x > 0; })); }, 3000);
   const held = ttlsIn(heard.text);
   const mark = heard.text.length;
-  await call('spirit.app.testicle.preferences', { preferences: { interactive: false, labsHeld: false } });
+  await hold(false);
   await until(function () { return Promise.resolve(ttlsIn(heard.text.slice(mark)).some(function (x) { return x > 0; })); }, 15000);
   heard.stop();
   const freed = ttlsIn(heard.text.slice(mark));
@@ -2242,8 +2242,19 @@ test.run('a script deleted takes its exposed rows with it: no table of the datab
   const after = await ask('exposed.get', { script: ZEXP });
   return (!!there && set.status === 200 && held && !!gone && !anywhere('spirit.zz.dropword') && after.status >= 400) || false;
 }, test.limit.slow, { why: 'it plants a script, files its list, deletes it and looks through the tables' });
-const hold = function (on) { return call('spirit.app.testicle.preferences', { preferences: { labsHeld: on } }); };
-test.run('while labsHeld is true a suite pressed by hand does not start, and when it is false the pressed suite runs: it waits its turn, it is not refused', 0.9, async function () {
+const pdStateIn = function (text) { const out = []; const re = /"id":"spirit\.app\.testicle\.job\.publishdata"[^\n]*?"state":"([a-z]+)"/g; let m; while ((m = re.exec(text))) out.push(m[1]); return out; };
+const hold = async function (on) {
+  const heard = listen();
+  await heardOn(heard);
+  let r = null;
+  if (on) { put(PD_CGI, PD_STUB); r = await call('spirit.app.testicle.job.publishdata.run', {}); }
+  else r = await call('spirit.job.cancel', { id: 'spirit.app.testicle.job.publishdata' });
+  const want = on ? function (st) { return st === 'progress'; } : function (st) { return ['end', 'done', 'failed', 'cancelled'].indexOf(st) !== -1; };
+  const seen = await until(function () { return Promise.resolve(pdStateIn(heard.text).some(want)); }, 15000);
+  heard.stop();
+  return { status: r.status === 200 && seen ? 200 : 0 };
+};
+test.run('while a publishdata job runs a suite pressed by hand does not start, and once the job has ended the pressed suite runs: it waits its turn, it is not refused', 0.9, async function () {
   if (!up()) return false;
   const h = await hold(true);
   if (h.status !== 200) return false;
@@ -2254,10 +2265,11 @@ test.run('while labsHeld is true a suite pressed by hand does not start, and whe
   const ran = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 40000);
   return (r.status === 200 && quiet && !!ran) || false;
 }, test.limit.slow, { why: 'it holds the lab nodes, presses a suite, waits, lets go and waits for the run' });
-test.run('while labsHeld is true testicle in auto starts nothing by itself, and starts the flagged suite when it is false', 0.9, async function () {
+test.run('while a publishdata job runs testicle in auto starts nothing by itself, and starts the flagged suite once the job has ended', 0.9, async function () {
   if (!up()) return false;
   await idle(30000);
-  await call('spirit.app.testicle.preferences', { preferences: { interactive: false, labsHeld: true } });
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  if ((await hold(true)).status !== 200) return false;
   const from = runlog().length;
   touch(ND);
   const quiet = !(await until(function () { return Promise.resolve(starts(from).length > 0); }, 3000));
@@ -2266,7 +2278,7 @@ test.run('while labsHeld is true testicle in auto starts nothing by itself, and 
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (quiet && !!ran) || false;
 }, test.limit.slow, { why: 'it holds the lab nodes in auto, changes a script, waits, lets go and waits for the run' });
-test.run('a suite running when labsHeld turns true is stopped at once, not run to its end, and nothing starts while the hold lasts', 0.9, async function () {
+test.run('a suite running when a publishdata job starts is stopped at once, not run to its end, and nothing starts while the hold lasts', 0.9, async function () {
   if (!up()) return false;
   await idle(30000);
   say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 10000 }] });
@@ -2286,7 +2298,7 @@ test.run('a suite running when labsHeld turns true is stopped at once, not run t
   await idle(30000);
   return (held.status === 200 && stopped && quiet) || false;
 }, test.limit.long, { why: 'it runs a slow suite, holds the lab nodes during it and waits for its end' });
-test.run('while labsHeld is true a pressed suite whose script is owed a class starts neither the classifier nor the suite; let go, the classifier runs first', 0.9, async function () {
+test.run('while a publishdata job runs a pressed suite whose script is owed a class starts neither the classifier nor the suite; once it has ended, the classifier runs first', 0.9, async function () {
   if (!up()) return false;
   await idle(30000);
   const h = await hold(true);
@@ -2301,16 +2313,6 @@ test.run('while labsHeld is true a pressed suite whose script is owed a class st
   await idle(30000);
   return (r.status === 200 && quiet && !!ran && !!first && first.suite === CLS) || false;
 }, test.limit.long, { why: 'it holds the lab nodes, changes and presses a script, waits, lets go and waits for the classifier and the run' });
-test.run('labsHeld is false again at every start of the node: a publishdata that died holding the lab nodes cannot hold testicle for good', 0.9, async function () {
-  if (!s) return false;
-  const h = await hold(true);
-  if (h.status !== 200) return false;
-  await N.stop();
-  const ok = await boot();
-  if (!ok) return false;
-  const after = await call('spirit.app.testicle.preferences', {});
-  return (after.status === 200 && !!after.body && !!after.body.preferences && after.body.preferences.labsHeld === false) || false;
-}, test.limit.slow, { why: 'it holds the lab nodes, restarts the provided node and reads the preferences' });
 const ENGINE_FILE = path.join(RUN, 'spirit', 'app', 'testicle', 'engine', 'script.js');
 const ownSql = function (table) { let t = ''; try { t = fs.readFileSync(ENGINE_FILE, 'utf8'); } catch (e) { return null; } return new RegExp('(FROM|INTO|UPDATE|TABLE( IF NOT EXISTS)?|JOIN)\\s+' + table + '\\b', 'i').test(t); };
 test.run('the exposed table has a branch of its own: spirit/app/testicle/exposed with a script.js and a test/script.js, and the engine holds no SQL on it (issue 11)', 0.9, function () {
@@ -2318,58 +2320,28 @@ test.run('the exposed table has a branch of its own: spirit/app/testicle/exposed
   return (fs.existsSync(path.join(dir, 'script.js')) && fs.existsSync(path.join(dir, 'test', 'script.js')) && ownSql('exposed') === false) || false;
 }, test.limit.quick);
 
-const PD_APP = 'spirit.app.testicle.job.publishdata';
 const PD_STUB = [
   "'use strict';",
   "require('../../../../../script.js');",
-  "const fs = require('fs'); const path = require('path');",
-  "const MODE = path.join(__dirname, '..', '..', '..', '..', '..', 'state', 'job', 'publishdata', 'mode.json');",
   "spirit.requireScript('spirit/server/app/script.js').serve({",
-  "  run: { handler: function () { setImmediate(async function () {",
-  "    const t = await spirit.requireScript('spirit/app/testicle/script.js');",
-  "    const got = await t.preferences({});",
-  "    fs.mkdirSync(path.dirname(MODE), { recursive: true });",
-  "    fs.writeFileSync(MODE, JSON.stringify({ interactive: got.preferences.interactive }));",
-  "    await t.preferences({ preferences: { interactive: !got.preferences.interactive, labsHeld: true } });",
-  "    setInterval(function () {}, 1000);",
-  "  }); return { started: true }; } },",
+  "  run: { handler: function () { setImmediate(function () { spirit.requireScript('spirit/server/app/script.js').job.progress(1, 5, 'zz holding testicle', 0); setInterval(function () {}, 1000); }); return { started: true }; } },",
   "});",
   ""
 ].join('\n');
-const PDN = {};
-const pdDoor = async function (n, call, args) {
-  try {
-    const r = await fetch(n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, body: parsed(text) };
-  } catch (e) { return { status: 0, body: null }; }
-};
-const pdPrefs = async function (n) { const r = await pdDoor(n, 'spirit.app.testicle.preferences', {}); return (r.body && r.body.preferences) || null; };
-const pdHeld = function (n, held) {
-  return until(async function () { const p = await pdPrefs(n); return !!p && p.labsHeld === held; }, 20000);
-};
-test.run('a publishdata job that holds the labs and is cancelled: testicle clears labsHeld, so its engine starts work again; the mode is left as the job set it', 0.9, async function () {
+test.run('a publishdata run cancelled and a second one started: each run pauses testicle and each cancel frees it, so a pressed suite waits through the second run and runs after it (a dead publishdata leaves no pause)', 0.9, async function () {
   if (!up()) return false;
-  put(PD_CGI, PD_STUB);
-  PDN.node = N;
-  const n = PDN.node;
-  const started = await pdDoor(n, PD_APP + '.run', {});
-  if (started.status !== 200 || !(await pdHeld(n, true))) return false;
-  const before = await pdPrefs(n);
-  await pdDoor(n, 'spirit.job.cancel', { id: PD_APP });
-  const cleared = await pdHeld(n, false);
-  const after = await pdPrefs(n);
-  return (!!cleared && !!after && after.interactive === before.interactive) || false;
-}, test.limit.long, { why: 'the provided node runs a stand-in publishdata that holds the labs and hangs, and the job is cancelled' });
-test.run('after that cancel a second publishdata run can hold the labs again and a second cancel clears them again', 0.9, async function () {
-  if (!PDN.node || !PDN.node.up) return false;
-  const n = PDN.node;
-  let started = null;
-  await until(async function () { started = await pdDoor(n, PD_APP + '.run', {}); return started.status === 200; }, 15000);
-  if (!started || started.status !== 200 || !(await pdHeld(n, true))) return false;
-  await pdDoor(n, 'spirit.job.cancel', { id: PD_APP });
-  return !!(await pdHeld(n, false)) || false;
-}, test.limit.long, { why: 'a second cancelled run on the same node' });
+  await idle(30000);
+  if ((await hold(true)).status !== 200) return false;
+  await hold(false);
+  if ((await hold(true)).status !== 200) return false;
+  const from = runlog().length;
+  const r = await press(NONE, NONES);
+  const quiet = !(await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 3000));
+  await hold(false);
+  const ran = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 40000);
+  await idle(30000);
+  return (r.status === 200 && quiet && !!ran) || false;
+}, test.limit.long, { why: 'the provided node runs a stand-in publishdata twice, each cancelled, with a suite pressed during the second' });
 test.run('the sweep of a testicle run inside a world spares that world: its Chrome still answers after the runs above', 0.8, async function () {
   const port = process.env.SPIRIT_CHROME_PORT;
   if (!port) return false;

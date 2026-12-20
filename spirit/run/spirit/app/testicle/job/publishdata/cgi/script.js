@@ -350,7 +350,6 @@ async function main() {
 
 
   await step(1, 'holding testicle for the whole run');
-  await ask('testicle.preferences', { preferences: { labsHeld: false } });
   const modeAtStart = await ask('testicle.preferences', {});
   const wasInteractive = !modeAtStart || !(modeAtStart.body && modeAtStart.body.preferences && modeAtStart.body.preferences.interactive === false);
   let owed = 0;
@@ -360,13 +359,13 @@ async function main() {
   fs.writeFileSync(MODE_FILE, JSON.stringify({ interactive: wasInteractive }));
   undoTesticle = function () {
     undoTesticle = null;
-    return Promise.resolve(ask('testicle.preferences', { preferences: { interactive: wasInteractive, labsHeld: false } })).then(function (answer) {
+    return Promise.resolve(ask('testicle.preferences', { preferences: { interactive: wasInteractive } })).then(function (answer) {
       if (answer) { try { fs.unlinkSync(MODE_FILE); } catch (e) {  } }
       return answer;
     });
   };
   await ask('testicle.run.all.cancel', {});
-  await ask('testicle.preferences', { preferences: { interactive: true, labsHeld: true } });
+  await ask('testicle.preferences', { preferences: { interactive: true } });
   await step(1, 'holding testicle: waiting for its run in progress to end');
   {
     const from = Date.now();

@@ -248,7 +248,7 @@ claude-windows: the top table has one row per file, the ten files with the most 
 `❌ | file | severity | red (suite and title) | checked`, every red but the ten shown on top, so none drops off the page. testState.json is
 unchanged.
 
-- Lab nodes and testicle.db (Andy, goal/G49.60: *"testicle has to make sure that publishdata and the test processes do not compete for lab nodes"*; box v50; goal/G49.75: *"it's ALSO about "integrity-of-testicle.db" during a publishing run"*): its first act clears a hold a killed run may have left, `labsHeld` false; then, in its first step, it cancels testicle's run, sets interactive true with `labsHeld` true, and waits until testicle answers not busy. It lets go, the mode as found and `labsHeld` false, only after its last read of testicle's database, or on any way out. No new verb.
+- Lab nodes and testicle.db (Andy, goal/G49.60: *"testicle has to make sure that publishdata and the test processes do not compete for lab nodes"*; goal/G49.75: *"it's ALSO about "integrity-of-testicle.db" during a publishing run"*; box v40): testicle pauses by itself while the publishdata job runs, read from that job's row, and stops a suite running when the job starts; a publishdata that dies leaves no hold. publishdata holds nothing itself: in its first step it cancels testicle's run, sets interactive true and waits until testicle answers not busy, and puts the mode back after its last read of testicle's database, or on any way out. Its preferences asks carry interactive alone.
 
 ## The saved times (goal/G49.70)
 
@@ -262,7 +262,7 @@ The cgi calls `times/script.js` `write({ms, steps})` at the end of a finished fu
 Andy: *"publish data run buttons and tiles should not be visible while classification is owed"*, *"Can a problem be solved by removing code rather than adding MORE shitty code"*. The wait for the classifier of goal/G49.70 is gone: with scripts owed a classification, publishdata ends failed at once, its error saying how many, and measures nothing. The stub plants `PD_OWED` scripts owed in testicle's database.
 
 - With three owed, the run ends failed, its error saying 3 scripts are still owed a class, and nothing is measured; it never holds testicle and never sets its mode.
-- Found interactive with none owed, it holds testicle (`labsHeld` true with interactive true) before it measures and lets go only after; its last mode set is interactive again.
+- Found interactive with none owed, it sets testicle interactive before it measures and back after; its last mode set is interactive again.
 - It reads the mode once, before any set.
 - Found in auto, it holds testicle as well and puts it back to auto after it has measured.
 
@@ -282,10 +282,10 @@ Andy, on a publish data run: *"the monitor row in the status time keeps disappea
 
 Cancel kills the process and its whole tree, so its undo never runs. Before it first changes testicle's mode, publishdata writes `spirit/state/job/publishdata/mode.json`, `{"interactive": <the mode as read>}`, and it deletes the file once it put the mode back itself, in every end it still controls (done, failed, the classification that never falls). Testicle's server restores from the file when the job ends cancelled, stopped or failed with the file still there (its own test, in the engine's). The stand-in testicle logs the file's content at each set of the mode: the first set already sees the mode as found (true found interactive, false found auto), no set sees another content, and after the run the file is gone. The file's name and content are cw's definition; Andy's word on them is asked.
 
-## The lab hold of a killed run (goal/G49.70, Andy)
+## A killed run leaves no hold (goal/G49.75, box v40)
 
-A Cancel kills the process tree before it gives the lab hold back, and while `labsHeld` is on testicle starts nothing, not the classifier either, so the next run waits for a classification that never starts. The simple answer, Andy's: a run clears the hold as its first act, `preferences {labsHeld: false}` before it asks busy or reads or sets the mode. The stand-in testicle's first logged ask must be that, found interactive and found in auto.
+Testicle's pause follows the publishdata job's row: a run killed by Cancel ends its job, and testicle runs again by itself. No ask of publishdata holds or frees anything.
 
-- With a run in progress, publishdata cancels it instead of waiting for it (goal/G49.70, Andy: *"you don't cancel the testing run?????"*; the order is the one of Run All: cancel what runs, then go on). Step 4 asks testicle `run.all.cancel`, then sets `preferences` interactive true with `labsHeld` true in one ask, and only then measures. The stand-in testicle answers `run.all.cancel` with cancelled false and logs the ask.
+- With a run in progress, publishdata cancels it instead of waiting for it (goal/G49.70, Andy: *"you don't cancel the testing run?????"*; the order is the one of Run All: cancel what runs, then go on). Its first step asks testicle `run.all.cancel`, then sets `preferences` interactive true, and only then measures. The stand-in testicle answers `run.all.cancel` with cancelled false and logs the ask.
 
 A node whose public key is not the one in spirit/repo/owner.json on origin master publishes its platform's data all the same: it commits and pushes its platform files, and files no script record (Andy, goal/G49.70, 2026-12-17: *"i NEVER said: non-repo-owner nodes cannot publish"*, publishing data *"is NOT the same as committing script.json files in the run://spirit tree"*). The red swaps the identity for another key and finds on origin master a new commit holding only platform files, and the job saying the script records were not filed.

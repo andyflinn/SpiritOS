@@ -41,9 +41,9 @@ test.run('what is no object is refused: null, a list, a string', 0.2, function (
   if (!T) return false;
   return (throws(null) && throws([true, false]) && throws('interactive')) || false;
 }, test.limit.quick);
-test.run('labsHeld is a third preference, a boolean, false by default: nobody holds the lab nodes at the start', 0.8, function () {
+test.run('its preferences are interactive and scriptJson alone: the default holds those two, and a third member is refused (the hold of the lab nodes is testicle\'s own, read from publishdata\'s running job)', 0.8, function () {
   if (!T) return false;
   const d = T.defaultValue();
-  return (d.labsHeld === false && valid({ interactive: true, scriptJson: false, labsHeld: true }) && valid({ labsHeld: false }) && throws({ labsHeld: 'yes' }) && throws({ labsHeld: 1 })) || false;
+  return (JSON.stringify(Object.keys(d).sort()) === JSON.stringify(['interactive', 'scriptJson']) && valid({ interactive: true, scriptJson: false }) && throws({ interactive: true, zzOther: true })) || false;
 }, test.limit.quick);
 

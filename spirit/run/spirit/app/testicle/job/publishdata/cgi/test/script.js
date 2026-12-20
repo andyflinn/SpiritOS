@@ -1002,11 +1002,11 @@ test.run('with a run in progress, it measures only once testicle has stopped bei
   const between = all.slice(set + 1, m).filter(function (x) { return x.verb === 'busy'; });
   return (set !== -1 && m > set && between.some(function (x) { return x.answer === true; }) && between.length > 0 && between[between.length - 1].answer === false) || false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
-test.run('with a run in progress, publishdata cancels it and holds the labs in one ask: run.all.cancel, then preferences interactive true with labsHeld true, both before it measures', 0.9, function () {
+test.run('with a run in progress, publishdata cancels testicle\'s run, then sets it interactive, both before it measures', 0.9, function () {
   if (!PAUSE.busy) return false;
   const all = PAUSE.busy.all || [];
   const cancel = firstAt(all, function (x) { return x.verb === 'run.all.cancel'; });
-  const hold = firstAt(all, function (x) { return setsInteractive(true)(x) && x.args.preferences.labsHeld === true; });
+  const hold = firstAt(all, setsInteractive(true));
   const m = firstAt(all, isMeasure);
   return (cancel !== -1 && hold > cancel && m > hold) || false;
 }, test.limit.quick);
@@ -1074,19 +1074,18 @@ test.run('with scripts owed a classification it does not start: the run ends fai
   const r = CLASSIFY.owed;
   return (r.status !== 0 && r.status !== null && failedWith(r, '3 scripts are still owed a class') && firstAt(r.all || [], isMeasure) === -1) || false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, three scripts owed a classification' });
-test.run('with scripts owed a classification it never holds testicle and never sets its mode', 0.8, function () {
+test.run('with scripts owed a classification it neither cancels testicle\'s run nor sets its mode', 0.8, function () {
   if (!CLASSIFY.owed) return false;
   const all = CLASSIFY.owed.all || [];
-  return (firstAt(all, function (x) { return heldOf(x) === true; }) === -1 && modeSets(all).length === 0) || false;
+  return (firstAt(all, function (x) { return x.verb === 'run.all.cancel'; }) === -1 && modeSets(all).length === 0) || false;
 }, test.limit.quick);
-test.run('found interactive, it holds testicle, labsHeld true with interactive true, before it times its asks, and lets go, labsHeld false, only after it has measured', 0.9, async function () {
+test.run('found interactive, it sets testicle interactive before it measures, and back only after it has measured', 0.9, async function () {
   if (!WR.ready) return false;
   CLASSIFY.kept = await look('kept', { PD_INTERACTIVE: 'true' });
   const all = CLASSIFY.kept.all || [];
-  const hold = firstAt(all, function (x) { return heldOf(x) === true && setsInteractive(true)(x); });
+  const hold = firstAt(all, setsInteractive(true));
   const m = firstAt(all, isMeasure);
-  const freed = lastAt(all, function (x) { return heldOf(x) === false; });
-  return (CLASSIFY.kept.status === 0 && hold !== -1 && m > hold && freed > m) || false;
+  return (CLASSIFY.kept.status === 0 && hold !== -1 && m > hold && lastAt(all, setsInteractive(true)) > m) || false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('found interactive, it puts testicle back to interactive after it has measured, its last mode set', 0.5, function () {
   if (!CLASSIFY.kept) return false;
@@ -1101,12 +1100,12 @@ test.run('it reads testicle\'s mode once, before it sets any', 0.5, function () 
   const firstSet = firstAt(all, function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && typeof x.args.preferences.interactive === 'boolean'; });
   return (reads.length === 1 && firstSet !== -1 && all.indexOf(reads[0]) < firstSet) || false;
 }, test.limit.quick);
-test.run('found in auto, it holds testicle as well and puts it back to auto after it has measured', 0.5, async function () {
+test.run('found in auto, it sets testicle interactive as well and puts it back to auto after it has measured', 0.5, async function () {
   if (!WR.ready) return false;
   CLASSIFY.auto = await look('auto', {});
   const all = CLASSIFY.auto.all || [];
   const m = firstAt(all, isMeasure);
-  return (CLASSIFY.auto.status === 0 && firstAt(all, function (x) { return heldOf(x) === true; }) !== -1 && m !== -1 && lastModeIs(all, false) && lastAt(all, setsInteractive(false)) > m) || false;
+  return (CLASSIFY.auto.status === 0 && firstAt(all, setsInteractive(true)) !== -1 && m !== -1 && lastModeIs(all, false) && lastAt(all, setsInteractive(false)) > m) || false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
 
 const filesAtSet = function (all) { return all.filter(function (x) { return Object.prototype.hasOwnProperty.call(x, 'modeFileAtSet'); }).map(function (x) { return x.modeFileAtSet; }); };
@@ -1129,16 +1128,6 @@ test.run('the mode is read once and the file keeps what was read: every set that
   if (!CLASSIFY.kept) return false;
   const seen = filesAtSet(CLASSIFY.kept.all || []);
   return (seen.length >= 2 && !!seen[0] && seen.slice(0, -1).every(function (x) { return JSON.stringify(x) === JSON.stringify(seen[0]); })) || false;
-}, test.limit.quick);
-test.run('its first act towards testicle is to clear the lab hold, labsHeld false, before it asks busy or reads or sets the mode: a run killed before it left the hold on', 0.9, function () {
-  if (!CLASSIFY.kept) return false;
-  const first = (CLASSIFY.kept.all || []).filter(function (x) { return !!x.verb; })[0];
-  return (!!first && first.verb === 'preferences' && !!first.args && !!first.args.preferences && first.args.preferences.labsHeld === false && !('interactive' in first.args.preferences)) || false;
-}, test.limit.quick);
-test.run('the same when it finds testicle in auto: the clear of the hold is its first act', 0.9, function () {
-  if (!CLASSIFY.auto) return false;
-  const first = (CLASSIFY.auto.all || []).filter(function (x) { return !!x.verb; })[0];
-  return (!!first && first.verb === 'preferences' && !!first.args && !!first.args.preferences && first.args.preferences.labsHeld === false && !('interactive' in first.args.preferences)) || false;
 }, test.limit.quick);
 const STOP = {};
 const platformFiles = function () {
@@ -1233,22 +1222,12 @@ test.run('with testicle writing its database as it reads, the test state is stil
   holder.kill();
   return (!!run && run.status === 0 && fs.existsSync(path.join(dir, 'testState.json'))) || false;
 }, test.limit.slow, { why: 'it holds the database locked and runs publishdata as a process' });
-const heldOf = function (a) { return !!a && a.verb === 'preferences' && !!a.args && !!a.args.preferences && 'labsHeld' in a.args.preferences ? a.args.preferences.labsHeld : null; };
-test.run('publishdata sets labsHeld true through testicle\'s preferences before it measures, and false after it ended (Andy: testicle keeps publishdata and its test processes off the lab nodes)', 0.9, async function () {
+test.run('publishdata asks testicle for its mode alone: no preferences ask carries more than interactive, since testicle pauses by itself while the publishdata job runs (box v40)', 0.9, async function () {
   if (!WR.ready) return false;
   const run = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'held'), '--asks', '1'], STOOD_IN);
-  const all = run.all;
-  const at = all.findIndex(function (a) { return a.measure === true; });
-  const took = all.findIndex(function (a) { return heldOf(a) === true; });
-  const gave = all.length - 1 - all.slice().reverse().findIndex(function (a) { return heldOf(a) === false; });
-  return (run.status === 0 && at !== -1 && took !== -1 && took < at && gave > at) || false;
+  const sets = run.all.filter(function (a) { return a.verb === 'preferences' && !!a.args && !!a.args.preferences; });
+  return (run.status === 0 && sets.length > 0 && sets.every(function (a) { return JSON.stringify(Object.keys(a.args.preferences)) === '["interactive"]'; })) || false;
 }, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
-test.run('publishdata sets labsHeld false when its measurement fails, so testicle is never held for good', 0.9, async function () {
-  if (!WR.ready) return false;
-  const run = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'heldfail'), '--asks', '1'], Object.assign({}, STOOD_IN, { PD_MEASURE_FAIL: '1' }));
-  const held = run.all.map(heldOf).filter(function (v) { return v !== null; });
-  return (held.length >= 3 && held[0] === false && held.indexOf(true) > 0 && held[held.length - 1] === false) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement failing' });
 
 const ETA_STEPS = [20000, 30000, 40000, 50000, 60000];
 const planTimes = function (steps) { fs.mkdirSync(path.dirname(TIMES_FILE), { recursive: true }); fs.writeFileSync(TIMES_FILE, JSON.stringify({ ms: 1, steps: steps })); };

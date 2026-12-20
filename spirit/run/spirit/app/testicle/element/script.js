@@ -140,6 +140,14 @@
         });
       }
       var now = { row: null, tick: null };
+      var brokenRow = null;
+      function paintBroken() {
+        var m = D.monitor.get();
+        var text = m && typeof m.broken === 'string' && m.broken ? 'Paused, ' + m.broken : '';
+        if (!text) { if (brokenRow && brokenRow.parentNode) brokenRow.parentNode.removeChild(brokenRow); brokenRow = null; return; }
+        if (!brokenRow) { brokenRow = document.createElement('div'); brokenRow.className = 'shell-bubble'; rows.insertBefore(brokenRow, rows.firstChild); }
+        if (brokenRow.textContent !== text) brokenRow.textContent = text;
+      }
       function nowRunning() {
         var m = D.monitor.get();
         var r = null;
@@ -169,13 +177,14 @@
         if (now.row.textContent !== text) now.row.textContent = text;
       }
       paintTiles();
+      paintBroken();
       paintNow();
       paintRows();
       paintEta();
       paintRuns();
       try { (window.spirit.client.rowsOf('spirit.app.testicle/testicle') || []).forEach(function (r) { noteTest(String(r.key), r); }); } catch (e) {  }
       var offTests = D.testicle && typeof D.testicle.watch === 'function' ? D.testicle.watch(function (key, row) { noteTest(String(key), row); paintRuns(); }) : null;
-      var offTiles = D.monitor.watch(function () { paintTiles(); paintRuns(); paintNow(); });
+      var offTiles = D.monitor.watch(function () { paintTiles(); paintBroken(); paintRuns(); paintNow(); });
       var offRows = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function () { paintRows(); paintEta(); }) : null;
       var offHear = jobsNow && typeof jobsNow.hear === 'function' ? jobsNow.hear(function () { paintRows(); paintEta(); }) : null;
       return { destroy: function () { busyAgain('runs'); busyAgain('now'); if (jobGrace) clearTimeout(jobGrace); if (now.tick) clearInterval(now.tick); if (now.row && now.row.parentNode) now.row.parentNode.removeChild(now.row); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); if (typeof offHear === 'function') offHear(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };

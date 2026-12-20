@@ -278,7 +278,7 @@ const callApp = function (verb, args) {
 test.after(function () { try { if (PUB.node) return PUB.node.release(); } catch (e) {  } });
 test.run('standIn stands an app\'s server in on a scratch node: its verb answers the fixed answer given', 0.4, async function () {
   PUB.H = require(HELPER);
-  PUB.node = await PUB.H.scratchNode({ servers: ['spirit.app.testicle'], before: function (run) { PUB.H.standIn(run, 'spirit.app.testicle', { preferences: { preferences: { interactive: false, scriptJson: false, labsHeld: false } } }); } });
+  PUB.node = await PUB.H.scratchNode({ servers: ['spirit.app.testicle'], before: function (run) { PUB.H.standIn(run, 'spirit.app.testicle', { preferences: { preferences: { interactive: false, scriptJson: false } } }); } });
   if (!PUB.node || !PUB.node.up) return false;
   const ok = await PUB.H.until(function () { return callApp('spirit.app.testicle.preferences', {}).then(function (p) { const v = p && (p.body || p); return !!v && !!v.preferences && v.preferences.interactive === false; }); }, 30000);
   return !!ok || false;

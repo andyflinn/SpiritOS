@@ -45,6 +45,10 @@ const testModule = spirit.requireScript('spirit/testicle/testModule/script.js');
 const STAND_IN = 'spirit/app/testicle/temp';
 
 const db = spirit.requireScript('spirit/app/testicle/database/script.js').open({ dir: STATE });
+let publishing = false;
+let broken = '';
+let brokenRetry = null;
+const BROKEN_RETRY_MS = 60000;
 const scripts = spirit.requireScript('spirit/app/testicle/script/script.js').open(db);
 const suiteTable = spirit.requireScript('spirit/app/testicle/suite/script.js').open(db);
 const dependency = spirit.requireScript('spirit/app/testicle/dependency/script.js').open(db);
@@ -230,7 +234,7 @@ function purgeMissing() {
 }
 function pruneUnfit(script) { suiteTable.ofScript(script).forEach(function (r) { if (!r.deleted) unfit(script, r.suite); }); }
 function chooseJob() {
-  if (preferences.get().labsHeld) return null;
+  if (paused()) return null;
   if ((!preferences.get().interactive || front.length > 0 || runAllNow) && there(CLASSIFY) && Date.now() >= classifyAfter) {
     const unclassified = scripts.unclassified();
     if (unclassified.some(function (r) { return PATH.isVendored(r.name); })) purgeMissing();
@@ -495,13 +499,29 @@ function handWorld() {
   return worldBoot;
 }
 const ranAs = [];
+function paused() { return publishing || !!broken; }
+function tellHeld() { appServer.publish({ testicle: { broken: broken, busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); }
 function worldBroken(text) {
   let at = {};
   try { at = JSON.parse(text) || {}; } catch (e) { at = {}; }
   const left = ranAs.filter(function (r) { return r.mark === at.after; })[0];
-  logError('runner: the world is broken after ' + (left ? left.suite : 'no suite, at its start') + ' (its node did not come back from the reset or the repair); testicle holds the labs until that is fixed', null);
+  broken = 'the world is broken after ' + (left ? left.suite : 'no suite, at its start') + ': its lab node did not come back from the reset or the repair';
+  logError('runner: ' + broken + '; testicle runs nothing until a world comes up again', null);
   dropWorld();
-  setPreferences({ preferences: { labsHeld: true } });
+  tellHeld();
+  retryWorld();
+}
+function retryWorld() {
+  if (brokenRetry) return;
+  brokenRetry = setTimeout(function () {
+    brokenRetry = null;
+    if (!broken) return;
+    Promise.resolve(handWorld()).then(function (w) {
+      if (w && w.env && w.env.SPIRIT_MOUNT_BASE) { broken = ''; tellHeld(); soon(); }
+      else retryWorld();
+    }, function () { retryWorld(); });
+  }, BROKEN_RETRY_MS);
+  if (brokenRetry.unref) brokenRetry.unref();
 }
 let worldDrop = false;
 function dropWorld() {
@@ -1219,7 +1239,7 @@ function rawTtl() {
   spentNow = 0;
   workPending = false;
   let known = false;
-  const held = !!preferences.get().labsHeld;
+  const isHeld = paused();
   const auto = !preferences.get().interactive || !!runAllNow;
   const mine = function (r) { return !!job && !job.classify && r.suite === job.suite && (job.batch || r.script === job.script); };
   const fits = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && thereKeep(r.script) && thereKeep(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
@@ -1227,11 +1247,11 @@ function rawTtl() {
     const ms = jobLeftMs(job);
     if (ms > 0) { known = true; left += ms; parts.job = ms; }
   }
-  if (classifyMs > 0 && ((job && job.classify) || (auto && !held && Date.now() >= classifyAfter))) {
+  if (classifyMs > 0 && ((job && job.classify) || (auto && !isHeld && Date.now() >= classifyAfter))) {
     const owed = scripts.unclassified().filter(function (r) { return classifiable(r.name) && thereKeep(r.name); }).length;
     if (owed > 0) { known = true; workPending = true; left += owed * classifyMs; parts.classify = owed * classifyMs; }
   }
-  if (!held) {
+  if (!isHeld) {
     const q = queueNow(auto, mine, fits);
     if (q.pending) workPending = true;
     if (q.ms > 0) { known = true; left += q.ms; parts.queued = q.ms; }
@@ -1387,8 +1407,6 @@ function setPreferences(a) {
   const r = preferences.set(a && a.preferences);
   if (r.changed) {
     appServer.publish({ testicle: { preferences: r.preferences, busy: busyNow() } });
-    if (!r.preferences.labsHeld) soon();
-    else if (!r.was.labsHeld && job && !job.classify) stopJob(job, 'the labs are held', true);
     if (r.preferences.interactive !== r.was.interactive) {
       if (!r.preferences.interactive) soon();
       else if (job) stopJob(job, 'switched to interactive', true);
@@ -1397,14 +1415,21 @@ function setPreferences(a) {
   return { preferences: r.preferences };
 }
 function heardPublish(row) {
-  if (!row || row.id !== 'spirit.app.testicle.job.publishdata' || !preferences.get().labsHeld) return;
-  const state = row.app && row.app.job ? String(row.app.job.state || '') : '';
-  if (state === 'cancelled' || ['cancelled', 'stopped', 'failed'].indexOf(String(row.status)) !== -1) setPreferences({ preferences: { labsHeld: false } });
+  if (!row || row.id !== 'spirit.app.testicle.job.publishdata') return;
+  const ended = row.status !== undefined && String(row.status) !== 'running';
+  const told = row.app && row.app.job && typeof row.app.job.state === 'string';
+  if (!told && !ended) return;
+  const now = !ended && ['start', 'running', 'progress'].indexOf(String(row.app.job.state)) !== -1;
+  if (now === publishing) return;
+  publishing = now;
+  if (publishing && job && !job.classify) stopJob(job, 'publishdata runs', true);
+  tellHeld();
+  if (!publishing) soon();
 }
-function hearPublishCancel() {
+function hearPublish() {
   spirit.eventStream.subscribe({ onUpdate: heardPublish, onSnapshot: function (rows) { (rows || []).forEach(heardPublish); } });
 }
-hearPublishCancel();
+hearPublish();
 function classify(a) {
   const name = posix(String(a.script || '')).replace(/^\.?\//, '');
   if (!/\.js$/.test(name) || name.indexOf('..') !== -1 || ignored(path.join(RUN, name))) throw refused('not-a-production-script');

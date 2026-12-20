@@ -1352,6 +1352,20 @@ test.run('the four tiles show the monitor row: unclassified the classifications 
   if (!(await feedNode(monitorRow({ suites: 0, classifications: 12 }, 0, 9)))) return false;
   return !!(await until(function () { return Promise.all([tileValue('Unclassified'), tileValue('Red'), tileValue('Blue'), tileValue('Need running')]).then(function (v) { return v.join(',') === '12,0,9,0'; }); }, 10000)) || false;
 }, test.limit.slow, { why: 'it feeds the monitor row twice and reads the tiles' });
+test.run('while testicle\'s stream says its world is broken, the status tab shows one row, Paused, with the stream\'s words, and a row with broken empty takes it away (box v40)', 0.8, async function () {
+  if (!(await openStatusTab())) return false;
+  const broken = monitorRow({ suites: 0, classifications: 0 }, 0, 0);
+  broken.updatedAt = Date.now() + 2;
+  broken.app.testicle.broken = 'the world is broken after spirit/zz/test/script.js: its lab node did not come back from the reset or the repair';
+  if (!(await feedNode(broken))) return false;
+  const shown = await until(function () { return c.evaluate(TILES).then(function (r) { return !!r && r.text.indexOf('Paused, the world is broken after spirit/zz/test/script.js') !== -1; }); }, 5000);
+  const mended = monitorRow({ suites: 0, classifications: 0 }, 0, 0);
+  mended.updatedAt = Date.now() + 3;
+  mended.app.testicle.broken = '';
+  if (!(await feedNode(mended))) return false;
+  const gone = await until(function () { return c.evaluate(TILES).then(function (r) { return !!r && r.text.indexOf('Paused,') === -1; }); }, 5000);
+  return (!!shown && !!gone) || false;
+}, test.limit.slow, { why: 'it feeds the monitor row twice and reads the tab' });
 test.run('with no job running the status tab holds no job row: neither Publish data nor Gaps is named in it', 0.8, async function () {
   if (!(await openStatusTab())) return false;
   const r = await c.evaluate(TILES);

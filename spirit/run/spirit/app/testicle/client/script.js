@@ -46,6 +46,7 @@
         if (typeof a.busy === 'boolean') mon.busy = a.busy;
         if (typeof a.running === 'string') { mon.running = a.running; mon.ttl = typeof a.ttl === 'number' && a.ttl >= 0 ? a.ttl : undefined; } else if (typeof a.ttl === 'number' && a.ttl >= 0) mon.ttl = a.ttl;
         if (typeof a.alarm === 'string') mon.alarm = a.alarm;
+        if (typeof a.broken === 'string') mon.broken = a.broken;
         var row = TABLES.indexOf(a.table) !== -1 && a.row && typeof a.row === 'object' ? a.row : null;
         var k = row ? keyOf(a.table, row) : '';
         if (k && a.table === 'testicle' && a.change === 'deleted') V.del(a.table + '/' + k);

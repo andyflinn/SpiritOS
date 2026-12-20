@@ -9,7 +9,7 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/type/object/preferencesAnswer/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const MEMBERS = {"preferences":"spirit/type/object/testiclePreferences/script.js"};
-const FULL = {"preferences":{"interactive":true,"scriptJson":false,"labsHeld":false}};
+const FULL = {"preferences":{"interactive":true,"scriptJson":false}};
 
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
