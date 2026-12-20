@@ -888,6 +888,9 @@ function apply(changed, P) {
   const now = Date.now();
   const hashes = Object.create(null);
   const hash = function (rel) { if (!(rel in hashes)) hashes[rel] = hashOf(rel); return hashes[rel]; };
+  let partsNow = null, classifiedBy = null;
+  const parts = function () { if (!partsNow) partsNow = classifierParts(); return partsNow; };
+  const classifier = function () { if (classifiedBy === null) classifiedBy = classifierHash(); return classifiedBy; };
   const files = new Set();
   const written = new Map();
   const retired = [];
@@ -905,14 +908,14 @@ function apply(changed, P) {
     if (there(own) && suites.indexOf(own) === -1) suites.push(own);
     suiteTable.ofScript(rel).forEach(function (r) { if (!r.deleted && isCognitive(r.suite) && there(r.suite) && suites.indexOf(r.suite) === -1) suites.push(r.suite); });
     suites.forEach(function (suite) { suiteUp(rel, suite); });
-    if (there(CLASSIFY)) { touched(rel, CLASSIFY); suiteTable.put(rel, CLASSIFY, classifierHash(), now); }
+    if (there(CLASSIFY)) { touched(rel, CLASSIFY); suiteTable.put(rel, CLASSIFY, classifier(), now); }
   };
   let shaped = false;
   db.exec('BEGIN');
   try {
     changed.forEach(function (rel) {
-      if (there(CLASSIFY) && classifierParts().indexOf(rel) !== -1) {
-        const ch = classifierHash();
+      if (there(CLASSIFY) && parts().indexOf(rel) !== -1) {
+        const ch = classifier();
         const stale = new Set(testTable.classifiedBy(CLASSIFY, ch));
         suiteTable.ofSuite(CLASSIFY).forEach(function (r) { if (!r.deleted && r.hash !== ch) stale.add(r.script); });
         stale.forEach(function (name) {
