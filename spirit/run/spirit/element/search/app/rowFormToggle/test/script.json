@@ -761,101 +761,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "7db4d4b8b72c85a66c4e6a78d7dc27fa739caa4cd19754713038003f4bf469ff",
+    "hash": "538bcacde596863a33610d458d1f6d9a7b6d07acdc53920240b22dda4642f2e0",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797448633555,
-      "executionTime": 30615,
-      "tokensIn": 11953,
-      "tokensOut": 1534
+      "startTime": 1797717863815,
+      "executionTime": 27371,
+      "tokensIn": 12498,
+      "tokensOut": 1279
     },
     "gaps": [
       {
-        "sentence": "The doc says a set with the state and words it already shows draws nothing, but no test calls set with an unchanged state and words to check the no-op",
+        "sentence": "The doc claims set with the state and words it already shows draws nothing, but no test calls set with identical state and words, so the early return is unverified.",
         "severity": 0.5,
         "confidence": 0.8,
         "quote": "if (nextOn === on && nextWords === words) return;"
       },
       {
-        "sentence": "No test calls create or set with garbage arguments (null options, non-boolean on, non-string words, a press that is not a function, a missing host). The doc does not say how these are handled",
+        "sentence": "No test calls create or set with garbage arguments (no options, non-boolean on, null words, press that is not a function), so the coercions are unexercised and undocumented.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "var on = o.on === true;\n    var words = String(o.words == null ? '' : o.words);"
+        "quote": "var on = o.on === true; var words = String(o.words == null ? '' : o.words);"
       },
       {
-        "sentence": "The doc does not mention that set(now) with the words omitted keeps the old words, or that a null said becomes an empty string. Neither is tested",
+        "sentence": "The spec says set(on, words) takes new words, but the script keeps the old words when said is undefined and coerces null to an empty string. Neither behaviour is documented or tested.",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "var nextWords = said !== undefined ? String(said == null ? '' : said) : words;"
       },
       {
-        "sentence": "The doc does not mention that a non-true now (for example 'true' or 1) is coerced to off. Neither is tested",
+        "sentence": "The spec does not mention that set(non-true) coerces the state to off, a strict === true check. It is untested.",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": "var nextOn = now === true;"
       },
       {
-        "sentence": "The doc does not mention that the script loads the icon and rowForm scripts itself at load time, nor the ANSWER cache. A failed load is swallowed silently and not tested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-      },
-      {
-        "sentence": "The doc says press is called, but not that its return value is passed back to the rowForm for the busy logic, nor that a missing press is tolerated. The no-press case is untested, and the busy test only checks a promise",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "press: function () { return typeof o.press === 'function' ? o.press() : undefined; }"
-      },
-      {
-        "sentence": "The doc says the test runs in a real Chrome, but the facts list three extra tests (no leftover run folder, temp folder or process) that the doc does not mention. The test file does not contain them either, which is a mismatch between facts and test",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The doc is silent on the root's overflow hidden style. Only a general test covers it, and no unique test does",
+        "sentence": "The set-back-to-off path (true to false) is never tested, only off to on. The spec says it redraws with the new state.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (root.style) root.style.overflow = 'hidden';"
+        "confidence": 0.5,
+        "quote": "set: function (now, said) {"
       },
       {
-        "sentence": "The icon script is required only if window.spirit.requireScript exists, while rowForm is required unconditionally. Calling create before the async load finishes would throw, and the doc and tests never cover this",
-        "severity": 0.5,
-        "confidence": 0.4,
-        "quote": "keepAnswer('spirit/element/rowForm/script.js');"
-      },
-      {
-        "sentence": "The doc says destroy empties its host, but the script clears host.innerHTML, which also removes siblings that are not the toggle's own. The test only checks that the host is empty and does not check that the host is shared. A destroyed toggle also still allows set, which redraws into a detached root",
+        "sentence": "The spec says destroy empties its host. The script clears host.innerHTML, not just its own root, which would wipe other host content. The test checks only children.length on a host that has no other content, so this is sloppy and the spec does not say it.",
         "severity": 0.4,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "destroy: function () { host.innerHTML = ''; }"
       },
       {
-        "sentence": "The spec claims 'spirit.required.spirit.element...', but the test uses spirit.element.search.app.rowFormToggle. The doc's access path is not what the test verifies",
+        "sentence": "The script sets overflow hidden on the root and loads the icon script, behaviour the spec does not mention. Only a general test covers it.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "`spirit.required.spirit.element.search.app.rowFormToggle.create(host, { on, words, press })`"
+        "confidence": 0.5,
+        "quote": "if (root.style) root.style.overflow = 'hidden';"
       },
       {
-        "sentence": "The doc claims the toggle acts exactly like the appSelector:detail switches, and that it is configurable with a description. No test compares it with the detail's switches",
+        "sentence": "The press wrapper returns undefined when press is not a function. This path is untested and the spec does not describe it.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it acts exactly like the two toggle switches in appSelector:detail."
+        "confidence": 0.5,
+        "quote": "return typeof o.press === 'function' ? o.press() : undefined;"
       },
       {
-        "sentence": "The doc claims the on state shows 🟢 with button 🔴. The test only checks this after set, and not through create with on: true",
-        "severity": 0.3,
+        "sentence": "The spec names only the three tests in test.run, while the facts list four more, which the spec does not describe: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and the no-fixed-timer test. These tests are not in the test file shown, so the facts and the test file do not match.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "on: o.on === true"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The test for the redrawn toggle's press is sloppy: it only checks the counter after a click. The 'still one form' test reads the state from an earlier snapshot rather than a fresh read",
+        "sentence": "The first test, a scratch node with Chrome, is scaffolding the spec does not mention. The spec says only that the test runs in a real Chrome, and the doc does not describe the second load test.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "a scratch node comes up with a Chrome on its face page"
+      },
+      {
+        "sentence": "The spec refers to spirit.required.spirit.element..., but the test uses spirit.element.search.app.rowFormToggle. The spec path does not match the one the test exercises.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "test.run('the redrawn toggle is still one rowForm', 0.2, function () {\n  if (!on) return false;"
+        "quote": "`spirit.required.spirit.element.search.app.rowFormToggle.create"
+      },
+      {
+        "sentence": "The press-busy test and the 'press calls press once' test use fixed setTimeout(0) waits and click via the DOM. The busy test does not check a rejecting press, so the error path of the rowForm press is never provoked.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return new Promise(function (r) { setTimeout(r, 0); })"
       }
     ]
   }

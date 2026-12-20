@@ -548,95 +548,191 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "8965a04cbfe4c3da2e074d115f4efcc424bf8307e4f9a166fd614a42b2c0154d",
+    "hash": "c775441c29498d5c2e811882f6e90635fe5b02241cf59310b47803c659aa72a3",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
-      "mode": "answered",
-      "startTime": 1797540481799,
-      "executionTime": 32206,
-      "tokensIn": 17027,
-      "tokensOut": 1622
+      "mode": "cut short",
+      "startTime": 1797721718102,
+      "executionTime": 85172,
+      "tokensIn": 16689,
+      "tokensOut": 4096
     },
     "gaps": [
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file, so facts and test file mismatch",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The spec says the script plants a git tree, but the test plants files in a temp folder and the script reads files from tools.files, not git. The spec is untrue about the test and the script.",
-        "severity": 0.5,
-        "confidence": 0.5,
+        "sentence": "The doc says the test plants a git tree. The test only writes plain files and lists them through filesOf. It even asserts that no git is started.",
+        "severity": 0.7,
+        "confidence": 0.9,
         "quote": "`./script.js` plants a git tree of its own"
       },
       {
-        "sentence": "The spec does not document the 'it starts no git for the tree' test, and the tests' why strings still say 'it reads the tree from git', which is stale against the script.",
+        "sentence": "appliesTo is exported but the doc never describes it.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "function appliesTo(scriptPath)"
+      },
+      {
+        "sentence": "appliesTo also accepts spirit/element/ paths. This is neither documented nor tested.",
         "severity": 0.5,
-        "confidence": 0.5,
+        "confidence": 0.9,
+        "quote": "p.indexOf('spirit/element/') === 0"
+      },
+      {
+        "sentence": "The script's own 'why' text says the intrinsic rule reads the tree from git. It actually reads tools.files(), and the test asserts that git is never started.",
+        "severity": 0.5,
+        "confidence": 0.8,
         "quote": "{ why: 'it reads the tree from git' }"
       },
       {
-        "sentence": "The spec does not mention that the element rule, type rule and no-branch rule are scoped by the asked path (asked/appOf), so each is narrowed when a single script is asked. That scoping is untested and undocumented.",
+        "sentence": "Facts list tests that appear neither in the test file nor in any generalTests list.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "Facts give an empty exposed list, but the script exports appliesTo and checks.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "\"exposed\": []"
+      },
+      {
+        "sentence": "appliesTo strips backslashes, './' and 'spirit/run/' from paths. None of this is tested or documented.",
         "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.8,
+        "quote": "replace(/^spirit\\/run\\//, '')"
+      },
+      {
+        "sentence": "The exported fields resource, own and forbids (an empty list) are undocumented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "resource: 'none', own: false, forbids: FORBIDS_NAMES"
+      },
+      {
+        "sentence": "No test calls appliesTo or checks with garbage arguments. A null path silently applies to the whole tree.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "String(scriptPath || '')"
+      },
+      {
+        "sentence": "Error paths are never provoked and are undocumented: a tools.files() that throws, and an unreadable or invalid manifest.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "} catch (e) { TREE = []; }"
+      },
+      {
+        "sentence": "Scoping by the asked script narrows every rule to one app, type or element. This is undocumented and no test asserts it.",
+        "severity": 0.6,
+        "confidence": 0.8,
         "quote": "if (asked && appOf(asked) !== app) return false;"
       },
       {
-        "sentence": "Nothing tests garbage arguments: appliesTo(null/number), checks with missing tools or a missing tools.files, or an unreadable manifest/JSON. The try/catch fallbacks (TREE = [], readJson null) are untested and undocumented.",
+        "sentence": "The SPIRIT constant is dead code and the doc does not mark it for removal.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "const SPIRIT = spirit;"
+      },
+      {
+        "sentence": "In the no-branch rule, the app's own <name>.json is exempt, and only a json with a string description counts as a <verb>.json. Both are undocumented and untested.",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "catch (e) { TREE = []; }"
+        "confidence": 0.8,
+        "quote": "rel === app + '/' + name + '.json') return false;"
       },
       {
-        "sentence": "The spec does not document the appliesTo scope (spirit/app, spirit/type, spirit/element, empty path, spirit/run/ prefix stripping), nor the exports resource 'none', own false and forbids []. It is only tested by a weak typeof test.",
+        "sentence": "The doc says an old branch is recognized by its api.js. No test plants an api.js.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return !p || p.indexOf('spirit/app/') === 0 || p.indexOf('spirit/type/') === 0 || p.indexOf('spirit/element/') === 0;"
+        "confidence": 0.8,
+        "quote": "or an old one with its `api.js`"
       },
       {
-        "sentence": "The git test is sloppy: it swallows all exceptions, judges only the first 3 files, and asserts only that git was not called. Its sloppiness is undocumented. Its severity of 0.2 is low.",
+        "sentence": "The git test is sloppy, and this is undocumented. It depends on real checkout files, judges at most 3 files, swallows all errors and asserts no verdicts.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "for (const f of l.slice(0, 3)) await judgeOne(f);"
+      },
+      {
+        "sentence": "The same facts mismatch applies to the process-leak test, which is found in no test file shown.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The underTest helper excludes test files from every rule. It is reachable through checks but undocumented.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "try { RULE.checks(one, tools); } catch (e) {  }"
+        "confidence": 0.7,
+        "quote": "const inTest = function (rel) { return underTest(rel); };"
       },
       {
-        "sentence": "The FORBIDS_NAMES export is an empty array and never used. It is effectively dead or placeholder code, not documented, and its content is untested.",
+        "sentence": "The type rule reads only .js and .json files, while the element rule also reads .html. This asymmetry is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "/\\.(js|json|html)$/.test(rel)"
+      },
+      {
+        "sentence": "The doc claims a client and the interface go unjudged. The test checks only the server, the engine and a helper.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const FORBIDS_NAMES = [];"
+        "confidence": 0.7,
+        "quote": "a server, an engine, a client, its interface, are not judged"
       },
       {
-        "sentence": "The verdicts helper swallows judge exceptions and turns them into false, so a thrown error is indistinguishable from a red verdict. The tests do not provoke errors properly, and this is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "try { out[f] = (await one.judge(f)) === true; } catch (e) { out[f] = false; }"
-      },
-      {
-        "sentence": "The spec does not state that an app's AGENTS.md check ignores manifest.json and <name>.json, and counts only json files with a string description. A json without a description is not flagged, and this is untested.",
+        "sentence": "The git test and the 'no test sleeps' general test are not mentioned in the doc.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return !!j && typeof j.description === 'string';"
+        "confidence": 0.7,
+        "quote": "'it starts no git for the tree: it reads the files it is handed in tools.files'"
       },
       {
-        "sentence": "The spec says a branch is what isBranchPath says or has api.js, but the tests do not test the api.js branch (old branch) or the isBranchPath path separately. The zzbranch plant has only go.json and no api.js.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "isFile(app + '/api.js') || tools.spirit.isBranchPath(app, inTree) === true"
-      },
-      {
-        "sentence": "The element rule is described in the spec only by a sentence placed after the plant paragraph. It does not say that a non-app user (the trunk) counts as non-restricting, or that elements used by an app's own folder are excluded. Element naming by trunk, or by an app with no manifest, is untested.",
+        "sentence": "The doc says branchRules judges the branch's AGENTS.md. Nothing verifies this.",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "return !(one && APPS[one] === false && apps.every(function (a) { return a === one; }));"
-      },
-      {
-        "sentence": "The test 'an app that is no branch holding a <verb>.json is red' is verified only for the AGENTS.md and verb cases separately. The combination, and the test of the spec's claim that AGENTS.md is judged by branchRules, is untested.",
-        "severity": 0.2,
-        "confidence": 0.25,
+        "confidence": 0.6,
         "quote": "its `AGENTS.md` is judged by branchRules"
+      },
+      {
+        "sentence": "Non-.js files under an intrinsic app's element/ escape the intrinsic rule. This is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "(/\\.js$/.test(rel) && rel.indexOf(app + '/element/') === 0)"
+      },
+      {
+        "sentence": "An app counts as intrinsic only when its manifest says exactly true. This is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "!!(j && j.intrinsic === true)"
+      },
+      {
+        "sentence": "The element rule keeps an element named by the trunk plus one non-intrinsic app. This is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return !(one && APPS[one] === false && apps.every"
+      },
+      {
+        "sentence": "The doc says nothing of an old-format folder is judged. That is tested under the intrinsic rule only, not under the no-branch rule.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "is no app, and nothing of it is judged"
+      },
+      {
+        "sentence": "The element rule ignores users inside the element's own folder, unlike the type rule, which ignores only the file itself. This is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "f.indexOf(dir + '/') !== 0"
+      },
+      {
+        "sentence": "Rule severities (0.4) and time limits (slow/quick) are undocumented.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "test.limit.slow, { why: 'it reads every script and json of the tree"
+      },
+      {
+        "sentence": "The type and element rules match names by raw substring, so a path quoted in a comment counts as a use. This is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "textOf(f).indexOf(rel) !== -1"
+      },
+      {
+        "sentence": "The test 'the element rule judges every element' does not check zzElParts or its row part.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "['zzElMine', 'zzElIntr', 'zzElShared'].every"
       }
     ]
   }

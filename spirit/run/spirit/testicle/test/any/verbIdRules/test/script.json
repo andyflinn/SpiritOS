@@ -457,101 +457,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "173490f96264cf4c7692c2681693ade5289af6e6235c4f43a2e45005d28beb44",
+    "hash": "d58876ab8bdd4e5817bba4ca907a46af45ddec86a881959b219ffd8af61a5858",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660655725,
-      "executionTime": 39938,
-      "tokensIn": 9578,
-      "tokensOut": 2847
+      "startTime": 1797721554156,
+      "executionTime": 42178,
+      "tokensIn": 9552,
+      "tokensOut": 2883
     },
     "gaps": [
       {
-        "sentence": "The spec says the rule is red on the real tree (grant, bundle-entry and subscribe verbs). The facts show the general test green with 0 reds, and no test runs against the real tree, so the claim is untrue or unverified.",
+        "sentence": "The spec says that on the tree as it stands the rule is red at the grant, bundle-entry and subscribe verbs. The facts show the general test for this rule green, so that claim is stale and untrue.",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "On the tree as it stands it is red where a verb file does: the grant and bundle-entry verbs (path), the subscribe verbs (branch)."
       },
       {
-        "sentence": "The tree walk also skips `lab` folders and dot-folders. The spec lists only test, state and vendored folders as excluded, so this behaviour is undocumented and untested.",
-        "severity": 0.5,
+        "sentence": "The tree walk silently skips folders named `lab` and any folder starting with a dot. The spec only names test, state and vendored folders, and no test covers this skipping.",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "d.name !== 'test' && d.name !== 'state' && d.name.charAt(0) !== '.' && d.name !== 'lab'"
       },
       {
-        "sentence": "The state-folder and vendored-folder exclusions are claimed in the spec but no test plants a verb file under state or a vendored folder. Only the test folder is tested.",
-        "severity": 0.5,
+        "sentence": "The spec says state and vendored folders are excluded, but no test plants a file in a state folder or a vendored folder. Only the test-folder exclusion is exercised, and only by asking for that file directly, not through the walk.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "(^|\\/)(test|state)\\/.test(rel) || VENDORED.holds(rel)"
+        "quote": "/(^|\\/)(test|state)\\/.test(rel) || isVendored(rel)"
       },
       {
-        "sentence": "No test passes garbage arguments: null or undefined scriptPath, a missing file, a malformed JSON file, an array JSON, or a request that is not an object. The script silently treats all of these as green and nothing tests or documents that.",
+        "sentence": "No test passes garbage arguments, such as null or undefined scriptPath, non-string paths, a missing file, malformed JSON, an array JSON or a request that is not an object. These branches return null or green silently and are neither tested nor documented.",
         "severity": 0.5,
         "confidence": 0.5,
         "quote": "try { v = JSON.parse(fs.readFileSync(path.join(RUN, ...rel.split('/')), 'utf8')); } catch (e) { return null; }"
       },
       {
-        "sentence": "appliesTo always returns true, so the rule applies to every script. The spec does not document this and the test only checks that appliesTo is a function.",
+        "sentence": "The normalisation of the asked path (backslashes, a leading ./, a spirit/run/ prefix) is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "String(scriptPath || '').split(path.sep).join('/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
+      },
+      {
+        "sentence": "The `appliesTo` function always returns true and ignores its argument. The spec does not document this, and the test only checks that it is a function.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "Normalisation of the asked path (backslashes, a leading ./, a leading spirit/run/ prefix) is undocumented and untested.",
-        "severity": 0.35,
-        "confidence": 0.5,
-        "quote": "split(path.sep).join('/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
-      },
-      {
-        "sentence": "The optional-word case is tested only for `app`. Optional `path` and `branch` as a word are not tested, although the spec says optional or not.",
-        "severity": 0.35,
-        "confidence": 0.5,
-        "quote": "const OPTIONAL_WORD = plant('spirit/zz/opt/open.json', verb({ app: WORD + '?' }));"
-      },
-      {
-        "sentence": "The no-argument test is sloppy. The planted tree mixes red and green files, and the test asserts only `false`, so it cannot show which files were judged or that the green ones were skipped.",
+        "sentence": "The facts list tests (leaves nothing new in the run folder, no temp folder, no process left, no fixed-timer sleeps) as unique to this script, but the test file does not contain them. This is a mismatch between the facts and the test file, and the spec documents none of them.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "return (await verdict('')) === false; }"
+        "quote": "\"title\": \"it leaves nothing new in the run folder\""
       },
       {
-        "sentence": "When the tree holds no verb files, files() returns null and the check passes vacuously. This empty-tree case is undocumented and untested.",
+        "sentence": "The test replaces test.over with a fake, so the real severity 0.5, the quick limit and the real over semantics are never verified. The verdict helper also turns any thrown error into null, which hides provoked errors.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "When no verb file exists, the walk returns null instead of an empty list. This behaviour is undocumented and untested. The whole-tree run is also only tested red, never green on an all-clean tree.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "return out.length ? out.sort() : null;"
       },
       {
-        "sentence": "The spec's intro says an app id, a branch id and a type are spirit paths, but the rule checks only app, branch and path. A `type` argument is explicitly not judged, so the intro and requirements disagree.",
+        "sentence": "The walk only starts at `spirit`, and the output is sorted. The spec says 'every verb file of the tree' without saying so.",
         "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "an app id, a branch id and a type are spirit paths"
-      },
-      {
-        "sentence": "The check test uses a custom mock harness that swallows exceptions and returns null. A crash in the module therefore shows as a non-false verdict, and the harness only partly mirrors the real test.over (the severity and limit arguments are ignored).",
-        "severity": 0.25,
         "confidence": 0.3,
-        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+        "quote": "}('spirit'));"
       },
       {
-        "sentence": "The module's dependencies and how it reads a request are undocumented: the spirit/path VENDORED_FOLDERS, and verbRequest.fieldsOf for parsing request fields. The spec also does not mention the test's temp-folder planting and cleanup.",
-        "severity": 0.2,
+        "sentence": "The spec does not document the dependencies on isVendored and verbRequest.fieldsOf, which decide which requests are judged and how a request is parsed. A non-string argument value is silently ignored, and this is untested.",
+        "severity": 0.3,
         "confidence": 0.3,
         "quote": "SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(v.request)"
       },
       {
-        "sentence": "The check's severity (0.5) and time limit (quick) are not documented. Array-JSON and non-object roots being skipped is also not covered by the spec or tested.",
+        "sentence": "The spec does not say what `forbids` holds (an empty array), and the test only checks that it is an array. The spec also gives no severity or limit for the single test.",
         "severity": 0.2,
-        "confidence": 0.25,
-        "quote": "test.over('no verb file declares an app id, a branch id or an api path as a 32-byte word', 0.5, files, ok, test.limit.quick);"
+        "confidence": 0.3,
+        "quote": "forbids: []"
       },
       {
-        "sentence": "Facts list no exposed functions although the module exports five members. The spec documents them but the facts mismatch.",
-        "severity": 0.15,
+        "sentence": "The test never checks the `?`-stripping edge cases. Only a trailing `?` is stripped, and a word with another suffix or a `?` on a non-id field is not probed. The spec's 'optional or not' claim is only partly verified.",
+        "severity": 0.2,
         "confidence": 0.2,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
+        "quote": "request[name].replace(/\\?$/, '') === WORD"
       }
     ]
   }

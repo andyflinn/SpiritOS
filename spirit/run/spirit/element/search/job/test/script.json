@@ -836,89 +836,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "96736af29c94d3323862c04c58d30983288eee81abff4f5c2a999fca3ee4d4be",
+    "hash": "81fbcca143284e5f3046a3a13603299af0ea2fd49ab2a08acaed77024a939e87",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797450597968,
-      "executionTime": 35393,
-      "tokensIn": 10665,
-      "tokensOut": 2162
+      "startTime": 1797719504500,
+      "executionTime": 30766,
+      "tokensIn": 12269,
+      "tokensOut": 1259
     },
     "gaps": [
       {
-        "sentence": "The script hands face, placeholder and pick to the list as well as open. The doc only mentions open, and the test checks only open.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "create(root, { open: o.open, face: o.face, placeholder: o.placeholder, pick: o.pick })"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments such as a null container, undefined options or non-object options, and the doc does not say how these are treated.",
+        "sentence": "The script passes face, placeholder and pick to the list, but the doc only says open is handed on; the test only checks open, so the other three are neither documented nor tested",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "module.exports = { create: function (container, options) { var root = createJobSelector(options); container.appendChild(root); return root; } };"
+        "quote": "{ open: o.open, face: o.face, placeholder: o.placeholder, pick: o.pick }"
       },
       {
-        "sentence": "The doc names the path spirit.required.spirit.element.search.job, but the test checks spirit.element.search.job on the window, so the doc path is not what the test verifies.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "The doc names the signature create(container, { open }) and omits the face, placeholder and pick options that the script accepts",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "`spirit.required.spirit.element.search.job.create(container, { open })` -> root."
       },
       {
-        "sentence": "Facts list tests that are not in the test file: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. The doc does not mention them either.",
+        "sentence": "No test calls create with garbage arguments such as a null container, undefined options or non-object options. A null container would throw on appendChild, and the doc is silent about this",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "container.appendChild(root); return root;"
+      },
+      {
+        "sentence": "The facts list tests that the doc never mentions: it leaves nothing in the run folder, no temp folder, no process left behind, and no fixed timer sleeps. They appear in the facts but not in the test file shown, so the test file and facts disagree",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "\"it leaves no temp folder behind\""
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The test 'the selector runs on a bare window' is a setup step and is not described in the doc.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "test.run('the selector runs on a bare window', 0.2"
-      },
-      {
-        "sentence": "A failed load of the list is not handled. keepAnswer swallows the rejection only on its own branch, while Promise.resolve(...).then has no catch, so an unhandled rejection results. No test provokes it and the doc does not mention it.",
-        "severity": 0.6,
-        "confidence": 0.5,
-        "quote": "Promise.resolve(keepAnswer('spirit/element/search/job/list/script.js')).then(function () {"
-      },
-      {
-        "sentence": "The root's class 'job-selector fill' and its overflow:hidden style are never tested or documented. The generic overflow test is only in a general suite.",
+        "sentence": "The doc does not mention the root's class 'job-selector fill' or the overflow hidden style. The general tests check the overflow constraint, but the unit test does not",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "root.className = 'job-selector fill'; root.style.overflow = 'hidden';"
       },
       {
-        "sentence": "The test for a selector destroyed before its list is here is weak. It only counts lists.length === 1, which the earlier list already satisfies, and it never checks that the late root left its container. The weakness is not documented.",
+        "sentence": "Calling destroy twice, or destroying after the root was already removed from its container, is not tested or documented. The parentNode guard is never exercised on a detached root",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (root.parentNode) root.parentNode.removeChild(root);"
+      },
+      {
+        "sentence": "The script requires the list script twice, once in the promise and once again in the then handler. This double require is undocumented, and the test doesn't check how many times it runs",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Promise.resolve(window.spirit.requireScript('spirit/element/search/job/list/script.js')).then(function () {"
+      },
+      {
+        "sentence": "The doc says the test checks a stand-in that keeps what it was handed, but the stand-in is only checked for open and host. The destroy test also relies on state left over from earlier tests, so the tests are order-dependent and sloppy",
         "severity": 0.4,
         "confidence": 0.4,
+        "quote": "if (!list) return false;\n  root.destroy();"
+      },
+      {
+        "sentence": "The doc says the root is not a second list, but no test checks className or overflow",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "A selector that is a second list, or draws its list anywhere but its root."
+      },
+      {
+        "sentence": "The doc says the test uses spirit.required.spirit..., but the script and test use window.spirit.element.search.job",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "`spirit.required.spirit.element.search.job.create(container, { open })` -> root."
+      },
+      {
+        "sentence": "The unit test does not check the failure path when the list's require rejects or the list's create throws. This is not documented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "made = window.spirit.requireScript('spirit/element/search/job/list/script.js').create(root,"
+      },
+      {
+        "sentence": "The destroy-before-list test only checks that the list count stays at 1. It does not show that the early-destroy path was actually taken, and it does not cover a destroy made after the list exists with the root's parent absent",
+        "severity": 0.3,
+        "confidence": 0.3,
         "quote": "return lists.length === 1 ? true : false;"
-      },
-      {
-        "sentence": "The tests depend on each other through shared module-level state, and the destroy test only runs meaningfully after earlier tests. This sloppiness is not documented.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "let lists, required, made, box, open, root, list;"
-      },
-      {
-        "sentence": "The ANSWER cache and the synchronous branch of keepAnswer are barely exercised, because the stand-in always returns a promise. The sync path is effectively untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "else ANSWER[p] = a;"
-      },
-      {
-        "sentence": "Repeated destroy, destroy after the root was already removed, and a mounter's pick/face being passed on have no test and no doc line. The doc 'what its test must try to break' list does not cover double destroy.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "root.destroy = function () {"
-      },
-      {
-        "sentence": "Facts list many requires (grant, peer, server and others) that the script does not use. The script only requires its list. The doc does not clarify this mismatch.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "\"spirit/grant/client/script.js\","
       }
     ]
   }

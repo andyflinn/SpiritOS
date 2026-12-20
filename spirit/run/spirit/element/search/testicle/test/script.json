@@ -1130,113 +1130,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "09d19df25c6a37bc1d96377ca0a30e8f8444ca5fccf09695a1b02f343095ef75",
+    "hash": "68b78be3f7272b4dfa3a76c68ab0c82bd9033b3042a1edef755abb1b98e8a488",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451446588,
-      "executionTime": 33644,
-      "tokensIn": 31017,
-      "tokensOut": 1642
+      "startTime": 1797720154238,
+      "executionTime": 31777,
+      "tokensIn": 33141,
+      "tokensOut": 1855
     },
     "gaps": [
       {
-        "sentence": "The script requires the same module 'spirit/app/testicle/script.js' twice in a row, a duplicated line (dead/redundant code), not marked for removal in the doc",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
-      },
-      {
-        "sentence": "The options (pick, face 'dropdown') exposed through create are not documented nor tested; the face option and the pick callback have no test",
+        "sentence": "The options (face 'dropdown' vs fill, pick) are reachable through create(container, options) but are neither documented nor tested. The test always calls create(b, {}).",
         "severity": 0.5,
         "confidence": 0.7,
         "quote": "root.className = o.face === 'dropdown' ? 'testicle-search' : 'testicle-search fill';"
       },
       {
-        "sentence": "No test calls create with garbage arguments (null container, no options, non-object options); container.appendChild would throw on a bad container, undocumented",
+        "sentence": "The script file requires the same testicle app script twice with an identical line; the duplicate is dead/redundant code and the doc does not mark it for removal.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});"
+      },
+      {
+        "sentence": "The doc describes the script as the standard search over testicle.testicle.search, but the script is only a wrapper that mounts spirit/element/search/testicle/list/script.js. The list module, the face option, the pick option and the root.destroy are undocumented.",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.6,
+        "quote": "create(root, { pick: o.pick, face: o.face })"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, non-object options, missing container). It would throw at container.appendChild.",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "create: function (container, options) { var root = createTesticleSearch(options); container.appendChild(root); return root; }"
       },
       {
-        "sentence": "The script eagerly loads spirit/app/testicle/script.js but never uses it (ANSWER entry unused); the doc does not mention it and no test verifies it",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "keepAnswer('spirit/app/testicle/script.js')"
-      },
-      {
-        "sentence": "The doc says the search is built on the standard search over testicle.testicle.search with row and detail, but the script only creates a wrapper that delegates to search/testicle/list/script.js; the list script is undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "keepAnswer('spirit/element/search/testicle/list/script.js')"
-      },
-      {
-        "sentence": "destroy race (destroy before the list script loads, 'gone' flag) and the swallowed load errors are untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "sentence": "destroy before the async list load completes (the `gone` race path) is not tested or documented. Destroy is only tested after the content has drawn, and only that the container is empty.",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "if (gone) return;"
       },
       {
-        "sentence": "Errors in requireScript are swallowed silently; no test provokes a failed load and the doc does not mention it",
+        "sentence": "The load failure of the list script is not handled: the promise has no catch, so a rejected load would leave an empty box with an unhandled rejection. Neither the doc nor the tests cover this error.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "function () {  }); else ANSWER[p] = a;"
+        "confidence": 0.5,
+        "quote": "Promise.resolve(window.spirit.requireScript('spirit/element/search/testicle/list/script.js')).then(function () {"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file and not documented",
+        "sentence": "The doc's claim that the detail is opened from a row, and that the folder holds its row/ and detail/, is only checked for file existence. The row-opens-detail behaviour is not tested here.",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "Its folder `spirit/element/search/testicle/` holds its `row/` and its `detail/`."
+      },
+      {
+        "sentence": "The doc claims testicle's face mounts the search in the first non-closable tab. No test in this suite verifies that. The doc defers it to another test file.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "testicle's face mounts it in\nthe first, non-closable tab of its centre pane"
+      },
+      {
+        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer' that are not in the test file. The doc does not mention them. They come from a general test or are missing.",
         "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.5,
         "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The doc says one answer holds about 13 tests and 'more than 20 reds', but the tests only check n>0 and n<171; the 'about 13' claim isn't verified, and the test's 'far fewer than 171' is loose",
-        "severity": 0.4,
+        "sentence": "The doc says the red and green choice goes to the server and that the page does not ask for more. The test checks 'far fewer than 171' (n<171) only. This is loose, and the doc's claim of 'about 13 tests' is never verified.",
+        "severity": 0.45,
         "confidence": 0.5,
         "quote": "return (n > 0 && n < 171) || false;"
       },
       {
-        "sentence": "The test for 'the page asks for no more' only checks the count of rows, not the requests made; the claim is not verified",
+        "sentence": "The destroy test checks only that the container is empty, not that made.destroy() is called and subscriptions released. The general tests cover this elsewhere, but the doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (after === '' || after === 'gone') || false;"
+      },
+      {
+        "sentence": "The sort tests are loosely checked. For the result column only the grouping is checked, and the sort tests accept either direction first. The sloppiness is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (!!one && ordered(second, i, other) && JSON.stringify(first) !== JSON.stringify(second)) || false;"
+      },
+      {
+        "sentence": "The doc says the testicle search default equals testicle.red, but no test compares against the testicle.red verb itself. Only the reds/order are checked.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "and the page asks for no more"
-      },
-      {
-        "sentence": "The doc says the test checks the face loads at /face.html, but the test navigates to N.base + '/'",
-        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "await c.send('Page.navigate', { url: N.base + '/' });"
+        "quote": "The testicle search's default equals testicle.red"
       },
       {
-        "sentence": "Several tests use loose pass conditions (reds count <= REDS rather than exact; hover tooltips only for one row; sort for tie values), sloppy and undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "got.length > 0 && got.length <= REDS"
-      },
-      {
-        "sentence": "The doc claims the face mounts it in a non-closable tab; no test in this file verifies it",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "the first, non-closable tab of its centre pane"
-      },
-      {
-        "sentence": "Doc claims overflow constraint and the box style, but the script's root.style.overflow='hidden' is undocumented in the spec and tested only by a general test",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "root.style.overflow = 'hidden';"
-      },
-      {
-        "sentence": "The doc says the 'script's and suite's full name as tooltip' and 'closed row's old flips' must be tried, but no test asserts the closed old flips row is absent apart from the key-set comparison; 'reds cut away by greens of a higher severity' is only indirectly tested",
-        "severity": 0.3,
+        "sentence": "The doc says a 'closed row's old flips' must be shown not beside the current row, but the test only checks key sets. The 'misses a test written after it drew' and 'asks the server again' claims are partly tested.",
+        "severity": 0.25,
         "confidence": 0.3,
         "quote": "A closed row's old flips listed beside its current row"
       },
       {
-        "sentence": "The doc says scratch classifier passes at 0.8, a claim not verified by the test, and the test stubs files in the scratch tree, undocumented",
+        "sentence": "The doc states the node's classifier passes every script at 0.8 as a test premise, but the test does not verify that. It also presents a test-world teardown that is not tested directly.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "a stub in this scratch tree: it judges nothing"
+        "quote": "The node's own classifier passes every script of its tree at 0.8 while the test runs"
+      },
+      {
+        "sentence": "The doc says 'Typed words, one of gamma's titles, show that test first', and the test only checks the first row after waiting. The 'about 13 tests' figure is unverified.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "it holds about 13 tests"
       }
     ]
   }

@@ -776,95 +776,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0c156d5ab525b65ee52f5de347cf166f5424f0ada598545cc7b8252bd9e83e5e",
+    "hash": "69731824c4bb07744152b98c2355403fdd0961824462c42a4646d341b79f6be1",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797449811269,
-      "executionTime": 29671,
-      "tokensIn": 13879,
-      "tokensOut": 1477
+      "startTime": 1797718768124,
+      "executionTime": 30389,
+      "tokensIn": 14302,
+      "tokensOut": 1532
     },
     "gaps": [
       {
-        "sentence": "Spec says the path is marked deprecated when no server serves it, but the script never marks anything deprecated; the spec is contradictory/untrue.",
-        "severity": 0.5,
+        "sentence": "Doc says create takes { row, grants, serves } and the goal mentions deprecation marking, yet the script takes no serves; the top description ('marked deprecated when no server serves it today') contradicts the requirement and the script",
+        "severity": 0.6,
         "confidence": 0.7,
         "quote": "its path (marked deprecated when no server serves it today)"
       },
       {
-        "sentence": "No test provokes a revoke rejection: the error branch that shows the error message is never exercised, and the spec does not say what is shown on failure.",
+        "sentence": "The failure path of revoke (a rejected promise showing its message) is never provoked by any test and is not documented",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "function (e) { if (!gone) said.textContent = String((e && e.message) || e); }"
       },
       {
-        "sentence": "Spec says create takes `serves`, but the script never reads serves; the spec contradicts itself (takes serves yet the test requires 'takes no serves'). The test passes serves yet nothing uses it.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "create(host, { row, grants, serves })"
-      },
-      {
-        "sentence": "Spec says the element is placed at spirit.required.spirit.element.search.grant.detail, but the test checks spirit.element.search.grant.detail; the script only does module.exports and never places it.",
+        "sentence": "No test calls create with garbage arguments (null opts, non-function revoke, missing key/label, non-object row); only {} is tried",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "placed at\n  `spirit.required.spirit.element.search.grant.detail`"
+        "quote": "spirit.element.search.grant.detail.create(b, {})"
       },
       {
-        "sentence": "Spec claims it fills its host and scrolls its own body (overflow auto), judged by another file; the script's own test never checks this, and the claim is unverified here.",
+        "sentence": "Facts list tests (leaves nothing in run folder, no temp folder, no process left behind, no fixed timer sleep) that are not in the test file; mismatch between facts and test, and doc doesn't mention them",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "if (box.style) box.style.overflow = 'auto';"
-      },
-      {
-        "sentence": "The unconfigured note's 'keeps its words inside' (overflow hidden, class job-manifest-note) is not verified by a test; the test checks only the text. Partial configs (missing key, label or revoke, or grants but no row) are not tested.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "if (!g || !g.key || !g.label || typeof g.revoke !== 'function' || !o.row) {"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments (null host, non-object opts, row fields missing, non-function revoke or watch).",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "var o = opts || {};"
-      },
-      {
-        "sentence": "The watch is optional (g.watch may be absent) and the script handles this, but the spec does not mention it and no test exercises it. The unconfigured path's destroy also isn't tested.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "var off = typeof g.watch === 'function' ? g.watch("
-      },
-      {
-        "sentence": "The facts list tests (no run-folder leftovers, no temp folder, no process behind) that are not in the test file, so facts and the test file do not match; the spec does not mention them.",
-        "severity": 0.4,
-        "confidence": 0.5,
         "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Test for the revoked-label repaint is sloppy: it checks the zzTwo element, which was mounted with the same watcher, rather than the one asserted; it also never checks that the path is retained after repaint. The watcher test uses a shared watchers array so both elements react.",
+        "sentence": "Doc claims placement at spirit.required.spirit.element...; the test checks spirit.element.search.grant.detail on the window instead, so the doc is untrue about the test/script",
         "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "placed at\n  `spirit.required.spirit.element.search.grant.detail`"
+      },
+      {
+        "sentence": "The 'not configured' branches are only tested with empty opts; the incomplete grants (missing key, label or revoke) are never exercised, and the doc does not mention which are required",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "!g || !g.key || !g.label || typeof g.revoke !== 'function' || !o.row"
+      },
+      {
+        "sentence": "Optional watch is undocumented as optional; the no-watch path (g.watch absent) is untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var off = typeof g.watch === 'function' ? g.watch(function (key, v) {"
+      },
+      {
+        "sentence": "Doc claims it fills its host and scrolls its own body, and that the not-configured note keeps its words inside; these are not verified by this test file (only by general browser rules mounted empty)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "It fills its host and scrolls its own body"
+      },
+      {
+        "sentence": "The watch repaint test checks zzTwo, which was never revoked and isn't zzOne; the revoked-state test also uses zzTwo. Sloppy: the host is the second detail, and the 'another grant's does not' check is weak. Not documented.",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "const renamed = await text('zzTwo');"
       },
       {
-        "sentence": "The module-level keepAnswer/ANSWER cache and the duplicate requireScript calls are redundant (parts is loaded again), and are undocumented dead-ish code; the guard `if (window.spirit && ...)` is also redundant with the unguarded Promise.all.",
-        "severity": 0.3,
+        "sentence": "Tests such as 'is there' and 'a scratch node comes up' are not documented; the doc does not list which tests exist, and the second-path test duplicates the deprecated check",
+        "severity": 0.2,
         "confidence": 0.4,
-        "quote": "function keepAnswer(p) {"
+        "quote": "spirit/element/search/grant/detail/script.js is there"
       },
       {
-        "sentence": "The test for 'busy until answered' only samples the state right after the second click, and the revoke resolves immediately, so it is a weak race-prone check; the destroy-while-pending (gone) path is not tested.",
+        "sentence": "The busy state test relies on a snapshot taken right after click; the doc claims busy until answered, but the end of the busy state (re-enabled after revoke failure) is never tested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return JSON.stringify({ disabled: b.disabled, mark: !!b.querySelector(\".shell-busy\") })"
+        "quote": "return busyAt.disabled === true && busyAt.mark === true ? true : false;"
       },
       {
-        "sentence": "The `destroy` in the unconfigured case only empties the host and nothing tests it. The spec's claim that destroy leaves the host empty is tested only for the configured case.",
+        "sentence": "Destroy before parts resolve (the gone guard) and a destroy during a pending revoke are reachable but not tested or documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "parts.then(function () {\n      if (gone) return;"
+      },
+      {
+        "sentence": "Dead/unused code: the 'path' of the row is used for the key but the script also does an eager duplicate requireScript before Promise.all; the redundant calls are undocumented. Also the 'serves' option is passed by tests yet ignored.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "return { destroy: function () { host.innerHTML = ''; } };"
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/rowForm/script.js');"
+      },
+      {
+        "sentence": "The label falling back to the id, and an empty path, are reachable behaviors that are undocumented and untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "var label = String(r[g.label] || id);"
       }
     ]
   }

@@ -835,173 +835,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "314c78421a601b36839aa24f489d7fe2cb414687f1f6a8e76874044e6345da93",
+    "hash": "46f62f276e1b25f298adfb4984c4a46ca7e6156db451bf0e82b8bf43a4474d15",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797658286575,
-      "executionTime": 56707,
-      "tokensIn": 16514,
-      "tokensOut": 3267
+      "startTime": 1797716703013,
+      "executionTime": 32844,
+      "tokensIn": 16350,
+      "tokensOut": 1435
     },
     "gaps": [
       {
-        "sentence": "Facts lists tests absent from the test file: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "The save-failure branches ('save failed: ...' from ok:false or a rejection) are never provoked by a test and are undocumented.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "status.textContent = 'save failed: ' + (r.reason || 'refused');"
-      },
-      {
-        "sentence": "The load-failure path ('not loaded: status') is never provoked by a test and is undocumented.",
+        "sentence": "Facts list the test 'it leaves nothing new in the run folder' (and temp folder / process / fixed timer tests) that is not in the test file; the listed tests do not match the file",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "if (r.status !== 200) { status.textContent = 'not loaded: ' + r.status; return null; }"
+        "confidence": 0.6,
+        "quote": "\"it leaves nothing new in the run folder\""
       },
       {
-        "sentence": "When the dependencies fail to load, the box shows 'Text could not be loaded.'. This is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.9,
-        "quote": "box.textContent = 'Text could not be loaded.';"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments, such as a null container or non-object opts.",
+        "sentence": "The status messages 'loaded', 'not loaded', 'saved', 'changed on disk', 'save failed' are not documented, and only 'loaded' is tested",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "container.innerHTML = '';"
-      },
-      {
-        "sentence": "The narrow-pane test sleeps on a fixed 400ms timer. This contradicts the 'no test sleeps on a fixed timer' rule listed in facts, and the doc does not mention it.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "setTimeout(r, 400)"
-      },
-      {
-        "sentence": "The create options path, words, line and title are reachable but neither documented nor tested. Only path is exercised.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "if (o.path) edit(String(o.path), o.words, o.line);"
-      },
-      {
-        "sentence": "The title callback, which receives the file name, is undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "title({ file: path.split('/').pop() });"
-      },
-      {
-        "sentence": "Dead or duplicated code: a second requireScript of spirit/fs runs without the typeof window guard. The doc does not mark it for removal.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit/fs/script.js'].forEach"
-      },
-      {
-        "sentence": "The watch path (status 'saved' or 'changed on disk' after a disk change) is undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.8,
+        "confidence": 0.6,
         "quote": "status.textContent = saving ? 'saved' : 'changed on disk';"
       },
       {
-        "sentence": "The picker's pick handler, which opens a file at a line with the search words, is untested and undocumented.",
+        "sentence": "The error path 'Text could not be loaded.' is not documented or tested",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "edit(key, hit ? picker.words() : '', hit ? r.line : 0);"
+        "confidence": 0.6,
+        "quote": "box.textContent = 'Text could not be loaded.'"
       },
       {
-        "sentence": "The accepted file types of the picker are undocumented and untested.",
+        "sentence": "Options (path, words, line, title) accepted by create are undocumented; only path is exercised, and words/line/title never tested",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (o.path) edit(String(o.path), o.words, o.line);"
+      },
+      {
+        "sentence": "Save failure paths (r.ok === false, rejection) are untested; the test only fakes success",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "status.textContent = 'save failed: ' + (r.reason || 'refused');"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, non-string path, bad opts)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "container.innerHTML = '';"
+      },
+      {
+        "sentence": "The doc does not mention the tests 'app.active switches the app on' and 'the provided node is up for this suite', which exist in the test file",
         "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "accept: ['text/', 'application/json', 'application/javascript', '.md'],"
-      },
-      {
-        "sentence": "Pressing Save with no file loaded returns null. This is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "if (!shown || !shown.view) return null;"
-      },
-      {
-        "sentence": "The unused variable S is dead code and is not marked in the doc.",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "var S = window.spirit = window.spirit || {};"
-      },
-      {
-        "sentence": "The doc says the picker is 'the files list as a dropdown', but no test checks the dropdown face.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "the files list as a dropdown"
-      },
-      {
-        "sentence": "Re-opening a file destroys the previous view and drops stale reads. This is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "if (shown) shown.destroy();"
-      },
-      {
-        "sentence": "The test 'app.active switches the app on' is not documented in the requirements.",
-        "severity": 0.3,
-        "confidence": 0.7,
+        "confidence": 0.5,
         "quote": "test.run('app.active switches the app on'"
       },
       {
-        "sentence": "The doc names the export as spirit.required.spirit.app.text.element.create. Facts exposes spirit.app.text.element.create, and the test reaches it through requireScript.",
+        "sentence": "Doc says create(container) only; the opts argument is undocumented",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "`spirit.required.spirit.app.text.element.create(container)`"
-      },
-      {
-        "sentence": "The setup tests (node up, Chrome page opens, face shell has its spirit) are undocumented.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "test.run('the face shell has its spirit'"
-      },
-      {
-        "sentence": "The claim that it loads search/file is verified only by a regex over the source text, which is sloppy and undocumented.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "/spirit\\/element\\/search\\/file\\/script\\.js/.test(own)"
-      },
-      {
-        "sentence": "The status texts 'loaded' and 'saving…' (with data-text hooks) are the observable interface but are not documented.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "status.textContent = 'saving…';"
-      },
-      {
-        "sentence": "The Save test is sloppy: it stubs window.spirit.fs.saveFile, but the script calls the requireScript answer. If those differ, the real save writes manifest.json. The doc does not note this.",
-        "severity": 0.6,
         "confidence": 0.5,
-        "quote": "var F = window.spirit.fs; window.__real = F.saveFile;"
+        "quote": "function create(container, opts)"
       },
       {
-        "sentence": "The test 'mounted with a file, it shows that file loaded' is only implied, not stated as a requirement.",
-        "severity": 0.3,
+        "sentence": "The file-watch 'changed on disk' behaviour is neither documented nor tested here",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "test.run('mounted with a file, it shows that file loaded'"
+        "quote": "keptRows('spirit/fs/script.js').watch(path, function (r) {"
       },
       {
-        "sentence": "Destroy's release of the watch subscription and the picker is not tested by this suite and not documented.",
-        "severity": 0.3,
+        "sentence": "Picker pick handler (file selection, line hits, words) is untested and undocumented; the picker accept list is also undocumented",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "off();\n        if (shown) shown.destroy();\n        if (picker) picker.destroy();"
+        "quote": "accept: ['text/', 'application/json', 'application/javascript', '.md'],"
       },
       {
-        "sentence": "Disabling Save is rowForm's behaviour, not this script's. The doc implies the script marks it busy; the script only returns a promise.",
+        "sentence": "Dead or redundant code: duplicate requireScript preload at the top and the unused return path of keptRows; not marked for removal",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "Save is disabled in the instant after the press"
+        "quote": "['spirit/fs/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
       },
       {
-        "sentence": "The 'nothing throws' check only reads exceptions the page heard; asynchronous rejections are not covered.",
-        "severity": 0.2,
+        "sentence": "Narrow-pane test is sloppy: it uses a fixed 400ms timer sleep and returns false if the row is missing, while facts claim no test sleeps on timers",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "m.method === 'Runtime.exceptionThrown'"
+        "quote": "setTimeout(r, 400)"
+      },
+      {
+        "sentence": "Destroy while loading and the destroy of picker/view and the gone flag are not tested; destroy test only runs without a file",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "gone = true;"
+      },
+      {
+        "sentence": "Doc does not say the test mutates node state (app.active, node.json) and restores it in test.after, beyond one phrase; the restore is untested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "test.after(async function () {"
+      },
+      {
+        "sentence": "Doc says the 'with a file' show is judged in another test file, so it is not verified here in a doc claim; this test only checks status 'loaded', not the content shown",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "what it shows with a file: judged where Files hands it one"
+      },
+      {
+        "sentence": "Doc claims the test uses node and Chrome, but the first three tests only read source with regex, which is weak; the shell/ regex check is sloppy",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "/shell\\/|spirit\\.shell\\b|\\.shell\\./.test(own)"
       }
     ]
   }

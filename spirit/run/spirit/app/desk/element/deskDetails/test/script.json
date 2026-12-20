@@ -1116,125 +1116,155 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "417c53f68bc959cd863d0713ef03da0a437ff32c27d0a95079d6727057674462",
+    "hash": "1e2a5e528980ff9365ff54be8707183a78c656dce7c039c2f40fe2400a1a183f",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797657321929,
-      "executionTime": 35393,
-      "tokensIn": 59224,
-      "tokensOut": 1997
+      "startTime": 1797715901806,
+      "executionTime": 36968,
+      "tokensIn": 59258,
+      "tokensOut": 2519
     },
     "gaps": [
       {
-        "sentence": "Doc says the panels are two (box, red Qs); script DD_PANELS has three including 'blocks', and the test asserts three keys. The doc is untrue about both script and test.",
+        "sentence": "Doc says Review sits beside a job dropdown with a job picked; the script has no dropdown, it runs one fixed review.json file (the test itself asserts no job picker)",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "{ key: 'blocks', icon: '🪠', title: 'add a blocking item' }"
-      },
-      {
-        "sentence": "Doc says the detail has a Review button beside a job dropdown and the job is picked; the script has no dropdown, it runs a fixed review.json and the test says no job picker is left.",
-        "severity": 0.5,
         "confidence": 0.8,
         "quote": "the detail shows a\n`Review` button beside a job dropdown; with the job picked and Review pressed"
       },
       {
-        "sentence": "Grant buttons (Grant N, Grant all, pending 'granting…', rollback on failure) and the check passing buttons (data-check) are reachable but undocumented and untested.",
+        "sentence": "Doc says the panels are two (box, red Qs); script and test have three, including 'blocks' (the plunger). The doc contradicts the 'no blocks panel' claim.",
         "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.8,
+        "quote": "Its panels are two, in this order: the box, the red Qs (no\n  rules panel since goal/G47.4; no blocks or files panel since goal/G48.8)"
+      },
+      {
+        "sentence": "Grant/Grant all buttons, pending state, and check.set 'granted' paths are reachable but neither documented nor tested",
+        "severity": 0.6,
+        "confidence": 0.75,
         "quote": "ddWrite('check.set', { id: ddId, check: g, state: 'granted' })"
       },
       {
-        "sentence": "Error and refusal paths (ddRefusalText, 'Not taken:', 'Refused:', 'The desk server did not answer') are not provoked by any test and are not documented. The test stub only ever answers ok.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "ddNote = 'Not taken: ' + e.message;"
-      },
-      {
-        "sentence": "No test passes garbage arguments to create (null container, missing via or id, malformed facts, malformed stream objects). create is exposed and called with defaults.",
+        "sentence": "Chat Say/Send (ddSay, chat.add on send, duplicate-send guard) is undocumented and untested",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "module.exports = { create: function (container, opts) {\n  var o = opts || {};"
+        "quote": "if (id === 'dd-say-send') ddSay();"
       },
       {
-        "sentence": "ddDropReview is an empty function and is called in destroy; it is dead code not marked for removal. The same goes for the unused keepAnswer branches and ddWaits('G').",
+        "sentence": "Rename validation (label byte limit, bytes left counter, Save disabled, Enter key) is undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (why) { ddNote = 'Not sent: the name: ' + why; ddPaint(); return; }"
+      },
+      {
+        "sentence": "Dead code: ddDropReview is an empty function, still called from destroy; unmarked for removal",
         "severity": 0.3,
         "confidence": 0.7,
         "quote": "function ddDropReview() {  }"
       },
       {
-        "sentence": "The doc does not say Review is blocked when the box has not been read ('The box has not been read yet.'), and no test covers that branch or the 'Not sent:' failure path.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "if (!ddBoxLoaded) { ddReviewSay('The box has not been read yet.'); return Promise.resolve(false); }"
+        "sentence": "Error paths (refused writes: 'Not taken:' note, 'Refused:' on load, server not answering) are not provoked by any test nor documented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "ddNote = 'Not taken: ' + e.message;"
       },
       {
-        "sentence": "The doc says nothing of Make current goal, the Rename/Save/Enter-key flow and the label byte-limit validation in ddFieldCheck; no test covers the validation or the byte counter.",
+        "sentence": "Passing a check (data-check button → check.set passed) is reachable and undocumented/untested",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "left.textContent = why || (rule.MAX_BYTES - bytes) + ' bytes left';"
+        "confidence": 0.65,
+        "quote": "if (check) { ddWrite('check.set', { id: ddId, check: check, state: 'passed' }); return; }"
       },
       {
-        "sentence": "The make-current button is reachable and undocumented and untested.",
+        "sentence": "Quoting a red Q into the chat input by clicking it (ddQuote) is undocumented and untested",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "html += '<button type=\"button\" id=\"dd-make-current\">Make current goal</button>';"
-      },
-      {
-        "sentence": "Clicking a red Q quotes it into the say box (ddQuote); this is undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.65,
         "quote": "if (question) { ddQuote(question.getAttribute('data-question')); return; }"
       },
       {
-        "sentence": "The exposed create returns a destroy that no test in this suite calls directly. The doc also never describes create or destroy.",
+        "sentence": "Make current goal button, Reopen and Go buttons are reachable and undocumented; no test presses them",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return { destroy: function () { ddApp.destroy(); } };"
+        "confidence": 0.65,
+        "quote": "html += '<button type=\"button\" id=\"dd-make-current\">Make current goal</button>';"
       },
       {
-        "sentence": "The stream handler (ddTake) with dropped, stale-change ordering and row removal is untested except for chat and check additions. It is undocumented.",
+        "sentence": "Live stream handling (ddTake: dropped, stale-change ordering, row removal, check state transitions, watch) is documented only for chat lines; the rest is untested",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "if (change && ddRowChange[rowKey] && change < ddRowChange[rowKey]) return;"
       },
       {
-        "sentence": "The box-focus conflict logic (refresh from the server on focus, version write on blur) is mostly untested. Only one browser test covers a write on blur; the rest is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return ddAsk('item.box', { id: id }).then(function (b) {"
+        "sentence": "No test calls the script with garbage arguments (null container, missing via/id, malformed facts JSON, non-array chat)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = { create: function (container, opts) {"
       },
       {
-        "sentence": "The doc says the Close counts its open items from the rows the page holds and the review test needs a node, but the Review failure ('the agent app does not run on this node') is undocumented and untested.",
+        "sentence": "Blink icon for open Q/G checks is undocumented and untested",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "ddReviewSay('the agent app does not run on this node')"
-      },
-      {
-        "sentence": "The qs panel icon blinks when open Q or G exist (ddBlinkIcons) and the 'Older lines are not shown' notice are undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.5,
+        "confidence": 0.6,
         "quote": "var blink = { qs: ddWaits('Q') || ddWaits('G') };"
       },
       {
-        "sentence": "The doc says the box is an editor that 'No server is asked', but the script asks item.box on focus, and it asks for item.get, item.checks and item.chat on load.",
+        "sentence": "Facts list tests (e.g. 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind') not present in the test file; the doc doesn't mention them",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.55,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Doc says no server is asked for the box; script's ddBoxFocus asks item.box on focus, and ddLoad asks item.box, item.checks, item.chat. This is untrue and not tested.",
+        "severity": 0.5,
+        "confidence": 0.5,
         "quote": "No server is asked."
       },
       {
-        "sentence": "The doc mentions a test 'No Review button; a box or title not handed over' as a must-break; the first Review test is mixed with the whole doc. The test 'the review prompt is a job file' is undocumented. Tests for review.json and no job picker are not in the doc.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "the Review button runs that file, and no job picker is left: no job table is searched"
+        "sentence": "Doc says the test file is deskDetails.js noFind part and the test is in a separate test file; the test names a Review callback untested for the failure path (ddReview refusal / Not sent) and the box-not-loaded guard",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ddReviewSay('The box has not been read yet.'); return Promise.resolve(false);"
       },
       {
-        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'no test sleeps on a fixed timer') that do not appear in the test file; these come from general tests, so facts and test do not match.",
+        "sentence": "Doc says Done is a plain press with 'no claim count'; Reopen/Go also plain, untested. Doc's 'Add' for goal vs item argument shapes (goal === '' branch) is untested for a goal",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var args = f.goal === '' ? { goal: ddId, title: title } : { goal: String(f.goal), title: title, blocks: ddId };"
+      },
+      {
+        "sentence": "Test 'Review...' sloppy: code-regex check of ddReview body; the Review-not-on-node message and box not read paths are untested",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "ddReviewSay('the agent app does not run on this node');"
+      },
+      {
+        "sentence": "Doc says the Qs panel shows 'every left panel' height check covers the box and red Qs (60) only; the blocks panel is untested for height, and the panel list claim is stale",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "quote": "the box and the red Qs (60), each shown in turn"
+      },
+      {
+        "sentence": "Dead code: ddTime/ddFieldCheck etc. fine, but ddBytes duplicated and unused DD_LABELS entries; ddParts/ddArming swallow errors via empty handlers; unused 'ddEsc' fine. Empty catch handlers hide errors",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "}, function () {  });"
+      },
+      {
+        "sentence": "Abandon button and Go all for goals depend on goal === '' ; Abandon shown regardless of buttons list; undocumented behaviour",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (f.goal === '') {\n    html += '<button type=\"button\" id=\"dd-abandon\""
+      },
+      {
+        "sentence": "Doc's Review job statement 'from: job/model/provider' and 'Not answered' tests exist but doc says review test file in a stale 'deskDetails.js' path and opened.html; doc 'The test rates its one model 1' fine; chat 'older lines are not shown' (chatMore) undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'<div class=\"job-manifest-note\">Older lines are not shown.</div>'"
+      },
+      {
+        "sentence": "Doc says the test checks 'Close' on done item via twoPressArmed that accepts any armed text; sloppy check not documented; also twoPress 'byElement' loosely checked",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "armedText !== 'Close'"
       }
     ]
   }

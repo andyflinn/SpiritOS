@@ -1161,12 +1161,103 @@
     ]
   },
   "cognitive": {
-    "attempt": {
-      "script": "spirit/app/agent/element/script.js",
-      "at": 1797267652044,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "no rated model answered; claude-haiku-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-sonnet-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; claude-opus-5-5: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; unsloth/gemma-4-26B-A4B-it-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; deepseek-flash: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; models/gemma-4-26b-a4b-it: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; gpt-4o-mini: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; openrouter/free: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z; prism-ml/Ternary-Bonsai-2.5-27B-GGUF: spirit.api.openaichat.complete: body.response_format.type must be a word is the letters a to z"
-    }
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "6398003630490c63c50998bbbe1a7e997398c14ae95ec9894f61776e8ff48253",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797715717680,
+      "executionTime": 33563,
+      "tokensIn": 44572,
+      "tokensOut": 1712
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the left strip holds model, persona and job tools; the script has only model and persona (TABLES), and the test checks only two tables",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "{ name: 'persona', icon: '🎭', title: 'Personas', one: 'Persona', load: function () { return window.spirit.requireScript('spirit/element/table/persona/list/script.js'); } },"
+      },
+      {
+        "sentence": "Doc says a table tool requires spirit/app/agent/table/<name>/list.js; the script requires spirit/element/table/<name>/list/script.js",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "window.spirit.requireScript('spirit/element/table/model/list/script.js')"
+      },
+      {
+        "sentence": "Doc says the agent's tab headers include job and a not-node-owned bundle in italic parentheses; there is no job tool, and the italic/parenthesised branch of tabLabel has no test (only the node-bundle plain case is tested)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return String(row.owner || 'node') === 'node' ? label : { label: '(' + label + ')', italic: true };"
+      },
+      {
+        "sentence": "The load-failure fallbacks (workbench, table, persona, bundle, server panel could not be loaded) are not documented or tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "benchBox.textContent = 'The workbench could not be loaded.'"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null/undefined container, non-element) or detail.open with garbage spec; the doc does not note this",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(container) {"
+      },
+      {
+        "sentence": "detail.look fallback for an unknown table (icon '', name and title = table) is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return t ? { icon: t.icon, name: t.one, title: t.title } : { icon: '', name: table, title: table };"
+      },
+      {
+        "sentence": "Doc claims the app reads only its container and hands no api, and that the server's panel shows the icon, label and DEBUG; the whole destroy path is not tested (destroying the app, serverPanel, owned, tabs, and clearing the container)",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "destroy: function () {\n          gone = true;\n          if (serverPanel) serverPanel.destroy();"
+      },
+      {
+        "sentence": "The tab-follow behaviour (rename on label change, close on delete via B.watch) and the new-tab agent-row-added rename path are undocumented in detail; the unit tests use a stub tabContainer with empty close/rename, so these are verified only by Chrome tests",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "box.addEventListener('agent-row-added', function (e) {"
+      },
+      {
+        "sentence": "Doc says the test mutates workBench side pane/table list box without fill and must try to break DEBUG-switch; the test does no such mutation, so the 'must try to break' claims are not verified",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the workBench's side pane without `fill`;"
+      },
+      {
+        "sentence": "Several tests are sloppy: the fill-class check ends with `|| (into === X.app && false)`, a dead clause that can never help, and the test returns early false instead of failing meaningfully",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "(/\\bfill\\b/).test(String(into.className || '')) || (into === X.app && false) ? true : false"
+      },
+      {
+        "sentence": "Doc says it requires list.js of the 'job' table and that the bundle tool is tested for italics etc.; the doc lists listBoxes 'three at least' list panes while the app only draws two (test requires >=2)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (all.length >= 2 && !bad.length) ? true : false;"
+      },
+      {
+        "sentence": "Script loads agent branch and app script at top with a stray unguarded forEach and swallowed errors; the catch-all swallowing of requireScript('spirit/app/script.js') is undocumented dead-ish code",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+      },
+      {
+        "sentence": "The test file uses a leftover unused declarations and duplicate world()/test redeclarations (nested blocks with unused call/answers/LABH), plus facts list 'it leaves nothing new in the run folder' tests that are not in the test file, a mismatch",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function answers(r) { return r.status === 200 && !!r.body && typeof r.body.debug === 'boolean'; }"
+      },
+      {
+        "sentence": "Doc says the persona pick unit test checks escaping/garbage; the pick fallback to key and empty id when row is missing is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var picked = { id: String((row && row.id) || key || ''), label: String((row && row.label) || '') };"
+      }
+    ]
   }
 }

@@ -957,5 +957,93 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "09c8cdba945ea1538b2a6c2e02f034b7c6a2950a599d0940fc88192e85a5f5bf",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797716113315,
+      "executionTime": 31307,
+      "tokensIn": 21614,
+      "tokensOut": 1382
+    },
+    "gaps": [
+      {
+        "sentence": "Facts lists tests (leaves nothing new in run folder, no test sleeps on fixed timer, no temp folder, no process left) that are not in the test file; mismatch between facts and test",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "\"it leaves no temp folder behind\" / \"it leaves no process behind\""
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, non-object opts, non-function open); the doc is silent about this",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(container, opts) {\n    var o = opts || {};"
+      },
+      {
+        "sentence": "The test's real-Chrome element check waits on a fixed 2500ms timer, contradicting the general rule that no test sleeps on a fixed timer, and the sloppiness is undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "setTimeout(r, 2500)"
+      },
+      {
+        "sentence": "The catch handler also swallows any exception from the inner create call and from requireScript at load time, not only refusal. Only the refusal path is tested, and the doc says only 'nodeInfo refused'",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "}).then(null, function () { if (!gone) container.textContent = 'Info could not be loaded.'; });"
+      },
+      {
+        "sentence": "The script requires nodeInfo at load time and again inside create. The second require is undocumented, and the test only checks that the required list has one entry, in the load-time world",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "made = window.spirit.requireScript('spirit/element/nodeInfo/script.js').create(container, { open: o.open });"
+      },
+      {
+        "sentence": "The doc states the element is set as spirit.required.spirit.app.info.element, but the test and script use window.spirit.app.info.element, and the script only sets module.exports. The doc and test disagree on the mechanism",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it sets `spirit.required.spirit.app.info.element = { create(container, { open }) -> { destroy() } }`"
+      },
+      {
+        "sentence": "The case where the refusal is a rejected promise or a thrown error (not an Error returned) is not tested; only an Error return is simulated",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (m instanceof Error) throw m;"
+      },
+      {
+        "sentence": "The doc says create hands on opts.open and nothing else, but the script builds a fresh object with only open. When opts.open is undefined, the key 'open' is still present with value undefined, so nodeInfo is not literally given 'no open'; the doc does not note this",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "{ open: o.open }"
+      },
+      {
+        "sentence": "The failure message is set with textContent and never cleared when the container is destroyed after failure; destroy only empties innerHTML. The failure path with a refused load is not tested for destroy, and the doc does not mention it",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "container.textContent = 'Info could not be loaded.'"
+      },
+      {
+        "sentence": "The doc cites `spirit.callOutcome` among the forbidden calls and says the test is './info.js' / './element.js', but the test checks `spirit.outcome`, and the test file names are inconsistent with the doc",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its test is `./info.js`"
+      },
+      {
+        "sentence": "The doc claims that 'it destroys nodeInfo' and the 'no leftover' guarantees, but a double destroy and a destroy after a refused load are untested",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (made) made.destroy();"
+      },
+      {
+        "sentence": "Several doc claims have no test: Andy's quote that a manifest has no cgi, 'no info.json left' relies on an existence check only, and Q1 'it goes' is only a JSON string check. The test titled 'it asks nothing itself' uses a loose regex that also matches the word 'api' anywhere",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "|\\bapi\\b|\\boutcome\\b"
+      }
+    ]
   }
 }

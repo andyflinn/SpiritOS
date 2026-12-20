@@ -679,119 +679,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "876607e1e948f4b635681714cde803206d9e26eb8796872d6bafbc8ff6e5ed9c",
+    "hash": "0fe3f093fb9e9782821a2b866ae38c5914b18acb3b141462a4d881424fd2308d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447804018,
-      "executionTime": 29815,
-      "tokensIn": 17399,
-      "tokensOut": 1503
+      "startTime": 1797717358279,
+      "executionTime": 32436,
+      "tokensIn": 18047,
+      "tokensOut": 1677
     },
     "gaps": [
       {
-        "sentence": "Doc says three apps are planted, but the test plants four (zzargtask also); the doc never mentions zzargtask",
-        "severity": 0.5,
+        "sentence": "The doc never mentions the Cancel button, although the script creates it and several tests exercise it. The doc even says the button is Run alone and that Cancel was the old kind's.",
+        "severity": 0.7,
         "confidence": 0.8,
-        "quote": "with three apps planted in the scratch tree: `zznewtask`"
+        "quote": "stopEl.textContent = 'Cancel';"
       },
       {
-        "sentence": "The args option (a function supplying run arguments) is exposed by create and tested, but the doc only lists `{ id }`",
+        "sentence": "The options args, button, quiet and fields are reachable through the exported create but the doc lists only { id }. The doc is also wrong to say the signature is create(container, { id }).",
         "severity": 0.6,
         "confidence": 0.8,
         "quote": "`spirit.element.monitor.task.create(container, { id })`"
       },
       {
-        "sentence": "The doc does not mention the options button, quiet, fields and args that the script reads",
+        "sentence": "The quiet mode is reachable and has its own display logic (hides Run, shows only an end text), but no test covers it and the doc does not mention it.",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "var buttonWords = options && options.button ? String(options.button) : 'Run';"
-      },
-      {
-        "sentence": "The Cancel button is a feature of the script and is tested, but the doc says Cancel was removed and the button is Run alone",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "its button is Run alone, for a cgi app with a verb run; Cancel and Delete were the old run kind's."
-      },
-      {
-        "sentence": "The quiet option (hides Run while running, shows only a short end word) is reachable and untested and undocumented",
-        "severity": 0.6,
-        "confidence": 0.75,
         "quote": "var quiet = !!(options && options.quiet);"
       },
       {
-        "sentence": "Tests for Cancel (no Cancel shown, Cancel shown, Cancel ends the job) are not in the doc requirements",
-        "severity": 0.5,
-        "confidence": 0.75,
-        "quote": "stopEl.textContent = 'Cancel';"
-      },
-      {
-        "sentence": "The args test is not documented in the doc",
+        "sentence": "The fields option, which appends a caller's element into the row, has no test and no doc.",
         "severity": 0.4,
         "confidence": 0.7,
-        "quote": "given a function that gives its args, a press calls run with them"
-      },
-      {
-        "sentence": "Options.fields (node appended into the row) is reachable and undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.65,
         "quote": "form.span.appendChild(options.fields)"
       },
       {
-        "sentence": "Facts list tests (leaves nothing in run folder, no temp folder, no process left) that do not appear in the test file; the test file has finished/cancelled/failed tests that are absent from facts",
+        "sentence": "The button option sets the button label (default Run), and the doc claims Run only. It is neither tested nor documented.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves no process behind"
+        "confidence": 0.7,
+        "quote": "options.button ? String(options.button) : 'Run'"
       },
       {
-        "sentence": "No test passes garbage arguments (no options, non-string id, an args function that throws or returns a non-object, a missing container)",
+        "sentence": "The args option is tested only in the success case. The doc does not describe it.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "options.args() : {}"
+      },
+      {
+        "sentence": "The doc says nothing about the Cancel test (job.cancel), the Cancel visibility test, or the args test. The Cancel button's behaviour is untested in the doc's requirements and 'What would make it red' lists.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "pressed, Cancel ends the job through job.cancel"
+      },
+      {
+        "sentence": "The doc says three apps are planted, but the test plants five: zzargtask and zzoldrun, zzface, zznewtask. It describes the planted apps incompletely and omits zzargtask.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "with three apps planted in the scratch tree"
+      },
+      {
+        "sentence": "Garbage arguments are never tried: no test calls create with a missing id, an empty id, a non-object options, or an args function that throws or rejects. The no-app case is tested only for a missing app name.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "var id = String((options && options.id) || '');"
       },
       {
-        "sentence": "The three end-state tests (finished/cancelled/failed) are in the test file but not in the facts list",
-        "severity": 0.3,
-        "confidence": 0.55,
-        "quote": "a job that finished shows finished on the line for five seconds"
+        "sentence": "The error paths are not provoked: a failing run (b.run rejecting), a failing args function, and a failing cancel all write to the said div, but no test triggers or documents them. Only the already-running refusal is tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function (e) { if (!gone) said.textContent = String((e && e.message) || e); }"
       },
       {
-        "sentence": "Errors are swallowed silently (a failing facts load or a failed create), so the error path is not provoked by tests nor documented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": ".then(null, function () {  });"
-      },
-      {
-        "sentence": "The failed text 'failed: <text or error>' detail is not documented or tested (the test only checks the word 'failed')",
+        "sentence": "The five-second end text for failed is built from the job's error or text, but the test only checks that 'failed' appears. The failure message is not verified. The doc does not describe it.",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": "'failed: ' + String((c && c.text) || j.error || '')"
       },
       {
-        "sentence": "Several tests use fixed sleeps and a 1.5 s wait to prove 'shows nothing', which is sloppy and undocumented",
-        "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "setTimeout(r, 1500)"
+        "sentence": "The facts list tests such as 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer', but they are absent from the test file shown and from the doc. This is a mismatch between facts and the test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Dead code: the early keepAnswer call and the redundant requireScript chain are duplicated, with a never-used rejection handler. Not marked for removal",
+        "sentence": "The doc claims the end of a job shows a message for five seconds and the test allows four to eight seconds. That is loose timing, and the same-ended-job-does-not-return claim is not directly verified.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/rowForm/script.js');"
-      },
-      {
-        "sentence": "Doc claim that the 5-second timing is checked between four and eight is a loose bound; sloppy test, not documented as such",
-        "severity": 0.2,
         "confidence": 0.4,
         "quote": "total >= 4000 && total <= 8000"
       },
       {
-        "sentence": "Doc says the label alone is shown and the test checks 'Run'; the doc claim that the refusal is said 'below the bubble' is only checked by regex on innerText, not position",
+        "sentence": "The destroy test checks only the container's HTML. It does not test that the watcher is unsubscribed or that the end timer is cleared. Only a general test covers that, and the doc does not mention it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (endTimer) clearTimeout(endTimer);\n        if (typeof off === 'function') off();"
+      },
+      {
+        "sentence": "The doc says a missing app shows nothing, but a failing manifest load and a missing cgi are swallowed silently by catch handlers. These error paths are not tested or documented. A manifest that is not JSON is never tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "}, function () { return null; });"
+      },
+      {
+        "sentence": "The script has a redundant, effectively dead line at the top, a requireScript call that is repeated just below. It is not marked for removal.",
         "severity": 0.2,
-        "confidence": 0.35,
-        "quote": "/already[ -]running/.test(l.text)"
+        "confidence": 0.4,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/rowForm/script.js');"
       }
     ]
   }

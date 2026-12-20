@@ -716,95 +716,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "7859350daecf4257bfd6727da5dbe7e03d2dc818c59b6bf63854712132fda103",
+    "hash": "7ed57b4c5ffe79889b066d8330018b05b1b1a226e975286f5e784462a17f3e54",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797448865499,
-      "executionTime": 28680,
-      "tokensIn": 9922,
-      "tokensOut": 1348
+      "startTime": 1797718016187,
+      "executionTime": 28489,
+      "tokensIn": 10480,
+      "tokensOut": 1281
     },
     "gaps": [
       {
-        "sentence": "No test calls create with garbage arguments (null, undefined, numbers, objects with null name); the test only tries {name} and {key}. Not documented as a gap.",
+        "sentence": "The doc says the shared row element is loaded and used, but the script has a fallback to null when R is an Error or a promise, and R.index then throws a TypeError; the doc and tests never cover this path.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "R.create({ name: 'fs' });\n  R.create({ key: '<x>' });"
+        "quote": "if (R instanceof Error || typeof (R && R.then) === 'function') R = null;"
       },
       {
-        "sentence": "Doc claims 'a row has no dispatch' and that a tree read again replaces rows whole; no test verifies this and the script passes an index callback that does nothing (empty function)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "index = index || R.index(function () {});"
-      },
-      {
-        "sentence": "Doc says test must try to break a row keyed by anything but the branch's name, but the test only checks key equals name in simple cases; the name-over-key precedence (r.name || r.key) is never tested with both given",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "var name = String(r.name || r.key || '');"
-      },
-      {
-        "sentence": "Empty or missing input (create() with no row) yields an empty name; this behaviour is untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "No test calls create with garbage arguments (null, undefined, numbers, objects without name or key); the empty-name path is never exercised.",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "var r = row || {};"
       },
       {
-        "sentence": "The test's escapeHtml stand-in only escapes '<', so the escaping test is sloppy and would pass with incomplete escaping (&, >, quotes); the doc does not say so",
+        "sentence": "The doc claims 'A tree read again replaces the list's rows whole, so a row has no dispatch', but no test verifies this, and the script has no dispatch code to show it.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "A tree read again replaces the list's rows whole, so a row has no dispatch."
+      },
+      {
+        "sentence": "The escape test only checks '<'. The script's esc uses S.escapeHtml, but the test stubs escapeHtml to replace only '<', so real escaping (&, quotes, >) is not tested. This is sloppy and undocumented.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "escapeHtml: function (s) { return String(s).replace(/</g, '&lt;'); }"
       },
       {
-        "sentence": "The doc does not document the leak tests (no new run folder files, no temp folder, no process left behind) and the general browser tests listed in facts; those tests are not in the test file shown, a mismatch with facts",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "Doc says it places itself at spirit.required.spirit.element.search.branch.row, but the script only sets module.exports and never writes to the spirit object at that path; the test only checks the return of runAsPage",
-        "severity": 0.5,
-        "confidence": 0.4,
-        "quote": "module.exports = { create: create };"
-      },
-      {
-        "sentence": "The test titled 'it places itself on the spirit object' only checks the module's return value, not the spirit object path, so the doc claim is not verified",
+        "sentence": "The module-level shared index is never reset and is cached across creates. The doc says rows share one index but not that it is global and persistent across lists. The test only checks two rows in one run.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "return R && typeof R.create === 'function' ? true : false;"
+        "quote": "index = index || R.index(function () {});"
       },
       {
-        "sentence": "Doc does not mention the script's empty no-op dispatch callback passed to R.index, nor that the index is lazily created and module-level shared across all rows",
+        "sentence": "The index is made with an empty no-op callback; neither the doc nor the tests mention or check it.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "var index = null;"
+        "quote": "R.index(function () {})"
       },
       {
-        "sentence": "Escaping of null/undefined values in esc (s == null becomes empty) is reachable via the paint function but untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }"
-      },
-      {
-        "sentence": "The keepAnswer error handler silently swallows failures of requiring the row element; if loading fails, create would throw on R being undefined. Untested and undocumented.",
+        "sentence": "The doc says a row is keyed by the branch's name, but the key is also given by the name (key falls back only when name is missing). The test never checks precedence when both name and key are given, nor a row with different name and key.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "function () {  }"
+        "quote": "var name = String(r.name || r.key || '');"
       },
       {
-        "sentence": "The doc says the test is the 'browser file run in node on a bare window', but facts show the tests run with a headless Chrome page loader (PAGE_LOAD.runAsPage); the doc's description of the test is imprecise",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "PAGE_LOAD.runAsPage(FILE)"
+        "sentence": "The doc says the 'What its test must try to break' list covers a second field or an action, but the tests only check field count and empty actions on one row. Nothing tries a row keyed differently from the name.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A row keyed by anything but the branch's name."
       },
       {
-        "sentence": "Test for 'no actions' and 'one field' never checks the shape of other spec properties (e.g. fields is exactly an array); the 'second field or action' break attempt is only a length check on one instance",
+        "sentence": "The script loads the row element twice (a top-level requireScript whose result is discarded, then again in create). This is redundant and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "window.spirit.requireScript('spirit/element/row/script.js');"
+      },
+      {
+        "sentence": "The doc names the path 'spirit.required.spirit.element.search.branch.row', but the test title and facts say spirit.element.search.branch.row; the doc and the test disagree on how it is placed.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "`spirit.required.spirit.element.search.branch.row.create({ name })`."
+      },
+      {
+        "sentence": "The test first stage returns false if the file doesn't exist, and the setup test is not documented. The doc does not mention that the generic tests (run folder, temp folder, process, timers) apply.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "a.fields.length === 1 && a.fields[0].name === 'name'"
+        "quote": "if (!fs.existsSync(FILE)) return false;"
+      },
+      {
+        "sentence": "The doc says 'Its test is ./script.js' and describes the test as run in node, but facts say node false and browser true. The listed generic tests (browser run) are not described in the doc.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "Its test is `./script.js`: the browser file run in node on a bare window"
       }
     ]
   }

@@ -697,143 +697,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ffd6d9d6306df894be9dd008d30d23255500df3ef639bc7f4d602ac12d741d86",
+    "hash": "af14748bfa15e48a6140ae3bfe904ffc8648d325115a68b5a3111ccaeee6a85c",
     "head": {
       "job": "gaps",
-      "model": "claude-haiku-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797448780520,
-      "executionTime": 16117,
-      "tokensIn": 10112,
-      "tokensOut": 3621
+      "startTime": 1797717953756,
+      "executionTime": 27807,
+      "tokensIn": 10488,
+      "tokensOut": 1215
     },
     "gaps": [
       {
-        "sentence": "Facts lists the test 'it leaves nothing new in the run folder' for this script, but the test file has no such test.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "\"title\": \"it leaves nothing new in the run folder\", \"green\": true, \"severity\": 0.7 (facts, scriptFile.tests)"
+        "sentence": "Doc says the icon is drawn through the icon element, but the test never verifies the icon element is used. It accepts any emoji text, svg or img, and the fallback path (icon textContent) is untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (I && typeof I.create === 'function') I.create(icon, { glyph: String(r.icon || '') });\n    else icon.textContent = String(r.icon || '');"
       },
       {
-        "sentence": "Facts lists 'it leaves no temp folder behind' as a test of this script, but the test file does not contain it.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "\"title\": \"it leaves no temp folder behind\" (facts, scriptFile.tests)"
+        "sentence": "The fallback branch (icon element is an Error or a promise, so it is null) is reachable but undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (I instanceof Error || typeof (I && I.then) === 'function') I = null;"
       },
       {
-        "sentence": "Facts lists 'it leaves no process behind' as a test of this script, but the test file does not contain it.",
+        "sentence": "No test calls create with garbage arguments (null or undefined row, non-object opts, a non-function press, non-string fields). The defaults and String() coercions are untested and the doc is silent on them.",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "\"title\": \"it leaves no process behind\" (facts, scriptFile.tests)"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments (no row, null row, non-object row, missing key or label, non-function press).",
-        "severity": 0.7,
-        "confidence": 0.8,
+        "confidence": 0.6,
         "quote": "var r = row || {};\n    var o = opts || {};"
       },
       {
-        "sentence": "The spec names the exposed function 'spirit.required.spirit.element.search.app.tile.create', but facts and the script expose 'spirit.element.search.app.tile.create'.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "spirit.required.spirit.element.search.app.tile.create(row, { press(row, key) })"
-      },
-      {
-        "sentence": "The spec says the tile-bar is filled with the relevance by the shared search, but this script only creates an empty bar and no code here or in the test fills or checks relevance.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "var bar = document.createElement('div');\n    bar.className = 'tile-bar';"
-      },
-      {
-        "sentence": "The fallback branch where the icon element has no create and the glyph is set as textContent is never exercised or documented.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "else icon.textContent = String(r.icon || '');"
-      },
-      {
-        "sentence": "The silent empty rejection handler swallows any failure loading the icon script, and neither the doc nor a test covers it.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-      },
-      {
-        "sentence": "The press test checks only the key, not that press received the app's row, so the row argument is unverified.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "return pressed === JSON.stringify([ROW.key]) ? true : false;"
-      },
-      {
-        "sentence": "Facts lists many requires (about 30 modules) that the script never requires; the script's only require is the icon script.",
+        "sentence": "The doc claims the shared search fills tile-bar with the relevance. The script creates an empty bar and the test only checks that the element exists; nothing is verified about the relevance.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "keepAnswer('spirit/element/icon/script.js');"
+        "confidence": 0.5,
+        "quote": "bar.className = 'tile-bar';"
       },
       {
-        "sentence": "The spec claims the press makes the app search pick the app as a press on its row does; no test here verifies this cross-search behaviour.",
+        "sentence": "A missing press option is silently ignored; the doc does not mention that press is optional, and no test covers a click without press.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "A press on it is `press(row, key)`; the app search picks the app, as a press on its row does."
-      },
-      {
-        "sentence": "A missing or non-function press is silently ignored on click; this branch is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.5,
         "quote": "if (typeof o.press === 'function') o.press(r, key);"
       },
       {
-        "sentence": "The icon test accepts any <svg> or <img> in the HTML, so it does not verify the app's icon glyph is drawn through the icon element; the test is loose.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "(made.html.indexOf(ROW.icon) !== -1 || /<svg|<img/.test(made.html))"
-      },
-      {
-        "sentence": "The key fallback to an empty string when row.key is missing is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "var key = String(r.key || '');"
-      },
-      {
-        "sentence": "The spec claims the icon is drawn through the icon element, but the test only checks that the first child has class 'icon', not that the icon element's create was used.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "iconFirst: !!(n.firstElementChild && n.firstElementChild.classList.contains(\"icon\"))"
-      },
-      {
-        "sentence": "The label fallback to an empty string when row.label is missing is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "label.textContent = String(r.label || '');"
-      },
-      {
-        "sentence": "The spec says a tile.js draws the tile, but the file under test is script.js and the spec's own title names it so.",
+        "sentence": "The doc says the app search picks the app on press, but the tile itself only calls press. This is unverified by the tile's test, and the doc does not say what happens when press is absent.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "Its tile.js draws its tile and decides what a press does."
+        "quote": "the app search picks the app, as a press on its row does."
       },
       {
-        "sentence": "The test checks the node has a tile-bar, but not that the bar is placed between icon and label as the spec states; only icon-first and label-last are checked.",
+        "sentence": "The test checks the label only through indexOf on innerText and does not check exact label content. The check that the icon appears is loose (emoji, svg or img). The looseness is not documented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "bar: !!n.querySelector(\".tile-bar\")"
+        "quote": "made.text.indexOf(ROW.label) !== -1 && (made.html.indexOf(ROW.icon) !== -1 || /<svg|<img/.test(made.html))"
       },
       {
-        "sentence": "The click listener is added in create, and the spec does not document that the press handler is bound at creation and receives the row object itself.",
+        "sentence": "The create test does not check the data-key or the label for missing or empty keys or labels. The doc does not mention the data-key attribute and the app-icon class, both of which are part of the output.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "n.addEventListener('click', function () { if (typeof o.press === 'function') o.press(r, key); });"
+        "quote": "n.className = 'app-icon';\n    n.setAttribute('data-key', key);"
       },
       {
-        "sentence": "The spec documents only create; the exposed tile node's data-key and class names (app-icon, tile-bar, label) are part of the contract but are not specified in the spec.",
+        "sentence": "The doc's 'Its test is ./script.js' and the facts list generic tests (run folder, temp folder, no process) that the doc does not mention. The test file shown lacks the tests 'it leaves nothing new in the run folder', 'no test sleeps…', 'it leaves no temp folder behind' and 'it leaves no process behind'. This is a mismatch between the facts and the test file.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "n.className = 'app-icon';"
+        "quote": "\"title\": \"it leaves no temp folder behind\""
       },
       {
-        "sentence": "The spec's box description ('a search that has a tile.js ... has tile mode') is a claim about other search code that this file's test does not verify.",
+        "sentence": "The script calls requireScript for the icon element at load time and again inside create. The duplicate is redundant, and the doc does not mention the dependency on the icon element's load order.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "Tile mode is a search's own: a search that has a tile.js, beside its row.js, has tile mode."
+        "quote": "window.spirit.requireScript('spirit/element/icon/script.js');\n\n  function create"
       }
     ]
   }

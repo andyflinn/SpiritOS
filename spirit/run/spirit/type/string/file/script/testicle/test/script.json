@@ -648,95 +648,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "490ba854c0738f12911c28b774b8241324c6dfb696e8847a512a1bd7fc54ac3c",
+    "hash": "880842d67449305b0f590364cf14685144a714aae198ecfaf66fbc274e17b100",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660962552,
-      "executionTime": 38716,
-      "tokensIn": 11132,
-      "tokensOut": 2592
+      "startTime": 1797722534039,
+      "executionTime": 30278,
+      "tokensIn": 11037,
+      "tokensOut": 1430
     },
     "gaps": [
       {
-        "sentence": "The facts list tests the test file does not contain: 'it leaves no temp folder behind' and 'it leaves no process behind'. They are not in the test file or the doc, so the tests listed in facts and the tests found disagree.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "\"it leaves no temp folder behind\" / \"it leaves no process behind\""
-      },
-      {
-        "sentence": "No test calls isValid with garbage arguments such as null, undefined, an object, an empty string or an array. Only the number 5 and a few odd paths are tried.",
+        "sentence": "The garbage-argument test is thin: only the number 5 is tried. null, undefined, objects, arrays and empty strings are never passed to isValid, underTest or ownTest, and the doc does not mention this.",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "['spirit/app/desk/test/script.md', '../test/script.js', '/test/script.js', 5].every(throws)"
       },
       {
-        "sentence": "The error paths 'a testicle script needs spirit/path, not loaded yet' and 'needs spirit.type.string.file.script, not loaded yet' are never provoked. The asynchronous-load branches are untested and undocumented.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (!PATH || typeof PATH.isUnderTest !== 'function') no('a testicle script needs spirit/path, not loaded yet'); return PATH;"
-      },
-      {
-        "sentence": "Tests the facts attribute to this script ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer') are not documented in the doc.",
+        "sentence": "The doc does not list the general tests (leaves nothing new in run folder, no temp folder, no process left, no fixed timer sleep) that facts attribute to this script; they are undocumented.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "\"it leaves nothing new in the run folder\""
       },
       {
-        "sentence": "The refusal tests only check that some Error is thrown, never which one. The error from the parent can't be told from the script's own 'one testicle runs to judge another' error, and the doc doesn't mention this.",
+        "sentence": "underTest and ownTest call paths() and throw 'not loaded yet' if spirit/path is missing. That error path is never provoked by a test and the doc does not mention it. The garbage-argument behaviour of underTest and ownTest is also untested.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "return e instanceof Error; } };"
+        "quote": "function paths() { if (!PATH || typeof PATH.isUnderTest !== 'function') no('a testicle script needs spirit/path, not loaded yet'); return PATH; }"
       },
       {
-        "sentence": "The doc claims it asks its parent first, but no test proves the order. A refusal from the parent can't be told apart from a refusal from the testicle's own rules.",
+        "sentence": "The doc does not mention the dependency on spirit/path, to which isUnderTest, isSuite and isRunner are delegated. The doc says nothing about where underTest and ownTest get their logic.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "It asks its parent, the script type, first."
+        "quote": "function underTest(path) { return paths().isUnderTest(path); }"
       },
       {
-        "sentence": "The doc says 'every general rule module' is taken, but the test checks only one rule module (branchFileRules). That is sloppy testing, and the doc doesn't say so.",
+        "sentence": "The named() check includes the NAMED_FOLDERS list (the doc job's folder gaps/). The doc says only 'the doc job's folder, named' and does not say that the whole subtree is accepted. The test checks only gaps/script.js and gaps/cgi/script.js, and does not check near misses such as a prefix lookalike.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "'spirit/testicle/test/any/branchFileRules/script.js'].every(takes)"
-      },
-      {
-        "sentence": "The doc says product and rule code ask underTest and ownTest instead of using patterns of their own. No test in this file verifies that claim.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "Product and rule code ask these instead of patterns of their own."
-      },
-      {
-        "sentence": "The doc does not describe the defaultValue (a runner path, 'spirit/testicle/run/none/script.js') or the ruleDescription text. The test only checks that it is a non-empty string.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "defaultValue: function () { return 'spirit/testicle/run/none/script.js'; }"
-      },
-      {
-        "sentence": "The named-folder rule is a raw prefix match with no path normalisation (e.g. './spirit/app/...'). It also accepts any file under the gaps folder, and the doc and tests don't cover those edge cases.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "String(path).indexOf(f) === 0"
-      },
-      {
-        "sentence": "The doc says the runners and the doc job's folder are 'named', but it doesn't say they are accepted via the isRunner check in the path module. NAMED_FOLDERS is a hard-coded list the doc doesn't mention.",
-        "severity": 0.3,
-        "confidence": 0.3,
         "quote": "var NAMED_FOLDERS = ['spirit/app/testicle/cognitive/job/gaps/'];"
       },
       {
-        "sentence": "underTest and ownTest are tested only with a few strings. Garbage, non-string input and Windows or normalised paths are not tested, and the doc doesn't flag this.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "T.underTest('test.js') === false"
+        "sentence": "The doc says the parent is asked first, but the test only checks four bad inputs. It never proves the parent is called before the path rules, because every one of them would be refused anyway.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "['spirit/app/desk/test/script.md', '../test/script.js', '/test/script.js', 5].every(throws)"
       },
       {
-        "sentence": "The tests depend on the first test setting the shared T. If loading fails, every later test fails by order dependence, and the doc doesn't say so.",
+        "sentence": "The doc says nothing about the asynchronous loading of the SCRIPT and PATH dependencies. If requireScript returns a promise, isValid throws 'not loaded yet' until it resolves. This path is untested and undocumented, and the rejection handler silently swallows errors.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "askedSCRIPT.then(function (m) { SCRIPT = m; }, function () {  });"
+      },
+      {
+        "sentence": "The doc does not document that the test for underTest and ownTest is sloppy: ownTest is never checked on a non-script path (.md), on the doc job folder or on the runners. underTest does not cover runners or the gaps folder.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "T.ownTest('spirit/app/desk/script.js') === false) || false;"
+      },
+      {
+        "sentence": "The doc says the refusal covers 'every other script', but the test checks only five samples and uses a single combined every() call, so a failure does not say which sample failed. The doc does not mention the sampling.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "it refuses every other script"
+      },
+      {
+        "sentence": "The doc gives no account of the test's own dependence: the first test sets the global T, and the other tests silently fail if the load fails. Test order coupling is undocumented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "let T = null;"
+      },
+      {
+        "sentence": "The doc says 'the three runners' are accepted, but the test checks run/none, run/node and run/browser only by path. The runner-named product file (spirit/app/desk/script.js) is claimed in the test title but the doc describes it differently.",
         "severity": 0.2,
         "confidence": 0.2,
-        "quote": "let T = null;"
+        "quote": "a runner-named product file, a type"
       }
     ]
   }

@@ -441,89 +441,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "eddbdb264ade6e92e6b5931e7f473322f3169e756c1d695cc4f9f51d92e6a826",
+    "hash": "41993c70514db5a3562304094e94c6f15ee5fb4e681bf09b1ab3393d039505f1",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797458751570,
-      "executionTime": 29817,
-      "tokensIn": 9604,
-      "tokensOut": 1306
+      "startTime": 1797721348206,
+      "executionTime": 32386,
+      "tokensIn": 9122,
+      "tokensOut": 1622
     },
     "gaps": [
       {
-        "sentence": "The doc says the rule covers tracked files in git trees, but the script walks the filesystem with fs.readdirSync and never uses git; the tests plant git trees needlessly.",
+        "sentence": "The doc says the rule covers tracked files in git trees. The script walks the file system and skips only a few folders. It never uses git, so untracked files are also flagged.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "walk(tools.run, function (at, rel) { if (inTestFolder(rel) && TWIG.test(path.posix.basename(rel))) bad += 1; });"
       },
       {
-        "sentence": "The doc does not document that appliesTo always returns false, that the rule only runs when scriptPath is empty, or the skipped folders (state, app-state, .git, lab).",
+        "sentence": "The doc does not mention that the script skips the folders state, app-state, .git and lab. The tests do not exercise this skip list.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "const SKIP = ['state', 'app-state', '.git', 'lab'];"
       },
       {
-        "sentence": "The doc says nothing about the module's exports (appliesTo, resource none, own false, forbids, checks), although a test checks them.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
-      },
-      {
-        "sentence": "Tests about leaving nothing in the run folder, no temp folder and no process behind (from facts) are not documented, and the test file has no such tests, so facts and test file do not match.",
+        "sentence": "The doc says the rule applies to production scripts that are not under a test folder. The script also excludes files under its own twigRules folder (OWN). The doc and tests never mention or test this exemption.",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "confidence": 0.6,
+        "quote": "rel.indexOf(OWN) !== -1"
       },
       {
-        "sentence": "The doc says the engine's name rule and 'testModule, testReport, the engine and publishdata's cgi' are affected, but no test verifies these claims or lists of files; the doc claims are unverified.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "Today that is testModule, testReport, the engine and publishdata's cgi"
-      },
-      {
-        "sentence": "The doc claims the five files become product rule modules, but no test verifies it.",
+        "sentence": "The doc says the five files become product rule modules, but no test checks this. The tests only use planted fixtures and never check the real tree.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "The five that stand today (script-sibling-browser, -general, -node; search-child-browser, -general) become product rule modules"
       },
       {
-        "sentence": "The script skips production scripts that live under OWN (twigRules) and anything under a test folder, but the doc does not mention this exclusion, and no test covers the OWN exclusion.",
+        "sentence": "The doc says the reading rule fires when a script holds `-(child|sibling)-`. The script also checks the regex `\\((?:child|sibling)\\|...\\)`. The tests plant only one such form, and the -child- literal alone is not tested.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "rel.indexOf(OWN) !== -1"
+        "quote": "/\\((?:child|sibling)\\|(?:child|sibling)\\)/.test(text)"
       },
       {
-        "sentence": "There is no test of garbage arguments (null tools, nonexistent run folder, unreadable files), and the read-error tolerance in walk/readFileSync is untested and undocumented.",
+        "sentence": "The doc does not say that checks returns early when a scriptPath is given. appliesTo always returns false. The tests never exercise the scriptPath branch or appliesTo's return value.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (scriptPath) return;"
+      },
+      {
+        "sentence": "The tests never call checks with garbage arguments such as a missing tools object, a nonexistent run folder or an unreadable file. The read and readdir errors are swallowed silently.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }"
       },
       {
-        "sentence": "appliesTo has an unused parameter and always returns false, which is dead code, and the doc does not mark it for removal.",
+        "sentence": "The doc says 'Today that is testModule, testReport, the engine and publishdata's cgi'. This claim is unverified by any test and will go stale.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "function appliesTo(scriptPath) {\n  return false;\n}"
+        "quote": "Today that is testModule, testReport, the engine and publishdata's cgi"
       },
       {
-        "sentence": "The reading rule only checks .js files, but the doc says production scripts in general; this is untested and undocumented. The test only plants .js production files.",
+        "sentence": "The tests for the first rule never plant a twig file outside a test/ folder, and never plant a nested directory or a skipped directory. The inTestFolder boundary is only partly verified.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (!/\\.js$/.test(rel) || inTestFolder(rel)"
+        "quote": "const inTestFolder = function (rel) { return /(^|\\/)test\\//.test(rel); };"
       },
       {
-        "sentence": "The verdict helper swallows exceptions and returns null, and a fake test.over is stubbed to true, so errors are not properly provoked; this sloppiness is not documented. The tests also never check the skipped folders.",
-        "severity": 0.3,
+        "sentence": "The verdict helper returns null on error or when the test is not found, and the tests treat that as red. A failing test could therefore pass by accident. The tests also never check that the twig file is the cause of the red.",
+        "severity": 0.4,
         "confidence": 0.4,
         "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
       },
       {
-        "sentence": "The script early-returns when scriptPath is truthy; the tests never check this, and the doc does not state it.",
+        "sentence": "The body returns 'bad === 0 || false'. The result is the same as a plain boolean and is redundant. The git trees are planted, but the script never uses git, so the 'git tree' test is meaningless and its role is undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (scriptPath) return;"
+        "quote": "the planted repositories are git trees"
+      },
+      {
+        "sentence": "The facts list the generic tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer'. The doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc does not mention that only .js files are read in the reading rule, so .json or .mjs files holding the pattern are not caught. No test covers this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!/\\.js$/.test(rel) || inTestFolder(rel) || rel.indexOf(OWN) !== -1) return;"
+      },
+      {
+        "sentence": "The doc says the engine's own name rule goes with the twig files. No test checks that the removal happened.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "The engine's own `-child-`/`-sibling-` name rule goes with them: the engine's test."
       }
     ]
   }

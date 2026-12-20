@@ -441,89 +441,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "f12dca6196f365f96545379b1a316832e9ed4f347351d4801a422840b9548058",
+    "hash": "afd0ab96545c21ac172c4738ac84d536cc01a9f17df4ee1980f102f940442795",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797459102103,
-      "executionTime": 29757,
-      "tokensIn": 10769,
-      "tokensOut": 1366
+      "startTime": 1797721688378,
+      "executionTime": 29167,
+      "tokensIn": 10673,
+      "tokensOut": 1201
     },
     "gaps": [
       {
-        "sentence": "The test 'the app branch is intrinsic, its six parts standing in spirit/element/search/app/' is never exercised by the planted tests (only one title is checked in the first group) and is not in the doc",
+        "sentence": "The second rule (app branch intrinsic, six parts standing in spirit/element/search/app/) is not tested by any planted tree, and not documented",
         "severity": 0.6,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/"
       },
       {
-        "sentence": "The check that spirit/app/app/ is gone and spirit/element/script.js exists is neither documented nor tested by the planted suite",
+        "sentence": "The rule 'spirit/app/app/ is gone: the one shell is spirit/element/script.js' is neither documented nor tested with a planted tree",
         "severity": 0.6,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js"
       },
       {
-        "sentence": "The facts list tests (planted run is a git tree, leaves nothing new in run folder, no temp folder, no process) that are absent from the test file; the test file has a test about starting no git that is absent from the facts",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "it starts no git for the tree: it reads the files it is handed in tools.files"
-      },
-      {
-        "sentence": "appliesTo is only tested for being a function; its behavior (spirit/app/ prefix, empty path, spirit/run/ stripping, backslashes, garbage input) is untested and undocumented",
+        "sentence": "The doc says nothing about appliesTo behaviour (matching empty path or spirit/app/ prefix); no test exercises appliesTo with any argument",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "return !p || p.indexOf('spirit/app/') === 0;"
       },
       {
-        "sentence": "The doc says the rule is green on a planted tree without appSelector.js, but the script checks three paths (shell, appSelector, appSelector.js); the doc only names two, and the planted tests only plant appSelector.js, so the spirit/app/shell and appSelector/ dir branches are untested",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "['spirit/app/shell', 'spirit/app/appSelector', 'spirit/app/appSelector.js']"
+        "sentence": "Facts list tests (leaves nothing new in run folder, no temp folder, no process, no fixed timer sleeps) not present in the test file and undocumented; mismatch between facts and test",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The test 'it starts no git' is not documented; the doc still speaks of a 'planted git tree', which contradicts the script reading tools.files and no git",
-        "severity": 0.5,
+        "sentence": "The appliesTo test only checks type of function; no test calls it with garbage arguments (null, numbers, objects) or any checks input",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "typeof RULE.appliesTo === 'function' && RULE.resource === 'none'"
+      },
+      {
+        "sentence": "The doc describes a 'planted git tree' but the script and tests read tools.files, and the test asserts no git is started; doc is untrue",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "On a planted git tree with no appSelector.js"
       },
       {
-        "sentence": "The doc says the 'shell' manifest rule is untested for non-object or invalid JSON manifests, which the script returns false on; no test with garbage or malformed manifests (garbage arguments)",
+        "sentence": "The appSelector test only plants appSelector.js; the cases of spirit/app/appSelector/ dir, spirit/app/shell, or files under it are untested, and the shell check swallows JSON parse errors as red without test",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "try { j = JSON.parse(fs.readFileSync(path.join(RUN, f), 'utf8')); } catch (e) { return false; }"
+        "quote": "isDir(p) || isFile(p) || TREE.some(function (f) { return f.indexOf(p + '/') === 0; })"
       },
       {
-        "sentence": "The unused SPIRIT require and ARGS variable in the script are dead code, unmarked for removal",
+        "sentence": "Doc does not mention the tests' time-limit/severity and the doc does not document the git-free test at all",
         "severity": 0.3,
         "confidence": 0.5,
+        "quote": "it starts no git for the tree: it reads the files it is handed in tools.files"
+      },
+      {
+        "sentence": "Doc claims the shell rule judges every manifest with no count of apps, but the check returns null (skipped) when no manifests exist; no test covers an empty tree and the shell test treats null as no verdict",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return manifests.length ? manifests : null;"
+      },
+      {
+        "sentence": "Unused code/exports: SPIRIT constant, ARGS, FORBIDS_NAMES empty and 'forbids' always empty; dead code not marked for removal",
+        "severity": 0.2,
+        "confidence": 0.4,
         "quote": "const ARGS = scriptPath ? [scriptPath] : [];"
       },
       {
-        "sentence": "Test for the rule's exports only checks types, sloppy; forbids is an empty array (FORBIDS_NAMES) and its purpose is undocumented",
+        "sentence": "The git-free test is sloppy: it swallows all errors, only judges first 3 files and two scripts, severity low, and this weakness is undocumented",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const FORBIDS_NAMES = [];"
-      },
-      {
-        "sentence": "The doc claims 'a count of apps' is not used and the 'tile/mount stay its own' claim in the title is not verified; the title mentions mount and tile staying its own but the code only checks absence of shell",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "mount and tile stay its own"
-      },
-      {
-        "sentence": "The shell manifest rule returns null (no files) when the apps dir is unreadable or there are no manifests; the 'no manifests' case is only tested for the old format and the unreadable directory is untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "catch (e) { return null; } ... return manifests.length ? manifests : null;"
-      },
-      {
-        "sentence": "The doc fails to mention the severity/time limits or that the checks use test.limit.quick",
-        "severity": 0.1,
-        "confidence": 0.2,
-        "quote": "test.limit.quick"
+        "confidence": 0.3,
+        "quote": "try { RULE.checks(one, tools); } catch (e) {  }"
       }
     ]
   }

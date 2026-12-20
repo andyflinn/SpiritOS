@@ -924,5 +924,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "725b071da1a379f17855018fa34c9cb8f3d340ce53ee1fd10c8b5d0679ecd15a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797716081515,
+      "executionTime": 31382,
+      "tokensIn": 22063,
+      "tokensOut": 1711
+    },
+    "gaps": [
+      {
+        "sentence": "Dead code: requireScript of the icons script and the same Promise.resolve(...).catch line are repeated twice; the doc does not mark them for removal",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "Promise.resolve(window.spirit.requireScript('spirit/app/icons/script.js')).catch(function () {});"
+      },
+      {
+        "sentence": "Branches 'too many keywords' (fits check) and 'not added', 'not added: <error>' are reachable but untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "say('too many keywords'); return;"
+      },
+      {
+        "sentence": "The load-failure path 'Icons could not be loaded.' is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "part('pane').textContent = 'Icons could not be loaded.'"
+      },
+      {
+        "sentence": "The options.open override (an external stack instead of its own panel) is reachable through the exported interface but undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var openOver = typeof o.open === 'function' ? o.open"
+      },
+      {
+        "sentence": "Doc names the mount as spirit.required.spirit.app.icons.icons.create, but the script exposes spirit.app.icons.element.create (the test uses the element path)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "`spirit.required.spirit.app.icons.icons.create(container)`"
+      },
+      {
+        "sentence": "The 'not saved' / 'saved' / 'not removed' status messages in the dialog are untested and undocumented, and error paths of icon set/delete are never provoked",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "said.textContent = r && r.changed ? 'saved' : 'not saved'"
+      },
+      {
+        "sentence": "No test passes garbage arguments to create (null container, non-function open, garbage options) or garbage glyphs/keywords to the Add row",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(container, options) {"
+      },
+      {
+        "sentence": "The dialog closing when the icon is deleted elsewhere (watch with !v) and the keyword field syncing from remote changes are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!v) { close(); return; }"
+      },
+      {
+        "sentence": "Test titles in the facts, 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer', are not in the test file shown, so facts and test differ. The doc does not mention them either",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "test.run('destroy empties its container'"
+      },
+      {
+        "sentence": "Search error mapping (status 500 and error body) and the 'No icon matches.' empty state are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "empty: 'No icon matches.',"
+      },
+      {
+        "sentence": "Doc names the test file ./browserIcons.js, but the test lives at the app's test folder (the facts list a different suite path)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its test is `./browserIcons.js`."
+      },
+      {
+        "sentence": "Doc says keywords are 'written as they change', but the script writes only on the change event, and when the field is focused it skips live updates from watch. The test checks only that one write, not the remote-update path",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (document.activeElement !== field) field.value = (v.keywords || []).join(', ');"
+      },
+      {
+        "sentence": "The duplicate-detection test only checks that the keywords field matches /first/; weak. Several tests are bare state checks that pass vacuously, e.g. 'the first press of Remove removes nothing' and 'after the disarm still nothing is removed' are synchronous checks, which is sloppy and undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return W.fresh[0] in inSet() || false;"
+      },
+      {
+        "sentence": "The doc claims destroy empties its container, but the script's destroy also tears down the panel stack and the search list, and sets the gone flag so late Add responses are dropped. None of this is documented or tested, and destroy is only checked for children.length===0",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "gone = true;\n        if (stack) { stack.destroy(); stack = null; }"
+      },
+      {
+        "sentence": "The test cleanup leaves W.fresh[1] to be deleted via a helper and an unused 'node' variable in the after hook; the deleted-elsewhere test uses an out-of-band helper, which is undocumented. The second page is never destroyed",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const node = W.node || {};"
+      },
+      {
+        "sentence": "The doc says the list shows the set, but the script's search, columns, name and more handling are never tested beyond the first glyph appearing",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "columns: [{ field: 'glyph', label: '' }, { field: 'keywords', label: 'Keywords' }],"
+      }
+    ]
   }
 }

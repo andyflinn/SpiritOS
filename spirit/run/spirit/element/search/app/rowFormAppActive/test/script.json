@@ -788,101 +788,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "acb7890e776c0489b067636a83ac2733835d5efe9d4dc6fcb0e06e9815c0412c",
+    "hash": "0020826aee6fb78616aed5e8877434853ac653d62c6b8a85bd2601f46f021118",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797448602026,
-      "executionTime": 29944,
-      "tokensIn": 14135,
-      "tokensOut": 1500
+      "startTime": 1797717833163,
+      "executionTime": 28921,
+      "tokensIn": 14968,
+      "tokensOut": 1412
     },
     "gaps": [
       {
-        "sentence": "Spec claims runOnly apps (pushorigin, publishdata) show nothing; the script never checks runOnly and no test covers it",
-        "severity": 0.7,
-        "confidence": 0.8,
+        "sentence": "Doc claims apps whose row says runOnly (pushorigin, publishdata) show nothing, but the script never checks runOnly; it only checks intrinsic and nodeMount. A run-only app is not hidden by this code, and no test covers it.",
+        "severity": 0.8,
+        "confidence": 0.7,
         "quote": "if (!r || (r.intrinsic === true && r.nodeMount !== true)) { shown(false); return; }"
       },
       {
-        "sentence": "Spec says intrinsic apps show nothing, but the script shows the toggle for an intrinsic app whose nodeMount is true. The condition is untested and undocumented",
+        "sentence": "Doc says an intrinsic app shows nothing, but the script shows an intrinsic app's toggle when it has nodeMount true. That exception is undocumented and untested.",
         "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.6,
         "quote": "r.intrinsic === true && r.nodeMount !== true"
       },
       {
-        "sentence": "Doc says the label is 'Activate' plus the app's label. The script also appends 'face', 'server' or 'face and server' parts. Only the new-app test checks that suffix, and the spec never mentions it",
+        "sentence": "The label text is composed with 'face' and 'server' parts from shellMount and nodeMount. The doc never mentions the parts. Only the both-mounts case is tested, not face only, server only, or neither.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "concat(parts.length ? [parts.join(' and ')] : [])"
+        "confidence": 0.6,
+        "quote": "parts = (r && r.shellMount === true ? ['face'] : []).concat(r && r.nodeMount === true ? ['server'] : []);"
       },
       {
-        "sentence": "The test for the new app with a face and a server is not in the spec. The spec never mentions the parts suffix or the shellMount/nodeMount reading",
+        "sentence": "The ask() fallback searches all apps and seats them when the row is missing or the whole app list changes. It is undocumented and untested.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "for a new app with a face and a server, off, it says Activate, its manifest's label, face and server"
+        "confidence": 0.6,
+        "quote": "return s.searchApp({ q: '' }); }).then(function (got) {"
       },
       {
-        "sentence": "create with garbage arguments (no options, no key, an unknown key, a null host) is never tested. The key defaults silently to ''",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "var key = String((options && options.key) || '');"
-      },
-      {
-        "sentence": "Error paths are swallowed silently and never provoked by tests: a failing activeApp, a failing searchApp, and a missing row on press. The doc does not mention them",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": ".then(null, function () {  });"
-      },
-      {
-        "sentence": "destroy is never tested: no test checks that it stops painting, unsubscribes the watchers or destroys the toggle. The spec only says create answers { destroy }",
+        "sentence": "destroy is documented only as returned. No test calls destroy, and none checks that watchers are released or that the toggle is torn down. Only the generic tests cover this.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "return { destroy: function () { gone = true; offRow(); offAll(); t.destroy(); } };"
       },
       {
-        "sentence": "The ask() fallback loads rows through searchApp when the row is missing, and the watcher reseats them. It is undocumented, and no test exercises the path with an absent row or an empty-key watch",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (!row()) ask();"
+        "sentence": "The press() error path swallows errors silently, and the handler returns null when the row is missing. Neither is tested or documented. No test provokes a failing activeApp call.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": ".then(null, function () {  });"
       },
       {
-        "sentence": "Test 'pressed, the Agent is active' and the busy test are sloppy. The busy state is sampled once after setTimeout 0, in a separate test that depends on the earlier one. Nothing checks that the button re-enables afterwards, and the sloppiness is undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "busyAt.disabled === true && busyAt.mark === true ? true : false"
+        "sentence": "No test calls create with garbage arguments (missing options, no key, unknown key, null host). The script coerces key to '' silently, which is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var key = String((options && options.key) || '');"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process') that are not in the test file. They come from the harness and are undocumented",
+        "sentence": "The test loads the script with a 'plantNew' scratch app, but the doc does not mention the new app with face and server case, which is tested.",
         "severity": 0.3,
         "confidence": 0.5,
+        "quote": "for a new app with a face and a server, off, it says Activate, its manifest's label, face and server"
+      },
+      {
+        "sentence": "The doc claims the busy button is disabled with its turning mark, but the test samples one setTimeout(0) after click and so is timing-sensitive. The busy test only reads a value captured in an earlier test.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "setTimeout(r, 0); }).then(function () { return JSON.stringify({ disabled: b.disabled"
+      },
+      {
+        "sentence": "The test titled 'for Contacts, intrinsic, it shows nothing' checks only that text is empty and height is 0. It does not check root.hidden. The title also claims the Agent is drawn after it, which this test never checks.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return c0.text === '' && c0.height === 0 ? true : false;"
+      },
+      {
+        "sentence": "The doc says a press makes the app active and the label becomes Deactivate. The label text format 'Activate <label>' is documented only loosely. The doc does not describe a repaint on row change or the watch of row and all-rows changes.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var offAll = readsOf('spirit/app/script.js').watch(function (k) { if (!k) ask(); });"
+      },
+      {
+        "sentence": "The test suite's required-test list includes generic tests (leaves nothing in run folder, no temp folder, no process, no fixed timer) that the doc does not mention. The doc also does not list the individual tests.",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The Contacts test waits a fixed 2 s and checks only empty text and zero height. It does not check that the toggle is hidden or that the row is intrinsic. The spec does not note this weakness",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "c0.text === '' && c0.height === 0 ? true : false"
-      },
-      {
-        "sentence": "The load/namespace placement test is undocumented in the spec. It covers the claim of loading through spirit.requireScript only partly",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it loads through spirit.requireScript and is placed on the spirit object at its path"
-      },
-      {
-        "sentence": "Spec names spirit.required.spirit.element..., but the test and script use spirit.element.search.app.rowFormAppActive. The exposed path differs",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "spirit.required.spirit.element.search.app.rowFormAppActive.create(host, { key })"
-      },
-      {
-        "sentence": "The top-level preloading of fs and app scripts, with its swallowed errors, is undocumented and untested",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "['spirit/fs/script.js','spirit/app/script.js'].forEach"
       }
     ]
   }

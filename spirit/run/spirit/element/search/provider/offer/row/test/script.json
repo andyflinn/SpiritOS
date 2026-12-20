@@ -718,77 +718,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "d1fe9a03f8183693210f2dda59a3e89334d709619a9982e9c1f70dc650bfc57b",
+    "hash": "b155b4d87723f05814e36d780d1ca60eb71bc35abf3ee872b65c1940cd590475",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797450759481,
-      "executionTime": 28380,
-      "tokensIn": 11643,
-      "tokensOut": 1225
+      "startTime": 1797719657072,
+      "executionTime": 33122,
+      "tokensIn": 12230,
+      "tokensOut": 1840
     },
     "gaps": [
       {
-        "sentence": "The doc claims create paints the icon, but no test checks the icon cell; the test only checks label, api and default.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "{ name: 'icon', paint: function (v) { return iconHtml(v.icon); } }"
+        "sentence": "Doc does not mention that the script also registers a live watch on the offer branch (client.watch) that re-applies view(v) to every row of the same key; no test provokes a remote change repainting the row.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "off = window.spirit.requireScript(BRANCH).client.watch(function (key, v) { if (key && v) idx.forKey(key).forEach(function (el) { el.apply(view(v)); }); });"
       },
       {
-        "sentence": "The test never calls create with garbage arguments (null or undefined row, non-function say, a row with missing fields); the view() normalisation goes untested and undocumented.",
+        "sentence": "The doc never says that the icon is painted through the icon element, with an escaped-glyph fallback when the icon has no create. The test never checks the icon cell or the fallback.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "var r = view(row || {});"
+        "quote": "if (!(typeof window.spirit.requireScript('spirit/element/icon/script.js').create === 'function')) return esc(glyph);"
       },
       {
-        "sentence": "The test file lists 5 tests, but facts also list 'leaves nothing in run folder', 'no temp folder' and 'no process behind'. These are not in the test file or the doc, and the doc does not mention the general tests.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "sentence": "The test file claims the module path spirit/element/search/provider/offer/row, but the doc does not state that the only export is create. The test never calls create with garbage (null, non-object, wrong types) even though view() coerces everything.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function view(v) {\n    return { id: String(v.id || ''), icon: String(v.icon || ''), label: String(v.label || ''), api: String(v.api || ''), default: !!v['default'] };"
       },
       {
-        "sentence": "The doc says nothing about the watch subscription that repaints rows when the offer branch changes, or about its teardown (dispatch returns a stop function). Nothing tests the repaint from outside change.",
+        "sentence": "The refusal test only checks that say was called once for Delete via a direct act. It never checks the message content, and never checks a refused Make default. The refusal path for 'default' is untested and undocumented. The cause of the Delete refusal is not provoked explicitly (it relies on the default row being undeletable).",
+        "severity": 0.6,
+        "confidence": 0.55,
+        "quote": "{ name: 'default', label: 'Make default', run: function (it) { return told(window.spirit.requireScript(BRANCH).set({ id: it.row.id, default: true })); } }"
+      },
+      {
+        "sentence": "The doc is silent on the dispatch unsubscribe function, which sets gone and calls off. No test confirms that a watch is released on destroy; only the general test claims it.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "off = ANSWER[BRANCH].client.watch(function (key, v) { if (key && v) idx.forKey(key).forEach(function (el) { el.apply(view(v)); }); });"
+        "quote": "return function () { gone = true; if (off) off(); off = null; };"
       },
       {
-        "sentence": "The refused-Delete test only checks that say was called once. It never checks the message content, and it does not check the refusal of Make default. The doc says 'a refusal is told to say' in general.",
+        "sentence": "The say callback is optional: without options.say a refusal is silently swallowed. This is undocumented and untested, and it matches the doc's own 'refusal said nowhere' risk.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function told(p) { return p.then(null, function (e) { if (typeof o.say === 'function') o.say(e); }); }"
+      },
+      {
+        "sentence": "The mount override that attaches the arming button to the delete host is not described in the doc. The doc says Delete arms but not the fallback when no delete host exists, and the test never mounts without a delete host.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "return told(ANSWER[BRANCH].set({ id: it.row.id, default: true }))"
+        "quote": "var del = h['delete'] && typeof h['delete'].querySelector === 'function' ? h['delete'].querySelector('[data-action=\"delete\"]') : null;"
       },
       {
-        "sentence": "The mount override that attaches the arming button is undocumented in terms of the guard for a missing delete host. The 'Delete' label, the data-action attribute and the fallback when no delete host exists are untested.",
+        "sentence": "The doc does not list the tests: the doc has no test inventory, and the doc claims 'what its test must try to break' without naming garbage input or the other tests (setup, run-folder, temp folder, no process).",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "One press that removes; a refusal said nowhere."
+      },
+      {
+        "sentence": "The test for Delete only checks the arming flow in one happy path; no test checks that a single press removes nothing for a row that is the default, and arming expiry/disarm is not tested. Sloppy and undocumented.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (del) ANSWER['spirit/element/armingButton/script.js'].attach(del, { label: 'Delete', run: function () { return el.act('delete', {}); } });"
+        "confidence": 0.4,
+        "quote": "const first = await soon(\"(function () { var b = window.zhosts && zhosts['delete'].querySelector('button'); if (!b) return false; b.click(); return true; }())\");"
       },
       {
-        "sentence": "The test names the row as a 'refused Delete' but provokes the refusal by deleting the default pairing, an implicit setup. The doc does not say that the refusal happens when the default row is deleted.",
+        "sentence": "The test uses a fixed 500 ms setTimeout in the mount helper, which is a fixed-timer sleep, while the shared test claims no test sleeps on a fixed timer. The doc does not mention this.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "test.run(\"a refused Delete is told to say\""
+        "quote": "setTimeout(function(r){ r }, 500)"
       },
       {
-        "sentence": "The tests rely on fixed sleeps of 500 ms and on polling, which is sloppy and unmentioned in the doc. The 'one press removes nothing' check is just a sleep followed by a get.",
+        "sentence": "The test for the first, setup step only returns a boolean. The doc lists no setup, and the 'default' test for the row that is already default is missing: the paint of the default mark is verified only after the act and the add of the first pairing (default state of W.pair) is never checked.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "await sleep(500);"
+        "quote": "return (W.pair !== '' && W.second !== '') || false;"
       },
       {
-        "sentence": "The doc does not mention that the default cell holds a 'Make default' button that is also in-cell and clickable. The test only triggers it through zel.act, not by clicking the button. Delete is not tested when say is missing, because the told() branch for no say is untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (typeof o.say === 'function') o.say(e);"
+        "sentence": "The default mark text '✅ default' and the Make default button markup are specified in the script but the doc only says 'the default mark', and the Delete column paint with the cancel-btn class is not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "v['default'] ? '✅ default' : '<button type=\"button\" data-action=\"default\">Make default</button>'"
       },
       {
-        "sentence": "The module-level shared state (kind index) is reused across creates. It is undocumented and untested, and the doc does not mention the dependencies on the row, icon and armingButton elements, or the fallback to escaped glyph text when the icon element is not loaded.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!ANSWER['spirit/element/icon/script.js']) return esc(glyph);"
+        "sentence": "The script has a redundant duplicate requireScript preamble and repeated requires of the icon script; the repeated icon require and the first-line require of BRANCH are redundant, and the doc does not mark them for cleanup.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/icon/script.js');"
       }
     ]
   }

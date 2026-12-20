@@ -729,119 +729,23 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "14396bb8ed1e2ca21e1ea4d4670fc9ad3475f58e2a7452e9c8c07b9fce1d7ce9",
+    "hash": "d258df549966641f83de066f42411f4d22d49dbc868ab00003e6a691d16d486d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447481476,
-      "executionTime": 32130,
-      "tokensIn": 14846,
-      "tokensOut": 1699
+      "startTime": 1797717123566,
+      "executionTime": 22809,
+      "tokensIn": 15650,
+      "tokensOut": 106
     },
     "gaps": [
       {
-        "sentence": "Doc says steps are join.json's, read once; the script holds its own STEPS_OWN list and reads no file (the doc's opening paragraph contradicts its own later section)",
+        "sentence": "Doc says steps are join.json's, read once; the script has its own STEPS_OWN list and reads no join.json (the doc contradicts itself in a later section)",
         "severity": 0.6,
-        "confidence": 0.8,
+        "confidence": 0.7,
         "quote": "Its steps are join.json's, read once;"
-      },
-      {
-        "sentence": "The email step's joinForm and relaysOf logic (relay rows, ownedUrls, mustPick) is reachable but not documented or tested",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "function relaysOf(c, name) {"
-      },
-      {
-        "sentence": "The Find someone step mounts a contact search list (empty message, say callback) which is neither documented nor tested; the test world returns empty objects for those scripts",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "empty: 'Nobody matches: the network is searched as you type.',"
-      },
-      {
-        "sentence": "The focusout deferral (waiting flag, no redraw while focus is inside the host) is undocumented and untested; the test's contains always returns false",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "if (host.contains(document.activeElement)) { waiting = true; return; }"
-      },
-      {
-        "sentence": "Error path 'Join could not be loaded.' is not documented and not provoked by any test",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "host.textContent = 'Join could not be loaded.'"
-      },
-      {
-        "sentence": "The joinForm embedding in the email step is never tested; the test stubs joinForm as {} so form() has no create to call",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "made.push(ANSWER['spirit/element/joinForm/script.js'].create(box, { relays: relays }));"
-      },
-      {
-        "sentence": "Icon rendering through the icon element (data-icon replaced by shell-icon) is undocumented and untested; the stub returns {}",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "I.create(p, { glyph: p.getAttribute('data-icon') });"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments (null container, undefined opts, malformed join data); malformed join values are never tried",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function create(container, opts) {"
-      },
-      {
-        "sentence": "The doc claims a test proves that a marked row in the jobs or contacts cannot change the steps drawn; no such test exists in the test file",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "a marked row in the jobs or the contacts cannot change the steps it draws."
-      },
-      {
-        "sentence": "Doc says the jobs cache is read at spirit.required.spirit.data.job.data and drawn by spirit.required.spirit.element.joinSteps; the script uses jobBranch.client J.job/J.watch and ANSWER maps",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "(`spirit.required.spirit.data.job.data`)"
-      },
-      {
-        "sentence": "The opts argument is never used (dead parameter); the doc says it takes {} without saying it is ignored",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "function create(container, opts) {"
-      },
-      {
-        "sentence": "The facts list shows tests (run folder, temp folder, process) and general browser tests that are not in the test file or the doc; the doc doesn't mention them",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Doc says the Join app mounts it and the doc claims it is placed at spirit.required...; the script exports via module.exports and does not place itself on spirit.element.joinList",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "module.exports = { create: create };"
-      },
-      {
-        "sentence": "The module-level eager requireScript calls for job/contact and the element scripts are undocumented; the job and contact prefetch swallow errors silently",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "['spirit/job/script.js','spirit/contact/script.js'].forEach"
-      },
-      {
-        "sentence": "Dead code: keepAnswer is called with a synchronous-result branch and a rejection handler that does nothing; `where` computes `open` that is partly redundant; the unused `facts` param in form is not marked for removal",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function form(step, box, facts) {"
-      },
-      {
-        "sentence": "The doc says the test runs 'on a bare window', and says nothing about the stubs: the vm world fakes every element, with a container whose querySelector returns null, so the redraw is only weakly checked (string contains)",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "querySelector: function () { return null; }, querySelectorAll: function () { return []; } };"
-      },
-      {
-        "sentence": "The doc says each step is drawn 'exactly as join.json gives it' and that the 'What its test must try to break' items are covered; the test never checks that a watch is kept after destroy after a late publish",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "A watch kept after destroy."
       }
     ]
   }

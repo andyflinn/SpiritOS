@@ -654,101 +654,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "dc5f7e4f58e9dba6ded91afb6075d727a925ee1ba6b06ac7a1cb61351c014620",
+    "hash": "b88a44ef1d8604afc3da81e0351b112bb39f8349f7343f7732cbc8e3f21dd857",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447647023,
-      "executionTime": 29930,
-      "tokensIn": 11202,
-      "tokensOut": 1603
+      "startTime": 1797717207457,
+      "executionTime": 30833,
+      "tokensIn": 11582,
+      "tokensOut": 1541
     },
     "gaps": [
       {
-        "sentence": "Doc says the value is one decimal and ms; the script shows an en dash '–' placeholder when stats or p99Ms are missing or non-finite. This fallback is neither documented nor tested.",
+        "sentence": "The doc says the value is worked out from stats, but the script shows an en dash when stats are missing or p99Ms is not finite. The doc does not mention this fallback and no test covers it.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "function fixed(x, n) { return typeof x === 'number' && isFinite(x) ? x.toFixed(n) : '–'; }"
       },
       {
-        "sentence": "The '–' placeholder shown when the spirit job has no stats yet is not in the doc and no test checks it.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "tile.set(d ? valueOf(d) : '–');"
+        "sentence": "The create function is called with no container, no options or garbage arguments in no test. If the container is null the value tile fails, and nothing covers this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(container, options) {"
       },
       {
-        "sentence": "The doc says mode is handed on to the value tile, but the test only checks mode === 'tile' with no mode passed. A non-default mode is never tested, and the doc's 'in tile mode' claim is only the default.",
-        "severity": 0.4,
+        "sentence": "The doc says the tile is in tile mode, but the script passes o.mode through, so the mode is only tile when the caller omits it. No test creates it with an explicit mode, so the mode handover is untested.",
+        "severity": 0.5,
         "confidence": 0.5,
         "quote": "mode: o.mode"
       },
       {
-        "sentence": "No test calls create with garbage arguments (null or missing container, non-object options). Nothing documents this behaviour either.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "function create(container, options) { var o = options || {};"
-      },
-      {
-        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. They do not appear in the test file and are not in the doc. The facts and the test file disagree.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "test.after(function () {"
-      },
-      {
-        "sentence": "paint() calls jobs().job('spirit') with no guard. If the jobs branch has no client, jobs() returns null and paint throws. This error path is not provoked by any test and is not documented.",
-        "severity": 0.5,
-        "confidence": 0.45,
-        "quote": "var job = jobs().job('spirit');"
-      },
-      {
-        "sentence": "The doc says a change of the row redraws 'its stats unchanged'. The test changes only the label and checks that some mutation happened (n > 0), which is weak. It does not check that the value stays equal.",
+        "sentence": "The test expression d.eventLoop.p99Ms.toFixed(1) duplicates the script and does not cover the case where stats are missing or p99Ms is absent. The doc does not mention this weakness.",
         "severity": 0.4,
-        "confidence": 0.45,
-        "quote": "return n > 0 ? \"redrew\" : \"still\";"
-      },
-      {
-        "sentence": "The parts promise has no rejection handler. If a required script fails to load, create does nothing and the failure is silent. This is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "parts.then(function () {"
-      },
-      {
-        "sentence": "The value test compares against an EXPECTED string that copies the script's own formula, so it is nearly tautological. The test does not check an independent value or a changed stat. Nothing in the doc notes this.",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "const EXPECTED = \"d.eventLoop.p99Ms.toFixed(1) + ' ms'\";"
       },
       {
-        "sentence": "The doc says destroy leaves the container empty and later row changes draw nothing. The test never checks destroying before the async parts resolve (the gone flag path), and a second destroy is untested.",
+        "sentence": "The doc says a change of the row writes the value again 'its stats unchanged', but the test only checks that the DOM mutated. It never checks that the text is the same, and it does not check that the value is unchanged.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return n > 0 ? \"redrew\" : \"still\";"
+      },
+      {
+        "sentence": "Destroy before the parts promise resolves (gone is set before tile is created) is untested. Destroy called twice, or destroy with no tile, is also untested. The doc does not mention these.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "parts.then(function () {\n      if (gone) return;"
+      },
+      {
+        "sentence": "The doc says the module places itself at spirit.required.spirit.element.monitor.job.delay, but the script only sets module.exports and the test checks window.spirit.element.monitor.job.delay. The namespace name in the doc and the test do not match.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "`spirit.required.spirit.element.monitor.job.delay.create(container, { mode })`"
+      },
+      {
+        "sentence": "The row-change test returns 'no row' and fails if the row is absent, and the destroy test skips the change when there is no row. The destroy test can therefore pass without checking anything. The doc does not mention this weakness.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (before) { D.setPath(at, Object.assign({}, before, { label: \"zzafter\" })); D.setPath(at, before); }"
+      },
+      {
+        "sentence": "The script has a top-level preload line that requests the scripts early, swallowing errors with an empty catch. The doc does not mention it and no test covers it.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (gone) return;"
+        "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
       },
       {
-        "sentence": "The test 'a scratch node comes up with a Chrome page' is not documented. The same goes for the many general browser tests (no window pollution, no leaked listeners, unsubscribes) that the doc never mentions.",
-        "severity": 0.2,
-        "confidence": 0.35,
-        "quote": "a scratch node comes up with a Chrome page on its face"
+        "sentence": "The doc says 'six variants of the value tile' and the spec is shared between them, but this doc says nothing of the unused local variable S, which is dead code in the script and is not marked for removal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var S = window.spirit = window.spirit || {};"
       },
       {
-        "sentence": "The doc says the value is the 99th percentile 'worked out from the stats' but never names the field eventLoop.p99Ms. The doc also does not say that the spirit job's row is read via jobs().job('spirit') and watched via jobs().watch('spirit', paint).",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "function valueOf(d) { return fixed(d.eventLoop && d.eventLoop.p99Ms, 1) + ' ms'; }"
+        "sentence": "The facts list the general tests 'it leaves no temp folder behind' and 'it leaves no process behind', and the test file does not contain them. The test in the facts 'no test sleeps on a fixed timer' and the others are not in the test file, so the facts do not match the test, and the doc mentions none of them.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The script has a top-level preload that requires two scripts and swallows errors. The doc does not mention it and no test covers it.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "['spirit/job/script.js', 'spirit/element/monitor/value/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
-      },
-      {
-        "sentence": "The doc says it is placed at spirit.required.spirit.element..., but the test checks window.spirit.element.monitor.job.delay. The two paths differ.",
+        "sentence": "The doc says the value shows one decimal and ms, but the test SHAPE regexp rejects negative values, and the test does not check the en dash. The test is sloppy and the doc does not say so.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "var m = window.spirit.element.monitor.job; return !!(m && m.delay"
+        "quote": "const SHAPE = /^\\d+\\.\\d ms$/;"
+      },
+      {
+        "sentence": "The doc says it is a value tile with the icon drawn by the icon element, but the test only checks that the glyph appears in the HTML. The icon element check is weak.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "glyph: t.innerHTML.indexOf("
       }
     ]
   }

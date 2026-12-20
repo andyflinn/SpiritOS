@@ -835,119 +835,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "cf14f8a66e9efc2386fe461ea5aa9cba4ba7972517d60d3c2c82f44370b4c010",
+    "hash": "bc10083d632aab26a59f6183de5ca7ec7994063dd5ae6145799146b35f51c0e2",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797448928652,
-      "executionTime": 33958,
-      "tokensIn": 17899,
-      "tokensOut": 2068
+      "startTime": 1797718075565,
+      "executionTime": 33360,
+      "tokensIn": 18497,
+      "tokensOut": 1974
     },
     "gaps": [
       {
-        "sentence": "Spec says the verb half shows DEBUG among the branch's verbs and that DEBUG is not left out, but the test only checks ['load','search'] and ['list','read']. DEBUG is not verified, so the spec is untrue about the tests.",
-        "severity": 0.6,
+        "sentence": "Spec says DEBUG is among a branch's verbs and the test must try to break DEBUG left out, but the test only checks ['load','search'] on the fs script and never checks DEBUG. The spec claim is unverified.",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "short(names(vl)) === short(['load', 'search'])"
       },
       {
-        "sentence": "Test 'the api search ... never ask the node for its api tree' checks w.treeAsked, which is never set anywhere. It is vacuously true and sloppy, and this is undocumented.",
+        "sentence": "Spec claims every change fires exactly one change. The test only looks at the last value seen, not the count, except in the pane test. Verb pick, All Verbs and load are not checked for a single change.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "seen[seen.length - 1] === 'spirit.fs'"
+      },
+      {
+        "sentence": "The options.tree function path (asker) in the script is untested. It calls asker(b) for the verbs, handles rejection with verbs.show([]), and drops stale answers through a race guard. The spec doesn't mention it.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (b && typeof asker === 'function') Promise.resolve(asker(b)).then("
+      },
+      {
+        "sentence": "No test passes garbage arguments to create: null container, missing options or a non-function tree/load. create(container) would throw on a null container.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = { create: function (container, options) { var root = createBranchSelector(options); container.appendChild(root); return root; } };"
+      },
+      {
+        "sentence": "The doc says destroy leaves its box, but only the pane's destroy is tested. The two-half selector's destroy is untested, including the destroy of the halves.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "root.destroy = function () { if (root.parentNode) root.parentNode.removeChild(root); made.then("
+      },
+      {
+        "sentence": "The sloppy test of the no-apiTree claim: w.treeAsked is never set anywhere, so the test passes vacuously.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "return !w.treeAsked || false;"
       },
       {
-        "sentence": "Spec says a branch that did not answer is left out, but no test covers it. TREE.broken is defined and never used.",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "broken: { ok: false }"
+        "sentence": "Spec says one that did not answer (broken branch) is left out, but no test exercises a branch that did not answer; TREE.broken is unused.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "one that did not answer is left out"
       },
       {
-        "sentence": "Spec says root.load is deferred with introSpector and still red, with the red saying so. The facts show all tests green and the test has no such red, so the claim is untrue about the tests.",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "Deferred with introSpector and still red"
-      },
-      {
-        "sentence": "No test passes garbage arguments to create: undefined or null container, undefined options, non-function tree. The container.appendChild would throw on null and this is undocumented.",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "module.exports = { create: function (container, options) { var root = createBranchSelector(options); container.appendChild(root); return root; } };"
-      },
-      {
-        "sentence": "Spec says 'Every change fires one change', but the test only checks the count for the pane branch pick. Verb picks, All Verbs and load are not checked for exactly one change. The script's settle() also fires an extra change on load.",
+        "sentence": "The pane's load and destroy methods, the 'tree' event forwarding and root.tree are exposed and undocumented; only the destroy-removes-box path is tested, with no test of load on a pane, the tree event or the gone flag.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "seen[seen.length - 1] === 'spirit.fs'"
+        "quote": "branches.addEventListener('tree', function () { root.tree = branches.tree;"
       },
       {
-        "sentence": "Spec says the branch dropdown is the app-server selector in the same file. The script contains no such code; it uses branch/list. The spec is stale.",
+        "sentence": "Spec says the root load is deferred and still red, 'its red says so', yet all tests are green and facts show reds: 0. The claim is stale or untrue about the tests.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Deferred with introSpector and\n  still red"
+      },
+      {
+        "sentence": "The spec describes the branch half as the app-server selector in the same file, and says Its branches are the tree's. The script uses branch/list, and nothing is in the same file. The doc is outdated.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "the branch dropdown, the app-server selector in the same file"
       },
       {
-        "sentence": "The script's asker path is never tested: the options.tree function, a rejecting asker (verbs.show([])), a non-array answer, and the stale-branch race guard (root.branch === b). These branches are undocumented and untested.",
-        "severity": 0.55,
-        "confidence": 0.5,
-        "quote": "Promise.resolve(asker(b)).then(function (names) { if (root.branch === b) verbs.show(Array.isArray(names) ? names : null, b); }, function () { if (root.branch === b) verbs.show([], b); });"
-      },
-      {
-        "sentence": "The pane's load, the pane's 'tree' event forwarding, root.tree and root.branches/root.verbs are exposed but undocumented and untested. The pane load clears the choice without firing change.",
-        "severity": 0.45,
-        "confidence": 0.5,
-        "quote": "root.load = function (fn, party) { return parts.then(function () { root.branch = root.value = ''; return branches ? branches.load(fn, party) : null; }); };"
-      },
-      {
-        "sentence": "Destroy of the full selector (non-pane) is not tested. It removes the root and destroys both halves. The pane's destroy before init (the gone flag) is also untested, and neither is documented.",
-        "severity": 0.45,
-        "confidence": 0.5,
-        "quote": "root.destroy = function () { if (root.parentNode) root.parentNode.removeChild(root); made.then(function () { if (branches) branches.destroy(); if (verbs) verbs.destroy(); }); };"
-      },
-      {
-        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder' and 'it leaves no process behind', which do not appear in the test file shown. The test list and the test file do not match.",
+        "sentence": "The spec says the halves require spirit/script.js for the node branch, but the test asserts spirit/fs/script.js and checks only the absence of data.js; the spirit/script.js claim is untested and the doc contradicts the test.",
         "severity": 0.4,
-        "confidence": 0.45,
-        "quote": "it leaves no temp folder behind"
+        "confidence": 0.5,
+        "quote": "`spirit/script.js` since goal/G49.23, which brings the api tree's data.js"
       },
       {
-        "sentence": "Spec says the halves require spirit/script.js, the node branch's interface, but the test asserts spirit/fs/script.js is asked. The spec and the test disagree.",
+        "sentence": "The option branchPlaceholder, the className option and the options.party pass-through are reachable but not documented or tested.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "placeholder: options.branchPlaceholder"
+      },
+      {
+        "sentence": "The load(fn) path wraps fn to hide the branch argument, and sets asker. Neither is documented or tested; the test only checks that the branch list is replaced, not that verbs are asked from the other party.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "`spirit/script.js` since goal/G49.23"
-      },
-      {
-        "sentence": "Spec says a pane row pressed opens its branch's verbs. The pane script shows no verbs, and the test never checks this.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "a row pressed opening its branch's verbs"
-      },
-      {
-        "sentence": "Dead or redundant code in the script: the ANSWER/keepAnswer cache duplicates the parts promise, and requireScript is called twice per path. It is not marked for removal in the doc.",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/branch/list/script.js');"
-      },
-      {
-        "sentence": "The test 'it has BRANCH half and a verb half' finds the verb half only by opts.all === 'All Verbs'. The spec does not document the 'All Verbs' label or the branchPlaceholder, tree and party options.",
-        "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "l.opts.all === 'All Verbs'"
-      },
-      {
-        "sentence": "Test with the 'another party' load uses a fake OTHER list. The 'load' wrapping fn in root.load (fn ? function () { return fn(); } : fn) and the null fn path are untested.",
-        "severity": 0.3,
-        "confidence": 0.35,
         "quote": "return branches.load(fn ? function () { return fn(); } : fn, party);"
       },
       {
-        "sentence": "The test for the old file being gone and the test that the file exists are filesystem checks of the rename, not behavior. The facts list the test files as general, and the spec carries unverified history and quotes (goal references, 'RENAMED apiBranchSelector.js'), which are self-contradictory.",
-        "severity": 0.2,
+        "sentence": "The tests depend on each other through shared state (w, fam, vl, fl) in sequence; a failure early cascades. The doc says nothing about this ordering.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "let w, made, box, fam, seen, vl, fl, verbBox;"
+      },
+      {
+        "sentence": "The same-branch guard (branches.value === root.branch returns without a change) is not documented or tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (branches.value === root.branch) return;"
+      },
+      {
+        "sentence": "Several tests in the facts (nothing new in the run folder, no temp folder, no process left, no sleeping on timers) are not in the test file or the doc.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Spec says that for the pane a row pressed opens its branch's verbs, but the pane never shows verbs, which contradicts 'no verb half'. The claim is false or contradicts itself.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "apiBranchSelector.js will be RENAMED apiBranchSelector.js"
+        "quote": "a row pressed opening its branch's verbs; no verb half"
+      },
+      {
+        "sentence": "The test 'it draws two probabilitySearch dropdowns' is checked against a stand-in for search, not the real one, and the dropdowns' option details are not verified. The mock-based testing is sloppy and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "w.lists.length === 2 && w.lists.every(function (l) { return l.opts.face === 'dropdown'; })"
       }
     ]
   }

@@ -483,125 +483,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "1d21a21d8c9d397c6040d67e64ecb15e2a5e6dd8971c81264be9e3f1cc0970e1",
+    "hash": "87e298cf4771e20e3edac03da3fc6255ec229cfd0690a64fc29a9192f5c1977c",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797540514613,
-      "executionTime": 52153,
-      "tokensIn": 17147,
-      "tokensOut": 4081
+      "startTime": 1797721901881,
+      "executionTime": 47393,
+      "tokensIn": 16887,
+      "tokensOut": 3931
     },
     "gaps": [
       {
-        "sentence": "The three green checks on the real path (every field reaches the node, a save replaces no field, the cursor stays) are never run by the test file. Only the no-node 'world' red path of `checks` is exercised, so the `checks` wiring is unverified.",
+        "sentence": "Facts list four tests under this script (leaves nothing new in run folder, no temp folder, no process behind, no test sleeps on a fixed timer) that are not in the test file. Facts and test disagree, and the doc does not mention them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"it leaves no temp folder behind\" / \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The doc says an app that shows no field is judged by no test. This early return (and the second one on `!f.saved`) is untested. The `!f.saved` return is not documented at all.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!f.fields) return;\n    test.run('every field typed into reaches the node"
+      },
+      {
+        "sentence": "checks() registers four reporting tests (the world plus three more), but no test runs checks against a mounted app. Only the no-node 'world' path is exercised. The wiring, severities and conditions of the other three are unverified.",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "test.run('every field typed into reaches the node, saved when it is left or sent by the button beside it', 0.4, function () { return f.lost.length === 0; }"
+        "quote": "test.run('a save or a send replaces no field on screen', 0.4, function () { return f.replaced.length === 0; }"
       },
       {
-        "sentence": "The doc claims an app showing no field is judged by no test and nothing is counted green. The script has this early return, but no test covers it.",
-        "severity": 0.5,
+        "sentence": "The doc says the rules press the app's tools, but no test builds a [data-tool] switcher. The Z.tools/Z.tool and tool-loop code is untested.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "if (!f.fields) return;"
+        "quote": "for (const tool of tools.length ? tools : ['']) {\n    if (tool) { if (!(await Z('tool', tool))) continue; await frame(); }"
       },
       {
-        "sentence": "The doc says the rules press the app's tools, but no test builds a [data-tool] page. The tool-walking branch (Z.tools, Z.tool, per-tool panels) is untested.",
-        "severity": 0.5,
+        "sentence": "The CodeMirror field handling is the origin of the whole rule (Andy's quote about codeMirror items). No test has a CodeMirror field, so the code branches are untested and the doc does not say so.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "const tools = (await Z('tools')) || [];"
-      },
-      {
-        "sentence": "CodeMirror fields, the case that motivated the rule, are never tested. The `.CodeMirror` branches in fields, words, enter and type are unexercised.",
-        "severity": 0.5,
-        "confidence": 0.55,
         "quote": "if (e.classList.contains('CodeMirror')) return !!e.CodeMirror && !e.CodeMirror.getOption('readOnly');"
       },
       {
-        "sentence": "The script skips the replace, cursor and stuck checks when nothing was saved. The doc never says so and no test covers it.",
-        "severity": 0.4,
+        "sentence": "The picks mechanism (button[id$=field] plus Z.first on ':popover-open' rows) is reachable but undocumented and untested. The 'first row' test covers a table row, not the popover pick.",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "if (!f.saved) return;"
+        "quote": "for (const p of send.picks) {\n        if (!(await Z('press', p))) continue;"
       },
       {
-        "sentence": "The per-type input values (number, email, url, glyph) in wordsFor, and the fieldInput.attach monkeypatch that supplies zzType, are neither documented nor tested.",
+        "sentence": "The exports appliesTo, resource, own, forbids, checks and walk are only partly documented. The doc does not say which button texts count as send buttons (SEND_WORDS), the PER_PANEL=8 cap per panel, or the SPIRIT_SHOW_FORMS env switch. The cap and the send-word list are untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const PER_PANEL = 8;\nconst SEND_WORDS = '^(add|send|ask|save|create|post|log ?in|join|invite|claim|redeem|accept|connect|rename|change|set|apply|ok|go)\\\\b';"
+      },
+      {
+        "sentence": "The value generator wordsFor (number, email, URL and glyph types, via zzType) is undocumented and untested. Only text inputs are used in the tests.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "if (field.input === 'number') return String(7000 + n);"
       },
       {
-        "sentence": "The pick-button flow (button[id$=field] pressed, then the first popover row) is reachable, undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "for (const p of send.picks) {"
-      },
-      {
-        "sentence": "The doc says a field that reverted counts as handed to the node even before its save leaves the page. No test isolates that `back` path, since the good case also posts a call.",
-        "severity": 0.4,
-        "confidence": 0.45,
+        "sentence": "The doc says a reverted field counts as handed to the node before the save leaves the page, and that the old value is the one first seen. No test isolates these: the 'back' path is only covered together with a call being sent.",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "if (calls.length || back) {"
       },
       {
-        "sentence": "The per-panel limit of 8 fields and the SEND_WORDS list that decides which button counts as a sender are undocumented and untested. A form with more than 8 fields silently leaves the rest unjudged.",
+        "sentence": "The refusal test only covers a single field and a changed text. The doc says 'all that was given kept', but a refused group with several fields, or one that lost its input, is not tested. The check via innerText change is crude.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if ((await ev('zzF.root().innerText')) !== said && (await standing())) found.refusals += 1;"
+      },
+      {
+        "sentence": "The cursor fault is only asserted together with `replaced` in the redraw test. There is no test where the cursor is lost without the field being replaced, and no test where the cursor is kept as a pass.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "f.replaced.length > 0 && f.cursor.length > 0 && f.lost.length === 0"
+      },
+      {
+        "sentence": "Dead or unused code: `var stack = null` in session is never used. `found.judged` and `found.tools` are only for debug output. The doc does not mark them for removal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var stack = null; return Promise.resolve(s.requireScript('spirit/element/script.js'))"
+      },
+      {
+        "sentence": "No test passes garbage arguments to the module. Tests call appliesTo only with valid strings and checks with a fake test and no node, never with null tools or a non-string path.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function appliesTo(scriptPath) { return APP.test(String(scriptPath || '')); }"
+      },
+      {
+        "sentence": "The doc says the rules use a tab of the one shared Chrome. The script kills the page's kid process in finally, which may kill the shared Chrome. This is undocumented and untested.",
         "severity": 0.4,
-        "confidence": 0.45,
-        "quote": "const PER_PANEL = 8;"
-      },
-      {
-        "sentence": "No test passes garbage arguments, such as a null path to appliesTo, a null page to walk, or missing tools to checks. `checks` throws if `tools` is undefined, and nothing in the doc or tests covers this.",
-        "severity": 0.35,
-        "confidence": 0.45,
-        "quote": "const test = tools.test;"
-      },
-      {
-        "sentence": "The exports `walk`, `forbids` and `checks` are not named in the doc. `forbids: []` is never tested, and the `own`/`resource` contract is only touched by one combined assertion.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "module.exports = { appliesTo: appliesTo, resource: 'browser', own: false, forbids: [], checks: checks, walk: walk };"
-      },
-      {
-        "sentence": "Dead or unused code is not marked for removal: the `stack` variable, the unused `found.judged` list, and the unused helper Z.leave variations. The two-step done-set bookkeeping is redundant.",
-        "severity": 0.25,
-        "confidence": 0.4,
-        "quote": "var stack = null;"
-      },
-      {
-        "sentence": "The test helper swallows every walk exception and returns null, so a crash reads as a failed assertion. This sloppiness is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "try { return await RULE.walk(W.page); } catch (e) { return null; }"
-      },
-      {
-        "sentence": "The fetch stand-in passes a body that is not a JSON call, and any bodyless request, through to the real fetch. The doc only says a call posted with a call body is answered, and no test checks the pass-through.",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "if (!c.body) return f.apply(this, arguments);"
-      },
-      {
-        "sentence": "Test 'a headless Chrome comes up' is not documented. The test file also does not contain several titles that facts lists (run folder, temp folder, process, no fixed timer), which come from general suites.",
-        "severity": 0.2,
-        "confidence": 0.35,
-        "quote": "test.run('a headless Chrome comes up'"
-      },
-      {
-        "sentence": "The doc says the rules work in a tab of the one shared Chrome, but the script kills the page's kid process in `finally`. The doc does not mention this, and the kill is not checked to leave the shared Chrome intact.",
-        "severity": 0.3,
         "confidence": 0.3,
         "quote": "try { if (W.page && W.page.kid) W.page.kid.kill(); } catch (e) {  }"
       },
       {
-        "sentence": "The doc says no wait on a clock, yet the script uses timed waits (H.until with 2000 and 20000 ms limits). It does not document these timeouts or what happens when they expire.",
-        "severity": 0.25,
+        "sentence": "The fetch stand-in lets bodiless or non-call requests through to the real fetch. The doc only says a body with a call is answered. This pass-through branch is untested.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "}, 2000);"
+        "quote": "if (!asked || typeof asked.call !== 'string') return f.apply(this, arguments);"
       },
       {
-        "sentence": "The Add and row tests only assert a lost fault. They do not check that a form opened by Add or a row is judged clean, or that all rows or tables are covered, so the coverage claim is loose. Only the first row per table is pressed.",
-        "severity": 0.25,
+        "sentence": "Several tests assert only loose counts (`f.fields === 1 && f.lost.length === 1`), for example Add and row. They cannot tell whether the walk reached the form through Add or the row, or typed it by another path. This sloppiness is not documented.",
+        "severity": 0.3,
         "confidence": 0.3,
         "quote": "return (!!f && f.fields === 1 && f.lost.length === 1) || false;"
+      },
+      {
+        "sentence": "Waits with fixed timeouts exist even though the doc says no waits on a clock: H.until(..., 2000) after typing, and 20000/2000 in session. They are undocumented.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "}, 2000);\n    return words;"
       }
     ]
   }

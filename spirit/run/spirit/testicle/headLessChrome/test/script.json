@@ -924,193 +924,108 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "8d407cae8b05bec97f3d6b8c55f9e272ba9f4341e7d4f7538ab645d39a822328",
+    "hash": "fec9730278174455c26f40bdf5b046804c76c5318764e018215d64ce9ce3ac7e",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
-      "provider": "Anthropic",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797659028360,
-      "executionTime": 64920,
-      "tokensIn": 47279,
-      "tokensOut": 3689
+      "startTime": 1797720969473,
+      "executionTime": 348586,
+      "tokensIn": 39343,
+      "tokensOut": 15175
     },
     "gaps": [
       {
-        "sentence": "Facts list three unique tests that are not in the test file.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "\"it leaves no temp folder behind\" / \"it leaves no process behind\" / \"it leaves nothing new in the run folder\""
+        "sentence": "scratchFaceRelay is an exposed function with no test and no documentation",
+        "severity": 1,
+        "confidence": 0.95,
+        "quote": "module.exports = { ..., scratchFaceRelay, ... };"
       },
       {
-        "sentence": "runAsPage is exposed, but it has no test and no doc line.",
+        "sentence": "runAsPage is an exposed function with no test and no documentation",
+        "severity": 1,
+        "confidence": 0.94,
+        "quote": "module.exports = { ..., runAsPage, ... };"
+      },
+      {
+        "sentence": "takeNode is an exposed function with no test and no documentation",
+        "severity": 1,
+        "confidence": 0.93,
+        "quote": "function takeNode() {"
+      },
+      {
+        "sentence": "appRuns is an exposed function with no test and no documentation",
+        "severity": 1,
+        "confidence": 0.92,
+        "quote": "function appRuns(root, name) {"
+      },
+      {
+        "sentence": "watchRuns is an exposed function with no test and no documentation",
+        "severity": 1,
+        "confidence": 0.91,
+        "quote": "function watchRuns(root, name, opts) {"
+      },
+      {
+        "sentence": "pageSpirit is an exposed function that is undocumented",
+        "severity": 0.9,
+        "confidence": 0.85,
+        "quote": "function pageSpirit(s, loaded, o) {"
+      },
+      {
+        "sentence": "findChrome is an exposed function that is undocumented",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "function findChrome() {"
+      },
+      {
+        "sentence": "freePort is an exposed function that is undocumented",
         "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "function runAsPage(file, context, src)"
+        "confidence": 0.75,
+        "quote": "function freePort() {"
       },
       {
-        "sentence": "scratchFaceRelay is exposed, reachable and untested. Its doc line and its becomeOwned/setFace members are missing.",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "async function scratchFaceRelay(o)"
-      },
-      {
-        "sentence": "appRuns and watchRuns are exposed, but they are untested and undocumented.",
+        "sentence": "sleep is an exposed function that is undocumented",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "function watchRuns(root, name, opts)"
+        "confidence": 0.7,
+        "quote": "const sleep = function (ms) {"
       },
       {
-        "sentence": "pageSpirit is tested but absent from the doc, including its real/window options.",
+        "sentence": "until is an exposed function that is undocumented",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "function pageSpirit(s, loaded, o)"
+        "confidence": 0.65,
+        "quote": "async function until(fn, ms) {"
       },
       {
-        "sentence": "findChrome is exposed but undocumented. Tests only pass its result to providedPage, which ignores it, and never assert it.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const p = await H.providedPage(H.findChrome());"
-      },
-      {
-        "sentence": "The doc contradicts itself and the script on chromePage: it calls chromePage for runners and tests, then says it is gone. The script has no chromePage.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "chromePage, which starts the shared browser when none is there, is for runners and tests"
-      },
-      {
-        "sentence": "freeTree's reachable branch that deletes a non-lab root recursively is undocumented and untested. The doc says nothing is deleted.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "if (x.root && !inLab) { try { fs.rmSync(root, { recursive: true, force: true });"
-      },
-      {
-        "sentence": "The openPage/pageOf error paths are never provoked: no version, no connection, no page, and the 5 s timeout.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "return opened || { error: 'the shared Chrome opened no page in '"
-      },
-      {
-        "sentence": "No test calls the helpers with garbage arguments, e.g. standIn with a bad appId or publisher with a node lacking base.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const id = String(appId);"
-      },
-      {
-        "sentence": "The automatic undo of standInOn via test.after is claimed but untested, because the test passes no test argument.",
+        "sentence": "scratchNode's start, stop, and restart are claimed in the doc but not verified by a test",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "const s = await H.standInOn(node, 'spirit.app.desk', { zzping: { ok: 'zzstood' } });"
-      },
-      {
-        "sentence": "providedNode's before step (plant, then restart) is documented but untested.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "if (run && typeof opts.before === 'function') { await opts.before(run); await n.restart(); }"
-      },
-      {
-        "sentence": "scratchRelay options (owner, faceDomain, ramLimitMB, debug) and its returned fields are undocumented and mostly untested.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "if (opts.ramLimitMB) fs.writeFileSync"
-      },
-      {
-        "sentence": "The tests that a shared-Chrome page is gone after exit or kill are undocumented.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "a page a run opened in the shared Chrome is gone once that run is killed"
-      },
-      {
-        "sentence": "takeNode is exposed with no direct test and no doc line naming it.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "function takeNode()"
-      },
-      {
-        "sentence": "freePort, sleep and WAIT are exposed but not documented as exports.",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "sleep: sleep, until: until, freePort: freePort"
-      },
-      {
-        "sentence": "The claim that uncommitted checkout files reach the node is not verified by any test.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "a file the checkout has not committed is in the node it hands out"
-      },
-      {
-        "sentence": "The error path 'the world could not hand out its node clean' is never provoked in providedNode or providedPage.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "n.error = 'the world could not hand out its node clean'"
-      },
-      {
-        "sentence": "The claim that scratchTree blocks while every node is taken is not tested.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "it waits by blocking while every node is taken"
-      },
-      {
-        "sentence": "The tests on six personal nodes and leftover locks are undocumented, and they test labNodes rather than this script.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "lab holds six personal nodes, personal1 to personal6, and its two relays"
-      },
-      {
-        "sentence": "standIn's return value (the file written) is documented but never checked.",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "Answers the file written."
-      },
-      {
-        "sentence": "The pageSpirit failure path (a file that throws in vm) is never provoked.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "} catch (e) { ran[at] = { ok: false, error: e }; }"
-      },
-      {
-        "sentence": "For scratchNode, o.port, restart() and stop() are documented, but o.port and restart() are untested and stop() is tested only implicitly via release.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "`o.port`, and answers `start()`, `stop()`, `restart()`, `release()`"
-      },
-      {
-        "sentence": "The claim that a reset removes files beyond the Windows path limit is not verified here.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "a reset removes even a file whose name passes Windows' old path limit"
-      },
-      {
-        "sentence": "The handed node/Chrome test is undocumented.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "handed a node and a Chrome, scratchNode and providedPage start neither"
-      },
-      {
-        "sentence": "The claim that until polls every 50 ms is not tested.",
-        "severity": 0.1,
-        "confidence": 0.6,
-        "quote": "until polls every 50 ms"
-      },
-      {
-        "sentence": "The nested-lab syncTree mirroring, including deletion of files in the target, is reachable but undocumented.",
-        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "if (LAB.nested) syncTree(RUN, lab.run);"
+        "quote": "answers start(), stop(), restart(), release()"
       },
       {
-        "sentence": "The --world reset stops the node via LAB stopNode by name; the doc's 'by the lab pid file' is unverified.",
+        "sentence": "the test 'it leaves nothing new in the run folder' is listed in facts but not found in the test file",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "the test 'it leaves no temp folder behind' is listed in facts but not found in the test file",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "try { if (node.name) LAB.get().stopNode(node.name); }"
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "the test 'it leaves no process behind' is listed in facts but not found in the test file",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "\"it leaves no process behind\""
+      },
+      {
+        "sentence": "the test 'no test sleeps on a fixed timer' is listed in facts but not found in the test file",
+        "severity": 0.05,
+        "confidence": 0.1,
+        "quote": "\"no test sleeps on a fixed timer: every wait ends when what it waits for comes\""
       }
-    ],
-    "attempt": {
-      "script": "spirit/testicle/headLessChrome/script.js",
-      "at": 1797704257594,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "busy"
-    }
+    ]
   }
 }

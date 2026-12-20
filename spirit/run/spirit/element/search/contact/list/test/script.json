@@ -926,125 +926,137 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "02a937a24ee9e90538c5c71c4ff1a1da7ddbe93cc06038a3bc269a83fd4a127f",
+    "hash": "1479e3dd4ee14c23d5c6667c39c02f7a6772ded9030efa1e5bcf51365c7d0d77",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797449557989,
-      "executionTime": 34267,
-      "tokensIn": 23977,
-      "tokensOut": 1987
+      "startTime": 1797718444498,
+      "executionTime": 36970,
+      "tokensIn": 24836,
+      "tokensOut": 2187
     },
     "gaps": [
       {
-        "sentence": "Doc says the show filter has choices `all`, then mine, blocked, relay, each only when a row of that kind is listed; the script has a static list People, Puppets, Relays, Blocked with no all and no 'only when listed' behaviour",
+        "sentence": "Doc says show choices are `all`, then mine, blocked, relay, each only when a row of that kind is listed. The script has people, mine, relay, blocked as fixed choices with no 'all' and no conditional display.",
         "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "- **show**: choices `all`, then `mine` (⭐ my puppets), `blocked` (❌), `relay` (relays), each only when a"
+        "confidence": 0.9,
+        "quote": "{ value: 'people', icon: '👨‍👩‍👧‍👦', word: 'People' },"
       },
       {
-        "sentence": "Doc says `all` or none passes every row; the script's default (none) passes people only, excluding relays and blocked rows",
+        "sentence": "Doc says `all` or none passes every row. The script's show filter treats none or 'people' as people-only, which excludes relays and blocked rows.",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "`all` or none passes every row, a kind only rows whose"
+        "quote": "if (!v || v === 'people') return row && row.relay !== true && row.blocked !== true ? 1 : 0;"
       },
       {
-        "sentence": "The doc says 'what it must try to break' includes a truthy-but-not-true flag, both kept and relay, and a null row; the tests never use a truthy non-true flag, and only the named filter gets null",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "A flag that is truthy but not `true`; a row that is both kept and a relay; a null row"
-      },
-      {
-        "sentence": "Failure paths are not provoked: add failure ('could not add'), card unreachable or rejected ('could not reach them'), and the error and no-answer messages are untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "say('could not add: ' + ((err && err.message) || err));"
-      },
-      {
-        "sentence": "Doc API lists the return as { list, refresh(), destroy() } and omits the returned mark(key,status). It also omits the opts table, key, label, statuses, details, data, which are only described elsewhere in the doc",
+        "sentence": "Doc claims search answers `{ status: 200, body: { ok, items, more } }`, but the script's body has no `ok` field.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "`spirit.required.search.contact.list = { create(host, opts) -> { list, refresh(), destroy() }, filters }`"
-      },
-      {
-        "sentence": "Doc says the search answers body { ok, items, more }; the script returns body without ok. The test only passes because the test stand-in or the search element adds ok",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.8,
         "quote": "return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };"
       },
       {
-        "sentence": "No test calls create or search with garbage arguments (null host, non-object opts, bad table, malformed label JSON)",
+        "sentence": "Error paths are not provoked: Add failure ('could not add: ...'), a card ask rejection ('could not reach them'), a card with an error, a card with no description. Tests cover only success and wrong key.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function create(host, opts) {\n    var o = opts || {};"
+        "confidence": 0.7,
+        "quote": "function (err) { say('could not add: ' + ((err && err.message) || err)); }"
       },
       {
-        "sentence": "parseRow's handling of a malformed or non-JSON label, an object label and a missing label is undocumented and untested",
+        "sentence": "Doc's 'what the test must try to break' lists a truthy-but-not-true flag, a row both kept and a relay, and a null row. The tests do not test truthy non-true flags or null rows for the show/network filters; only named gets a null.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return function (row) { return !!row && row[kind] === true; };"
+      },
+      {
+        "sentence": "The API doc lists only create's return members list, refresh and destroy. The script also returns `mark`. The `mark` is mentioned later, but not in the API signature.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "try { row = JSON.parse(label); } catch (e) { row = null; }"
-      },
-      {
-        "sentence": "The doc says the network toggle is last, but the named filter comes after it in the script's FILTERS",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "- **network** (a toggle, last)"
-      },
-      {
-        "sentence": "Doc says rows match on name and public label; the script has no matched function and the test only checks matched is absent, so this claim is not verified",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "a row matches on name\n  and public label."
-      },
-      {
-        "sentence": "The doc says the list requires the contact interface; the script also requires it redundantly many times (duplicate requireScript calls), which is dead and redundant code not marked for removal",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (window.spirit.requireScript) ['spirit/element/search/contact/row/script.js', 'spirit/element/search/script.js', 'spirit/element/row/script.js'].forEach"
-      },
-      {
-        "sentence": "The mark() path is only lightly tested, and only for the contact row; with unknown status fallback and without statuses it is untested. mark is undocumented in the API signature",
-        "severity": 0.3,
-        "confidence": 0.5,
         "quote": "mark: function (key, status) {"
       },
       {
-        "sentence": "The doc says that on Add the row says 'added <label>', but the script's plain 'added' branch and the 'asking them…' / 'adding…' messages are undocumented",
+        "sentence": "Doc says a row matches on name and public label. The script gives a `name` function that uses only name or key, and the test only checks that no `matched` is handed.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "name: function (row) { return String((row && (row.name || row.key)) || ''); },"
+      },
+      {
+        "sentence": "Redundant and duplicated requireScript calls at the top are dead or duplicate code, not documented as due for removal.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (window.spirit.requireScript) ['spirit/element/search/contact/row/script.js', 'spirit/element/search/script.js', 'spirit/element/row/script.js'].forEach("
+      },
+      {
+        "sentence": "No test passes garbage arguments, e.g. create with no host or opts non-object, a table verb that throws, a non-array statuses, or a non-function pick. Failing search paths are not provoked.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(host, opts) {"
+      },
+      {
+        "sentence": "Doc API opts omits table, key, label, statuses, filters, details, data, which the script reads. They are described only in later bullets, not in the API opts list.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "say(row.publicLabel ? 'added ' + row.publicLabel : 'added');"
+        "quote": "var statuses = Array.isArray(o.statuses) && o.statuses.length ? o.statuses : null;"
       },
       {
-        "sentence": "The table-mode details/opts.details function behavior is undocumented; the custom function case is untested. The tableOf parsing for 'spirit.app.x.verb' is untested beyond one example",
+        "sentence": "The row element `spirit/element/row/script.js` and the top-level requireScript of contact are loaded but the doc names only two required scripts. The id row element is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "window.spirit.requireScript('spirit/element/row/script.js');"
+      },
+      {
+        "sentence": "The table search error path (tableApi failing or verb missing) is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return s[table.verb]({ text: q }); }"
+      },
+      {
+        "sentence": "The details default for a table is undefined, but a function opts.details is also accepted. The doc and tests do not cover a custom details function.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "typeof o.details === 'function' ? o.details"
+      },
+      {
+        "sentence": "The facts list tests 'it leaves nothing new in the run folder' and 'no process behind', which are not in the test file. This is a mismatch between facts and the test, and the doc does not mention them.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc mentions the old data path `spirit.required.spirit.data.contact.data.branch`, while the script uses the contact client's handle('contacts'), so the doc is stale.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "CONTACTS().handle('contacts')"
+      },
+      {
+        "sentence": "Doc says it requires the contact branch's interface; the test checks this only indirectly. The doc does not say the script requires the search script paths multiple times redundantly.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "var at = words[1] === 'app' && words.length > 3 ? 3 : words.length - 1;"
+        "quote": "window.spirit.requireScript('spirit/contact/script.js');"
       },
       {
-        "sentence": "The doc says the list is built on probabilitySearch; the script uses the search element ('spirit/element/search/script.js'), and the doc refers to old data.js paths and spirit.required",
+        "sentence": "Tests for the mark glyph, statuses and details null do not check the glyph for an unknown status falling back to the first. The fallback is untested and undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "drawn by `probabilitySearch`"
+        "quote": "|| statuses[0];"
       },
       {
-        "sentence": "The test 'the hidden filters…' names none of the opts defaults (placeholder, empty, all, face) which the script sets, and they are untested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "placeholder: o.placeholder || 'choose a contact…',"
-      },
-      {
-        "sentence": "The 'a table is asked its search' test returns a truthy-check only and never checks the result; it is sloppy and the sloppiness is undocumented",
+        "sentence": "The table-mode test is sloppy: the test 'a table is asked...' returns without checking the filters and key mapping. It never checks that the row has no 'op' beyond the first call. Also the idElement mark column is untested.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "return !!tableAsked[0] && !('op' in tableAsked[0]) && tableAsked[0].text === 'night';"
       },
       {
-        "sentence": "The doc is silent on the ANSWER cache and the exposed 'filters' being mutable and shared. The 'named' filter is hidden and only reachable via a test, and the show filter's 'people' fallback has no real consumer",
+        "sentence": "Spec's statement that rows are matched by name and public label, and `opts.data` override and `opts.face` passthrough, are not verified by any test.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "data: o.data || (table ? undefined : CONTACTS().handle('contacts')),"
+      },
+      {
+        "sentence": "Doc says the 'People' filter default, but test only checks choices[0]; the 'all' option for opts.all is passed through undocumented and untested.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "{ name: 'named', when: function () { return false; },"
+        "quote": "all: o.all,"
       }
     ]
   }

@@ -771,83 +771,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "33698abda8d0da5f5ae302ab04c6e75608f6f953eb5d1536807bd046891b34ef",
+    "hash": "8aa53d47094182098cdb9c46a01f92b03e588b2436343e3e03644e6f36eb35a9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797450372391,
-      "executionTime": 29338,
-      "tokensIn": 9956,
-      "tokensOut": 1215
+      "startTime": 1797719271428,
+      "executionTime": 38286,
+      "tokensIn": 11024,
+      "tokensOut": 2499
     },
     "gaps": [
       {
-        "sentence": "Doc says the selector places spirit.required.spirit.element.search.grant.create, but the test and facts check spirit.element.search.grant.create. The doc path is wrong.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "It places `spirit.required.spirit.element.search.grant.create`, by its path."
-      },
-      {
-        "sentence": "Three tests in facts are not documented: leaves nothing new in the run folder, no temp folder behind, no process behind. They are absent from the test file, so facts and test disagree.",
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer…') that do not appear in the test file shown, so facts and test disagree. The doc mentions none of them.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "\"it leaves no temp folder behind\""
       },
       {
-        "sentence": "Facts list exposed spirit.element.search.grant.list and .row, but the script exposes only create. The doc does not mention them and no test covers them.",
+        "sentence": "No test passes garbage arguments to create (undefined container, null or non-object options, a list that throws), and the doc is silent on how create handles them.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(container, options) {"
+      },
+      {
+        "sentence": "The doc says the script places `spirit.required.spirit.element.search.grant.create`. The test checks `spirit.element.search.grant.create`, and the script only sets module.exports, so the doc path is untrue about both.",
         "severity": 0.5,
         "confidence": 0.5,
+        "quote": "It places `spirit.required.spirit.element.search.grant.create`, by its path."
+      },
+      {
+        "sentence": "Facts expose grant.list and grant.row, but the script exports only create. The doc and tests cover neither, so either the facts are wrong or those items are undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "\"spirit.element.search.grant.list\",\n      \"spirit.element.search.grant.row\""
+      },
+      {
+        "sentence": "The script calls requireScript for the list once at load, discards the result, then requires it again inside every create call. This is a redundant call that the doc does not mention. The test only checks that required[0] is the list and never that create requires it again.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "window.spirit.requireScript('spirit/element/search/grant/list/script.js');\n  function create"
+      },
+      {
+        "sentence": "The test 'create answers what its list answers' depends on state set by an earlier test (W.called, W.got), so the tests are order-coupled. A failure in one cascades silently to the others, and this is not documented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!W.called) return false;"
+      },
+      {
+        "sentence": "The module.exports = { create } interface is not documented and not tested directly. The test relies on the loader placing it by path.",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "module.exports = { create: create };"
       },
       {
-        "sentence": "keepAnswer swallows a rejected require silently. The test never provokes a failure of the list require, and the doc does not mention it. create then throws a TypeError when ANSWER is not yet filled.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  })"
-      },
-      {
-        "sentence": "There is no test calling create with garbage arguments (null container, undefined options), and no test for create called before the list promise resolves. Neither is documented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return ANSWER['spirit/element/search/grant/list/script.js'].create(container, options);"
-      },
-      {
-        "sentence": "The doc says its test is ./script.js and that the list is judged by ../list/test/script.js. The facts list a different set of general tests. The doc does not mention the general tests (browser run, none run) that verify the script.",
+        "sentence": "The deprecated/serves test strips comments with a regex that also eats '//' inside strings, and it only checks a text pattern. It is a weak, sloppy check and the doc does not say so.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "Its test is `./script.js`: the browser file in node on a window of its own"
+        "quote": ".replace(/(^|[^:])\\/\\/.*$/gm, '$1')"
       },
       {
-        "sentence": "The keepAnswer branch for a synchronous require (non-thenable) is never tested, because the stand-in always returns a Promise. The doc does not mention it.",
+        "sentence": "The doc claims about the goal G43.32 folder layout (list.js, row.js, detail.js), the analogy to the bundle selector, and the list being judged by ../list/test/script.js are not verified by any test in this suite.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "else ANSWER[p] = a;"
+        "quote": "its folder holds list.js,\nrow.js and detail.js"
       },
       {
-        "sentence": "The doc says that no test tries a selector placed anywhere but at its path. The test only checks that create is a function, so placement is tested loosely. The test for 'a list drawn in another box' is weak.",
+        "sentence": "The doc says the test must catch a selector that draws another list, but the test only has one stub list, so it can distinguish a different list path only through required[0]. The create call itself is never checked for requiring a different list.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "return !!S && typeof S.create === 'function' ? true : false;"
+        "quote": "A selector that draws no list, or another one."
       },
       {
-        "sentence": "The deprecated/serves test is a regex over comment-stripped source. The stripping is crude (it could strip URLs), the check is sloppy, and the doc does not say so. The doc also gives no rationale for why the thin selector needs it.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "!/deprecated/i.test(src) && !/\\bserves\\b/.test(src)"
-      },
-      {
-        "sentence": "The doc's claim that the selector requires its own list first is tested only as W.required[0]. The doc says 'as it runs', and the test does not verify the require happens only once.",
+        "sentence": "Individual tests such as 'the grant selector runs on a window of its own' and 'as it runs it requires its own list first' are not named in the doc. Only the general requirements are described, and the test titles are not mapped.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "return W.required[0] === LIST ? true : false;"
+        "quote": "Its test is `./script.js`: the browser file in node on a window of its own,"
       },
       {
-        "sentence": "The facts list many requires (testicle, fs, job, types) that the script never makes. The doc does not explain this, which suggests the facts are inaccurate or the script is mis-described.",
+        "sentence": "The list is only a recorder, so the test never checks that create passes the exact host and options on every call or that repeated calls work. The doc does not mention that only one call is exercised.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return W.made.length === 1 && W.made[0].host === host && W.made[0].opts === opts ? true : false;"
+      },
+      {
+        "sentence": "The facts list many required modules (client, types, fs and others) that the script never requires. The doc does not explain this, so it conflicts with the 'thin element' description.",
         "severity": 0.2,
         "confidence": 0.2,
-        "quote": "\"spirit/app/testicle/client/script.js\""
+        "quote": "The selector is a thin element over its own list"
       }
     ]
   }

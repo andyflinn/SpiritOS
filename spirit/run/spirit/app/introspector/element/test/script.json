@@ -824,5 +824,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "402cf5809099f326c0910a38db336d0d20777e6bf9ab04ec4d462857600c1b1a",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797716145125,
+      "executionTime": 30923,
+      "tokensIn": 13610,
+      "tokensOut": 1336
+    },
+    "gaps": [
+      {
+        "sentence": "Dead code: variable S and the initial `face` requireScript/Error handling are unused beyond the Promise; S is never used; not marked for removal",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var S = window.spirit = window.spirit || {};"
+      },
+      {
+        "sentence": "Doc claims create accepts options { open }, but the script just passes options through and no test passes or verifies `open`",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "create(container, { open })"
+      },
+      {
+        "sentence": "The script has asynchronous creation (Promise.resolve(face).then) with a destroy-before-ready race path (gone flag), undocumented and untested",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "Promise.resolve(face).then(function () { if (!gone) made = window.spirit.requireScript"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, undefined options, non-object), and doc is silent on this",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "window.alone = J.create(c, {});"
+      },
+      {
+        "sentence": "Doc says the test is ./introSpector.js and element is introSpector.js; the test and script are actually element/script.js with a test in a different path",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its test is `./introSpector.js`."
+      },
+      {
+        "sentence": "Doc says destroy empties its container, but the script's destroy only delegates to the inner element; the test checks only children.length===0 after destroy; destroying before the element is made is untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "destroy: function () { gone = true; if (made) made.destroy(); made = null; }"
+      },
+      {
+        "sentence": "If requireScript returns an Error, face is set to null silently; the error path is undocumented and not tested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (face instanceof Error) face = null;"
+      },
+      {
+        "sentence": "Doc claims about the 👓 icon are explicitly untested; the test only checks icon is a non-empty string",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "today 👓 (an icon; which one is Andy's and not tested"
+      },
+      {
+        "sentence": "Doc says it registers spirit.required.spirit.app.introspector.element.create; the script assigns module.exports, and the test uses requireScript, not a registration on the spirit object",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "module.exports = {"
+      },
+      {
+        "sentence": "Several tests (tile opens, tile visible, tiles drawn) are undocumented in detail; the doc says only 'Its tile is there, intrinsic and on, and opens it', with no mention of the branch selector shown on open or the self (this node) line",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "Its tile is there, intrinsic and on, and opens it."
+      },
+      {
+        "sentence": "General tests (leaves nothing behind, no timers, browser mount checks) apply to the script but are not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Doc claim 'intrinsic ... and on' (on) is not verified by any test; the tests check only intrinsic===true",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "intrinsic and on"
+      },
+      {
+        "sentence": "Test for the 'self (this node)' line is weak: a regex over innerHTML with the quick limit while it awaits a Chrome page; sloppy, and undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "/self \\(this node\\)/.test(document.getElementById(\"alone\").innerHTML)"
+      },
+      {
+        "sentence": "The element.js-draws-nothing test is a weak regex check on source text (comments stripped), not documented as such",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "!(/innerHTML|activateApp|callDialog|factRow/).test(src)"
+      }
+    ]
   }
 }

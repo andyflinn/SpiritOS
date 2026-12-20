@@ -768,125 +768,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0860f41ba6c91342fc9aeec05134e210c59225c708d39062f62eac418b780c4a",
+    "hash": "f1fd2a9e70d3f6f36cf304cd54982def66e4f7a2d1f237b1ece74219f9e68705",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797658441615,
-      "executionTime": 34178,
-      "tokensIn": 18280,
-      "tokensOut": 1902
+      "startTime": 1797717024258,
+      "executionTime": 31205,
+      "tokensIn": 18221,
+      "tokensOut": 1613
     },
     "gaps": [
       {
-        "sentence": "The exported fieldsOf and argsOf are not documented and have no direct unit tests. Their type detection and number or checkbox coercion are never tested, and only the JSON error path is tested through the UI.",
+        "sentence": "Exported fieldsOf and argsOf are exposed but not documented, and no test calls them directly (number, checkbox and text conversions, number parsing)",
         "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.8,
         "quote": "module.exports = { create: create, fieldsOf: fieldsOf, argsOf: argsOf };"
       },
       {
-        "sentence": "Peer and relay parties (treeOf for a peer, call through peerPost, the relay branch for spirit.relay, and the contact picker's pick handler) are reachable but undocumented and untested. Only self is tested.",
+        "sentence": "Peer and relay party paths (treeOf, call, peerPost, relay body) are undocumented and untested; the test only covers self",
         "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "return S.peerPost(party.key, 'call', { call: fam + '.' + verb, args: args }).then(bodyOf);"
+        "confidence": 0.8,
+        "quote": "return S.peerPost(party.key, 'relay', body).then(bodyOf);"
       },
       {
-        "sentence": "The doc says a verb whose request is one type draws its form from that type's members, but no test exercises the string-spec branch of verbSpec.",
+        "sentence": "The contact picker (pick callback, switching party, 'asking … for its branches…') is undocumented and untested",
         "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "var typePath = spec.replace(/\\?$/, '');"
+        "confidence": 0.75,
+        "quote": "say('asking ' + party.name + ' for its branches…');"
       },
       {
-        "sentence": "The doc names the API as spirit.required.introSpector.create, but the test and facts use spirit.element.introSpector.create, so the doc is wrong about the script's namespace.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "`spirit.required.introSpector.create(container)`"
+        "sentence": "Spec claims a verb whose request is a single type draws its form from that type's members, but no test exercises the string-spec/members path in verbSpec",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "return T && T.members && typeof T.members === 'object' ? T.members : null;"
       },
       {
-        "sentence": "The relay branch and the relay row pick logic are not documented and not tested.",
+        "sentence": "Checkbox and number fields (fieldsOf type detection, Number(s), boolean parsing) are untested and undocumented; the test only covers the text field q and the JSON field",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (party.kind === 'relay' && fam === 'spirit.relay') {"
-      },
-      {
-        "sentence": "Number and checkbox fields, and their handling (Number(s), maxLength 32), are untested and undocumented. The doc says only 'a field for each key'.",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "if (f.type === 'number') { out[f.key] = Number(s); return; }"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments, such as a null request, an array request, or a non-string type path.",
+        "sentence": "No test calls the functions with garbage arguments (null request, array request, non-object texts, undefined container)",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "var r = request && typeof request === 'object' && !Array.isArray(request) ? request : {};"
       },
       {
-        "sentence": "Error paths are not provoked or documented: 'could not be loaded', 'no verbs available', refusal replies, and a rejected call.",
+        "sentence": "The error paths 'no verbs available', refusal, 'no answer', and the 'introSpector could not be loaded' failure are undocumented and not provoked by tests",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "container.textContent = 'introSpector could not be loaded.'"
-      },
-      {
-        "sentence": "The 'no verbs available' message when the tree is empty or refused is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.7,
         "quote": "say('no verbs available' + (tree && tree.ok === false ? ': ' + (tree.error || tree.code || 'refused') : ''));"
       },
       {
-        "sentence": "Test coverage of the call is sloppy. It checks only that the reply matches /\"items\"/, and it does not check that the reply is exactly JSON.stringify(answer, null, 2), as the doc claims.",
+        "sentence": "The call-error path (call rejected → refusalOf) and the 'calling:' intermediate display are unverified and undocumented",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "/\"items\"/.test(String(r))"
+        "confidence": 0.6,
+        "quote": "call(party, pick.branch, pick.verb, args).then(show, function (e) { show(refusalOf(e)); });"
       },
       {
-        "sentence": "The doc says 'nothing is called', but the test never verifies that no call happened. It checks only the error text.",
+        "sentence": "Doc says the test checks the 'is not JSON' case, but the 'nothing is called' half is not verified; the test only checks the reply text. The test also silently fails if no JSON verb exists.",
         "severity": 0.5,
-        "confidence": 0.5,
+        "confidence": 0.6,
         "quote": "the reply says the JSON field is not JSON, and nothing is called"
       },
       {
-        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file, so facts and the test file do not match.",
+        "sentence": "Several tests (apiTree store, run-folder, temp folder, process) in facts or the test file are not documented in the spec; the spec doesn't list the apiTree no-store claim",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The doc does not mention that the box is built on fieldInput with a paragraph type, or on the maxLength limits. The test never checks the attachment.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "FI.attach(x, 'spirit/type/string/paragraph/script.js'); else x.maxLength = 2048;"
-      },
-      {
-        "sentence": "The test 'this node has a verb with a JSON field' returns false when there is none. It depends on the node's contents, so the test is fragile and the doc does not mention this.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return (!!jsonCase) ? true : false;"
-      },
-      {
-        "sentence": "The destroy test checks only that the container is empty. It does not check that the picker and branch selector are destroyed, and the doc does not say so.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (picker && typeof picker.destroy === 'function') picker.destroy();"
-      },
-      {
-        "sentence": "The test for 'keeps no tree of its own' (apiTree) is not documented, and neither are the doc's setup details or the several tests that check specific line contents.",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.6,
         "quote": "the introSpector keeps no tree of its own in the page's store: no apiTree branch there"
       },
       {
-        "sentence": "The doc says Self's tree is this node's, but the test only checks that spirit.job is present.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "tree.indexOf('spirit.job') !== -1"
+        "sentence": "Sloppy tests: the form/button checks use loose regexes (q substring found anywhere in the text), and the 'reply is written out as JSON indented' test checks only a regex rather than equality with JSON.stringify(...,null,2)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return (labels.indexOf('q') !== -1) ? true : false;"
       },
       {
-        "sentence": "Dead or odd code: keepAnswer for paragraph and the redundant double requireScript of the same files. The fieldInput script is required three times and is not documented.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }"
+        "sentence": "Spec says the namespace is spirit.required.introSpector; the script and tests use spirit.element.introSpector",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`spirit.required.introSpector.create(container)`"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process') that are not in the test file; the test file defines RUN and fs/path unused (dead variables)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const RUN = spirit.runRoot;"
+      },
+      {
+        "sentence": "Redundant or dead code: duplicate requireScript preloads, and the 'self' branch with a branch argument returns null; the reply failure swallowed silently with an empty handler",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "function () {  });"
+      },
+      {
+        "sentence": "Spec says a field is drawn for each key of the request, but the test checks only one key, q; the maxLength/FieldInput attach behaviour (2048, 32) is undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (x.type === 'number') { x.maxLength = 32; return; }"
       }
     ]
   }

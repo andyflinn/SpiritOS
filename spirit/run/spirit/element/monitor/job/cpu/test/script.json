@@ -654,95 +654,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "d8c21571c2667743efdf05653f45d289f4e49264355eccef006ddb1000d0f328",
+    "hash": "aeb6852dbaed3df6831885d7df07e26dbdaceaf50eb7cec6c4c561329aa72134",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447615285,
-      "executionTime": 30124,
-      "tokensIn": 11176,
-      "tokensOut": 1498
+      "startTime": 1797717177740,
+      "executionTime": 28570,
+      "tokensIn": 11560,
+      "tokensOut": 1325
     },
     "gaps": [
       {
-        "sentence": "The test expects the value to equal d.cpu.percent.toFixed(1)+'%', but the script returns '–%' when percent is missing, because valueOf appends '%' to the dash. This case is untested and undocumented.",
+        "sentence": "The doc says a mode is handed on to the value tile, but no test passes a mode. The test calls create(d) without options, so the mode pass-through is unverified.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function valueOf(d) { return fixed(d.cpu && d.cpu.percent, 1) + '%'; }"
+        "confidence": 0.8,
+        "quote": "window.__subject.create(d)"
       },
       {
-        "sentence": "The doc says mode is handed on to the value tile, but the test never passes a mode to create. It only checks that data-mode equals 'tile' by default, so the pass-through is unverified.",
+        "sentence": "The doc claims the value is the share of a CPU used, but the script prints '–' for a missing or non-finite percent and '–' when there are no stats. This fallback is undocumented, and no test covers it; the test only checks the stats-present case.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "`mode` is handed on to the value tile."
+        "confidence": 0.7,
+        "quote": "function fixed(x, n) { return typeof x === 'number' && isFinite(x) ? x.toFixed(n) : '–'; }"
       },
       {
-        "sentence": "The script's placeholder '–' for missing stats and its fallback paths (no job, no stats) are not documented or tested. Only the happy path is checked.",
+        "sentence": "No test calls create with garbage arguments (null or undefined container, non-object options, invalid mode). Nothing about error handling is documented.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "tile.set(d ? valueOf(d) : '–');"
+        "confidence": 0.7,
+        "quote": "function create(container, options) {"
       },
       {
-        "sentence": "The 'redraw at once' test only counts DOM mutations after a label change. It does not check that the value is rewritten, nor that the stats are unchanged, as the doc claims. The test is sloppy and the doc does not say so.",
-        "severity": 0.5,
+        "sentence": "The doc says a change of the row writes its value again with its stats unchanged. The test only checks that some DOM mutation occurred (n > 0), not that the value is the same. This is sloppy and undocumented.",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "return n > 0 ? \"redrew\" : \"still\";"
       },
       {
-        "sentence": "Nothing tests garbage arguments to create (null container, non-object options), and the doc does not mention it. Create(d) is the only call made.",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "window.__made = window.__subject.create(d)"
+        "sentence": "Destroy before the tile is created, which is the race with parts.then, is not tested or documented. Nor is the destroy-twice case.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "gone = true;\n        if (off) off();\n        if (tile) tile.destroy();"
       },
       {
-        "sentence": "The doc says the box is placed at spirit.required.spirit.element..., but the test checks window.spirit.element.monitor.job.cpu. The doc and the test disagree about the namespace.",
-        "severity": 0.4,
+        "sentence": "Dead top-level code: the script first requires the two scripts in a forEach and then requires them again in the IIFE. The duplicate preload is not documented and not marked for removal.",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "places itself at `spirit.required.spirit.element.monitor.job.cpu`"
+        "quote": "['spirit/job/script.js', 'spirit/element/monitor/value/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
       },
       {
-        "sentence": "The script has a race: destroy called before parts resolve is handled by the gone flag, but this is untested and undocumented. A destroy after the tile is created but before the watch is set is also not covered.",
-        "severity": 0.4,
+        "sentence": "The doc does not list the facts' general tests (no window pollution, no leaked listeners, no-timer-sleep, run folder, temp folder or process checks). The scratch-node leftovers tests are not described in the doc.",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "parts.then(function () {\n      if (gone) return;"
+        "quote": "Its test is `./script.js`: a real Chrome on a scratch node's face page"
       },
       {
-        "sentence": "Tests in facts, such as the run-folder, temp-folder and process-leak tests, exist in facts but not in the test file. Doc does not mention them either. The facts and the test file are mismatched.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "\"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "The test 'no row' branch and the destroy check give a weak result. The destroy test passes trivially if the row is missing, since no change is made. A post-destroy no-draw claim is therefore not reliably verified.",
-        "severity": 0.4,
-        "confidence": 0.45,
-        "quote": "if (before) { D.setPath(at, Object.assign({}, before, { label: \"zzafter\" })); D.setPath(at, before); } return window.__box.innerHTML;"
-      },
-      {
-        "sentence": "The test's EXPECTED string uses d.cpu.percent.toFixed(1) directly, so it would throw if percent were absent. The check is a weak comparison against a re-implementation and passes through a SHAPE regex. The doc does not mention this.",
+        "sentence": "The test builds its expected value from the EXPECTED string d.cpu.percent.toFixed(1) + '%', which mirrors the implementation. The SHAPE regex is loose, and a test could pass by coincidence. This weakness is not documented.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "const EXPECTED = \"d.cpu.percent.toFixed(1) + '%'\";"
       },
       {
-        "sentence": "The script's top-level prefetch via requireScript, with swallowed errors, is not documented. The catch handlers that swallow errors are also not documented or tested.",
+        "sentence": "The doc does not mention that a missing or failed job client makes jobs() return null, which then throws in paint. This is reachable but not tested or documented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+        "quote": "function jobs() { var b = window.spirit.requireScript('spirit/job/script.js'); return (b && b.client) || null; }"
       },
       {
-        "sentence": "The doc says the box is one of six variants and fills itself from the job's stats, but the test only covers the cpu variant. The 'six variants' claim has no test.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "holds six variants of the value tile"
+        "sentence": "The doc says the module places itself at spirit.required..., but the test checks spirit.element.monitor.job.cpu. The doc and test namespaces differ.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var m = window.spirit.element.monitor.job; return !!(m && m.cpu && typeof m.cpu.create === \"function\")"
       },
       {
-        "sentence": "The destroy function can be called twice and relies on the off/tile guards. Double destroy is untested and undocumented. The script also ignores the options other than mode.",
-        "severity": 0.25,
-        "confidence": 0.3,
-        "quote": "destroy: function () {\n        gone = true;"
+        "sentence": "The doc says the value tile is in tile mode, but the script passes o.mode, which can be anything. The tile-mode default is therefore not guaranteed by this script; the test only checks the default.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "mode: o.mode"
       }
     ]
   }

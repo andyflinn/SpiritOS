@@ -858,125 +858,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "3688482a6b368d114e64f88325be93858e19c49b5402f95cb03abb5e8cf82a4c",
+    "hash": "15fd607b51ef632d7d5076a4ed621511730565a33b234d6aa9cfe4e2610b6856",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451315452,
-      "executionTime": 31398,
-      "tokensIn": 14658,
-      "tokensOut": 1758
+      "startTime": 1797720014779,
+      "executionTime": 28956,
+      "tokensIn": 15743,
+      "tokensOut": 1356
     },
     "gaps": [
       {
-        "sentence": "No test calls create with garbage arguments (null container, no options, a bad script, non-function pick); no error path is provoked or documented",
-        "severity": 0.6,
+        "sentence": "The test 'its list in its root shows the suites of the script it is given, and of no other' is red in facts (green: false), yet the doc states the claim as fact and does not mention the failure.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "Its list shows the given script's suites and no other's."
+      },
+      {
+        "sentence": "The script requires 'spirit/app/testicle/script.js' twice in a row. The duplicate line is dead and redundant, and the doc does not mark it for removal.",
+        "severity": 0.5,
         "confidence": 0.7,
-        "quote": "create: function (container, options) { var root = createSuiteSelector(options);"
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});"
       },
       {
-        "sentence": "The script requires the same file twice (spirit/app/testicle/script.js), a redundant duplicate line; it is dead/duplicated code and the doc does not mark it for removal",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
-      },
-      {
-        "sentence": "The script loads spirit/app/testicle/script.js at startup, which the doc never mentions; the doc says it loads only its list",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "keepAnswer('spirit/app/testicle/script.js')"
-      },
-      {
-        "sentence": "Doc names the list `./suite/list.js`, but the script loads spirit/element/search/suite/list/script.js; doc path is wrong",
+        "sentence": "The doc says the world is built with 'testicle.testicle.set', but the test calls 'spirit.app.testicle.testicle.result'.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "its own list, `./suite/list.js`"
+        "quote": "call(N.base, 'spirit.app.testicle.testicle.result'"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process behind') that are absent from the test file; mismatch between facts and test",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The destroy-before-load race (gone flag, destroy called before list loaded) is untested and undocumented",
+        "sentence": "The tests never call create with garbage arguments (no options, null container, bad script), and the doc does not say what is expected.",
         "severity": 0.5,
         "confidence": 0.6,
+        "quote": "var o = options || {};"
+      },
+      {
+        "sentence": "The destroy-before-load race (gone flag) is never tested. Destroy is called only after the list has loaded, and the doc says nothing about this path.",
+        "severity": 0.5,
+        "confidence": 0.55,
         "quote": "if (gone) return;"
       },
       {
-        "sentence": "The destroy test checks root removal only on the container innerHTML; the second destroy test is sloppy: it relies on the container being empty so it proves nothing about the list being released (before and after are both '')",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "return (before === '' && after === '') || false;"
-      },
-      {
-        "sentence": "Doc says tests set through `testicle.testicle.set`, but the test calls `spirit.app.testicle.testicle.result`",
+        "sentence": "The script requires spirit/app/testicle/script.js on load. The doc does not mention this side effect, and no test verifies it.",
         "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "tests set through `testicle.testicle.set`"
-      },
-      {
-        "sentence": "Facts list tests 'it leaves no temp folder behind' and 'it leaves no process behind' that are not in the test file and not in the doc",
-        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "it leaves no process behind"
+        "quote": "window.spirit.requireScript('spirit/app/testicle/script.js')"
       },
       {
-        "sentence": "Failure of loading the list is silently swallowed; no test provokes it and the doc does not mention it",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-      },
-      {
-        "sentence": "Destroy is idempotent and removes root from parent only if present; a second destroy is untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (root.parentNode) root.parentNode.removeChild(root);"
-      },
-      {
-        "sentence": "Root styling (overflow hidden, class 'fill') is not documented, and only the class suite-selector is tested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "root.className = 'suite-selector fill'; root.style.overflow = 'hidden';"
-      },
-      {
-        "sentence": "Test 'destroy lets its list go' reads window.zzBox.innerHTML after destroy, which is the detached root's content, not proof of list teardown",
+        "sentence": "The destroy-lets-list-go test is sloppy: it only watches for 1.5 s and checks that the root's innerHTML stays empty. This does not prove the list was destroyed or its subscription released, and the doc does not say so.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "var r = window.zzBox; return r.innerHTML; }())"
+        "confidence": 0.5,
+        "quote": "}, 1500);"
       },
       {
-        "sentence": "Options `all` and `face` are tested only as dropdown; default face and the non-dropdown paths for all/placeholder are untested; the doc is silent about defaults",
+        "sentence": "The doc lists the tests that run in the test file but not the general tests (browser/none/scriptClassify) or the tests 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind'. These appear in facts but not in the test file, so the facts and the test file do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says the selector mounts on /face.html, but the test navigates to N.base + '/'.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "face: o.face, placeholder: o.placeholder, all: o.all, pick: o.pick"
+        "quote": "await c.send('Page.navigate', { url: N.base + '/' });"
       },
       {
-        "sentence": "Pick test only checks that the key is in the picked array; the claim that the row is handed along is only loosely verified (row argument is ignored)",
+        "sentence": "The doc mentions the list at './suite/list.js', but the script loads 'spirit/element/search/suite/list/script.js'. The doc path is inconsistent with the script.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "o.pick = function (row, key) { window.__picked.push(key); };"
+        "quote": "its own list, `./suite/list.js`"
       },
       {
-        "sentence": "The ANSWER cache and keepAnswer behaviour (sync or promise answers) are undocumented and the sync branch is untested",
+        "sentence": "The 'face: pane' option is handed on, but the tests cover only the default and the dropdown face. The doc does not state which faces exist.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "else ANSWER[p] = a;"
+        "quote": "face: o.face"
       },
       {
-        "sentence": "Doc says general suites are stubbed and the world is ../../testicle/test/script.js; the test only stubs sibling/child tests and uses headLessChrome. The doc claim is loosely tied to the test",
-        "severity": 0.2,
+        "sentence": "The root.destroy path that removes the root from its parent is tested by only checking that the container is empty. The doc does not record that the 'made.destroy()' call is not verified directly.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "if (made) made.destroy();"
+      },
+      {
+        "sentence": "The script's 'create' export is reported as exposed, but the doc does not document its return value or the root.destroy method in detail, and it does not document the timing of the asynchronous list mount.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "The world of `../../testicle/test/script.js`"
-      },
-      {
-        "sentence": "Doc has no description of the root's `fill` class, nor of the test's time-limit/sloppy waits (sleep 1500, sleep 300) as a weak negative check",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "await sleep(1500);"
+        "quote": "module.exports = { create: function (container, options) {"
       }
     ]
   }

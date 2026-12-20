@@ -1228,5 +1228,111 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "b54e79b9ca3e42307afdceabc8d3ebcec00c2ae0d0ad96625de4c19a66f3272e",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797716047569,
+      "executionTime": 33259,
+      "tokensIn": 36110,
+      "tokensOut": 1700
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says a branchEditor has a 'Delete <bundle-name> bundle and branches' row; the test checks the words 'Delete zzOne bundle and entries'",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "\"Delete <bundle-name> bundle and branches\""
+      },
+      {
+        "sentence": "Tests listed in facts ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') do not appear in the test file; the test file's title list and facts disagree, and these are undocumented. Conversely the facts omit tests the file holds, e.g. 'is there'.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "\"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "No test passes garbage arguments to create (null container, undefined, non-object opts). The script dereferences container.innerHTML immediately, which would throw on null.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "container.innerHTML = '';"
+      },
+      {
+        "sentence": "Doc says the script sets spirit.required.spirit.app.grants.element; the script uses module.exports and the test reads win.spirit.app.grants.element, so the doc and the script/test disagree on the mount point",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "Doc says the test file is ./grants.js and ./element.js, but the test is a single test/script.js and the tests are not split into a wrapper part",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its test is `./grants.js`"
+      },
+      {
+        "sentence": "The load-failure path is only tested by refusing the bundleEditor. A refusal of the other two parts, or a rejected promise, is never provoked. The weak refuse test is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "function () { if (!gone) container.textContent = 'Grants could not be loaded.'; }"
+      },
+      {
+        "sentence": "Doc says no verb calls such as spirit.callOutcome are made; the test regex checks spirit.outcome instead, and the doc's verb list differs from the test's",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "`spirit.callOutcome`"
+      },
+      {
+        "sentence": "The 'it requires nothing else' test only checks that the Set size is 3, not that the three are the right ones. It is sloppy and the doc does not mention it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "new Set(U.w.required).size === 3"
+      },
+      {
+        "sentence": "Calling destroy twice, or destroying while the tabs are unset, is not tested. The destroy-before-load test only checks that no tabs were made.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "gone = true;\n        if (tabs) tabs.destroy();"
+      },
+      {
+        "sentence": "Facts' test list lacks 'it requires nothing else', 'it is there' and other titles; some tests in the test file are missing from facts, e.g. 'the Grants app's tile is pressed' names and 'the bundles pane...' appear but 'the Grants app's tile' differs",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "test.run('it requires nothing else'"
+      },
+      {
+        "sentence": "The script calls requireScript twice per file (top-level and in parts, then again in mount). The redundant calls are undocumented, and an absent requireScript would make `S.requireScript` throw.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/tabContainer/script.js');"
+      },
+      {
+        "sentence": "Doc claims the tab label 'node' when no owner is said. The script also coerces a missing label to '' ('node-'), which is neither tested nor documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "String(row.label || '')"
+      },
+      {
+        "sentence": "The empty-container claim is only checked synchronously. The 'it empties its container' test asserts the innerHTML value captured before the settle, so it verifies little. It is sloppy.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const left = U.box.innerHTML;"
+      },
+      {
+        "sentence": "The wrapper test relies on tests that depend on a live Chrome and node. They are skipped silently (return false) when Chrome is unavailable. The doc does not mention this fragility.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!where) return false;"
+      },
+      {
+        "sentence": "The doc describes the test of the server's bundle in the node.db as 'owned by desk'; the test plants 'spirit.app.desk' with an entry for the 'spirit.app.desk.item.get' path, and the unplanting is not fully described.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "INSERT INTO bundle (owner, label) VALUES ('spirit.app.desk', 'zzDeskOwned')"
+      }
+    ]
   }
 }

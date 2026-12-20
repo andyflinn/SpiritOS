@@ -736,104 +736,92 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "210b58549b767ded616fd8b8b1e58d9473608add96cc8ba2d0c61584dc4b2ffe",
+    "hash": "a71193787d22d3bafc9bf3ae01a987c923630606041347e25721678fac96d5d6",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797448471065,
-      "executionTime": 31007,
-      "tokensIn": 11849,
-      "tokensOut": 1734
+      "startTime": 1797717709119,
+      "executionTime": 29910,
+      "tokensIn": 12312,
+      "tokensOut": 1463
     },
     "gaps": [
       {
-        "sentence": "Script reaches an unconfigured path: without a key it writes 'No app named: not configured.' and returns a destroy. No test covers it, and the doc does not mention it.",
-        "severity": 0.6,
-        "confidence": 0.8,
+        "sentence": "The script's no-key branch (empty or missing key) writes 'No app named: not configured.' into the host. This is neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.7,
         "quote": "if (!key) { host.textContent = 'No app named: not configured.'; return { destroy: function () { host.innerHTML = ''; } }; }"
       },
       {
-        "sentence": "No test calls create with garbage arguments (missing options, empty key, non-existent key, null host); the doc is silent about it.",
-        "severity": 0.6,
+        "sentence": "No test calls create with garbage arguments (missing options, empty key, unknown key, null host), and the doc does not say what happens.",
+        "severity": 0.5,
         "confidence": 0.7,
-        "quote": "var key = String((options && options.key) || '');"
+        "quote": "create(host, options)"
       },
       {
-        "sentence": "The failure paths of labelApp and searchApp are swallowed silently. No test provokes them and the doc does not mention it.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": ".then(null, function () {  });"
-      },
-      {
-        "sentence": "The ask() path (fetching all apps via searchApp when the row is missing or the watch fires with no key) is reachable but undocumented, and no test provokes it (the Agent row is probably already present).",
+        "sentence": "A failing labelApp is silently swallowed (error handler is empty). This is neither documented nor tested, so the user never sees a rejected label.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "if (!row()) ask();"
+        "quote": "}).then(null, function () {  });"
       },
       {
-        "sentence": "paint() skips updating while the input has focus, so a remote change is not shown during editing. This is undocumented; the test blurs the input first to avoid it. The doc claims the change shows with no reload without this qualification.",
+        "sentence": "The search fallback (ask) fetches all apps and seats them when the row is missing or the whole list changes. It is not documented, and the tests never provoke it. The app row already exists in the tests.",
         "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return s.searchApp({ q: '' }); }).then(function (got) {"
+      },
+      {
+        "sentence": "The doc does not mention that the box is not overwritten while it has focus. The test only blurs the input and never checks that a focused box keeps the user's text.",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "if (r && document.activeElement !== input) input.value = String(r.label || '');"
       },
       {
-        "sentence": "Facts list tests ('leaves nothing new in the run folder', 'no temp folder', 'no process behind') that are absent from the test file, so facts and the test file do not match. The doc does not mention them.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The watch-all callback that re-asks the node when watch fires with no key is undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "readsOf('spirit/app/script.js').watch(function (k) { if (!k) ask(); });"
-      },
-      {
-        "sentence": "The doc does not say that the box is attached to fieldInput with the label type, and no test verifies that attach is applied (field validation is untested).",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "ANSWER['spirit/element/fieldInput/script.js'].attach(input, 'spirit/type/string/label/script.js');"
-      },
-      {
-        "sentence": "The test file has setup tests (scratch node, loading) that the doc does not describe, and the doc does not list any tests at all.",
+        "sentence": "The failure path of ask (the search fails) is swallowed silently, undocumented and untested.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "a scratch node comes up, with a Chrome on its face page"
+        "quote": "}, function () {  });\n    }\n    var offRow"
       },
       {
-        "sentence": "The test for the busy state samples only one tick after click and does not verify that busy ends after the answer, so the release of the busy state is untested.",
+        "sentence": "The script attaches fieldInput with the label type for validation. The doc does not mention it, and no test of this suite checks the validation behaviour, such as rejecting an invalid label.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "busyAt.disabled === true && busyAt.mark === true"
+        "quote": "attach(input, 'spirit/type/string/label/script.js')"
       },
       {
-        "sentence": "The doc says Change writes via labelApp and the row says it. The test only checks the label on the node through a search and never checks that the box's row is updated or that the app branch's labelApp is the verb used.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "Change writes the box's label through the app branch's `labelApp`, and the app's row says it."
-      },
-      {
-        "sentence": "The test 'its box follows the row' updates the label through a direct node call and not through the UI. The test does not cover a label changed by another client, and it forces a blur, which is sloppy.",
+        "sentence": "The doc claims the 'destroy' empties its host, but the test only checks that the host has no children. It does not check that the watchers are removed, and a later row change is not tested. The listener cleanup is delegated to a general test, which is undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "await ask('spirit.app.label', { key: AGENT, label: 'Zz From Elsewhere' });"
+        "quote": "offRow(); offAll(); host.innerHTML = '';"
       },
       {
-        "sentence": "destroy test checks only that the host has no children. It does not check that watchers are removed or that later updates do not paint, and destroy does not guard against a repeated call. The doc claims no more than that the host is emptied.",
+        "sentence": "The doc does not say that the script's 'create' draws a row form with a conditional guard on attach, a branch that is dead code, since fieldInput always exposes attach. It is not marked for removal.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return { destroy: function () { gone = true; offRow(); offAll(); host.innerHTML = ''; } };"
+        "quote": "if (typeof window.spirit.requireScript('spirit/element/fieldInput/script.js').attach === 'function')"
       },
       {
-        "sentence": "The doc is wrong or incomplete: it says the test is './script.js' and refers to 'spirit.required.spirit...' but the script is exposed as spirit.element.search.app.changeAppLabel. The doc also quotes Andy about changeAppIcon and spirit/app/, which this file does not do.",
+        "sentence": "The doc claims the box holds the app's label, but the test only checks the label 'Agent' for one app. The test never checks the case of a missing label, where the script falls back to an empty string.",
         "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "`spirit.required.spirit.element.search.app.changeAppLabel.create(host, { key })`"
+        "confidence": 0.4,
+        "quote": "input.value = String(r.label || '')"
       },
       {
-        "sentence": "The script has a conditional guard on requireScript for the label type and loads it without keeping the answer. The doc does not say this, and it is half dead because spirit is assumed elsewhere.",
+        "sentence": "The doc names no tests, and the facts list general tests (browser, none, scriptClassify) that the doc does not mention. Some tests of the suite are absent from the test file (run-folder, temp folder and process leaks), and the doc gives no account of this.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "Its test is `./script.js`, in a real Chrome on a scratch node's face page."
+      },
+      {
+        "sentence": "The test for 'Change writes the new label' changes the real app label and never restores it. The busy check shares the same click and uses a 0 ms timeout, which is sloppy and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "new Promise(function (r) { setTimeout(r, 0); })"
+      },
+      {
+        "sentence": "The required script spirit/type/string/label is loaded under a defensive guard that is always true, and the script is redundantly guarded. The require of 'spirit/app/script.js' appears twice. Neither is documented.",
         "severity": 0.2,
         "confidence": 0.3,
         "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }"

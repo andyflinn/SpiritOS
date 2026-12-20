@@ -1291,101 +1291,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "d75308285b8a23b421a6e846e4a3b04649988a445ec6e716a9a2974a06b1f32a",
+    "hash": "15f9a852fe14ccbc218b58fbe2c228ed7edd0c0c0ae26ac0835e1eee6ef4297b",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797545366016,
-      "executionTime": 30687,
-      "tokensIn": 18023,
-      "tokensOut": 1398
+      "startTime": 1797722325680,
+      "executionTime": 29716,
+      "tokensIn": 23640,
+      "tokensOut": 1274
     },
     "gaps": [
       {
-        "sentence": "The test never checks that ruleDescription returns a string/description; it is only checked to be a function. The doc does not note this.",
-        "severity": 0.4,
+        "sentence": "Facts list a test 'a value without reason, requires passes, those members being optional' but the test file titles it 'a value without reason passes, that member being optional': title mismatch",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "a value without reason passes, that member being optional"
+      },
+      {
+        "sentence": "Facts list 'a requires its type refuses is refused' but the test file has 'a requires is refused: suite.set takes none since goal/G49.75': title mismatch",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "a requires is refused: suite.set takes none since goal/G49.75"
+      },
+      {
+        "sentence": "Facts list tests (no test sleeps on a fixed timer, leaves nothing new in the run folder, no temp folder, no process left) that are absent from the test file, and the doc does not mention them",
+        "severity": 0.6,
         "confidence": 0.7,
-        "quote": "typeof T.ruleDescription === 'function'"
-      },
-      {
-        "sentence": "ruleDescription is exposed but no test calls it. The doc lists it without any verification.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "ruleDescription: function () { return \"what spirit.app.testicle.suite.set asks for\"; }"
-      },
-      {
-        "sentence": "The error path when the spirit object or checkArgs is not loaded is never provoked by a test and not documented.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "a suiteSetAsk is checked by the spirit object, which is not loaded"
-      },
-      {
-        "sentence": "The tests use a throws helper that accepts any Error, so the refusals could come from a wrong reason; error messages are never verified. This sloppiness is not documented.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return e instanceof Error; }"
-      },
-      {
-        "sentence": "Member type refusals are tested only with the object {\"x\":1}. Specific wrong primitive types (a number as script, a string as success) and the plain-string content rules of fileSelect/word/json are never tested. The doc does not note this.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "throws(with_(\"script\", {\"x\":1}))"
-      },
-      {
-        "sentence": "The facts list tests (no sleep on a timer, leaves nothing in run folder, no temp folder, no process left) that are not in the test file and not in the doc; the facts and test file do not match.",
-        "severity": 0.5,
-        "confidence": 0.6,
         "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The doc claims members are judged by spirit.checkArgs, but no test verifies that delegation. The tests only observe throw/no-throw.",
-        "severity": 0.4,
+        "sentence": "The doc says the test checks 'the optional members left out' (plural), but only reason is optional and the test deletes only reason",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "its members are judged by the one argument check, spirit.checkArgs"
+        "quote": "the optional members left out"
       },
       {
-        "sentence": "Garbage arguments are tested only for null, list, string, number. undefined, boolean, function, and NaN are not covered by tests; this limit is not documented.",
+        "sentence": "Tests are sloppy: they only check that an Error is thrown, never which error or message, so a throw from a missing spirit object would pass as a refusal. This sloppiness is not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return e instanceof Error; } };"
+      },
+      {
+        "sentence": "Garbage arguments are tested only for the object-ness check (null, list, string, number); undefined, functions and NaN are never tried, and members are only tested with {x:1}. Undocumented",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "throws(null) && throws([]) && throws('x') && throws(7)"
       },
       {
-        "sentence": "The doc says the test checks 'each member that some value breaks', but it uses the same object value for each member, and the optional-member claim is tested only by deleting both together, never one at a time.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "[\"reason\",\"requires\"].forEach(function (k) { delete r[k]; });"
-      },
-      {
-        "sentence": "The doc does not describe the tests that facts attribute to the script, such as the no-timer and no-leftover tests.",
+        "sentence": "The script's error branch when spirit or checkArgs is not loaded is never provoked by a test and not documented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "no test sleeps on a fixed timer: every wait ends when what it waits for comes"
+        "quote": "a suiteSetAsk is checked by the spirit object, which is not loaded"
       },
       {
-        "sentence": "The doc does not document the exposed `members` property, which is exposed in the script and tested, although the requirements only mention it indirectly",
+        "sentence": "ruleDescription is exposed but never called by any test for its content, and the doc does not state what it answers",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return \"what spirit.app.testicle.suite.set asks for\"; }"
+      },
+      {
+        "sentence": "The doc does not describe the requires refusal test; it only mentions members it does not name. The requires refusal is claimed without noting the test name",
         "severity": 0.3,
         "confidence": 0.4,
+        "quote": "A `requires` is refused: no one sends it since goal/G49.75"
+      },
+      {
+        "sentence": "The doc claims the type is loaded 'as the node loads it', but the test only loads it via requireScript in node; the browser is not tested though facts say browser:true",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it loads the type as the node loads it"
+      },
+      {
+        "sentence": "The members are only checked as a JSON equality, and the individual member type delegation (fileSelect, word) is tested only with an object value, not with a bad string for script/suite or reason",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "with_(\"script\", {\"x\":1})"
+      },
+      {
+        "sentence": "The doc does not document the exposed `members` item as a property, nor the fault message behaviour of isValid",
+        "severity": 0.3,
+        "confidence": 0.3,
         "quote": "members: MEMBERS,"
       },
       {
-        "sentence": "The spiritOf fallback branch to the global `spirit` is reachable but undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "(typeof spirit !== 'undefined' ? spirit : null)"
-      },
-      {
-        "sentence": "The doc's claim that the type refuses what is no object and defaultValue passes is documented; but the defaultValue content ({script:'',suite:'',success:false}) is not stated or tested for its exact value.",
+        "sentence": "The FULL fixture sets reason to 'word', which may not be a valid word; the 'full value passes' test relies on this and its validity is not documented",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "return {\"script\":\"\",\"suite\":\"\",\"success\":false};"
-      },
-      {
-        "sentence": "The doc says the optional members use '?' types, but never says that the script is also loaded in the browser (window root); the browser path is untested by this suite.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "typeof window !== 'undefined' ? window : globalThis"
+        "confidence": 0.2,
+        "quote": "const FULL = {\"script\":\"\",\"suite\":\"\",\"success\":false,\"reason\":\"word\"};"
       }
     ]
   }

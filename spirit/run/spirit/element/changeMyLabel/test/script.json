@@ -734,101 +734,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "972a6f1973de30581dec3fb67f54dcc19552562675ac83bdde99b9ce5e574f1f",
+    "hash": "e50f03189d55553da64ed595c7a34aa9da843e97d34a0416bf3cec1aa5cf9fbf",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447048390,
-      "executionTime": 32170,
-      "tokensIn": 16114,
-      "tokensOut": 1615
+      "startTime": 1797716802819,
+      "executionTime": 32207,
+      "tokensIn": 16517,
+      "tokensOut": 1763
     },
     "gaps": [
       {
-        "sentence": "Doc says it adds changeMyLabel.create to window.spirit.required; the script only exports via module.exports, and the test checks window.spirit.element",
+        "sentence": "The destroy() function is exposed and documented but never tested, nor is its post-destroy behavior (stop watch, clear host, save no-op)",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "destroy: function () { gone = true; if (stop) stop(); stop = null; host.innerHTML = ''; }"
+      },
+      {
+        "sentence": "Doc says create adds to window.spirit.required; the test and script use window.spirit.element",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "it adds `changeMyLabel.create(host)` to `window.spirit.required`"
       },
       {
-        "sentence": "Doc says fieldInput.attach is called with 'spirit.type.string.label'; the script and test use the full path 'spirit/type/string/label/script.js'",
+        "sentence": "Doc says fieldInput.attach uses 'spirit.type.string.label'; script and test use the path 'spirit/type/string/label/script.js'",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "`fieldInput.attach(input, 'spirit.type.string.label')`"
       },
       {
-        "sentence": "Doc says it draws from spirit.required.spirit.data.node.data.card.watch and node.setName; the script uses ANSWER['spirit/script.js'].client.card and set.name",
+        "sentence": "Doc says the field is drawn from spirit.required.spirit.data.node.data.card.watch; script uses requireScript('spirit/script.js').client.card.watch",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "`spirit.required.spirit.data.node.data.card.watch`"
+        "quote": "draws the field from `spirit.required.spirit.data.node.data.card.watch`"
       },
       {
-        "sentence": "The destroy() method is documented but no test in the suite calls it (only the general browser test does); there is no test for the set() garbage values (null/undefined)",
+        "sentence": "No test calls create or set with garbage arguments (null host, undefined/null/object values to set, null opts)",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "destroy: function () { gone = true; if (stop) stop(); stop = null; host.innerHTML = ''; },"
+        "quote": "set: function (value) { input.value = String(value == null ? '' : value); }"
       },
       {
-        "sentence": "No test calls create or set with garbage arguments (null host, non-string values, undefined opts); the opts parameter is unused and undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function create(host, opts) {\n    var o = opts || {};"
-      },
-      {
-        "sentence": "Dead or redundant code: the fallback `else save()` in the Enter handler, `if (!e || ...)` and the `label()` null fallback are not covered by tests and not documented; the 'typeof form.button.click' branch is never tested false",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (typeof form.button.click === 'function') form.button.click(); else save();"
-      },
-      {
-        "sentence": "Failure paths are not provoked: rejection from the node (thrown exception path), non-200 without an error body ('could not save'), and the label type's isValid message path are barely tested. The empty-name test relies on a world where the label type is real, not a distinct provoked error",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "say(body.error || 'could not save', true); return; }"
-      },
-      {
-        "sentence": "Doc claims the card keeps the stored name; the test only checks it indirectly. Also the 'gone' guard in save, show and the late-attach are never tested, and the destroy stop of the watcher is untested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (gone) return Promise.resolve();"
-      },
-      {
-        "sentence": "Doc says it requires spirit/script.js and no data.js, but the script also requires the label type, fieldInput, and rowForm. The script has redundant duplicate requires (label required twice, spirit/script.js required at top and in keepAnswer), which are undocumented",
+        "sentence": "Doc says node.setName; script calls s['set.name'] (test says spirit.setName / spirit.set.name), an inconsistent name",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
+        "quote": "`node.setName` with the field as typed"
+      },
+      {
+        "sentence": "Script has duplicate, redundant requireScript calls for label and rowForm (dead or redundant code), not marked for removal",
+        "severity": 0.3,
+        "confidence": 0.5,
         "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }"
       },
       {
-        "sentence": "The test 'Save asks spirit.setName' mismatches the doc and script naming (set.name vs setName); the test title doesn't match what is checked",
-        "severity": 0.2,
+        "sentence": "Facts list tests (e.g. 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps...') that are not in the test file; they come from the general harness and the doc does not mention them",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The test that checks the invalid-name refusal only checks that nothing was called and that a message exists, not that the message comes from the label type's isValid; the test is sloppy, and this is undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (w.calls.length === 0 && said.textContent.length > 0) ? true : false;"
+      },
+      {
+        "sentence": "The script's network-failure path (rejected callOutcome handler, 'could not save' fallback) is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "}, function (e) { say((e && e.message) || 'could not save', true); });"
+      },
+      {
+        "sentence": "The script's 'if (gone) return Promise.resolve()' and the 'else save()' fallback in Enter handling are unreachable or untested, and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof form.button.click === 'function') form.button.click(); else save();"
+      },
+      {
+        "sentence": "The test titled 'Save asks spirit.setName' contradicts the script's verb 'set.name'; the doc's 'What its test must try to break' is not fully covered (no test of a too-long or invalid non-empty label)",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "Save asks spirit.setName with the field as typed"
       },
       {
-        "sentence": "Test file has facts-listed tests (run-folder, temp folder, process leftovers) not found in the test file, a mismatch between facts and the test file; also the test 'it adds ...' is ordered differently",
-        "severity": 0.4,
+        "sentence": "The refusal test is weak: it doesn't check the 'could not save' fallback when no error body, or that the card is untouched on refusal",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "it leaves nothing new in the run folder"
+        "quote": "say(body.error || 'could not save', true); return;"
       },
       {
-        "sentence": "The doc does not document the success/error message CSS classes (job-manifest-note / job-start-error), the 'could not save' fallback message, nor that String(body.name) is stored; undocumented reachable behaviour",
-        "severity": 0.3,
+        "sentence": "The doc does not describe the message class switching (job-start-error vs job-manifest-note) or that a refused or saved message clears; the test does not check it",
+        "severity": 0.2,
         "confidence": 0.4,
         "quote": "said.className = isError ? 'job-start-error' : 'job-manifest-note';"
       },
       {
-        "sentence": "Doc says test must try to break an invalid name sent to node, but the test only tries a whitespace-only name; the label limit (byte length) is never tested in the test and the fieldInput is a stub",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "input.value = '   ';"
+        "sentence": "The doc does not mention that the field input's defaultValue is set on card change, or that card.keep stores the name",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "input.defaultValue = name;"
       },
       {
-        "sentence": "The doc does not mention the Enter key preventDefault behaviour; the test passes a stub and does not check that keys other than Enter are ignored",
+        "sentence": "The doc is silent on esc/escapeHtml fallback and the label() null fallback, where validation is skipped if the label type is missing",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!e || e.key !== 'Enter') return;"
+        "confidence": 0.3,
+        "quote": "if (L) { try { L.isValid(input.value); }"
+      },
+      {
+        "sentence": "The spec says 'No counter outside the form' and 'at the label type's byte limit', but no test checks the byte limit or counter in this file; they rest on a mock attach",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "w.attached.some(function (a) { return a.input === input && a.rule === 'spirit/type/string/label/script.js'; })"
       }
     ]
   }

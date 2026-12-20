@@ -844,113 +844,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "4320d432f12efa21847654076b46e2b9b3a899b5b0cdf17f1acc382137ca3c40",
+    "hash": "5a35b89bdff414af4a156b073d2b00db189c805b479d1d98718fcca9d4fdc54b",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797691276511,
-      "executionTime": 32619,
-      "tokensIn": 24210,
-      "tokensOut": 1739
+      "startTime": 1797715801632,
+      "executionTime": 32804,
+      "tokensIn": 24191,
+      "tokensOut": 1743
     },
     "gaps": [
       {
-        "sentence": "Sending lines (Enter sends, line.write, re/quote reply linking, status marks) is not tested; only the placeholder text is checked, so the doc claim of 'working as it does' is unverified.",
-        "severity": 0.7,
+        "sentence": "The spec does not mention sending lines (line.write), Enter-to-send, reply quoting, optimistic marks, or the refused/unsent handling. None of this is tested.",
+        "severity": 0.6,
         "confidence": 0.7,
         "quote": "chAsk('line.write', { to: to, text: text, re: re })"
       },
       {
-        "sentence": "Opening a chat, reading lines (chat.read), paging older lines, and the unanswered/seen marks are untested and undocumented.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "return chAsk('chat.read', { peer: key, before: 0, after: 0 })"
-      },
-      {
-        "sentence": "UI features (fold panes, drag-resizable dividers, plain/bubbles style selector, objects pane placeholder) are reachable but not documented or tested.",
+        "sentence": "Reading older lines on scroll (chat.read, chOlder) and paging via chMore are neither documented nor tested.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "chStyle = CH_STYLES.indexOf(style.value) !== -1 ? style.value : 'plain';"
+        "quote": "function chOlder() {"
       },
       {
-        "sentence": "The doc claims create(container, { open }) but the script's create takes only container and ignores any options; the test passes {}.",
+        "sentence": "The style switch (plain/bubbles), the fold buttons, divider drag-resize and width clamping are undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "function chClampWidth(n, fallback) {"
+      },
+      {
+        "sentence": "Keyboard navigation (ArrowUp/Down/Home/End), click-to-select and quote jumping are undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "function chMove(how) {"
+      },
+      {
+        "sentence": "No test passes garbage arguments to create (null container, non-object options) and no error path is provoked: chat server failure, a read failure and a refused send.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "`spirit.required.spirit.app.chat.element.create(container, { open })`"
-      },
-      {
-        "sentence": "The in-chat search (chat.search, who filter, pick) is only tested via an extracted-function stub of the empty-words case; this sloppy test is not documented, and the feature is absent from the doc.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "new Function('chPeer', 'chAsk', 'chItemsToLines', 'C',"
-      },
-      {
-        "sentence": "Several tests in the test file (search-with-no-words, scratch node comes up, leave-nothing tests) and facts tests (run folder, temp folder, no process) are not listed in the doc.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "the open chat's search with no words still asks the node chat.search for the open peer"
-      },
-      {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind') that do not appear in the test file.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "No test calls create or its functions with garbage arguments (null container, missing options).",
-        "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "window.made = E.create(c, {});"
       },
       {
-        "sentence": "Error paths (chat server not answering, module load failure, read failure message) are never provoked by tests and not documented.",
+        "sentence": "The in-chat search with who filter, dropdown and pick is undocumented. The only test is a partial extract that covers an empty-text search, with no test of the who filter or pick.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "chSay('the chat could not be read: ' + e.message)"
+        "quote": "search: function (body) {"
       },
       {
-        "sentence": "Facts list exposed spirit.app.chat.element.contactLabel, but module.exports = { create: create } only; contactLabel is not documented and is not exported by this script.",
+        "sentence": "Unanswered marks, the new-message count and the seen tracking are undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function chWaiting(key) {"
+      },
+      {
+        "sentence": "Dead code and redundant fallbacks that are never reached, such as '⏳' || '⏳', and the unused 'var S = window.spirit' and the unused 'open' option. The spec says create(container, { open }) but the script ignores the second argument.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function create(container) {"
+      },
+      {
+        "sentence": "Facts list 'spirit.app.chat.element.contactLabel' as exposed, but the script's module.exports has only create. The spec documents only create and never mentions contactLabel.",
         "severity": 0.5,
         "confidence": 0.5,
         "quote": "module.exports = { create: create };"
       },
       {
-        "sentence": "The test for the search slices source text and evaluates it with stubs rather than exercising the mounted element; it is undocumented.",
-        "severity": 0.4,
+        "sentence": "The test file has no tests for 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' or 'no test sleeps on a fixed timer', yet facts list them. The facts and test file do not match.",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "const at = src.indexOf('search: function (body) {');"
+        "quote": "test.run('the page threw nothing', 0.2"
       },
       {
-        "sentence": "Dead code: chStyle/CH_STYLES redundancy, unused variable S in chAsk, unused chSearchRow/chInterfaces fallbacks, and the useless `'⏳' || '⏳'` expressions; also chKeep is defined twice (function hoisting shadows the first), so the data chKeep(peer, lines) is overridden by the stop-version and breaks the caching.",
+        "sentence": "Dead code: chKeep is defined twice, so the later definition silently replaces the first (the data cache keeper), which makes the cache keep calls wrong. chShowCount, CH_OFFERED and chUse are also affected.",
         "severity": 0.7,
         "confidence": 0.5,
         "quote": "function chKeep(stop) {"
       },
       {
-        "sentence": "Dead code: unused var S and `'⏳' || '⏳'` constants, with no doc marking them for removal.",
-        "severity": 0.3,
+        "sentence": "The spec says the box is create(container, { open }), but the test calls E.create(c, {}) and the script takes no options, so the documented 'open' is untrue.",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (l.refused === 'unsent') return '⏳' || '⏳';"
+        "quote": "`spirit.required.spirit.app.chat.element.create(container, { open })`"
       },
       {
-        "sentence": "The doc claim 'node.card through spirit.readyPromise' is not verified by any test.",
-        "severity": 0.3,
+        "sentence": "The test for chat.search extracts source text and runs it through new Function with stubbed chAsk, which is a sloppy test. The sloppiness is not documented.",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "node.card through spirit.readyPromise"
+        "quote": "new Function('chPeer', 'chAsk', 'chItemsToLines', 'C',"
       },
       {
-        "sentence": "The test checks only that a spirit.element.search.contact namespace exists and that more than 10 nodes were drawn, a weak check for 'draws its contacts pane'.",
+        "sentence": "The tests only check for the placeholder string and the number of elements (>10), a weak check of the contacts pane being drawn. Presence only is verified, not behaviour.",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": "document.querySelectorAll(\"#box *\").length > 10"
       },
       {
-        "sentence": "The doc claims the destroy empties the container and the test only checks children count, while destroy's unsubscribing of watchers is not tested; the test also checks 'the page threw nothing' only via the error event.",
+        "sentence": "The spec claim that the page 'throws nothing' is verified only by a window error listener, which misses rejected promises. The script swallows many errors silently with empty catches.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "window.addEventListener(\"error\", function () { window.pageErrors.push(true); });"
+        "quote": "}, function () {  });"
+      },
+      {
+        "sentence": "The spec says node.card comes through spirit.readyPromise, but no test verifies it. chSelf is loaded from card and used for the reply writer, undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "chSelf = String((b && (b.publicKey || (b.card && b.card.publicKey))) || '');"
+      },
+      {
+        "sentence": "The spec says it is tested by a test reading the 'code' from disc and the test 'it draws its contacts pane' only checks a global.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "!!(spirit.element && spirit.element.search && spirit.element.search.contact)"
       }
     ]
   }

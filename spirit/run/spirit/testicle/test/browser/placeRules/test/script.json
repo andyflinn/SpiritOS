@@ -435,107 +435,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "a4c45b1a18557086eed192ded619c3ea18e3c0400e098d6755626d6d9036be56",
+    "hash": "fff03076f6b7ae20879693bd80633b95fc595072229fd75ac672c217ceab1b88",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660866268,
-      "executionTime": 29795,
-      "tokensIn": 11513,
-      "tokensOut": 1512
+      "startTime": 1797721987070,
+      "executionTime": 28317,
+      "tokensIn": 11946,
+      "tokensOut": 1382
     },
     "gaps": [
       {
-        "sentence": "Element-script rule ('every element script's module.exports, a factory with a create...') is in the script but neither spec nor the planted-script tests cover it; its verdict is never checked and it is not in NEEDS",
-        "severity": 0.7,
+        "sentence": "The script's fourth test (every element script's module.exports is a factory with a create, standing on the spirit object) is never exercised by the test file and is not in the spec; ELEMENT_PLACE, isElementScript and the noFactory logic are untested and undocumented",
+        "severity": 0.6,
         "confidence": 0.7,
         "quote": "every element script\\'s module.exports, a factory with a create, stands on the spirit object under its own path"
       },
       {
-        "sentence": "Dead code: appliesTo/pageScript, SERVABLE, listed and nodeOnly are unused or unreferenced, not marked for removal; pageScript and listed never called",
+        "sentence": "The spec says handed no node it is red, but no test provokes a missing node or missing base; the `!n || !n.base` return false branch is never exercised",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "function pageScript(file) {"
-      },
-      {
-        "sentence": "Unused helper 'listed' is dead code",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "function listed(bad) { return !bad.length; }"
-      },
-      {
-        "sentence": "Spec says handed no node it is red; the test never exercises the missing-node case (tools.node absent, or node without base)",
-        "severity": 0.6,
-        "confidence": 0.6,
         "quote": "if (!n || !n.base) return false;"
       },
       {
-        "sentence": "Spec does not document that pages are split across 4 parallel Chrome pages (PAGES=4) nor the page cleanup; not tested",
+        "sentence": "The spec does not mention that the script loads scripts on several parallel pages (PAGES = 4), that it needs Chrome, or that it returns false when Chrome is missing; the failure paths (no chrome, page error) are untested",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "const PAGES = 4;"
       },
       {
-        "sentence": "LACKS_NODE handling: scripts that fail on a page for node-only reasons are silently skipped (nodeOnly) and counted as nothing; undocumented and untested, a script erroring is hidden",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "if (r.err) { if (LACKS_NODE.test(String(r.why || ''))) E.nodeOnly.push(f); continue; }"
-      },
-      {
-        "sentence": "FACE_SCRIPTS exemption (scripts listed in spirit/script.js FACE are not required to be placed) is undocumented and untested",
-        "severity": 0.6,
+        "sentence": "The node-only classification (LACKS_NODE) and the FACE_SCRIPTS exemption are undocumented and untested: scripts that fail on a page for lacking node are silently skipped, and a face script that is not placed is not flagged",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "if (!r.placed && FACE_SCRIPTS.indexOf(f) === -1) E.pageBad.push(f);"
       },
       {
-        "sentence": "The check 'there are product scripts to require... > 100' is undocumented and untested; the test plants one script so it would fail, and the test never runs it for its verdict",
-        "severity": 0.5,
+        "sentence": "The module claims it is the part of the old -browser runner and mentions a runner at spirit/testicle/run/browser/script.js, which the doc does not link to the test; also the doc says a git run lists them, but pageScript, a helper that is never used, is dead code that is not marked for removal",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function pageScript(file) {"
+      },
+      {
+        "sentence": "The unused helpers are dead code not marked for removal: listed, pageScript, and the SERVERS/ SERVABLE usage in pageScript only",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "function listed(bad) { return !bad.length; }"
+      },
+      {
+        "sentence": "The test 'there are product scripts to require' (more than 100 scripts) is not verified by the test file or covered by the spec; the threshold is arbitrary and is not tested",
+        "severity": 0.3,
         "confidence": 0.5,
         "quote": "return E.req.length > 100 || false;"
       },
       {
-        "sentence": "Spec says servers turned on, but test never verifies the server activation (spirit.app.agent) call; fetch errors are swallowed",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "call: 'spirit.app.active', args: { key: id, active: true } }) }).then(null, function () {  });"
-      },
-      {
-        "sentence": "Test 'given no file, it starts no runner' only checks nothing started; runner path is not used by script at all, so the test is weak/sloppy, and it ignores body errors",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "try { for (const body of kept) { try { await body(); } catch (e) {  } } }"
-      },
-      {
-        "sentence": "No garbage-argument tests: appliesTo and checks are never called with non-string or undefined/odd arguments (e.g. appliesTo(null), checks with a script path)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "function checks(scriptPath, tools) {\n  if (scriptPath) return;"
-      },
-      {
-        "sentence": "Spec says checks returns nothing when handed a script path; the test never calls checks with a file to verify it registers no test",
+        "sentence": "The test's V.keeps and V.breaks verdicts require NEEDS tests but verify only the page-load and rule tests; the element rule is not planted. No garbage arguments are tested: appliesTo is only called with '' and one path, and checks is never called with a truthy scriptPath (the early-return branch is untested)",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "if (scriptPath) return;"
       },
       {
-        "sentence": "Test verdict swallows errors to null and Chrome absence (findChrome false) is not tested; spec silent about Chrome requirement",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const chrome = findChrome();\n    if (!chrome) return false;"
-      },
-      {
-        "sentence": "Spec does not document generic tests facts list (leaves nothing in run folder, no temp folder/process left, no fixed-timer sleeps) that the test file does not contain",
+        "sentence": "The spec does not document that the first test turns the node's debug flag on or calls tools.before with the run folder; the spec's 'handed none, it is red' is not checked by any test; the stand-in node test only checks that spirit.app.agent is turned on",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "it leaves nothing new in the run folder"
+        "quote": "if (typeof tools.before === 'function' && E.node.run) await tools.before(E.node.run);"
       },
       {
-        "sentence": "Spec's reference 'old -browser runner' and the forbids empty array are not documented/tested beyond Array.isArray",
-        "severity": 0.2,
+        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder' and 'it leaves no temp folder behind', which neither the spec nor the test file mentions; the spec does not name the general tests, and the stand-in test is not documented in the spec",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "handed a node by its base alone, it turns on the servers it needs on that node"
+      },
+      {
+        "sentence": "The spec claims it 'starts no node', but the test calls providedNode({}) to start a node, and providedPage in the script starts Chrome browsers; this is not mentioned in the spec",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "const FORBIDS_NAMES = [];"
+        "quote": "HANDED = await SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').providedNode({});"
       }
     ]
   }

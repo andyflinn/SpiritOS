@@ -654,107 +654,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "f29d85368de519f567c3910d7183e287ce536cd2dd3fe2c9c12bc2de8050fe80",
+    "hash": "d1978273fac89428afcfb145f0bdbde058eced7ebce0cd992077f94e72274ece",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447709708,
-      "executionTime": 30263,
-      "tokensIn": 11081,
-      "tokensOut": 1484
+      "startTime": 1797717269112,
+      "executionTime": 30399,
+      "tokensIn": 11450,
+      "tokensOut": 1675
     },
     "gaps": [
       {
-        "sentence": "Doc says it loads at spirit.required.spirit.element.monitor.job.running, but the test checks window.spirit.element.monitor.job.running; the doc path mismatches the test and facts' exposed name.",
+        "sentence": "The mode option handed on to the value tile is documented but no test passes a mode and checks it arrives.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "places itself at `spirit.required.spirit.element.monitor.job.running`"
+        "quote": "`mode` is handed on to the value tile."
       },
       {
-        "sentence": "Doc claims 'mode is handed on' and 'tile mode', but the test only checks the default mode (no mode passed); passing another mode is never tested.",
+        "sentence": "The placeholder '–' shown when the spirit job has no stats yet is not documented and no test checks it.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "window.__subject.create(d)"
+        "quote": "tile.set(d ? valueOf(d) : '–');"
       },
       {
-        "sentence": "The doc does not mention the placeholder '–' shown while stats are missing; the test never checks it.",
+        "sentence": "The value test only compares the displayed value to the same formula copied from the script (EXPECTED) with a digit-shape check. It never plants stats such as 0, 3 or missing byStatus, so it is sloppily tested and this is not documented.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "const EXPECTED = \"String(((d.jobs || {}).byStatus || {}).running || 0)\";"
+      },
+      {
+        "sentence": "The redraw test only checks that some DOM mutation occurred, not that the value is unchanged. The doc claims 'its stats unchanged', which is never verified.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "tile.set(d ? valueOf(d) : '–')"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments (null container, bad options, non-string mode).",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function create(container, options) {"
-      },
-      {
-        "sentence": "The script's fallback of 0 when byStatus or running is missing is untested and undocumented; the test only compares against the same expression, so the check is sloppy and circular.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "String(((d.jobs || {}).byStatus || {}).running || 0)"
-      },
-      {
-        "sentence": "The value test recomputes EXPECTED with the script's own expression and only checks /^\\d+$/, so it never verifies a known count; this sloppiness is not documented.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "const SHAPE = /^\\d+$/;"
-      },
-      {
-        "sentence": "The redraw test only counts DOM mutations and does not show the value stays unchanged, though the doc claims 'its stats unchanged'; it does not verify the value.",
-        "severity": 0.4,
-        "confidence": 0.5,
         "quote": "return n > 0 ? \"redrew\" : \"still\";"
       },
       {
-        "sentence": "The doc lists none of the generic tests (leaves nothing in run folder, no temp folder, no process behind) or the general browser tests that cover this script; they appear in the facts but not in the doc.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "Its test is `./script.js`"
+        "sentence": "No test calls create with garbage arguments (null container, non-object options, a non-string mode), and the script does not validate them. This is not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(container, options) {\n    var o = options || {};"
       },
       {
-        "sentence": "The facts list tests ('it leaves no temp folder behind', 'it leaves no process behind', 'it leaves nothing new in the run folder') that are not in the test file, a mismatch between facts and test.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "test.run('destroyed, it leaves its container empty"
+        "sentence": "The destroy test checks only that the container is empty. It does not check that a later row change draws nothing, since the container is empty either way, and it does not verify that the watch is released.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "return html === '' ? true : false;"
       },
       {
-        "sentence": "Error paths are never provoked: the jobs() null return when the job client is missing, the paint failure when job('spirit') is absent, and the module load rejection are not tested or documented.",
+        "sentence": "Doc claims 'tile mode' while the script passes o.mode through, defaulting to whatever the value tile chooses. The test checks mode === 'tile' only for the default; passing another mode is untested.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "function jobs() { var b = ANSWER['spirit/job/script.js']; return (b && b.client) || null; }"
+        "quote": "mode: o.mode"
       },
       {
-        "sentence": "Destroy before the parts promise resolves (the gone flag) is untested and undocumented; destroying twice is also untested.",
+        "sentence": "Destroying before the parts promise resolves (the gone flag) is a reachable path that is neither tested nor documented. Neither is calling destroy twice.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "parts.then(function () {\n      if (gone) return;"
       },
       {
-        "sentence": "The script has a preamble that preloads scripts and swallows errors, and the doc does not mention it; the silent catch hides failures.",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "The doc does not mention the tests the facts list for this script: no fixed timer sleeps, no leftover in the run folder, no temp folder, no process left behind. It also omits the general tests that cover it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its test is `./script.js`: a real Chrome on a scratch node's face page"
+      },
+      {
+        "sentence": "The facts list 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind' as unique tests, but the test file shows none of them. The test file and the facts do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "test.run('destroyed, it leaves its container empty, and a change of the row draws nothing'"
+      },
+      {
+        "sentence": "Script code at the top level eagerly prefetches the required scripts with the error swallowed (catch(function () {})). This is undocumented and untested, and it duplicates the require in the IIFE.",
+        "severity": 0.35,
+        "confidence": 0.45,
         "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
       },
       {
-        "sentence": "After destroy the test only checks that the container is empty; it never checks that the watch subscription is released, so 'a later change draws nothing' is weakly verified.",
+        "sentence": "Doc says it is placed at spirit.required.spirit.element.monitor.job.running, but the test and script use window.spirit.element.monitor.job.running; the namespace path in the doc does not match the test.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "var m = window.spirit.element.monitor.job; return !!(m && m.running && typeof m.running.create === \"function\")"
+      },
+      {
+        "sentence": "The doc's requirement list does not cover the first test, 'a scratch node comes up with a Chrome page', which is setup, nor the test that fixes the require order. The test of the jobs branch's interface only checks that the require was asked, not that it came before use.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return window.__box.innerHTML; })()"
+        "quote": "It requires the jobs branch's interface, `spirit/job/script.js`, and the value tile"
       },
       {
-        "sentence": "The doc says 'six variants' and claims the stats come from the spirit job; this is not verified by the test for the other variants.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "holds six variants of the value tile"
+        "sentence": "jobs() can return null if the client is absent, and paint() would then throw. The doc does not mention this and no test provokes it.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "var job = jobs().job('spirit');"
       },
       {
-        "sentence": "The unused `Promise.resolve(window.spirit.readyPromise)` part and the unused `S` variable are dead code and are not marked for removal.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "var S = window.spirit = window.spirit || {};"
+        "sentence": "The doc says the value is worked out from the stats on the spirit job's row, but the script reads job.data.stats.jobs.byStatus.running and shows 0 when it is missing. This fallback is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function valueOf(d) { return String(((d.jobs || {}).byStatus || {}).running || 0); }"
       }
     ]
   }

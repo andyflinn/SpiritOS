@@ -843,95 +843,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "177d5c026e8ddd98f0fcb8f8441c6beee539bdcf2658c5ffc5efcfaa18fe81e9",
+    "hash": "74b2e0908f274f61589619343bad95efc9fa986ee0cbd10c6baf087a8170ea39",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797449129688,
-      "executionTime": 44525,
-      "tokensIn": 16467,
-      "tokensOut": 3249
+      "startTime": 1797718288996,
+      "executionTime": 33382,
+      "tokensIn": 17127,
+      "tokensOut": 1886
     },
     "gaps": [
       {
-        "sentence": "The test requires the search reply body to carry ok === true, but the script answers body { items, more } with no ok. The test and script disagree, and the doc does not say a reply carries ok.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "got.body.ok === true  /  return { status: 200, body: { items: (got && got.items) || [], more: !!(got && got.more) } };"
-      },
-      {
-        "sentence": "The undocumented option opts.empty (default 'No bundle matches.') is reachable through create and is neither documented nor tested.",
+        "sentence": "Doc does not mention opts.empty and its default 'No bundle matches.', which is handed on; no test checks it",
         "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "empty: o.empty || 'No bundle matches.',"
       },
       {
-        "sentence": "No test calls create with garbage arguments: null or undefined host, non-object opts, a non-string owner, a non-array columns, or unknown column names. The script silently drops unknown columns and ignores a non-string owner, and the doc says nothing about this.",
+        "sentence": "Script requires the same scripts redundantly (three times each) and has three overlapping requireScript guard blocks; redundant, effectively dead code, not documented or marked for removal",
         "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (window.spirit.requireScript) ['spirit/element/search/script.js', 'spirit/element/search/bundle/row/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
+      },
+      {
+        "sentence": "No test calls create or search with garbage arguments (null host, non-string owner, non-array columns, unknown column names, non-function pick); behavior undocumented",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "var owner = typeof o.owner === 'string' && o.owner ? o.owner : '';"
+      },
+      {
+        "sentence": "Unknown column names are silently filtered out and an empty/invalid columns array falls back to the defaults; neither is documented nor tested",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "columns: names.map(function (n) { return COLUMNS[n]; }).filter(Boolean)"
       },
       {
-        "sentence": "The 'not editable by default' and 'editable handed to no row' tests are vacuous. The script calls the row element's create(row) with no options, and the stub always returns opts || {}, so editable can never be set. The doc does not note this weak check.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "return ANSWER['spirit/element/search/bundle/row/script.js'].create(row);  /  !el.opts.editable"
-      },
-      {
-        "sentence": "Facts list tests (nothing new in the run folder, no temp folder, no process left behind) that are not in the test file, and the doc does not mention them. The facts and the test file do not match.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "\"it leaves nothing new in the run folder\" / \"it leaves no temp folder behind\" / \"it leaves no process behind\""
-      },
-      {
-        "sentence": "The script has redundant and dead code that the doc does not mark for removal. The search and row scripts are required three times, the forEach line repeats keepAnswer, 'var list = null' is overwritten, and the 'key' parameter and the 'when: false' filter field are unused.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (window.spirit.requireScript) ['spirit/element/search/script.js', 'spirit/element/search/bundle/row/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
-      },
-      {
-        "sentence": "Error paths are not provoked or documented. A rejected bundle search has no catch, and BUNDLES() throws a TypeError if create runs before the asynchronous ANSWER is filled.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "function BUNDLES() { return ANSWER['spirit/bundle/script.js'].client; }"
-      },
-      {
-        "sentence": "The owner filter treats a row with no owner as owned by 'node'. This behaviour is undocumented, and the test rows always carry an owner, so it is untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "(r.owner || 'node') === owner ? 1 : 0"
-      },
-      {
-        "sentence": "destroy() empties host.innerHTML, but the doc says only that destroy reaches the search element, and no test checks that the host is cleared.",
+        "sentence": "The default placeholder 'choose a bundle…' is undocumented and the test only passes an explicit placeholder, so the default is untested",
         "severity": 0.3,
-        "confidence": 0.5,
+        "confidence": 0.6,
+        "quote": "placeholder: o.placeholder || 'choose a bundle…'"
+      },
+      {
+        "sentence": "The returned object's destroy clears host.innerHTML, and destroy is guarded for a null list; neither is documented or tested (the test host is a plain object and the search is stubbed)",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "destroy: function () { if (list) list.destroy(); host.innerHTML = ''; }"
       },
       {
-        "sentence": "The doc claims the data is kept current by the node's stream, and that no number appears in a row, key or pick. The test checks only data.path and rows being a function, and does not check these claims.",
+        "sentence": "The owner filter is dead/unreachable logic: `when` always returns false and its behavior is not documented; the spec says only 'offers that owner's alone'. The default owner 'node' for rows without owner is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "filters: owner ? [{ name: 'owner', when: function () { return false; }, test: function (r) { return r && (r.owner || 'node') === owner ? 1 : 0; } }] : []"
+      },
+      {
+        "sentence": "The doc says opts.pick is handed on, but the script wraps it and silently ignores a non-function pick; the wrapper is untested with a missing pick",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); }"
+      },
+      {
+        "sentence": "The search waits on spirit.readyPromise and re-requires the bundle branch; this is undocumented. The test stubs the readyPromise as resolved, so rejection/failure of search is never tested.",
         "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/bundle/script.js'); })"
+      },
+      {
+        "sentence": "The test file contains tests listed in facts that do not appear in the test file (leaves nothing in run folder, no temp folder, no process, no fixed timer sleep); the doc does not mention these generic tests",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc claims 'Columns or editing handed to a dropdown that did not ask for them' is to be broken, but no test checks columns/editing for a dropdown that did not ask",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Columns or editing handed to a dropdown that did not ask for them."
+      },
+      {
+        "sentence": "The doc claims 'A number anywhere in a row, a key or a pick' is tried, but no test checks that no numbers appear in rows or keys beyond one label example",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "A number anywhere in a row, a key or a pick."
+      },
+      {
+        "sentence": "Test 'its search answers as a reply' and others are checked against a stub of the search element and the bundle branch; the real element is never exercised, so the integration is sloppily tested and this is not documented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "STANDS = { 'spirit/element/search/script.js': function (E) { E.search = Object.assign(E.search || {}, { create: function (host, o) {"
+      },
+      {
+        "sentence": "The doc claims the list shows 'the same rows' as every other list on the page via the stream, but the test only checks the data handle's path, not that updates reach it",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "kept current by the node's stream, so every list of bundles on a page shows the same rows"
       },
       {
-        "sentence": "The doc says columns and editing must not reach a dropdown that did not ask for them, but no test covers that. The columns test uses a pane, and the dropdown test never checks that columns are absent.",
+        "sentence": "The `args` function drops everything but text; the doc does not say args maps text to {text}, and `more` is coerced with !!, with items defaulting to [] (undocumented beyond an empty answer)",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "args: function (text) { return { text: text }; },"
+      },
+      {
+        "sentence": "The doc states the module is a 'test of what to break: a part counted on that the list did not load itself', but the test stubs requireScript with a standIn that returns {} for any path, hiding missing loads",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "Columns or editing handed to a dropdown that did not ask for them."
-      },
-      {
-        "sentence": "A wrapper for opts.pick is defined that silently ignores a non-function pick. The doc and tests do not cover that case, and the pick test calls the wrapper through a stub only.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); },"
-      },
-      {
-        "sentence": "The doc says the list answers { list, refresh(), destroy() } and that an empty owner means every bundle. An empty-string owner is not tested, and an owner filter that always applies via 'when: false' is undocumented.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "var owner = typeof o.owner === 'string' && o.owner ? o.owner : '';"
+        "quote": "return v && (typeof v === 'object' || typeof v === 'function') ? v : {};"
       }
     ]
   }

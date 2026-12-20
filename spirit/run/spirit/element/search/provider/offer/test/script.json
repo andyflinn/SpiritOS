@@ -786,101 +786,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "2558f22edace4ee2d3994b3e5b912221ed49117e511e6d7da7f6f0264a80a94a",
+    "hash": "5971c79b094f53565e3f072277b343919b41ea1f109c264fc376f08c87d3efcd",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797450788295,
-      "executionTime": 38969,
-      "tokensIn": 11392,
-      "tokensOut": 2590
+      "startTime": 1797719690847,
+      "executionTime": 30529,
+      "tokensIn": 13003,
+      "tokensOut": 1358
     },
     "gaps": [
       {
-        "sentence": "The pane face is a reachable branch of the script. The doc only says 'with no face it is a dropdown', and no test mounts face 'pane'.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "var isPane = o.face === 'pane'; ... 'provider-selector-face-pane fill'"
-      },
-      {
-        "sentence": "root.refresh is exposed on the returned root. It is neither documented nor tested.",
+        "sentence": "root.refresh is exposed but neither documented nor tested.",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "root.refresh = function () { if (made && made.refresh) made.refresh(); };"
       },
       {
-        "sentence": "The doc says ofApi and provider narrow what is offered. The test only exercises provider. ofApi is never shown to narrow, for example by mounting with a different api.",
+        "sentence": "The pane face is implemented in the script (face 'pane', class 'fill') but never tested and not documented; the doc only mentions the dropdown default.",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "await mount('b', { ofApi: API, provider: W.beta });"
+        "quote": "var isPane = o.face === 'pane';"
       },
       {
-        "sentence": "The spec's 'a pick that hands no id' is never tested. The fallback from row.id to key, and a null row, are not exercised. The doc does not mention the fallback.",
-        "severity": 0.5,
+        "sentence": "The pick callback is passed to the list and is not documented. A pick with a row lacking an id falls back to the key, and an empty value for a null row; neither is tested, although the doc says to try 'a pick that hands no id'.",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "root.value = row ? String((row.id || key) || '') : '';"
       },
       {
-        "sentence": "No test passes garbage arguments, such as no options, a null container or non-object options. The doc says nothing about them.",
+        "sentence": "No test passes garbage arguments: create with a null container, or with undefined or non-object options, would throw on container.appendChild(root).",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "create: function (container, options) { var root = createSelector(options); container.appendChild(root); return root; }"
       },
       {
-        "sentence": "The destroy test is sloppy. It checks only that the box has no children. It does not test destroy before the list has loaded (the 'gone' race), double destroy, or release of the list's resources.",
+        "sentence": "The doc says a pick that hands no id must be tried; no test picks a row without an id or the key fallback.",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.5,
+        "quote": "a pick that hands no id"
+      },
+      {
+        "sentence": "destroy is tested only for the container emptying. The 'gone' flag (destroy before the list script loads) and the made.destroy path are not tested, and a late-loading race is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!gone) made = window.spirit.requireScript("
+      },
+      {
+        "sentence": "The 'ofApi' narrowing is only tested via provider; the ofApi filter is never shown to exclude a pairing from another api. The doc risk 'a pairing offered outside the mounter's filter' is only partly tested. The provider test passes on '(no pairings)', which could be an empty-list result for other reasons.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "await mount('b', { ofApi: API, provider: W.beta });"
+      },
+      {
+        "sentence": "The doc's 'a root left behind' claim is only weakly tested; the destroy test checks m.box.children.length===0 on a mount that may not have loaded its list, and it does not check that the list's own subscriptions go away.",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "m.made.destroy(); return m.box.children.length === 0;"
       },
       {
-        "sentence": "The provider-narrowing test is weak. Only one pairing exists, so it cannot show that a pairing of another provider is excluded while a matching one is still offered. It also asserts the '(no pairings)' text, which the doc never mentions.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "return (!!none && (await text('b')).indexOf('zpairone') === -1) || false;"
-      },
-      {
-        "sentence": "The caller's own pick option is silently overridden by the selector's pick. This is undocumented, and the test's own pick collector (m.picked) is never asserted.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "The doc does not mention that the root is overflow hidden, has class names and is dispatched a bubbling change event; it also does not say that the options are forwarded to the list (Object.assign) and that face is overridden.",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "Object.assign({}, o, { face: isPane ? 'pane' : 'dropdown', pick: pick })"
       },
       {
-        "sentence": "Error paths are unprovoked and undocumented. A failing list script load is swallowed, which leaves an empty root. A rejection in then() would throw a TypeError on the missing ANSWER entry.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "function () {  }); else ANSWER[p] = a;"
-      },
-      {
-        "sentence": "The doc lists no tests. The setup test and the placeholder behaviour ('zpick') are undocumented. Neither is the 'root.style.overflow = hidden' detail.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "await mount('a', { ofApi: API, placeholder: 'zpick' });"
-      },
-      {
-        "sentence": "The tests depend on each other's state. The pick and destroy tests reuse mount 'a' from an earlier test. This is undocumented.",
+        "sentence": "The script requires the list script twice; the redundant second require is a sloppiness. No error handling for a failed load (no catch), and this is untested and undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "await open('a');\n  await press('a', 'zpairone');"
+        "quote": "Promise.resolve(window.spirit.requireScript('spirit/element/search/provider/offer/list/script.js')).then(function () {"
       },
       {
-        "sentence": "The facts list tests that the test file does not contain, such as the leaves-nothing tests. There is also a mismatch in the required modules: the script itself requires only the list script, while facts list many others.",
-        "severity": 0.3,
+        "sentence": "The pick test is sloppy: the change count is asserted to be exactly 1 only after waiting for >=1, so a second change may arrive later; two changes per pick is not truly provoked.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "\"it leaves no process behind\""
+        "quote": "got[2] === 1"
       },
       {
-        "sentence": "The keepAnswer/ANSWER cache has a branch for a synchronous result that is likely dead. Promise.resolve wraps the result anyway. The doc does not mark it for removal.",
-        "severity": 0.25,
-        "confidence": 0.3,
-        "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }"
-      },
-      {
-        "sentence": "The spec says to try breaking 'two changes for one pick'. The test counts only changes whose target is made. It does not detect changes bubbling from the inner list or a second pick.",
+        "sentence": "The doc says value is empty and row none with no face, but the test checks only the dropdown class and the initial state; the 'no face' default is tested only by omission. Test titles in the facts that are not in the test file (run folder, temp folder, process, no fixed timer) are not in the doc and not in the test file.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "if (e.target === m.made) m.changes += 1;"
+        "quote": "it leaves no temp folder behind"
       }
     ]
   }

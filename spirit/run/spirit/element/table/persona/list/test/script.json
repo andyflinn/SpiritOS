@@ -708,83 +708,41 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "16f0f6cea9c8e81ccb143d9c4893554c02f3b13826801d269b4a231f66dfe489",
+    "hash": "36c32c1bb4f11adb9961c19547a46f6df3720f5a9afb750989e22fa22ca940bb",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451674090,
-      "executionTime": 29163,
-      "tokensIn": 10973,
-      "tokensOut": 1169
+      "startTime": 1797720317423,
+      "executionTime": 25042,
+      "tokensIn": 11634,
+      "tokensOut": 475
     },
     "gaps": [
       {
-        "sentence": "Doc claims the element stands at `spirit.required.spirit.element.table.persona.list`, but the test and script place it at spirit.element.table.persona.list",
+        "sentence": "The doc says the page place is `spirit.required.spirit.element.table.persona.list`, but the test and script use `spirit.element.table.persona.list`",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "there is no `spirit.required.spirit.element.table.persona.list`"
       },
       {
-        "sentence": "The script's first line requires 'spirit/app/agent/script.js', unrelated to persona list; a reachable load that is neither tested nor documented (likely stray code)",
-        "severity": 0.6,
+        "sentence": "The script's first line eagerly requires 'spirit/app/agent/script.js' as a side effect, which the doc does not mention and no test covers",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "['spirit/app/agent/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
       },
       {
-        "sentence": "No test calls create or the row callback with garbage arguments (null container, undefined detail, non-string id, missing added)",
+        "sentence": "No test calls create or its methods with garbage arguments (missing container, missing detail, non-object), and the doc does not mention this",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "E.t.o.row(b, 'ID7', true)"
+        "quote": "E.table.create(E.box, detail)"
       },
       {
-        "sentence": "The doc does not document the unrelated pre-load of the agent script or that its failure is swallowed",
+        "sentence": "The script swallows no load error: the Promise.all has no catch, so a failing require leaves an unhandled rejection and no table. This is untested and undocumented",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": ".catch(function () {})"
-      },
-      {
-        "sentence": "Rejected loading of the shared element or row editor is silently swallowed in keepAnswer; no test provokes the error path and the doc is silent",
-        "severity": 0.6,
-        "confidence": 0.5,
-        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  })"
-      },
-      {
-        "sentence": "Doc's 'must try to break' items are not tested: no check that the table is made for 'persona' and not another table beyond equality, row opened in another editor is not tried, and no test checks that the table is not made after destroy when destroy happens after load",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "a table made after its destroy"
-      },
-      {
-        "sentence": "The 'before parts loaded' test is sloppy: it only checks that no table was created and refresh didn't throw; it does not verify the destroy path after loading or that refresh after load works. The test also swallows the ROW load error with an empty catch",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "try { PAGE_LOAD.runAsPage(path.join(RUN, ROW)); } catch (e) {  }"
-      },
-      {
-        "sentence": "The test for the row editor's place only checks it has create, loaded by the test itself rather than by the script, so it's weakly verified and undocumented as sloppy",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "the row editor keeps its own place beside it, at spirit.element.table.persona.row"
-      },
-      {
-        "sentence": "Doc says nothing of the three generic tests (no leftover run folder, temp folder, process) listed in facts; and the doc does not mention that the test file's tests of the first test (stand-in world) are mere setup",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Doc says the shared element 'keeps what they were handed' and loaded in node, yet facts say browser true, node false; mismatch of the stated environment",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "It runs in node\non a window of its own"
-      },
-      {
-        "sentence": "destroy after destroy, refresh after destroy, and repeated destroy are reachable but untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "destroy: function () { gone = true; if (made) made.destroy(); }"
+        "quote": "Promise.all([window.spirit.requireScript('spirit/element/table/list/script.js'), window.spirit.requireScript('spirit/element/table/persona/row/script.js')]).then(function () {"
       }
     ]
   }

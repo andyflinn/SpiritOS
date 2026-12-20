@@ -716,113 +716,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "e8c7a86f1e4f7760ce3c1bfe22ebba4036bed54b8c3f2eff0f818e049ea20fa8",
+    "hash": "72b402dbcf6389fbb08b91f62eb962b62f73ff3e1de0e03bc71c04fa616102c8",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797546006669,
-      "executionTime": 51818,
-      "tokensIn": 11149,
-      "tokensOut": 2455
+      "startTime": 1797722417856,
+      "executionTime": 29512,
+      "tokensIn": 11243,
+      "tokensOut": 1497
     },
     "gaps": [
       {
-        "sentence": "The exported constant MAX_BYTES is never documented and no test checks it.",
-        "severity": 0.6,
-        "confidence": 0.9,
+        "sentence": "MAX_BYTES (60) is exposed by the script but neither documented nor tested",
+        "severity": 0.5,
+        "confidence": 0.8,
         "quote": "MAX_BYTES: 60,"
       },
       {
-        "sentence": "isValid throws when spirit.type.string.ID is not loaded yet, for example while the promise from requireScript is still pending. This error is undocumented and no test provokes it.",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "no('a new ID needs spirit.type.string.ID, not loaded yet')"
-      },
-      {
-        "sentence": "Facts lists four tests that are absent from the test file: run folder, fixed timer, temp folder and process. This is a mismatch between facts and the test file.",
+        "sentence": "defaultValue is exposed but not documented in the doc and not tested by this test file (only by general typeRules)",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
+        "confidence": 0.7,
+        "quote": "defaultValue: function () { var I = id(); return I ? I.defaultValue() : 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '='; }"
       },
       {
-        "sentence": "The asynchronous loading of the ID type is undocumented and untested. A rejected promise is silently swallowed, which leaves IDNew permanently unusable.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "askedIDT.then(function (m) { IDT = m; }, function () {  })"
-      },
-      {
-        "sentence": "defaultValue has a hard-coded fallback key, used when ID is missing. The doc does not mention it and no unique test covers it.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "return I ? I.defaultValue() : 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '='"
-      },
-      {
-        "sentence": "The ruleDescription wording and its fallback text ('a public key') are undocumented. Its own test never checks it; only the general typeRules length/ownership checks touch it.",
+        "sentence": "ruleDescription is exposed but not documented and not tested in the own test file",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "return 'a new ID: ' + (I ? I.ruleDescription() : 'a public key') + ', or a well-formed key nobody here knows yet'"
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { var I = id(); return 'a new ID: '"
       },
       {
-        "sentence": "Test 3 depends on state set by test 2 (the fresh key) and silently fails if relayAuth breaks. This coupling, and the dependency on spirit/relayAuth, is undocumented.",
+        "sentence": "The error 'a new ID needs spirit.type.string.ID, not loaded yet' is never provoked by a test and not documented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (!I) no('a new ID needs spirit.type.string.ID, not loaded yet');"
+      },
+      {
+        "sentence": "The fallback to the hardcoded default key when ID type is not loaded is undocumented and untested",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "if (!T || !fresh) return false;"
-      },
-      {
-        "sentence": "defaultValue and ruleDescription are exposed functions with no doc line of their own and no unique test.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "\"spirit.type.string.IDNew.defaultValue\""
-      },
-      {
-        "sentence": "The catch path in isValid is the only code that makes IDNew differ from ID: a string matching I.FORM is accepted after ID throws. The doc does not describe this mechanism, and no test proves this path runs, because the fresh key may already pass I.isValid directly.",
-        "severity": 0.8,
-        "confidence": 0.7,
-        "quote": "if (typeof v === 'string' && I.FORM && I.FORM.test(v)) return true;"
-      },
-      {
-        "sentence": "The doc says the fresh key is one 'no node has seen', but the test never establishes that ID itself rejects that key. The claim that IDNew expands the allowed values is therefore unverified.",
-        "severity": 0.7,
-        "confidence": 0.7,
-        "quote": "isValid answers true for a well-formed key made just now, which no node has seen"
-      },
-      {
-        "sentence": "The throw test is sloppy: it accepts any Error, including the 'not loaded yet' error, without checking the reason. This sloppiness is undocumented.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "catch (e) { return e instanceof Error; }"
-      },
-      {
-        "sentence": "Errors thrown by ID.isValid are rethrown unchanged; this behaviour is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "throw e;"
-      },
-      {
-        "sentence": "The doc claims IDNew takes every key that spirit.type.string.ID takes. Its own test never verifies this; only the general typeRules check might.",
-        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "every key `spirit.type.string.ID` takes"
+        "quote": "'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '='"
       },
       {
-        "sentence": "The unique test never calls isValid with garbage of a non-string type. The doc only defers to typeRules and does not say so.",
-        "severity": 0.4,
+        "sentence": "The rethrow path for non-string or other garbage is not tested with garbage arguments (null, undefined, numbers, objects, true); only the general typeRules test covers null/undefined and it is not documented here",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "['goal/G48', '', fresh.slice(0, 20), fresh.slice(0, 10) + ' ' + fresh.slice(11)].every(throws)"
       },
       {
-        "sentence": "The id() guard, which checks for an isValid function, means a malformed ID module behaves as if ID were not loaded. This is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "function id() { return IDT && typeof IDT.isValid === 'function' ? IDT : null; }"
+        "sentence": "The catch branch that accepts a well-formed key via I.FORM after ID.isValid throws is the core 'new key' behavior; the doc does not explain the mechanism (FORM regex) and it relies on the test only through a generated key. Edge cases (key of ID's known set vs unknown) are not distinguished",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (typeof v === 'string' && I.FORM && I.FORM.test(v)) return true;"
       },
       {
-        "sentence": "The fallback values for defaultValue and ruleDescription are untested; they run only when ID is unloaded, which no test exercises.",
+        "sentence": "Test for throws is sloppy: it only checks that an Error is thrown, not the message; any error (e.g. ID not loaded) would pass, and this sloppiness is not documented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "Test 'true for a key made just now' does not verify the key is unknown to the ID type, so the claim 'which no node has seen' is not truly verified; also the 'every key ID takes' claim is never tested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "every key `spirit.type.string.ID` takes, and a well-formed key nobody here has seen yet"
+      },
+      {
+        "sentence": "The doc does not list the general tests (typeRules: defaultValue valid, null/undefined throw, ruleDescription own, New throws for number/object/true; run folder/process/timer tests) that actually cover the script",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "What every type file and every `<type>New.js` keeps is judged by"
+      },
+      {
+        "sentence": "Doc 'What its test judges' omits the general tests in facts (leaves nothing in run folder, no temp folder, no process, no fixed timer) that appear in the test's list",
         "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "var I = id(); return I ? I.defaultValue()"
+        "confidence": 0.4,
+        "quote": "## What its test judges"
+      },
+      {
+        "sentence": "Async loading path of ID (requireScript returns a promise, IDT set later) is reachable and undocumented; isValid throws before load",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (askedIDT && typeof askedIDT.then === 'function') askedIDT.then(function (m) { IDT = m; }, function () {  });"
+      },
+      {
+        "sentence": "Facts list a large 'requires' set including unrelated modules for a script requiring only ID; the script lists the dependency on ID only in code, doc does not mention the dependency on spirit.type.string.ID type",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "S0.requireScript('spirit/type/string/ID/script.js')"
       }
     ]
   }

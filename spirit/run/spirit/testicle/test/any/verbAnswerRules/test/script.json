@@ -1,137 +1,95 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "51c1d0edea9c6b683fbed2809b69139af747872381135ae2cef6b5b7747ce284",
+    "hash": "ae9e55b3663b3f9215b696dc3e2e369019ab59f3f1aca4e265e8db3ce93ee791",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660575667,
-      "executionTime": 79585,
-      "tokensIn": 10387,
-      "tokensOut": 3329
+      "startTime": 1797721508088,
+      "executionTime": 44872,
+      "tokensIn": 10344,
+      "tokensOut": 3362
     },
     "gaps": [
       {
-        "sentence": "Facts lists no exposed items, but the script exports appliesTo, resource, own, forbids and checks.",
+        "sentence": "The request rule title and the doc say a request must be a spirit/type script. isType accepts any branch type/ folder for requests too, and no test shows a branch verb passing or failing the request rule.",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "\"exposed\": []"
+        "confidence": 0.6,
+        "quote": "TYPE = /^spirit\\/(?:[A-Za-z0-9]+\\/)*type\\/(?:[A-Za-z0-9]+\\/)*script\\.js$/"
       },
       {
-        "sentence": "Facts lists tests that are neither in the test file nor in any general test list.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "\"title\": \"it leaves no process behind\""
-      },
-      {
-        "sentence": "The export-shape test (appliesTo, resource none, own false, forbids, checks) is not documented in the doc.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "test.run('it hands out appliesTo, its resource none, own false, its forbids and checks'"
-      },
-      {
-        "sentence": "The appliesTo test is undocumented. It also depends on the real tree (HOME), e.g. that spirit/fs has verb files, which the doc does not say.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "RULE.appliesTo('spirit/fs/script.js') === true"
-      },
-      {
-        "sentence": "Facts 'requires' omits the one script actually required (spirit/path/script.js) and lists many the script never requires.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS"
-      },
-      {
-        "sentence": "The appliesTo branch rejecting non-spirit or non-.js paths, and garbage arguments (null, numbers), are never tested.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "return !p || (/^spirit\\/.+\\.js$/.test(p) && besideOf(HOME, p).length > 0);"
-      },
-      {
-        "sentence": "No test calls checks or appliesTo with garbage arguments, such as malformed tools or a non-string scriptPath.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "function checks(scriptPath, tools) {"
-      },
-      {
-        "sentence": "Unparseable JSON files are skipped through the catch in verbIn. This is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "catch (e) { return null; }"
-      },
-      {
-        "sentence": "Excluding the state/ folder and vendored folders is untested and undocumented. Only the test/ folder is planted.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "/(^|\\/)(test|state)\\//.test(rel) || VENDORED.holds(rel)"
-      },
-      {
-        "sentence": "Normalizing scriptPath (path.sep, a './' prefix, a 'spirit/run/' prefix) is reachable but untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": ".replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
-      },
-      {
-        "sentence": "The doc says the bad verbs 'ask a list of fields', but the test's verb() gives them an empty object {} as request, not a field list. The request-rule red test is sloppy here.",
+        "sentence": "The request rule is never tested on a branch (APPVERB), and the whole-tree run only checks the reply rule, never the request rule.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "request: request === undefined ? {} : request"
+        "quote": "const v = await verdict(''); ... failing) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE].sort())"
       },
       {
-        "sentence": "The request rule's title and the doc claim the request must be a spirit/type script, but isType also accepts a branch type/ folder (APPVERB asks APPROW). The doc is untrue about the script.",
+        "sentence": "The exported interface (appliesTo, resource, own, forbids, checks) is not documented. The doc only points to ../script.md and never describes the module's exports.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
+      },
+      {
+        "sentence": "The two tests of the exports and of appliesTo are not described in the doc, which covers only the rule judgments.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "its request is the path of a spirit/type script that is there"
+        "quote": "it hands out appliesTo, its resource none, own false, its forbids and checks"
       },
       {
-        "sentence": "A request that is an array, or that is missing, is never planted, so the not-a-verb filter on requests is untested.",
-        "severity": 0.3,
+        "sentence": "There is no test with garbage arguments: null, a number, an object or a non-spirit path for appliesTo and checks, an invalid-JSON verb file, or an empty file list (the files() null branch).",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "(typeof v.request === 'object' && !Array.isArray(v.request))"
+        "quote": "const p = String(scriptPath || '');"
       },
       {
-        "sentence": "files() returning null when there are no verbs, or when the folder is missing (besideOf catch), is never provoked.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "return out.length ? out : null;"
+        "sentence": "A verb file whose request is an array, or that has no request, is silently dropped by verbIn and never judged. No test covers it and the doc does not mention it, although the rules say 'never a list of fields'.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "v.request && (typeof v.request === 'string' || (typeof v.request === 'object' && !Array.isArray(v.request))) ? v : null"
       },
       {
-        "sentence": "The severity (0.6) and limit passed to test.over are captured by the fake but never asserted. This sloppiness is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); }"
+        "sentence": "The exclusions in verbIn are only partly tested. The test/ folder is covered, but the state/ folder, vendored paths, non-JSON files and unparsable JSON are not, and the doc names only the test folder.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "/(^|\\/)(test|state)\\//.test(rel) || isVendored(rel)"
       },
       {
-        "sentence": "The whole-tree run is checked only for the reply rule, never for the request rule. This is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "const v = await verdict('');"
+        "sentence": "appliesTo reads the real tree (HOME = spirit.runRoot), while checks reads tools.run. The appliesTo test therefore depends on the live tree (busyButton having no verbs) and not on a planted one, which is fragile, and the doc does not say so.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "RULE.appliesTo('spirit/fs/script.js') === true && RULE.appliesTo('spirit/element/busyButton/script.js') === false"
       },
       {
-        "sentence": "The '!v return true' branches in the judges are unreachable, because files() only yields verb files. This dead code is not marked for removal.",
+        "sentence": "The path normalisation of the asked script (backslashes, a leading ./, the spirit/run/ prefix) is untested and undocumented.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "if (!v) return true;"
+        "quote": ".split(path.sep).join('/').replace(/^\\.\\//, '').replace(/^spirit\\/run\\//, '')"
       },
       {
-        "sentence": "The helper functions verbIn, besideOf and the TYPE regex are reachable through checks and appliesTo but are never mentioned in the doc.",
+        "sentence": "The test harness replaces test.over and test.run with stubs. It never checks the severity or time limit given to the checks, and verdict returns null when the module is missing, so a missing rule fails only indirectly.",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const TYPE = /^spirit\\/(?:[A-Za-z0-9]+\\/)*type\\/(?:[A-Za-z0-9]+\\/)*script\\.js$/;"
-      },
-      {
-        "sentence": "The doc's description of spirit/zzbad/ says it holds four verbs, but the folder plants six (askout and ask included).",
-        "severity": 0.2,
         "confidence": 0.4,
-        "quote": "whose four verbs answer a list of fields"
+        "quote": "const T = { limit: test.limit, run: function () {  }, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); } };"
       },
       {
-        "sentence": "The doc points to a contract ../script.md that the given material cannot verify.",
-        "severity": 0.1,
-        "confidence": 0.2,
-        "quote": "(its contract: `../script.md`)"
+        "sentence": "The doc places the no-verb file and the test-folder verb vaguely. The planted rows.json and zzgood/test/card.json sit in zzgood, not zzbad as the doc's wording suggests, and the doc does not say the request-rule bad plants are in zzbad.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "plant('spirit/zzgood/rows.json', { rows: [] });"
+      },
+      {
+        "sentence": "The doc does not mention the cleanup, which swallows errors silently in an empty catch, or the dependency on the run/none filesOf helper.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "catch (e) {  } });"
+      },
+      {
+        "sentence": "A type file is accepted if it merely exists. Its content, such as a type that does not load, is never validated or tested, and this looseness is not documented.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "fs.existsSync(path.join(RUN, ...at.split('/')))"
       }
     ]
   },

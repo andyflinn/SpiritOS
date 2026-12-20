@@ -741,77 +741,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "725ba74be1ff4672be9e146525bbbacb358edea7faa4eee2362437a60053fc2f",
+    "hash": "bd2ee1ceedc273e230ae426662d6c8f3964d0f75670a045cbf464e2a47f49245",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797450437372,
-      "executionTime": 27928,
-      "tokensIn": 11257,
-      "tokensOut": 1200
+      "startTime": 1797719343757,
+      "executionTime": 28328,
+      "tokensIn": 12036,
+      "tokensOut": 1417
     },
     "gaps": [
       {
-        "sentence": "Doc says the module stands at spirit.required.spirit.element.search.icon.row, but the script exports via module.exports and the test checks spirit.element.search.icon.row",
+        "sentence": "The doc says the module stands at spirit.required.spirit.element.search.icon.row, but the test checks window.spirit.element.search.icon.row and the facts expose spirit.element.search.icon.row.create",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "It stands at `spirit.required.spirit.element.search.icon.row` with a `create`"
       },
       {
-        "sentence": "No test calls create with garbage arguments (null, undefined, numbers, non-array keywords, objects as glyph); the fallback branches are untested and undocumented",
+        "sentence": "The script requires the same two scripts three times (two guarded single requires plus a forEach). That is redundant dead code, and the doc doesn't mark it for removal",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "var r = row || {}; var glyph = String(r.glyph || r.key || '');"
+        "quote": "if (window.spirit.requireScript) ['spirit/element/row/script.js', 'spirit/element/icon/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
       },
       {
-        "sentence": "Script calls requireScript three times for the same paths (redundant duplicate loading); this dead or duplicate code is not marked for removal in the doc",
+        "sentence": "The fact list names a test 'while the icon element has not loaded, the glyph is drawn as plain text'. The test file has 'while the icon element answers an Error...'. The titles don't match, and the doc uses a third wording",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "['spirit/element/row/script.js', 'spirit/element/icon/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
+        "quote": "while the icon element answers an Error, the glyph is drawn as plain text"
       },
       {
-        "sentence": "Facts list tests (leaves nothing new in the run folder, no temp folder, no process left) that are not in the test file and are not documented",
+        "sentence": "No test passes garbage (null, undefined, non-array keywords, numbers, no arguments) to create. The doc doesn't mention the gap",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var r = row || {};"
+      },
+      {
+        "sentence": "Facts list tests (it leaves nothing new in the run folder, no temp folder, no process, no fixed-timer sleep) that are absent from the test file and undocumented. They are general tests, not covered by the doc",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The doc is silent about the guard that falls back to escaped plain text when the icon element has no create, or when document is undefined; the document-undefined branch is untested",
+        "sentence": "The script's branch for a thenable or missing icon module, or an icon module without create, is not tested. Only the Error case is tested, and the doc doesn't mention it",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (!I || typeof I.create !== 'function' || typeof document === 'undefined') return esc(glyph);"
+        "quote": "if (I instanceof Error || typeof (I && I.then) === 'function') I = null;"
       },
       {
-        "sentence": "Doc claims keywords are copied and the row is not shared; the test only checks equality, not that keywords are copied (slice) and the input is not mutated or aliased. Also non-array keywords are not tested",
+        "sentence": "The document-undefined fallback in iconHtml is unreachable in the tests (document is always stubbed) and undocumented",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
+        "quote": "typeof document === 'undefined'"
+      },
+      {
+        "sentence": "The doc says keywords are copied, but no test checks the defensive copy (slice) or that non-array keywords are ignored",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "keywords: Array.isArray(r.keywords) ? r.keywords.slice() : []"
       },
       {
-        "sentence": "Test for the glyph with icon element loaded is weak: the stand-in icon element is a fake, and it is only checked via a substring; escaping of the glyph passed to the icon element and the icon element's rejection are not tested",
+        "sentence": "The glyph-escaping test only covers the plain-text fallback. The glyph field, with its wrapping span at font-size 1.3em, is untested, and the doc doesn't mention it",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "h.indexOf('<span class=\"the-icon\">🙂</span>') !== -1 && asked.length === 1"
+        "quote": "'<span style=\"font-size:1.3em\">' + iconHtml(v.glyph) + '</span>'"
       },
       {
-        "sentence": "Rejected icon/row loading is silently swallowed with an empty handler; undocumented and untested error path. The row element failing to load would make index() throw",
-        "severity": 0.4,
+        "sentence": "The glyph precedence (glyph, then key, then empty string) is only partly tested: the empty and falsy cases are not tried. The doc says nothing about the fallback to an empty string",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
+        "quote": "String(r.glyph || r.key || '')"
       },
       {
-        "sentence": "Doc says 'what its test must try to break' (icon bypassed, keyed by other than glyph, glyph as markup), but the 'keyed by something other than glyph' case is only weakly checked, and the key-with-glyph-different case is not tested",
+        "sentence": "The doc says the shared index is used, but the test checks only the count of indexes on the stub, not that index() is cached across calls, and the doc doesn't say so",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "a row keyed by something other than its glyph; a glyph drawn as markup."
+        "quote": "index: index(),"
       },
       {
-        "sentence": "The keyword paint escaping is tested only with the row passed; the 'rows share one index' test is weak, as index is memoized in a module variable and the doc does not mention the lazy memoization",
+        "sentence": "The doc's 'what its test must try to break' list (bypassing the icon element, keying by something other than the glyph) is only weakly checked. The test never checks that the glyph key differs from the keywords, and the 'row keyed' test uses only one key",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "function index() { icons = icons || ANSWER['spirit/element/row/script.js'].index(function () {}); return icons; }"
+        "quote": "a row keyed by something other than its glyph"
+      },
+      {
+        "sentence": "The empty actions list is not documented as a deliberate choice, and the icon-loaded test relies on a mutable stub with no check of the fallback after the icon arrives",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "actions: [],"
       }
     ]
   }

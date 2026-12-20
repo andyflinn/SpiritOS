@@ -830,155 +830,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "be7390f9011e770ee307f8c1f672f8c55a92501d132db0ec64299fca925c3513",
+    "hash": "0bebb00cdad19d839967610c136caf71d597be7d3123662955114d9ad5f73f02",
     "head": {
       "job": "gaps",
-      "model": "claude-haiku-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797449773330,
-      "executionTime": 17464,
-      "tokensIn": 10054,
-      "tokensOut": 3930
+      "startTime": 1797718706423,
+      "executionTime": 28653,
+      "tokensIn": 11466,
+      "tokensOut": 1174
     },
     "gaps": [
       {
-        "sentence": "Facts list spirit.element.search.file.list, .row and .tile as exposed, but the script exports only create; the exposed list is wrong or the script is incomplete.",
-        "severity": 0.8,
-        "confidence": 0.9,
+        "sentence": "No test calls create with garbage arguments (undefined container, null options). The doc does not mention this either.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(container, options) {"
+      },
+      {
+        "sentence": "Facts list exposed items list, row and tile on spirit.element.search.file, but the script only exposes create; the doc and test cover none of the others, and the script never places them (they are possibly placed by other scripts).",
+        "severity": 0.6,
+        "confidence": 0.5,
         "quote": "module.exports = { create: create };"
       },
       {
-        "sentence": "Facts list 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind' as tests of this script, but the test file contains none of them.",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "test.run('create answers what its list answers', 0.2, function () {"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments (null, undefined or non-object container or options), as the required garbage test is absent.",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "const host = { id: 'the box' };"
-      },
-      {
-        "sentence": "keepAnswer swallows a rejected list promise with an empty handler, so a failed list load is silent and no test provokes this error.",
-        "severity": 0.7,
-        "confidence": 0.85,
-        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-      },
-      {
-        "sentence": "Facts report requires of about 25 modules (app, job, fs, limits, type/...), but the script requires only its list; the requires field does not describe this script.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "keepAnswer('spirit/element/search/file/list/script.js');"
-      },
-      {
-        "sentence": "Spec says the selector places spirit.required.spirit.element.search.file.create, but the test checks spirit.element.search.file and the script contains no placement code at all.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "const S = (((global.window.spirit.element || {}).search || {}).file);"
-      },
-      {
-        "sentence": "Spec names the list as ./file/list.js, but the script requires spirit/element/search/file/list/script.js; the path in the spec is untrue.",
+        "sentence": "The doc says the selector places spirit.required.spirit.element.search.file.create, but the test checks spirit.element.search.file.create, and the script only sets module.exports. The doc path is inconsistent with the test and the script.",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "keepAnswer('spirit/element/search/file/list/script.js');"
+        "confidence": 0.5,
+        "quote": "It places `spirit.required.spirit.element.search.file.create`, by its path."
       },
       {
-        "sentence": "If the list has not loaded, create dereferences an undefined ANSWER entry and throws a TypeError; this error path is neither documented nor tested.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "return ANSWER['spirit/element/search/file/list/script.js'].create(container, options);"
-      },
-      {
-        "sentence": "Facts list 'the selector runs on a window of its own' and the other tests, but the test file title for the run check is the only one present; the three cleanup tests are absent from the file, a mismatch between facts and test.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "test.run('the selector runs on a window of its own', 0.2, async function () {"
-      },
-      {
-        "sentence": "Spec's goal and folder claim (list.js, row.js, detail.js) omits the exposed row and tile items; they are undocumented in the spec.",
+        "sentence": "The doc does not mention the generic tests listed in the facts (run folder, temp folder, process leftovers, no fixed timer sleeps). The test file shows none of them, so they are undocumented and the test file does not match the facts.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "The selector is a thin element over its own list, `./file/list.js`"
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The test sets global.window and global.spirit and never restores them, leaking global state into later suites; undocumented.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "global.spirit = global.window.spirit;"
+        "sentence": "The script requires the list script twice, once at load and again in every create call. The first call has an unused result and acts as eager preloading. This is undocumented, and the test only checks the first require.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "window.spirit.requireScript('spirit/element/search/file/list/script.js');\n  function create"
       },
       {
-        "sentence": "Facts say browser:true, node:false, but the spec and test run the file in node on a vm-like window; the environment claim is untrue or undocumented.",
+        "sentence": "The doc says the selector's folder holds list.js, row.js and detail.js, but the facts list list, row and tile (no detail) as exposed. The doc claim is untrue or unverified.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "global.window = { spirit: { element: {}, requireScript: function (p) {"
+        "confidence": 0.4,
+        "quote": "its folder holds list.js,\nrow.js and detail.js"
       },
       {
-        "sentence": "The test returns false when FILE is missing instead of failing with a reason, masking a missing selector as a plain failure.",
+        "sentence": "Facts list tests (no temp folder, no process left, no fixed timer, run folder) that are not in the test file shown; this is a mismatch between facts and the test file.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "if (!fs.existsSync(FILE)) return false;"
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The async load is awaited with a fixed 20 setImmediate ticks, a timing guess that can flake; the doc does not mention it.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "const settle = async function () { for (let i = 0; i < 20; i++) await new Promise(function (r) { setImmediate(r); }); };"
-      },
-      {
-        "sentence": "The 'as it runs it requires its own list first' test checks only the first required path, not that the list is required exactly once or that nothing else is required.",
-        "severity": 0.4,
-        "confidence": 0.6,
+        "sentence": "The test only checks that the list is required first. It does not check that the required list is required again inside create, nor how often. The doc's 'as it runs' is only loosely verified.",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "return W.required[0] === LIST ? true : false;"
       },
       {
-        "sentence": "The exposed row and tile items are reachable through the spirit object by facts but not present in the script or tested, so they are undocumented reachable items.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "\"spirit.element.search.file.tile\""
+        "sentence": "The test stands in a fake list and never verifies a real list is drawn. It does not test error propagation when the list throws or is missing, and the sloppy stand-in is not documented.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const listStand = { create: function (host, opts) {"
       },
       {
-        "sentence": "Spec's first 'must try to break' item, a selector that draws no list or another one, is not tested beyond a single recorder call count.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return W.made.length === 1 && W.made[0].host === host && W.made[0].opts === opts ? true : false;"
-      },
-      {
-        "sentence": "The spec's third break case, a selector placed anywhere but its path, is tested only with a fixed path string and no negative case for another placement.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "The test 'places its create' only checks that create is a function. It does not check that the path is exactly the one in the doc, and the 'by its path' claim is only weakly verified. The doc says 'spirit.required...' while the test checks spirit.element.",
+        "severity": 0.3,
+        "confidence": 0.3,
         "quote": "return !!S && typeof S.create === 'function' ? true : false;"
       },
       {
-        "sentence": "Spec says create answers what the list answers, but the script never returns the list's answer if the list is a promise; the promise case is untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return ANSWER['spirit/element/search/file/list/script.js'].create(container, options);"
-      },
-      {
-        "sentence": "The create test checks identity of host and options but not that create passes exactly two arguments or leaves options unmutated; the spec 'options as they are' is only partly tested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return W.made.length === 1 && W.made[0].host === host && W.made[0].opts === opts ? true : false;"
-      },
-      {
-        "sentence": "The test uses only test.limit.quick and a 0.2 severity for every case; the severity of the create-with-options contract is understated against the spec's requirement.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "test.run('create draws its list in the box it is handed, with the options as they are', 0.2, function () {"
-      },
-      {
-        "sentence": "The script's keepAnswer returns the raw requireScript result but ignores its return value in the outer code, an undocumented unused return path.",
+        "sentence": "The doc does not say the script is browser-only (node:false) and uses module.exports under a window global. How the test runs it is documented only loosely.",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "return a;"
-      },
-      {
-        "sentence": "Facts give the test a severity of 0.2 for placement of create, yet the spec makes placement a Requirement; severity is understated.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "test.run('it places its create on the spirit object, by its path, spirit.element.search.file', 0.2, function () {"
+        "confidence": 0.2,
+        "quote": "the browser file in node on a window of its own"
       }
     ]
   }

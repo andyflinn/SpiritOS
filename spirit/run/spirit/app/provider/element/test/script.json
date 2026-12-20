@@ -838,107 +838,29 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "4026da831c2fd36cdccb868879c70350a0177c2e26da55809f7e84dcefa9da65",
+    "hash": "85447ff985cd15ebbc5d3b7a81d27e3b1c867ff593108a0b009857db25b344ad",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797325196078,
-      "executionTime": 31710,
-      "tokensIn": 8219,
-      "tokensOut": 1730
+      "startTime": 1797716302768,
+      "executionTime": 21812,
+      "tokensIn": 17616,
+      "tokensOut": 190
     },
     "gaps": [
       {
-        "sentence": "The script is a wrapper but the spec never documents that it loads the providerMark script and passes a mark option, nor that the face is hardcoded 'pane'. This is undocumented behaviour that no test verifies.",
+        "sentence": "The doc says nothing about the `mark` option: the script loads providerMark and passes it to the provider search, but this is undocumented and untested",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "window.spirit.requireScript('spirit/element/providerMark/script.js')).then(function (m) { return m.load(); })"
+        "quote": "mark: got[1] || undefined"
       },
       {
-        "sentence": "The key tests are weak: 'a key typed is saved' only checks that secretsSet is 'key', which was already true from seeding, so a failed save would pass. The value itself is never verified.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "const saved = await soon(async function () { return (await secrets()) === 'key'; });"
-      },
-      {
-        "sentence": "The destroy test only checks the innerText is empty, so leftover non-text DOM or listeners are not detected. It also runs on the 'o' mount, not on a fully rendered mount. Destroy before the async creation finishes (the gone flag) is untested and undocumented.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "return m.box.innerText.trim() === \"\"; }())"
-      },
-      {
-        "sentence": "The gone/destroy race (destroy called before the promises resolve, so nothing gets created) is reachable but undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "if (!gone) made = ANSWER['spirit/element/search/provider/script.js'].create"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments (null container, undefined options, non-function open). The script tolerates options being null via (options || {}), but this is undocumented and untested.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "open: (options || {}).open"
-      },
-      {
-        "sentence": "Errors are silently swallowed (providerMark load failure, the require rejection) and fall back to no mark; this is undocumented and no test provokes it.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": ".catch(function () { return null; })"
-      },
-      {
-        "sentence": "The spec claims 'Wherever an icon is given, it is picked with the icon picker', but the test checks only the add row and the detail. The pairing detail's icon picker is never checked.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "Wherever an icon is given, it is picked with the icon picker."
-      },
-      {
-        "sentence": "The spec says 'Deleting a provider takes two presses; refused while pairings name it'. The test only covers refusal; the successful delete with no pairings is never tested.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "Deleting a provider takes two presses; refused while pairings name it"
-      },
-      {
-        "sentence": "The test file describes the 'Add' form but never tests that adding a provider actually works; the Add form is only checked for presence of an Add button.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "b.textContent.trim() === 'Add'"
-      },
-      {
-        "sentence": "The test never verifies that the `open` option is handed on in the `pane` face, and the spec's 'not a dropdown' claim is only indirectly checked; no test asserts the pane form (not a dropdown) besides the Add button.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "A dropdown for a pane; an open not handed on"
-      },
-      {
-        "sentence": "The ANSWER cache and keepAnswer's swallowed rejection of the search provider require is untested; a failed face load leaves create silently drawing nothing. The code is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "function () {  }); else ANSWER[p] = a;"
-      },
-      {
-        "sentence": "The 'no model, price or total' check is sloppy: it only tests the text of a regex on the provider detail and pairing screens, not the list or the Add form, and it can pass with nothing shown.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const GONE = /model|price|spent|since/i;"
-      },
-      {
-        "sentence": "The spec claims a press on a row opens its detail, but the test shows this only in the second block with no open handed; the first block's 'open' test checks only the key string 'provider/<id>', not that a detail opens.",
+        "sentence": "The doc claims the wrapper mounts the pane and hands it open, but the 'face: pane' hardcoding is not documented as a behavior",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "=== 'provider/' + W.alpha"
-      },
-      {
-        "sentence": "The removal test presses the armed button without checking that a single press does not delete beyond the 500ms sleep; 'one press that removes' is only partly tested. Also the test file has a duplicated W, call, test.after and page helpers across the two blocks that is undocumented, and the spec says the second block runs on its own node while the first block's one is separate.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "removing the key takes two presses"
-      },
-      {
-        "sentence": "The spec says the test sets up 'two providers, one of them serving the chat api with one pairing', but the second test block seeds one provider. The first block's change-event counting and the unused `picked`/`pick` option are dead helper code, not documented.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "d.addEventListener('change', function (e) { if (e.target === m.made) m.changes += 1; })"
+        "confidence": 0.4,
+        "quote": "{ face: 'pane', open: (options || {}).open"
       }
     ]
   }

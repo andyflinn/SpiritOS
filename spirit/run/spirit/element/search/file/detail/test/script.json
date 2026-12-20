@@ -721,89 +721,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "1ebd08805bb227558259db49e732de66321d9169f369ed013f31951cc623a3a8",
+    "hash": "ac54742c29294e75f9907fca758f3978d836eb03067fea73afaacc03f0c38dc4",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797449662761,
-      "executionTime": 28696,
-      "tokensIn": 10540,
-      "tokensOut": 1252
+      "startTime": 1797718610746,
+      "executionTime": 29368,
+      "tokensIn": 10923,
+      "tokensOut": 1445
     },
     "gaps": [
       {
-        "sentence": "No test calls create with garbage arguments (missing opts, non-string path, nonexistent path, null host); the script's String(opts && opts.path || '') coercion is untested and undocumented",
+        "sentence": "Doc claims it fills its host and scrolls its own body (overflow auto on the first child). No test in the file's own suite verifies the overflow; the script sets it on firstElementChild only if present, and the doc defers to a rule module that is not in the facts.",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.6,
+        "quote": "It fills its host and scrolls its own body"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, and the doc does not mention them. This is a mismatch between facts and test.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "test.run('destroy leaves its host empty', 0.2"
+      },
+      {
+        "sentence": "Doc says the detail shows 'its MIME type, then its size', but the test only checks that the text contains 'javascript' and some digit; order and size correctness are not verified, which is sloppy and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return /javascript/i.test(t) && /\\d/.test(t);"
+      },
+      {
+        "sentence": "No test passes garbage arguments to create (missing opts, a non-string path, a nonexistent path, a null host). The script coerces the path with String() and an empty path, but this is not documented or tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "var path = String((opts && opts.path) || '');"
       },
       {
-        "sentence": "Doc claims the detail fills its host and scrolls its own body (overflow auto), but no test in this file checks overflow or fill; it is only partly covered by general tests (overflow not visible), and the doc names a judge file not verified here",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "It fills its host and scrolls its own body, so the panel's title bar above it stays"
-      },
-      {
-        "sentence": "Doc says it shows MIME type then size, but the test only checks for /javascript/ and any digit anywhere; order and size are not verified, so the check is sloppy and the sloppiness is undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "/javascript/i.test(t) && /\\d/.test(t)"
-      },
-      {
-        "sentence": "Destroy-before-fstat-resolves race (the `gone` flag) is reachable but neither tested nor documented; the test destroys only after drawing",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (gone) return;"
-      },
-      {
-        "sentence": "Tests listed in facts (leaves nothing new in run folder, no temp folder, no process behind) are absent from the test file, so facts and test mismatch; the doc does not mention them",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Doc says it is placed at spirit.required.spirit.element.search.file.detail, but the test checks spirit.element.search.file.detail (and facts say exposed at spirit.element.search.file.detail.create); the path differs",
-        "severity": 0.5,
+        "sentence": "Doc says it is placed at spirit.required.spirit.element.search.file.detail, but the test checks spirit.element.search.file.detail, and facts list the exposed name as spirit.element.search.file.detail.create",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "placed at `spirit.required.spirit.element.search.file.detail`"
       },
       {
-        "sentence": "The test file contains no test for 'it leaves nothing new in the run folder' and 'it leaves no process behind', though facts list them (likely injected by the harness); undocumented in the doc",
+        "sentence": "The doc cites a browser rule module searchPageRules, but the facts list no such general test; the general browser test is spirit/testicle/run/browser/script.js. The claim is unverified.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "it leaves no process behind"
+        "quote": "`spirit/testicle/test/browser/searchPageRules/script.js`"
       },
       {
-        "sentence": "The doc's 'what its test must try to break' lists only 3 items, but the test also has existence and scratch-node tests that are undocumented",
-        "severity": 0.2,
+        "sentence": "destroy before fstat loads (the 'gone' flag race) is untested and undocumented; the async path where create is called after destroy is never provoked.",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "A detail that loads, but shows nothing of the file."
+        "quote": "if (gone) return;"
       },
       {
-        "sentence": "The script's overflow='auto' styling on the first child frame is not tested here and is documented only loosely; the missing-frame branch is untested",
+        "sentence": "The destroy test only checks that the host has no children. It does not check that a destroy before the async load finishes prevents drawing, nor that destroy is idempotent.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return { destroy: function () { gone = true; host.innerHTML = ''; } };"
+      },
+      {
+        "sentence": "Doc does not state that the host receives fstat's frame and the detail sets its overflow to auto. The behaviour is reachable but undocumented, and the test does not verify it.",
         "severity": 0.3,
-        "confidence": 0.5,
+        "confidence": 0.4,
         "quote": "if (frame && frame.style) frame.style.overflow = 'auto';"
       },
       {
-        "sentence": "A required-script rejection is swallowed silently (empty handler); the failure path is untested and undocumented, and the ANSWER lookup would then throw inside parts.then",
-        "severity": 0.4,
+        "sentence": "The test only verifies a JS file. A file of an unknown type, a missing file, or a path error is never exercised, even though the doc says the detail is for files that neither opener takes.",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "function () {  }); else ANSWER[p] = a;"
+        "quote": "const PATH = 'spirit/script.js';"
       },
       {
-        "sentence": "The test only reads the script source and checks it exists; the 'is there' test is weak. Doc claim that the destroy empties the host is tested only after a successful draw, not the host children being cleared by innerHTML",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "return !!code || false;"
+        "sentence": "The test uses a fixed 300 ms setTimeout before create, even though the facts list a rule that no test sleeps on a fixed timer.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "setTimeout(r, 300)"
       },
       {
-        "sentence": "The doc says that create's opts carries only a path, but the script passes only the path on to fstat; other opts are dropped, which is undocumented",
+        "sentence": "The script requires fstat twice: once at module load (parts) and again inside create. The second call is redundant, and the doc does not mention it. This is questionable code.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "create(host, { path: path });"
+        "quote": "window.spirit.requireScript('spirit/element/fstat/script.js').create(host, { path: path });"
+      },
+      {
+        "sentence": "The test replaces window.spirit.requireScript and monkey-patches fstat's create to count calls. The doc does not mention this approach.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "m.create = function () { window.__fstatMade += 1;"
       }
     ]
   }

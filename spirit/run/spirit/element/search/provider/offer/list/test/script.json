@@ -815,112 +815,100 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "d9ff6ea36ded2249bb83326326c0a20df947a240af0eb8fb14f3067e4a644575",
+    "hash": "f146d4de039a4c090e81192b9f14d308bf773c13f1c6b719a84d44bd7595faea",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797450726461,
-      "executionTime": 31800,
-      "tokensIn": 16236,
-      "tokensOut": 1753
+      "startTime": 1797719626377,
+      "executionTime": 30129,
+      "tokensIn": 17334,
+      "tokensOut": 1338
     },
     "gaps": [
       {
-        "sentence": "A successful add is never tested: after success the icon and label are cleared and the list refreshed. Only the refusal path is tested, and the test accepts any of 'required|icon|label', so it is loose.",
-        "severity": 0.6,
-        "confidence": 0.65,
-        "quote": "return ANSWER[BRANCH].add({ api: api, provider: provider, icon: icon.value(), label: label.value }).then(function () {"
-      },
-      {
-        "sentence": "The doc does not mention that opening a row (details/openOne) pushes an offer detail panel via o.open or a panel stack; this reachable behavior is undocumented and untested.",
+        "sentence": "Row click opens a detail panel (openOne, panel stack, o.open override) in the pane; doc does not mention it and no test exercises it",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "function openOne(row) {"
       },
       {
-        "sentence": "The doc does not mention the options face 'pane' versus 'dropdown', placeholder, all, and refresh() on the returned handle. refresh is never tested.",
+        "sentence": "The o.open option (external opener replacing the internal panel stack) is reachable through the interface but is undocumented and untested",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "return { refresh: function () { list.refresh(); }, destroy: function () {"
+        "quote": "var openOver = typeof o.open === 'function' ? o.open : function (k, spec) { return stack.open(k, spec); };"
       },
       {
-        "sentence": "The refusal test regex is loose: it matches any note containing 'icon' or 'label', which is not the specific refusal reason; sloppiness is undocumented.",
-        "severity": 0.5,
+        "sentence": "The refresh method returned by create/mount/drop is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return { refresh: function () { list.refresh(); }, destroy:"
+      },
+      {
+        "sentence": "A successful Add (clearing icon and label, refreshing the list) is never tested; only the refusal path is, and the test regex is loose (required|icon|label)",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "/required|icon|label/i.test("
       },
       {
-        "sentence": "No test calls create with garbage arguments (null host, non-object options, wrong types for ofApi/provider/pick); the script tolerates options||{} but nothing verifies it.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "made = mount(host, options || {})"
-      },
-      {
-        "sentence": "The load failure path ('Pairings could not be loaded.') is not tested nor documented.",
-        "severity": 0.5,
+        "sentence": "The load-failure path 'Pairings could not be loaded.' is undocumented and untested",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "host.textContent = 'Pairings could not be loaded.'"
       },
       {
-        "sentence": "The doc does not mention the `open` option, which lets the mounter supply its own detail opener instead of the internal panel stack; it is untested.",
+        "sentence": "No test passes garbage arguments to create (null host, non-object options, non-function pick, odd ofApi/provider types)",
         "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "var stack = typeof o.open === 'function' ? null : ANSWER['spirit/element/panel/script.js'].create(host, box);"
+        "confidence": 0.6,
+        "quote": "function create(host, options) {"
       },
       {
-        "sentence": "The doc claims 'ofApi ... narrow what is offered', but the test only narrows by provider (beta) and never shows ofApi excluding a pairing of another api.",
-        "severity": 0.5,
-        "confidence": 0.55,
-        "quote": "`ofApi` and `provider` narrow what is offered"
-      },
-      {
-        "sentence": "The destroy test only checks the pane with provider set, not the dropdown face destroy, nor destroy before parts load (the gone flag); doc claim is thinly verified.",
+        "sentence": "The doc claims destroy empties the container, but the test only checks the pane for provider g, not the dropdown face; the test also depends on the earlier mount g",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "destroy: function () { gone = true; if (made) made.destroy(); made = null; host.innerHTML = ''; }"
+        "quote": "m.made.destroy(); return m.box.innerHTML === \"\""
       },
       {
-        "sentence": "The dropdown with both filters unset is only checked for presence of 'all apis'/'all providers'; the actual filtering by the api dropdown (selector 'api', 'once' filter dedupe) is never tested, and the user's api selection is undocumented.",
+        "sentence": "Destroy before parts resolve (the gone flag) and destroy called twice are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!gone) made = mount(host, options || {})"
+      },
+      {
+        "sentence": "The doc says ofApi narrows, but the test for ofApi never proves a pairing from another api is excluded; a pairing outside the filter is only tested for provider, not for api",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "filters: [{ name: 'once', when: function () { return false; }, test: function (r) { return r && r.api ? firstOfItsApi(r) : 0; } }]"
+        "quote": "mount('d', { face: 'dropdown', ofApi: API })"
       },
       {
-        "sentence": "Pane-mode ofApi default (API openaichat) and the Add form's api label are not documented or tested; the pane with no ofApi is never mounted.",
+        "sentence": "The doc is silent on the icon picker and label field in the Add form, on the default column and the delete column, and on the default api openaichat when ofApi is not set in pane mode",
         "severity": 0.4,
-        "confidence": 0.45,
+        "confidence": 0.5,
         "quote": "var api = String(o.ofApi || API);"
       },
       {
-        "sentence": "The doc does not document the pane columns (default, delete) and the row element with say; the row's default/delete behaviour is untested here.",
+        "sentence": "The doc does not mention the face option ('dropdown' vs pane) or the placeholder, all, and pick(row,key) options",
         "severity": 0.4,
-        "confidence": 0.45,
-        "quote": "{ field: 'default', label: 'Default' },"
+        "confidence": 0.5,
+        "quote": "if (o.face === 'dropdown') return drop(host, o);"
       },
       {
-        "sentence": "The doc's 'a pairing offered outside the filter' is tested only for a dropdown, not the pane; the pane's narrowing is untested.",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "filters: api || provider ? [{ name: 'mounter'"
+        "sentence": "In a dropdown, a user's api selection narrowing is not tested; only the provider pick is. The user's api dropdown behaviour is unverified",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "selectors.push({ name: 'api', element: holder,"
       },
       {
-        "sentence": "The doc says the pane is 'a list, with a form'; the test never verifies the list's columns or that the Add form shows with a provider (only the refusal).",
-        "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "if (!provider) form.root.style.display = 'none';"
+        "sentence": "Facts list the dropdown test title with a typographic apostrophe-less version 'user\\'s' vs facts' straight quote; test title with \\u2019 in the mounter test matches, but the doc never lists the tests individually, so the pane-click/open-detail path is undocumented",
+        "severity": 0.5,
+        "confidence": 0.3,
+        "quote": "details: openOne,"
       },
       {
-        "sentence": "Facts list a test title with a curly apostrophe (mounter’s) and the test file uses \\u2019, and the user's-dropdown test uses a straight apostrophe in the test but the title in facts is straight; the rest match. Minor title mismatch risk between facts and test.",
+        "sentence": "The dead 'when' function in the mounter filters and the unused 'provider' var in the unfiltered branches are effectively dead code, not marked for removal",
         "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "the mounter\\u2019s provider narrows what is offered"
-      },
-      {
-        "sentence": "Unused code: the 'when' functions that always return false and the exposed-only create; the dropdown 'host.innerHTML' etc. Dead 'when' handlers are not marked in the doc.",
-        "severity": 0.15,
-        "confidence": 0.2,
+        "confidence": 0.3,
         "quote": "when: function () { return false; }"
       }
     ]

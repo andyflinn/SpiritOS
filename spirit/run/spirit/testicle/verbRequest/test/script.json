@@ -557,89 +557,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "a7d7341d50edd575e5bb79a9d9a226c9d5dd74fd02c71d4f41c4a7a5d2e693f2",
+    "hash": "b182dc4df373364f7caaf44928f87e1c0e8a7a432a984c684ca89039973fddac",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797540705684,
-      "executionTime": 35005,
-      "tokensIn": 9870,
-      "tokensOut": 1347
+      "startTime": 1797722253878,
+      "executionTime": 39975,
+      "tokensIn": 9430,
+      "tokensOut": 2894
     },
     "gaps": [
       {
-        "sentence": "The doc claims a thenable (promise) load is left handled with no unanswered rejection; no test provokes a promise-returning type, so that branch is unverified.",
-        "severity": 0.5,
+        "sentence": "The doc claims a type whose load yields a promise leaves no promise unanswered, but no test provokes the thenable branch",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "if (T && typeof T.then === 'function') { T.then(null, function () { return null; }); return null; }"
       },
       {
-        "sentence": "membersOf is exposed and documented, but no test calls it directly; it is only exercised indirectly through fieldsOf.",
-        "severity": 0.5,
+        "sentence": "No test calls any function with garbage arguments (undefined, null, numbers, booleans, empty string, nested arrays)",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "`membersOf(path)`: the members of the type script at that path"
+        "quote": "const bare = String(at || '').replace(/\\?$/, '');"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments (undefined, null, numbers, empty string, nested objects) for fieldsOf, shapeOf, shaped or membersOf.",
-        "severity": 0.5,
+        "sentence": "membersOf is exposed and documented but has no direct test; it is only touched indirectly through fieldsOf, and the exposure test checks only typeof",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "function fieldsOf(request) {"
+        "quote": "VR.membersOf === 'function'"
       },
       {
-        "sentence": "shaped is tested only with a valid object; the passthrough for non-object or array input (null, array, string) is untested and undocumented.",
+        "sentence": "One test bundles four different null causes (missing type, no members, non-type path, list) in a single &&; a failure cannot be traced to a cause, and BARE could pass because the file is missing",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "VR.fieldsOf(GONE) === null && VR.fieldsOf(BARE) === null &&"
+      },
+      {
+        "sentence": "The facts list tests (no fixed timer sleeps, leaves nothing in run folder, no temp folder, no process left) that are not in the test file and are not documented",
         "severity": 0.4,
-        "confidence": 0.6,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "shaped is tested only with a reply given as an object; a reply given as a type path, a missing request/reply key, or an unreadable request kept as given is never tested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const j = { description: 'd', request: ASK, reply: { said: 'spirit/type/string/label/script.js' } };"
+      },
+      {
+        "sentence": "shaped returns non-objects and arrays unchanged, and the copy is shallow; the doc mentions neither, and no test covers either",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "if (!j || typeof j !== 'object' || Array.isArray(j)) return j;"
       },
       {
-        "sentence": "The shaped test never checks that a reply given as a type path is read through its type. The reply is an object, so the string-reply path is not verified. The 'in o' guard for missing request or reply is also untested.",
+        "sentence": "The rule that members which are not a plain object (an array, a string) answer null is neither documented nor tested",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if ('reply' in o) o.reply = shapeOf(o.reply);"
+        "quote": "T.members && typeof T.members === 'object' && !Array.isArray(T.members) ? T.members : null"
       },
       {
-        "sentence": "The doc says a type whose load is refused answers null; the test uses only a nonexistent file (GONE), and no test makes a load throw in another way.",
+        "sentence": "Doc says anything not a type path answers null, but does not say that the path must match a strict alphanumeric-folder regex (no dots, hyphens or underscores). Edge forms such as spirit/type/script.js or a '?' in the middle are untested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "const TYPE = /^spirit\\/(?:[A-Za-z0-9]+\\/)*type\\/(?:[A-Za-z0-9]+\\/)*script\\.js$/;"
+      },
+      {
+        "sentence": "Every load error is swallowed into null with no distinction (syntax error, missing file, refusal). The doc says only 'load refused', and the test provokes just one kind, a missing file",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "try { T = SPIRIT.requireScript(bare); } catch (e) { return null; }"
       },
       {
-        "sentence": "The doc says fieldsOf accepts a trailing ?, but membersOf is documented without saying it accepts it too (the ? stripping is in membersOf). membersOf is also reachable with non-string input, coerced by String(), which is undocumented.",
+        "sentence": "The doc says membersOf takes 'the type script at that path' but not that it applies the type-folder check and the '?' strip. Neither is tested on membersOf itself",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "const bare = String(at || '').replace(/\\?$/, '');"
+        "quote": "`membersOf(path)`: the members of the type script at that path"
       },
       {
-        "sentence": "The members check (object, not an array) is untested for a type whose members is an array or a non-object. The test only covers BARE, which has no members. The doc lumps this under 'no members'.",
+        "sentence": "The doc claim that testicle rules read verb files through shaped is not verified by this test file",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "T.members && typeof T.members === 'object' && !Array.isArray(T.members) ? T.members : null"
+        "quote": "Tests that judge what a verb asks or answers read verb files through it."
       },
       {
-        "sentence": "The test for the object request only checks identity. An array request is tested only through [ASK]. The doc does not say arrays answer null, and an empty or null request is untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return request && typeof request === 'object' && !Array.isArray(request) ? request : null;"
-      },
-      {
-        "sentence": "The test titles 'it leaves nothing new in the run folder', 'no temp folder' and 'no process behind' are listed in facts but are absent from the test file, which is a mismatch; the doc does not mention them.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "test.run('it hands out fieldsOf, membersOf, shapeOf and shaped', 0.4"
-      },
-      {
-        "sentence": "The doc claims the tree is the one the spirit object serves, and that the load is the only way a script reaches another. No test verifies this. Other tests in facts (the general tests) are not documented either.",
+        "sentence": "The doc says types load from the tree the spirit object serves, but no test checks this",
         "severity": 0.2,
         "confidence": 0.3,
         "quote": "loaded through `spirit.requireScript` from the tree the spirit object serves"
       },
       {
-        "sentence": "The facts list many requires (testicle client, grant, peer and others) that the script does not use; only ../../script.js is required. The doc does not address them.",
+        "sentence": "shapeOf is not tested on objects, arrays or non-strings; the doc does not say it passes an array or other non-type value through unchanged",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return f === null ? side : f;"
+      },
+      {
+        "sentence": "Only one trailing '?' is stripped. The doc says 'a trailing ?' but a doubled '??' would answer null, and this is untested",
         "severity": 0.2,
         "confidence": 0.2,
-        "quote": "const SPIRIT = require('../../script.js');"
+        "quote": ".replace(/\\?$/, '')"
       }
     ]
   }

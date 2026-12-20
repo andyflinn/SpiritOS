@@ -739,83 +739,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9925524c1a06adda006104db3d77a6d286abcb14b78b619534c4982e4e3eca3c",
+    "hash": "ca05b0503e31dfe7d8bfa7b7b797f261d895037825c590fb02698b40896802f2",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797545977983,
-      "executionTime": 28105,
-      "tokensIn": 13619,
-      "tokensOut": 1325
+      "startTime": 1797722385140,
+      "executionTime": 32314,
+      "tokensIn": 13959,
+      "tokensOut": 1678
     },
     "gaps": [
       {
-        "sentence": "Doc says isValid answers true for a fixed literal key; the test checks only the node's own default key, so the literal is untested and the doc is untrue about the test",
+        "sentence": "Doc says isValid answers true for a hard-coded sample key; the test instead uses T.defaultValue() (the node's own key), so the doc is untrue about the test.",
         "severity": 0.5,
         "confidence": 0.8,
         "quote": "isValid answers true for 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ='"
       },
       {
-        "sentence": "Doc says contact.get takes the own key and refuses a stranger naming key; the test uses spirit.contact.label with publicKey for that, and contact.get only for a 404 on the stranger",
-        "severity": 0.5,
+        "sentence": "Doc says the node-side check is done through contact.get and refuses a stranger naming `key`; the test uses spirit.contact.label with publicKey for the refusal, and contact.get only checks for 404.",
+        "severity": 0.6,
         "confidence": 0.7,
         "quote": "`contact.get`, whose key is a `spirit.type.string.ID`, takes the node's own key past its argument check, and refuses a well-formed key nobody there has seen, naming `key`"
       },
       {
-        "sentence": "The exposed items FORM and MAX_BYTES are not documented and have no test; MAX_BYTES = 60 is unused by the script and is dead code that the doc does not mark for removal",
+        "sentence": "The test for defaultValue returning the node's own key (via nodeFacts) is not documented.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "var MAX_BYTES = 60;\n  var T = {\n    MAX_BYTES: MAX_BYTES,\n    FORM: KEY,"
-      },
-      {
-        "sentence": "The doc does not mention the node-side knowledge check (own key, contact table, grants) in isValid or the browser-side check through the contact client; no direct test for the page path",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "if (known && !known(v)) no('an ID is a key this node knows: its own, or one in its shadow roll');"
-      },
-      {
-        "sentence": "The catch in the known() lookup returns true on a database error, so a failing lookup accepts any key; this fail-open path is untested and undocumented",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "try { return !!q.get(k) || !!g.get(k); } catch (e) { return true; }"
-      },
-      {
-        "sentence": "The defaultValue fallback (the all-A placeholder key when no own key is known) is untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "return KEY.test(own) ? own : 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';"
-      },
-      {
-        "sentence": "ruleDescription is exposed and has no direct test in this file; the doc leaves it to the general test",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "ruleDescription: function () { return 'an ID: a public key"
-      },
-      {
-        "sentence": "Garbage arguments are tested only for 5 and null; undefined, objects, arrays and non-base64 keys with a valid length are not covered. The doc does not mention this sloppiness",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "['goal/G48', '', 'MCowBQYDK2VwAyEA', 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lz', 5, null].every(throws)"
-      },
-      {
-        "sentence": "The throws helper accepts any Error, so it does not check that the right error message is raised; the error provocation is sloppy and undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return e instanceof Error; }"
-      },
-      {
-        "sentence": "The doc lists none of the many tests in facts, such as the defaultValue test, the scratch node tests and the run-folder tests; the doc is out of step with the test file",
-        "severity": 0.4,
-        "confidence": 0.5,
         "quote": "its default is the node's own public key, once the node is known"
       },
       {
-        "sentence": "The doc mentions the IDNew type but the script and tests do not exercise it; the claim is not verified here",
-        "severity": 0.2,
+        "sentence": "Exposed items FORM and MAX_BYTES are not documented and have no direct test; MAX_BYTES (60) is unused by isValid and looks dead.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "MAX_BYTES: MAX_BYTES,\n    FORM: KEY,"
+      },
+      {
+        "sentence": "The doc does not mention the scratch-node tests (card comes up, contact.label own key / stranger refused, contact.get 404); contact.label tests are undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "at the node, spirit.contact.label refuses a well-formed key nobody there has seen, naming publicKey"
+      },
+      {
+        "sentence": "Browser path of the node-knowledge check (onPage, pageContacts via requireScript) is reachable but untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return function (k) { var N = root.spirit.nodeFacts; return (N && N.key === k) || !!C.contact(k); };"
+      },
+      {
+        "sentence": "ruleDescription is only mentioned via generic typeRules; no test in this file checks its output and the doc has no line on it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ruleDescription: function () { return 'an ID: a public key, MCowBQYDK2VwAyEA then 43 base64 characters and =';"
+      },
+      {
+        "sentence": "Facts lists tests (leaves nothing new in run folder, no temp folder, no process, no fixed timer) absent from the test file and not in the doc; mismatch between facts and test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "A DB error during lookup makes knows return true (fail-open); untested and undocumented. Likewise a failing setup leaves knows null, silently skipping the check.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "try { return !!q.get(k) || !!g.get(k); } catch (e) { return true; }"
+      },
+      {
+        "sentence": "The shadow-roll and grants lookup (contact table, grants table) is undocumented: doc mentions only the own key; the grants path is never tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "SELECT 1 AS k FROM grants WHERE peer_id = ? LIMIT 1"
+      },
+      {
+        "sentence": "defaultValue falls back to a placeholder all-'A' key when no own key is known; this is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '='"
+      },
+      {
+        "sentence": "Garbage-argument testing is thin: undefined, objects, arrays, and non-base64 characters are not tested; the test also does not verify the error messages or that the trailing/cut keys fail for the right reason.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "['goal/G48', '', 'MCowBQYDK2VwAyEA', 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lz', 5, null].every(throws)"
+      },
+      {
+        "sentence": "The own-key test at the node is sloppy: it only asserts that the error is not an argument refusal, and any status passes except 0.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (r.status !== 0 && !typeRefused(r, 'publicKey')) || false;"
+      },
+      {
+        "sentence": "The 'unknown key rejected' rule in isValid (the node-knows check) is never exercised by a unit-level test, only over HTTP.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "Adding someone new takes `spirit.type.string.IDNew` instead."
+        "quote": "no('an ID is a key this node knows: its own, or one in its shadow roll');"
       }
     ]
   }

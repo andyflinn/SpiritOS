@@ -801,119 +801,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c37507c1d1749af4b14806b38afe9c888445832c04291843c9ea5aa65ac11541",
+    "hash": "d78ae9cb74efd518e851fc80734553137f9c0bebd145198ffc411b9dfac050ae",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797446936267,
-      "executionTime": 43350,
-      "tokensIn": 17142,
-      "tokensOut": 3498
+      "startTime": 1797716736779,
+      "executionTime": 32342,
+      "tokensIn": 17783,
+      "tokensOut": 1696
     },
     "gaps": [
       {
-        "sentence": "The doc says Add asks `auth.bundle { op: 'add', label }`. The script calls `spirit.bundle`'s `add({ label })` on the interface it requires from 'spirit/bundle/script.js'.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "s.add({ label: got.value })"
-      },
-      {
-        "sentence": "The doc says the watch is on `spirit.required.spirit.data.auth.data.bundles`. The script watches `spirit/bundle/script.js`'s `client.watch`, so the doc misdescribes the watched source, destroy and the loading.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "ANSWER['spirit/bundle/script.js'].client.watch(function (key, v) {"
-      },
-      {
-        "sentence": "The doc says the editor registers `spirit.required.bundleEditor.create`. The script only sets `module.exports = { create: create }`, and the test looks for `spirit.element.bundleEditor`, so the doc and the test disagree and the script registers nothing itself.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "module.exports = { create: create };"
-      },
-      {
-        "sentence": "The doc says the pane is `spirit.required.search.bundle.create(...)`. The script uses the required module's `create` from a private ANSWER map.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "ANSWER['spirit/element/search/bundle/script.js'].create(own, { face: 'pane'"
-      },
-      {
-        "sentence": "The doc says the label is normalized by `fieldRules.normalize`. The script uses `window.spirit.normalizeString` and the label type's `isValid`.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "window.spirit.normalizeString(String(text == null ? '' : text))"
-      },
-      {
-        "sentence": "The script has dead or redundant code that the doc does not mark for removal: the label type is required twice, the result of the bare requireScript is discarded, 'spirit/bundle/script.js' is required three times, and the `key` parameter of the watch callback is unused.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "{ window.spirit.requireScript('spirit/type/string/label/script.js'); }"
-      },
-      {
-        "sentence": "The undocumented options `tabs` and `tabLabel` are passed through to the bundle selector. No doc line or test covers them.",
+        "sentence": "Doc says the editor registers spirit.required.bundleEditor.create, but the script/tests expose spirit.element.bundleEditor.create",
         "severity": 0.5,
         "confidence": 0.6,
+        "quote": "It registers `spirit.required.bundleEditor.create(container, opts)`"
+      },
+      {
+        "sentence": "Doc says a valid label asks auth.bundle { op: 'add', label } and uses fieldRules.normalize; the script calls spirit/bundle/script.js add({label}) and uses normalizeString",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "a valid one asks `auth.bundle { op: 'add', label }`, the label as `fieldRules.normalize` writes it"
+      },
+      {
+        "sentence": "Doc says it watches spirit.required.spirit.data.auth.data.bundles, but the script watches spirit/bundle/script.js client.watch",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it watches `spirit.required.spirit.data.auth.data.bundles`"
+      },
+      {
+        "sentence": "No test passes garbage arguments to create (null box, non-object options, non-string input), and the doc doesn't mention it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(box, options) {"
+      },
+      {
+        "sentence": "Doc says the bundleSelector is created via spirit.required.search.bundle.create, but the script uses requireScript('spirit/element/search/bundle/script.js')",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`spirit.required.search.bundle.create(its own box, …)`"
+      },
+      {
+        "sentence": "Dead/redundant code: label type script required three times and rowForm/fieldInput required redundantly; not marked for removal in doc",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); }"
+      },
+      {
+        "sentence": "Dead code: the options 'tabs' and 'tabLabel' are passed to the pane, undocumented and untested; the doc mentions only container, opts",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "tabs: o.tabs, tabLabel: o.tabLabel"
       },
       {
-        "sentence": "The refusal test is sloppy. It only checks that nothing was asked, not that the reason ('a bundle needs a label' or the type's message) is said, and it does not check the three cases separately. The doc does not admit this.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "input.value = 'x'.repeat(70);\n  add.dispatchEvent({ type: 'click' });\n  await settle();\n  return (asked.length === 0)"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments (null or no box, non-object options, odd tabs). `create(box, options)` dereferences box without a check, and the doc says nothing about it.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function create(box, options) {\n    var o = options || {};"
-      },
-      {
-        "sentence": "Facts list tests (run folder, temp folder, process left behind) that are not in the test file. They come from general harnesses, and the doc does not say so.",
+        "sentence": "The destroy-before-parts-resolved path (gone flag) is untested and undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "\"it leaves no temp folder behind\""
+        "quote": "parts.then(function () {\n      if (gone) return;"
       },
       {
-        "sentence": "destroy before the required parts resolve (the `gone` flag) is untested and undocumented. Calling destroy twice is also untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (gone) return;"
-      },
-      {
-        "sentence": "The user-visible status line (div.job-manifest-note) and its messages ('added', 'not added', local refusal reasons) are not described in the doc. Only 'added' is tested.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "said.className = 'job-manifest-note';"
-      },
-      {
-        "sentence": "The doc claims Add is busy until the node answers. The test only checks the press promise after a rejection, never that a successful press stays pending, and press returns null for refused labels.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "its Add is handed to the rowForm as press, and the press settles only once the node has answered"
-      },
-      {
-        "sentence": "Concurrent or repeated adds, where a single `waitingFor` is overwritten, and adding a label already in the cache (the watch might never fire and the input would stay full) are neither tested nor documented.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "waitingFor = got.value;"
-      },
-      {
-        "sentence": "The 'input is a fieldInput held to the label's rule' test only checks that a beforeinput listener exists. It does not check the label type's rule or the maxlength.",
+        "sentence": "Doc's requirements omit that the script also loads the label type script and spirit/bundle/script.js client and uses it for validation",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return (!!input.heard.beforeinput) ? true : false;"
+        "quote": "window.spirit.requireScript('spirit/type/string/label/script.js');"
       },
       {
-        "sentence": "The doc cites the auth branch's api.js 'until goal/G49.21' and the path `spirit/run/spirit/element/...`. These are stale compared with the script.",
+        "sentence": "labelOf fallback paths are untested: T null/Error branch, validation exception message 'not a label', and the 'a bundle needs a label' message are never asserted",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "bad = (e && e.message) || 'not a label'"
+      },
+      {
+        "sentence": "Add-refusal test is sloppy: it only checks that asked is empty, not that a message is said for empty/invalid labels, and the too-long label case is not shown to be refused by the label rule rather than something else; not documented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "input.value = 'x'.repeat(70);"
+      },
+      {
+        "sentence": "Add failure fallback 'not added' when the error has no message, and clearing waitingFor on error, are untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "say((e && (e.message || e.refusal)) || 'not added');"
+      },
+      {
+        "sentence": "The doc's 'what the test must try to break' says an add naming an owner; the test only checks keys count, but the 'press settles' test depends on the order of a prior test via the shared pressedSaid state (order-coupled tests, sloppy, undocumented)",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "let pressedSaid = null;"
+      },
+      {
+        "sentence": "The doc says the form is in a 'fill' box with overflow hidden but the test for 'fill' passes if any element holds a fill class (weak check); the pane's className is ' fill' via bundles.className +=, which is untested directly",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(/\\bfill\\b/.test(sel.className || '') || holds(box, 'fill'))"
+      },
+      {
+        "sentence": "Doc claims it requires no data.js; the test only checks loaded requires, and the doc's mention of 'the auth branch's api.js until goal/G49.21' is stale and unverified",
         "severity": 0.2,
         "confidence": 0.3,
         "quote": "the auth branch's api.js until goal/G49.21"
       },
       {
-        "sentence": "The tests share state and depend on order (`let pressedSaid` is declared after the test that assigns it). This fragility is not documented.",
+        "sentence": "The note div (job-manifest-note) used to say messages is undocumented in the doc; the doc only says 'said in the panel'",
         "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "let pressedSaid = null;"
+        "confidence": 0.3,
+        "quote": "said.className = 'job-manifest-note';"
       }
     ]
   }

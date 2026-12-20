@@ -811,95 +811,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9576b050a2cbbfea3c67588f7accddf20f8ba2988c9c3d73b201e11cda31fa0e",
+    "hash": "43bd540abbaa532d22bd437a34ab961b51cade694844b386a91fbaf82c7e06ab",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797448167421,
-      "executionTime": 31483,
-      "tokensIn": 15285,
-      "tokensOut": 1563
+      "startTime": 1797717601870,
+      "executionTime": 28955,
+      "tokensIn": 16626,
+      "tokensOut": 1473
     },
     "gaps": [
       {
-        "sentence": "The doc names the API as window.spirit.required.rowForm.create, but the script exposes it as spirit.element.rowForm.create (the test uses window.spirit.element.rowForm).",
+        "sentence": "Doc names the API as window.spirit.required.rowForm.create, but the script and test use window.spirit.element.rowForm.create / module.exports via requireScript",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "`window.spirit.required.rowForm.create(container, { icon, button, press })`"
       },
       {
-        "sentence": "The facts list tests (scratch node comes up with DEBUG on, no temp folder, no process left, nothing new in the run folder) that the test file does not contain. The test file has 'the node testicle provides is there with its DEBUG on' instead. The facts and test titles are mismatched.",
+        "sentence": "No test passes garbage arguments (null container, missing options, non-string icon/button, non-function press); the script would throw on a null container.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "test.run('the node testicle provides is there with its DEBUG on'"
+        "quote": "container.appendChild(root);"
       },
       {
-        "sentence": "The doc does not mention that create fails with a TypeError when the icon or busyButton scripts are not loaded, or when container is missing. No test passes a null container, a non-function press or non-string icon/button garbage.",
+        "sentence": "Facts list tests (leaves nothing in run folder, no temp folder, no process left, no test sleeps on a fixed timer) that are absent from the test file, and are not documented.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "root.appendChild(span);\n    var button = document.createElement('button');"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "No test calls create with garbage arguments: no container, no options, a non-function press, or numeric icon/button. The script's String(o.icon) coercion and null handling are never tested or documented.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "glyph: o.icon == null ? '' : String(o.icon)"
-      },
-      {
-        "sentence": "The doc claims the root keeps what it holds inside (overflow clip), but no test checks overflow clip. The claim is unverified.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "root.style.overflow = 'clip';"
-      },
-      {
-        "sentence": "The doc says nothing about the coercion of null icon or button to an empty string, and the tests never exercise it. The spacing test uses icon \"\" only incidentally.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "button.textContent = o.button == null ? '' : String(o.button);"
-      },
-      {
-        "sentence": "The doc does not document that press is invoked with no arguments and that its return value (promise) governs busyness. The test never checks a rejected or throwing press.",
+        "sentence": "The script coerces icon/button with String() and null-defaults, and ignores a non-function press; none of this is tested or documented.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "return typeof o.press === 'function' ? o.press() : undefined;"
+        "quote": "o.button == null ? '' : String(o.button)"
       },
       {
-        "sentence": "The ANSWER cache is populated asynchronously if requireScript returns a promise. create would throw if called before resolution, and the error callback silently swallows load failures. Neither is documented or tested.",
+        "sentence": "The doc says a mounter may wire the button itself (armingButton), but there is no test for it, and the script always attaches busyButton.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-      },
-      {
-        "sentence": "The doc says the mounter may wire the button itself (an armingButton), and says a refusal line belongs to the mounter. No test verifies either claim.",
-        "severity": 0.2,
         "confidence": 0.5,
         "quote": "A mounter may still wire the button itself (an armingButton)."
       },
       {
-        "sentence": "The doc states the test must catch a button at the top when the form wraps, but only the bottom-right inside check with a 4px tolerance is used. The icon top, in the one-row case, is also checked with a loose tolerance, so the tests are sloppy and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "near(one.icon.top, one.inner.top, 4)"
+        "sentence": "The doc says the root keeps what it holds inside (overflow clip), but no test verifies overflow clip on the root, and the doc's test list omits it.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Its root keeps what it holds inside (overflow clip)."
       },
       {
-        "sentence": "The doc says the test file is `./script.js` and a probabilitySearch sits beside the forms. The test reads probabilitySearch source with a regex only for 'background: transparent'. That is a weak check of 'keeps no copy', and the doc does not mention it.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return (!/background\\s*:\\s*transparent/i.test(ps)) ? true : false;"
+        "sentence": "The press error path is not tested: a rejected or throwing press, and what the busyButton does then. The press return value is passed through undocumented.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return typeof o.press === 'function' ? o.press() : undefined;"
       },
       {
-        "sentence": "The doc says the field-row test shows the input spans from one gap after the words to the span end. The test also requires width over 300, a magic number the doc never mentions. It also relies on CSS behaviour that is not documented as a script feature.",
-        "severity": 0.2,
+        "sentence": "The doc says the mounter's refusal line goes below the bubble; the claim is not tested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a line saying what a press did (a refusal, a result) is the mounter's, below the bubble, not in it."
+      },
+      {
+        "sentence": "Script never sets margin or 1em spacing itself; the doc claims root carries its own 1em margin. The script has no margin, so it presumably comes from the shell-row-form CSS class, which the doc does not mention.",
+        "severity": 0.4,
+        "confidence": 0.3,
+        "quote": "root.className = 'shell-bubble shell-row-form';"
+      },
+      {
+        "sentence": "Test file has a test.after cleanup and tests that depend on a shared state m; if the page fails, many tests fail only as a group, which is not documented. Many tests are just `if (!m) return false`, so a failure points at the page rather than the cause.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!m) return false;"
+      },
+      {
+        "sentence": "The doc does not document the field-row test as such: the layout of a text input inside the span, which depends on CSS for which the doc only gives one bullet. The doc says the input spans 'before the button' while the test checks only the width > 300.",
+        "severity": 0.3,
         "confidence": 0.3,
         "quote": "f.input.width > 300"
       },
       {
-        "sentence": "The root is unproven to stay inside its container beyond the checks for 260px. The tests default to a tolerance of 1px in near(), which is loose and undocumented. The press-quiet test only checks a boolean computed in the page.",
+        "sentence": "The script's top-level requireScript pre-loading is redundant with the calls inside create, and is undocumented.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "const near = function (a, b, t) { return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= (t || 1); };"
+        "quote": "window.spirit.requireScript('spirit/element/icon/script.js'); window.spirit.requireScript('spirit/element/busyButton/script.js'); }"
+      },
+      {
+        "sentence": "The doc says the test must try to break non-wrapping forms and the button at top when wrapped, but the wrapping tests use a four-element fixture in the page, not documented; the hidden fixture file rowForm-laid.html is not verified by the test file.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "four elements too wide for one row go onto more rows, the bubble growing"
+      },
+      {
+        "sentence": "Test ordering/sloppiness: the 'press quiet' check only verifies a boolean from the fixture, not what the press does. The doc does not say this is indirect.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return (one.pressQuiet && wr.pressQuiet) ? true : false;"
       }
     ]
   }

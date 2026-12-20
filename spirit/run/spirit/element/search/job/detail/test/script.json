@@ -804,113 +804,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "6700fa533dd37e46a7adaf043171b5e6a7cd97367d8b2ad6267a4e6e51be4e99",
+    "hash": "482e9b39968ba711a8f1688b5ae22b9f6d38d44fe6f196c1564f317b7dd89aa0",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797658508410,
-      "executionTime": 31194,
-      "tokensIn": 18088,
-      "tokensOut": 1859
+      "startTime": 1797719404236,
+      "executionTime": 30839,
+      "tokensIn": 18106,
+      "tokensOut": 1694
     },
     "gaps": [
       {
-        "sentence": "The doc says a running process offers Cancel and Cancel ends it. The test only checks a running cgi job offers neither Cancel nor Delete, and no test presses Cancel. Cancel is never exercised.",
+        "sentence": "The doc says a running process offers Cancel and no Delete, and that Cancel ends it with the screen staying and close not called. The test asserts a running cgi app's job offers neither Cancel nor Delete, and no test presses Cancel.",
         "severity": 0.8,
-        "confidence": 0.8,
-        "quote": "if (what === 'cancel') {"
-      },
-      {
-        "sentence": "The doc claims a running process offers Cancel and no Delete. The test asserts the opposite for zzsleep: neither Cancel nor Delete.",
-        "severity": 0.8,
-        "confidence": 0.8,
+        "confidence": 0.9,
         "quote": "a running cgi app\\'s job offers neither Cancel nor Delete"
       },
       {
-        "sentence": "The doc claims that after Cancel the screen says it is no longer listed and close is not called. No test verifies this.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "the screen stays and says it is no longer listed, `close` not called"
+        "sentence": "The Cancel handler (j.cancel) is reachable but never exercised, and the doc's claim that Cancel ends the job and close is not called is unverified.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "if (what === 'cancel') {"
       },
       {
-        "sentence": "The doc does not say that the title callback (o.title) is supported, with icon and label per status. The doc also lists the options as only { id, close }. The title callback and the STATUS_ICON map are undocumented and untested.",
+        "sentence": "The option `title` callback is used by the script (icon and label) but is documented neither in the spec nor in the test; the doc says create takes only { id, close }.",
         "severity": 0.5,
         "confidence": 0.7,
         "quote": "if (typeof o.title === 'function') o.title({ icon: j ? STATUS_ICON[j.status] || '📋' : '📋', label: id });"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are absent from the test file. Facts and test do not match, and the doc does not mention them.",
+        "sentence": "Facts list tests that are not in the test file: 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer'. The doc does not mention them either.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "No test passes garbage arguments to create (no options, empty id, a non-function close, a null host). The empty-id and missing-options branches are untested and undocumented.",
+        "sentence": "The doc says the screen stays and says 'no longer listed' after Cancel, but no test covers it. The 'no longer listed' test only covers a job that never existed.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "var o = options || {};\n    var id = String(o.id || '');"
+        "quote": "head.innerHTML = '<div class=\"job-log-empty\">That job is no longer listed.</div>';"
       },
       {
-        "sentence": "The error branches are never provoked: failed cancel/delete (console.error), a codeEditor create rejection, and the parts rejection ('no longer listed'). They are undocumented and untested.",
-        "severity": 0.5,
+        "sentence": "Garbage arguments to create are never tested (missing id, no options, non-function close/title, a null host).",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "function failed(word) { return function (e) { console.error(word + ' failed', e); }; }"
+        "quote": "var o = options || {};"
       },
       {
-        "sentence": "The extract test is sloppy: it checks only that the value has a newline and starts with { or [, not two-space indentation. The fallback for non-JSON lines is untested and undocumented.",
-        "severity": 0.5,
+        "sentence": "Clicking an event line when the JSON does not parse falls back to the raw text (empty catch); this is untested and undocumented. The test only checks for a newline and an opening brace or bracket, which is sloppy about the 2-space indent.",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "try { pretty = JSON.stringify(JSON.parse(line.json), null, 2); } catch (e) {  }"
       },
       {
-        "sentence": "The fact tests only check that the label text appears (Status, Id, Kind, Updated) and not the values. Kind's module suffix and the Updated time formatting are untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "['Kind', String(j.kind || '') + (j.module ? ' (' + j.module + ')' : '')]"
-      },
-      {
-        "sentence": "The test file has no test for the fixed-timer rule, even though facts list it. The test file defines a sleep helper that is never used (dead code).",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }"
-      },
-      {
-        "sentence": "The live-update path through J.watch (re-render on a change to this job or on an unspecified change), and the unsubscribe on destroy, is undocumented. No test checks that the watcher is removed.",
+        "sentence": "The parts rejection fallback (the script failing to load) is untested and undocumented.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "off = J.watch(function (changed) { if (!changed || changed === id) render(); });"
+        "quote": "}, function () { part('head').innerHTML = '<div class=\"job-log-empty\">That job is no longer listed.</div>'; });"
       },
       {
-        "sentence": "The 'Events (the last N)' heading, with the eventWindow fallback of 256, is not documented as such. No test checks it. The doc mentions 256 only in passing.",
+        "sentence": "The events-window label ('Events (the last N)', default 256) and the status icons are undocumented and untested; the test only matches /Events/.",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": "win.textContent = 'Events (the last ' + ((J && J.eventWindow) || 256) + ')';"
       },
       {
-        "sentence": "The empty-events placeholder '(no events heard yet)' is neither documented nor tested. The tooltip on each log line (local time) is likewise neither documented nor tested.",
-        "severity": 0.3,
+        "sentence": "Failure branches (cancel/delete errors only logged with console.error, a failing CodeMirror create swallowed) are undocumented and untested.",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "'<div class=\"job-log-empty\">(no events heard yet)</div>'"
+        "quote": "function failed(word) { return function (e) { console.error(word + ' failed', e); }; }"
       },
       {
-        "sentence": "The doc says the 'window being full at 256' is judged by name. It is untested, and the sticky-scroll behavior of the log is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "The stick-to-bottom scroll behaviour of the log is undocumented and untested.",
+        "severity": 0.2,
+        "confidence": 0.5,
         "quote": "log.scrollTop = stick ? log.scrollHeight : top;"
       },
       {
-        "sentence": "The destroy test only checks that the host is empty. It does not check that the watcher is released, that the view is destroyed, or the effect of calling destroy twice.",
+        "sentence": "The test file has tests missing from facts (e.g. 'zzsleep is switched on' is in facts, but the ordering and count differ). The doc lists none of the individual tests, so the many tests (e.g. the 'zzsleep is switched on' and 'zzfail is switched on and run' setup tests) are undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (view && typeof view.destroy === 'function') view.destroy();"
+        "quote": "test.run('zzfail is switched on and run'"
       },
       {
-        "sentence": "The module caches ANSWER via keepAnswer and re-requires the job script before cancel and delete. This internal behavior is undocumented.",
+        "sentence": "The statuses cancelled, stopped, error and pending are handled by STATUS_ICON, and the tooltip timestamp on the log entries is shown; neither is tested nor documented.",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "return keepAnswer('spirit/job/script.js'); }).then(function (j) { return j.cancel({ id: id }); })"
+        "confidence": 0.4,
+        "quote": "cancelled: '🟠',"
+      },
+      {
+        "sentence": "The doc says the detail was written from the old shell/jobsDetails, but the Chrome-less test checks only presence of the words Status, Id, Kind and Updated with indexOf, not their values; the checks are sloppy and this is not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return t1.indexOf('Status') !== -1 ? true : false;"
+      },
+      {
+        "sentence": "The destroy test only checks that children are emptied; it does not check that the watcher is removed or that the view is destroyed.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return document.getElementById(\"box\").children.length === 0;"
       }
     ]
   }

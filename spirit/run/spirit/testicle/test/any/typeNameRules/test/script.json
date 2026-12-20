@@ -448,101 +448,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "24902a2f809d9af75651cde040217643cb5e6ba2c402ca894a73a67e6f633cec",
+    "hash": "87c7bf242d20d7d44dd8b9b877aa290cb7f77123b6b8153d20d4eb7e575e8537",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660476778,
-      "executionTime": 31362,
-      "tokensIn": 11071,
-      "tokensOut": 1667
+      "startTime": 1797721380988,
+      "executionTime": 46104,
+      "tokensIn": 11118,
+      "tokensOut": 3625
     },
     "gaps": [
       {
-        "sentence": "The doc never mentions the first two checks, the dotted-name rule 'no product script or .json names a type by a dotted name, spirit.type.<...>'. The test never exercises it.",
+        "sentence": "The check that no product script or .json names a type by a dotted name spirit.type.<...> is exposed through checks, but neither the spec nor any test covers it. The test file never plants a dotted name. With fewer than 100 files in the planted trees, its files function returns null, so it never judges anything in the test.",
         "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.8,
         "quote": "no product script or .json names a type by a dotted name, spirit.type.<...>"
       },
       {
-        "sentence": "The doc does not mention the verb .json check (full path, file exists). The tests cover it, but the doc lists none of them.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "every argument of a verb\\'s .json names its type file by its full path"
+        "sentence": "The JSON verb-file check (full path, file must exist) is tested by two tests, but the spec never documents it. The spec lists only the branch-verbs rule.",
+        "severity": 0.55,
+        "confidence": 0.75,
+        "quote": "every argument of a verb\\'s .json names its type file by its full path, spirit/type/<...>/script.js, and that file is there"
       },
       {
-        "sentence": "The doc requirements list no test titles beyond the first. Tests for .json keep/red are undocumented.",
+        "sentence": "A branch whose verbs is an array passes unconditionally. This reachable behaviour is undocumented and untested.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "verb .json files naming an app's own type file, there, keep the rule"
+        "quote": "if (Array.isArray(verbs)) return true;"
       },
       {
-        "sentence": "The dotted-name check has no test at all: it returns null unless at least 100 files exist, so it is skipped in the planted trees. The same is true of the git-tree real-run path (empty ARGS) in the shell mode.",
-        "severity": 0.6,
+        "sentence": "The members check has no failing case. The tests never plant a member that is not a type script, although the spec says each member must be one. The typeGone case breaks only on the missing request type file.",
+        "severity": 0.55,
         "confidence": 0.6,
-        "quote": "return files.length < 100 ? null : files;"
-      },
-      {
-        "sentence": "The doc does not mention the typed-verb members check (members must be type scripts, with `typed` recursion over arrays and objects). The test only plants the valid case; no test makes a member bad, so the red path of members is not verified.",
-        "severity": 0.5,
-        "confidence": 0.55,
         "quote": "return !members || typeof members !== 'object' || typed(members);"
       },
       {
-        "sentence": "The planted type path 'spirit/type/zz/script.js' is never created, yet the keeps case passes. The existence of the file is not checked for branch-string arguments in the object form, which is sloppy and undocumented. Object-form verb args (asked non-string) are not checked for existence.",
+        "sentence": "The exposure test is sloppy: it checks only the types of appliesTo and checks. It never calls appliesTo, which always returns true and ignores its argument. That behaviour is untested and undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
+      },
+      {
+        "sentence": "No test passes garbage arguments to checks or appliesTo, such as null tools, a missing tools.test, or a non-string scriptPath. Several error paths are swallowed silently, and no test provokes them: the try/catch around require, the JSON.parse failure, and the unreadable-file case.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { m = require(shPath.join(SH.run, f)); } catch (e) { return false; }"
+      },
+      {
+        "sentence": "The spec does not document two thresholds: at least 20 verb .json files for the JSON check, and at least 3 branches with client/script.js for the branch check. Below them the check returns null and passes vacuously. Neither boundary is tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return verbs.length >= 20 ? verbs : null;"
+      },
+      {
+        "sentence": "A verb declared as an object of arguments is checked only by the path regex, with no check that the file exists. A verb declared as a string is checked for existence as well. The inconsistency is undocumented and untested: the planted object-form verbs always name a path that does not exist, and the test still expects green.",
         "severity": 0.5,
         "confidence": 0.5,
         "quote": "if (typeof asked !== 'string') return Object.keys(asked || {}).every(function (a) { return typePath(asked[a]); });"
       },
       {
-        "sentence": "The array-form verbs case returns true unconditionally, and the case of a module that fails to require returns false; neither is tested or documented. No garbage-argument tests (null scriptPath non-string, malformed JSON, invalid verbs) exist.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "if (Array.isArray(verbs)) return true;"
-      },
-      {
-        "sentence": "The unforbidden helper and the FORBIDS handling are reachable code, but are not documented and not tested, since forbids is passed as {} and FORBIDS_NAMES is empty.",
+        "sentence": "The unforbidden helper and FORBIDS are effectively dead code. FORBIDS_NAMES is empty, so unforbidden always returns the text unchanged. It is used only by the untested dotted-name check. The spec does not mark it for removal and does not say what forbids is for.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "function unforbidden(rel, text) {"
+        "quote": "const FORBIDS_NAMES = [];"
       },
       {
-        "sentence": "The appliesTo function always returns true and is only tested for being a function; its behaviour is neither documented nor tested.",
-        "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
-      },
-      {
-        "sentence": "The test harness T.over treats a null file list as a non-array, i.e. false, and the verdict returns null for a missing check; the dotted-name check is never verified either way.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (!Array.isArray(l)) return false;"
-      },
-      {
-        "sentence": "The doc says the rule is green when each verb member is a type script; in the script the 'branch' set requires a client/script.js and excludes spirit/script.js. This selection filter is not documented, and fewer than 3 branches makes the check return null.",
+        "sentence": "When a scriptPath is given, checks registers nothing, so the rule applies only when no script is given. The spec describes this only as 'Given no file', and no test covers the non-empty-path branch.",
         "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "if (!String(ARGS[0] || '')) {"
+      },
+      {
+        "sentence": "The 'planted runs are git trees' test checks only the keeps and breaks trees. The typed and typeGone trees are not checked. The test is undocumented and slightly sloppy.",
+        "severity": 0.25,
+        "confidence": 0.45,
+        "quote": "return (MADE.keeps && MADE.breaks) || false;"
+      },
+      {
+        "sentence": "The optional `?` suffix on a verb's type is accepted, and the typed tree uses it, but the spec never mentions it. The `text?` failure is tested only on the object-form path, not the string-form path.",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return files.length < 3 ? null : files;"
+        "quote": "const rel = asked.replace(/\\?$/, '');"
       },
       {
-        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder' and 'it leaves no process behind', which are absent from the test file; these come from general tests and are undocumented. The facts and test file do not match.",
+        "sentence": "The facts list tests that are absent from the test file, such as 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind'. The spec documents none of them or of the other listed general tests.",
         "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The three test.over checks use different path regexes. The JSON check accepts an app-local type path and requires the file to exist, while the branch check accepts `?` and its own type pattern. The spec does not describe these differences.",
+        "severity": 0.25,
         "confidence": 0.35,
-        "quote": "it leaves no temp folder behind"
+        "quote": "/^spirit\\/([A-Za-z][A-Za-z0-9]*\\/)*type(\\/[A-Za-z][A-Za-z0-9]*)+\\/script\\.js$/"
       },
       {
-        "sentence": "The doc claims the red case uses `text?` for one argument; the test only uses it for the zzC branch and only checks the whole verdict, not that other branches pass. The doc claim about 'one argument' is loosely tested.",
-        "severity": 0.3,
+        "sentence": "The spec gives only the 'one argument text?' red case. The test plants the failure in only one branch, zzC, and only in the breaks tree. The JSON 'breaks' case shares that same tree. The spec says nothing about the JSON case.",
+        "severity": 0.2,
         "confidence": 0.3,
         "quote": "const arg = side === 'breaks' && b === 'zzC' ? 'text?' : 'spirit/type/zz/script.js';"
-      },
-      {
-        "sentence": "The requires list in the facts shows many modules that the script does not require, and the script's `SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS` and verbRequest `fieldsOf` dependencies are not documented.",
-        "severity": 0.2,
-        "confidence": 0.25,
-        "quote": "SPIRIT.requireScript('spirit/testicle/verbRequest/script.js').fieldsOf(j.request)"
       }
     ]
   }

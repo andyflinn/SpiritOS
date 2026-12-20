@@ -844,5 +844,105 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "a01be603807359e5813d82c7296c17debd06ef869276cd87da5faaf0d1cc7238",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797715939687,
+      "executionTime": 27964,
+      "tokensIn": 12643,
+      "tokensOut": 1335
+    },
+    "gaps": [
+      {
+        "sentence": "The script has a duplicated requireScript line for 'spirit/app/desk/script.js' (executed twice), which is redundant dead code and is not marked for removal in the doc",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/desk/script.js')).catch(function () {});"
+      },
+      {
+        "sentence": "The script requires spirit/app/desk/script.js, which the doc never mentions, and no test checks it",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "window.spirit.requireScript('spirit/app/desk/script.js')"
+      },
+      {
+        "sentence": "Unused variable S is dead code in the script and not documented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "var S = window.spirit;"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, non-object opts, a string) and the doc is silent on it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "create: function (container, opts) {"
+      },
+      {
+        "sentence": "The doc says the element lives at spirit.required.spirit.app.desk.element, but the test and facts use spirit.app.desk.element (a mismatch between doc and test)",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "there is no `spirit.required.spirit.app.desk.element`"
+      },
+      {
+        "sentence": "The doc names ./desk.js and ./element/desk/desk.js whereas the script and test use script.js paths; the doc is stale",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`./element/desk/desk.js`"
+      },
+      {
+        "sentence": "The doc claims the Desk page opens dialogs in the mounter's stack through open, but the test only checks that the open reference is passed through, nothing opens a dialog",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "a dialog the page opens goes in the mounter's stack through open"
+      },
+      {
+        "sentence": "The doc claims the shell's app selector launches it, but no test verifies this, and the facts show appSelector is gone",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "The shell's app selector launches"
+      },
+      {
+        "sentence": "The doc's 'what the test must try to break' items are weakly tested: a destroy that does not reach the Desk page and an element placed over the Desk page's own place are not provoked; the test uses a stand-in with a trivial destroy",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the element placed over the Desk page's own place; a destroy that does not reach the Desk page."
+      },
+      {
+        "sentence": "The `opts || {}` fallback is tested only with an omitted argument, not with null, 0 or other falsy values",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "opts || {}"
+      },
+      {
+        "sentence": "The test only checks the 'desk' place with a create function and does not check it is the same object as the stand-in; the doc says the Desk page keeps its own place",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (!!d && typeof d.create === 'function') || false;"
+      },
+      {
+        "sentence": "Tests are not documented as individual tests: the first test, which builds the stand-in window, and the general tests (leaves no process behind, etc.) are not in the doc",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "a window of its own is made for the file to run on"
+      },
+      {
+        "sentence": "The facts list a large number of requires (testicle, job, etc.) that the script does not use, so the facts and script disagree; the doc does not mention them",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "\"requires\": ["
+      },
+      {
+        "sentence": "The test does not check that the create container and opts are passed on only once, and the second requireScript call is unverified",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "return window.spirit.requireScript('spirit/app/desk/element/desk/script.js').create(container, opts || {});"
+      }
+    ]
   }
 }

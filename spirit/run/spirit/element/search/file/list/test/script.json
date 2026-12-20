@@ -907,107 +907,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "4322f432e00a56cbac86cff61e07049e57891dfc19c2bf32b2347b5f700a460b",
+    "hash": "bdc3a6f16e613e9b5f717f70efef7653879a2f2015c71dacf91b4d6e34a890ba",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797449693480,
-      "executionTime": 31804,
-      "tokensIn": 19221,
-      "tokensOut": 1662
+      "startTime": 1797718640502,
+      "executionTime": 31373,
+      "tokensIn": 20211,
+      "tokensOut": 1710
     },
     "gaps": [
       {
-        "sentence": "opts.folder (folder-picking mode) is a reachable option that makes the list flat and picks only folders. It is neither documented nor tested.",
-        "severity": 0.6,
+        "sentence": "opts.folder (folder picker mode) is reachable and changes behaviour (flat, folderPick, no fold) but is neither documented nor tested",
+        "severity": 0.7,
         "confidence": 0.8,
         "quote": "var folderPick = typeof o.folder === 'function' ? o.folder : null;"
       },
       {
-        "sentence": "opts.makeRow is a custom row factory that is neither documented nor tested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "typeof o.makeRow === 'function' ? o.makeRow"
-      },
-      {
-        "sentence": "The doc says `within` is sent with the typed words in a search of names, but the script appends within in args() whenever values.in is not contents, and the test never exercises opts.within.",
+        "sentence": "Doc claims `within` option is sent along with typed words in a names search; no test exercises opts.within, and the script's args only appends within when in !== 'contents'",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "q: o.within && values.in !== 'contents' ? (text + ' ' + o.within).trim() : text"
       },
       {
-        "sentence": "The options face, placeholder, all, name, empty are passed through and not documented. Only name and pick are tested, and the defaults for placeholder and empty are untested.",
-        "severity": 0.4,
+        "sentence": "opts.makeRow custom row factory is undocumented and untested",
+        "severity": 0.5,
         "confidence": 0.7,
-        "quote": "placeholder: o.placeholder || 'choose a file…',"
+        "quote": "var make = typeof o.makeRow === 'function' ? o.makeRow"
       },
       {
-        "sentence": "The tile view (tile element, tileIcon, tiles map) and the icon refresh on fold are undocumented and untested.",
-        "severity": 0.5,
+        "sentence": "Tile view (tile callback, tileIcon, tiles map, icon refresh in fold) is undocumented and untested",
+        "severity": 0.6,
         "confidence": 0.7,
         "quote": "tile: function (row, key) {"
       },
       {
-        "sentence": "The script requires spirit/element/search/file/tile/script.js and spirit/element/icon/script.js, but the doc lists only row, search and fstat. The test requires check only row, search and fstat.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "keepAnswer('spirit/element/search/file/tile/script.js');"
-      },
-      {
-        "sentence": "The doc claims the list is registered as `spirit.required.search.file.create`, while the test and facts expose spirit.element.search.file.list.create. The doc also mentions data.js, G-numbers and `../file.js`, which are stale.",
+        "sentence": "Doc says it registers spirit.required.search.file.create; the script exports module.exports = {create} and the test checks spirit.element.search.file.list.create — doc path mismatch",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "It registers `spirit.required.search.file.create(host, opts)`"
       },
       {
-        "sentence": "The returned list.destroy wrapper, which clears the host, is neither documented nor tested. The treeLook click/input toggling of the files-tree class when not flat is also untested for non-flat lists.",
+        "sentence": "Doc requirements list omits the tile and icon scripts the script requires",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "window.spirit.requireScript('spirit/element/search/file/tile/script.js');"
+      },
+      {
+        "sentence": "The 'visible' hook hiding rows whose element is gone is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return !(el && el.row && el.row.gone);"
+      },
+      {
+        "sentence": "destroy override (clears host) is undocumented and untested",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "list.destroy = function () { destroyList(); host.innerHTML = ''; };"
       },
       {
-        "sentence": "The visible filter, which hides rows that have gone (el.row.gone), is neither documented nor tested.",
-        "severity": 0.4,
+        "sentence": "No test passes garbage arguments (null host/opts, malformed label JSON, null search body, non-string paths) to create or search",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "visible: function (row) { var el = row ? made[row.key || row.path] : null; return !(el && el.row && el.row.gone); }"
+        "quote": "try { row = JSON.parse(i.label); } catch (e) { row = null; }"
       },
       {
-        "sentence": "The accept option's forms (function, array, MIME prefix) are untested; only the '.md' string is tested. The accepted() function has branches that no test reaches.",
+        "sentence": "accepted() with function accept, array accept, mime prefix accept are untested; only a '.md' extension is tested",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "if (typeof accept === 'function') return !!accept(row);"
       },
       {
-        "sentence": "The search with no contents returns an empty result and calls found with empty maps. The garbage-argument path (null args) is never tested, and no test passes garbage to create (null host, opts).",
+        "sentence": "Options face, placeholder, all, name, empty, pick are partly undocumented; empty/placeholder/all/face defaults untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "placeholder: o.placeholder || 'choose a file…',"
+      },
+      {
+        "sentence": "The pick line augmentation (line from the contents search) is untested; test only checks key",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "var a = args || {};"
+        "quote": "o.pick(row ? Object.assign({}, row, { line: lines[key] || 0 }) : row, key)"
       },
       {
-        "sentence": "The pick adds `line` to the row, which is undocumented and untested in the pick path.",
+        "sentence": "treeLook toggling of files-tree class on click/input for non-flat list is not tested; the flat test only runs input handlers",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "inner.classList.toggle('files-tree', !flat && !list.words());"
+      },
+      {
+        "sentence": "With words typed (non-flat), the tree filter returns 1 for all; untested. Search results sort/rank path also untested",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "Object.assign({}, row, { line: lines[key] || 0 })"
+        "quote": "if (list && list.words()) return 1;"
       },
       {
-        "sentence": "Redundant and dead requireScript calls: the same paths are required twice, and ANSWER['spirit/element/icon/script.js'] guards are untested. Sloppy duplication is not marked for removal.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "['spirit/element/search/file/row/script.js', 'spirit/element/search/file/tile/script.js', 'spirit/element/search/script.js', 'spirit/element/fstat/script.js'].forEach"
-      },
-      {
-        "sentence": "The test mocks the search, row and fstat elements and never exercises a real one. Tests such as pick, name and fold call callbacks directly, which is sloppy and undocumented. The pick test never checks that the line from a contents search is attached.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "o.pick({ path: 'docs/a.md' }, 'docs/a.md');"
-      },
-      {
-        "sentence": "The doc says nothing about the generic and housekeeping tests in facts (leaves nothing new in the run folder, no temp folder, no process). The facts list tests that are absent from the test file.",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "Facts list tests (leaves nothing in run folder, no temp folder, no process, no fixed timer) not found in the test file and not in doc",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Test is sloppy: it uses stubs for search element, so the real integration is not verified; sloppiness is undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "'spirit/element/search/script.js': function () { return { create: function (host, o) {"
+      },
+      {
+        "sentence": "Redundant/dead requireScript calls (duplicate requires; `window.spirit.requireScript('spirit/fs/script.js')` bare call; the fallback '❔' and typeof checks) are not flagged for removal",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (window.spirit.requireScript) ['spirit/element/search/file/row/script.js', 'spirit/element/search/file/tile/script.js'"
+      },
+      {
+        "sentence": "Doc refers to stale paths/files (`../file.js`, data.js, `./file.js` test, goal refs) while the script is script.js",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its test is `./file.js`."
       }
     ]
   }

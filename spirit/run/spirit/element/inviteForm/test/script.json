@@ -702,101 +702,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "44f47bfa287ec1884c6f827e5e13fd5d0ae12f0100c05404a4bc4c8ce38308e9",
+    "hash": "0f49ce8c56df2a3741d25a69d8df25105cfa0b87d06bc5b53b09ef930defea47",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447417378,
-      "executionTime": 30433,
-      "tokensIn": 14155,
-      "tokensOut": 1359
+      "startTime": 1797717057019,
+      "executionTime": 33944,
+      "tokensIn": 14742,
+      "tokensOut": 1780
     },
     "gaps": [
       {
-        "sentence": "send is exposed but never called directly by any test and is not documented in the spec as an exported function",
-        "severity": 0.5,
-        "confidence": 0.7,
+        "sentence": "The spec never documents `send` (exposed, used directly) as a public function; only create's behaviour is described, so the exposed send(o) and its return shape {ok,text,said} are undocumented",
+        "severity": 0.6,
+        "confidence": 0.6,
         "quote": "module.exports = { create: create, send: send };"
       },
       {
-        "sentence": "Spec says 'no key' claims must be broken by tests, but no test calls create/send without a key; the 'no relay to claim on' branch is untested and undocumented",
-        "severity": 0.5,
+        "sentence": "No test calls send directly, and none with garbage arguments (undefined, null, non-string key, numbers, objects); only the form UI is exercised",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "function send(o) {\n    var a = o || {};"
+      },
+      {
+        "sentence": "The 'no relay to claim on' branch (empty key) is never provoked by a test, and the spec's 'sent with no key' break attempt has no test",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "if (!key) return Promise.resolve({ ok: false, text: 'no relay to claim on' });"
       },
       {
-        "sentence": "Spec says 'already this node's' is heard by opts.claimed, but the 409/mine test only checks the text, not that the mounter hears it",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "return /already yours/.test(said()) || false;"
-      },
-      {
-        "sentence": "No test passes garbage arguments (null/non-string/non-function key, non-array relays, missing container) to create or send",
+        "sentence": "The spec does not mention that the test is a hand-made DOM stub whose regex parser is crude; the FieldInput attach path is never tested (FI is not in STANDS, so it is an Error and treated as null). The fieldInput attach branch is dead in the tests and undocumented",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "var a = o || {};"
-      },
-      {
-        "sentence": "Busy guard preventing double clicks is untested and undocumented",
-        "severity": 0.35,
-        "confidence": 0.6,
-        "quote": "if (busy) return;\n      busy = true;"
-      },
-      {
-        "sentence": "Test for owner claim only checks name; a bad label test passes with any non-empty text, sloppy (does not check the label type message)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "said() !== '' && !/claimed/.test(said())"
-      },
-      {
-        "sentence": "Spec's test-breaking list requires swapped token/name and swapped field order tests; the swap test only checks one arrangement, and a refusal heard-as-seat is only partially checked. 'said.ok === false' on a resolved answer path is untested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (said.ok === false) return { ok: false, text: String(said.error || 'the relay did not take the claim') };"
-      },
-      {
-        "sentence": "The 'already yours' branch for a resolved answer with said.mine (success path) is untested and the ok text variants are undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "said.mine ? 'already yours here, as ' + wanted"
-      },
-      {
-        "sentence": "Spec does not document the fieldInput attachment of word/label types to fields, the select with a single relay, or the hint note text; dropdown with one relay/ no relays untested",
-        "severity": 0.3,
         "confidence": 0.5,
         "quote": "FI.attach(one('.sp-invite-label'), 'spirit/type/string/word/script.js');"
       },
       {
-        "sentence": "Spec says the test runs in node on a stub DOM, but the test uses headless Chrome page loader (runAsPage) and general tests run in a browser; the spec's testing description is also incomplete about the stand-ins",
+        "sentence": "The path where contact.claim answers {ok:false, error} (resolved, not rejected) is not tested nor documented; tests only reject",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (said.ok === false) return { ok: false, text: String(said.error || 'the relay did not take the claim') };"
+      },
+      {
+        "sentence": "The busy guard preventing double submits is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (busy) return;\n      busy = true;"
+      },
+      {
+        "sentence": "The dropdown test only checks the picked key; a single relay with no key option (relays[0] fallback), relays filtering of entries with no key, and the option label/url fallback are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var relays = Array.isArray(o.relays) ? o.relays.filter(function (r) { return r && r.key; }) : [];"
+      },
+      {
+        "sentence": "Redundant duplicate requireScript calls at load (word and label required three times, contact twice) are dead/duplicated code not marked for removal",
         "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "window.spirit.requireScript('spirit/type/string/word/script.js'); window.spirit.requireScript('spirit/type/string/label/script.js'); }"
+      },
+      {
+        "sentence": "Doc says the test runs in node on a window/document stub with the real label type; the test actually runs through the headless Chrome page loader with a stub box, and the contact stub is served via a requireScript stand-in. The 'How it is tested' section is inaccurate and incomplete (the word type is also real)",
+        "severity": 0.4,
         "confidence": 0.4,
         "quote": "The browser file runs in node on a window and a document of its own"
       },
       {
-        "sentence": "Spec does not document that the dropdown uses label or falls back to url, nor the fallback when labelProblem has no label type loaded (returns '' and skips validation)",
-        "severity": 0.25,
+        "sentence": "A 'seat already mine' resolved reply (said.mine on the success path) is untested; the 409 test only covers the rejection path",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (!T) return '';"
+        "quote": "text: said.mine ? 'already yours here, as ' + wanted"
       },
       {
-        "sentence": "The spec does not document the three generic hygiene tests (run folder, temp folder, process) listed in facts for this script, nor the general browser tests",
-        "severity": 0.2,
+        "sentence": "Doc does not mention the opts.claimed callback is only called on success; the callback hearing the 'mine' 409 case is claimed by spec but the test for 409 does not check that the mounter hears it",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "quote": "return /already yours/.test(said()) || false;"
       },
       {
-        "sentence": "Enter-key handler guards (non-INPUT targets ignored) are untested; only the Enter on an input case is checked",
-        "severity": 0.25,
+        "sentence": "The Enter-key guard (only INPUT targets inside the form, others ignored) is undocumented and the negative cases are untested",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "e.target.tagName !== 'INPUT') return;"
       },
       {
-        "sentence": "The ignored failure of requireScript for the contact branch and the empty catch handlers are undocumented; a contact load failure is untested",
-        "severity": 0.25,
-        "confidence": 0.35,
-        "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+        "sentence": "The label test is sloppy: it only asserts the output is non-empty and not 'claimed', not that the label type's message is said; the tests for refused token/nothing typed are loose regexes",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "said() !== '' && !/claimed/.test(said())"
+      },
+      {
+        "sentence": "Tests are order-dependent and share state (F, b, made, heard), so later tests silently fail if earlier ones fail; undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!made) return false;"
+      },
+      {
+        "sentence": "The UI output styling (is-token/is-error classes) and the hint note 'If you own this relay...' are undocumented and untested",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "out.className = 'job-manifest-note sp-invite-out ' + (r.ok ? 'is-token' : 'is-error');"
+      },
+      {
+        "sentence": "The spec lists 'a token with half-copied invite / swapped name' as breaks to try, but no test checks a swapped token/name or a wire failure with an Error lacking body (network error path)",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return { ok: false, text: String(b.error || (e && e.message) || e) };"
       }
     ]
   }

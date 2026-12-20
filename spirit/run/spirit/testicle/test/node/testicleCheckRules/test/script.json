@@ -431,89 +431,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "343a5df20334239a8197af1034c085e96c51d5b478873299374df091da7af1e7",
+    "hash": "0d54c25f9cac765549968f73946fe165a1eb15b670c64baa86af34bc4911c46d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797495362664,
-      "executionTime": 31275,
-      "tokensIn": 9141,
-      "tokensOut": 1477
+      "startTime": 1797722130747,
+      "executionTime": 39008,
+      "tokensIn": 8089,
+      "tokensOut": 2673
     },
     "gaps": [
       {
-        "sentence": "Doc does not mention the tests 'it hands out appliesTo, its resource none, own false, its forbids and checks'. The exported interface (resource 'none', own false, forbids [], checks) is undocumented.",
-        "severity": 0.5,
+        "sentence": "Facts list tests (spirit-first require, 'leaves nothing new in the run folder', 'no temp folder behind', 'no process behind', 'no test sleeps') that are not in the test file. The test file's own 'node --check is its one check' test is missing from facts. Facts and test file disagree.",
+        "severity": 0.6,
         "confidence": 0.7,
+        "quote": "a script whose first plain require is the spirit object, by its relative path or as spirit/script.js, passes"
+      },
+      {
+        "sentence": "The doc does not mention three exported items: the appliesTo function, resource 'none' with own false, and the empty forbids list. The first test checks them, yet the doc has no line for them.",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };"
       },
       {
-        "sentence": "Doc says nothing about the three tests 'it leaves nothing new in the run folder', 'no temp folder behind' and 'no process behind' listed in facts, and the test file contains none of them (mismatch between facts and test).",
-        "severity": 0.5,
+        "sentence": "The test 'it hands out appliesTo, its resource none, own false, its forbids and checks' is not documented.",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "quote": "it hands out appliesTo, its resource none, own false, its forbids and checks"
       },
       {
-        "sentence": "The appliesTo exclusions are undocumented: the doc says only 'as the other two do', while the scope regex also excludes test/ and temp/ folders and non-.js files. The test covering this has no doc line.",
-        "severity": 0.5,
+        "sentence": "The test 'the planted repositories are git trees' is not documented. It checks test scaffolding, not the script.",
+        "severity": 0.3,
         "confidence": 0.6,
+        "quote": "the planted repositories are git trees"
+      },
+      {
+        "sentence": "The doc says the rule applies to a product script under spirit/app/testicle. The script excludes test/ and temp/ folders with a regex that is not described, and it accepts any .js file, not only script.js. The doc does not say this.",
+        "severity": 0.5,
+        "confidence": 0.55,
         "quote": "const SCOPE = /^spirit\\/app\\/testicle\\/(?!test\\/|temp\\/).+\\.js$/;"
       },
       {
-        "sentence": "The test 'the planted repositories are git trees' is not documented, and it only checks setup. If git is missing, everything depends on it.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "test.run('the planted repositories are git trees'"
-      },
-      {
-        "sentence": "Facts list 'it requires spirit.js first' as red (reds:1) for this script, yet the doc does not mention that failing general test. The script's first require is '../../../../script.js', which does not resolve to the spirit script in the run folder.",
-        "severity": 0.6,
+        "sentence": "The test 'node --check is its one check' is not documented. The doc says only that the module has no title about spirit/script.js loading.",
+        "severity": 0.35,
         "confidence": 0.5,
-        "quote": "require('../../../../script.js');"
+        "quote": "node --check is its one check: how a script loads spirit/script.js is judged by the module rules alone"
       },
       {
-        "sentence": "The require check is sloppy: the regex matches any 'require(' text, including in comments or strings, and requireScript. The test never covers this, and the doc does not mention it. Also the `|| false` at the end of the return is dead code.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "|| m[2] === 'spirit/script.js' || false;"
-      },
-      {
-        "sentence": "Doc says the relative path 'to the run folder's spirit/script.js' passes, but the test plants a relative path that is only checked for one specific depth. A wrong relative path (resolving elsewhere) is never tested as red.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "const S = require('../../../script.js');"
-      },
-      {
-        "sentence": "No test calls appliesTo or checks with garbage arguments (null, undefined, number, a missing tools object). The script's String(scriptPath || '') handling and the empty-rel early return in checks are untested. Only the '' case for appliesTo is covered.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const rel = String(scriptPath || '');\n  if (!rel) return;"
-      },
-      {
-        "sentence": "The doc mentions only that a syntax error is red. The test also asserts that a runtime throw passes node --check, and that the check is limited to test.limit.quick. These are claims in the test absent from the doc.",
+        "sentence": "The doc says 'as the other two do', but no test compares this module's scope with the other rule modules. The claim is unverified.",
         "severity": 0.3,
         "confidence": 0.5,
+        "quote": "as the other two do"
+      },
+      {
+        "sentence": "No test calls appliesTo or checks with garbage arguments (null, undefined, numbers, objects, missing tools). The doc says nothing about the String(... || '') coercion.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return SCOPE.test(String(scriptPath || ''));"
+      },
+      {
+        "sentence": "The doc does not say that a script which throws at runtime still passes, because node --check only parses. The test checks this, but the doc is silent.",
+        "severity": 0.3,
+        "confidence": 0.45,
         "quote": "(await verdict('runtime', REL, t)) === true"
       },
       {
-        "sentence": "The doc claims a missing file is red, but the test verifies it only for the node --check title. The empty case never checks the require rule on a missing file, which the script treats as a pass (readFileSync throws and returns false only inside the catch). The doc's 'a missing file is red' is not verified for the second title.",
+        "sentence": "The empty-path guard in checks is not covered by any test. It is also nearly dead code, because appliesTo rejects an empty path. The doc does not mark it as dead or for removal.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "if (!rel) return;"
+      },
+      {
+        "sentence": "The negative lookahead only excludes test/ and temp/ directly under testicle. Nested test or temp folders (e.g. zz/test/x.js) and non-script.js .js files are accepted, and no test covers them. The test title also says 'product script'.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "(await verdict('empty', REL, t)) === false"
+        "quote": "(?!test\\/|temp\\/).+\\.js$"
       },
       {
-        "sentence": "The verdict helper swallows errors and returns null, and the stubbed test.over is never exercised. Sloppy test infrastructure is undocumented. Failures from exceptions are conflated with failures of the rule.",
-        "severity": 0.3,
+        "sentence": "The doc says the checks are judged on planted git trees. The script never uses git; it only runs node --check on a file path. The git init/add scaffolding in the test does nothing for the script, so the claim is misleading.",
+        "severity": 0.35,
         "confidence": 0.4,
-        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+        "quote": "function gitTree(side) { return gitOk(side, ['init', '-q']) && gitOk(side, ['add', '-A']); }"
       },
       {
-        "sentence": "The unused declared parameters of the script, 'forbids: []' and 'own: false', are never tested for behavior. The doc does not state what they mean. The script requires only the spirit root, so the long facts requires list is unexplained.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "forbids: []"
+        "sentence": "The node --check run has no timeout and swallows every error as false. A timeout, a missing node binary and a syntax error are not told apart. The test only provokes a syntax error and a missing file, and the doc does not mention this sloppiness.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "catch (e) { return false; }"
+      },
+      {
+        "sentence": "The test stubs test.run and ignores severity and the time limit that the script passes. It never checks that the check is registered with severity 0.2 and the quick limit. The test.over stub is unused leftover. The doc says nothing on this.",
+        "severity": 0.25,
+        "confidence": 0.3,
+        "quote": "const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over:"
+      },
+      {
+        "sentence": "The test plants an unused spirit/script.js file and defines an unused REPO constant. These are leftovers of the removed spirit-first rule and are not documented.",
+        "severity": 0.15,
+        "confidence": 0.3,
+        "quote": "plant('good', 'spirit/run/spirit/script.js', \"module.exports = {};\\n\");"
       }
     ]
   }

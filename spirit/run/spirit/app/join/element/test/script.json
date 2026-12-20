@@ -843,5 +843,123 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "9d7407ce7352ac801ffee4c82d8081d782d32c6c7ce8ee28cf86e4fdc1dd5343",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797716210375,
+      "executionTime": 31129,
+      "tokensIn": 14708,
+      "tokensOut": 1528
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the face is tested by ./join.js; the real test is element/test/script.js (stale path)",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "Its test is `./join.js`, on a bare window"
+      },
+      {
+        "sentence": "Doc says steps are the manifest's join.json, but the manifest holds no steps (they are joinList's); self-contradictory",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "its\nsteps are its manifest's, `join.json`."
+      },
+      {
+        "sentence": "Doc says join.json names step icons and identity.icon; the manifest is now manifest.json with only icon, label and intrinsic, and the test checks manifest.icon",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "`join.json` names every step's icon as the glyph itself, and its own icon\n  (`identity.icon`) too"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, missing opts, non-object)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function create(container) {"
+      },
+      {
+        "sentence": "Doc says join.js names no icon table; file names are stale (element/script.js)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "join.js names no icon table (`iconIndex`, `ICON`)"
+      },
+      {
+        "sentence": "Doc 'must try to break' claims a step icon given as a key is tested; no test exercises step icons (only the manifest icon)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "A step icon given as a key, drawn as nothing."
+      },
+      {
+        "sentence": "The create's second argument is ignored and opts is hardcoded {}; undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": ".create(container, {});"
+      },
+      {
+        "sentence": "Test for joinList refusal covers only a returned Error; a thrown or rejecting require or a throwing create is not tested, and the catch also swallows create errors",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "}).then(null, function () { if (!gone) container.textContent = 'Join could not be loaded.'; });"
+      },
+      {
+        "sentence": "Doc claims a wrapper that draws or asks anything of its own is tested; no test verifies this beyond the requires list",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "A wrapper that draws or asks anything of its own"
+      },
+      {
+        "sentence": "The error message is not shown when destroyed before the failure; this branch is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!gone) container.textContent"
+      },
+      {
+        "sentence": "destroy is idempotent/double destroy untested and undocumented; destroy before made is null path is only partially tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (made) made.destroy();\n        made = null;"
+      },
+      {
+        "sentence": "The script requires joinList twice (once at load, once at create time); the doc says it requires only that, but the double call and load-time require are undocumented. The test checks the required list exactly once only on world load, not that create requires again",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var parts = window.spirit.requireScript('spirit/element/joinList/script.js');"
+      },
+      {
+        "sentence": "Doc does not mention the generic/general tests (browser, none, classify) that apply, nor the tests for leaving nothing in run folder, temp folders or processes, which facts list but the test file lacks",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "Tests order-dependent on shared state W; sloppy and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const W = {};"
+      },
+      {
+        "sentence": "Doc does not describe the first three file tests (face is there, manifest without steps, icon glyph) as tests; the icon test only checks it is not an uppercase key",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return !!own && !KEY.test(own) ? true : false;"
+      },
+      {
+        "sentence": "Test 'create makes joinList in its container' checks opts only loosely; the {} opts passed is not verified",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "W.w.made.length === 1 && W.w.made[0].host === W.box"
+      },
+      {
+        "sentence": "Facts' requires lists a large, unexplained set of modules, while doc says it requires nothing else; the transitive requires are undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "It requires `spirit/element/joinList/script.js` and nothing else"
+      }
+    ]
   }
 }

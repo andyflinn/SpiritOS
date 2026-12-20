@@ -735,95 +735,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "97fb859264229062f7d4e9b5e0040854d50b284405a2b462eae6d11cfc7da9ed",
+    "hash": "eab2827abba7733a648ed392cbde0c3a857fbc068091191171b7ab93434841e1",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451414958,
-      "executionTime": 30133,
-      "tokensIn": 11463,
-      "tokensOut": 1435
+      "startTime": 1797720122368,
+      "executionTime": 30581,
+      "tokensIn": 12033,
+      "tokensOut": 1593
     },
     "gaps": [
       {
-        "sentence": "The doc says the module stands at spirit.required.spirit.element.search.testicle.row, but the test and facts place it at spirit.element.search.testicle.row, and the script never assigns that name itself.",
-        "severity": 0.6,
+        "sentence": "The script has a duplicated requireScript call for 'spirit/app/testicle/script.js' on two consecutive lines, which is dead/redundant code and not marked for removal in the doc. It also requires the app testicle script, which the doc never mentions.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')).catch(function () {});"
+      },
+      {
+        "sentence": "The doc says the element stands at spirit.required.spirit.element.search.testicle.row, but the test (and facts) check spirit.element.search.testicle.row; the script itself only sets module.exports.",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "It stands at `spirit.required.spirit.element.search.testicle.row` with a `create`"
       },
       {
-        "sentence": "The script requires 'spirit/app/testicle/script.js' twice, a duplicated call and dead code. It is neither used nor marked for removal in the doc.",
+        "sentence": "create does not guard against R being null (an Error or a promise): R.index would throw a TypeError. No test provokes this error and the doc does not mention it.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(keepAnswer('spirit/app/testicle/script.js')).catch(function () {});"
+        "quote": "if (R instanceof Error || typeof (R && R.then) === 'function') R = null;"
       },
       {
-        "sentence": "The facts list tests for leaving nothing in the run folder, no temp folder and no process behind. These are not in the test file shown and not in the doc, so the facts and the test file do not match.",
+        "sentence": "No test calls create with garbage arguments (undefined, null, a non-object, a row without key); the fallback `row || {}` and `String(r.key || '')` are untested and undocumented.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "quote": "var r = row || {};\n    key: String(r.key || ''),"
       },
       {
-        "sentence": "No test passes garbage to create (null, undefined, missing key, non-numeric severity, non-string script). The script's fallback handling (`row || {}`, `Number(...) || 0`, `esc(null)`) is not exercised, and the doc does not state the lack of garbage tests.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "var r = row || {};"
-      },
-      {
-        "sentence": "The script loads spirit/app/testicle/script.js, but the doc says it loads only the shared row element. The extra load is undocumented and untested.",
+        "sentence": "The severity fallback for non-numeric values (Number(v.severity) || 0) is untested and undocumented; NaN, undefined and strings are never tried.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "keepAnswer('spirit/app/testicle/script.js')"
+        "confidence": 0.6,
+        "quote": "esc((Number(v.severity) || 0).toFixed(2))"
       },
       {
-        "sentence": "The script also requires spirit/element/testicleWords/script.js, which the doc does not mention. The test only checks that the row element is required, not testicleWords.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "keepAnswer('spirit/element/testicleWords/script.js');"
-      },
-      {
-        "sentence": "The severity test accepts either 0.55 or 0.56 for 0.555 with a loose regex. This is sloppy, and the doc does not say so.",
+        "sentence": "The severity test is sloppy: it accepts 0.55 or 0.56 for 0.555 by regex, so the rounding is not pinned. The doc does not note this.",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": "/^0\\.5[56]$/.test(got[3])"
       },
       {
-        "sentence": "The script and suite cell tests are weak. They check for a tooltip and a name with regexes, and never test escaping of the tooltip or names, a path with no folder, or empty values.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "nameCell(v.script)"
-      },
-      {
-        "sentence": "The doc claims escaping only for the title. The nameCell tooltip escaping (esc(p)) is not documented or tested with hostile characters.",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "The doc says the test 'must try to break' a severity drawn as 0 or 1, and swapped icons, but the tests do not try other breakers such as a path in the cell via HTML injection in the script or suite names. Escaping of the script and suite names and the tooltip (esc(p) in the title attribute) is untested; only the title is tested for escaping.",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "'<span title=\"' + esc(p) + '\">'"
       },
       {
-        "sentence": "The module-level shared `index` is created lazily with a no-op subscriber (`R.index(function () {})`). This is undocumented, and the test only counts that one index was made.",
+        "sentence": "The facts list tests that the test file does not contain (run folder, temp folder, process, no-sleep). They are generic tests, but the doc does not mention them, so the facts and the test file disagree.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The module-level shared index (`index = index || R.index(...)`) is a hidden state: the doc only says rows share one index. The empty callback passed to R.index is undocumented and its behavior is untested.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "index = index || R.index(function () {});"
       },
       {
-        "sentence": "The doc says the script is exposed through a `create` and a test row 'keyed by the full key'. The test never checks that a missing key becomes '', which is the script's behaviour (`String(r.key || '')`).",
+        "sentence": "The ❌ and ✅ icons are tested only through paint({verified}) with booleans; the coercion `!!v.verified` for truthy/falsy non-booleans is untested. The doc does not mention it.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "key: String(r.key || ''),"
-      },
-      {
-        "sentence": "The 'What its test must try to break' section claims the icons-swapped case is tried, but the tests do not check the shape of the verified field for truthy non-boolean values (the `!!v.verified` coercion).",
-        "severity": 0.2,
-        "confidence": 0.3,
         "quote": "result(!!v.verified)"
       },
       {
-        "sentence": "The doc does not list the individual tests, and the browser-run general tests (no pollution, no listeners) are not mentioned. The claim that the test runs in node on a bare window is not stated as a limit: the file is never loaded in a real browser by its own test.",
+        "sentence": "The doc says the test loads the element in node on a bare window with a stand-in row element, but it also stubs testicleWords with the real file run as a page. The test of the words element, the column painters and the name() function are only covered indirectly. The doc does not say so.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "'spirit/element/testicleWords/script.js': PAGE_LOAD.runAsPage("
+      },
+      {
+        "sentence": "The doc does not mention that the script's requires (testicleWords) and that the nameCell helper depends on S.escapeHtml. Missing escapeHtml or a failure in the words element is untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "S.escapeHtml(String(s == null ? '' : s))"
+      },
+      {
+        "sentence": "The script calls requireScript for 'spirit/element/row/script.js' at load and then again in create; the doc says it only loads the row element itself. The test only checks that the row path was required, not when or how often.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "The browser file runs in node on a bare window"
+        "quote": "window.spirit.requireScript('spirit/element/row/script.js');"
       }
     ]
   }

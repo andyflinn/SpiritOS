@@ -426,23 +426,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "84c3fafbd393f8d7eebc30549baa32be9ad797bc0d66cadbaa25d9da8f470bcb",
+    "hash": "a9d2db01c5e217fdea25c726113afc6c450444a307fa7be7db37a53549afdec9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797495297982,
-      "executionTime": 31366,
-      "tokensIn": 8627,
-      "tokensOut": 1322
+      "startTime": 1797722058970,
+      "executionTime": 39369,
+      "tokensIn": 8144,
+      "tokensOut": 2681
     },
     "gaps": [
       {
-        "sentence": "The doc says there are two titles, but the test file holds five test.run calls. The exports check, the appliesTo scope check and the git-trees check are not documented.",
+        "sentence": "The test 'the planted repositories are git trees' is red in facts (green false). The doc does not mention this test or the failure, which depends on git being available.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "\"title\": \"the planted repositories are git trees\", \"green\": false"
+      },
+      {
+        "sentence": "The doc does not list the test 'the planted repositories are git trees', nor the exports-shape test (appliesTo, resource none, own false, forbids, checks). The exposed items resource, own and forbids are undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "it hands out appliesTo, its resource none, own false, its forbids and checks"
+      },
+      {
+        "sentence": "The doc says only that the rule applies under spirit/app/testicle/. It omits the exclusions for test/ and temp/ folders and for non-.js files, which the script and a test enforce.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const SCOPE = /^spirit\\/app\\/testicle\\/(?!test\\/|temp\\/).+\\.js$/;"
+      },
+      {
+        "sentence": "The throw check is a line-start regex, not an execution. It misses indented or conditional top-level throws and other top-level errors. It also falsely reds a comment or template line starting with 'throw'. The doc claims the script 'throws nothing at its top level', and the test plants only a column-0 throw, so the check is sloppily tested and the weakness is undocumented.",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "Its two titles, judged on planted git trees"
+        "confidence": 0.6,
+        "quote": "!/^throw\\b/m.test(fs.readFileSync(path.join(tools.run, rel), 'utf8')) || false"
+      },
+      {
+        "sentence": "No test calls appliesTo or checks with garbage arguments (null, undefined, numbers, objects, path traversal). The early return for an empty scriptPath in checks is never exercised, and appliesTo is tested only with strings and an empty string.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const rel = String(scriptPath || ''); if (!rel) return;"
+      },
+      {
+        "sentence": "A missing or unreadable file turns both checks red through the catch blocks. The doc does not say so. The test covers it only incidentally through the 'empty' plant, and no test distinguishes a read error from a real violation.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "catch (e) { return false; }"
+      },
+      {
+        "sentence": "The doc says the titles are 'judged on planted git trees', but the script reads files straight from tools.run and never uses git. The git step is irrelevant to the verdict, yet it is a test precondition that is itself red.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function gitTree(side) { return gitOk(side, ['init', '-q']) && gitOk(side, ['add', '-A']); }"
+      },
+      {
+        "sentence": "The doc says nothing about the 'empty' case (no script.js planted, so both titles are red) or about the test's own harness. The harness stubs test.over and returns null on errors or a missing title, so the check bodies run only through a fake tools object.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "plant('empty', 'spirit/run/spirit/app/testicle/zz/other.js', \"'use strict';\\n\");"
+      },
+      {
+        "sentence": "The check titles are registered with test.run at severity 0.2 and the quick limit. The doc does not state the severity or limit, and the test never asserts that checks registers exactly these two tests.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('it holds no NUL byte, so a page can load it as text', 0.2,"
+      },
+      {
+        "sentence": "The doc claim 'as the other two do' refers to sibling rule modules. Nothing in this test verifies it, and the doc does not name them. The claim about the old script-sibling-browser suite and G49.60 is likewise unverifiable.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "as the other two do."
+      },
+      {
+        "sentence": "The facts list tests that are absent from this test file and from the doc: leaves nothing new in the run folder, no temp folder, no process behind, no fixed timer. The general tests are not documented. The second title is also truncated in facts, so facts and test disagree.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it applies to a product script under spirit/app/testicle, and not to a test file, a temp file, another branch or a file that is"
+      },
+      {
+        "sentence": "The redundant '|| false' in the checks and the NUL read being a raw Buffer check are undocumented. The NUL check is tested on one NUL byte and not on NUL in other positions or in large files, which is sloppy coverage.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "indexOf(0) === -1 || false"
+      },
+      {
+        "sentence": "The test cleans up with an empty catch that swallows errors, so a failed removal of the temp folder goes unreported. This is not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "catch (e) {  } });"
       }
     ]
   }

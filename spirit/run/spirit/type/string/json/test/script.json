@@ -1241,71 +1241,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "e2b0d22a875579ab66b733c5e48b3c0785b80d2e391fe9e56091892ad1742560",
+    "hash": "c202b6c1eb3af610aeeec467d0472591e6b3e2664aed2344be098986b4bcbf31",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797546586920,
-      "executionTime": 27051,
-      "tokensIn": 16569,
-      "tokensOut": 1101
+      "startTime": 1797722668569,
+      "executionTime": 28441,
+      "tokensIn": 22346,
+      "tokensOut": 1258
     },
     "gaps": [
       {
-        "sentence": "Doc does not document the exposed items MAX_BYTES, defaultValue ('{}') and ruleDescription, and no test in this file calls them directly. It only defers to the typeRules general test.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "An object of static functions; what every type file holds and keeps (defaultValue, isValid, ruleDescription) is judged by"
-      },
-      {
-        "sentence": "No test checks the exact boundary at 22528 bytes. The ok case is 22000 and the failing case is 22600, so an off-by-N error in the limit goes unnoticed.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "JSON.stringify({ a: 'b'.repeat(22600) })"
-      },
-      {
-        "sentence": "MAX_BYTES is computed once at load via limit(); if the limits script arrives asynchronously (promise), MAX_BYTES stays the 22528 fallback and never follows PAYLOAD_MAX. The doc claims the limit equals the payload limit, and no test checks this.",
+        "sentence": "MAX_BYTES is exposed but the doc never describes it as an exposed item. The limit is read once at load time and is not documented. If limits loads asynchronously, MAX_BYTES stays at 22528.",
         "severity": 0.5,
         "confidence": 0.5,
         "quote": "MAX_BYTES: limit(),"
       },
       {
-        "sentence": "The limit is in bytes (TextEncoder), but no test uses multibyte characters to tell bytes from characters. The doc is silent on this.",
+        "sentence": "The doc says the limit equals the payload limit, but the script falls back to a hardcoded 22528 and takes PAYLOAD_MAX at load time. The fallback and the async load race are not documented or tested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return at && typeof at.PAYLOAD_MAX === 'number' ? at.PAYLOAD_MAX : 22528;"
+      },
+      {
+        "sentence": "defaultValue returns '{}' and ruleDescription returns a fixed text, but the doc does not describe either value. No test in this file checks them; only the general typeRules test does.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "defaultValue: function () { return '{}'; },"
+      },
+      {
+        "sentence": "No test checks the exact boundary: 22528 bytes is accepted and 22529 is rejected. The tests use 22000 and 22600 only, which is sloppy and not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "JSON.stringify({ a: 'b'.repeat(22600) })"
+      },
+      {
+        "sentence": "The size limit is counted in UTF-8 bytes, not characters. No test uses multibyte characters, and the doc does not say how bytes are counted.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "function bytes(s) { return new TextEncoder().encode(s).length; }"
       },
       {
-        "sentence": "The throw test lumps several error causes into one every() check. It only checks instanceof Error, not the message, so it does not show that each error is raised by the intended branch (non-string, too large, parse failure). This sloppiness is not documented.",
+        "sentence": "The throw test checks only that an Error is thrown, not which error message. The three distinct error paths (not a string, too large, parse failure) are not individually checked. The doc does not say so.",
         "severity": 0.4,
         "confidence": 0.5,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The garbage-argument test is combined into one assertion with only some values (5, {}). null, undefined, arrays, booleans and functions are not tested here, so garbage coverage is thin. The doc does not mention this gap.",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "['{', 'nope', '', JSON.stringify({ a: 'b'.repeat(22600) }), 5, {}].every(throws)"
       },
       {
-        "sentence": "The doc does not describe the error messages or the fallback to 22528 when the limits script is missing. It also does not mention the dependency on spirit/limits/script.js or on the async requireScript path.",
-        "severity": 0.35,
-        "confidence": 0.5,
-        "quote": "return at && typeof at.PAYLOAD_MAX === 'number' ? at.PAYLOAD_MAX : 22528;"
-      },
-      {
-        "sentence": "The garbage-argument test is thin: null, undefined, arrays, booleans and functions are not tried directly here, only a number and {}. The doc does not say so.",
+        "sentence": "The doc does not describe the error messages or that isValid returns true or throws. It also says nothing about the generic tests run on this script.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "5, {}].every(throws)"
+        "quote": "no('JSON in a string must parse: '"
       },
       {
-        "sentence": "The doc lists only 3 tests, while facts list extra tests such as 'leaves nothing new in the run folder', 'no temp folder' and 'no process', which come from general tests and are not documented as applying here.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "It exists and loads; isValid answers true for JSON.stringify({ a: 1 })"
+        "sentence": "The doc does not document the exposed function ruleDescription or its text. The doc names the three functions only generically via typeRules.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ruleDescription: function () { return 'JSON in a string: it must parse, and fit in the node\\'s payload limit'; },"
       },
       {
-        "sentence": "The promise-resolution branch (askedL.then) is not exercised by tests. It is a reachable path and is undocumented.",
+        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder' and the no-timer, temp folder and process tests, which are not in the test file or the doc. The mismatch between facts and the test file is not documented.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "askedL.then(function (m) { L = m; }, function () {  })"
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc cites a goal and a quote (G48.4, Q3) that no test verifies. The doc also does not say that isValid reads T.MAX_BYTES, so the limit can be changed at runtime.",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "(Q3, Andy: \"make spirit/type/string/json/script.js"
       }
     ]
   }

@@ -654,89 +654,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "5e6cf7de4c389fa18e589a1f15fa74dca73d7a3eea592296b0ce5f89dcc0930e",
+    "hash": "cc595c976eb12ee8d6c14e84e094bab6b76ef3b077818d2242f428e057dc1f1a",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447678489,
-      "executionTime": 29885,
-      "tokensIn": 11092,
-      "tokensOut": 1310
+      "startTime": 1797717239271,
+      "executionTime": 28915,
+      "tokensIn": 11469,
+      "tokensOut": 1278
     },
     "gaps": [
       {
-        "sentence": "The spec says create answers { destroy() } and mode is handed on, but no test passes a mode. The test calls create(d) with no options and only checks the default 'tile' mode.",
+        "sentence": "Doc says the module places itself at spirit.required.spirit.element.monitor.job.memory, but the test and facts check spirit.element.monitor.job.memory",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "window.__made = window.__subject.create(d);"
+        "quote": "places itself at `spirit.required.spirit.element.monitor.job.memory`"
       },
       {
-        "sentence": "The spec says the value is the resident memory as bytes made readable, but the test compares the output to a copy of the script's own expression. The check is circular and the only independent check is /\\d/, which is weak. The doc doesn't mention this weakness.",
+        "sentence": "No test calls create with garbage arguments (null container, non-object options, invalid mode), and the doc does not mention this.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "const EXPECTED = \"S.formatBytes(d.memory.rss)\"; const SHAPE = /\\d/;"
+        "quote": "function create(container, options) {"
       },
       {
-        "sentence": "The fallback '–' shown when there is no job row, no stats, or no memory is neither documented nor tested.",
+        "sentence": "The no-data path, where stats are missing and the tile shows '–', is untested and undocumented. The memory-missing branch of valueOf is also untested.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "tile.set(d ? valueOf(d) : '–');"
+        "quote": "function valueOf(d) { return d.memory ? S.formatBytes(d.memory.rss) : '–'; }"
       },
       {
-        "sentence": "No test passes garbage arguments, such as a null or missing container, or a non-object options argument. The doc doesn't say how errors are handled.",
+        "sentence": "The redraw test only checks that some DOM mutation happened (n > 0). It does not check the value is unchanged, so the doc claim 'its stats unchanged' is unverified. It also uses a fixed 300ms timer.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "function create(container, options) { var o = options || {};"
-      },
-      {
-        "sentence": "valueOf(d) reads d.memory.rss. If stats lack memory the placeholder '–' is shown. That branch is reachable, undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return d.memory ? S.formatBytes(d.memory.rss) : '–';"
-      },
-      {
-        "sentence": "The doc says nothing about the destroy-before-ready race (gone flag) or about destroy being called twice. Neither is tested. The test destroys only after mounting.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "parts.then(function () { if (gone) return;"
-      },
-      {
-        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file. The facts and the test file do not match.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "\"title\": \"it leaves no process behind\""
-      },
-      {
-        "sentence": "The spec says a change of the row redraws 'its stats unchanged'. The test checks only that DOM mutations happen, not that the value stays the same. This is sloppy and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.5,
         "quote": "return n > 0 ? \"redrew\" : \"still\";"
       },
       {
-        "sentence": "The test for 'a later change of the row draws nothing' checks only that innerHTML is empty. It doesn't check that the watch was unsubscribed. The test also silently skips the change if the row is missing.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (before) { D.setPath(at, Object.assign({}, before, { label: \"zzafter\" }));"
+        "sentence": "Doc says it is a value tile in tile mode, but the script passes o.mode through and does not force tile mode. The test checks the default mode only. A non-default mode is never tested.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "mode: o.mode"
       },
       {
-        "sentence": "The spec places the module at spirit.required..., but the test checks spirit.element.monitor.job.memory. The path names are inconsistent between spec and test.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "var m = window.spirit.element.monitor.job; return !!(m && m.memory"
+        "sentence": "The value test is sloppy. It only checks that the shown text equals the expected formatBytes output and matches /\\d/. Because EXPECTED is a string evaluated in the page, it mirrors the script's own implementation.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const EXPECTED = \"S.formatBytes(d.memory.rss)\";"
       },
       {
-        "sentence": "The paint function calls jobs().job('spirit') without a null guard. jobs() may return null if the jobs branch has no client, which would throw. This is undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "var job = jobs().job('spirit');"
+        "sentence": "The destroy test does not verify that the subscription (off) is released. Destroy before the parts promise resolves (the gone flag) is untested, and so is calling destroy twice.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "destroy: function () { gone = true; if (off) off(); if (tile) tile.destroy(); }"
       },
       {
-        "sentence": "The module's use of 'spirit.readyPromise' and the eager preloading via requireScript at the top are undocumented side effects.",
+        "sentence": "The doc does not document the fallback display '–' when stats are absent, nor that the value is painted again whenever the job watch fires.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "tile.set(d ? valueOf(d) : '–');"
+      },
+      {
+        "sentence": "The doc does not mention the leading top-level requireScript prefetch block, nor the dependence on S.formatBytes and spirit.readyPromise.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
+      },
+      {
+        "sentence": "The doc does not list the test suite's own entries, such as the 'it leaves no temp folder behind' and 'it leaves no process behind' checks. The test file has no such tests, so facts and the test file disagree.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Facts list tests, such as 'no test sleeps on a fixed timer', that do not appear in the test file. The test itself uses a fixed 300ms setTimeout.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "setTimeout(r, 300)"
+      },
+      {
+        "sentence": "The doc says the value tile is of 'six variants' and that the test is './script.js'. The test path is not given precisely, and the claim about the other variants is not verifiable here.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "['spirit/job/script.js', 'spirit/element/monitor/value/script.js'].forEach"
+        "quote": "Its test is `./script.js`"
       }
     ]
   }

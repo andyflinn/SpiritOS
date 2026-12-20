@@ -827,107 +827,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "59d82c7aca34c2541dad08f337b24ad4f83b4fe7f296795c4c2c637e67b8375e",
+    "hash": "a5222eda76a27ad2c2801de4beb4b0859a949431fedd77ea028c145c5141e4ff",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451220685,
-      "executionTime": 29868,
-      "tokensIn": 12292,
-      "tokensOut": 1521
+      "startTime": 1797719924490,
+      "executionTime": 30135,
+      "tokensIn": 13319,
+      "tokensOut": 1496
     },
     "gaps": [
       {
-        "sentence": "The destroy test claims it destroys the search but only checks that innerHTML is empty. The mock's destroy is never verified as called, which is sloppy and undocumented.",
+        "sentence": "The test claims destroy destroys the search, but it only checks that innerHTML is empty. The sloppy check is undocumented and the search's destroy is never verified",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "return (w.box.innerHTML === '') || false;"
+        "confidence": 0.65,
+        "quote": "h.destroy();\n  return (w.box.innerHTML === '') || false;"
       },
       {
-        "sentence": "The doc does not mention the load-failure path, where the container text is set to 'The scripts could not be loaded.'. No test covers it.",
+        "sentence": "Error paths are untested and undocumented: the load failure message 'The scripts could not be loaded.', the rejected ask swallowed silently, the JSON.parse failure in rowsOf, and an Error or missing client from keptRows",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.65,
         "quote": "container.textContent = 'The scripts could not be loaded.'"
       },
       {
-        "sentence": "No test passes garbage arguments to create (null container, non-function pick, non-object options) or garbage text to search. The doc does not mention how these are handled.",
+        "sentence": "Dead code: the script requires the same paths several times (a duplicate requireScript at the top, again inside the IIFE, again in the Promise.all, plus a duplicated testicle entry). The doc does not mark it for removal",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "var o = options || {};"
+        "quote": "concat([window.spirit.requireScript('spirit/app/testicle/script.js')])"
       },
       {
-        "sentence": "The doc does not mention the initial sort by name ascending or the columns (Script/Class). No test verifies them.",
-        "severity": 0.4,
+        "sentence": "No test calls create with garbage arguments (null container, non-function pick, non-object options). Not documented",
+        "severity": 0.5,
         "confidence": 0.6,
+        "quote": "function create(container, options) {"
+      },
+      {
+        "sentence": "The doc does not mention the columns (name sortable by path, class), the initial sort name asc, or the empty text 'No script matches.', and no test verifies them",
+        "severity": 0.4,
+        "confidence": 0.55,
         "quote": "list.sort('name', 'asc');"
       },
       {
-        "sentence": "The doc does not mention the placeholder default 'choose a script…' or the empty message 'No script matches.'. Neither is tested.",
-        "severity": 0.35,
-        "confidence": 0.6,
-        "quote": "placeholder: o.placeholder || 'choose a script…',"
-      },
-      {
-        "sentence": "The test for 'the script list ... is gone' and the source-regex test are not documented in the spec.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "the script list built on the file list is gone: spirit/element/search/script/list/script.js does not exist"
-      },
-      {
-        "sentence": "Facts list 'spirit.element.search.script.row' as exposed, but the script exports only create. The doc and test say 'create and nothing else', so facts and script disagree on the exposed row",
+        "sentence": "Facts list 'spirit.element.search.script.row' as exposed, but the script exports only create; the row is not exposed by this file and the doc does not say so",
         "severity": 0.5,
         "confidence": 0.5,
         "quote": "module.exports = { create: create };"
       },
       {
-        "sentence": "The doc says the verb is `testicle.script.search`. The script uses the verb 'script.search' and branch 'spirit/app/testicle/script.js'. The test only checks for the regex /script\\.search/ in the source, which is sloppy.",
+        "sentence": "The doc says the verb is `testicle.script.search`, but the script passes verb 'script.search' and branch 'spirit/app/testicle/script.js'; the test only checks the loose regex /script\\.search/",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "verb: 'script.search',"
       },
       {
-        "sentence": "The error path of the initial ask is swallowed silently, with no test or doc. The same holds for failures in the KEPT_BRANCHES loading.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "ask('').then(null, function () {  });"
-      },
-      {
-        "sentence": "The doc claims the data is the `script` table's handle from the cache, but the test verifies only a mocked handle. The `more` flag, the rowsOf JSON parsing, and dropping rows with invalid labels are neither documented nor tested.",
+        "sentence": "The doc does not mention that rowsOf parses each item's label JSON and silently drops unparsable items. The test never feeds malformed labels",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "try { return JSON.parse(i.label); } catch (e) { return null; }"
       },
       {
-        "sentence": "The destroy-before-load race (the 'gone' flag) and the double destroy are undocumented and untested.",
+        "sentence": "The doc says destroy empties the container but does not say it also destroys the list and sets the gone flag, so a late load is ignored. The late-load-after-destroy case is untested",
         "severity": 0.35,
-        "confidence": 0.5,
-        "quote": "if (gone) return;"
+        "confidence": 0.45,
+        "quote": "gone = true;"
       },
       {
-        "sentence": "Facts list tests the test file does not contain ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind'). The doc does not mention them either, so facts and test file mismatch.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "sentence": "The test titled 'the script search asks testicle.script.search' only greps the source for a regex, so it does not verify behaviour. Test and doc differ: the doc says verb `testicle.script.search`",
+        "severity": 0.3,
+        "confidence": 0.45,
+        "quote": "return /script\\.search/.test(src) || false;"
       },
       {
-        "sentence": "The doc claims face, placeholder and all go through as they came. The script defaults the placeholder, so the claim is partly untrue. The test checks only the supplied values, not the defaults.",
+        "sentence": "The doc's claim that nothing more is asked until the user types is checked only by waiting a fixed timer, not by typing. The 'once' claim is checked only by a 20ms sleep, which is sloppy",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "face: o.face,"
+        "quote": "await later();\n  await later();"
       },
       {
-        "sentence": "The script has redundant, duplicated requireScript and keepAnswer logic. KEPT_BRANCHES is loaded separately from ANSWER for the same path. This looks like dead or duplicate code and the doc does not mark it for removal.",
+        "sentence": "Tests in the facts, such as 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind' and 'it leaves no process behind', do not appear in the test file. Several tests in the test file are not in the doc, such as the one saying the script list built on the file list is gone",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "['spirit/app/testicle/script.js'].forEach(function (p) { Promise.resolve(window.spirit.requireScript(p))"
+        "quote": "the script list built on the file list is gone: spirit/element/search/script/list/script.js does not exist"
       },
       {
-        "sentence": "The row test uses an identity mock, so the claim that rows are drawn by the script row is not truly verified. The name test is similarly shallow.",
+        "sentence": "The doc does not mention the placeholder default 'choose a script…', the face option, or the guarantee that a missing pick callback is harmless",
         "severity": 0.25,
+        "confidence": 0.4,
+        "quote": "placeholder: o.placeholder || 'choose a script…',"
+      },
+      {
+        "sentence": "The doc does not mention the search's `search` function, which wraps the result with status 200 and coerces `more` to a boolean. The default empty `more` case is untested",
+        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "o.element(row) === row"
+        "quote": "more: !!(b && b.more)"
       }
     ]
   }

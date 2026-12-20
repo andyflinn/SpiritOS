@@ -737,101 +737,161 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "a3b11a3a0441a77d4c13a2b862f6c1cc0b7ee237ac05d9f65c47e88fbed96801",
+    "hash": "3f91201fe22471e7b161b583c79d603a687477dbe3e48e6df8acb4ee5c2aaa3b",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447251182,
-      "executionTime": 31668,
-      "tokensIn": 15681,
-      "tokensOut": 1571
+      "startTime": 1797716963915,
+      "executionTime": 59904,
+      "tokensIn": 16048,
+      "tokensOut": 3101
     },
     "gaps": [
       {
-        "sentence": "Facts list a test 'a scratch node comes up with its DEBUG on' but the test file has 'the node testicle provides is there with its DEBUG on' — a title mismatch between facts and test",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "test.run('the node testicle provides is there with its DEBUG on'"
-      },
-      {
-        "sentence": "The doc says Enter in the name presses Ask, but no test presses Enter or checks the keydown handler",
+        "sentence": "Facts lists three unique tests (run folder, temp folder, process) that do not appear in the test file: facts and test mismatch",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('sp-face-name'))"
+        "confidence": 0.9,
+        "quote": "\"title\": \"it leaves no process behind\""
       },
       {
-        "sentence": "The mount live-update path (watch/take) that adds, removes or merges relays on contact changes is reachable and undocumented, and no test exercises it",
+        "sentence": "Three setup tests in the test file are not documented in the doc: Chrome present, node with DEBUG, page lays out",
+        "severity": 0.3,
+        "confidence": 0.9,
+        "quote": "test.run('Chrome is on this machine'"
+      },
+      {
+        "sentence": "The exposed create and its destroy handle are not documented; the doc names only mount and offers",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "stop = contacts().watch(take);"
+        "confidence": 0.9,
+        "quote": "module.exports = { create: create, mount: mount, offers:"
       },
       {
-        "sentence": "The success path of save (the relay confirmed message, reload callback) is neither documented nor tested; only the busy state and the empty-name refusal are tested",
+        "sentence": "The doc claims Enter in the name presses Ask; no test verifies it",
+        "severity": 0.5,
+        "confidence": 0.9,
+        "quote": "Enter in the name presses Ask."
+      },
+      {
+        "sentence": "The outcome of a press with a face name (confirmation text, error text, reload call) is neither tested nor documented; only the busy state is checked",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "'the relay confirmed ' + said.name + ' for ' + said.email"
+      },
+      {
+        "sentence": "The error path ('the relay did not answer' / said.error) is never provoked by a test, and this is undocumented",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "text: 'the relay confirmed ' + said.name + ' for ' + said.email"
+        "confidence": 0.9,
+        "quote": "return { ok: false, error: (e && e.message) || 'the relay did not answer' }"
       },
       {
-        "sentence": "The relay error path (rejection, 'the relay did not answer') is not documented or tested",
+        "sentence": "The live update through contacts().watch (take adds, updates and removes relays, then redraws) is reachable, undocumented and untested",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "if (!left && contacts()) stop = contacts().watch(take);"
+      },
+      {
+        "sentence": "The options none, reload and fixed passed to mount are not documented as the mounter's interface",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "error: (e && e.message) || 'the relay did not answer'"
+        "confidence": 0.8,
+        "quote": "box._spFace = { relays: ..., fixed: o.fixed, reload: o.reload, none: o.none, press: save };"
       },
       {
-        "sentence": "No test passes garbage arguments (null box, non-array relays, null relay entries, non-string names) to create/mount/offers",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function mount(box, opts) {\n    if (!box) return;"
-      },
-      {
-        "sentence": "The doc does not document the options (fixed, picked, name, none, reload, relays) or the mount/create return contract and destroy. The doc mentions only 'mount'; create and destroy are undocumented and untested here",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return { destroy: function () { if (container && typeof container._spFaceStop === 'function')"
-      },
-      {
-        "sentence": "The `none` option message (shown when no relay is offered but none is set) is undocumented and untested; the test covers only the draw-nothing case",
+        "sentence": "The none option draws the form with no relay and writes its text in the out line; this is undocumented and untested",
         "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.8,
         "quote": "if (!picked) box.querySelector('.sp-face-out').textContent = String(o.none);"
       },
       {
-        "sentence": "Offered filters claimed OR owned, but the doc says 'seated'; the claimed/owned distinction is not documented and tests only cover limited cases (Alpha no seat, Gamma owned)",
+        "sentence": "No test calls create, mount or offers with garbage arguments",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "offers: function (relays) { return offered(relays).length > 0; }"
+      },
+      {
+        "sentence": "Redrawing on a dropdown change (which clears the said line) is untested and undocumented",
         "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "box.addEventListener('change', function (e) {"
+      },
+      {
+        "sentence": "The doc says three relays, yet it also names Delta; the fixture has four relays",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "three relays\n(Alpha with no seat, Beta seated with a face name, Gamma owned)"
+      },
+      {
+        "sentence": "The 'loads the rowForm itself' test only greps the source with a regex and never checks behaviour; this sloppiness is undocumented",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "return (/spirit\\.requireScript\\(\\s*['\"]spirit\\/element\\/rowForm"
+      },
+      {
+        "sentence": "The doc's escaping claim (spirit.escapeHtml) is not verified by any test",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "It escapes what it draws with `spirit.escapeHtml` itself"
+      },
+      {
+        "sentence": "Re-mounting keeps the picked relay and the typed name and skips rebinding (_spFaceBound); this is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "if (box._spFaceBound) return;"
+      },
+      {
+        "sentence": "The busy guard against a second press is untested",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "if (!relay || !name || busy) return Promise.resolve();"
+      },
+      {
+        "sentence": "The holds-line text is never checked: tests check only its position, not its words",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "'No face name on this relay yet.'"
+      },
+      {
+        "sentence": "The doc's must-break list includes the answer inside the bubble, but only the empty-name refusal is checked",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "the title, the holding line or the answer inside the bubble"
+      },
+      {
+        "sentence": "Redundant and dead code is not marked for removal: a double Promise.resolve, the escape alias, and duplicate requireScript of contact",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "Promise.resolve(Promise.resolve(window.spirit.readyPromise))"
+      },
+      {
+        "sentence": "Its requires of fieldInput, word type and contact are undocumented",
+        "severity": 0.2,
         "confidence": 0.5,
-        "quote": "(r.claimed || r.owned) && r.faceable === true"
+        "quote": "window.spirit.requireScript('spirit/type/string/word/script.js');"
       },
       {
-        "sentence": "Dead or redundant code: the `escape` alias, and in the form() path `!picked` is unreachable when list is empty with none set; also the keydown `else save()` fallback and the unused `store` Promise.resolve wrapper. Not flagged for removal",
-        "severity": 0.3,
+        "sentence": "offers ignores the fixed option, unlike the form; this is undocumented",
+        "severity": 0.2,
         "confidence": 0.4,
-        "quote": "var escape = esc;"
+        "quote": "return offered(relays).length > 0;"
       },
       {
-        "sentence": "The doc says the form offers the face name, but the pre-fill of the name from the held face, and the 'No face name on this relay yet' vs 'This node holds X' texts are only checked by position, not content",
+        "sentence": "Removal on a contact drop calls contacts().contact without a null check, a reachable crash path that is undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return face.name ? 'This node holds ' + face.name + ' on this relay.' : 'No face name on this relay yet.';"
+        "quote": "if (contacts().contact(key)) return;"
       },
       {
-        "sentence": "Tests only check the position (holdsBelow, titleAbove) and not the content; the 'sloppy' checks are not documented. The test 'it loads the rowForm itself' is a regex on source code, which is weak and undocumented",
-        "severity": 0.3,
+        "sentence": "A press on a relay with no key sends key '' to face; this is undocumented and untested",
+        "severity": 0.2,
         "confidence": 0.4,
-        "quote": "return (/spirit\\.requireScript\\(\\s*['\"]spirit\\/element\\/rowForm\\/script\\.js['\"]/.test(code)"
+        "quote": "s.face({ key: picked.key || '', name: name.value })"
       },
       {
-        "sentence": "Changing the relay dropdown redraws the form and clears the said line; the re-draw behaviour is undocumented and untested",
+        "sentence": "The doc says busy is marked 'until the mounter's answer comes', but the script resolves the press itself through contact.face; the mounter only reloads",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "box._faceSaid = null;\n      draw(e.target.value, null);"
-      },
-      {
-        "sentence": "The doc does not mention that the script attaches the fieldInput word type to the name input (one word, letters and digits) and loads the contact script. Only general tests cover it",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "FI.attach(f.span.querySelector('.sp-face-name'), 'spirit/type/string/word/script.js');"
+        "confidence": 0.3,
+        "quote": "mark the button busy from press until the mounter's answer comes"
       }
     ]
   }

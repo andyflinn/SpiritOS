@@ -842,5 +842,117 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "7e11ca6327a0fb497539c4e5e2d282fbb6b713e707b19d8a99465253de08526d",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797716176931,
+      "executionTime": 32493,
+      "tokensIn": 14793,
+      "tokensOut": 1687
+    },
+    "gaps": [
+      {
+        "sentence": "Doc says the test is `./job.js`, but the test file is the app job element test (spirit/app/job/element/test/script.js); the name is wrong",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Its test is `./job.js`."
+      },
+      {
+        "sentence": "Script create silently ignores all options but open; passing open is never tested. The doc claims open is passed but no test checks that it is forwarded (tests call create(c, {}))",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "J.create(c, {})"
+      },
+      {
+        "sentence": "The race path (destroy called before the promise resolves, gone flag) is reachable but untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!gone) made = window.spirit.requireScript"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, undefined options, non-object options); the script does `(options || {}).open` and passes container unchecked",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "create: function (container, options) {"
+      },
+      {
+        "sentence": "Doc claims destroy empties its container, but the script only calls made.destroy(); emptying is delegated and the test merely checks the container has no children after destroy. If destroyed before the async create resolves, nothing is tested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "destroy: function () { gone = true; if (made) made.destroy(); made = null; }"
+      },
+      {
+        "sentence": "Failure path undocumented and untested: if requireScript returns an Error, face is set to null, and later the second requireScript may return an Error, so .create would throw inside the promise, unhandled",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "if (face instanceof Error) face = null;"
+      },
+      {
+        "sentence": "Tests listed in facts (leaves nothing in run folder, no temp folder, no process left, no fixed timer sleeps) are absent from the test file and not documented; the test file has a test order mismatch with facts, and the doc lists none",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Doc says it registers spirit.required.spirit.app.job.element.create, but the script exports via module.exports and facts list spirit.app.job.element.create",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "It registers `spirit.required.spirit.app.job.element.create(container, { open })`"
+      },
+      {
+        "sentence": "The script requires the job search a second time inside the then-callback, redundant with the first require (the Error is swallowed and the second call is not guarded)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "Promise.resolve(face).then(function () { if (!gone) made = window.spirit.requireScript('spirit/element/search/job/script.js').create"
+      },
+      {
+        "sentence": "Doc says nothing about the 'mounted, it draws the node's jobs, spirit.fs among them' test, nor the test that the shell mount and tile on, nor the tile test that its layer draws",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its tile is there, intrinsic and on, and opens it."
+      },
+      {
+        "sentence": "Tests for after-hook leaks: test.after kills chrome but `node` is declared and never closed; cleanup is weak and the undocumented sloppiness remains",
+        "severity": 0.4,
+        "confidence": 0.3,
+        "quote": "const chrome = W.chrome || {}; const node = W.node || {};"
+      },
+      {
+        "sentence": "Facts list a very large requires set (testicle, type, etc.) while the script requires only one; the doc does not explain, and the dependency list does not match the 780-byte script",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "spirit/app/testicle/client/script.js"
+      },
+      {
+        "sentence": "Doc claims an icon of 📋 but the test only checks for a non-empty string; documented as untested but the manifest claim remains weakly checked",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "today 📋 (an icon; which one is Andy's and not tested"
+      },
+      {
+        "sentence": "The 'mounted, it draws jobs' test has quick limit while loading a Chrome-driven wait of 10s; the test 'its tile opens it' also waits 10s on the quick limit. Sloppy limits undocumented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "}, 10000) ? true\n    : false;\n}, test.limit.quick);"
+      },
+      {
+        "sentence": "Doc claim 'no server/script.js and no cgi/script.js' is only tested by file absence; the claim the node 'starts nothing' is not verified at runtime",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "so the node starts nothing for it"
+      },
+      {
+        "sentence": "Doc claim Q1 'the ✕ goes one step back' is checked only by absence of 'Updated...Events' text, a weak check",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "!/Updated[\\s\\S]*Events/.test(String(l.innerText))"
+      }
+    ]
   }
 }

@@ -1,95 +1,23 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "984a6644a1068f57642d34fc5536ff738aa3446bfadfbe8ad49ca9ce954ff5d6",
+    "hash": "01b4b88bd73ee9fd89946ba2bdcbaa9c45d92a2a43a4e385994658c8058dc01b",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797701360732,
-      "executionTime": 28400,
+      "startTime": 1797720485405,
+      "executionTime": 20856,
       "tokensIn": 12096,
-      "tokensOut": 1482
+      "tokensOut": 87
     },
     "gaps": [
       {
-        "sentence": "Doc says SEAL_ENVELOPE is 185, but the script and test use 169",
+        "sentence": "The doc says SEAL_ENVELOPE is 185, but the script and the test use 169",
         "severity": 0.8,
-        "confidence": 0.95,
+        "confidence": 0.9,
         "quote": "`SEAL_ENVELOPE` 185"
-      },
-      {
-        "sentence": "The ownIdleBytes fallback (largest figure for an unknown platform) is documented but not tested; membersFor is only tested against the current platform's figure",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES).map("
-      },
-      {
-        "sentence": "No test passes garbage arguments (null, objects, NaN, negative or string caps) to boundedGet, membersFor, fitsSealed, fitsWrapped, platformFrom or memberCostText, and the doc does not mention it",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function boundedGet(answer, maxBytes) {"
-      },
-      {
-        "sentence": "The explicit idleBytes argument of membersFor and idleMembersFor is undocumented and untested",
-        "severity": 0.45,
-        "confidence": 0.6,
-        "quote": "var idle = Number(idleBytes) > 0 ? Number(idleBytes) : ownIdleBytes();"
-      },
-      {
-        "sentence": "The doc and tests never exercise ownIdleBytes, which is exposed and undocumented",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "ownIdleBytes: ownIdleBytes,"
-      },
-      {
-        "sentence": "The facts file is empty, so the exposed functions and tests cannot be matched against it; the tests are not verifiable against facts",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "ITS FACTS:\n{}"
-      },
-      {
-        "sentence": "The doc does not describe BODY_MAX, WIRE_OVERHEAD or similar. WIRE_OVERHEAD is a constant never used in any computation (dead code) and is not marked for removal",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "var WIRE_OVERHEAD = 246;"
-      },
-      {
-        "sentence": "The MAX_LAB_NODES test only checks it is a positive integer, with weight 0.4 and a vague claim; the doc claim that lab refuses more slots than this is not verified here, and the doc does not admit it",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return (Number.isInteger(L.MAX_LAB_NODES) && L.MAX_LAB_NODES >= 1) || false;"
-      },
-      {
-        "sentence": "boundedGet with a non-positive or non-numeric cap falling back to PLAINTEXT_MAX, and the floor of a fractional cap, are undocumented and untested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "var cap = typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX;"
-      },
-      {
-        "sentence": "The doc claims the 'platformName' test checks this machine; the test only recomputes the same logic, so it is a tautology (sloppy) and the doc does not say so. The platformFrom, readOrNull and platformName paths are not truly tested",
-        "severity": 0.35,
-        "confidence": 0.45,
-        "quote": "return L.platformName() === L.platformFrom(m) || false;"
-      },
-      {
-        "sentence": "The platformFrom ARM branch for non-linux platforms (darwin-arm64) and the win32 ARM case are not tested; for Windows on ARM the doc says nothing",
-        "severity": 0.25,
-        "confidence": 0.35,
-        "quote": "var arm = /^arm/.test(String(m.arch)) ? '-' + m.arch : '';"
-      },
-      {
-        "sentence": "Doc says the MEMBER_IDLE_BYTES figures are positive integers, but the test checks only three platforms; the memberCostText test uses different numbers than the script's (29319 vs 29700)",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "var MEMBER_IDLE_BYTES = { ubuntu: 29700, windows: 66639, wsl: 60702 };"
-      },
-      {
-        "sentence": "Browser path: module.exports is set under window, and the non-Node branch is not tested or documented; the ordering of module.exports before require is also untested",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "} else if (typeof window !== 'undefined') {"
       }
     ]
   }

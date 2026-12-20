@@ -871,113 +871,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "7f8ba1fd56b967894d040616807297f4364c596025ece5ed65d4896e32cb74bc",
+    "hash": "a90b34bb98f59128d870b1c9fe19a94ee82741e912394738d9fc2444a5fe6f82",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797691458899,
-      "executionTime": 31830,
-      "tokensIn": 16824,
-      "tokensOut": 1599
+      "startTime": 1797715835480,
+      "executionTime": 30343,
+      "tokensIn": 16805,
+      "tokensOut": 1559
     },
     "gaps": [
       {
-        "sentence": "The add-relay flow (label/URL validation, https-only rule, http allowed only for localhost, spirit.contact.add call and its result messages) is not documented and has no test",
+        "sentence": "Spec says the add-a-relay form is not mentioned at all; the script exposes a relay add form (label, URL, Add button) with validation and a call to spirit.contact.add, but neither the spec nor any test covers it",
         "severity": 0.7,
         "confidence": 0.8,
-        "quote": "if (!ok) { out.textContent = 'a relay must be https — http is allowed only to 127.0.0.1'; return; }"
+        "quote": "s.add({ url: url, label: label })"
       },
       {
-        "sentence": "The exposed create(container, options) is not documented in the spec (no options.open, destroy, or returned object) and no test calls create directly with options or calls destroy",
+        "sentence": "The https / localhost-only URL validation for relays is untested and undocumented in the spec",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "module.exports = { create: create };"
+        "quote": "a relay must be https — http is allowed only to 127.0.0.1"
       },
       {
-        "sentence": "The 'Add a relay' form is undocumented in the spec and untested by the suite, which never types in or clicks Add",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "<button type=\"button\" id=\"contacts-relay-add\">Add</button>"
-      },
-      {
-        "sentence": "No test calls create or the add handler with garbage arguments (null container, non-function open, malformed URLs, non-string values)",
+        "sentence": "Empty-field validation ('both a label and a URL are required') is neither tested nor documented",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "var o = options || {};"
+        "quote": "both a label and a URL are required"
       },
       {
-        "sentence": "Error paths are never provoked: contactsParts load failure (book.textContent = e.message), add rejection, 'not added' answers",
+        "sentence": "The module-level helpers contactsRefresh and contactsEscapeHtml are never used: dead code not marked for removal",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "}, function (e) { book.textContent = e.message; });"
+        "quote": "function contactsRefresh() {\n  if (contactsList) contactsList.refresh();\n}"
       },
       {
-        "sentence": "Dead/unused code: contactsEscapeHtml is assigned but never used; contactsRefresh is defined but never called",
-        "severity": 0.3,
+        "sentence": "contactsEscapeHtml is assigned but never used (dead code)",
+        "severity": 0.4,
         "confidence": 0.7,
         "quote": "var contactsEscapeHtml = spirit.escapeHtml;"
       },
       {
-        "sentence": "The spec says the test is ./contact.js and the element folder holds list.js and row.js, but the test and script use list/script.js and row/script.js",
+        "sentence": "Spec says the folder holds list.js and row.js, but the test and facts check list/script.js and row/script.js; the spec is untrue about the files",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "`spirit/element/search/contact/` holds `list.js` and `row.js`"
       },
       {
-        "sentence": "The empty-list message ('Nobody matches: the network is searched as you type') and the status line behavior are undocumented and untested",
+        "sentence": "The destroy function of create is neither tested by this suite nor documented in the spec (tearing down the list and panel stack)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "destroy: function () {"
+      },
+      {
+        "sentence": "The options.open override and the fallback panel stack are not documented or tested here; the test only passes face and never open",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var openOver = typeof o.open === 'function' ? o.open"
+      },
+      {
+        "sentence": "The empty-state message 'Nobody matches: the network is searched as you type.' and the status line are not documented or tested",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "empty: 'Nobody matches: the network is searched as you type.',"
       },
       {
-        "sentence": "The destroy lifecycle (list/stack destroyed, container emptied, 'gone' flag preventing late mounting) is undocumented and untested here",
+        "sentence": "No test calls create with garbage arguments (null container, non-object options, non-function open)",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "container.innerHTML = '';"
+        "quote": "function create(container, options)"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file and not in the spec",
+        "sentence": "Load failure path (contactsParts rejection) writes e.message into the book; not provoked by tests nor documented",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder"
+        "confidence": 0.6,
+        "quote": "}, function (e) { book.textContent = e.message; });"
       },
       {
-        "sentence": "The spec does not document the tests for the node being up, node knowing a contact, Chrome page opening, and face shell having spirit, which are test preconditions",
+        "sentence": "Add-relay failure/success outputs ('not added', 'added') are not provoked by any test",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "out.textContent = said && said.url ? 'added ' + url : 'not added: '"
+      },
+      {
+        "sentence": "Facts list tests (leaves nothing in run folder, no temp folder, no process, no sleeps) not present in the test file and not documented in the spec",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "test.run('the provided node is up for this suite'"
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Spec says the app opens on People, which shows no relay, but no test verifies this; the Relays test only checks the name appears after pressing",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "(the app opens on People,\n  which shows no relay: goal/G47.4, box v29)"
-      },
-      {
-        "sentence": "Weak tests: the test falls back to 'noderoutes' when no relay found, and the 'detail no longer shows counters' test uses a regex on text and may pass vacuously if press fails; the weakness is undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "relay.name || 'noderoutes'"
-      },
-      {
-        "sentence": "Spec describes /face.html and 'lab node reset', but the test navigates to W.N.base + '/' on a provided node",
+        "sentence": "Spec says the test is ./contact.js, but the test file is a test/script.js style suite; the spec is wrong about the test file",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "on the face shell Andy uses, `/face.html`."
+        "quote": "Its test is `./contact.js`"
       },
       {
-        "sentence": "Test cleanup reactivates the app via after hook, unmentioned in the spec; the manifest 'icon today 🪪' claim is not verified (only non-empty is tested)",
-        "severity": 0.2,
+        "sentence": "Spec claims the tile detail 'People' default and goal about the app opening on People is not verified by any test; the test only checks Relays listing",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "typeof id.icon === 'string' && id.icon.trim() !== ''"
+        "quote": "the app opens on People,"
       },
       {
-        "sentence": "The 'no uncaught error' test only checks Runtime.exceptionThrown, not console errors; the spec says only 'Nothing throws' and does not note the limit",
+        "sentence": "Several tests (e.g. 'it has an icon') are sloppy: only check non-empty icon; the 'a contact's detail no longer shows counters' test passes vacuously if the press finds nothing, and the sloppiness isn't documented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return !/Unanswered inbound|Inbound rate|Outbound rate/.test(detail) || false;"
+      },
+      {
+        "sentence": "Spec says the icon is today 🪪 but test only checks non-empty; the spec claim 'label Contacts' etc. fine, yet the 'no server and no cgi so the node starts nothing' is only checked by file absence",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "m.method === 'Runtime.exceptionThrown'"
+        "quote": "an icon, today 🪪"
       }
     ]
   }

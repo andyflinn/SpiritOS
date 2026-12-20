@@ -782,125 +782,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "70152ea1cfe9605b2b0aa5bdcdcf24346b843bc412e31d7a1ec7735b8716aa21",
+    "hash": "6f578a677c979f6b62a81b9b6ecb0816804f17095176c3ab6bd98c522f9b5560",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447449315,
-      "executionTime": 30870,
-      "tokensIn": 18342,
-      "tokensOut": 1676
+      "startTime": 1797717091831,
+      "executionTime": 30858,
+      "tokensIn": 18822,
+      "tokensOut": 1667
     },
     "gaps": [
       {
-        "sentence": "Facts list a test 'a scratch node comes up with its DEBUG on' but the test file has 'the node testicle provides is there with its DEBUG on' (title mismatch)",
+        "sentence": "The doc says the invite form draws at least two text fields on every relay; the script creates the invite form only when the relay sends no mail and is not seated, and the test checks invite===0 on mail-only relays",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "test.run('the node testicle provides is there with its DEBUG on'"
+        "confidence": 0.6,
+        "quote": "!mail && !(picked.claimed || picked.owned)) IF.create("
       },
       {
-        "sentence": "The doc says Enter in the email presses the button, but no test exercises the keydown Enter handler",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "box.addEventListener('keydown', function (e) {"
-      },
-      {
-        "sentence": "send() is exposed but has no direct test and no doc line (validation, missing key, join link, success text, error paths)",
-        "severity": 0.7,
-        "confidence": 0.7,
+        "sentence": "The exposed function `send` has no direct test and no doc line: its email validation, 'no relay to send it to', the join link and the 10-minute text are never exercised (only an empty-email press is tested)",
+        "severity": 0.6,
+        "confidence": 0.6,
         "quote": "function send(opts) {"
       },
       {
-        "sentence": "words() is exposed but undocumented and untested directly",
-        "severity": 0.5,
-        "confidence": 0.7,
+        "sentence": "The exposed function `words` is not documented as an API and has no direct test; it is only exercised through the rendering",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "module.exports = { words: words, create: create, mount: mount, send: send };"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments (null box, non-array relays, bad email, non-function key)",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "var o = opts || {};"
-      },
-      {
-        "sentence": "create/destroy and mount's exported API are not documented; the destroy behavior and _spJoinStop are untested in this suite",
+        "sentence": "The exposed `create` returns destroy, which stops the watch and empties the box; the doc does not describe it, and no joinForm-specific test covers it (only general tests do)",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "return { destroy: function () { if (container && typeof container._spJoinStop === 'function')"
       },
       {
-        "sentence": "Live watch of contacts (take/watch merging relay rows, picking 'seated' filter) is undocumented and untested",
+        "sentence": "The live relay watch (contact.watch via take, merging rows, picking 'seated', the redraw) is neither documented nor tested by the joinForm test",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "stop = contacts().watch(take);"
+        "quote": "if (!left && contacts()) stop = contacts().watch(take);"
       },
       {
-        "sentence": "The 'pick' option (seated filter) is reachable via mount but not documented or tested",
+        "sentence": "The `pick` option ('seated' filter) is undocumented and untested",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "return pick === 'seated' ? list.filter("
+        "quote": "return pick === 'seated' ? list.filter(function (r) { return r && (r.claimed || r.owned); }) : list;"
       },
       {
-        "sentence": "The successful send message ('within 10 minutes', confirmation link) and relay error paths are untested and undocumented",
+        "sentence": "The doc claims Enter in the email presses the button; no test presses Enter (keydown handler)",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "Open it on this computer within 10 minutes."
+        "quote": "Enter in the email presses the button."
       },
       {
-        "sentence": "Facts list run-folder, temp-folder and process-leak tests that are not in the test file (come from elsewhere) and are undocumented",
+        "sentence": "No test passes garbage arguments (null box, non-array relays, bad options, non-string email/key) to create/mount/send",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder"
+        "quote": "if (!box) return;"
       },
       {
-        "sentence": "Doc says the invite fields are judged by what they do on every relay, and that a form draws two text fields on every relay; the script draws invite only when not mail and not seated, contradicting the doc",
+        "sentence": "The error paths of send (invalid email, missing key, relay error or no answer, rejection) are not provoked by tests, and are undocumented",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "!mail && !(picked.claimed || picked.owned)) IF.create("
+        "quote": "return { ok: false, text: String(said.error || 'the relay did not answer') };"
       },
       {
-        "sentence": "Dead/redundant code: words() state param with email '' duplicates; the join link fallback 'if (joinLink)' is always true; redundant duplicate requireScript of the email type; first requireScript of contact",
-        "severity": 0.4,
+        "sentence": "Duplicate requireScript calls for the email type and the contact script are redundant dead code, not marked for removal",
+        "severity": 0.2,
         "confidence": 0.5,
-        "quote": "if (joinLink) args.link = joinLink;"
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/email/script.js'); }"
       },
       {
-        "sentence": "Test for the fuckingGarbage check is sloppy (regex-based source scan) and undocumented in doc; also the 'loads rowForm' test is a source regex",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "/function keepAnswer\\(p\\)[\\s\\S]*?spirit\\.requireScript\\(p\\)/.test(code)"
-      },
-      {
-        "sentence": "Test 'on a relay that sends no mail it draws no email form' passes vacuously when the relay isn't offered (!offered ||), sloppy and undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "(!offered || o.bare.email === 0)"
-      },
-      {
-        "sentence": "Doc claims about escaping with spirit.escapeHtml are not verified by any test",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "function esc(s) { return window.spirit.escapeHtml(s == null ? '' : s); }"
-      },
-      {
-        "sentence": "Doc says relays of older modes say they send mail, and the doc claims two relays (Alpha, Beta); the script has no such behavior and the test's relay with no mail hides the mail-less note behavior",
+        "sentence": "The doc says the form reads 'Join, Info and the relay details'; the behavior that the mail-less relay note says 'claim a seat with an invite' and the hidden Join button are undocumented and untested",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "This relay sends no mail, so it takes no join by email: claim a seat with an invite."
       },
       {
-        "sentence": "The ownsIt path via nodeFacts.key ownerKey is reachable but undocumented (doc only mentions row says owned)",
-        "severity": 0.3,
+        "sentence": "The `words` function takes a state with an unused email field, and the `email` default is always empty; the `escape` alias and the `if (joinLink)` check are always true (dead code)",
+        "severity": 0.2,
         "confidence": 0.4,
-        "quote": "r.ownerKey === mine"
+        "quote": "if (joinLink) args.link = joinLink;"
       },
       {
-        "sentence": "Preserving typed email and selected relay across redraws (draw/change handler) is untested and undocumented",
+        "sentence": "The doc says the test changes Beta picked in the dropdown, but the test checks only the laid page's metrics; changing a pick after a change event (the redraw and the email reset) is not tested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "var typed = field && field.value !== field.defaultValue ? field.value : null;"
+        "quote": "box._spJoin.picked = e.target.value;"
+      },
+      {
+        "sentence": "The test 'the join form requires nothing from fuckingGarbage' and the other general tests are not described in the doc; the doc names neither the test file's rowForm-source check nor the sleep, temp folder and process cleanup tests",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "the join form requires nothing from spirit/fuckingGarbage/ and reads no spirit.shell"
+      },
+      {
+        "sentence": "The doc says the escaping uses spirit.escapeHtml, but no test verifies that relay labels or urls are escaped (XSS)",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "function esc(s) { return window.spirit.escapeHtml(s == null ? '' : s); }"
+      },
+      {
+        "sentence": "The test only checks the send-with-email busy state and does not verify the success text ('within 10 minutes') or the join link, so the claimed behaviour is sloppily tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "pressed with an email, its button stays busy while the relay is asked"
       }
     ]
   }

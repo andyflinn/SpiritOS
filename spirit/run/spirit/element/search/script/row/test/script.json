@@ -698,95 +698,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "3ad32c267bfa0193b67af5b557b27aa98913bba4467a751bbd242d1335d421be",
+    "hash": "cf3c90ba6aad341593a25f63401e5fb58e37a29cefa065d94fe33b104b66e3f0",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451190361,
-      "executionTime": 29025,
-      "tokensIn": 9432,
-      "tokensOut": 1318
+      "startTime": 1797719895800,
+      "executionTime": 27827,
+      "tokensIn": 9907,
+      "tokensOut": 1265
     },
     "gaps": [
       {
-        "sentence": "classOf is exposed but no test calls it directly; the test only checks the export key and the paint output. The doc gives it no description of its own.",
+        "sentence": "No test calls create or classOf with garbage arguments (null, undefined, non-object, name/key fallback, numeric name)",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "function classOf(r) { return r && r.browserOnly ? 'browser' : r && r.nodeOnly ? 'node' : ''; }"
+        "quote": "var r = row || {};"
       },
       {
-        "sentence": "No test calls create or classOf with garbage arguments (null, undefined, numbers, a row with no name). The null-row fallback and the empty key are never exercised.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "var r = row || {};\n    index = index || R.index(function () {});"
-      },
-      {
-        "sentence": "The key fallback (name, then key, then empty string) is not documented. The test only covers the name case.",
+        "sentence": "The key fallback (name, then key, then empty string) is undocumented and untested; doc says keyed by path only",
         "severity": 0.4,
         "confidence": 0.55,
         "quote": "key: String(r.name || r.key || '')"
       },
       {
-        "sentence": "The module-level cached index is shared across rows and is neither documented nor tested. The test's fake index always returns a fresh object, so reuse is never checked.",
+        "sentence": "classOf is exposed and used by the script but never tested directly; only the class paint is tested for browser/node/empty, and the case where both flags are set (browserOnly wins) is not tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function classOf(r) { return r && r.browserOnly ? 'browser' : r && r.nodeOnly ? 'node' : ''; }"
+      },
+      {
+        "sentence": "The doc does not describe classOf as a function (its argument, return values) nor does it document precedence when both flags are set",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "It hands out `create` and `classOf` and nothing else."
+      },
+      {
+        "sentence": "The escaping of names/class via S.escapeHtml is undocumented and untested (the test's stub escapes only '<', and no test passes markup)",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function esc(s) { return S.escapeHtml(String(s == null ? '' : s)); }"
+      },
+      {
+        "sentence": "The shared index is cached in a module variable and reused across creates; undocumented and untested (the test reloads the module each time so reuse is never checked, nor that the index is passed to R.create)",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "index = index || R.index(function () {});"
       },
       {
-        "sentence": "HTML escaping of the name and the class span markup (script-class) are not documented. The test's fake escapeHtml only replaces '<', and the escaping is never verified against hostile names.",
+        "sentence": "The error/promise fallback of the row element (R set to null, which would then throw) is dead or unprovoked: no test provokes the case where requireScript returns an Error or a promise, and the doc is silent about it",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "'<span class=\"script-class\">' + esc(c) + '</span>'"
+        "quote": "if (R instanceof Error || typeof (R && R.then) === 'function') R = null;"
       },
       {
-        "sentence": "The empty actions array is not documented and its test is missing. The spec does not say a script row has no actions.",
+        "sentence": "The empty actions list and the class span markup ('script-class') are undocumented and not tested",
         "severity": 0.3,
         "confidence": 0.45,
         "quote": "actions: [],"
       },
       {
-        "sentence": "The spec says keyed by the script's path, but the script keys by name or key. The fallback to r.key and the empty key are undocumented and untested.",
+        "sentence": "The doc says 'Its test is ./script.js' but the facts list further tests (leaves nothing in run folder, no temp folder, no process, no timer sleeps) not in the test file shown or in the doc; mismatch between facts and test file",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "String(r.name || r.key || '')"
+        "confidence": 0.45,
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The doc does not mention the index passed to the row element, or that keepAnswer loads the row element asynchronously. The async-promise branch of keepAnswer is untested.",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "if (a && typeof a.then === 'function') a.then(function (m) { ANSWER[p] = m; }, function () {  });"
-      },
-      {
-        "sentence": "The generic tests (no leftover run folder, no temp folder, no process) appear in facts for this script but are not in the test file or the doc. This is a mismatch between facts and the test file.",
+        "sentence": "The tests are sloppy: the second test chains many assertions in one boolean, so a failure doesn't say which one; the stubbed row element hides the real behavior; the first test doesn't check the index is passed. Not documented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "The case where both browserOnly and nodeOnly are set (browser wins) is neither documented nor tested.",
-        "severity": 0.25,
-        "confidence": 0.4,
-        "quote": "r && r.browserOnly ? 'browser' : r && r.nodeOnly ? 'node' : ''"
-      },
-      {
-        "sentence": "The doc says nothing about the script being browser-only (facts: browser true, node false). The test loads it through new Function with a fake window, so real browser loading is never verified.",
-        "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "new Function('window', 'module', src)(win, mod);"
-      },
-      {
-        "sentence": "The test is sloppy: the fields test uses && chains, and the first test checks the spec fields only loosely (no index or actions check). This weakness is not documented.",
-        "severity": 0.3,
-        "confidence": 0.35,
         "quote": "return (w.R.create({ name: 'a' }) && paint({ name: 'a/b.js' }, 'name') === 'a/b.js'"
       },
       {
-        "sentence": "The doc has no per-function description of the exposed functions, no signatures, and no mention of the required row element dependency.",
+        "sentence": "The doc does not mention that the script is browser-only (facts: browser true, node false) nor its dependency on window.spirit.escapeHtml, and the top-level requireScript call at load time",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "It hands out `create` and `classOf` and nothing else."
+        "confidence": 0.35,
+        "quote": "window.spirit.requireScript('spirit/element/row/script.js');"
+      },
+      {
+        "sentence": "The doc's claim that the file is read in the test via the run path and 'goal/G49.58' reference is not verified; the doc is not checkable against tests",
+        "severity": 0.1,
+        "confidence": 0.15,
+        "quote": "(goal/G49.58, the box \"Script search cleanup\")"
       }
     ]
   }

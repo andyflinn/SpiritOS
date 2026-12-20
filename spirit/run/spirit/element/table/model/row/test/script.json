@@ -788,89 +788,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "68eb786925397523ae252b49bee2476ae0673d4ad0aee346b7b39053cb3aac27",
+    "hash": "830e7fc26fcbc69922b7010cb85333f4da7dfba6db265b519fce0c31cbd17421",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451643405,
-      "executionTime": 29528,
-      "tokensIn": 15716,
-      "tokensOut": 1327
+      "startTime": 1797720287698,
+      "executionTime": 28494,
+      "tokensIn": 16568,
+      "tokensOut": 1319
     },
     "gaps": [
       {
-        "sentence": "The script requires 'spirit/app/agent/script.js' twice at the top (duplicated line) plus again via keepAnswer; the duplicate is redundant and undocumented dead code",
+        "sentence": "Script requires the agent script twice at top level, plus once inside the IIFE: redundant duplicated line (dead/duplicate code), not marked for removal in the doc",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});"
       },
       {
-        "sentence": "No test calls create with garbage arguments (null container, undefined id, non-object detail, detail without look function); doc is silent",
+        "sentence": "No test calls create with garbage arguments (null container, undefined id, non-string id); the doc does not mention this",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "create: function (container, id, added, detail) {"
       },
       {
-        "sentence": "Facts list the script as using testicle/test-framework requires, while the test lists 'it leaves nothing new in the run folder', 'no temp folder', 'no process behind' tests that are not in the test file (facts/test mismatch) and not in the doc",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The doc says the offer is shown as icon and label and a missing pairing is 'gone'; the script maps any error (including network failure) to 'gone from Providers', and the test only covers a rejection. Also the no-icon case is untested and undocumented",
+        "sentence": "Doc says the test checks 'spirit.required.spirit.element.table.model.row' but the test checks spirit.element.table.model.row",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "function () { return 'gone from Providers'; }"
+        "quote": "there is no `spirit.required.spirit.element.table.model.row`"
       },
       {
-        "sentence": "The doc does not mention the 'capabilities' field's output-only handling or the probability field's 'never'/'always' keys beyond the slider; tests only check regex on JSON, which is sloppy and undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "/\"never\"/.test(text) && /\"always\"/.test(text)"
-      },
-      {
-        "sentence": "The failure path when the row element fails to load (rejected promise in create) is unhandled and untested/undocumented; the script has no catch",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "Promise.resolve(keepAnswer('spirit/element/table/row/script.js')).then(function () {"
-      },
-      {
-        "sentence": "The test on the capabilities field only checks name presence; its kind output, label 'Capabilities' and the Provider label/Use probability label are not tested or documented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "{ field: 'capabilities', label: 'Capabilities', kind: 'output' }"
-      },
-      {
-        "sentence": "The doc says the script requires the agent branch's interface so data.js comes with it, but the script ignores the result (empty .catch) and the test stand-in is {}; the data.js loading claim is not verified",
+        "sentence": "Doc claims the agent script 'brings the branch's data.js with it', but the test stubs the agent script as an empty object, so this is unverified",
         "severity": 0.4,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "which brings\n  the branch's data.js with it"
       },
       {
-        "sentence": "The doc mentions 'a mandatory field the server names left out' must be tried, but no test checks server-named mandatory fields",
+        "sentence": "Failure of loading the row element (rejected promise) is not handled in the script, tested, or documented",
         "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "Promise.resolve(window.spirit.requireScript('spirit/element/table/row/script.js')).then(function () {"
+      },
+      {
+        "sentence": "Doc claims offer is asked of spirit/provider/offer; the script loads offer once at load time and only tolerates Error by nulling it, so a missing offer yields 'gone from Providers' with no test or doc for this path",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (OFFER instanceof Error) OFFER = null;"
+      },
+      {
+        "sentence": "The 'capabilities' field is checked only by name; its output kind and label 'Capabilities' are not individually tested or documented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "{ field: 'capabilities', label: 'Capabilities', kind: 'output' }"
+      },
+      {
+        "sentence": "Offer label 'Provider' and the never/always texts are not asserted precisely; the test only regexes for the words 'never' in the field JSON",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "/\"never\"/.test(text) && /\"always\"/.test(text)"
+      },
+      {
+        "sentence": "Detail with a look that is not a function or that throws is not tested and is undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "detail && detail.look ? detail.look('model') : null"
+      },
+      {
+        "sentence": "Doc says 'What its test must try to break' includes a mandatory field the server names left out, but no test checks mandatory fields",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "a mandatory field the server names left out"
       },
       {
-        "sentence": "The ANSWER cache and keepAnswer helper with sync-vs-promise branch is reachable code; the synchronous (non-thenable) branch is not tested or documented",
+        "sentence": "Pairing name error handling swallows every failure as 'gone from Providers', even a non-deletion error; sloppy and undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "else ANSWER[p] = a;"
+        "quote": "function () { return 'gone from Providers'; }"
       },
       {
-        "sentence": "The browser tests are sloppy: they return false on missing setup and depend on environment; doc does not state they fail rather than skip; the doc says test 9 but test uses sequential state coupling",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "if (!B.model || !(await rated(0.5))) return false;"
-      },
-      {
-        "sentence": "destroy twice or destroy after made is not tested; the destroy after load path is only tested once, and undocumented idempotency",
+        "sentence": "Destroy called twice, or after the row is made, is only partly tested; the double destroy is not covered or documented",
         "severity": 0.2,
         "confidence": 0.3,
         "quote": "destroy: function () { gone = true; if (made) made.destroy(); }"
+      },
+      {
+        "sentence": "The browser tests are skipped without a Chrome or node, with their weakness (return false when setup fails) and a 'why' limit not documented. The doc doesn't list the test 'moved to the middle' separately, and general tests (run folder, no process left) aren't documented",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "moved to the middle and left, it saves that number, and the row shows the number"
       }
     ]
   }

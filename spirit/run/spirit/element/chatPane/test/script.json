@@ -923,137 +923,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9e0d5b9170d03204399fd22e825e9849f91308fa98d1adbbb4ced5ee15c68183",
+    "hash": "8a6e9a2ae822798e5922f476206a755baef7dd1bea2a1b5bd20960e3cf6faf25",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797699180171,
-      "executionTime": 36262,
-      "tokensIn": 34098,
-      "tokensOut": 2371
+      "startTime": 1797716835779,
+      "executionTime": 33717,
+      "tokensIn": 34042,
+      "tokensOut": 2014
     },
     "gaps": [
       {
-        "sentence": "The 'persona has no model' error and the 'persona is gone' / 'model is gone' errors are reachable from the UI but are not documented and not provoked by any test.",
+        "sentence": "The doc does not mention that a persona with no model is refused ('this persona has no model'), or that a missing persona or model is refused. The tests do not provoke these errors.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "throw new Error('this persona has no model: give it one in Personas')"
+        "confidence": 0.6,
+        "quote": "if (!p.model) throw new Error('this persona has no model: give it one in Personas');"
       },
       {
-        "sentence": "The 'answer was cut short' note (finished !== true) is reachable, but it is neither documented nor tested.",
+        "sentence": "No test calls create with garbage arguments (no container, no options, no persona id, non-string label); the script reads persona.label and persona.id unguarded.",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.6,
+        "quote": "function create(container, options) {\n    var o = options || {};"
+      },
+      {
+        "sentence": "The doc says nothing about the 'The answer was cut short.' note when finished is not true, and no test provokes it.",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "if (!a.finished) failure = note('The answer was cut short.');"
       },
       {
-        "sentence": "No test calls create with garbage arguments (null container, no options, non-object persona, unknown persona id).",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "function create(container, options) {"
+        "sentence": "The pairing-gone refusal is tested only loosely, by a regex on the pane text (/pairing|offer/); the persona-gone and model-gone paths are untested, and the doc lacks them.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "'this persona is gone'"
       },
       {
-        "sentence": "destroy() is exposed, and the doc mentions it in one line. No test in this file exercises it, for instance stopping a standing wait or ignoring late answers after destroy. Only the general tests cover it.",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "sentence": "The thinking-effort slider load can fail silently (catch resets listedFor); this is neither documented nor tested. Effort-file load failure, a plugin other than anthropic and a slider with fewer than 2 names are untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "}).catch(function () { listedFor = null;  });"
+      },
+      {
+        "sentence": "The 900-byte bound is approximated (≤920) while the doc says 'content bytes within the context less a quarter'; the script measures JSON-encoded bytes (bytesOf uses JSON.stringify), not content bytes. The doc and the test disagree with the script.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function bytesOf(value) { return new TextEncoder().encode(JSON.stringify(value)).length; }"
+      },
+      {
+        "sentence": "The destroy() behaviour (stopping a waiting request, removing the root, ignoring late answers) is only claimed as 'with destroy()'; the pane-specific tests never call destroy, and it is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "destroy: function () { gone = true; if (standing) standing(); if (root.parentNode) root.parentNode.removeChild(root); },"
       },
       {
-        "sentence": "Doc says 'Send button at the row's right edge, the line left of it', but the tests only check that buttons sit below the input line. No test verifies the right edge. Doc and tests contradict the layout, since the doc also says controls are below the line.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "a Send button at the row's right edge, the line left of it"
+        "sentence": "A redundant, dead requireScript call whose result is discarded is left in the code and not marked for removal.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/paragraph/script.js'); }"
       },
       {
-        "sentence": "Doc says the API is window.spirit.required.spirit.element.chatPane.create; the test and the script use window.spirit.element.chatPane / requireScript. The access path is inconsistent.",
+        "sentence": "The doc says the API is reached at window.spirit.required.spirit.element.chatPane.create, but the script only does module.exports and the test says window.spirit.element.chatPane; the path is inconsistent",
         "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.4,
         "quote": "`window.spirit.required.spirit.element.chatPane.create(container, { persona })`"
       },
       {
-        "sentence": "Doc says the persona row is { id, label }, but the script also reads persona.id with a String() fallback and persona.label with a fallback. Missing or garbage persona and container are never tested, and the doc does not mention it.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "var persona = o.persona || {};"
-      },
-      {
-        "sentence": "The effort slider's per-provider effort.json loading, including the plugin file path and the fallback to the proxy file, is undocumented. Failures are swallowed silently, and the slider stays hidden with fewer than 2 names, which is untested.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "'spirit/provider/plugin/' + provider.plugin + '/effort.json' : 'spirit/api/openaichat/proxy/effort.json'"
-      },
-      {
-        "sentence": "The byte budget is documented as 'context less a quarter, at 3 a token'. The script uses floor(size*3/4)*3, and the test checks only a loose '<= 920' for 400 tokens. This is sloppy boundary testing that is not documented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "var room = Math.floor(size * 3 / 4) * BYTES_PER_TOKEN;"
-      },
-      {
-        "sentence": "The mapping of refusal codes ('no-such-offer', 'api-inactive') to the 'pairing ... is gone' message is documented only loosely. The test checks just a regex /pairing|offer/, so it is sloppy.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "return 'the pairing ' + model + ' came from is gone from Providers';"
-      },
-      {
-        "sentence": "The 5-second CHECK_MS timeout is documented only as 'a few seconds'. The exact value is not specified, and the test only waits within 12s.",
+        "sentence": "The 5000 ms limit on the loaded-model check is described as 'a few seconds' only; the exact value is undocumented and the test relies on timing.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "var CHECK_MS = 5000;"
       },
       {
-        "sentence": "The failure note 'Not answered: ...' for a provider error is shown by a test only through 'planted failure'. The doc does not describe it, and it lacks an explicit test of the displayed format.",
+        "sentence": "The doc's claim of a 500 by 400 centre is not what the test checks; the test uses a laid page and never asserts the dimensions. The test measures with tolerances (near, ±2px, +24px for the 6em input), which is loose and undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "failure = note('Not answered: ' + String((e && e.message) || e));"
+        "quote": "m.input.h <= 6 * m.inputFont + 24"
       },
       {
-        "sentence": "The doc says 'What a send does is out of scope for this item', and also describes the chat working. This is stale and contradictory. The doc also says the title is pinned to the top and that it replaces 'a send does nothing'.",
+        "sentence": "The context cut is described as 'at 3 a token' and 'less a quarter', but the code uses size*3/4 floored then *3; the doc omits the rounding. The pieces are seated with a tiny STEP priority and a limiter, none of which is documented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "What a send does is out of scope for this item."
+        "quote": "var room = Math.floor(size * 3 / 4) * BYTES_PER_TOKEN;"
       },
       {
-        "sentence": "The NEWEST/STEP priority trick (a tiny decrement per piece) and the odd handling of an unpaired talk tail are undocumented. An odd talk length would drop a message silently.",
+        "sentence": "A send with an empty or whitespace-only line, and a double Enter while waiting, are ignored by the script; this is undocumented and untested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "var pieces = Math.floor(talk.length / 2);"
+        "quote": "if (waiting || !text.trim()) return;"
       },
       {
-        "sentence": "Doc states effort slider steps 'off and on'. The script's sent.thinking = {effort} path for the anthropic provider and the 'off' exclusion are tested only for two steps. The max and extraHigh sends are not tested on the wire.",
+        "sentence": "The doc's effort slider says 'off to max' but not that a send at the first step sends nothing; the effort 'off' path is only tested for the default and the plain row, and the doc does not say the effort is kept until the model changes.",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.3,
         "quote": "if (effort && effort !== 'off') sent.thinking = { effort: effort };"
       },
       {
-        "sentence": "The facts list tests that don't appear in the test file (it leaves nothing in the run folder, no temp folder behind, no process behind), and the doc does not mention them. The mismatch between facts and test file is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "The doc says the pane is measured in a centre of 500 by 400, but the test never states or checks those dimensions. The doc claim is unverified.",
+        "sentence": "The title is drawn with a delay from titleRow, so a failure to load the element leaves an empty title; this is unmentioned and untested. The test 'the title is at the top of the centre' measures the laid page, not that case.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "the pane in a centre of 500 by 400"
+        "quote": "Promise.all([window.spirit.requireScript('spirit/element/table/list/script.js')"
       },
       {
-        "sentence": "The Stop button and the temperature >= 0 check are documented, but a model-switch hold ('Send again to switch') after a failed or unloaded check is only partly tested. The switchTo state reset on failure is not exercised.",
+        "sentence": "The doc says the pane is created with a Send button at the right edge, but the test shows Send below the input line; the doc contradicts itself with its layout section. The doc also gives the title test 'at top of centre' while the facts list has the test file's titles in a different order.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "var held = new Error(m.label + ' is not loaded; ' + found.wait + '. Send again to switch.');"
+        "quote": "a Send button at the row's right edge, the line left of it."
       },
       {
-        "sentence": "Test titles in facts are truncated or differ from the test file (the 400 tokens title is cut). The slider test about 'the next send asks effort on' is not in the doc as such.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "some 900 bytes at"
-      },
-      {
-        "sentence": "Test 'the pane's title has font size...' and the doc claim 'the page measures once the title is drawn'. The title is drawn asynchronously after loading scripts, which is undocumented. The title test depends on timing in the laid page.",
+        "sentence": "A line is cut by pairs only; an odd talk element is dropped (pieces = floor(len/2)). Untested and undocumented.",
         "severity": 0.2,
         "confidence": 0.2,
-        "quote": "root.querySelector('#' + pre + 'title').innerHTML = ANSWER['spirit/element/table/list/script.js'].titleRow"
+        "quote": "var pieces = Math.floor(talk.length / 2);"
       }
     ]
   }

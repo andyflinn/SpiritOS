@@ -655,131 +655,89 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "91f276a417acd48dee6916b7385664324816e9941658a09456a18edd41306051",
+    "hash": "012b36e10bc9869757a1f382d3e59beb65c5a01011ba5ce07049ba25a8e88475",
     "head": {
       "job": "gaps",
-      "model": "claude-haiku-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797546647356,
-      "executionTime": 15859,
-      "tokensIn": 9517,
-      "tokensOut": 3615
+      "startTime": 1797722698439,
+      "executionTime": 27593,
+      "tokensIn": 9491,
+      "tokensOut": 1238
     },
     "gaps": [
       {
-        "sentence": "ruleDescription is exposed but no test in the labelSelect test file calls it; the doc's test section does not mention it",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "ruleDescription: function () { var D = baseType(); return 'empty for none, else ' + (D ? D.ruleDescription() : 'a label'); },"
-      },
-      {
-        "sentence": "defaultValue is exposed but no test in the labelSelect test file checks that it returns \"\"",
+        "sentence": "The doc never mentions defaultValue, which is exposed and returns ''; no test in the labelSelect suite calls it directly",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "defaultValue: function () { return ''; },"
+        "confidence": 0.6,
+        "quote": "defaultValue: function () { return ''; }"
       },
       {
-        "sentence": "The facts list four labelSelect-specific tests (no temp folder, no process, no fixed timer, nothing new in run folder), but the test file contains only three tests",
-        "severity": 0.6,
-        "confidence": 0.85,
-        "quote": "{ \"title\": \"it leaves no temp folder behind\", \"green\": true, \"severity\": 0.7 }"
+        "sentence": "ruleDescription is exposed but the doc doesn't describe its output ('empty for none, else ...') and the own test file never calls it",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "ruleDescription: function () { var D = baseType(); return 'empty for none, else ' + (D ? D.ruleDescription() : 'a label'); }"
       },
       {
-        "sentence": "The error path when spirit.type.string.label is not loaded is never provoked by any test, and the doc does not mention it",
-        "severity": 0.6,
-        "confidence": 0.8,
+        "sentence": "The not-loaded error path (label type missing) is never provoked by the tests and is not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "if (!D) no('a label select needs spirit.type.string.label, not loaded yet');"
       },
       {
-        "sentence": "The throws helper accepts any Error, so the 'not loaded yet' error from the label dependency would pass the test for 5 and null; the sloppy assertion is undocumented",
-        "severity": 0.6,
-        "confidence": 0.75,
-        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
-      },
-      {
-        "sentence": "There is no test calling the functions with garbage arguments such as undefined, objects, arrays, or numbers other than 5, so the garbage-argument gap is only partly covered",
-        "severity": 0.5,
-        "confidence": 0.75,
-        "quote": "return [\"a\".repeat(65), 5, null].every(throws) || false;"
-      },
-      {
-        "sentence": "The asynchronous load failure is silently swallowed with an empty handler, leaving DESC null without any documented behavior or test",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "asked.then(function (m) { DESC = m; }, function () {  });"
-      },
-      {
-        "sentence": "The doc does not describe the ruleDescription output or the fallback text 'a label' used when the base type is not loaded",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "return 'empty for none, else ' + (D ? D.ruleDescription() : 'a label');"
-      },
-      {
-        "sentence": "The doc's 'What it is' section describes three functions, but its 'What its test judges' section names only isValid, so defaultValue and ruleDescription are documented as tested without verification",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "## What its test judges"
-      },
-      {
-        "sentence": "The test file's first test loads the subject and assigns T, and the later tests depend on that assignment; this order coupling is not documented",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-      },
-      {
-        "sentence": "The test's existence check and load step swallow errors silently, so a failed load shows only as a false result with no message",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "try { require(path.join(RUN, 'spirit', 'script.js')); T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
-      },
-      {
-        "sentence": "The doc says the typeRules test judges this type, but facts do not list spirit/testicle/test/any/typeRules among the general tests, so the claim is unverified",
+        "sentence": "The fallback of ruleDescription when the label type is not loaded ('a label') is untested and undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`."
+        "quote": "(D ? D.ruleDescription() : 'a label')"
       },
       {
-        "sentence": "The doc claims isValid answers true for \"a\".repeat(64) as a label, but the label's 64-byte limit is not verified in the labelSelect test or documented as a dependency",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "isValid answers true for \"\", \"Andy\", \"a\".repeat(64)"
+        "sentence": "The doc doesn't say the label dependency is loaded asynchronously via requireScript (promise or sync). That timing window is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (asked && typeof asked.then === 'function') asked.then(function (m) { DESC = m; }, function () {  });"
       },
       {
-        "sentence": "The doc's 'Its test' line points to ./script.js, but the test file path is not verified against the facts, which give no test path",
+        "sentence": "Doc claims rest is handled as spirit.type.string.label takes, but the tests only cover the length boundary 64/65; no test for other invalid labels (illegal characters, whitespace, undefined, objects) — sloppy garbage-argument coverage, undocumented",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "isValid throws an error for \"a\".repeat(65), 5, null"
+      },
+      {
+        "sentence": "The silent rejection handler for a failed label load swallows errors, which is undocumented and untested",
         "severity": 0.3,
         "confidence": 0.4,
+        "quote": "function () {  }"
+      },
+      {
+        "sentence": "Doc doesn't list the general tests (it leaves nothing in run folder, no sleep, no temp folder, no process) which run on this script; the \"What its test judges\" section is incomplete",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "It exists and loads; isValid answers true for \"\", \"Andy\", \"a\".repeat(64)"
+      },
+      {
+        "sentence": "The 64-character limit is tested but not stated in the doc; the doc depends on label's rules without stating them. The doc points to the general typeRules test but the listed general tests aren't in the doc's test list",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "a label as spirit.type.string.label takes"
+      },
+      {
+        "sentence": "The doc says isValid 'returns true', but the 'throws' test does not check the exact error message and doesn't distinguish a throw from the not-loaded error from a throw on invalid label",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return e instanceof Error; }"
+      },
+      {
+        "sentence": "The doc doesn't state the browser/node support or the module.exports/window export behaviour",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (typeof module === 'object' && module && module.exports) module.exports = T;"
+      },
+      {
+        "sentence": "The doc says 'Its test: ./script.js' but lacks the test file path (test/script.js); the claim that every <type>Select.js keeps ... is delegated to an unnamed general test not verified here",
+        "severity": 0.2,
+        "confidence": 0.2,
         "quote": "Its test: `./script.js`."
-      },
-      {
-        "sentence": "The script requires 19 modules according to facts, yet the script itself only requires spirit.type.string.label through requireScript; the doc does not document these dependencies",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "var asked = S0 && typeof S0.requireScript === 'function' ? S0.requireScript('spirit/type/string/label/script.js') : null;"
-      },
-      {
-        "sentence": "The doc does not mention that the script loads in both browser (window) and node (globalThis) environments, nor that it is exposed under spirit",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
-      },
-      {
-        "sentence": "The test file has no check that isValid accepts '' without consulting the label dependency, and the doc does not state that '' is accepted before any label is loaded",
-        "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "if (v === '') return true;"
-      },
-      {
-        "sentence": "The doc's claim that the type is 'an object of static functions' is not verified by any test in the labelSelect file",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "An object of static functions;"
-      },
-      {
-        "sentence": "Facts report reds 0 and list general tests from run and scriptClassify, but the doc does not explain which of them actually exercise labelSelect",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "\"reds\": 0,"
       }
     ]
   }

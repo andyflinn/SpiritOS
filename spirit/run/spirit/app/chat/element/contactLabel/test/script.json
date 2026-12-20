@@ -845,89 +845,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "3b7fd0a61f094d782b47b56e30e529ef9da6d4f7a784a7e2016aa72bf0337bdc",
+    "hash": "d1225d8ca16f1451ac916adab7e0086c8fc0fd3ed186762ab810f33e960fe234",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797691244765,
-      "executionTime": 30969,
-      "tokensIn": 17599,
-      "tokensOut": 1331
+      "startTime": 1797715752464,
+      "executionTime": 47442,
+      "tokensIn": 17677,
+      "tokensOut": 3456
     },
     "gaps": [
       {
-        "sentence": "The script attaches fieldInput to the input (loaded via requireScript), but no test verifies the attach call, nor the failure message 'spirit/element/fieldInput/script.js could not be loaded'. The doc names only the label-type failure.",
-        "severity": 0.6,
+        "sentence": "The field-input attach on the opened input is not documented beyond a generic load remark, and no test stands in for or checks it. The test's requireScript stand-in returns an Error for it, so the load-failure message is never asserted and is hidden by later asserts.",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "FI.attach(input, 'spirit/type/string/label/script.js')"
       },
       {
-        "sentence": "The doc does not mention that the input is attached to fieldInput, nor the fieldInput load-failure message, though the script does it and it is reachable by click.",
+        "sentence": "No test calls create with garbage arguments (no options, null container, non-string key, non-string caption, editable truthy but not true). The doc is silent on the behaviour for those arguments.",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.55,
+        "quote": "options = options || {}; var key = String(options.key || ''); var editable = options.editable === true;"
+      },
+      {
+        "sentence": "Facts lists tests (run-folder, no fixed timer, no temp folder, no process left behind) that are not in the test file shown, so facts and test do not match.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"it leaves no temp folder behind\" / \"it leaves no process behind\""
+      },
+      {
+        "sentence": "A failure to load fieldInput writes an error into the error span. This is neither documented nor asserted. Doc says only the label type load failure is said.",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "why.textContent = unloaded('spirit/element/fieldInput/script.js', e)"
       },
       {
-        "sentence": "No test calls create with garbage arguments (null container, missing options, non-string key, non-string caption, editable non-true). The doc does not mention the handling of these.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "options = options || {}; var key = String(options.key || '');"
-      },
-      {
-        "sentence": "The Enter key calls preventDefault, and the input click stops propagation. The doc does not mention this and no test checks it. Clicking inside the input would otherwise re-trigger open.",
+        "sentence": "A failed contact.label call with no message ('not renamed') and a failed load of the contact branch during save are untested and undocumented.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "editing.addEventListener('click', function (event) { if (event.stopPropagation) event.stopPropagation(); });"
-      },
-      {
-        "sentence": "The doc does not say that editable is strictly `=== true`, or that an empty or missing key never asks contact.get. A label with no key is untested.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (!caption && key) {"
-      },
-      {
-        "sentence": "The root style overflow hidden is set by the script and is not documented. It is only covered by a general test, with no unique test.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (root.style) root.style.overflow = 'hidden';"
-      },
-      {
-        "sentence": "The documented 'a refusal is said and the old name kept' is checked only for node refusal. A fallback message 'not renamed' or 'not a label' is untested and undocumented.",
-        "severity": 0.35,
         "confidence": 0.5,
         "quote": "why.textContent = (e && e.message) || 'not renamed'"
       },
       {
-        "sentence": "The doc says the error is cleared on close, but a prior refusal message stays when Escape is pressed. close() clears it. This is not tested; the error clearing is only tested after a success.",
+        "sentence": "The doc claim that the label type, field input and contact branch are all asked where used and when handed over is verified only for the label type. The contact branch and field input load-wait and load-failure paths have no test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the label type, the field input and the contact branch are asked of spirit.requireScript where they are used"
+      },
+      {
+        "sentence": "Enter calls preventDefault and a click on the input calls stopPropagation. Both are undocumented, and the test events carry no preventDefault or stopPropagation, so neither is exercised.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (event.preventDefault) event.preventDefault(); ... editing.addEventListener('click', function (event) { if (event.stopPropagation)"
+      },
+      {
+        "sentence": "A label with an empty key never asks and stays blank forever. This is undocumented and untested.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "text.hidden = false;\n      why.textContent = '';"
+        "quote": "if (!caption && key) {"
       },
       {
-        "sentence": "A stale-listener edge case is untested and undocumented: a label that was never connected (isConnected undefined) never unregisters, and the isConnected===false and placed logic leaves a leak. The doc states the behaviour only loosely.",
+        "sentence": "The root forces overflow hidden. This is undocumented, and the test DOM stub has no style, so the line is never exercised in this suite.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "else if (root.isConnected === false && placed) {"
+        "quote": "if (root.style) root.style.overflow = 'hidden';"
       },
       {
-        "sentence": "The case of the contact.get answer carrying a caption is tested only via the string path. A body with a non-string caption or a null body is not tested separately. The failed ask is tested only with a rejection.",
+        "sentence": "The suite runs on a hand-made fake DOM. isConnected is faked, there is no real Enter or keyboard event, and the Escape test does not check that the error is cleared. This looseness is not documented.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "const n = { tagName: tag, ... isConnected: undefined, listeners: {} };"
+      },
+      {
+        "sentence": "A failed or Error-returning contact branch load while naming is silently swallowed and shows the key. This is undocumented, and only a rejected get is tested, not a load failure.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "if (s instanceof Error) throw s; return s.get({ key: key }); }).then(function (body) {"
+      },
+      {
+        "sentence": "Defensive guards for missing DOM methods (insertBefore, focus, select, preventDefault, style) are dead in a real browser and exist only for the stubs. The doc does not mark them for removal.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "root.insertBefore ? root.insertBefore(editing, why) : root.appendChild(editing); if (editing.focus) editing.focus();"
+      },
+      {
+        "sentence": "There is no in-flight guard on save, so two Enters send two contact.label asks. A rename that arrives while the input is open leaves the input value stale. An ask answered after a rename is not tested. None of this is documented.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "if (person && typeof person.caption === 'string') known[key] = person.caption;"
+        "quote": "if (event.key === 'Enter') { ... save(editing.value); }"
       },
       {
-        "sentence": "The test for the Enter key with a late-loading label type checks the refusal but not the success path while loading. The test for the missing label type loads a stand-in and is sloppy, relying on double ticks as timing.",
-        "severity": 0.25,
-        "confidence": 0.3,
-        "quote": "await tick(); await tick();"
-      },
-      {
-        "sentence": "The doc says the label 'keeps no loaded script of its own', but the script caches names in a module-level `known` map and `asking` map, a page-wide state that the doc describes only partly. The 'asking' dedupe of concurrent asks is only tested on the success path.",
+        "sentence": "The doc says nothing about the fallback to the typed name when the answer has no caption being tested only for an empty object, or about the editable flag being strict (=== true). The doc list of what the test must try to break omits load failures and the missing field input.",
         "severity": 0.2,
         "confidence": 0.25,
-        "quote": "var known = Object.create(null);"
+        "quote": "The old factory still registered; a label not appended to its container; ..."
       }
     ]
   }

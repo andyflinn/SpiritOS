@@ -670,89 +670,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0afb2844ef4a21e0876fd8414d25f5e45fec174811b199001270f75bddd99f13",
+    "hash": "797a4b353c1b53b24cb663b3ce699829d9e62246e5341ea94c631da71f9b4465",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797495116312,
-      "executionTime": 29861,
-      "tokensIn": 21667,
-      "tokensOut": 1463
+      "startTime": 1797721868934,
+      "executionTime": 31578,
+      "tokensIn": 25486,
+      "tokensOut": 1790
     },
     "gaps": [
       {
-        "sentence": "Doc/spec says the rule hands out own true; script and test say own false (it takes the node its runner hands it)",
+        "sentence": "Doc says the module hands out own `true`; the script and test have own false",
         "severity": 0.6,
         "confidence": 0.9,
-        "quote": "own: false, forbids: FORBIDS_NAMES"
+        "quote": "resource: 'browser', own: false"
       },
       {
-        "sentence": "Facts list titles (own true, 'starts one Chrome', 'scratch copy of the tree', 'leaves nothing new in the run folder', 'no temp folder', 'no process behind') that differ from or are absent in the test file; the test file and facts are out of sync",
+        "sentence": "Doc says the app's server is `spirit/app/<name>/<name>.js`; the script's hasServer checks manifest.json and server/script.js",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "the whole run starts no Chrome: it takes the one provided"
+        "confidence": 0.7,
+        "quote": "fs.existsSync(path.join(d, 'manifest.json')) && fs.existsSync(path.join(d, 'server', 'script.js'))"
       },
       {
-        "sentence": "The test file of this rule module tests none of the rule's actual checks (manifest-driven app checks, appsPhase, judgeApp, appliesTo) directly; they are only reached via the runner, and appliesTo is never called with any input, including garbage",
+        "sentence": "Doc says the loaded files are api.js and data.js, while the script checks script.js (verbs) and client/script.js",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "unless it loaded its own app's api.js and data.js"
+      },
+      {
+        "sentence": "Doc names the old runner's spirit/test/ location and the old `app -browser` file; the runner is now at spirit/testicle/run/browser",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "node the old app -browser runner of spirit/test/ [<script> ...]"
+      },
+      {
+        "sentence": "Facts lists tests such as 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind' that are not in the test file; the test file holds no 'no test sleeps on a fixed timer' either. The facts and the test file disagree.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Tests 'the whole run starts one node' and 'starts no Chrome' are red in facts, and the doc does not mention it. The tests also return false on non-Linux, so the doc's Linux-only note is fuzzy.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (process.platform !== 'linux') return false;"
+      },
+      {
+        "sentence": "The doc's manifest-driven requirements (shell.mount, node.run and node.mount checks, state folder content, tiles, pane, dropdown, Run button) have no test in the module's test file; only handed-page judgement is tested",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "typeof RULE.appliesTo === 'function' && RULE.resource === 'browser'"
+        "quote": "test.run('its manifest says node.run: the app search as a pane lists it'"
       },
       {
-        "sentence": "Test 'the whole run starts one node' is red in facts (and 'one Chrome'), so documented requirements are not verified; the red tests are unmentioned in the doc",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return W.nodes.size === 1 || false;"
-      },
-      {
-        "sentence": "Spec says the app's script.js and client/script.js are the 'api.js and data.js' files; the script uses OWED_AT with 'verbs' and 'client' keys; the spec's old names are stale",
+        "sentence": "The doc does not describe the exported `appliesTo` behaviour (it takes spirit/app/ paths or empty) nor the exposed items in the checks; facts lists exposed as empty. appliesTo has no behavioural test, only typeof",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "const OWED_AT = { 'script.js': 'verbs', 'client/script.js': 'client' };"
+        "quote": "return !p || p.indexOf('spirit/app/') === 0;"
       },
       {
-        "sentence": "Spec's contract says the module is the runner's, and the test file is at ./script.js with 'no fixed sleep in the old app-browser runner of spirit/test/'; test actually reads spirit/testicle/run/browser, run/none and mountRules, not the spec's list",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "['spirit/testicle/run/browser/script.js', 'spirit/testicle/run/none/script.js', 'spirit/testicle/test/app/browser/mountRules/script.js']"
-      },
-      {
-        "sentence": "Doc does not mention the shared single-script path (tools.shared) where checks judges on a handed page; this is tested only with a stub, and the doc is silent on it",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (scriptPath && typeof tools.shared === 'function') {"
-      },
-      {
-        "sentence": "Tests are Linux-only and return false elsewhere, which is documented only briefly; the 'hung script red' check parses output text loosely (sloppy), undocumented",
+        "sentence": "FORBIDS_NAMES is an empty array, exported as `forbids` and never used; the doc does not mark it as dead or explain it",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "return W.out.split('\\n').some(function (l) { if (!/[✅❌]\\s*$/.test(l))"
+        "quote": "const FORBIDS_NAMES = [];"
       },
       {
-        "sentence": "Doc says handed none it is red and that a script with no element or an app with neither file is said as a comment; the script only returns silently, with no comment, and no test checks the 'none' path",
+        "sentence": "There is no garbage-argument test: checks is never called with a null scriptPath, a non-string value or missing tools",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "RULE.checks(HANDED, tools);"
+      },
+      {
+        "sentence": "Several failure paths (no Chrome, no SPIRIT_CHROME_PORT, silent servers, hung page, failed mount, appsPhase failure) are not provoked in the test, and the doc does not say so",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (!process.env.SPIRIT_CHROME_PORT) { W.fail = true; return; }"
+      },
+      {
+        "sentence": "The doc's 'none' branch (script that installs no element is said as a comment, never green) is not tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "W.reports[rel] = /(?:places|hands back) no element with a create/.test(report.error) ? { none: true } : { fail: true };"
+      },
+      {
+        "sentence": "The test's shared mock page returns the same evaluate result for any call and never exercises the real heldOn logic or the non-shared multi-target path; the sloppiness is undocumented",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "if (r && r.none) return;\n  if (r && r.owed && !r.owed.length) return;"
+        "quote": "const page = { evaluate: function () { asked.evaluate += 1; return Promise.resolve(holds); } };"
       },
       {
-        "sentence": "Doc claims the rule's server check and the state folder check, 'door.sock' and the app's detail/pane/dropdown checks; none are verified by the test file with a real manifest-driven app (the elements used are testicle, desk, chat which are unlikely to cover node.run)",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "test.run('its manifest says node.run: its detail shows no Activate'"
+        "sentence": "Doc says 'red at 0.8' while the 'its element.js is there' check and other manifest checks have a severity of 0.4, and the 'world' check has 0.2; the doc does not give these severities",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "test.run('there are scripts under spirit/app/ to judge, a scratch node with their apps\\' servers on, and a Chrome page', 0.2"
       },
       {
-        "sentence": "Swallowed errors and silent catch blocks, plus a dead 'chrome' parameter in appsPhase, are not documented; the empty FORBIDS_NAMES is dead configuration",
-        "severity": 0.25,
-        "confidence": 0.4,
-        "quote": "async function appsPhase(chrome) {"
-      },
-      {
-        "sentence": "Test hands only a stubbed tools object, never garbage arguments to checks or appliesTo, and fixed timeouts (30000, 20000) are undocumented",
+        "sentence": "The doc claims no made-up data is planted; the script writes node.json files into the scratch run as a fallback when activating apps, which the doc only partly mentions",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "}, 30000);"
+        "quote": "fs.writeFileSync(path.join(d, 'node.json'), JSON.stringify({ active: true }));"
+      },
+      {
+        "sentence": "The 'no fixed sleep' test checks a regex over three files, including the none runner, which the doc does not name; it is a weak textual check",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "'spirit/testicle/run/none/script.js'"
       }
     ]
   }

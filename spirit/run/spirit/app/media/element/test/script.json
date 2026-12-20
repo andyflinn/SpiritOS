@@ -812,95 +812,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "614b9845c88a0b3c1f3e232425da54041df252fdd7d210fe8b73103cfb7123cb",
+    "hash": "d8f1ed67eacef93ac4e47e2265b00e1c8c91a69a11cc728652d0dc2a63a933a5",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797325136791,
-      "executionTime": 28203,
-      "tokensIn": 7089,
-      "tokensOut": 1284
+      "startTime": 1797716242141,
+      "executionTime": 29958,
+      "tokensIn": 15507,
+      "tokensOut": 1361
     },
     "gaps": [
       {
-        "sentence": "The spec defers behavior with a file (viewing media) to another test; this test never mounts with a path, so view(), MediaSource streaming, Blob fallback and the audio/video/img tag choice are untested and undocumented",
+        "sentence": "The spec claims the media view for a file (img/audio/video, MediaSource streaming, Blob fallback) is judged elsewhere. This suite never mounts with a path or picks a file, so view() is untested here.",
         "severity": 0.8,
         "confidence": 0.8,
-        "quote": "shown = view(area, String(o.path))"
+        "quote": "function view(host, path) {"
       },
       {
-        "sentence": "The title option callback (file name and icon) is not documented or tested",
-        "severity": 0.5,
+        "sentence": "The MediaSource streaming branch (queue, feed, sourceopen, failed fallback to Blob) is untested and undocumented.",
+        "severity": 0.7,
         "confidence": 0.7,
-        "quote": "title({ file: key.split('/').pop(), icon: FS.iconOf(key) });"
+        "quote": "var source = new MediaSource();"
       },
       {
-        "sentence": "The load-failure message 'Media could not be loaded.' is undocumented and no test provokes the failure",
+        "sentence": "The picker's accept filter (rejects code kinds and files with no kind) and the pick handler are neither tested nor documented.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "return !!kind && kind !== 'code';"
+      },
+      {
+        "sentence": "The o.path and o.title options of create are undocumented and untested here. The spec says create(container) only.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (o.path) { title({ file: String(o.path).split('/').pop()"
+      },
+      {
+        "sentence": "The failure path 'Media could not be loaded.' is untested and undocumented.",
         "severity": 0.5,
         "confidence": 0.7,
         "quote": "box.textContent = 'Media could not be loaded.'"
       },
       {
-        "sentence": "The MediaSource streaming path with fallback to a Blob when failed is not tested or documented",
-        "severity": 0.6,
+        "sentence": "No test passes garbage arguments to create (null container, non-string path, non-function title).",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "if (failed) el.src = url(new Blob([r.bytes], { type: mime }));"
+        "quote": "function create(container, opts) {"
       },
       {
-        "sentence": "The fallback when S.transport is missing (direct URL src) is untested and undocumented",
+        "sentence": "The spec says destroy leaves the container empty. Only the no-file case is tested; destroy with a shown file (revoking URLs, calling el.load) is untested.",
         "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "URL.revokeObjectURL(u);"
+      },
+      {
+        "sentence": "The fallback to a plain src path when S.transport.file is missing is untested and undocumented.",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "el.src = '/' + encodeURI(path);"
       },
       {
-        "sentence": "The picker's accept filter (excludes code kinds), pick handler and placeholder text are not documented or tested",
+        "sentence": "In view(), FS can be set to null and then dereferenced (FS.mimeOf). This is a latent crash, and it is neither handled nor documented.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "accept: function (row) { var kind = FS.kindOf(FS.mimeOf(row.path)); return !!kind && kind !== 'code'; }"
+        "confidence": 0.5,
+        "quote": "if (FS instanceof Error || typeof (FS && FS.then) === 'function') FS = null;"
       },
       {
-        "sentence": "The create opts argument (path, title) is undocumented; spec says create(container) only; no garbage-argument tests (null container, non-string path, non-function title)",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "var o = opts || {};"
-      },
-      {
-        "sentence": "Error-handling branches (appendBuffer failure, addSourceBuffer failure, non-200 status silently ignored) are not tested or documented",
+        "sentence": "The title callback behaviour (file name and icon) is untested and undocumented, apart from the bar test with no file picked.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (live && r.status === 200)"
+        "quote": "title({ file: key.split('/').pop(), icon: FS.iconOf(key) });"
       },
       {
-        "sentence": "Tests are sloppy: the 'create' test only checks destroy is a function; 'destroy leaves container empty' does not check the picker or shown view is destroyed, and the fold test passes if the row is missing in a weak way",
+        "sentence": "Facts list tests (no leftover in the run folder, no temp folder, no process, no fixed timer) that are absent from the test file and the spec. The test file does not match facts.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "window.__m && typeof window.__m.destroy === \"function\" ? \"ok\" : \"\""
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Several script-reading tests are only regex checks on source text (no shell path, loads file search), weak verification",
+        "sentence": "The spec says 'Nothing throws on the page', but the test only checks Runtime.exceptionThrown on the page and no file is ever loaded. The check is weak.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "!(/shell\\/|spirit\\.shell\\b|\\.shell\\./).test(own)"
+        "quote": "return !thrown.length || false;"
       },
       {
-        "sentence": "The spec says the test is './media.js' but the test file is a generic one parameterised by NAME; tests for app.active, tile pressed and the exception check are beyond the stated requirements (app.active test undocumented)",
+        "sentence": "The spec's 'one bar in view' test is sloppy: it matches only a prefix of the bar text. The after-hook restoration is also unverified.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "test.run('app.active switches the media app on'"
+        "quote": "bar.indexOf(ICON + ' ' + LABEL) === 0"
       },
       {
-        "sentence": "destroy of the inner view (revoking object URLs, load reset) is untested and undocumented; destroy twice is not handled/tested",
+        "sentence": "The picker test only checks that a button is visible. The dropdown face and placeholder text are unverified, though the spec says 'the files list as a dropdown'.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "urls.forEach(function (u) { URL.revokeObjectURL(u); });"
+        "quote": "face: 'dropdown',"
       },
       {
-        "sentence": "Spec says picker is a 'dropdown' face of the files list, but the test only checks a button[id$=field] is visible, not that it is a dropdown",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "face: 'dropdown'"
+        "sentence": "The tagFor helper and the audio/video/img tag selection are untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function tagFor(kind) {"
       }
     ]
   }

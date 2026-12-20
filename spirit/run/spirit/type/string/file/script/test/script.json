@@ -652,95 +652,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0697515fc51a97eaaf8d106139df2fbcd7fb9dc2b717c50cc5484bde834e7300",
+    "hash": "a6c6ef002950e7b47cd0acc3176796fcebfb651bf4d4a23a032af739b77475ed",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797546279823,
-      "executionTime": 30944,
-      "tokensIn": 10840,
-      "tokensOut": 1577
+      "startTime": 1797722504297,
+      "executionTime": 28984,
+      "tokensIn": 10523,
+      "tokensOut": 1314
     },
     "gaps": [
       {
-        "sentence": "The doc does not mention that isValid throws when spirit.type.string.file is not loaded yet; this error path is reachable and never provoked by any test",
+        "sentence": "The script's isValid throws if the file type is not yet loaded, but no test provokes the 'not loaded yet' error path; the doc does not mention this dependency or behavior.",
         "severity": 0.6,
-        "confidence": 0.7,
+        "confidence": 0.6,
         "quote": "if (!F) no('a script needs spirit.type.string.file, not loaded yet');"
       },
       {
-        "sentence": "Script exposes defaultValue, face, isValid and ruleDescription, but the doc names no function signature or behaviour (defaultValue 'spirit/script.js', ruleDescription text). The doc only says 'has a default value and a description'",
+        "sentence": "Facts list tests (leaves nothing new in run folder, no temp folder, no process left, no fixed timer sleep) that are not in the test file and not in the doc.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "defaultValue: function () { return 'spirit/script.js'; }"
+        "quote": "\"it leaves no temp folder behind\""
       },
       {
-        "sentence": "The 'not loaded' error branch and the asynchronous load path (askedFILE.then) are never exercised by the tests, and the doc does not mark this as untested",
+        "sentence": "The doc does not mention that the type delegates validation to spirit.type.string.file (relative path, no '..', no absolute, no backslash); the throws test does not isolate which rule rejects each input.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (askedFILE && typeof askedFILE.then === 'function') askedFILE.then(function (m) { FILE = m; }, function () {  });"
+        "confidence": 0.5,
+        "quote": "F.isValid(v);"
       },
       {
-        "sentence": "The throws helper accepts any Error, so the throw tests do not check the error message or that the right rule is violated; this sloppiness is not documented",
+        "sentence": "The throws test only checks that an Error is thrown, not which message; the '.js' rule is only exercised by one json case and the error messages are never verified; this sloppiness is not documented.",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.5,
         "quote": "return e instanceof Error; } };"
       },
       {
-        "sentence": "No test calls isValid with garbage such as null, undefined, arrays, booleans, a non-string .js-like object or a very long string. The doc does not state this gap (only the generic null/undefined type test elsewhere covers it)",
+        "sentence": "Garbage arguments are only partly tried (5, {}); null, undefined, arrays, booleans, and non-string objects are not tested in this suite and the doc does not say they are covered elsewhere.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "5, {}].every(throws)"
+        "confidence": 0.5,
+        "quote": "'', 'a' + String.fromCharCode(92) + 'b.js', 5, {}"
       },
       {
-        "sentence": "The doc lists the tests but not the general tests, and the facts list 4 further tests of this suite (leaves nothing new in the run folder, no fixed timer sleep, no temp folder, no process left) that are absent from the doc",
+        "sentence": "Spec does not document the file's asynchronous loading branch (requireScript returning a promise) or the browser/node dual export; this reachable code is untested and undocumented.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "confidence": 0.4,
+        "quote": "if (askedFILE && typeof askedFILE.then === 'function') askedFILE.then(function (m) { FILE = m; }, function () {  });"
       },
       {
-        "sentence": "The doc does not mention that the .js check is the script's own rule, delegating the rest to spirit.type.string.file. A non-.js path such as a .json is rejected, but the test cannot tell which of the two checks rejected it, since the first test list lumps several failures together",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "if (!/\\.js$/.test(v)) no('a script is a .js file');"
-      },
-      {
-        "sentence": "The doc says isValid throws for a path leaving the run folder, absolute, empty, backslash etc., but all of these are checks of the delegated file type; the doc does not state that, and this is not tested separately. The single test combines seven inputs with .every(throws), so it passes if each throws for any reason, including the unloaded-file error",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "['spirit/app/desk/item.get.json', '../up.js', '/abs.js', '', 'a' + String.fromCharCode(92) + 'b.js', 5, {}].every(throws)"
-      },
-      {
-        "sentence": "The test file shows 8 tests, but facts list 12 for it (nothing new in run folder, no timer sleep, no temp folder, no process). The mismatch between the test file and facts is not documented",
+        "sentence": "The doc test 'the doc job's callback' is documented as `complain` taking its script by this type, but the test reads complain.json and only checks shapeOf request.script equals SUBJECT; it does not check that a test-folder script is accepted as the title says. The doc also does not mention 'gaps' job.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "\"it leaves no process behind\""
+        "confidence": 0.4,
+        "quote": "The doc job's `complain` takes its `script` by this type."
       },
       {
-        "sentence": "The doc says isValid answers true for a production script, but the test checks only two paths; no test covers a .js path in a deep or odd location (such as the type's own testicle child) or case variants like .JS",
+        "sentence": "The doc does not document the exposed functions defaultValue ('spirit/script.js') and ruleDescription text, nor the exposed face; only a vague line exists. The default value is not verified to be a specific value.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "defaultValue: function () { return 'spirit/script.js'; },"
+      },
+      {
+        "sentence": "The test for the face only checks equality and existence; and the doc says the face comes from goals, which is not verified. The test for the old place being gone is a file-absence check with no doc on why; the old folder check only covers script.js, not the directory.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "['spirit/app/desk/script.js', 'spirit/fs/script.js'].every"
-      },
-      {
-        "sentence": "The doc says the doc job's complain takes its script by this type, but the test only checks that the request shape names the type, not that a test-folder script is accepted via complain. The test title promises 'a script in a test folder is not refused', which is not verified",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "return (!!req && req.script === SUBJECT) || false;"
-      },
-      {
-        "sentence": "The doc's claim that the old place is gone is verified only by a file-exists check on script.js; the folder itself is not checked",
-        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "fs.existsSync(path.join(RUN, 'spirit', 'type', 'string', 'script', 'script.js'))"
+        "quote": "the old place of the type, spirit/type/string/script/, is gone"
       },
       {
-        "sentence": "The doc says the 'face' exists, but does not list the face property as an exposed item; the test only checks equality with a literal",
-        "severity": 0.2,
+        "sentence": "The valid-path test uses only two paths and does not test a nested/odd path such as 'a.js' or a path with spaces, and the .js rule is not tested for e.g. '.json' or '.jsx' suffixes; sloppiness undocumented.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "face: 'spirit/element/search/script/script.js',"
+        "quote": "['spirit/app/desk/script.js', 'spirit/fs/script.js']"
+      },
+      {
+        "sentence": "Test 'exists and loads' returns true for any object; it does not verify the exposed functions exist (isValid, defaultValue, ruleDescription are only exercised indirectly).",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return (!!T && typeof T === 'object') || false;"
       }
     ]
   }

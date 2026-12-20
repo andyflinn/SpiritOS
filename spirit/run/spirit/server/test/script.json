@@ -1489,157 +1489,150 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "45c14f018548794c08bcc3ecc51ed713a17f7d18965911121e91ec4a1d9e9a26",
+    "hash": "7478a9f5b236751c7217fbe3a15688990fab908e36f25deb5b33d0176639ec6d",
     "head": {
       "job": "gaps",
       "model": "deepseek-flash",
       "provider": "deepseek",
       "mode": "answered",
-      "startTime": 1797539020743,
-      "executionTime": 450980,
-      "tokensIn": 76791,
-      "tokensOut": 13783
+      "startTime": 1797720510368,
+      "executionTime": 457893,
+      "tokensIn": 78391,
+      "tokensOut": 17808
     },
     "gaps": [
       {
-        "sentence": "serveStatic is exported from the script and is the only way GET / is served, but the doc's list of handed-out helpers names no serveStatic and no test calls it directly",
+        "sentence": "The doc lists serveStatic, loadFs and loadBranches among the helpers it hands out as judged in process, but the helpers section never names them and no test calls them",
         "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "serveStatic: serveStatic,"
+        "confidence": 0.95,
+        "quote": "Required, spirit/server/script.js starts nothing and hands these out; they are judged in process, from it."
       },
       {
-        "sentence": "loadFs and loadBranches are exported helpers with no doc line and no test of their own (only reached through node startup)",
-        "severity": 0.7,
+        "sentence": "The doc says the node never serves a branch's server/ folder, but the test asserts spirit/zzloaded/server/script.js answers 200",
+        "severity": 0.9,
         "confidence": 0.9,
-        "quote": "loadFs: loadFs,\n  loadBranches: loadBranches,"
+        "quote": "and never a branch's server/ folder"
       },
       {
-        "sentence": "the doc says debugFirst is handed out, but the script's module.exports has no debugFirst and the test's helper list filters it out",
-        "severity": 0.7,
+        "sentence": "The doc says the script hands out debugFirst, but module.exports has no debugFirst and the test deliberately skips it",
+        "severity": 0.8,
         "confidence": 0.9,
         "quote": "`debugFirst` is DEBUG.js's `answer` (goal/G41.19)."
       },
       {
-        "sentence": "the doc says the node's part of the script is found between banners 'THE NODE' and 'THE RELAY', but no such banners exist; the test slices from function startNode() { to function relayPart(",
-        "severity": 0.4,
-        "confidence": 0.9,
-        "quote": "startNode() between its banners \"THE NODE\" and \"THE RELAY\", comments left out"
-      },
-      {
-        "sentence": "the node's cross-site/origin refusal (403 for a foreign Origin or sec-fetch-site) is reached on every request but the doc says nothing of it and no test sends such a header",
+        "sentence": "The script's relay mode has --ram/--disc options and a default port 65430 that the doc never mentions and no test exercises",
         "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "res.end('Forbidden: a request from another site is refused');"
+        "confidence": 0.85,
+        "quote": "const DEFAULT_RELAY_PORT = 65430;"
       },
       {
-        "sentence": "two tests switching an app off with spirit.app.active and asking spirit.branch / spirit.verb are in the test file but nowhere described in the doc",
+        "sentence": "The doc says the node's part is found between banners THE NODE and THE RELAY, but the script has no such banners and the test slices from 'function startNode() {' to 'function relayPart('",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "with an app switched off, asked spirit.branch, the node leaves that app out"
+        "confidence": 0.85,
+        "quote": "startNode() between its banners \"THE NODE\" and \"THE RELAY\""
       },
       {
-        "sentence": "peekCall requires a body of exactly the two keys call and args, refusing anything else (or extra keys) 400; neither the doc nor any test mentions this shape rule",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "if (!(keys.length === 2 && keys.indexOf('call') !== -1 && keys.indexOf('args') !== -1)"
-      },
-      {
-        "sentence": "the doc says the planted node never serves a branch's server/ folder, but the test asserts spirit/zzloaded/server/script.js is served 200",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "and never a branch's server/ folder"
-      },
-      {
-        "sentence": "BOOT_ASSETS lets spirit/shell/ghost.svg be served even when fileSystem.fileServable says no: undocumented and untested",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "const BOOT_ASSETS = ['spirit/shell/ghost.svg'];"
-      },
-      {
-        "sentence": "the helpers section says the servers answer 'saying which build this is', contradicting the later bullet that there is no sendVersion and the test that asserts C.sendVersion === undefined",
-        "severity": 0.4,
+        "sentence": "The doc still says the shared helpers 'say which build this is' while its own next bullet says no sendVersion and the script exports no version stamp",
+        "severity": 0.7,
         "confidence": 0.8,
         "quote": "refusing too big or malformed, saying which build this is, and the first-run defaults"
       },
       {
-        "sentence": "the doc writes the planted branch names as spirit.zzLoaded and spirit.zzOld while the test plants spirit/zzloaded and spirit/zzold",
-        "severity": 0.2,
-        "confidence": 0.8,
-        "quote": "serves spirit.zzLoaded (new shape) and spirit.zzOld (old shape) unnamed"
-      },
-      {
-        "sentence": "the doc claims the grant gate for member verbs on a relay is asserted, but no test in the suite exercises member verbs behind the grant gate",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "The member verbs passing the grant gate on a relay is asserted once the box names them."
-      },
-      {
-        "sentence": "the doc claims the member bundle at join and leave is asserted, but no test in the suite runs a relay's join/leave member bundle",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "The member bundle at join and leave is asserted once the relay runs at the one door."
-      },
-      {
-        "sentence": "the test asserts the static server refuses spirit/state/environment.json, a refusal the doc never states (it only speaks of path climbs)",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "it serves spirit/zzloaded/script.js and its spirit/zzloaded/server/script.js alike, a file of the tree as on github, and refuses spirit/state"
-      },
-      {
-        "sentence": "the door skips the BODY_MAX check for spirit.net.fetch, spirit.fs.save, spirit.fs.load and any spirit.api.* call: an undocumented exception with no test",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "if (['spirit.net.fetch', 'spirit.fs.save', 'spirit.fs.load'].indexOf(verb) === -1 && verb.indexOf('spirit.api.') !== 0"
-      },
-      {
-        "sentence": "the doc says the garbage section announces up front how many asks it will make, but the test file prints no such count",
+        "sentence": "The doc says the garbage run announces up front how many asks it will make; the test never prints such a count",
         "severity": 0.3,
-        "confidence": 0.7,
+        "confidence": 0.8,
         "quote": "It says up front how many asks it will make."
       },
       {
-        "sentence": "the doc says the test reports (without judging) the 200 answers per branch and the misses labelled 502/503, but the test only computes tookIt and mislabelled and never reports them",
-        "severity": 0.3,
+        "sentence": "The doc claims the node's startNode asks the disc for no file, but servedTree inside startNode calls fs.readFileSync; the test only forbids existsSync/readdirSync",
+        "severity": 0.5,
         "confidence": 0.7,
-        "quote": "What it reports without judging (not a crash, so not red by the box's words)"
+        "quote": "asks the disc for no file and lists no folder: no existsSync, no readdirSync"
       },
       {
-        "sentence": "a POST to / answers 200 'POST accepted' and any other path 405 'POST only permitted at /': undocumented and untested",
-        "severity": 0.3,
+        "sentence": "The launcher refuses --app with no script and refuses two modes at once with 'one mode only' / 'no such mode or option'; neither the doc nor the test mentions these refusals",
+        "severity": 0.4,
         "confidence": 0.7,
-        "quote": "res.writeHead(405, { 'Allow': 'POST /' });"
+        "quote": "if (!script) refuse('--app needs the app\\'s script after it');"
       },
       {
-        "sentence": "checkedHandler answers a body past the limit with status 413 and code 'too-big': neither documented nor asserted directly",
+        "sentence": "The test for GET /face/allowed only greps the source text instead of making the request, and the node's own handler serves no such route (the relay's handle does); the doc presents it as an answered route",
+        "severity": 0.5,
+        "confidence": 0.65,
+        "quote": "return serverCode().indexOf(\"'/face/allowed'\") !== -1 || false;"
+      },
+      {
+        "sentence": "The relay's door accepts face.answer and face.feed uploads via the x-spirit-call header, undocumented in this doc and untested here",
+        "severity": 0.5,
+        "confidence": 0.65,
+        "quote": "const UPLOADS = ['spirit.relay.face.answer', 'spirit.relay.face.feed'];"
+      },
+      {
+        "sentence": "--help/-h print usage and exit 0, undocumented in the doc save for the --no-debug mention; the test only checks the option is named",
+        "severity": 0.4,
+        "confidence": 0.65,
+        "quote": "console.log(\n    'Usage: node spirit/server/script.js [--port <number>] [--email <address>]"
+      },
+      {
+        "sentence": "The doc says each failing verb is its own check named by the door; the acting/reading tests only set broken[name] and return one boolean",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Each failing verb and each failing raw request is its own check, named by the door."
+      },
+      {
+        "sentence": "serveStatic's 403 branch for an unresolvable path is never provoked by the tests and is not documented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (!filePath) {\n    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });"
+      },
+      {
+        "sentence": "readBody's stream error path is untested and undocumented",
         "severity": 0.3,
         "confidence": 0.6,
-        "quote": "body: { ok: false, code: 'too-big', error: call + ': its body is too large' }"
+        "quote": "stream.on('error', function (e) { refuse(e); });"
       },
       {
-        "sentence": "serveStatic's 403 Forbidden branch (fsPath null) is undocumented and no test produces it",
+        "sentence": "The test 'the old door, under api, answers no call' is not reflected anywhere in the doc",
         "severity": 0.3,
         "confidence": 0.6,
-        "quote": "res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });"
+        "quote": "test.run('the old door, under api, answers no call: 404 or 405', 0.8"
       },
       {
-        "sentence": "the doc says startNode() is judged with comments left out, but the test's NODE_CODE reads the file text as is and strips no comment",
-        "severity": 0.1,
+        "sentence": "The test that /spirit/script.js still serves the spirit object beside the door is undocumented",
+        "severity": 0.3,
         "confidence": 0.6,
-        "quote": "comments left out"
+        "quote": "test.run('a GET of /spirit/script.js is still the spirit object, the file, beside the door', 0.2"
       },
       {
-        "sentence": "facts lists tests 'it leaves no temp folder behind' and 'it leaves no process behind' for this script that do not appear in the test file",
+        "sentence": "checkedHandler's 413 branch (code 'too-big') is never exercised by the in-process gate tests nor documented",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "if (e && e.statusCode === 413) { answered(res, { status: 413, body: { ok: false, code: 'too-big', error: call + ': its body is too large' } }); return null; }"
+      },
+      {
+        "sentence": "The doc says a --run script gets the server script's whole interface, but the test only checks more than 10 keys and that readBody is a function",
+        "severity": 0.3,
+        "confidence": 0.55,
+        "quote": "Number(m[1]) > 10 && m[2] === 'function'"
+      },
+      {
+        "sentence": "The doc names the planted branches spirit.zzLoaded and spirit.zzOld, but the test plants spirit/zzloaded and spirit/zzold",
         "severity": 0.2,
         "confidence": 0.5,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
+        "quote": "serves spirit.zzLoaded (new shape) and spirit.zzOld (old shape) unnamed"
+      },
+      {
+        "sentence": "The failure path of loadBranches (a branch that cannot be bound) is untested and undocumented",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "console.error('the ' + name + ' branch could not be bound: ' + ((e && e.message) || e));"
+      },
+      {
+        "sentence": "Facts list tests such as 'it leaves nothing new in the run folder' and 'it leaves no process behind' that are not present in the test file",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "\"title\": \"it leaves nothing new in the run folder\""
       }
-    ],
-    "attempt": {
-      "script": "spirit/server/script.js",
-      "at": 1797703980130,
-      "state": "failed",
-      "by": "the agent app",
-      "why": "busy"
-    }
+    ]
   }
 }

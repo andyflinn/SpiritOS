@@ -472,113 +472,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "f431982ba1e60a1b2c380163b54efc9af9301d6edbf61038f1480256279c26c6",
+    "hash": "5f43374ccb342f7019f57ec3c80771a4229715ca35bf6f306b181da0f32b65e3",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797495048637,
-      "executionTime": 34158,
-      "tokensIn": 16111,
-      "tokensOut": 1882
+      "startTime": 1797721804127,
+      "executionTime": 30806,
+      "tokensIn": 16452,
+      "tokensOut": 1567
     },
     "gaps": [
       {
-        "sentence": "Facts list tests ('the planted run is a git tree', 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that are absent from the test file; the test file has tests (e.g. 'it starts no git for the tree') that facts do not list",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "\"title\": \"the planted run is a git tree\""
-      },
-      {
-        "sentence": "The spec describes rules for the old format (<name>.json, element.js, api.js, data.js, shell.mount, node.mount), but the script reads manifest.json, element/script.js, script.js and client/script.js. The doc is stale",
-        "severity": 0.7,
-        "confidence": 0.7,
+        "sentence": "Doc describes the old format (<name>.json with identity/mount/shell/node, element.js, api.js, data.js) but the script reads manifest.json, element/script.js, script.js, client/script.js and server/script.js",
+        "severity": 0.8,
+        "confidence": 0.8,
         "quote": "a manifest called run://spirit/app/[name]/[name].json must exists"
       },
       {
-        "sentence": "The rule that the console offers the verbs at spirit.app.<name>, plus remote and debug when there is a server, has no test in the module's own test file. It is only partly documented (Rule 8)",
+        "sentence": "Rule 3 in the doc says shell.mount, node.mount and node.run; the script checks face, server and cgi folders",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "return (f.face || f.server || f.run) ? true : false;"
+      },
+      {
+        "sentence": "Doc says rule 0 (job/event plural names) and the app app rules are checked, but the script has no such rule. The doc claims it holds singularRules and appAppRules.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "it holds the rules of singularRules and appAppRules too"
+      },
+      {
+        "sentence": "Several rules are not tested: the manifest-is-missing red case, no-face rule, intrinsic/non-intrinsic element placement for non-app cases, no-api rule, api validity, data file, server layout. The tests only cover manifest, face, and intrinsic.",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "test.run('the app\\'s api.js, or script.js in the new format, is valid'"
+      },
+      {
+        "sentence": "The console verbsAt rule (Rule 8) is never exercised by the test, because the planted tree cannot reach the console. The doc claims the test must try to break it.",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server"
       },
       {
-        "sentence": "The rules for manifest-missing, no-face, no-api, the server layout, the api valid check and the data.js check are never planted red; the tests only plant good cases or a single bad face case",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "the app serves no verbs, with no api.js, no script.js and no server"
-      },
-      {
-        "sentence": "The test 'it starts no git for the tree' is not documented in the spec, and its slow cost is not documented either",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "test.run('it starts no git for the tree: it reads the files it is handed in tools.files'"
-      },
-      {
-        "sentence": "The spec claims the test plants a rule-breaking case and a rule-keeping case for each rule. The tests do not cover a missing manifest, a non-boolean intrinsic, a non-intrinsic app with astray elements, or a server with no api",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "planting a tiny script breaking a rule and one keeping it, so a module that passes everything is red."
-      },
-      {
-        "sentence": "No test calls appliesTo or checks with garbage arguments (null, numbers, objects, undefined). appliesTo's path normalisation and its spirit/app/ prefix filter are untested",
+        "sentence": "Facts list tests (leaves nothing new in run folder, no temp folder, no process, no sleeps on timers) that are absent from the test file; these are general tests, and the mismatch is undocumented",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "function appliesTo(scriptPath) {"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "appliesTo is not documented and is untested for its behavior. It accepts empty input and spirit/app/ paths only, and strips spirit/run/",
+        "sentence": "The git test is sloppy: it swallows all errors from checks and bodies, asserts only that git was not called and listing happened, and judges only two real scripts. The doc does not mention this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { RULE.checks(one, tools); } catch (e) {  }"
+      },
+      {
+        "sentence": "The verdict helper returns null for exceptions or missing titles, so a crashing rule is indistinguishable. Garbage arguments (null, numbers, a bad path) to appliesTo/checks are not tested; appliesTo is never called with various paths.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The exported appliesTo is only checked for being a function; its behaviour (accepts empty or spirit/app/ paths, strips spirit/run/ and ./) is untested and undocumented",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "return !p || p.indexOf('spirit/app/') === 0;"
       },
       {
-        "sentence": "The spec says an old-format folder 'has no manifest there'. The test only checks that no rule runs (verdict null), not that a manifest is missing. The facts title is also truncated, so it does not match the test",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return (await verdict('spirit/app/zzold/zzold.json', THERE)) === null;"
-      },
-      {
-        "sentence": "The spec says an app with a server has an api.js. The script requires server/script.js, client/script.js and script.js together, with no distinct test",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return isFile(f.dir + '/server/script.js') && isFile(f.data) && isFile(f.api);"
-      },
-      {
-        "sentence": "The 'file asked is in a sub-folder' test, with severity 0.2, and the askedNothing branch (an asked folder with no script.js) are not tested for the case where it should be red or skipped",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const askedNothing = !!askedFolder && !askedApp && !isFile('spirit/app/' + askedFolder + '/script.js');"
-      },
-      {
-        "sentence": "The 'manager' test accepts asked !== false, which is sloppy since null passes. Undocumented sloppiness",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return (asked !== false && there === true) || false;"
-      },
-      {
-        "sentence": "The rules 0 (job and event), the app app, and the references to singularRules and appAppRules are documented but not tested or implemented in this script. The spec claims they are 'held' here",
+        "sentence": "The test 'the app has no face and no element.js' is never tested with a faceless app, nor is the red path of a missing manifest",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "it holds the rules of singularRules and appAppRules too"
+        "quote": "the app has no face and no element.js, nor element/script.js"
       },
       {
-        "sentence": "The code() helper strips comments with a regex that can break on strings containing // or /*, which is fragile. Not documented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "replace(/(^|[^:'\"\\\\])\\/\\/[^\\n]*/g, '$1')"
+        "sentence": "The test 'spirit/app/test/ is the app branch's own test folder' and 'the file asked about is in a sub-folder' have no test in the test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the file asked about is in a sub-folder of spirit/app/ the tree holds"
       },
       {
-        "sentence": "The script exports `forbids` as an empty array and the FORBIDS_NAMES constant, which is effectively dead; neither the spec nor the test documents what it is for. The BRANCH_TESTS handling of 'test' is also never tested for APPS filtering",
+        "sentence": "The doc claim that the 'forbids' list is part of the hand-out; FORBIDS_NAMES is always empty (a dead placeholder), undocumented",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "const FORBIDS_NAMES = [];"
       },
       {
-        "sentence": "The spec says rule 3 requires shell.mount, node.mount or node.run, and the Rule 5 element detection (isElement regex). The script checks folders instead; the intrinsic and free element checks ('extra') are tested only partially",
-        "severity": 0.4,
+        "sentence": "Dead or unused code: the facts fields n/id/j duplicate, BRANCH_TESTS APP_FILTER, the unused ARGS fallback, and the unused helper 'treeHas' beyond filtering; not marked for removal",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "function isElement(rel)"
+        "quote": "n: n, dir: dir, m: m, j: j, id: j,"
+      },
+      {
+        "sentence": "Test title for the old format is truncated vs. facts (title mismatch: facts cut 'for it'), and facts contain tests missing from the test file",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "is no app: no rule of the module is run for it"
       }
     ]
   }

@@ -780,101 +780,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "5ce69f9c0ab5a6108f8a51b28924e270e769752b6af51814f1577ca435aaf580",
+    "hash": "8055b88ea6f12ff471abdc0ee3699065767ca19237cefe0dd336e2ec2d42ba83",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797449175678,
-      "executionTime": 32036,
-      "tokensIn": 15193,
-      "tokensOut": 1688
+      "startTime": 1797718322769,
+      "executionTime": 29666,
+      "tokensIn": 15719,
+      "tokensOut": 1455
     },
     "gaps": [
       {
-        "sentence": "Spec claims no Edit and no Delete on the row; no test checks that an Edit or Delete button is absent from the mounted row, though the spec lists it under what the test must try to break.",
+        "sentence": "Spec claims no Edit or Delete is drawn on the row, but no test checks for the absence of Edit/Delete buttons on the row; the 'what test must break' list names it, but the only test checks the arming button is not required",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "No Edit and no Delete (goal/G41.32): a row pressed is the selector's"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind') that do not appear in the test file, a mismatch; the spec does not document them.",
-        "severity": 0.4,
+        "sentence": "The script reacts to bundle watch events by applying label/owner to matching elements (dispatch), but no test checks that a watched update from the bundle client is applied to an element. The test 'another bundle's row changes nothing here' only checks the negative case",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The script's watch callback, which applies a bundle's label and owner to matching elements, is not tested for a matching row. The test only checks that another bundle's row changes nothing, so the update path (el.apply) is never proven.",
-        "severity": 0.5,
-        "confidence": 0.55,
         "quote": "idx.forKey(key).forEach(function (el) { el.apply({ label: String(v.label || ''), owner: String(v.owner || 'node') }); });"
       },
       {
-        "sentence": "No test calls create with garbage arguments (undefined, null, numbers, non-string fields). The script's default coercions are untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.55,
+        "sentence": "Defaults for missing arguments (create() with no row, owner defaults to 'node', label to '') and garbage arguments (null, numbers, objects) are never tested and not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "var r = row || {}; var owner = String(r.owner || 'node'); var label = String(r.label || '');"
       },
       {
-        "sentence": "Default owner 'node' and empty label fallbacks are not documented, and the one test creating a row without an owner is not checked for the default.",
-        "severity": 0.3,
+        "sentence": "The dispose/unsubscribe function returned by dispatch (gone flag, off()) is never tested or documented; the authReady fallback path is also untested",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "String(r.owner || 'node')"
+        "quote": "return function () { gone = true; if (off) off(); off = null; };"
       },
       {
-        "sentence": "Test asserts the label escape loosely: the regex accepts either escaped or raw '<files>' in the mounted label, and the label-escape check relies on a stand-in escape that does not escape '>'. The sloppiness is not documented.",
-        "severity": 0.35,
+        "sentence": "Escape test is weak: the mounted row label test accepts either escaped or raw text ('Read &lt;files>|Read <files>'), and the escape in the test's window stub differs (does not escape '>'), so the fallback escape in the script is never exercised",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "(/Read &lt;files>|Read <files>/).test(labelText())"
       },
       {
-        "sentence": "The test for 'the mounted row never asks the node for a set' is weak: nothing is ever asked in the test run, so asked is empty and the check passes trivially. The spec does not note it.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return asked.every(function (a) { return a.op !== 'set' && a.call !== 'set'; }) ? true : false;"
-      },
-      {
-        "sentence": "The unsubscribe function returned by dispatch (gone flag, off) and the authReady late-listen path are untested here and undocumented in the spec; they are covered only by generic tests.",
-        "severity": 0.35,
-        "confidence": 0.45,
-        "quote": "return function () { gone = true; if (off) off(); off = null; };"
-      },
-      {
-        "sentence": "The esc fallback manual escaping branch (no spirit.escapeHtml) is never exercised, since the test always supplies escapeHtml, and it is unmentioned in the spec. Its fallback also does not escape quotes, unlike the stand-in.",
+        "sentence": "The fallback esc branch (when spirit.escapeHtml is absent) is unreachable in tests and undocumented; it is a possibly dead or untested path",
         "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "String(s == null ? '' : s).replace(/&/g, '&amp;')"
+        "confidence": 0.5,
+        "quote": "return f ? f(s) : String(s == null ? '' : s).replace(/&/g, '&amp;')"
       },
       {
-        "sentence": "Several tests depend on shared state from earlier tests (el, cells, ed, hosts), so they are order-dependent and silently return false if a prior test fails. Not documented.",
+        "sentence": "Facts list tests (leaves nothing new in run folder, no temp folder, no process left, no test sleeps on timers) that are not in the test file and not in the doc; the facts/test mismatch is undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The test file's first test creates the 'bare window' fixture, and the spec says nothing about the stand-in architecture. Most later tests depend on shared mutable state (el, cells, ed, hosts) and return false if earlier ones fail, making tests order-dependent and sloppy, undocumented",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "let asked, required, loaded, armed, opened, DATA, V, E, A, el, cells, ed, hosts;"
+      },
+      {
+        "sentence": "Facts list a test title truncated and the 'a row published as gone is taken out' test exists in the tests but the doc does not document individual tests; the opened/armed variables in the test (detail stand-in) are set up but never asserted, suggesting that clicking a row opening the detail is untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (!el) return false;"
+        "quote": "'spirit/element/search/bundle/detail/script.js': function () { return { open: function (o) { opened.push(o); return {}; } }; },"
       },
       {
-        "sentence": "The spec says the bundle detail opens on a row press, and the test stubs the detail (opened array), but no test checks a press, and the spec says the pressed row is the selector's. The claim is unverified.",
+        "sentence": "Doc says the row 'is one bundle ... Its test is ./script.js' and mentions the old 'editable' option, yet the script create takes only a row and ignores a second options argument; the doc's 'editable' option is not implemented in the script",
         "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "a row pressed is the selector's, Delete is the bundle detail's"
+        "confidence": 0.4,
+        "quote": "mounted, with the old `editable` option or without it"
       },
       {
-        "sentence": "The first line of the script requires 'spirit/bundle/script.js' eagerly with errors swallowed; this behaviour is undocumented, and the spec does not mention the silent catch.",
-        "severity": 0.25,
-        "confidence": 0.35,
-        "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
-      },
-      {
-        "sentence": "The spec says nothing about the module-level reading of the bundle branch's client (`bundleReads`, `.client`) or the `keepAnswer` caching, which the script relies on; its tests only cover this indirectly.",
-        "severity": 0.2,
+        "sentence": "The 'published as gone' and 'lands in rows' tests are about the bundle client, not this script; the doc attributes client behaviour to the row though it is another file's behaviour",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "function bundleReads() { var b = ANSWER['spirit/bundle/script.js']; return (b && b.client) || null; }"
-      },
-      {
-        "sentence": "The spec says the doc is 'Its test is ./script.js' and describes a key of 'owner\\nlabel', but the test for 'a row published' is truncated in the facts title; the title in facts is cut off, so the facts do not match the test title.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "through the client that comes with the script.j"
+        "quote": "taken by its client (`spirit/bundle/client/script.js`), which comes with the interface the row requires"
       }
     ]
   }

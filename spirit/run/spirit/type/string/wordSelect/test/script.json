@@ -644,107 +644,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "21339816495d4aa1333a6aee0052957dce3534d7d2393e7c84b830633a8ff325",
+    "hash": "bc41d62b7fa11e4022d6bb94e8d4a3473cde1452e5c26ebc78ce51652b4d3e68",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797547001028,
-      "executionTime": 28857,
-      "tokensIn": 9301,
-      "tokensOut": 1428
+      "startTime": 1797722786057,
+      "executionTime": 27731,
+      "tokensIn": 9399,
+      "tokensOut": 1209
     },
     "gaps": [
       {
-        "sentence": "defaultValue is exposed and has no unique test and no doc line; only generic typeRules tests cover it",
+        "sentence": "The doc does not describe the exposed function ruleDescription: its output 'empty for none, else ' plus the word rule (or 'a word' when the base is not loaded) is unmentioned, and no unique test covers it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "ruleDescription: function () { var D = baseType(); return 'empty for none, else ' + (D ? D.ruleDescription() : 'a word'); }"
+      },
+      {
+        "sentence": "The base-type-not-loaded branch of isValid, which throws 'a word select needs spirit.type.string.word, not loaded yet', is untested and undocumented.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (!D) no('a word select needs spirit.type.string.word, not loaded yet');"
+      },
+      {
+        "sentence": "The doc does not describe defaultValue (returns ''), and no unique test checks it. The doc defers to typeRules, which is a general test.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "defaultValue: function () { return ''; }"
       },
       {
-        "sentence": "ruleDescription is exposed, with no unique test and no doc line describing its output ('empty for none, else ...')",
+        "sentence": "The asynchronous loading of the base type (requireScript returning a promise) and its failure being swallowed are undocumented and untested. A rejected load leaves DESC null silently.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "ruleDescription: function () { var D = baseType(); return 'empty for none, else ' + (D ? D.ruleDescription() : 'a word'); }"
-      },
-      {
-        "sentence": "Doc does not mention that isValid throws when the base word type is not loaded; this error branch is untested and undocumented",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "if (!D) no('a word select needs spirit.type.string.word, not loaded yet');"
-      },
-      {
-        "sentence": "The ruleDescription fallback 'a word' when the base type is missing is unreachable by tests and undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "(D ? D.ruleDescription() : 'a word')"
-      },
-      {
-        "sentence": "Asynchronous loading of base type (promise branch of requireScript) is undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.5,
         "quote": "asked.then(function (m) { DESC = m; }, function () {  })"
       },
       {
-        "sentence": "Garbage-argument testing is thin: only 5 and null are tried; undefined, objects, arrays, booleans, NaN, and non-ASCII/uppercase/empty-like values (' ', '0') are not tested; the thinness is undocumented",
-        "severity": 0.5,
+        "sentence": "The test only checks that isValid throws for non-words, not the error message, and it accepts any Error. Garbage-argument coverage is thin: undefined, objects, arrays, booleans and NaN are not tested.",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "[\"a\".repeat(33), \"two words\", \"item.files.add\", 5, null].every(throws)"
       },
       {
-        "sentence": "The throws helper accepts any Error, so the tests never verify which error or message; sloppy test undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return e instanceof Error;"
-      },
-      {
-        "sentence": "Doc says nothing about the silent swallowing of a rejected load; the rejection handler is empty so the error is hidden until isValid is called",
+        "sentence": "The doc says what is judged is the shared typeRules, but never lists the unique tests: it does not mention the 'leaves nothing new in the run folder', 'no temp folder' and 'no process' checks reported in the facts. Facts list them but the test file does not contain them, so facts and test file mismatch.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "function () {  }"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "Doc claims typeRules judges the shared behaviours (defaultValue, ruleDescription), but the test file here checks neither; the claim is verified only elsewhere and the doc names no specific tests",
-        "severity": 0.3,
+        "sentence": "The doc claims a 'word as spirit.type.string.word takes' but the tests never exercise the delegation to word with a spy; the valid cases rely on the base type being loaded at test time (async), so they are weak. The loading race is not documented.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`"
-      },
-      {
-        "sentence": "Doc's 'It exists and loads' check is weak: it only asserts T is an object, not that the three functions exist",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return (!!T && typeof T === 'object') || false;"
-      },
-      {
-        "sentence": "Doc's wording of boundary: 32-byte limit is not stated in doc, the doc only refers to what word takes, and the test depends on it with 32/33 only",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "a label as spirit.type.string.word takes"
-      },
-      {
-        "sentence": "Test catches all exceptions in the true-case test and in loading, hiding the reason of failure; sloppy and undocumented",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "catch (e) { return false; }"
-      },
-      {
-        "sentence": "Doc lists general tests (leaves nothing in run folder, no process, no temp folder, no timer sleeps) from facts none of which are documented as covering this script",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "The test relies on the loaded word type but no test exercises the not-loaded state, and the tests don't verify delegation to word beyond a few values",
-        "severity": 0.3,
-        "confidence": 0.3,
         "quote": "return D.isValid(v);"
       },
       {
-        "sentence": "Script sets a module-level DESC hidden state and baseType helper that is undocumented internal logic",
-        "severity": 0.2,
+        "sentence": "The doc says 'a label as word takes' without stating the actual 1–32 character limit, which the tests assume (32 valid, 33 invalid), so the doc does not back the boundary claim.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "else a label as spirit.type.string.word takes"
+      },
+      {
+        "sentence": "Dead or defensive code: the 'root && root.spirit' fallback, the non-function requireScript path and the browser/module.exports branches are untested and undocumented.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "function baseType() { return DESC && typeof DESC.isValid === 'function' ? DESC : null; }"
+        "quote": "var asked = S0 && typeof S0.requireScript === 'function' ? S0.requireScript('spirit/type/string/word/script.js') : null;"
+      },
+      {
+        "sentence": "The doc says the test is './script.js', but the test file is a separate test script; the test 'exists and loads' only checks that T is an object, not that the three functions exist.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "Its test: `./script.js`."
       }
     ]
   }

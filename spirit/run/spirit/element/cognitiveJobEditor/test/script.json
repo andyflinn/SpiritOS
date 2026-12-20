@@ -744,119 +744,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "5dac9bc74638647780b3695347f4ba9e07f9ca6352b9fe508a4df79ee63d50fc",
+    "hash": "c4bfcf399a26e3e551fddbe861dda56440ba104115b3cfed9e2cb94c9eec5a2a",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797658376014,
-      "executionTime": 31432,
-      "tokensIn": 18285,
-      "tokensOut": 1644
+      "startTime": 1797716870674,
+      "executionTime": 30864,
+      "tokensIn": 18114,
+      "tokensOut": 1675
     },
     "gaps": [
       {
-        "sentence": "The script has several status paths (not loaded: no such file / not json / not a job, save failed, changed on disk, saved) that the spec never documents and no test provokes",
+        "sentence": "The watch callback ('changed on disk', 'saved') is reachable and not documented nor tested",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "status.textContent = 'not loaded: not json'"
-      },
-      {
-        "sentence": "No test passes garbage arguments to create (null container, non-string path, nonexistent path, malformed JSON file)",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "if (o.path) edit(String(o.path));"
-      },
-      {
-        "sentence": "The disk-watch branch that reports 'changed on disk' or 'saved' is undocumented and untested",
-        "severity": 0.5,
-        "confidence": 0.75,
+        "confidence": 0.7,
         "quote": "status.textContent = saving ? 'saved' : 'changed on disk';"
       },
       {
-        "sentence": "The save-failure paths ('save failed') are neither documented nor provoked by any test",
+        "sentence": "Load-failure statuses (no such file, not json, not a job) are reachable and neither documented nor tested",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "status.textContent = 'not loaded: not json'"
+      },
+      {
+        "sentence": "No test gives garbage arguments (null container, non-string path, non-object opts, a missing or invalid job file)",
         "severity": 0.5,
-        "confidence": 0.75,
+        "confidence": 0.7,
+        "quote": "function create(container, opts) {"
+      },
+      {
+        "sentence": "Save-failure paths (r.ok === false, rejected save) are undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.65,
         "quote": "status.textContent = 'save failed: ' + (r.reason || '')"
       },
       {
-        "sentence": "The spec says the maxTokens field is checked, but no test sets a bad maxTokens or a string value; member() converting text to a number or string is untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "return isNaN(n) ? t : n;"
+        "sentence": "Doc says picker lists jobs; the script's picker uses 'pick' with kind==='file' check, and the accept filter excludes folders, but the test only checks listing, never that picking a row opens the job (pick->edit path is untested)",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "pick: function (r, key) { if (r && r.kind === 'file') edit(key); }"
       },
       {
-        "sentence": "The load-failure message 'The job editor could not be loaded.' is undocumented and untested",
+        "sentence": "Load-failure fallback 'The job editor could not be loaded.' is undocumented and untested",
         "severity": 0.4,
-        "confidence": 0.65,
+        "confidence": 0.6,
         "quote": "box.textContent = 'The job editor could not be loaded.'"
       },
       {
-        "sentence": "The spec says the save-refusal is shown, but the test only matches a loose regex (7|temperature|refus|fail|not), so it would pass on any 'not ...' message; this sloppiness is undocumented",
+        "sentence": "Doc claims the test must try to break: a field that saves a string; no test sets a string like 'abc' into a numeric field or maxTokens invalid",
         "severity": 0.5,
         "confidence": 0.6,
+        "quote": "a field that saves a string"
+      },
+      {
+        "sentence": "The member() conversion (empty clears the member, numeric strings become numbers, other text stays a string) is undocumented; clearing a field to remove a member is untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var n = Number(t);\n    return isNaN(n) ? t : n;"
+      },
+      {
+        "sentence": "The maxTokens field is never edited or tested for refusal; only temperature is saved/refused",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var t = member(inputs.temperature.value), m = member(inputs.maxTokens.value);"
+      },
+      {
+        "sentence": "Doc claims the editor saves a job with a refused wrong value 'the editor says so'; the test regex is loose (/7|temperature|refus|fail|not/) so any 'not ...' status passes",
+        "severity": 0.4,
+        "confidence": 0.55,
         "quote": "/7|temperature|refus|fail|not/i.test(said)"
       },
       {
-        "sentence": "Spec says the picker is flat and filters with accept; the test never checks the picker's pick behavior (selecting a row opens the job) nor non-file kinds",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "pick: function (r, key) { if (r && r.kind === 'file') edit(key); },"
-      },
-      {
-        "sentence": "Spec claims the picker is above the editor and a file picker is shown, but the test only checks that a text input exists, not its position above the editor",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "input[id$=text]"
-      },
-      {
-        "sentence": "Spec does not document that the editor reloads/switches jobs (edit called again resets fields, destroys the previous view) and no test opens a second job in the same editor",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "if (view && typeof view.destroy === 'function') view.destroy();"
-      },
-      {
-        "sentence": "Test 'Save with no job open' only matches /no job is open/, while the spec claims the exact text 'not saved: no job is open'",
+        "sentence": "Doc does not mention the 'loaded' and 'saving…' statuses nor the status line wording beyond a couple of messages",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "/no job is open/.test(String(t))"
+        "quote": "status.textContent = 'loaded'"
       },
       {
-        "sentence": "Spec says the 'text' parts are 'this test's guess for the box to confirm', an unresolved claim; the view data-text is not listed in the spec",
+        "sentence": "Doc says test must try 'a prompt shown read only' but the doc does not list the facts-listed tests; also the doc says data-text names are a guess, while the script has an extra undocumented 'view' data-text",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": "place.setAttribute('data-text', 'view');"
       },
       {
-        "sentence": "Facts list tests (e.g. 'it leaves nothing new in the run folder', 'no process behind', 'no temp folder') that are not in the test file, a mismatch; they are also absent from the spec",
+        "sentence": "Several tests (disabled fields, no job open, fields values, save with no job) exist in the test file but the facts titles mismatch order; the facts list generic tests (leaves nothing in run folder, no process, no temp folder) that are absent from the test file and undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "quote": "test.after(function () {"
       },
       {
-        "sentence": "Spec says a job with no temperature shows empty fields, but the test never checks that Beta's fields are empty before saving",
+        "sentence": "The doc does not mention that switching jobs (edit twice) destroys the previous view and clears fields; untested",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "a job with a prompt alone shows its two fields empty"
+        "quote": "if (view && typeof view.destroy === 'function') view.destroy();"
       },
       {
-        "sentence": "The test 'exists' and the scratch node test are not described in the spec; many tests (exists, scratch node) are undocumented",
-        "severity": 0.2,
-        "confidence": 0.45,
-        "quote": "spirit/element/cognitiveJobEditor/script.js exists"
-      },
-      {
-        "sentence": "The spec claims that a prompt shown read-only, a field that saves a string, are tested, but no test saves a string field; the test does not try to break these",
-        "severity": 0.4,
+        "sentence": "Test 'a changed prompt ... temperature stays' is sloppy: it checks only temperature, not maxTokens, and the sloppiness is undocumented",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "a field that saves a string"
+        "quote": "return (!!ok && !!j && j.temperature === 0.5) || false;"
       },
       {
-        "sentence": "Dead code: the unused 'fields' check in destroy and the fallback chain fault.error/fault.code and the 'the job is refused by its type' fallback are unreachable/untested; also redundant requireScript of temperature/count duplicates TYPES loading",
+        "sentence": "Script loads the temperature and count types twice redundantly and has a duplicate requireScript of fs; the initial forEach and the guard are dead/redundant code not flagged for removal",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Promise.resolve(window.spirit.requireScript('spirit/type/number/temperature/script.js')).catch(function () {});"
+      },
+      {
+        "sentence": "Doc states a value typed with no job would be wiped; no test types into disabled fields or confirms disabling after switching job",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "fault.error || fault.code || 'the job is refused by its type'"
+        "quote": "a value typed there would be wiped by the job opened next"
       }
     ]
   }

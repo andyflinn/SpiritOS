@@ -739,131 +739,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "d47d7dad356a0286d437e9a68b28485985c36bf8488ad352253b24f9ab0cd7dc",
+    "hash": "29ec7745581c9cc8e35e53e5ef31fe6f7b6fddf194d98ad906afe252f228e15b",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447013559,
-      "executionTime": 33454,
-      "tokensIn": 15796,
-      "tokensOut": 1913
+      "startTime": 1797716769545,
+      "executionTime": 31875,
+      "tokensIn": 16209,
+      "tokensOut": 1772
     },
     "gaps": [
       {
-        "sentence": "The destroy() function is exposed and documented but not tested by the unique test: no check that it stops the watcher, empties the host, or makes save a no-op (the `gone` guard)",
+        "sentence": "Unusual 'destroy' is never tested: it stops the card watcher and empties the host, yet no test calls destroy (the doc lists it as part of the API)",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "destroy: function () { gone = true; if (stop) stop(); stop = null; host.innerHTML = ''; }"
       },
       {
-        "sentence": "No test passes garbage arguments to create or set (null host, no opts, set(null/undefined/objects))",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "set: function (value) { input.value = String(value == null ? '' : value); }"
-      },
-      {
-        "sentence": "Doc says it adds create to `window.spirit.required`; the script only does module.exports and the test checks window.spirit.element",
+        "sentence": "Doc says the element is added to window.spirit.required; the test checks window.spirit.element (and the script only exports module.exports)",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "it adds `changeMyDescription.create(host)` to\n`window.spirit.required`"
       },
       {
-        "sentence": "Doc says fieldInput.attach is called with 'spirit.type.string.description'; script and test use the path 'spirit/type/string/description/script.js'",
+        "sentence": "Doc says fieldInput.attach uses 'spirit.type.string.description'; the script and test use the path 'spirit/type/string/description/script.js'",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "`fieldInput.attach(input, 'spirit.type.string.description')`"
       },
       {
-        "sentence": "Doc says the card is watched via spirit.required.spirit.data.node.data.card.watch; script uses ANSWER['spirit/script.js'].client.card.watch",
+        "sentence": "Doc says the field is drawn from spirit.required.spirit.data.node.data.card.watch; the script uses card().watch via spirit/script.js client.card",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "draws the field from `spirit.required.spirit.data.node.data.card.watch`"
       },
       {
-        "sentence": "Doc says it calls node.setDescription; script calls s['set.description'], and the test title says spirit.setDescription while checking 'spirit.set.description'",
+        "sentence": "Doc says Save calls node.setDescription; the script calls s['set.description']",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "`node.setDescription` with the field as typed"
       },
       {
-        "sentence": "Dead/redundant code: duplicate requireScript of the description script, ignored result, a double Promise.resolve wrapper, a top-level preload, and the unused `opts`/`o`; none documented for removal",
+        "sentence": "The `opts` argument of create (var o = opts || {}) is never used, dead code, and undocumented",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); }"
-      },
-      {
-        "sentence": "Error paths are untested: the rejection handler of callOutcome, 'could not save' fallback, and the non-200 status without an error body",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (!r || r.status !== 200) { say(body.error || 'could not save', true); return; }"
-      },
-      {
-        "sentence": "The unused `o` variable is dead code; the `create(host, opts)` opts parameter is undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
         "quote": "var o = opts || {};"
       },
       {
-        "sentence": "Validation test is sloppy: it only checks a 129-char string and that some message text exists; it does not check the message content or the boundary value, and it does not use the real byte limit (multi-byte)",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "input.value = 'x'.repeat(129);"
+        "sentence": "No test calls create/set with garbage arguments (null host, undefined/object values for set, missing opts); the set(null) coercion is untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "set: function (value) { input.value = String(value == null ? '' : value); }"
       },
       {
-        "sentence": "The path where the description type fails to load (D null) lets an unvalidated value through; it is undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (D) { try { D.isValid(input.value); }"
+        "sentence": "Error paths are not all provoked: the rejected-promise branch ('could not save'), a non-200 without body.error, and the description-validator throwing a message other than 'not a description' are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "}, function (e) { say((e && e.message) || 'could not save', true); });"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process') that are absent from the test file and from the spec; the test file's order and title for 'Save asks spirit.setDescription' mismatch what it checks",
+        "sentence": "Dead/redundant code: a duplicate requireScript of the description script and an unused 'first' require line, plus a first-line forEach requiring spirit/script.js; none documented for removal",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/description/script.js'); }"
+      },
+      {
+        "sentence": "The fallback branch in the Enter handler (button.click missing → save()) is unreachable in tests and undocumented; the `!e` guard also untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (typeof form.button.click === 'function') form.button.click(); else save();"
+      },
+      {
+        "sentence": "Doc says 'Save is refused while the description type says no' but the script skips validation if the description type is missing (D null); this silent bypass is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (D) { try { D.isValid(input.value); } catch (e) { bad = (e && e.message) || 'not a description'; } }"
+      },
+      {
+        "sentence": "Facts list tests (no temp folder, no process left, run folder, no fixed timer) that are not in the test file and not documented in the doc",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "Doc says requiring spirit/script.js brings its data.js; the script/test do not verify this, and the test only checks that no data script is required",
+        "sentence": "Doc lists the 'past its limit' test sloppy: it only checks that some text is said and no call, not that the message came from the validator; also 'input' event fired is irrelevant. Sloppiness undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "which brings its data.js, and no\n  data script itself"
+        "quote": "return (w.calls.length === 0 && said.textContent.length > 0) ? true : false;"
       },
       {
-        "sentence": "The fallback `else save()` in the Enter handler is not tested (the test's node always has click) and is undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (typeof form.button.click === 'function') form.button.click(); else save();"
-      },
-      {
-        "sentence": "The refusal test does not check the exact 'could not save' fallback nor that the failing path leaves the card unchanged; the spec's 'keeps what was typed' is only partly verified",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "i2.value === 'Dana'"
-      },
-      {
-        "sentence": "The spec does not describe the saved/error message classes (job-start-error / job-manifest-note) or the placeholder text; no test checks them",
+        "sentence": "Test titles in the test file say 'spirit.setDescription' while the call is 'spirit.set.description'; doc/test naming inconsistent",
         "severity": 0.2,
         "confidence": 0.4,
-        "quote": "say(text, isError)"
+        "quote": "Save asks spirit.setDescription with the field as typed"
       },
       {
-        "sentence": "The spec does not document the card watch's initial draw via show(card().get()), the defaultValue setting, or the card.keep after save",
+        "sentence": "Doc does not document the 'saved' message styling, the job-start-error/job-manifest-note classes, or that the said-line is cleared; the destroy behaviour and the watch show() with defaultValue are undocumented",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "input.defaultValue = text;"
       },
       {
-        "sentence": "The test mocks everything (rowForm, fieldInput, callOutcome, node api), so the real integration is unverified. The spec claims about browser-level behaviour rest on general tests, which are undocumented",
-        "severity": 0.3,
+        "sentence": "Doc claims 'No counter outside the form' is verified, but the test only checks that data-description divs outside are 'said' or 'form'; a counter span would pass undetected",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "zzRowForm: { create: function (c, o) {"
+        "quote": "outside the rowForm it draws its message and nothing else."
       },
       {
-        "sentence": "The spec's 'What its test must try to break' list omits many tested behaviours (Enter, press busy, card redraw, refusal)",
-        "severity": 0.2,
+        "sentence": "The ordering/race handling (gone flag after destroy during pending save) is untested and undocumented",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "## What its test must try to break"
+        "quote": "if (gone) return Promise.resolve();"
       }
     ]
   }

@@ -653,95 +653,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "15371fe13a1e81a6924d3f7e40936f56cec28cd1726a973d689ae954637384c5",
+    "hash": "ad15a4509d41278ee4c311b6398b2ca47880a22229c6b15a69bbef76f29f8ac9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447835470,
-      "executionTime": 30669,
-      "tokensIn": 10681,
-      "tokensOut": 1524
+      "startTime": 1797717392017,
+      "executionTime": 31603,
+      "tokensIn": 11134,
+      "tokensOut": 1644
     },
     "gaps": [
       {
-        "sentence": "The doc says mode is accepted and a mode is chosen (default tile, row later), but the script never reads options.mode; it hard-codes data-mode='tile'. The unknown-mode test passes only because the mode is ignored.",
+        "sentence": "The doc says create takes a mode and that unknown modes fall back to the tile. The script never reads o.mode and always writes data-mode='tile'. The mode option is therefore dead or ignored, and the doc does not mark it as ignored.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "tile.setAttribute('data-mode', 'tile');"
       },
       {
-        "sentence": "No test calls create or set with garbage arguments (null container, null options, objects, numbers, undefined). A missing container throws on container.appendChild.",
+        "sentence": "No test calls create or set with garbage arguments such as null, objects, numbers, a missing container or missing options. The null-to-dash and null-to-empty-string handling in set and create is untested, and the doc does not mention it.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "container.appendChild(tile);"
+        "quote": "value.textContent = v == null ? '–' : String(v);"
       },
       {
-        "sentence": "The script accepts a null or undefined value in set and shows a dash, and a null label as an empty string. The doc says nothing and no test covers set(null) or set(undefined).",
+        "sentence": "A null or undefined value passed to set shows a dash. The doc does not say so and no test covers it.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "value.textContent = v == null ? '–' : String(v); }"
+        "quote": "set: function (v) { if (!gone) value.textContent = v == null ? '–' : String(v); }"
       },
       {
-        "sentence": "The doc does not say that the icon is inserted asynchronously, after the icon script loads, before the value element. No test checks the order of icon, value and label, and there is no check that the icon of a tile destroyed before load is never drawn.",
-        "severity": 0.4,
+        "sentence": "The doc does not describe the data-tile attribute (set from the label), the overflow:hidden style or the 1.5 icon size. The test reads data-tile only to find the tile. The doc covers none of this.",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "while (holder.firstChild) tile.insertBefore(holder.firstChild, value);"
+        "quote": "tile.setAttribute('data-tile', String(o.label == null ? '' : o.label));"
       },
       {
-        "sentence": "The destroy guard (gone) in the async icon callback is not tested: no test destroys the tile before the icon element has loaded. The doc does not cover this race.",
+        "sentence": "The doc does not say that the icon is inserted asynchronously after the icon script loads, nor that it is skipped if the tile was destroyed before it loaded. The destroy-before-load race is untested. The destroy test runs after the icon is drawn.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "parts.then(function () {\n      if (gone) return;"
       },
       {
-        "sentence": "The icon sizing (size 1.5) and the handling of a missing icon (empty glyph) are not mentioned in the doc and not tested. No test mounts without an icon.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "{ glyph: o.icon == null ? '' : String(o.icon), size: 1.5 }"
-      },
-      {
-        "sentence": "The doc and the test list do not mention the tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind' and 'it leaves no process behind', which facts lists as green but which are absent from the test file shown. The test file and facts do not match.",
+        "sentence": "The facts list tests such as 'it leaves no temp folder behind', 'it leaves no process behind', 'it leaves nothing new in the run folder' and 'no test sleeps on a fixed timer'. They are absent from the shown test file. The facts and the test file do not match, and the doc does not mention them.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "test.run('destroyed, it leaves its container empty, and a later set draws nothing'"
+        "quote": "test.after(function () {"
       },
       {
-        "sentence": "The data-tile attribute, set from the label, and the inline overflow hidden are undocumented. The test reads data-tile only to find the tile, and the doc never mentions it.",
-        "severity": 0.3,
+        "sentence": "The doc says set with the same value 'writes it again', meaning a redraw. The test only checks that a mutation was observed. Setting textContent would trigger a mutation even with an identical value. The test does not check that the text is the same afterwards, so it is weak.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "tile.setAttribute('data-tile', String(o.label == null ? '' : o.label));"
-      },
-      {
-        "sentence": "The first test, 'a scratch node comes up with a Chrome page', is a setup test and is not in the doc. The doc also omits the general browser test rules (no window pollution, no listeners left, overflow constraint) that apply to this script.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "test.run('a scratch node comes up with a Chrome page on its face'"
-      },
-      {
-        "sentence": "ANSWER/keepAnswer is machinery that is not documented. The `S` variable is assigned but never used, which is dead code. The doc does not mark it for removal, and the script does not set spirit.element.monitor.value itself, relying on the loader.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "var S = window.spirit = window.spirit || {};"
-      },
-      {
-        "sentence": "The doc says set with the same value 'writes it again', but the test only checks that a mutation occurred. Assigning textContent always mutates, so the test would not show a redraw semantic beyond that. The weak check is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.3,
         "quote": "return n > 0 || false;"
       },
       {
-        "sentence": "The doc says the value is 'set again later' and that destroy empties the container, but the test only checks that html === ''. It never checks that destroy twice is safe, or that set before destroy is unaffected. The destroy test also relies on a tile that other tests mutated.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "return html === '' ? true : false;"
+        "sentence": "Destroy is claimed to leave the container empty. The test only covers a container holding the tile alone. Calling destroy twice is not tested. The icon nodes are moved into the tile before removal, so cleanup of the icon is not proven.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (tile.parentNode) tile.parentNode.removeChild(tile);"
       },
       {
-        "sentence": "The doc says the module answers `{ set(value), destroy() }`, but no test checks the shape of the returned handle. Only the behaviour of set and destroy is exercised.",
+        "sentence": "The doc says that when no icon is given, an icon is drawn from an empty glyph. This is undocumented and untested. The no-icon and no-label cases are never tested. Test 'c' mounts with an icon and without a value, but there is no mount without an icon.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "glyph: o.icon == null ? '' : String(o.icon)"
+      },
+      {
+        "sentence": "The doc does not mention the general tests that cover this script, namely the leak, namespace pollution, overflow, no-margin, destroyed-empty and listener checks. It also does not mention the test-file hygiene tests such as 'it leaves no temp folder behind'. The facts list them, but the test file shows no such tests.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Its test is `./script.js`: a real Chrome on a scratch node's face page."
+      },
+      {
+        "sentence": "The doc says the tile redraws on every change from a stream (the pageRules reference), but no test here verifies that. The doc points to another file for it. The listed mutation-based test is the only evidence.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "so a tile filled from a stream redraws on every change written into what it watches"
+      },
+      {
+        "sentence": "The doc says the namespace is spirit.required.spirit.element.monitor.value, while the script and tests use window.spirit.element.monitor.value. The doc path does not match the one the test reads. The script itself never sets that path. It only assigns module.exports.",
+        "severity": 0.4,
+        "confidence": 0.3,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "The tests use hard-coded test-name text and the setup test returns false when the file is missing, so later tests quietly pass-skip with false. Chain dependence on W.made and W.loaded makes failures cascade. The doc does not mention this.",
         "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "return {\n      set: function (v)"
+        "confidence": 0.3,
+        "quote": "if (!W.made) return false;"
       }
     ]
   }

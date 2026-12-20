@@ -1,125 +1,119 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "48b31d46eabe7e1208fefa40e8d12ae65bdea856e107119929f63d8a3caa777c",
+    "hash": "e4ccc2c2249ff61eba9a37f8982eecbb08bbc387b57f8e0c59718b43d8ceebd9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797450563146,
-      "executionTime": 33228,
-      "tokensIn": 7220,
-      "tokensOut": 2054
+      "startTime": 1797719469712,
+      "executionTime": 33869,
+      "tokensIn": 7162,
+      "tokensOut": 1889
     },
     "gaps": [
       {
-        "sentence": "The facts file is empty ({}), so no exposed functions or tests are listed; the test list cannot be reconciled with facts",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "ITS FACTS:\n{}"
-      },
-      {
-        "sentence": "No test calls the functions with garbage arguments (null, non-object, numbers). create(null), kindOf(null), mark(non-string) and actionOf(null) are untested",
+        "sentence": "No test calls any function with garbage arguments (null, undefined, non-object job, numbers). create(null), nameOf with no id, actionOf(null), kindOf(undefined) are never provoked",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "var job = row || {};"
       },
       {
-        "sentence": "Spec says the row places itself at spirit.required...job.row, but the script never assigns that; it only sets module.exports, and the test checks spirit.element.search.job.row, so the path in the spec differs from the test",
+        "sentence": "The glyphOf path with a real icon element (I.create, hold.innerHTML) is never tested. The stand-in returns {} for the icon script so only the fallback esc(glyph) branch runs, and the doc does not say so",
         "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "module.exports = { create: create, kindOf: kindOf, STATUS_ICON: STATUS_ICON, mark: mark, actionOf: actionOf };"
+        "confidence": 0.6,
+        "quote": "I.create(hold, { glyph: glyph });"
       },
       {
-        "sentence": "actionOf is tested with only six cases. Missing: cancelled/error/pending status, null or undefined input, and a server without data. The spec doesn't note this",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "[{ kind: 'server', status: 'stopped' }, 'delete'],"
-      },
-      {
-        "sentence": "The status field's glyph path through the icon element (glyphOf with I.create) is never tested; the test stand-in for the icon returns {} so only the esc fallback runs. Only the running glyph is checked, and unknown statuses are not tested",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "function glyphOf(glyph) {"
-      },
-      {
-        "sentence": "Progress branches are undocumented and untested: the 'start' state draws an indeterminate bar (0,0,name), garbage done/total are coerced to 0, and a non-function bar returns ''",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "The progress 'start' state (bar(0,0,name)) is untested, and so is an unknown state. Only the 'progress' state is covered",
+        "severity": 0.45,
+        "confidence": 0.6,
         "quote": "if (c.state === 'start') return bar(0, 0, String(c.name || ''));"
       },
       {
-        "sentence": "The 'updated' test only checks non-empty. It never verifies the formatted time, and a missing time module silently gives '' (undocumented fallback)",
+        "sentence": "The escaping test covers only the name field. Status, kind, and the updated text are not tested for escaping, and the test's escapeHtml stand-in only replaces '<'",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return paint('updated', s.row) !== '' && paint('updated', { id: 'q' }) === '' ? true : false;"
-      },
-      {
-        "sentence": "The escape test covers only the name field. status, kind, progress and the bar text are unchecked, and only '<' is escaped by the stand-in",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.55,
         "quote": "const escaped = /&lt;/.test(paint('name', { id: '<b>' }));"
       },
       {
-        "sentence": "The spec says the row is keyed by the job's id, but the script uses key || id || '', so a job.key takes priority. This is undocumented and untested, and an empty key is allowed",
+        "sentence": "The updated test only checks non-empty. The actual time formatting, and the fallback when time.local is not a function, are never verified, and the doc does not flag this",
         "severity": 0.4,
-        "confidence": 0.5,
+        "confidence": 0.55,
+        "quote": "paint('updated', s.row) !== '' && paint('updated', { id: 'q' }) === ''"
+      },
+      {
+        "sentence": "Doc says the key is the job's id, but the script uses job.key first, then id, then ''. This is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.55,
         "quote": "key: String(job.key || job.id || ''),"
       },
       {
-        "sentence": "kindOf(job) throws on null/undefined input because it reads job.kind without a guard, while actionOf and others guard. The spec does not document this",
+        "sentence": "The doc has no mention of the 'error' and 'pending' status glyphs or the cancelled/stopped glyph. The test checks only the failed glyph, so most STATUS_ICON entries are untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "R.STATUS_ICON && R.STATUS_ICON.failed === '❌'"
+      },
+      {
+        "sentence": "The actionOf test omits the completed and cancelled statuses and null/undefined input. The `|| {}` guard against missing jobs is untested and undocumented",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "var j = job || {};"
+      },
+      {
+        "sentence": "The script requires the same three scripts twice, once guarded, once in a forEach, plus the time script. Redundant code is not marked for removal, and the doc names only three loaded scripts, omitting the time element",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/element/progressBar/script.js'].forEach(function (p) { S.requireScript(p); });"
+      },
+      {
+        "sentence": "The row create fails with an unhelpful TypeError if the row element is an Error or a promise (R set to null, then R.index is called). The failure is unhandled and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (R instanceof Error || typeof (R && R.then) === 'function') R = null;"
+      },
+      {
+        "sentence": "Doc says the row places itself at spirit.required.spirit.element.search.job.row; the test checks spirit.element.search.job.row, and the script never assigns a location itself (it only sets module.exports)",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "function kindOf(job) { return job.kind === 'permanent' ? 'node' : job.kind === 'server' ? 'server' : 'transient'; }"
+        "quote": "R = E.search && E.search.job && E.search.job.row === answer ? answer : null;"
       },
       {
-        "sentence": "The status field paints an unknown status as plain text with no glyph, and error/cancelled/pending/stopped glyphs are untested and undocumented; the spec only says 'its glyph and its word'",
+        "sentence": "Only the completed terminal status is tested for progress. The failed, cancelled and stopped statuses are not, and the 'error' status is neither terminal nor deleted in actionOf, which is undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "(STATUS_ICON[j.status] ? glyphOf(STATUS_ICON[j.status]) + ' ' : '') + esc(j.status)"
+        "quote": "var TERMINAL = ['completed', 'failed', 'cancelled', 'stopped'];"
       },
       {
-        "sentence": "mark toggles the latest flag with !el.row.latest rather than setting it from the actual latest(). The spec says it 'repaints', and the toggling behaviour is undocumented. The tests also don't cover mark before any index exists, since index is created lazily",
-        "severity": 0.5,
-        "confidence": 0.4,
-        "quote": "el.apply({ latest: !el.row.latest });"
-      },
-      {
-        "sentence": "The module-level index is shared state, created lazily by the first create. mark before any create silently does nothing, which is undocumented and untested",
-        "severity": 0.3,
+        "sentence": "Doc says the dot repaints for 'every row of that job'; the mark test uses stubbed rows and the stub index. It never checks a real row's repaint, and mark before any create (index null) is untested",
+        "severity": 0.35,
         "confidence": 0.4,
         "quote": "if (!index || !id) return;"
       },
       {
-        "sentence": "The spec says the test runs on stand-ins for the row, icon and progress bar. The icon is only a generic {} stand-in, the time module is real, and the spec doesn't mention this. The row stand-in never exercises real row behaviour",
+        "sentence": "The module-level index is shared across all create calls and never reset. This hidden global state is undocumented, and the 'share one index' test only covers a stub",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "Object.prototype.hasOwnProperty.call(STANDS, p) ? Promise.resolve(STANDS[p]) : Promise.resolve({});"
+        "confidence": 0.35,
+        "quote": "index = index || R.index(function () {});"
       },
       {
-        "sentence": "The latest option's default (a function returning '') and the non-function fallback are undocumented and untested",
+        "sentence": "Doc states that the list marks the job the dot leaves and the one it goes to. The mark toggles latest with !el.row.latest, so it is a toggle rather than a set. This is undocumented, and a repeated call flips the dot back",
+        "severity": 0.35,
+        "confidence": 0.35,
+        "quote": "el.apply({ latest: !el.row.latest });"
+      },
+      {
+        "sentence": "The test file is described in the doc as './script.js' and as run on a stand-in icon element, but the test provides no icon stand-in and its test names are not listed in the facts file (facts is empty), so tests cannot be cross-checked",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "Its test is\n`./script.js`"
+      },
+      {
+        "sentence": "The doc claims the detail and task row read actionOf, but the tests do not verify this. They only check actionOf's output",
         "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "var latest = typeof o.latest === 'function' ? o.latest : function () { return ''; };"
-      },
-      {
-        "sentence": "The unused 'error' status and the duplicate 'cancelled'/'stopped' icons exist in STATUS_ICON. The spec doesn't mention 'error', which is not in TERMINAL, so no delete action is offered for it",
-        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "error: '⚠️',"
-      },
-      {
-        "sentence": "Test names 'the row runs on a bare window' and others return true unconditionally or only check file existence, so they are weak; the first test asserts nothing about the load",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "if (!fs.existsSync(FILE)) return false;"
-      },
-      {
-        "sentence": "The spec's 'What its test must try to break' item about a row the dot left never being repainted is only partly covered. mark is tested, but the list-level repaint is not",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "A row the dot left that is never repainted, so two rows show it."
+        "quote": "read by the jobs detail and the task row"
       }
     ]
   }

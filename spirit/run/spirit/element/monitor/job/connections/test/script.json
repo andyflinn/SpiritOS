@@ -654,101 +654,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "937be14df8ec04bbdecf74a977c0dca4d10013568f8f10256c725b46d6602234",
+    "hash": "1745c272e5e9755531ec4a9615c7977806bf40ca438e9fdec1601e0b2a832344",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797447581268,
-      "executionTime": 32551,
-      "tokensIn": 11054,
-      "tokensOut": 1503
+      "startTime": 1797717147079,
+      "executionTime": 29778,
+      "tokensIn": 11431,
+      "tokensOut": 1498
     },
     "gaps": [
       {
-        "sentence": "The doc says the value is 'worked out from the stats'; the script shows String(d.sseConnections) or '–' when null. The en-dash placeholder when stats are missing or sseConnections is null is not documented and no test covers it.",
+        "sentence": "Doc says the value is 'worked out from the stats'; the script shows '–' when sseConnections is null or stats is absent, and the doc never mentions this placeholder fallback",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "return String(d.sseConnections == null ? '–' : d.sseConnections); ... tile.set(d ? valueOf(d) : '–')"
+        "quote": "String(d.sseConnections == null ? '–' : d.sseConnections)"
       },
       {
-        "sentence": "Doc says mode is handed on to the value tile, but the test never passes a mode. It checks mode === 'tile' only from the default, so the mode pass-through is untested.",
+        "sentence": "The doc says mode is handed on to the value tile and that the tile is in tile mode. The test only checks mode 'tile' for the default (undefined) mode. No test passes an explicit mode, so the pass-through is unverified",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "window.__subject.create(d)"
+        "quote": "`mode` is handed on to the value tile."
       },
       {
-        "sentence": "Garbage arguments are never tested: create with no container, null options, or a non-object options argument.",
+        "sentence": "The test's EXPECTED constant is String(d.sseConnections), which differs from the script's valueOf (which has a '–' fallback). The null/placeholder path is never tested, so the test is sloppy about it and the doc does not say so",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function create(container, options) { var o = options || {};"
+        "confidence": 0.55,
+        "quote": "const EXPECTED = \"String(d.sseConnections)\";"
       },
       {
-        "sentence": "The doc uses the path spirit.required.spirit.element...; the script and test use spirit.element.monitor.job.connections. The doc path is inconsistent with the test and facts.",
+        "sentence": "No test calls create with garbage arguments (null container, non-object options, missing container). The doc does not mention this",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "function create(container, options) {\n    var o = options || {};"
+      },
+      {
+        "sentence": "Doc claims a change of the row redraws 'its stats unchanged', but the test only checks that some DOM mutation occurs (n > 0), not that the value stays the same. The test is sloppy and the doc is silent about it",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "`spirit.required.spirit.element.monitor.job.connections.create"
+        "quote": "return n > 0 ? \"redrew\" : \"still\";"
       },
       {
-        "sentence": "The 'stats unchanged' claim is not verified. The test only checks that DOM mutations occur, not that the value stays the same or is rewritten with the same value.",
+        "sentence": "The doc says destroy leaves 'a later change of the row draws nothing', but the test only checks innerHTML === '' right after the sets, with no wait. A late asynchronous draw would not be caught. destroy before the parts promise resolves is also untested",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "return n > 0 ? \"redrew\" : \"still\""
+        "quote": "return window.__box.innerHTML; })()');\n  return html === '' ? true : false;"
       },
       {
-        "sentence": "destroy before the async mount completes (the gone flag) is not tested. The destroy test runs only after the tile is mounted, so the race is undocumented.",
+        "sentence": "The create-then-destroy-before-ready race (the gone flag in parts.then) is reachable but untested and undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (gone) return;"
+        "quote": "parts.then(function () {\n      if (gone) return;"
       },
       {
-        "sentence": "The doc says 'tile mode' as if it were the script's default, but the script passes o.mode through unchanged. The default is decided by the value tile, so the claim is not about this script.",
+        "sentence": "The doc does not mention the spirit/job/script.js client's watch/job API (jobs().job('spirit'), jobs().watch) or the unsubscribe on destroy. Subscription release is only checked by a general test, not by the doc",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "mode: o.mode"
+        "quote": "off = jobs().watch('spirit', paint);"
       },
       {
-        "sentence": "The test's expected value is String(d.sseConnections), and the SHAPE regex /^\\d+$/ accepts any digits. The dash fallback and non-numeric values are not exercised, so the check is loose and the looseness is not documented.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const SHAPE = /^\\d+$/;"
-      },
-      {
-        "sentence": "paint() calls jobs().job('spirit') with no guard, so it throws if the jobs interface is missing. The error path is neither tested nor documented.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "var job = jobs().job('spirit');"
-      },
-      {
-        "sentence": "A failed require of a dependency leaves parts rejected. The script has no catch, so create never mounts and fails silently. This is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "parts.then(function () {"
-      },
-      {
-        "sentence": "The top-level preloading line that requires the two scripts and swallows errors is not documented. It is redundant with keepAnswer and is arguably dead or duplicate code.",
+        "sentence": "The script has top-level preloading and the `parts` promise (requires at load, catching errors silently). The doc does not describe this, and the swallowed errors are not tested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "forEach(function (p) { Promise.resolve(window.spirit.requireScript(p)).catch(function () {}); });"
+        "quote": "Promise.resolve(window.spirit.requireScript(p)).catch(function () {});"
       },
       {
-        "sentence": "The doc does not mention the leak and cleanup tests that cover the script: the run-folder, temp-folder and process checks in the facts, plus the general browser tests. Some of the listed tests, such as 'leaves no temp folder', are not found in the test file.",
+        "sentence": "The doc names `spirit.required.spirit...` but the test and script use `spirit.element.monitor.job.connections`. The doc path is inconsistent with the test",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "`spirit.required.spirit.element.monitor.job.connections.create(container, { mode })`"
+      },
+      {
+        "sentence": "The doc does not list or describe the tests in facts: leaves nothing new in the run folder, no temp folder, no process left behind, no fixed-timer sleeps, plus the general browser tests. These are undocumented",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "Its test is `./script.js`: a real Chrome on a scratch node's face page"
       },
       {
-        "sentence": "Repeated destroy calls and calls after destroy are untested. The 'a later change draws nothing' check only compares innerHTML to the empty string after one destroy.",
+        "sentence": "The first test, 'a scratch node comes up', is setup rather than a requirement and is not documented. The facts list tests that the test file does not show (run folder, temp folder, process, timer), so the file and facts do not match",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "return html === '' ? true : false;"
+        "confidence": 0.4,
+        "quote": "test.run('a scratch node comes up with a Chrome page on its face'"
       },
       {
-        "sentence": "The doc says the box 'fills itself from the stats the node's spirit job publishes', but the test only passes when a spirit job row exists. If it is missing, the test returns 'no row' and fails without a clear cause.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "if (!before) return Promise.resolve(\"no row\");"
+        "sentence": "The value is only checked against the shape /^\\d+$/ and equality with the job stats. A '–' placeholder is never checked, and the value is not shown to follow a changed sseConnections",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "const SHAPE = /^\\d+$/;"
       }
     ]
   }

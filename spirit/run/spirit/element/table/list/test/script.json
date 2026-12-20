@@ -783,101 +783,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "1d635d93b70582b86f99657a1dc7c1bbe18f32fdc6c99d0052f50e75c3e15f82",
+    "hash": "8aedc834220a6bb526c709f8b790e194a288f9d7b2c73363cf5e90beffe71b3a",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451575593,
-      "executionTime": 33495,
-      "tokensIn": 22279,
-      "tokensOut": 1579
+      "startTime": 1797720219962,
+      "executionTime": 34501,
+      "tokensIn": 22907,
+      "tokensOut": 1982
     },
     "gaps": [
       {
-        "sentence": "The script exposes call, needs, nameOf, columnsOf, whenBranch and esc, which the doc never mentions. The doc lists only titleRow, fieldLine, search, branchOf and whyOf.",
+        "sentence": "Doc lists exposed helpers only partially; call, needs, esc, nameOf, columnsOf and whenBranch are exposed and reachable but undocumented. Only titleRow, fieldLine, search, branchOf, whyOf are documented (stretch is mentioned only in the test).",
         "severity": 0.6,
         "confidence": 0.8,
         "quote": "var parts = { titleRow: titleRow, fieldLine: fieldLine, stretch: STRETCH, search: search, branchOf: branchOf, whyOf: whyOf,\n    esc: esc, call: call, needs: needs, nameOf: nameOf, columnsOf: columnsOf, whenBranch: whenBranch };"
       },
       {
-        "sentence": "The model-table behaviour is untested and undocumented: columnsOf's rated mark, the order by useProbability, and the providerNarrowing selector. This reachable code includes the provider offer lookup.",
-        "severity": 0.6,
+        "sentence": "The script has a provider-narrowing selector for the model table (providerNarrowing), plus model-specific columns with a rated mark and an order by useProbability; none of it is documented or tested.",
+        "severity": 0.7,
         "confidence": 0.8,
-        "quote": "function providerNarrowing() {"
+        "quote": "var narrowing = o.table === 'model' ? providerNarrowing() : null;"
       },
       {
-        "sentence": "The doc says branchOf is the home node's `<node>/agent/<table>`. The script and test use spirit.app.agent/<table>, with no node. The doc also names agentDetail and data.js, which the script does not use.",
+        "sentence": "Doc says branchOf returns '<node>/agent/<table>' named by data.js, but the script and test use 'spirit.app.agent/<table>' with no node; the doc is untrue.",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "`branchOf(table)` is the home node's `<node>/agent/<table>`"
+        "quote": "`branchOf(table)` is the home node's `<node>/agent/<table>`, as the agent branch's data.js names it"
       },
       {
-        "sentence": "The call helper turns server refusals into {refused: why}. It is exposed but untested and undocumented, and the error path is not provoked.",
+        "sentence": "The model columns' rated mark (🟢 when useProbability > 0) and the default model columns are undocumented and untested (the test only passes custom columns).",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var RATED_MARK = '🟢';"
+      },
+      {
+        "sentence": "Dead or duplicate code: the same requireScript of the agent script is repeated five times at load, plus a no-op inner call; the doc does not mark it for removal.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});"
+      },
+      {
+        "sentence": "The functions call, needs, whenBranch, nameOf, columnsOf, esc, handleOf have no direct tests. call's refusal mapping ({refused: why}) is never exercised.",
         "severity": 0.5,
         "confidence": 0.7,
         "quote": "function call(table, action, args) {"
       },
       {
-        "sentence": "whenBranch and the 'agent server does not run on this node' message in create are untested, and the doc does not mention them.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "the agent server does not run on this node"
-      },
-      {
-        "sentence": "The doc says the file registers `spirit.required...list` twice and calls the table agentTable or agentDetail. The script exports through module.exports with create. The names are stale or duplicated, and the doc mentions agentRow.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "It registers `spirit.required.spirit.element.table.list` and the shared `spirit.required.spirit.element.table.list`"
-      },
-      {
-        "sentence": "The doc lists a `matched` option for create. The script never reads it, and no test covers it.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "agentTable.create(container, { table, detail, row, add, matched, buttons, columns })"
-      },
-      {
-        "sentence": "The script has duplicated, redundant requireScript calls of the agent script at the top. They are effectively dead or duplicate code and not marked for removal.",
+        "sentence": "The doc mentions a `matched` option, but the script never reads o.matched; the claim is untrue and untested.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') Promise.resolve(window.spirit.requireScript('spirit/app/agent/script.js')).catch(function () {});"
+        "quote": "{ table, detail, row, add, matched, buttons, columns }"
       },
       {
-        "sentence": "There is no test with garbage arguments, such as a null container, non-array buttons, or a non-string table. The doc does not say so.",
-        "severity": 0.4,
+        "sentence": "The not-on-this-node branch (here false) draws a note, 'the agent server does not run on this node'. Not tested and not documented.",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "var o = options || {};"
+        "quote": "the agent server does not run on this node</div>'; return; }"
       },
       {
-        "sentence": "The tests 'it leaves nothing new in the run folder', 'no temp folder' and 'no process' appear in facts but not in the test file, so facts and test do not match.",
-        "severity": 0.4,
+        "sentence": "No test passes garbage arguments (null container, non-array buttons, non-function row, null look, non-string table) to create or helpers.",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "quote": "var buttons = Array.isArray(o.buttons) ? o.buttons : [];"
       },
       {
-        "sentence": "The doc says the row editor uses the key and Add mode. The script's open does nothing when o.row or o.detail is missing, silently. This is neither tested nor documented.",
-        "severity": 0.3,
+        "sentence": "Doc says the shared parts live in 'agentDetail' and the element is 'agentTable'/'agentRow', but the script registers it as spirit.element.table.list; stale names.",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (typeof o.row === 'function' && o.detail) o.detail.open("
+        "quote": "`agentDetail` holds:"
       },
       {
-        "sentence": "The tests use a stand-in for the search element, so the real integration is not exercised. The sloppiness is undocumented. The destroy test checks the stub only.",
+        "sentence": "The generic 'leaves nothing in run folder / no temp folder / no process behind' tests exist in facts but are not in the test file shown or in the doc: mismatch.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The doc says the table's test requires 'no node in it' branch and 'handed no api'; the test for the doc claim 'Andy' title/escape is weak: titleRow escape test only checks '<x>' absent, not the words ('a&b').",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "'spirit/element/search/script.js': { create: function (host, o) {"
+        "quote": "return AD.titleRow({ icon: '<x>' }, ['a&b']).indexOf('<x>') === -1 ? true : false;"
       },
       {
-        "sentence": "The doc has an unverified claim: a refusal is not shown as its bare code. No test covers the refusal display through call.",
+        "sentence": "The fieldLine test is sloppy: it guards on titleRow, reads CSS from shell.css, and never checks the 'label at its own width'. The doc does not say this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!E.agentTable || !AD.titleRow) return false;\n  const fl = AD.fieldLine('L', '<input>');"
+      },
+      {
+        "sentence": "The doc claims it registers 'the shared spirit.required...list' twice, and says tests must break 'agentRow registered by this file'. The test only checks !AT.row. Refusal as a bare code is not tested for call.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "A refusal shown as its bare code (\"no such argument\") instead of the server's reason."
       },
       {
-        "sentence": "The test for fieldLine checks the shell.css rule. The doc says 'label at its own width' without mentioning the CSS dependency. The test is weak and its guard uses titleRow.",
+        "sentence": "The test's search/icon/bundle/armingButton stubs are unused by the script, and tests share state sequentially, so the suite is fragile; undocumented.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "/gap:\\s*1em/.test(rule)"
+        "quote": "'spirit/element/armingButton/script.js': { attach: function (button, opts) {"
+      },
+      {
+        "sentence": "The doc says 'Add' button ids are <prefix>button<i>, but the prefix 'at<n>-' counter and the Add id are undocumented. The test that the search destroy chains (narrowing.destroy) is untested.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "var pre = 'at' + (++made) + '-';"
       }
     ]
   }

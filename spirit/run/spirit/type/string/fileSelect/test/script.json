@@ -1281,77 +1281,161 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "5d190e8dcd4d46b0b4c46bb928b5651e5aac5ac83e046631b7b0d9d7bf413fd2",
+    "hash": "cdb517837491083442a6f917405fbcef36b3d114e963b64c70ee26b2afde495c",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-haiku-5-5",
       "provider": "Anthropic",
-      "mode": "answered",
-      "startTime": 1797546390506,
-      "executionTime": 26966,
-      "tokensIn": 16830,
-      "tokensOut": 1067
+      "mode": "cut short",
+      "startTime": 1797722594653,
+      "executionTime": 18329,
+      "tokensIn": 22793,
+      "tokensOut": 4096
     },
     "gaps": [
       {
-        "sentence": "MAX_BYTES is exposed by the script but neither documented nor tested; it is not used in the script and is dead code that the doc does not mark for removal.",
-        "severity": 0.5,
-        "confidence": 0.7,
+        "sentence": "Exposed MAX_BYTES is not documented in the spec",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "spirit.type.string.fileSelect.MAX_BYTES"
+      },
+      {
+        "sentence": "Exposed MAX_BYTES has no test checking its value or use",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "spirit.type.string.fileSelect.MAX_BYTES"
+      },
+      {
+        "sentence": "Facts lists four tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind') that do not exist in the test file",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "MAX_BYTES is exposed on the module but never used in the script, so it is dead code not marked for removal in the doc",
+        "severity": 0.6,
+        "confidence": 0.85,
         "quote": "MAX_BYTES: 1024,"
       },
       {
-        "sentence": "The script throws 'a file select needs spirit.type.string.file, not loaded yet' when the sibling is not loaded. This error path is undocumented and never provoked by the test.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "if (!F) no('a file select needs spirit.type.string.file, not loaded yet');"
-      },
-      {
-        "sentence": "The ruleDescription fallback 'a file' (sibling not loaded) is undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "(F ? F.ruleDescription() : 'a file')"
-      },
-      {
-        "sentence": "The doc says only 'static functions' and never names defaultValue as a function with its own behaviour. The test file never calls defaultValue directly; only a general test does.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "Exposed defaultValue is not tested directly; the test file never calls T.defaultValue()",
+        "severity": 0.55,
+        "confidence": 0.85,
         "quote": "defaultValue: function () { return ''; },"
       },
       {
-        "sentence": "No test calls isValid with garbage such as null, undefined, arrays, functions or very long strings. Only 5 and {} are tried; the null/undefined check lives only in a general test, and the doc does not mention it.",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "The script's 'file not loaded yet' error path is never provoked by any test",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "if (!F) no('a file select needs spirit.type.string.file, not loaded yet');"
+      },
+      {
+        "sentence": "The test file contains four tests, but the spec documents only these four and omits the four facts-listed tests",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "ruleDescription() answers"
+      },
+      {
+        "sentence": "The 'not loaded yet' error message is not documented in the spec",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "no('a file select needs spirit.type.string.file, not loaded yet');"
+      },
+      {
+        "sentence": "The async loader swallows a rejected promise silently, leaving FILE null, undocumented",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "askedFILE.then(function (m) { FILE = m; }, function () {  });"
+      },
+      {
+        "sentence": "No test calls isValid with null or undefined; garbage arguments are not tested for this type",
+        "severity": 0.6,
+        "confidence": 0.8,
         "quote": "['/abs', '../up', 'a' + String.fromCharCode(92) + 'b', 5, {}].every(throws)"
       },
       {
-        "sentence": "The throw test only checks that some Error is thrown, not its message or that the sibling caused it; it is sloppy and the doc does not say so.",
-        "severity": 0.35,
-        "confidence": 0.45,
-        "quote": "return e instanceof Error; }"
+        "sentence": "The spec names defaultValue but never states what it returns ('')",
+        "severity": 0.4,
+        "confidence": 0.75,
+        "quote": "what every type file holds and keeps (defaultValue, isValid, ruleDescription)"
       },
       {
-        "sentence": "The doc lists none of the tests in the facts: the run-folder, temp-folder, process-leak and fixed-timer tests. It also does not mention that the general tests cover this script.",
+        "sentence": "The throws helper accepts any Error instance, so the test does not check which error is thrown or its message",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The spec's test list omits the 'no test sleeps' and cleanup tests that facts attributes to this script",
+        "severity": 0.45,
+        "confidence": 0.7,
+        "quote": "It exists and loads; isValid answers true for ''"
+      },
+      {
+        "sentence": "The isValid test depends on the sibling file.js loading; a test where the sibling is unavailable is missing, so the 'not loaded yet' branch is untested",
+        "severity": 0.55,
+        "confidence": 0.7,
+        "quote": "test.run('isValid answers true, the boolean, for \"\", \"spirit/app/desk/item.get.json\"'"
+      },
+      {
+        "sentence": "No test calls isValid with arrays, functions, numbers like NaN, or long strings, so garbage arguments are sloppily covered",
+        "severity": 0.45,
+        "confidence": 0.6,
+        "quote": "return ['/abs', '../up', 'a' + String.fromCharCode(92) + 'b', 5, {}].every(throws) || false;"
+      },
+      {
+        "sentence": "The exists-and-loads test swallows the require error silently by catching and setting T to null",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+      },
+      {
+        "sentence": "The spec does not document that the empty-string check precedes and bypasses the file check, nor the null/undefined behaviour",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "empty for all, else a file as spirit.type.string.file is"
+      },
+      {
+        "sentence": "The spec says isValid throws for these values but does not document that the error is delegated to spirit.type.string.file",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "isValid throws an error for '/abs', '../up', a backslash path, 5, {}"
+      },
+      {
+        "sentence": "The spec states the test is ./script.js but does not document the four cleanup and wait tests facts lists for this script",
+        "severity": 0.35,
+        "confidence": 0.5,
+        "quote": "Its test: `./script.js`."
+      },
+      {
+        "sentence": "The browser branch of the module (window root) is exposed but no test exercises it, and the spec does not mention it",
         "severity": 0.3,
         "confidence": 0.45,
-        "quote": "It exists and loads; isValid answers true for '', 'spirit/app/desk/item.get.json'"
+        "quote": "}(typeof window !== 'undefined' ? window : globalThis));"
       },
       {
-        "sentence": "The asynchronous load failure is swallowed silently by an empty rejection handler; it is untested and undocumented.",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "function () {  }"
+        "sentence": "The spec does not document the 'requires' dependency on spirit.type.string.file, which is the only real behavior of the script",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "spirit/type/string/file/script.js"
       },
       {
-        "sentence": "The facts list a large set of requires (server, grant, peer and others) that the script does not load; only the file sibling is required. The doc says nothing about the loading, including the asynchronous promise path where FILE is set later.",
-        "severity": 0.3,
-        "confidence": 0.35,
-        "quote": "askedFILE.then(function (m) { FILE = m; }, function () {  })"
-      },
-      {
-        "sentence": "The doc claims the test judges the 'true' answer for a valid path, but the test does not verify the strict-boolean path beyond one sample. The doc does not state that only a single valid path is tested.",
+        "sentence": "The test checks the description by exact concatenation with the sibling; it does not check the 1 to 128 byte bound that the general rules require",
         "severity": 0.25,
-        "confidence": 0.3,
-        "quote": "isValid answers true for '', 'spirit/app/desk/item.get.json'"
+        "confidence": 0.4,
+        "quote": "return T.ruleDescription() === 'empty for all, else ' + sib.ruleDescription() || false;"
+      },
+      {
+        "sentence": "The spec claims the sibling judgement is done by typeRules, but no test in this file checks that claim",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`"
+      },
+      {
+        "sentence": "The test for isValid returning true does not check that a value of the empty string is accepted before the sibling is consulted, and the spec claims this ordering",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "if (v === '') return true;"
       }
     ]
   }

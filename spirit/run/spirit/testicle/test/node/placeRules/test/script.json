@@ -470,101 +470,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "1e010b277ca67d5d3f91adb08a6c25f1a2a3fa304be7fa8ce68b320831761da9",
+    "hash": "aa11ca6a7c199f1910345c222e83c1d6f40beb59d9de88079871070d6ccd3376",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797563665517,
-      "executionTime": 30687,
-      "tokensIn": 14842,
-      "tokensOut": 1575
+      "startTime": 1797722098958,
+      "executionTime": 30862,
+      "tokensIn": 14330,
+      "tokensOut": 1476
     },
     "gaps": [
       {
-        "sentence": "Doc says the module's own is `true`, but script and test have own false (takes the node it is handed)",
-        "severity": 0.7,
+        "sentence": "Spec says own is true; script and test say own is false (takes the node it is handed)",
+        "severity": 0.8,
         "confidence": 0.9,
-        "quote": "own `true` (it turns the apps of its scripts on in its copy and writes the copy's environment)"
+        "quote": "resource: 'node', own: false"
       },
       {
-        "sentence": "Doc names old titles (spirit.required, 'the world: ...', 'on the node: it loads...') that no longer match the script's actual titles ('spirit.<path minus spirit>', 'more than a hundred product scripts...')",
+        "sentence": "Spec says the copy is turned on by the module and requires spirit.required.<path>; the script/test titles say spirit.<path minus spirit>. Doc titles are stale",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "*the world: the product scripts, each required alone on the node and on a page*"
+        "quote": "stands at spirit.required.<path>"
       },
       {
-        "sentence": "The whole-tree checks (no-argument branch: more than a hundred scripts, loading in parallel, per-rule aggregate checks) have no test in the module's test file",
+        "sentence": "Spec lists whole-tree titles ('the world: ...', 'on the node: all that load answer at once...') that do not match the script's titles",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "the world: the product scripts, each required alone on the node and on a page"
+      },
+      {
+        "sentence": "Whole-tree checks (no-argument branch: product scripts found, load on node, per-aspect verdicts) have no test in the test file; claims unverified",
         "severity": 0.7,
         "confidence": 0.8,
         "quote": "if (!rel) {\n    test.run('more than a hundred product scripts are found"
       },
       {
-        "sentence": "Doc claims program passes and is left unjudged on whole tree; no test plants a program script (r.program branch untested)",
+        "sentence": "Spec claims the program case (script ending its process) passes with place not judged; no test plants a program script",
         "severity": 0.5,
-        "confidence": 0.8,
+        "confidence": 0.7,
         "quote": "if (r.program) return true;"
       },
       {
-        "sentence": "Doc says each script is required at spirit.required.<path>; script and tests use spirit.<path minus spirit>",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "stands at spirit.required.<its path>"
-      },
-      {
-        "sentence": "Doc claims a hang after 20 s is red, and a script failing to load fails with a reason; no test plants a throwing or hanging script (r.err branch untested)",
-        "severity": 0.5,
+        "sentence": "Spec claims a hang after 20 s is red and a script failing to load fails saying why; no test covers load error, hang or missing file",
+        "severity": 0.6,
         "confidence": 0.7,
         "quote": "if (r.err) return false;"
       },
       {
-        "sentence": "Mismatch between facts and test file: facts list tests (leaves no process behind, no temp folder, no sleeps on a fixed timer, leaves nothing new in the run folder) not in test and not documented",
+        "sentence": "Facts list tests (leaves nothing new in the run folder, no sleeps on fixed timer, no temp folder, no process left) not in the test file and undocumented; mismatch between facts and test file",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "appliesTo always returns true with an unused parameter; not documented and not tested for any input (garbage args)",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "\"title\": \"it leaves no process behind\""
-      },
-      {
-        "sentence": "Doc claims 'each judged in this one run, result reported for that script'; the test only checks verdicts, not the opts.script attribution, and the facts list tests (e.g. 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'no test sleeps on a fixed timer') that are not in the test file",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Doc says apps turn on with timeout waits and verbs only for apps with script.js; the 15 s wait and the swallowed fetch failures (status 0) are untested and sloppily handled; the environment.json writing is untested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (!fs.existsSync(env)) { fs.mkdirSync(path.dirname(env), { recursive: true });"
-      },
-      {
-        "sentence": "The appliesTo function is dead logic (always true, ignores argument); appliesTo is not tested with garbage arguments and checks are not tested with garbage/empty scriptPath, and doc does not note it",
-        "severity": 0.3,
-        "confidence": 0.5,
         "quote": "function appliesTo(scriptPath) {\n  return true;\n}"
       },
       {
-        "sentence": "Doc claims parallelism by processor count (availableParallelism) and the performance timing numbers; no test verifies it",
+        "sentence": "forbids is an empty list: dead/placeholder export not documented; test only checks it is an array",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "as many at a time as the machine has processors"
+        "confidence": 0.6,
+        "quote": "const FORBIDS_NAMES = [];"
       },
       {
-        "sentence": "Test swallows exceptions (v = null) and the planted tests of the timer rely on a 200 ms claim not verified; the doc's '200 ms after it answered' timer claim is not tested by a delayed timer; the 'program' run:// judgement claim is untested",
+        "sentence": "No test calls checks with garbage arguments (empty/undefined script path, missing tools.node, tools.files)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "const n = tools.node && tools.node.node;\n      if (!n || !n.base || !(n.run || n.root)) return false;"
+      },
+      {
+        "sentence": "Environment.json written when missing and the apps turning on (spirit.app.active, verb waits, 15 s) are not tested nor accurately documented (only face-only app skipping)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "fs.writeFileSync(env, JSON.stringify({ PORT: Number(new URL(n.base).port) }))"
+      },
+      {
+        "sentence": "The 200 ms timer, start mark and fetch caller exclusions (spirit/script.js, spirit/client/script.js) are claimed but not tested; the test uses setInterval only and a timer-leak boundary is not exercised",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "setInterval(function () {}, 60000);"
+      },
+      {
+        "sentence": "Test is sloppy: bodies swallow exceptions to null and the 'only there' checks rely on a single node; failing/skipped runs fall into false; the wire test for sockets and streams isn't asserted against others",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "try { v = (await k.body()) === true; } catch (e) { v = null; }"
       },
       {
-        "sentence": "Doc claims fetch is judged by caller (not spirit/script.js or client) and stream turn later; only one allowed-caller case tested, no test of spirit/client caller or socket-after-fetch",
+        "sentence": "Doc describes the 'tools.before' hook and tools.nodeCopy, the parallelism by availableParallelism; before hook only exercised by test but undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "every socket connect and every fetch whose caller is neither `spirit/script.js` nor `spirit/client/script.js`"
+        "quote": "if (typeof tools.before === 'function') await tools.before(E.run);"
       },
       {
-        "sentence": "Doc mentions the 'old -node runner' and the runner 'node the old -node runner of spirit/test/ [<script> ...]' which no longer exists; stale",
+        "sentence": "Doc claims 'a script of several judged under another's name' is tested; no test plants a failing script among several to verify the per-script attribution beyond the shared-state hack",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "node the old -node runner of spirit/test/ [<script> ...]"
+        "confidence": 0.3,
+        "quote": "a script of several judged under another's name"
       }
     ]
   }

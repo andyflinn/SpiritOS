@@ -873,119 +873,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b6d7fd003d55738c6219d372c12bd3cf6a6946be5102966dbe15355f6f900a42",
+    "hash": "9be8ae01a3d142a6d9d88fef312516e44cfbe6c29b43c659e9eb8a87b43ed142",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797448995241,
-      "executionTime": 34167,
-      "tokensIn": 17766,
-      "tokensOut": 1929
+      "startTime": 1797718154437,
+      "executionTime": 34393,
+      "tokensIn": 18780,
+      "tokensOut": 2063
     },
     "gaps": [
       {
-        "sentence": "The delete refusal path (delSaid message 'not deleted' or the node's words) is undocumented and never provoked by a test (the delete stand-in always resolves ok)",
+        "sentence": "There is no test with garbage arguments: create with no options, a missing container, a non-string owner or label, or a non-function gone. The doc does not mention the defaulting of owner to 'node' and label to ''.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "delSaid.textContent = (e && (e.message || e.refusal)) || 'not deleted';"
-      },
-      {
-        "sentence": "Doc claims 'a branch and a verb are one path'; the script does no joining, it only passes picker.value. The test only sets picker.value to a dotted string, so the claim is not verified against the script (the picker does the joining)",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "var ask = { owner: bundle.owner, label: bundle.label, path: picker.value };"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments (null options, missing container, non-string owner/label, non-function gone); the defaults (owner 'node', label '') are undocumented and untested",
-        "severity": 0.6,
         "confidence": 0.6,
         "quote": "var bundle = { owner: String(o.owner || 'node'), label: String(o.label || '') };"
       },
       {
-        "sentence": "Undocumented default: a missing owner becomes 'node', so a bundle with no owner is treated as the node's and gets an edit form; the doc does not mention it",
+        "sentence": "An add failure path of 'not added' and a delete failure path of 'not deleted' are never provoked. Only a refusal with a message is tested, and no test checks the Delete failure message.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "String(o.owner || 'node')"
+        "quote": "say((e && (e.message || e.refusal)) || 'not added')"
       },
       {
-        "sentence": "Dead code: the 'o.gone' / destroy path for non-node bundles is only partly tested; destroy of a non-node bundle (read-only view) is never tested, and the offBundle unsubscribe is never verified",
+        "sentence": "The delete refusal path and the delSaid note are untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "delSaid.textContent = (e && (e.message || e.refusal)) || 'not deleted';"
+      },
+      {
+        "sentence": "The doc says destroy lets the picker and the list go. For a bundle that is not the node's, destroy only releases the entry list (`shown.destroy`) and no test destroys that variant.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "return { destroy: function () { if (typeof offBundle === 'function') offBundle(); shown.destroy(); } };"
       },
       {
-        "sentence": "The doc says destroy lets the picker and the list go, but the script's destroy never destroys the two rowForms or the arming button, and the test does not check they are released, nor that the subscriptions (off, offBundle) are let go",
+        "sentence": "The destroy of the node-owned detail does not destroy the two rowForms or the arming button, and does not unwatch anything. The tests only check that the picker and list were destroyed and that the container is empty. The stand-in watches return no-op unsubscribers, so unsubscription is never verified.",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "picker.destroy(); entries.destroy(); } };"
+        "quote": "if (typeof off === 'function') off(); if (typeof offBundle === 'function') offBundle(); picker.destroy(); entries.destroy();"
       },
       {
-        "sentence": "The fallback message 'not added' and the 'added' confirmation reset are undocumented and untested for the case of an error with no message; the refusal test only covers an Error with a message",
+        "sentence": "The delete confirmation in the test calls del.o.run directly. It never exercises the real arming (second press) behavior, and the 'second press' claim is untested. The stand-in armingButton only records the options.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "await del.o.run(); await settle();"
+      },
+      {
+        "sentence": "The doc does not document the 'added' feedback timing, or that the add and delete notes are cleared. The empty-string reset, the 'fill' class, the entry-editor-add and entry-editor-delete classes and the overflow style are all undocumented and untested.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "say((e && (e.message || e.refusal)) || 'not added')"
+        "quote": "form.root.className += ' entry-editor-add';"
       },
       {
-        "sentence": "The armingButton's 'second press' behaviour is not tested: the test calls del.o.run directly, and the arming label 'Delete' and the run clearing the note are unverified",
+        "sentence": "The doc states that the add asks spirit.bundle.entry.add and that its parts are loaded. The script also eagerly loads the bundle and bundle entry scripts, and awaits readyPromise, none of which is documented in the requirements list. The test's required-list check only covers 4 parts.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "label: 'Delete', run: function () {"
+        "quote": "window.spirit.requireScript('spirit/bundle/script.js'), window.spirit.requireScript('spirit/bundle/entry/script.js'), Promise.resolve(window.spirit.readyPromise)"
       },
       {
-        "sentence": "The gone callback guard (only when o.gone is a function) and the watch unsubscribe are undocumented; the test stand-ins return a no-op unsubscribe so release is never verified",
+        "sentence": "The test titled 'a branch and a verb chosen are sent as one path' only sets a picker.value string. It checks neither the picker's verb dropdown nor the joining logic, which lives in the picker. That test is sloppy and the doc claim is unverified in this script.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "BUNDLES.watch(function (k, v) {"
+        "quote": "picker.value = 'spirit.app.desk.read';"
       },
       {
-        "sentence": "The 'added' watcher is lax: it matches only while waiting is set and the key matches, and the test fires it directly. A stream row for another entry, or one arriving with no pending add, is not tested, and the key format (owner\\nlabel\\npath) is undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "waiting = key + '\\n' + ask.path;"
-      },
-      {
-        "sentence": "Doc requirement 'loads what it uses itself' lists four parts but the script also requires spirit/bundle/script.js and spirit/bundle/entry/script.js; the doc omits them",
+        "sentence": "The create-destroy race is undocumented and untested: destroy before the parts resolve prevents mounting. The 'gone' flag path has no test.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "keepAnswer('spirit/bundle/script.js'), keepAnswer('spirit/bundle/entry/script.js')"
+        "quote": "parts.then(function () { if (!gone) mounted = mount(container, options || {}); });"
       },
       {
-        "sentence": "Doc says 'A number anywhere in what it asks' must be tried to break, but no test checks for numbers in the asks; only key lists are checked",
+        "sentence": "The doc does not mention that the detail removes the 'added' waiting state on a failed add. The behavior where only a stream entry matching the awaited key says 'added' is untested for non-matching keys.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (String(k) === waiting) { waiting = ''; say('added'); }"
+      },
+      {
+        "sentence": "The doc claims the detail 'closes nothing on the answer'. The test only checks that closed===0 against a stand-in, not a real delete refusal. The gone callback is also optional: without it, no bundle watch is made, and this is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var offBundle = BUNDLES && typeof o.gone === 'function' ? BUNDLES.watch("
+      },
+      {
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file, and the doc does not mention them. This is a mismatch between the facts and the test file.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says 'no number names a bundle' and the test must try to break 'a number anywhere in what it asks'. No test passes numeric owner or label, and the exact-keys check covers only the add and delete calls.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "A number anywhere in what it asks."
       },
       {
-        "sentence": "The tests rely on stand-ins for every part, so the real integration is never verified (real rowForm press, real picker value); the sloppy stubbing is not documented",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const STANDS = {"
+        "sentence": "The code uses the global `spirit` in addEntry and the Delete handler, rather than window.spirit. The stand-in test sets both, so this inconsistency is hidden.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/bundle/entry/script.js'); })"
       },
       {
-        "sentence": "The doc says the test checks no add with 'anything but owner, label and path', but the 'a branch and a verb' test is labelled as a path-join test while only verifying passthrough; the title overstates what is tested",
+        "sentence": "The doc test requirement 'a destroy that leaves its parts' is only partly met. The test of destroy for a read-only bundle, and of the Delete forms, is missing. The list refresh after add is tested only with stand-ins.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "a branch and a verb chosen are sent as one path, the branch, a dot and the verb"
-      },
-      {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no temp folder', 'no process') that are not in the test file and not in the doc: a mismatch between facts and test file",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The doc does not mention the 'fill' class additions, the job-manifest-note status divs, or the Delete row class names, which are reachable behaviour",
-        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "entries.className += ' fill';"
-      },
-      {
-        "sentence": "The doc says 'It closes nothing on the answer', but the script's hidden early module-level requireScript of the bundle scripts is undocumented, and the facts show many requires that the doc doesn't cover",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "['spirit/bundle/script.js', 'spirit/bundle/entry/script.js'].forEach"
+        "quote": "made.destroy();"
       }
     ]
   }

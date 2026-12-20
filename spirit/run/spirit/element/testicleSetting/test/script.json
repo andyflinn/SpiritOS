@@ -683,89 +683,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "587b127a0ed4a4a0b6779162779d5ff14af46442ef4cfd443aaa1ed4af882fe4",
+    "hash": "fc5d7638abd95362e828b27180f6e8d902a37f828f5fb597e10bb4bccd8a1011",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797451823895,
-      "executionTime": 30342,
-      "tokensIn": 12204,
-      "tokensOut": 1395
+      "startTime": 1797720422957,
+      "executionTime": 28676,
+      "tokensIn": 12616,
+      "tokensOut": 1372
     },
     "gaps": [
       {
-        "sentence": "The doc says there is ONE switch (interactive|auto), but the script builds a second switch, scriptJson, in .testicle-config-json. It is neither documented nor tested.",
+        "sentence": "The script has a second switch, scriptJson (written test/script.json files), that the doc never mentions: it says 'One switch'",
         "severity": 0.7,
         "confidence": 0.9,
-        "quote": "toggleJson = ANSWER['spirit/element/search/app/rowFormToggle/script.js'].create(container.querySelector('.testicle-config-json')"
+        "quote": "toggleJson = window.spirit.requireScript('spirit/element/search/app/rowFormToggle/script.js').create(container.querySelector('.testicle-config-json')"
       },
       {
-        "sentence": "The scriptJson preference (jsonWords text, press sends scriptJson) is not in the doc, and no test presses or checks it.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "function jsonWords(on) { return on ? 'scriptJson on: test/script.json files are written' : 'scriptJson off: no test/script.json is written'; }"
+        "sentence": "The scriptJson toggle, its words and its press are not tested at all",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "preferences({ preferences: { scriptJson: !shownJson } })"
       },
       {
-        "sentence": "The doc admits the refusal path is not judged. No test covers the error message said below the form, nor a node with no testicle, though the script has several such handlers.",
+        "sentence": "The doc says the refusal is said below the form, but this is explicitly untested for press and for load. Error paths are never provoked",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "said.textContent = String((e && e.message) || e || 'preferences failed');"
+        "quote": "Not judged by it yet: a refusal said below the form."
       },
       {
-        "sentence": "The facts list two red tests: the switch-at-start test and the press test. The doc states them as verified behaviour and does not mention that they fail.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "its switch shows the node's preference, interactive at the start"
-      },
-      {
-        "sentence": "The doc says the panel loads testicle's api.js and data.js. The script requires spirit/app/testicle/script.js and reads its .client rows through keptRows. The doc's file names are stale.",
-        "severity": 0.4,
+        "sentence": "The doc says the panel loads testicle's api.js and then data.js, but the script loads 'spirit/app/testicle/script.js' and uses keptRows(...).client; the doc is outdated about its parts",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "testicle's `api.js`,\n  then testicle's cache manager (`data.js`)"
       },
       {
-        "sentence": "No test passes garbage arguments to create (null container, a missing container, a non-element). The script dereferences container.innerHTML unguarded.",
-        "severity": 0.4,
+        "sentence": "The doc claims that a node without testicle refuses the interface and is handled; no test covers this",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "container.innerHTML = '<div class=\"testicle-config\""
+        "quote": "A node with no testicle refuses the interface: the panel says so below its form"
       },
       {
-        "sentence": "The doc says a press sends testicle.preferences({ interactive }). The script sends { preferences: { interactive: !shown } }, so the described call shape is wrong.",
+        "sentence": "Facts list tests that are not in the test file (run folder, temp folder, process, no fixed timer); doc does not mention them, and the file contains none of them",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "There is no test of garbage arguments to create (null container, non-boolean preferences)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function create(container) {"
+      },
+      {
+        "sentence": "The doc says a press sends testicle.preferences({ interactive }), but the script sends { preferences: { interactive: !shown } }",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "preferences({ preferences: { interactive: !shown } })"
       },
       {
-        "sentence": "The facts list tests that are not in the test file (it leaves nothing new in the run folder, it leaves no temp folder behind, it leaves no process behind). The test file and the facts do not match, and the doc does not mention these tests.",
+        "sentence": "The test file only checks that the title matches and that 'interactive' appears; weak regexes (/interactive/ also matches the scriptJson words) give sloppy checks, undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "quote": "return /interactive/.test(String(t));"
       },
       {
-        "sentence": "The doc claims destroy() stops its watch. No test checks that the watch is released or that a late preferences stream is ignored after destroy; the test only checks that the container is empty.",
-        "severity": 0.4,
+        "sentence": "Redundant and dead code: the duplicated requireScript at the top, the unused parts.catch, and the nested IIFE are not marked for removal",
+        "severity": 0.3,
         "confidence": 0.5,
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/app/rowFormToggle/script.js');"
+      },
+      {
+        "sentence": "The test file claims the switch moves only when the stream brings the change; the test only checks text contains 'auto', so it does not prove the toggle is not set optimistically",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (!!node && !!shown) || false;"
+      },
+      {
+        "sentence": "The draw guard that ignores a non-boolean interactive, and the guarded press when shown is not a boolean, are behaviours that are not documented or tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (gone || !toggle || !p || typeof p.interactive !== 'boolean') return;"
+      },
+      {
+        "sentence": "The doc says destroy stops its watch, but no test verifies the release in this file. The destroy test only checks innerHTML",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "if (typeof release === 'function') release();"
       },
       {
-        "sentence": "The doc says the switch moves only when the stream brings the change back. The test only checks for the text 'auto' after a press, so it does not tell a stream-driven change from an optimistic one.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "return /auto/.test(String(t)); }); }, H.WAIT);"
-      },
-      {
-        "sentence": "The script has redundant, duplicated loading code: the module-level KEPT_BRANCHES and a second keepAnswer path for the same requires. The doc does not mark it for removal. The 'parts' promise also requires the testicle script twice.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/app/rowFormToggle/script.js');"
-      },
-      {
-        "sentence": "The doc and the facts say it requires many modules (the facts list, e.g., job and type requirements). The facts list requires the script does not make, so the facts or the doc are inaccurate about its dependencies.",
+        "sentence": "The doc says 'asked of testicle.preferences once and kept', but the script also calls P.keep with the answer; this is untested",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "\"requires\": ["
+        "quote": "P.keep(p && p.preferences)"
       }
     ]
   }

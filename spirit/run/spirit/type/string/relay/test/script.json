@@ -603,89 +603,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "6fbd7a0e37fb65e8827ea6eecb3e1cec7f550df41f165042fc1cced5c02513f0",
+    "hash": "d417ccff0986c3b6c7a56925fcd01f7646b3c233a861c1b524159d55c2b45f1f",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797546781570,
-      "executionTime": 29355,
-      "tokensIn": 8853,
-      "tokensOut": 1428
+      "startTime": 1797722727252,
+      "executionTime": 28337,
+      "tokensIn": 8985,
+      "tokensOut": 1227
     },
     "gaps": [
       {
-        "sentence": "The doc does not describe defaultValue, which returns URL.defaultValue() or '' when URL is not loaded. No test in the relay test file calls it directly, and the doc says nothing about it.",
-        "severity": 0.6,
+        "sentence": "defaultValue is exposed and delegates to URL.defaultValue(), returning '' when URL isn't loaded; no test calls it directly and the doc doesn't describe what it returns",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "defaultValue: function () { var U = typeOf('URL'); return U ? U.defaultValue() : ''; }"
       },
       {
-        "sentence": "ruleDescription is exposed but the relay test never calls it. The doc gives no text for it and defers to a general test.",
-        "severity": 0.5,
+        "sentence": "Doc doesn't mention that isValid throws (rather than returning false) when IDNew or URL types are not yet loaded; the not-loaded error path is never provoked by a test",
+        "severity": 0.6,
         "confidence": 0.6,
+        "quote": "if (!I || !U) no('a relay needs spirit.type.string.IDNew and spirit.type.string.URL, not loaded yet');"
+      },
+      {
+        "sentence": "ruleDescription is exposed with a specific text, neither documented nor tested in the relay test (only a general typeRules test); doc only points to the typeRules file",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "ruleDescription: function () { return 'a relay: its ID, or its http or https address'; }"
       },
       {
-        "sentence": "isValid throws if IDNew or URL are not loaded yet. This error path is undocumented and no test provokes it.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "no('a relay needs spirit.type.string.IDNew and spirit.type.string.URL, not loaded yet')"
-      },
-      {
-        "sentence": "The doc does not say that isValid throws instead of returning false. It also does not say that it depends on the IDNew and URL types, which load asynchronously.",
+        "sentence": "Async loading of dependencies (keep/requireScript promise handling, swallowed rejections) is undocumented and untested",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "no('a relay is its ID or its http or https address');"
+        "quote": "asked.then(function (m) { loaded[name] = m; }, function () {  })"
       },
       {
-        "sentence": "The test only passes 4 invalid values: \"\", \"example.com\", \"goal/G48\" and 5. It never passes null, undefined, objects, arrays or booleans. The doc does not mention this. The null and undefined cases are only covered by a general test.",
-        "severity": 0.5,
+        "sentence": "Garbage arguments are poorly tested: only 5 is passed; null, undefined, objects, arrays, booleans are not tested in this test (null/undefined only in a general test), and the doc doesn't say so",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "[\"\", \"example.com\", \"goal/G48\", 5].every(throws)"
       },
       {
-        "sentence": "The throw test only checks that an Error was thrown, not its message. It also does not distinguish a missing-dependency throw from an invalid-value throw. A throw caused by IDNew or URL not being loaded would pass the test.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
-      },
-      {
-        "sentence": "The positive test checks only one http-style URL: https. A plain http address, which the spec claims is valid, is untested. A swallowed URL error is also not tested.",
+        "sentence": "Sloppy test: the 'throws' helper only checks that an Error is thrown, not its message; and the valid test uses a single ID and a single URL, no http:// or other cases; the doc does not mention this",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "[fresh, \"https://example.com/a\"].every"
+        "quote": "return e instanceof Error; } };"
       },
       {
-        "sentence": "The loaded-state async handling is untested and undocumented. It covers keep() with a promise, silent swallowing of a rejected load, and the case of a missing S0 or requireScript.",
+        "sentence": "Doc never says isValid never returns false: it returns true or throws; the throw behavior is only listed as a test",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "asked.then(function (m) { loaded[name] = m; }, function () {  })"
+        "quote": "no('a relay is its ID or its http or https address');"
       },
       {
-        "sentence": "The doc lists only 3 of the 7 tests facts shows for this script, namely the general ones: leaves nothing in the run folder, no fixed timer sleeps, no temp folder, no process left behind. The facts list those tests, so they are undocumented here.",
+        "sentence": "The positive test depends on spirit/relayAuth generateIdentity to make a key; failure makes the test false and the dependency is undocumented; the claim 'key made just now' is assumed to be an IDNew",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "It exists and loads; isValid answers true for a key made just now"
+        "quote": "spirit.requireScript('spirit/relayAuth/script.js').generateIdentity('zz-type-test').publicKey"
       },
       {
-        "sentence": "The doc claims the positive test uses a key made just now, but the test builds it through relayAuth.generateIdentity, a dependency the doc does not name. The test also fails silently if that is unavailable.",
+        "sentence": "Doc claims 'http or https' but no test checks that other schemes (ftp://) are rejected or that http (non-s) is accepted; the claim is unverified",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "its ID, or its http or https address"
+      },
+      {
+        "sentence": "Doc lists only 3 tests while facts list further per-script tests (leaves nothing in run folder, no temp folder, no process, no sleep timer) not in the test file or doc; mismatch between facts and test",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "generateIdentity('zz-type-test').publicKey"
+        "confidence": 0.4,
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The facts' requires list names many modules the script does not load itself, such as error, fs/coreFiles, grant and server. The script itself requires only script.js, IDNew and URL, so the doc and facts disagree about its dependencies. The doc lists none of them.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "keep('IDNew', S0.requireScript('spirit/type/string/IDNew/script.js'));"
-      },
-      {
-        "sentence": "The test file declares fs-based and path-based constants and an unused `fresh` precondition. Test 3 depends on test 1 and test 2 having run, so ordering is fragile and undocumented.",
+        "sentence": "Doc says the test file is './script.js' while the test lives in a test folder path; reference is vague, and the doc cites typeRules test not listed in facts general tests by that name",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "if (!T || !fresh) return false;"
+        "confidence": 0.2,
+        "quote": "Its test: `./script.js`."
       }
     ]
   }

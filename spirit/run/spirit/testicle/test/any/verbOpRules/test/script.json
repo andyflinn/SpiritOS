@@ -550,101 +550,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "098967df16e8e41f45d488c50fb25b0b5116fc64788db6165301338f43ec8697",
+    "hash": "710aee58b403fa9684f584305a8f537e1bc7e20f6cee94503d88832f9c5fa483",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797660788545,
-      "executionTime": 40945,
-      "tokensIn": 12394,
-      "tokensOut": 2875
+      "startTime": 1797721646346,
+      "executionTime": 41525,
+      "tokensIn": 12328,
+      "tokensOut": 2991
     },
     "gaps": [
       {
-        "sentence": "The doc never mentions the test that no git is started and that files come from tools.files. That test is slow and swallows every error, so it is sloppy and the sloppiness is undocumented.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "it starts no git for the tree: it reads the files it is handed in tools.files"
-      },
-      {
-        "sentence": "The script skips test-folder files (underTest) and vendored folders, and only looks under spirit/. The doc does not say so and no test exercises it.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "!/^spirit\\/.*\\.json$/.test(f) || underTest(f) || VENDORED_FOLDERS.holds(f)"
-      },
-      {
-        "sentence": "The doc says a tree with no verb file is red. The script returns null from the files callback, and no test plants an empty tree to check this.",
+        "sentence": "The spec says a tree with no verb file is red, but no test plants an empty tree. The script returns null from the files function, and the test harness's `over` only turns that into red in the mock. Nothing checks the real outcome.",
         "severity": 0.6,
-        "confidence": 0.5,
+        "confidence": 0.6,
         "quote": "return all().size ? Array.from(all().keys()) : null;"
       },
       {
-        "sentence": "No test passes garbage arguments to checks (undefined, null, a non-string, a missing path, malformed or non-object JSON in a verb file). The doc does not mention this gap.",
+        "sentence": "The script skips vendored files and files under test. It also only considers `spirit/*.json` files. None of this is in the spec, and no test plants a vendored or under-test verb file to check it.",
         "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "if (!/^spirit\\/.*\\.json$/.test(f) || underTest(f) || isVendored(f)) return;"
+      },
+      {
+        "sentence": "The script strips a `spirit/run/` prefix from the path and treats a verb file with unparseable JSON or no `request` as not judged. The spec mentions neither, and no test provokes either case.",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "const rel = String(scriptPath || '').replace(/^spirit\\/run\\//, '');"
       },
       {
-        "sentence": "The exported `forbids` is an empty array and `appliesTo` ignores its argument and always returns true. The `forbids` array is effectively dead code, and the doc does not mark it for removal or explain it.",
-        "severity": 0.3,
+        "sentence": "No test calls checks or the rule with garbage arguments, such as undefined, a non-string, a malformed verb JSON, or a request that is not an object. The script silently swallows parse errors.",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "const FORBIDS_NAMES = [];"
-      },
-      {
-        "sentence": "The facts list unique tests that are not in the test file (leaves nothing new in the run folder, no temp folder, no process left behind, no fixed-timer sleep). The doc does not account for the mismatch.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The doc claims each offender is red under its branch's script. The tests only check an aggregate verdict, never several offenders or the per-script attribution.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "each offender red under its branch's script"
-      },
-      {
-        "sentence": "The doc says the test must try an argument merely beginning with op. Only an `options` field in one verb file covers that, and nothing tests optional spellings such as `op?`.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "an argument merely beginning with op taken for it"
-      },
-      {
-        "sentence": "The tree tests depend on order: the last-planted breaks/table.json is rewritten mid-suite, and a plant in one test affects the next. The doc does not mention this fragile shared state.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "plant('spirit/zz/breaks/table.json', '{ \"request\": { \"id\": \"x?\" } }\\n');"
-      },
-      {
-        "sentence": "The facts report no exposed functions, yet the script exports appliesTo and checks. The export test only checks types, not behaviour. appliesTo always returning true is not documented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function appliesTo(scriptPath) { return true; }"
-      },
-      {
-        "sentence": "The doc says nothing about the get-and-set title (check) that the test refers to, or about how the rule relates to other rules. The SETS test asserts null for titles this script never emits, so it is weak.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "none of its verbs gets and sets in one: a read verb and a set verb are two"
-      },
-      {
-        "sentence": "The doc does not say that a verb file with an unparseable or non-object request is silently ignored, which means the rule passes on garbage verb files. No test covers this.",
-        "severity": 0.4,
-        "confidence": 0.4,
         "quote": "try { held = JSON.parse(fs.readFileSync(path.join(RUN, rel), 'utf8')); } catch (e) { return null; }"
       },
       {
-        "sentence": "The doc does not cover the stripping of the `spirit/run/` prefix from the given script path, which is reachable through checks and untested.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "replace(/^spirit\\/run\\//, '')"
+        "sentence": "The export test only checks the types of `appliesTo` and `forbids`. It never checks that appliesTo returns true or that forbids is empty. Both are undocumented in the spec, and `appliesTo` ignores its parameter, so it is effectively dead code.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "function appliesTo(scriptPath) { return true; }"
       },
       {
-        "sentence": "The check severity (0.4) and the quick limit of the checks the script emits are not documented or tested.",
-        "severity": 0.1,
-        "confidence": 0.2,
-        "quote": "0.4, function () { return !mine.some(takesOp); }, test.limit.quick"
+        "sentence": "The git test is sloppy. It runs only two scripts and slices each list to 3 files. It swallows every error and asserts only that git was not called and the tree was listed. It never checks the verdicts, and this is not documented.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "for (const f of l.slice(0, 3)) await judgeOne(f); ... try { RULE.checks(one, tools); } catch (e) {  }"
+      },
+      {
+        "sentence": "The 'told nothing' test cannot tell a correct null apart from a harness failure. `verdict` returns null both when no test title is registered and when the body throws, so a crash would pass.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { return (await one.body()) === true; } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The spec says an argument merely beginning with op must not be taken for op. Only the `options` field in the keeps fixture covers this, and no test is named for it. Other near-miss names such as `opt` or `operation`, nested ops, and `op` in the reply are untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "plant('spirit/zz/keeps/add.json', '{ \"request\": { \"id\": \"x\", \"options\": \"x\" } }\\n');"
+      },
+      {
+        "sentence": "The test uses a mock `over` that ignores severity and the limit. Its judge swallows exceptions as false. The real reporter is never exercised, so the red/green tests prove only the mock's semantics.",
+        "severity": 0.35,
+        "confidence": 0.35,
+        "quote": "over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () {"
+      },
+      {
+        "sentence": "The optional-argument test depends on the titles of another rule module (get-and-set). It asserts null for them, which couples this suite to another module's titles. The spec cites Andy's statement but not this dependency.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "const oneTitle = 'none of its verbs gets and sets in one: a read verb and a set verb are two';"
+      },
+      {
+        "sentence": "The spec says each offender is red under its branch's script. The tree test only checks the overall verdict and never which branch script is reported red.",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "return (await verdict('', TREE)) === false;"
+      },
+      {
+        "sentence": "The `forbids` export is an always-empty array and `own` is false. The spec lists them as exports but does not say they are placeholders, and no dead-code or removal note exists.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const FORBIDS_NAMES = [];"
+      },
+      {
+        "sentence": "The facts list tests the test file does not contain, such as 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer'. These are general tests, and the spec does not mention them. The facts title for the get-and-set test is also truncated.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "\"title\": \"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "The test mutates the shared planted `breaks/table.json` state between tests. The tree-green test depends on earlier tests having planted it, so it is order-dependent and undocumented.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "plant('spirit/zz/breaks/table.json', '{ \"request\": { \"id\": \"x?\" } }\\n');"
       }
     ]
   }

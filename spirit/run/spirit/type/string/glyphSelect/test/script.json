@@ -650,77 +650,65 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "02bfb8b2f464c6b577719195ce978197e8bf1e3a8c4b53647310a73556a3d7cb",
+    "hash": "25e852fc9d966bd3a14ff85c3cbab05de657d77a9fce11764576f589d5603474",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797546465100,
-      "executionTime": 33395,
-      "tokensIn": 9609,
-      "tokensOut": 1989
+      "startTime": 1797722614229,
+      "executionTime": 24274,
+      "tokensIn": 9760,
+      "tokensOut": 1018
     },
     "gaps": [
       {
-        "sentence": "ruleDescription is exposed and reachable but no test in this suite calls it, and the doc does not state what it answers. It returns 'empty for the default, else ...' and falls back to 'a glyph'.",
+        "sentence": "ruleDescription is exposed in the script but no test in the suite calls it; only general typeRules tests check it, and the doc does not say so for this script",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "ruleDescription: function () { var D = baseType(); return 'empty for the default, else ' + (D ? D.ruleDescription() : 'a glyph'); }"
       },
       {
-        "sentence": "The branch where spirit.type.string.glyph is not yet loaded makes isValid throw 'not loaded yet'. No test provokes it and the doc does not mention it.",
+        "sentence": "The not-loaded-yet branch of isValid (baseType() null, throws 'a glyph select needs spirit.type.string.glyph') is never provoked by any test and is not documented",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "if (!D) no('a glyph select needs spirit.type.string.glyph, not loaded yet');"
       },
       {
-        "sentence": "The asynchronous loading of the base type (a promise from requireScript, with the rejection silently swallowed) is reachable and untested. The doc does not mention it, and it hides load failures.",
+        "sentence": "The doc does not mention the asynchronous loading of glyph (requireScript may return a promise) or the fallback behavior while it is not loaded; this reachable behavior is undocumented and untested",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "asked.then(function (m) { DESC = m; }, function () {  }); else DESC = asked;"
+        "quote": "if (asked && typeof asked.then === 'function') asked.then(function (m) { DESC = m; }, function () {  }); else DESC = asked;"
       },
       {
-        "sentence": "Garbage-argument testing is thin. Only 5 and null are tried. undefined, booleans, objects, arrays and numbers are not tried, and the doc does not admit this.",
-        "severity": 0.5,
+        "sentence": "The doc does not document ruleDescription's output (the 'empty for the default, else ...' text and its 'a glyph' fallback) nor that it is exposed",
+        "severity": 0.4,
         "confidence": 0.5,
+        "quote": "What it is\n\nAn object of static functions; what every type file holds"
+      },
+      {
+        "sentence": "The doc claims isValid throws 'as glyph does', but the test never compares to glyph's own results; it uses hard-coded values, and it is not documented as sloppy. Only one garbage-argument list; undefined, objects, arrays, booleans are never tried",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "[' ', 'ab', '🛌🛌', '👨🏻‍👩🏻‍👧🏻‍👦🏻', 5, null].every(throws)"
       },
       {
-        "sentence": "The throw test is sloppy. The `throws` helper accepts any Error without checking its source or message, so the throws could come from the 'not loaded' branch instead of glyph's own validation. The doc does not say so.",
+        "sentence": "The throws helper accepts any Error, so a throw from the glyph-not-loaded path or any other cause passes; the test does not check the error cause or message, and this is not documented",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "try { T.isValid(v); return false; } catch (e) { return e instanceof Error; }"
       },
       {
-        "sentence": "The doc says the throwing inputs behave 'as glyph does', but the test never compares against spirit.type.string.glyph. It only lists fixed inputs, so the equivalence claim is unverified here.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "5 and\nnull, as glyph does"
-      },
-      {
-        "sentence": "The doc describes ruleDescription, defaultValue and isValid only by reference to the general typeRules test. There is no per-function documentation of the exposed functions, and ruleDescription is not named.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "what every type file holds and keeps (defaultValue, isValid, ruleDescription)"
-      },
-      {
-        "sentence": "The doc does not describe the 'delegation' behaviour, namely that every non-empty value is passed to glyph.isValid and its result is returned. Nothing verifies that the delegated result is the boolean glyph returns, and non-throwing false results are never tested.",
+        "sentence": "The doc does not list the tests in facts such as 'it leaves nothing new in the run folder', 'no process behind', 'no temp folder', 'no fixed timer', which are run for this script",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "return D.isValid(v);"
+        "quote": "## What its test judges"
       },
       {
-        "sentence": "The doc says the test is `./script.js`, but the real test lives in a test folder (test/script.js). The doc also omits the general tests that touch this script: no temp, no process, no leftovers in the run folder, no sleeps.",
+        "sentence": "The doc does not say the script defers its dependency, so the 'exists and loads' test does not confirm glyph availability; also the doc claim that defaultValue is '' and ruleDescription is judged elsewhere is unverified locally",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "Its test: `./script.js`."
-      },
-      {
-        "sentence": "The facts 'requires' list names many modules the script never requires, such as grant and server. The facts disagree with the script, and the doc does not say what the script requires beyond glyph.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "\"spirit/grant/client/script.js\","
+        "confidence": 0.2,
+        "quote": "is judged by `spirit/testicle/test/any/typeRules/script.js`"
       }
     ]
   }

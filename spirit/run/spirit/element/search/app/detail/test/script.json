@@ -784,113 +784,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "2d3bade12c6e47257ec97805e90571fb8c5919780f2f0ed962bddc41597f0cb6",
+    "hash": "8b4d9813774d88117ce9d0ac43519a80980c9cbb83179c4e73c4dbc3534eaee1",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797448503658,
-      "executionTime": 33320,
-      "tokensIn": 18003,
-      "tokensOut": 1967
+      "startTime": 1797717740693,
+      "executionTime": 32204,
+      "tokensIn": 19022,
+      "tokensOut": 1603
     },
     "gaps": [
       {
-        "sentence": "The doc claims panel mode includes Home shell and Face shell rows (rowFormSetShell); the script mounts no such rows, only icon, label, active, debug and run",
+        "sentence": "Doc says the panel includes Home shell and Face shell rows (rowFormSetShell); the script creates no such rows, only icon, label, active, debug and task",
         "severity": 0.7,
-        "confidence": 0.9,
+        "confidence": 0.8,
         "quote": "the Home shell and Face shell rows (rowFormSetShell)"
       },
       {
-        "sentence": "The doc says the task row appears when `<name>.json` says node.run: true; the script instead reads manifest.json and checks runArguments, and falls back to a plain task for everything else",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "an app whose `<name>.json` says `node.run: true` shows its task row"
-      },
-      {
-        "sentence": "The doc never mentions the runArguments branch, in which the app's face element is drawn with fields instead of the plain task row. Two tests of that branch are red in the facts, and the doc does not note that",
+        "sentence": "Doc does not mention the runArguments path: when the manifest says runArguments, the app's own face element is mounted instead of the task row, with id and app options",
         "severity": 0.7,
         "confidence": 0.8,
         "quote": "if (!m || m.runArguments !== true) { plain(); return null; }"
       },
       {
-        "sentence": "Two tests are red (the face-drawn element test and the field-type face test) and the doc does not mention it. Both tests are undocumented",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "in the panel, the field of an argument whose type names a face is drawn by that element, and one that names none is a plain input"
-      },
-      {
-        "sentence": "The script has no test or doc for the empty/garbage argument branches. create without opts.row returns a stub, and no test passes a missing row, null opts or a non-string key",
+        "sentence": "No test passes garbage arguments (null host, no opts, no row, row without key); the guard branch is untested and undocumented",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.8,
         "quote": "if (!opts || !opts.row) return { destroy: function () { host.innerHTML = ''; } };"
       },
       {
-        "sentence": "The doc says the installer button is for `spirit/app/<name>/<name>.js`; the script passes slashedPath(key), a different path form, and the test never checks the installer button",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "{ path: window.spirit.slashedPath(key) }"
+        "sentence": "Doc says the Run row depends on `<name>.json` saying node.run: true and the job starts spirit/app/<name>/<name>.js; the script reads manifest.json runArguments and the tests use cgi/script.js and verbs",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "an app whose `<name>.json` says `node.run: true` shows its task row"
       },
       {
-        "sentence": "The doc claims the panel fills its host and scrolls its own body, judged by a test file (search-child-browser.js) that is not in the test file or the facts; no test in this suite verifies fill or overflow",
+        "sentence": "The fallback on load or parse errors (invalid manifest JSON, missing manifest, face load failure) is never provoked by any test",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "try { m = JSON.parse(String(text || '')); } catch (e) { m = null; }"
+      },
+      {
+        "sentence": "The no-row fallback behavior is not documented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (!opts || !opts.row) return"
+      },
+      {
+        "sentence": "The non-panel mode is tested only for label and icon; the installer button, the row cells and the destroy of installer/row are not verified",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "var installer = window.spirit.requireScript('spirit/element/appInstaller/script.js').create(button"
+      },
+      {
+        "sentence": "The doc does not document the tests for runArguments, the field per argument, the face-type element, and the single Run button; the doc stops at the Run row",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "What the task row does past that is its own test's."
+      },
+      {
+        "sentence": "Destroy of the panel is untested; the tests destroy only the non-panel detail, and the race where destroy is called before the manifest loads (the gone flag) is untested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "return { destroy: function () { gone = true; if (task) task.destroy();"
+      },
+      {
+        "sentence": "Doc does not state that the task row is created only after an asynchronous manifest read, nor the fallback to the plain task on any error (swallowed errors)",
         "severity": 0.5,
         "confidence": 0.6,
+        "quote": "}).then(null, plain);"
+      },
+      {
+        "sentence": "The panel's changeAppIcon, changeAppLabel, rowFormAppActive and serverDEBUG sub-rows are not checked by any test; the panel test checks only the label text",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var debug = window.spirit.requireScript('spirit/element/search/app/serverDEBUG/script.js').create(debugBox, { key: key });"
+      },
+      {
+        "sentence": "The doc's claim that the panel fills its host and scrolls its own body is not verified by this test (it is delegated to another module's rules)",
+        "severity": 0.3,
+        "confidence": 0.5,
         "quote": "box.className = 'app-detail fill'; if (box.style) box.style.overflow = 'auto';"
       },
       {
-        "sentence": "The destroy of the panel mode is untested; the panel destroy and the destroy that cancels a pending manifest load (the gone flag) are never exercised. The doc says only destroy empties its host. The test checks only the non-panel destroy",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return { destroy: function () { gone = true; if (task) task.destroy(); icon.destroy(); label.destroy(); active.destroy(); debug.destroy(); host.innerHTML = ''; } };"
-      },
-      {
-        "sentence": "Error paths are swallowed and neither tested nor documented: a failed manifest load or JSON parse, a face require failure falling back to plain, and a rejected keepAnswer",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "try { m = JSON.parse(String(text || '')); } catch (e) { m = null; } ... }).then(null, plain);"
-      },
-      {
-        "sentence": "The test for the panel verifies only the Run button, not the icon, label, active and debug rows that the doc lists as the panel's content. The panel's rowForms (icon, label, active, DEBUG) are not tested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "var debug = ANSWER['spirit/element/search/app/serverDEBUG/script.js'].create(debugBox, { key: key });"
-      },
-      {
-        "sentence": "The doc says an app without node.run shows no Run; the script instead decides by manifest runArguments, and the monitor task decides on its own whether a Run button appears. The script itself checks no node.run at all",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "An app without `node.run` shows no Run."
-      },
-      {
-        "sentence": "The sloppy icon test accepts any svg or img, so it passes whether or not the row icon is shown; the sloppiness is undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "indexOf(ROW.icon) !== -1 || /<svg|<img/.test(await html())"
-      },
-      {
-        "sentence": "The test file contains tests for 'it leaves no temp folder behind' and 'it leaves no process behind', which are present in the facts but not in the test file shown, and the doc does not mention them. The facts and the test file do not match",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The doc says the test plants zzrun whose script does nothing and ends; the test plants two further apps (zzargs, zzplain) with a job that waits 60 s and a custom type and element, none documented. The zzrun script also sets a 200ms timeout",
+        "sentence": "The doc says a test plants only zzrun; the test plants zzargs and zzplain too, with real presses, and the doc says a real app's Run is never pressed",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "Its test plants an app of its own, `zzrun`, whose script does nothing and ends"
+        "quote": "Its test plants an app of its own, `zzrun`"
       },
       {
-        "sentence": "The non-panel mode (the row cells plus the installer) is tested only for label and icon; the installer button, the cell layout and the panel-versus-row distinction are not checked, and the doc does not note that",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "var installer = ANSWER['spirit/element/appInstaller/script.js'].create(button, { path: window.spirit.slashedPath(key) });"
-      },
-      {
-        "sentence": "The doc says the app's script is started by spirit.job.create; the script never calls it. The detail only mounts a task element. The press is judged elsewhere",
+        "sentence": "Doc claims the detail's icon and label are shown, but the label/icon tests are lax: the icon test passes on any svg or img",
         "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "/<svg|<img/.test(await html())"
+      },
+      {
+        "sentence": "Doc names appInstaller for `spirit/app/<name>/<name>.js`, but the script passes spirit.slashedPath(key); the path form is not matched",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "a press asks `spirit.job.create` to start `spirit/app/<name>/<name>.js`"
+        "quote": "{ path: window.spirit.slashedPath(key) }"
+      },
+      {
+        "sentence": "The test titles in facts are truncated and the general tests (leaves nothing in run folder, no process left) are not documented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "it leaves no process behind"
       }
     ]
   }

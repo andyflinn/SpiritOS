@@ -859,107 +859,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "eb96f0e3e0e00feee8436108453295e488fb20e44407fdde7dc5c9081062079d",
+    "hash": "6bf14bce0aab6da937a9f0924461ec7e7e32327f9c87c89cd7df8aedb1fb72a4",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797450859431,
-      "executionTime": 31343,
-      "tokensIn": 12641,
-      "tokensOut": 1679
+      "startTime": 1797719751260,
+      "executionTime": 31047,
+      "tokensIn": 14851,
+      "tokensOut": 1393
     },
     "gaps": [
       {
-        "sentence": "The script exposes `refresh` on the root, but neither the doc nor any test mentions or exercises it, so it is undocumented and untested",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "sentence": "The script exposes root.refresh, which is not mentioned in the doc and never tested",
+        "severity": 0.6,
+        "confidence": 0.7,
         "quote": "root.refresh = function () { if (made && made.refresh) made.refresh(); };"
       },
       {
-        "sentence": "The doc says a test must try to break a pick that hands no id, but no test picks a row without an id or exercises the key fallback. The `key` fallback in pick is untested and undocumented",
-        "severity": 0.5,
+        "sentence": "No test calls create with garbage arguments (null container, non-object options, unknown face); the container is used without a check and would throw",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "root.value = row ? String((row.id || key) || '') : '';"
+        "quote": "container.appendChild(root); return root;"
       },
       {
-        "sentence": "The doc says a test must break a root left behind. The destroy test only checks the container is empty on a dropdown. It never destroys the pane face, never destroys before the async list has loaded (the `gone` flag), and never verifies destroy twice",
+        "sentence": "The mark tests are not documented in the test list; the spec has no test list at all and the 'leaves nothing in run folder / no temp folder / no process behind' tests from facts do not appear in the test file (mismatch between facts and test file)",
         "severity": 0.5,
         "confidence": 0.6,
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The script exposes root.destroy with extra behavior (gone flag, made.destroy, null) that is only partly tested: the test checks only the container is empty, not that the child list is destroyed or that a late list creation is suppressed",
+        "severity": 0.5,
+        "confidence": 0.5,
         "quote": "gone = true;\n      if (made) made.destroy();"
       },
       {
-        "sentence": "No test calls create with garbage arguments (null container, no options, non-object options, invalid face). A null container would throw at appendChild, which is unhandled and undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "create: function (container, options) { var root = createSelector(options); container.appendChild(root); return root; }"
-      },
-      {
-        "sentence": "The race where destroy is called before the list module resolves (gone flag prevents creation) is untested and undocumented",
+        "sentence": "The doc says nothing of the late-destroy guard (destroy before the script loads): the `gone` branch is untested and undocumented",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "if (!gone) made = ANSWER['spirit/element/search/provider/list/script.js'].create("
+        "quote": "if (!gone) made = window.spirit.requireScript"
       },
       {
-        "sentence": "The load of the list module is silently swallowed on rejection. A failed load leaves an empty selector with no error, which is neither tested nor documented",
+        "sentence": "The doc says the pick sets value from row id, but the fallback to the key argument is undocumented and untested; the empty-value branch (row null) is also untested",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "function () {  }); else ANSWER[p] = a;"
+        "quote": "root.value = row ? String((row.id || key) || '') : '';"
       },
       {
-        "sentence": "The doc claims the mark is shown 'in a column of its own', but the test only checks that the mark text is in the provider's row, not that it is in a separate column",
-        "severity": 0.3,
+        "sentence": "The doc claims 'a pick that hands no id' must be tried, but no test picks a row with no id or a null row",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "A provider that does not serve the api offered; a pick that hands no id; two changes for one pick"
+      },
+      {
+        "sentence": "The mark is documented as 'shown in a column of its own' but the test only checks the words appear in the row, not that they sit in a column of their own",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "shown in a column of its own in the pane"
       },
       {
-        "sentence": "The doc says nothing about the `change` event contract on the root beyond one change per pick. Two changes for one pick is listed as a thing to break, but the test only checks the count after a single pick, with no check for a pick that hands no id",
+        "sentence": "The doc claim that the element depends on nothing of agent is not verified by any test in this file",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "root.dispatchEvent(new Event('change', { bubbles: true }));"
+        "confidence": 0.5,
+        "quote": "the element depends on nothing of agent"
       },
       {
-        "sentence": "The doc does not document that the pane face adds a 'fill' class and that the dropdown face is the default for any non-'pane' face value. Unknown face values fall back to dropdown, which is untested and undocumented",
+        "sentence": "The doc says the dropdown is closed with nothing picked; the face dropdown vs the pane class names and the 'fill' class are not documented; the pane face's value/row/pick behavior is untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "var isPane = o.face === 'pane';"
+        "quote": "'provider-selector-face-pane fill' : 'provider-selector-face-dropdown'"
       },
       {
-        "sentence": "The ofApi test is sloppy. It checks only that zbeta is absent after a 500ms sleep, so it could pass before the list has drawn. The doc does not note this. It also does not cover the case where no provider matches",
+        "sentence": "The doc says ofApi is 'unseen', but the script passes all options through to list, and the pick option from the caller is overwritten by the selector's own pick, so a mounter's pick is ignored, undocumented",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "await sleep(500);\n  return (!!there && (await text('b')).indexOf('zbeta') === -1)"
-      },
-      {
-        "sentence": "The doc says the dropdown pick yields one change, but the pick test uses a fixed sleep and checks the change count only once. A second change arriving later would be missed. The sloppiness is undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "await press('a', 'zalpha');\n  await sleep(500);"
-      },
-      {
-        "sentence": "The pane's Add form is only checked by the presence of an 'Add' button. Adding a provider through the form is never exercised",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "b.textContent.trim() === 'Add'"
-      },
-      {
-        "sentence": "The doc does not mention that `options` are passed through to the list module (Object.assign), nor that `pick` is overridden, so a mounter's own pick is ignored by the root (the test's pick option is never verified)",
-        "severity": 0.3,
         "confidence": 0.4,
         "quote": "Object.assign({}, o, { face: isPane ? 'pane' : 'dropdown', pick: pick })"
       },
       {
-        "sentence": "The pane test's mark-function shape is only tested for one provider and one string. The mark documentation does not state how an empty or non-string mark behaves. The dropdown face is not tested with mark",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "function (row) { return row && row.label === 'zalpha' ? '🟢' : ''; }"
+        "sentence": "The ofApi test is sloppy: it checks only the absence of 'zbeta' text after a frame, and the pane face with ofApi is untested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "(await text('b')).indexOf('zbeta') === -1"
       },
       {
-        "sentence": "The doc does not document the general tests and the extra tests (leaves nothing in the run folder, no temp folder, no process) that cover the script. Several general tests are listed in facts but have no mention in the doc",
-        "severity": 0.2,
+        "sentence": "The destroy test does not check that the root is gone from the DOM beyond children.length, nor that destroy is idempotent, nor the pane face destroy",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "m.made.destroy(); return m.box.children.length === 0;"
+      },
+      {
+        "sentence": "The test for the 'one change' counts only changes where e.target is the made root; two changes for one pick are not reliably provoked, and the pick is only tested through the dropdown face",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "it leaves nothing new in the run folder"
+        "quote": "got[2] === 1"
       }
     ]
   }

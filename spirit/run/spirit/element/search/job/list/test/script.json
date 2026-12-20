@@ -852,119 +852,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "2404023548c5fef1bb6573f2a470ed516bf069db77bf7e81d4a174525aea97c9",
+    "hash": "f7b4abd4191b765a09c324e6f71f0bcbaa0360f5a4d353318b37d58b8dd5cc7f",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797450529858,
-      "executionTime": 31963,
-      "tokensIn": 17540,
-      "tokensOut": 1691
+      "startTime": 1797719435932,
+      "executionTime": 32981,
+      "tokensIn": 18754,
+      "tokensOut": 1679
     },
     "gaps": [
       {
-        "sentence": "Spec claims face:'dropdown' gives a closed field opening to the same list; no test mounts with the dropdown face",
-        "severity": 0.5,
+        "sentence": "The doc claims the `face: 'dropdown'` option is supported, but no test mounts the list with it; the dropdown face is unverified.",
+        "severity": 0.6,
         "confidence": 0.8,
-        "quote": "face: o.face === 'dropdown' ? 'dropdown' : 'pane'"
+        "quote": "face: o.face === 'dropdown' ? 'dropdown' : 'pane',"
       },
       {
-        "sentence": "The load-failure path ('Jobs could not be loaded.') is neither tested nor documented",
-        "severity": 0.5,
+        "sentence": "The load-failure path (parts rejected, 'Jobs could not be loaded.') is undocumented and untested.",
+        "severity": 0.6,
         "confidence": 0.8,
         "quote": "container.textContent = 'Jobs could not be loaded.'"
       },
       {
-        "sentence": "No test calls create with garbage arguments (null container, bad options, non-function open)",
+        "sentence": "The pick callback and placeholder option are neither documented nor tested.",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "function create(container, options) {"
-      },
-      {
-        "sentence": "The pick option and placeholder are passed through but are never tested or documented",
-        "severity": 0.4,
         "confidence": 0.7,
         "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); },"
       },
       {
-        "sentence": "Facts list tests that are not in the test file (leaves nothing in run folder, no temp folder, no process left behind); they come from elsewhere and the spec does not mention them",
+        "sentence": "No test passes garbage arguments (null container, non-function open, no options, bad face) to create.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function create(container, options) {\n    var o = options || {};"
+      },
+      {
+        "sentence": "The empty-list text '(no jobs)' and the placeholder are neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "empty: '(no jobs)',"
+      },
+      {
+        "sentence": "The doc says nothing about the openJob fallbacks (empty id ignored, default icon 📋, status icon, detail title/close callbacks). None is tested, and the detail's title and close hooks are never exercised.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "quote": "var id = String((job && job.id) || '');\n      if (!id) return;"
       },
       {
-        "sentence": "Facts titles 'zzFail is switched on and run' / 'zzSleep' differ in case from the test titles 'zzfail'/'zzsleep': mismatch between facts and test",
+        "sentence": "The sort options on columns (text, number) and the 'latest' column are undocumented and untested; the doc column list omits the leading blank latest column.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "test.run('zzfail is switched on and run'"
+        "quote": "{ field: 'updated', label: 'Updated', sort: 'number' }"
       },
       {
-        "sentence": "Spec says the job is on the panel with the detail; the test only checks that the panel text includes spirit.fs, never the detail's title/close callbacks, so openJob's title/close paths are untested",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "title: function (t) { if (layer) layer.set(t); },"
-      },
-      {
-        "sentence": "Spec says the 'transient' filter and the 'servers' choice are offered but filtering by transient or server is never tested. The 'servers' word differs from the 'server' value; undocumented",
-        "severity": 0.4,
+        "sentence": "The 'servers' filter choice (value 'server') and transient are never tested for what they filter; the failed/node filters are only loosely verified.",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "{ value: 'server', word: 'servers' }, { value: 'transient', word: 'transient' }"
       },
       {
-        "sentence": "destroy is only tested for emptying container; no test of idempotence, off unsubscribe, or panel stack destroy. Destroy before the load finishes (gone flag) is untested and undocumented",
+        "sentence": "The cancel test passes if the row is simply gone (r === ''), or if it says 'stopped', so it does not prove the row was repainted.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "gone = true;"
+        "quote": "/cancelled|stopped/.test(r) || r === ''"
       },
       {
-        "sentence": "The spec says the panel opens over the list on a press with the status icon fallback; the icon fallback and a job without an id (silent return) are untested and undocumented",
-        "severity": 0.3,
+        "sentence": "The failed-row test uses a loose OR with operator-precedence ambiguity, so ❌ may be matched anywhere in the box and not on the failed row.",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "if (!id) return;"
+        "quote": "document.getElementById(\"box\").innerHTML.indexOf(\"❌\") !== -1"
       },
       {
-        "sentence": "Spec says a header row is never judged as a job; the filter test has no check of this and the script has no header handling",
+        "sentence": "The doc says a header row is never judged as a job, but no test verifies this; the rows helper only filters out th/thead in the test harness.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "A header row is no job and is never judged as one."
       },
       {
-        "sentence": "The spec's header says the test mounts 'alone', and says planted apps are started through spirit.job.create; the test actually uses spirit.app.active and a verb run call. The doc is untrue about the test.",
+        "sentence": "The facts list tests that are absent from the test file (leaves nothing in the run folder, no temp folder, no process left behind, no fixed timer sleep), and the doc mentions none of them. They are probably injected by a harness, but the mismatch is undocumented.",
         "severity": 0.4,
         "confidence": 0.5,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The doc says a close brings the list back and that a panel is mounted over the list, but a destroyed stack, and destroy while a panel is open, are untested; destroy is only checked for children.length===0, not for released watches or the panel stack.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (stack) stack.destroy();"
+      },
+      {
+        "sentence": "The dot test is weak: it passes if the dot never stands on any row, and the doc admits the dot may rightly never stand on zzsleep. The sloppiness is partly documented, but a 'no dot at all' pass is not excluded.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "return (saw && wrong === 0) || false;"
+      },
+      {
+        "sentence": "The doc says the test mounts the list through spirit.required..., while the test uses spirit.element.search.job.list.create. The doc also says the apps are started through spirit.job.create, whereas the test uses spirit.app.active and run verbs.",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "started through `spirit.job.create` as Run starts one"
       },
       {
-        "sentence": "Status column tests only check header text presence, sloppy. Column sorting (sort text/number) is untested and undocumented",
+        "sentence": "A press on a row with a custom open is tested, but the openOver fallback `Promise.resolve(null)` when no stack exists, and the layer set/hide callbacks, are not tested.",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "{ field: 'status', label: 'Status', sort: 'text' },"
-      },
-      {
-        "sentence": "The cancel test passes when the row disappears (r === '') or is cancelled/stopped, so it is loose and the looseness is undocumented. The failed-row test is also loose with an OR condition",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "/cancelled|stopped/.test(r) || r === ''"
-      },
-      {
-        "sentence": "Spec says the green dot loses its row on hop (mark); the test only checks a single dot on zzsleep, not that the old row lost it explicitly. The dot 'latest' logic is only lightly tested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "J().row.mark(was);"
-      },
-      {
-        "sentence": "Option o.open with no stack: the custom-open fallback returns Promise.resolve(null) if the stack does not exist, unmentioned in the doc",
-        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "return stack ? stack.open(k, spec) : Promise.resolve(null);"
-      },
-      {
-        "sentence": "Script loads the panel/search/job scripts at the top level through a duplicated keepAnswer and then again in parts; redundant code (requireScript called twice) not documented",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') keepAnswer('spirit/element/search/script.js');"
+        "quote": "function (k, spec) { return stack ? stack.open(k, spec) : Promise.resolve(null); }"
       }
     ]
   }
