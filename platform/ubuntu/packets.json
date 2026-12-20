@@ -1,9 +1,9 @@
 {
   "platform": "ubuntu",
-  "commit": "ad541bc53",
-  "measuredAt": 1797710467618,
+  "commit": "492b10dd9",
+  "measuredAt": 1797793016778,
   "asks": 20,
-  "posts": 1,
+  "posts": 0,
   "waitMs": {
     "median": 0,
     "max": 0
@@ -13,7 +13,5 @@
     "max": 0
   },
   "retried": 0,
-  "refusals": {
-    "too-late": 1
-  }
+  "refusals": {}
 }

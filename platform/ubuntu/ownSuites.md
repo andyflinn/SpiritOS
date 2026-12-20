@@ -1,8 +1,8 @@
 # The own suites
 
-**Written Saturday, December 19, 2026, 20:01 UTC on andy-ubuntu by publishdata at `ad541bc53`.**
+**Written Sunday, December 20, 2026, 18:56 UTC on andy-ubuntu by publishdata at `492b10dd9`.**
 
-- `spirit/api/openaichat/client/script.js`, its suite `spirit/api/openaichat/client/test/script.js`: 6 green, 0 red
+- `spirit/api/openaichat/client/script.js`, its suite `spirit/api/openaichat/client/test/script.js`: 5 green, 0 red
 - `spirit/api/openaichat/client/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/api/openaichat/proxy/script.js`, its suite `spirit/api/openaichat/proxy/test/script.js`: 8 green, 0 red
 - `spirit/api/openaichat/proxy/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -16,7 +16,7 @@
 - `spirit/app/agent/answer/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/agent/client/script.js`, its suite `spirit/app/agent/client/test/script.js`: 24 green, 0 red
 - `spirit/app/agent/client/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/app/agent/element/script.js`, its suite `spirit/app/agent/element/test/script.js`: 53 green, 26 red
+- `spirit/app/agent/element/script.js`, its suite `spirit/app/agent/element/test/script.js`: 79 green, 0 red
 - `spirit/app/agent/element/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/agent/engine/script.js`, its suite `spirit/app/agent/engine/test/script.js`: 39 green, 0 red
 - `spirit/app/agent/engine/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -26,12 +26,12 @@
 - `spirit/app/agent/persona/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/agent/row/script.js`, its suite `spirit/app/agent/row/test/script.js`: 64 green, 0 red
 - `spirit/app/agent/row/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/app/agent/run/script.js`, its suite `spirit/app/agent/run/test/script.js`: 84 green, 1 red
+- `spirit/app/agent/run/script.js`, its suite `spirit/app/agent/run/test/script.js`: 85 green, 0 red
 - `spirit/app/agent/run/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/agent/script.js`, its suite `spirit/app/agent/test/script.js`: 80 green, 0 red
 - `spirit/app/agent/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/agent/server/script.js`, its suite `spirit/app/agent/server/test/script.js`: 42 green, 0 red
-- `spirit/app/agent/server/script.js`, its suite `spirit/job/engine/test/script.js`: 3 green, 0 red
+- `spirit/app/agent/server/script.js`, its suite `spirit/job/engine/test/script.js`: 2 green, 0 red
 - `spirit/app/agent/server/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/chat/client/script.js`, its suite `spirit/app/chat/client/test/script.js`: 18 green, 0 red
 - `spirit/app/chat/client/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -76,7 +76,7 @@
 - `spirit/app/desk/client/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/desk/element/appHeader/script.js`, its suite `spirit/app/desk/element/appHeader/test/script.js`: 10 green, 0 red
 - `spirit/app/desk/element/appHeader/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/app/desk/element/desk/script.js`, its suite `spirit/app/desk/element/desk/test/script.js`: 40 green, 11 red
+- `spirit/app/desk/element/desk/script.js`, its suite `spirit/app/desk/element/desk/test/script.js`: 51 green, 0 red
 - `spirit/app/desk/element/desk/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/desk/element/deskDetails/script.js`, its suite `spirit/app/desk/element/deskDetails/test/script.js`: 78 green, 0 red
 - `spirit/app/desk/element/deskDetails/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -233,15 +233,17 @@
 - `spirit/app/testicle/cognitive/job/gaps/judgedHash/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/cognitive/job/gaps/script.js`, its suite `spirit/app/testicle/cognitive/job/gaps/test/script.js`: 66 green, 0 red
 - `spirit/app/testicle/cognitive/job/gaps/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
+- `spirit/app/testicle/database/script.js`, its suite `spirit/app/testicle/database/test/script.js`: 9 green, 0 red
+- `spirit/app/testicle/database/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/dependency/script.js`, its suite `spirit/app/testicle/dependency/test/script.js`: 14 green, 0 red
 - `spirit/app/testicle/dependency/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/app/testicle/element/script.js`, its suite `spirit/app/testicle/element/test/script.js`: 206 green, 0 red
+- `spirit/app/testicle/element/script.js`, its suite `spirit/app/testicle/element/test/script.js`: 207 green, 0 red
 - `spirit/app/testicle/element/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/engine/processes/script.js`, its suite `spirit/app/testicle/engine/processes/test/script.js`: 9 green, 0 red
 - `spirit/app/testicle/engine/processes/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/engine/repair/script.js`, its suite `spirit/app/testicle/engine/repair/test/script.js`: 7 green, 0 red
 - `spirit/app/testicle/engine/repair/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/app/testicle/engine/script.js`, its suite `spirit/app/testicle/engine/test/script.js`: 180 green, 2 red
+- `spirit/app/testicle/engine/script.js`, its suite `spirit/app/testicle/engine/test/script.js`: 179 green, 2 red
 - `spirit/app/testicle/engine/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/exposed/script.js`, its suite `spirit/app/testicle/exposed/test/script.js`: 14 green, 0 red
 - `spirit/app/testicle/exposed/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -253,7 +255,7 @@
 - `spirit/app/testicle/job/headlessbrowser/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/job/publishdata/agentReadme/script.js`, its suite `spirit/app/testicle/job/publishdata/agentReadme/test/script.js`: 37 green, 0 red
 - `spirit/app/testicle/job/publishdata/agentReadme/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/app/testicle/job/publishdata/cgi/script.js`, its suite `spirit/app/testicle/job/publishdata/cgi/test/script.js`: 173 green, 3 red
+- `spirit/app/testicle/job/publishdata/cgi/script.js`, its suite `spirit/app/testicle/job/publishdata/cgi/test/script.js`: 166 green, 3 red
 - `spirit/app/testicle/job/publishdata/cgi/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/job/publishdata/client/script.js`, its suite `spirit/app/testicle/job/publishdata/client/test/script.js`: 9 green, 0 red
 - `spirit/app/testicle/job/publishdata/client/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -271,7 +273,7 @@
 - `spirit/app/testicle/lab/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/pages/script.js`, its suite `spirit/app/testicle/pages/test/script.js`: 18 green, 0 red
 - `spirit/app/testicle/pages/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/app/testicle/preferences/script.js`, its suite `spirit/app/testicle/preferences/test/script.js`: 16 green, 0 red
+- `spirit/app/testicle/preferences/script.js`, its suite `spirit/app/testicle/preferences/test/script.js`: 15 green, 0 red
 - `spirit/app/testicle/preferences/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/rowsServed/script.js`, its suite `spirit/app/testicle/rowsServed/test/script.js`: 14 green, 0 red
 - `spirit/app/testicle/rowsServed/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -285,13 +287,11 @@
 - `spirit/app/testicle/script/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/scriptJsonClear/script.js`, its suite `spirit/app/testicle/scriptJsonClear/test/script.js`: 15 green, 0 red
 - `spirit/app/testicle/scriptJsonClear/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/app/testicle/server/script.js`, its suite `spirit/app/testicle/server/test/script.js`: 20 green, 1 red
+- `spirit/app/testicle/server/script.js`, its suite `spirit/app/testicle/server/test/script.js`: 21 green, 0 red
 - `spirit/app/testicle/server/script.js`, its suite `spirit/job/engine/test/script.js`: 3 green, 0 red
 - `spirit/app/testicle/server/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/app/testicle/suite/script.js`, its suite `spirit/app/testicle/suite/test/script.js`: 24 green, 0 red
+- `spirit/app/testicle/suite/script.js`, its suite `spirit/app/testicle/suite/test/script.js`: 25 green, 0 red
 - `spirit/app/testicle/suite/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/app/testicle/testAll/script.js`, its suite `spirit/app/testicle/testAll/test/script.js`: 10 green, 0 red
-- `spirit/app/testicle/testAll/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/testicle/script.js`, its suite `spirit/app/testicle/testicle/test/script.js`: 31 green, 0 red
 - `spirit/app/testicle/testicle/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/app/testicle/titleRename/script.js`, its suite `spirit/app/testicle/titleRename/test/script.js`: 18 green, 0 red
@@ -324,7 +324,7 @@
 - `spirit/contact/client/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/contact/engine/script.js`, its suite `spirit/contact/engine/test/script.js`: 17 green, 0 red
 - `spirit/contact/engine/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/contact/faceHome/script.js`, its suite `spirit/contact/faceHome/test/script.js`: 108 green, 4 red
+- `spirit/contact/faceHome/script.js`, its suite `spirit/contact/faceHome/test/script.js`: 111 green, 1 red
 - `spirit/contact/faceHome/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/contact/hub/script.js`, its suite `spirit/contact/hub/test/script.js`: 32 green, 0 red
 - `spirit/contact/hub/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -398,7 +398,7 @@
 - `spirit/element/nodeInfo/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/oneShotJobElement/script.js`, its suite `spirit/element/oneShotJobElement/test/script.js`: 19 green, 0 red
 - `spirit/element/oneShotJobElement/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/element/panel/script.js`, its suite `spirit/element/panel/test/script.js`: 61 green, 1 red
+- `spirit/element/panel/script.js`, its suite `spirit/element/panel/test/script.js`: 62 green, 0 red
 - `spirit/element/panel/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/probabilitySlider/script.js`, its suite `spirit/element/probabilitySlider/test/script.js`: 16 green, 0 red
 - `spirit/element/probabilitySlider/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -412,7 +412,7 @@
 - `spirit/element/row/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/rowForm/script.js`, its suite `spirit/element/rowForm/test/script.js`: 36 green, 0 red
 - `spirit/element/rowForm/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/element/script.js`, its suite `spirit/element/test/script.js`: 80 green, 15 red
+- `spirit/element/script.js`, its suite `spirit/element/test/script.js`: 95 green, 0 red
 - `spirit/element/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/search/app/changeAppIcon/script.js`, its suite `spirit/element/search/app/changeAppIcon/test/script.js`: 15 green, 0 red
 - `spirit/element/search/app/changeAppIcon/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -422,7 +422,7 @@
 - `spirit/element/search/app/detail/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/search/app/list/script.js`, its suite `spirit/element/search/app/list/test/script.js`: 19 green, 0 red
 - `spirit/element/search/app/list/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/element/search/app/row/script.js`, its suite `spirit/element/search/app/row/test/script.js`: 11 green, 0 red
+- `spirit/element/search/app/row/script.js`, its suite `spirit/element/search/app/row/test/script.js`: 12 green, 0 red
 - `spirit/element/search/app/row/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/search/app/rowFormAppActive/script.js`, its suite `spirit/element/search/app/rowFormAppActive/test/script.js`: 19 green, 0 red
 - `spirit/element/search/app/rowFormAppActive/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -460,15 +460,15 @@
 - `spirit/element/search/bundle/row/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/search/bundle/script.js`, its suite `spirit/element/search/bundle/test/script.js`: 19 green, 0 red
 - `spirit/element/search/bundle/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/element/search/contact/detail/script.js`, its suite `spirit/element/search/contact/detail/test/script.js`: 81 green, 68 red
+- `spirit/element/search/contact/detail/script.js`, its suite `spirit/element/search/contact/detail/test/script.js`: 149 green, 0 red
 - `spirit/element/search/contact/detail/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/search/contact/list/script.js`, its suite `spirit/element/search/contact/list/test/script.js`: 41 green, 0 red
 - `spirit/element/search/contact/list/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/element/search/contact/row/script.js`, its suite `spirit/element/search/contact/row/test/script.js`: 47 green, 8 red
+- `spirit/element/search/contact/row/script.js`, its suite `spirit/element/search/contact/row/test/script.js`: 55 green, 0 red
 - `spirit/element/search/contact/row/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/search/contact/script.js`, its suite `spirit/element/search/contact/test/script.js`: 22 green, 0 red
 - `spirit/element/search/contact/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/element/search/file/detail/script.js`, its suite `spirit/element/search/file/detail/test/script.js`: 8 green, 2 red
+- `spirit/element/search/file/detail/script.js`, its suite `spirit/element/search/file/detail/test/script.js`: 10 green, 0 red
 - `spirit/element/search/file/detail/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/search/file/list/script.js`, its suite `spirit/element/search/file/list/test/script.js`: 35 green, 0 red
 - `spirit/element/search/file/list/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -518,7 +518,7 @@
 - `spirit/element/search/provider/row/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/search/provider/script.js`, its suite `spirit/element/search/provider/test/script.js`: 13 green, 0 red
 - `spirit/element/search/provider/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/element/search/script.js`, its suite `spirit/element/search/test/script.js`: 271 green, 5 red
+- `spirit/element/search/script.js`, its suite `spirit/element/search/test/script.js`: 276 green, 0 red
 - `spirit/element/search/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/search/script/detail/script.js`, its suite `spirit/element/search/script/detail/test/script.js`: 17 green, 0 red
 - `spirit/element/search/script/detail/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -542,7 +542,7 @@
 - `spirit/element/search/testicle/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/slider/script.js`, its suite `spirit/element/slider/test/script.js`: 21 green, 0 red
 - `spirit/element/slider/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/element/statusBox/script.js`, its suite `spirit/element/statusBox/test/script.js`: 41 green, 0 red
+- `spirit/element/statusBox/script.js`, its suite `spirit/element/statusBox/test/script.js`: 42 green, 0 red
 - `spirit/element/statusBox/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/element/tabContainer/script.js`, its suite `spirit/element/tabContainer/test/script.js`: 53 green, 0 red
 - `spirit/element/tabContainer/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -573,7 +573,7 @@
 - `spirit/fs/coreFiles/script.js`, its suite `spirit/fs/coreFiles/test/script.js`: 60 green, 0 red
 - `spirit/fs/coreFiles/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/fs/dataset/script.js`, its suite `spirit/fs/dataset/test/script.js`: 22 green, 0 red
-- `spirit/fs/dataset/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 2 green, 1 red
+- `spirit/fs/dataset/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/fs/fileSystem/script.js`, its suite `spirit/fs/fileSystem/test/script.js`: 72 green, 0 red
 - `spirit/fs/fileSystem/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/fs/filter/live/script.js`, its suite `spirit/fs/filter/live/test/script.js`: 13 green, 0 red
@@ -582,7 +582,7 @@
 - `spirit/fs/node/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/fs/script.js`, its suite `spirit/fs/test/script.js`: 35 green, 0 red
 - `spirit/fs/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/fs/server/script.js`, its suite `spirit/fs/server/test/script.js`: 69 green, 4 red
+- `spirit/fs/server/script.js`, its suite `spirit/fs/server/test/script.js`: 75 green, 0 red
 - `spirit/fs/server/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/git/push/script.js`, its suite `spirit/git/push/test/script.js`: 12 green, 0 red
 - `spirit/git/push/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -598,7 +598,7 @@
 - `spirit/introSpector/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/job/client/script.js`, its suite `spirit/job/client/test/script.js`: 32 green, 0 red
 - `spirit/job/client/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/job/engine/script.js`, its suite `spirit/job/engine/test/script.js`: 176 green, 3 red
+- `spirit/job/engine/script.js`, its suite `spirit/job/engine/test/script.js`: 179 green, 0 red
 - `spirit/job/engine/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/job/joinstepsjob/script.js`, its suite `spirit/job/joinstepsjob/test/script.js`: 15 green, 0 red
 - `spirit/job/joinstepsjob/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -634,7 +634,7 @@
 - `spirit/nodeSearches/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/nodeSettings/script.js`, its suite `spirit/nodeSettings/test/script.js`: 15 green, 0 red
 - `spirit/nodeSettings/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/nodeStore/script.js`, its suite `spirit/nodeStore/test/script.js`: 136 green, 0 red
+- `spirit/nodeStore/script.js`, its suite `spirit/nodeStore/test/script.js`: 141 green, 0 red
 - `spirit/nodeStore/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/path/script.js`, its suite `spirit/path/test/script.js`: 25 green, 0 red
 - `spirit/path/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -722,11 +722,11 @@
 - `spirit/sendMail/mailgun/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/sendMail/script.js`, its suite `spirit/sendMail/test/script.js`: 14 green, 0 red
 - `spirit/sendMail/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/server/app/script.js`, its suite `spirit/server/app/test/script.js`: 103 green, 0 red
+- `spirit/server/app/script.js`, its suite `spirit/server/app/test/script.js`: 102 green, 0 red
 - `spirit/server/app/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/server/app/verbs/script.js`, its suite `spirit/server/app/verbs/test/script.js`: 12 green, 0 red
 - `spirit/server/app/verbs/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/server/script.js`, its suite `spirit/server/test/script.js`: 199 green, 0 red
+- `spirit/server/script.js`, its suite `spirit/server/test/script.js`: 197 green, 0 red
 - `spirit/server/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/shell/boot/script.js`, its suite `spirit/shell/boot/test/script.js`: 26 green, 0 red
 - `spirit/shell/boot/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -752,9 +752,9 @@
 - `spirit/testicle/jobStream/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/labNodes/script.js`, its suite `spirit/testicle/labNodes/test/script.js`: 16 green, 0 red
 - `spirit/testicle/labNodes/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/testicle/loadProbe/script.js`, its suite `spirit/testicle/loadProbe/test/script.js`: 15 green, 1 red
+- `spirit/testicle/loadProbe/script.js`, its suite `spirit/testicle/loadProbe/test/script.js`: 16 green, 0 red
 - `spirit/testicle/loadProbe/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/testicle/pageMount/script.js`, its suite `spirit/testicle/pageMount/test/script.js`: 10 green, 0 red
+- `spirit/testicle/pageMount/script.js`, its suite `spirit/testicle/pageMount/test/script.js`: 14 green, 0 red
 - `spirit/testicle/pageMount/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/planter/script.js`, its suite `spirit/testicle/planter/test/script.js`: 13 green, 0 red
 - `spirit/testicle/planter/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -767,7 +767,7 @@
 - `spirit/testicle/scriptClassify/nodeLoad/script.js`, its suite `spirit/testicle/scriptClassify/nodeLoad/test/script.js`: 9 green, 0 red
 - `spirit/testicle/scriptClassify/nodeLoad/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/scriptClassify/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/testicle/scriptClassify/script.js`, its suite `spirit/testicle/scriptClassify/test/script.js`: 27 green, 2 red
+- `spirit/testicle/scriptClassify/script.js`, its suite `spirit/testicle/scriptClassify/test/script.js`: 30 green, 0 red
 - `spirit/testicle/test/any/branchFileRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/test/any/branchFileRules/script.js`, its suite `spirit/testicle/test/any/branchFileRules/test/script.js`: 8 green, 0 red
 - `spirit/testicle/test/any/branchRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -776,6 +776,8 @@
 - `spirit/testicle/test/any/branchWordRules/script.js`, its suite `spirit/testicle/test/any/branchWordRules/test/script.js`: 28 green, 0 red
 - `spirit/testicle/test/any/bucketRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/test/any/bucketRules/script.js`, its suite `spirit/testicle/test/any/bucketRules/test/script.js`: 10 green, 0 red
+- `spirit/testicle/test/any/cacheRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
+- `spirit/testicle/test/any/cacheRules/script.js`, its suite `spirit/testicle/test/any/cacheRules/test/script.js`: 13 green, 0 red
 - `spirit/testicle/test/any/climbRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/test/any/climbRules/script.js`, its suite `spirit/testicle/test/any/climbRules/test/script.js`: 17 green, 0 red
 - `spirit/testicle/test/any/codeReadRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -792,6 +794,8 @@
 - `spirit/testicle/test/any/dateVerbRules/script.js`, its suite `spirit/testicle/test/any/dateVerbRules/test/script.js`: 17 green, 0 red
 - `spirit/testicle/test/any/dateWriterRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/test/any/dateWriterRules/script.js`, its suite `spirit/testicle/test/any/dateWriterRules/test/script.js`: 21 green, 0 red
+- `spirit/testicle/test/any/dbOwnerRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
+- `spirit/testicle/test/any/dbOwnerRules/script.js`, its suite `spirit/testicle/test/any/dbOwnerRules/test/script.js`: 14 green, 0 red
 - `spirit/testicle/test/any/deadPathRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/test/any/deadPathRules/script.js`, its suite `spirit/testicle/test/any/deadPathRules/test/script.js`: 28 green, 0 red
 - `spirit/testicle/test/any/debugRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -801,7 +805,7 @@
 - `spirit/testicle/test/any/elementHomeRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/test/any/elementHomeRules/script.js`, its suite `spirit/testicle/test/any/elementHomeRules/test/script.js`: 11 green, 0 red
 - `spirit/testicle/test/any/exposedRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/testicle/test/any/exposedRules/script.js`, its suite `spirit/testicle/test/any/exposedRules/test/script.js`: 16 green, 0 red
+- `spirit/testicle/test/any/exposedRules/script.js`, its suite `spirit/testicle/test/any/exposedRules/test/script.js`: 18 green, 0 red
 - `spirit/testicle/test/any/fullPathRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/test/any/fullPathRules/script.js`, its suite `spirit/testicle/test/any/fullPathRules/test/script.js`: 16 green, 0 red
 - `spirit/testicle/test/any/hashFieldRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -877,7 +881,7 @@
 - `spirit/testicle/test/browser/formRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/test/browser/formRules/script.js`, its suite `spirit/testicle/test/browser/formRules/test/script.js`: 19 green, 0 red
 - `spirit/testicle/test/browser/pageRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/testicle/test/browser/pageRules/script.js`, its suite `spirit/testicle/test/browser/pageRules/test/script.js`: 22 green, 0 red
+- `spirit/testicle/test/browser/pageRules/script.js`, its suite `spirit/testicle/test/browser/pageRules/test/script.js`: 24 green, 0 red
 - `spirit/testicle/test/browser/placeRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/test/browser/placeRules/script.js`, its suite `spirit/testicle/test/browser/placeRules/test/script.js`: 10 green, 0 red
 - `spirit/testicle/test/browser/searchPageRules/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -891,7 +895,7 @@
 - `spirit/testicle/testModule/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/testModule/script.js`, its suite `spirit/testicle/testModule/test/script.js`: 31 green, 0 red
 - `spirit/testicle/testReport/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/testicle/testReport/script.js`, its suite `spirit/testicle/testReport/test/script.js`: 91 green, 0 red
+- `spirit/testicle/testReport/script.js`, its suite `spirit/testicle/testReport/test/script.js`: 92 green, 0 red
 - `spirit/testicle/verbRequest/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/testicle/verbRequest/script.js`, its suite `spirit/testicle/verbRequest/test/script.js`: 12 green, 0 red
 - `spirit/time/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -1308,4 +1312,3 @@
 - `spirit/type/string/wordSelect/script.js`, its suite `spirit/type/string/wordSelect/test/script.js`: 7 green, 0 red
 - `spirit/word/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/word/script.js`, its suite `spirit/word/test/script.js`: 60 green, 0 red
-- `spirit/zz/code.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red

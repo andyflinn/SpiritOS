@@ -1,6 +1,6 @@
 # Info and Measurements on ubuntu
 
-Measurements were taken on **Saturday, December 19, 2026, 20:03 UTC**, by **andy-ubuntu**, for repository commit **ad541bc53**
+Measurements were taken on **Sunday, December 20, 2026, 19:00 UTC**, by **andy-ubuntu**, for repository commit **492b10dd9**
 
 ## The Machine the Measurements come from
 
@@ -13,23 +13,23 @@ Measurements were taken on **Saturday, December 19, 2026, 20:03 UTC**, by **andy
 
 ## Summary
 
-- A SpiritOS relay given 512 MB of RAM serves at least 2,373 members with every stream full, and up to 13,564 idle ones.
+- A SpiritOS relay given 512 MB of RAM serves at least 2,372 members with every stream full, and up to 13,472 idle ones.
 - A SpiritOS node at rest uses 95 MB of RAM.
-- A call to a node on its own machine answers in 0.9 ms, the slowest in 3.1 ms.
-- A card request through a relay takes 26 ms, the slowest 58.6 ms; sealing and signing take 0.6 ms of it.
-- One relay, given one full core of this machine, could carry about 396 requests a second (2.5 ms of its processor time per request, in the six-node round).
+- A call to a node on its own machine answers in 0.9 ms, the slowest in 3 ms.
+- A card request through a relay takes 27 ms, the slowest 72.3 ms; sealing and signing take 0.6 ms of it.
+- One relay, given one full core of this machine, could carry about 382 requests a second (2.6 ms of its processor time per request, in the six-node round).
 
 Through one relay, a request:
 
 | Round | Per-sender | Total | Runtime | Slowest | Fastest | Average | Wait | Flight | Relay | Refused |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ✅ 1 pair at once | 180 | 180 | 5.2 s | 61 ms | 4 ms | 6.3 ms | 1.3 ms | 5 ms | 4.1 ms | 0 |
-| ✅ 2 pairs at once | 180 | 360 | 5.9 s | 99 ms | 3 ms | 6.4 ms | 0.8 ms | 5.7 ms | 3.5 ms | 0 |
-| ✅ 3 pairs at once | 180 | 540 | 7.7 s | 212 ms | 3 ms | 9.8 ms | 2.4 ms | 7.5 ms | 3.2 ms | 0 |
-| ✅ 3 nodes each to all the others | 180 | 540 | 8 s | 122 ms | 3 ms | 12.1 ms | 1.3 ms | 10.8 ms | 3 ms | 0 |
-| ✅ 4 nodes each to all the others | 180 | 720 | 9.2 s | 386 ms | 3 ms | 13.8 ms | 2.1 ms | 11.6 ms | 2.7 ms | 0 |
-| ✅ 5 nodes each to all the others | 180 | 900 | 10.5 s | 307 ms | 3 ms | 14.4 ms | 1.5 ms | 12.9 ms | 2.7 ms | 0 |
-| ✅ 6 nodes each to all the others | 180 | 1,080 | 12.7 s | 452 ms | 3 ms | 19.5 ms | 2.9 ms | 16.6 ms | 2.5 ms | 0 |
+| ✅ 1 pair at once | 180 | 180 | 5.1 s | 32 ms | 4 ms | 6 ms | 1 ms | 5 ms | 3.8 ms | 0 |
+| ✅ 2 pairs at once | 180 | 360 | 5.9 s | 48 ms | 4 ms | 6.4 ms | 0.9 ms | 5.5 ms | 3.6 ms | 0 |
+| ✅ 3 pairs at once | 180 | 540 | 7.6 s | 310 ms | 3 ms | 8.2 ms | 1 ms | 7.2 ms | 3.4 ms | 0 |
+| ✅ 3 nodes each to all the others | 180 | 540 | 7.6 s | 140 ms | 3 ms | 10 ms | 0.9 ms | 9.1 ms | 3.1 ms | 0 |
+| ✅ 4 nodes each to all the others | 180 | 720 | 9 s | 298 ms | 3 ms | 13.8 ms | 1.5 ms | 12.3 ms | 2.8 ms | 0 |
+| ✅ 5 nodes each to all the others | 180 | 900 | 11.7 s | 1212 ms | 3 ms | 20.7 ms | 2.1 ms | 18.6 ms | 2.8 ms | 0 |
+| ✅ 6 nodes each to all the others | 180 | 1,080 | 11.9 s | 414 ms | 3 ms | 14.6 ms | 1.2 ms | 13.4 ms | 2.6 ms | 0 |
 
 <sub>Round: who sends at the same time.</sub><br>
 <sub>Per-sender: requests each sender sends.</sub><br>
@@ -43,9 +43,9 @@ Through one relay, a request:
 <sub>Relay: the relay's own processor time per request, read from the operating system before and after the round, in milliseconds.</sub><br>
 <sub>Refused: requests the relay turned away, or that needed a second try.</sub><br>
 
-- The product tree, right now, has 736 outstanding issues in the test database.
-- The leading module responsible for that count is spirit/element/search/contact/detail/script.js, with 71 of them.
-- The leading test suite contributing to the error count is spirit/testicle/run/none/script.js, with 381 of them.
+- The product tree, right now, has 68 outstanding issues in the test database.
+- The leading module responsible for that count is spirit/console/command/script.js, with 19 of them.
+- The leading test suite contributing to the error count is spirit/testicle/run/none/script.js, with 27 of them.
 
 ## Cognitive
 
