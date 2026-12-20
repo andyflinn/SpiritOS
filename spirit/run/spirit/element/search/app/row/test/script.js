@@ -60,3 +60,17 @@ test.run('a new label paints on the row', 0.2, async function () {
   const painted = await until(function () { return text().then(function (x) { return x.indexOf('Zz New Label') !== -1; }); }, 3000);
   return painted ? true : false;
 }, test.limit.quick);
+test.run('when its Active form answers an Error, the Active cell says that error and nothing throws', 0.4, async function () {
+  if (made !== true) return false;
+  const WANT = 'spirit/element/search/app/rowFormAppActive/script.js could not be loaded: zz planted';
+  await chrome.evaluate('(function () {' +
+    ' var FORM = "spirit/element/search/app/rowFormAppActive/script.js"; var was = spirit.requireScript; var failed = new Error(' + JSON.stringify(WANT) + ');' +
+    ' spirit.requireScript = function (p) { return p === FORM ? failed : was.apply(spirit, arguments); };' +
+    ' window.zzThrown = false; window.addEventListener("unhandledrejection", function () { window.zzThrown = true; });' +
+    ' window.zzCell = document.createElement("span"); document.body.appendChild(window.zzCell);' +
+    ' var r = spirit.element.search.app.row.create(' + R + '); var hosts = { active: window.zzCell }; r.cells().forEach(function (x) { hosts[x.name] = document.createElement("span"); }); r.mount(hosts);' +
+    ' window.zzDone = function () { spirit.requireScript = was; r.destroy(); }; return true; }())');
+  const said = await until(function () { return chrome.evaluate('window.zzCell.textContent').then(function (x) { return x === WANT; }); }, 3000);
+  const thrown = await chrome.evaluate('(function () { window.zzDone(); return window.zzThrown; }())');
+  return (said && thrown === false) || false;
+}, test.limit.quick);

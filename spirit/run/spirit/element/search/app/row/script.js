@@ -59,9 +59,10 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       var cell = hosts && hosts.active;
       if (cell) {
         cell.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('button')) e.stopPropagation(); });
-        var made = Promise.resolve(window.spirit.requireScript('spirit/element/search/app/rowFormAppActive/script.js')).then(function () {
+        var made = Promise.resolve(window.spirit.requireScript('spirit/element/search/app/rowFormAppActive/script.js')).then(function (form) {
           if (installer !== made) return;
-          installer = window.spirit.requireScript('spirit/element/search/app/rowFormAppActive/script.js').create(cell, { key: key });
+          if (form instanceof Error) { installer = null; cell.textContent = form.message; return; }
+          installer = form.create(cell, { key: key });
         });
         installer = made;
       }
