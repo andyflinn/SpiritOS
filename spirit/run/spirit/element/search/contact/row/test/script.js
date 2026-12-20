@@ -384,6 +384,7 @@ test.after(function () {
   try { if (RF.R) RF.R.stop(); } catch (e) {  }
 });
 test.run('the provided node and a scratch face relay come up', 0.2, async function () {
+  global.spirit = LOADER;
   RF.N = await providedNode({});
   RF.R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
   return RF.N.up && RF.R.up ? true : false;
