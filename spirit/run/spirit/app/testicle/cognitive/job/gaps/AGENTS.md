@@ -7,7 +7,7 @@ The first cognitive job (goal/G49.58, made a judgement in goal/G49.65): it judge
 
 ## The shape, in order
 
-1. A person or an agent presses Run on one script, or on none (all); testicle also starts it with none, when a script this job judged has changed. A named script is always judged; with none, the scripts testicle answers as due (`testicle.search` with `due`), payload after payload.
+1. A person or an agent presses Run on one script, or on none (all); nothing starts it by itself, since its model costs money (Andy: *"identifyGaps must never run automatically since it may affect the users "wallet""*). A named script is always judged; with none, the scripts testicle answers as due (`testicle.search` with `due`), payload after payload.
 2. For each script, one after the other, the cgi hands the agent the job file `cognitive/job/gaps.json` with three file names: @script, @test (its `test/script.js`) and @doc (its `test/script.md`). The agent reads them and fills the prompt, which is the job file's own text.
 3. The agent picks a rated model by use probability and asks it. The answer comes back to the cgi's `complain` verb with a head: job, model, provider, mode, start time, execution time, tokens in and out.
 4. `complain` reads the answer as JSON `{gaps: [{sentence, severity, confidence, quote}]}`; a good one is filed as the root `cognitive` of the script's `test/script.json`, one object `{job, hash, head, gaps}` that each judgement replaces, only while testicle's scriptJson switch is on; a failure is noted in it as `attempt`. The model writes no file; this app does.

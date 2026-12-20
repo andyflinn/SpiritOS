@@ -5,7 +5,8 @@
 
   function verbsOf(branch) {
     var S = window.spirit;
-    var b = S.requireScript(S.appParts(S.slashedPath(branch)).script);
+    var own = S.appParts(S.slashedPath(branch));
+    var b = S.requireScript(own.script);
     var out = {};
     if (b && !(b instanceof Error) && b.verbs && typeof b.verbs === 'object') Object.keys(b.verbs).forEach(function (v) { out[v] = { name: v }; });
     return out;

@@ -91,6 +91,10 @@
           } else if (x.tile) { x.tile.destroy(); x.tile = null; x.last = undefined; }
         });
       }
+      var IDLE_MS = 3000;
+      var idle = { runs: null, now: null };
+      var later = function (which, fn) { if (!idle[which]) idle[which] = setTimeout(function () { idle[which] = null; fn(); }, IDLE_MS); };
+      var busyAgain = function (which) { if (idle[which]) { clearTimeout(idle[which]); idle[which] = null; } };
       var newest = [];
       var avg = { tile: null, last: undefined };
       function noteTest(key, row) {
@@ -106,10 +110,15 @@
         var left = !!m && typeof m.ttl === 'number' && isFinite(m.ttl) && m.ttl > 0;
         var working = left || !!(m && m.busy === true);
         if (!working) {
-          if (eta.tile) { eta.tile.destroy(); eta.tile = null; eta.last = undefined; }
-          if (avg.tile) { avg.tile.destroy(); avg.tile = null; avg.last = undefined; }
+          later('runs', function () {
+            var n = D.monitor.get();
+            if ((n && typeof n.ttl === 'number' && isFinite(n.ttl) && n.ttl > 0) || (n && n.busy === true)) return;
+            if (eta.tile) { eta.tile.destroy(); eta.tile = null; eta.last = undefined; }
+            if (avg.tile) { avg.tile.destroy(); avg.tile = null; avg.last = undefined; }
+          });
           return;
         }
+        busyAgain('runs');
         if (!eta.tile) eta.tile = V.create(grid, { icon: '⏳', label: 'ETA' });
         var s = left ? window.spirit.formatTime(m.ttl) : '–';
         if (eta.last !== s) { eta.last = s; eta.tile.set(s); }
@@ -146,10 +155,14 @@
       function paintNow() {
         var r = nowRunning();
         if (!r) {
-          if (now.tick) { clearInterval(now.tick); now.tick = null; }
-          if (now.row) { if (now.row.parentNode) now.row.parentNode.removeChild(now.row); now.row = null; }
+          later('now', function () {
+            if (nowRunning()) return;
+            if (now.tick) { clearInterval(now.tick); now.tick = null; }
+            if (now.row) { if (now.row.parentNode) now.row.parentNode.removeChild(now.row); now.row = null; }
+          });
           return;
         }
+        busyAgain('now');
         if (!now.row) { now.row = document.createElement('div'); now.row.className = 'shell-bubble'; rows.insertBefore(now.row, rows.firstChild); }
         if (!now.tick) now.tick = setInterval(paintNow, 1000);
         var text = r.text + (r.started ? ' ' + Math.max(0, Math.floor((Date.now() - r.started) / 1000)) + ' s' : '');
@@ -165,7 +178,7 @@
       var offTiles = D.monitor.watch(function () { paintTiles(); paintRuns(); paintNow(); });
       var offRows = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function () { paintRows(); paintEta(); }) : null;
       var offHear = jobsNow && typeof jobsNow.hear === 'function' ? jobsNow.hear(function () { paintRows(); paintEta(); }) : null;
-      return { destroy: function () { if (jobGrace) clearTimeout(jobGrace); if (now.tick) clearInterval(now.tick); if (now.row && now.row.parentNode) now.row.parentNode.removeChild(now.row); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); if (typeof offHear === 'function') offHear(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
+      return { destroy: function () { busyAgain('runs'); busyAgain('now'); if (jobGrace) clearTimeout(jobGrace); if (now.tick) clearInterval(now.tick); if (now.row && now.row.parentNode) now.row.parentNode.removeChild(now.row); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); if (typeof offHear === 'function') offHear(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
     }
     function open(file) {
       if (gone || !tabs) return;

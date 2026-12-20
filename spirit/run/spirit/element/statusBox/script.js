@@ -43,7 +43,11 @@
       var text = String(n);
       if (box.getAttribute(attr) !== text) {
         box.setAttribute(attr, text);
-        box.textContent = text;
+        var digits = box.firstElementChild;
+        if (!digits) { box.textContent = ''; digits = document.createElement('span'); box.appendChild(digits); }
+        digits.textContent = text;
+        digits.style.fontSize = '';
+        for (var size = 0.9; size > 0.35 && box.clientWidth > 0 && digits.offsetWidth > box.clientWidth; size -= 0.1) digits.style.fontSize = size.toFixed(1) + 'em';
         box.title = n + ' ' + words;
         box.style.visibility = n ? '' : 'hidden';
       }
@@ -104,9 +108,15 @@
     parts.then(function () {
       if (gone) return;
       var D = window.spirit.requireScript('spirit/app/testicle/script.js').client;
-      Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js').preferences({})).then(function (p) { if (!gone) D.preferences.keep(p && p.preferences); }, function () {});
+      var askedAt = 0;
+      var askMode = function () {
+        if (gone || shownMode || Date.now() - askedAt < 5000) return;
+        askedAt = Date.now();
+        Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js').preferences({})).then(function (p) { if (!gone) D.preferences.keep(p && p.preferences); }, function () {});
+      };
+      askMode();
       draw();
-      release = D.monitor.watch(draw);
+      release = D.monitor.watch(function () { draw(); if (!shownMode) { drawMode(D.preferences.get()); askMode(); } });
       drawMode(D.preferences.get());
       releaseMode = D.preferences.watch(drawMode);
       var J = window.spirit.requireScript('spirit/job/script.js') && window.spirit.requireScript('spirit/job/script.js').client;

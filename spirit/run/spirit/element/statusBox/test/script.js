@@ -113,7 +113,7 @@ const RED_BOX = '(function () { var b = document.getElementById("zzA"); if (!b) 
   ' if (!hit) return JSON.stringify({ none: true });' +
   ' var box = hit; for (var x = hit; x && x !== b; x = x.parentElement) { var s = getComputedStyle(x); if (red(s.backgroundColor) || red(s.borderTopColor) && parseFloat(s.borderTopWidth) > 0) box = x; }' +
   ' var r = box.getBoundingClientRect(); var sb = box.parentElement && box.parentElement !== b ? box.parentElement : b; var sr = sb.getBoundingClientRect(), sc = getComputedStyle(sb);' +
-  ' var inner = sr.right - parseFloat(sc.paddingRight) - parseFloat(sc.borderRightWidth); return JSON.stringify({ n: Number(String(hit.textContent).trim()), right: r.right, barRight: inner, px: parseFloat(getComputedStyle(hit).fontSize), barPx: parseFloat(getComputedStyle(b).fontSize), w: r.width, boxPx: parseFloat(getComputedStyle(box).fontSize) }); }())';
+  ' var inner = sr.right - parseFloat(sc.paddingRight) - parseFloat(sc.borderRightWidth); return JSON.stringify({ n: Number(String(hit.textContent).trim()), right: r.right, barRight: inner, px: parseFloat(getComputedStyle(hit).fontSize), barPx: parseFloat(getComputedStyle(b).fontSize), w: r.width, hw: hit.getBoundingClientRect().width, boxPx: parseFloat(getComputedStyle(box).fontSize) }); }())';
 const redBox = function () { return ev(RED_BOX).then(function (t) { return t ? JSON.parse(t) : null; }); };
 const redsStep = function (n) { return { app: { testicle: { reds: n } }, landed: function () { return redBox().then(function (x) { W.box = x; return !!x && !x.none && x.n === n; }); } }; };
 test.run('the status bar shows the number of reds the stream brings in a red box', 0.4, async function () {
@@ -140,6 +140,14 @@ test.run('a red more in the stream raises the number in the box, with no press',
 test.run('a red less in the stream lowers the number in the box again, with no press', 0.4, async function () {
   if (!W.box || W.box.none) return false;
   return (await W.pub.play([redsStep(3)]))[0] || false;
+}, test.limit.slow, { why: 'it publishes the reds and waits for the box' });
+test.run('a count of five digits stands whole in the red box, which stays 3em wide', 0.6, async function () {
+  if (!W.box || W.box.none) return false;
+  const fits = (await W.pub.play([redsStep(98765)]))[0];
+  const b = W.box;
+  const whole = !!fits && !!b && b.hw <= b.w + 0.5 && Math.abs(b.w - 3 * b.boxPx) < 1;
+  await W.pub.play([redsStep(3)]);
+  return whole || false;
 }, test.limit.slow, { why: 'it publishes the reds and waits for the box' });
 test.run('with no reds in the stream the red box is not seen', 0.4, async function () {
   if (!W.ok) return false;

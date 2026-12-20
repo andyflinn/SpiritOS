@@ -10,7 +10,6 @@ function open(db) {
     'reClassify = CASE WHEN script.hash <> excluded.hash THEN 1 ELSE script.reClassify END, hash = excluded.hash, deleted = 0, changed = excluded.changed');
   const goneOne = db.prepare('INSERT INTO script (name, hash, deleted, changed) VALUES (?, \'\', 1, ?) ON CONFLICT(name) DO UPDATE SET deleted = 1, changed = excluded.changed');
   const owing = db.prepare('SELECT name, hash FROM script WHERE reClassify = 1 AND deleted = 0 ORDER BY name');
-  const owingCount = db.prepare('SELECT COUNT(*) AS n FROM script WHERE reClassify = 1 AND deleted = 0');
   const setClass = db.prepare('UPDATE script SET browserOnly = ?, nodeOnly = ?, reClassify = ?, changed = ? WHERE name = ?');
   const settle = db.prepare('UPDATE script SET reClassify = 0, changed = ? WHERE name = ? AND hash = ? AND reClassify = 1');
   const again = db.prepare('UPDATE script SET reClassify = 1, changed = ? WHERE name = ? AND deleted = 0');
@@ -25,7 +24,7 @@ function open(db) {
     put: function (name, hash, changed) { putOne.run(name, hash, changed); },
     gone: function (name, changed) { goneOne.run(name, changed); },
     unclassified: function () { return owing.all().map(function (r) { return { name: r.name, hash: r.hash }; }); },
-    owed: function () { return Number(owingCount.get().n) || 0; },
+    owed: function (there) { const PATH = spirit.requireScript('spirit/path/script.js'); return owing.all().filter(function (r) { return !PATH.isVendored(r.name) && (typeof there !== 'function' || there(r.name)); }).length; },
     classify: function (name, c) { setClass.run(c.browserOnly, c.nodeOnly, c.reClassify, c.changed, name); },
     classified: function (name, hash, changed) { return settle.run(changed, name, hash).changes > 0; },
     reclassify: function (name, changed) { return again.run(changed, name).changes > 0; },

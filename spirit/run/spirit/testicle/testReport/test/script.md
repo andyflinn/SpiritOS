@@ -52,11 +52,11 @@ process, its exit code 1 when a test failed.
 - A title said a second time in one suite fails the second time; a severity outside 0.0 to 1.0 fails its test.
 - A title keeps the description rule of `spirit/type/string/description/script.js` (goal/G47.4: *"test titles are constrained BY
   DESCRIPTION_MAX_BYTES"*): at 128 bytes it passes, at 129 bytes its test fails, counted in bytes, printed whole.
-- Told SPIRIT_NO_TESTICLE=1, as testAll tells its suites (goal/G49.70), a suite reports nowhere and its exit says its own checks only:
-  a world's node runs no testicle, and each report refused there had failed a green suite.
-- With no node, a suite reports nowhere and still prints its lines. Once the node is found not there at all (its door
-  refuses the connection, or no port is named), the reports after are not sent, so a suite in a checkout with no node
-  ends when its tests do; a refusal for any other cause is lost, as above.
+- A suite runs only when testicle started it (goal/G49.75; Andy: *"of course it's ALL BULLSHIT, if you keep the code that allows a suite run by-hand"*): started with no testicle run mark (SPIRIT_TESTICLE_RUN, which testicle's runner sets for every suite it starts and a suite's own children inherit), the reporter says so, runs no test, reports nothing and exits 1.
+- With no node, a suite still prints its lines, and every report it could not send is lost, as above: it says so and exits 1
+  (cw's review of 06096bf3d). A suite runs only under testicle, so a node that does not answer is testicle gone mid-run,
+  never a checkout run by hand.
+- The run mark is the line Andy drew, not a lock: any value passes it, so a runner that sets the mark itself still runs.
 - A suite that sets a stand-in global spirit object still gets its results recorded: the reporter keeps the spirit object it was loaded with, and a script the spirit object loads sees that spirit object while it loads.
 - Every suite starts as the server script with `--run`, which loads the spirit object first; the reporter loads nothing of the core itself, and the run folder is `spirit.runRoot`.
 
@@ -72,7 +72,7 @@ node is touched.
 - A failing test reported under its failure words, or by its place; a test reported twice or not at all.
 - A crash or a hang that ends the suite, or is reported under another test, or at another severity.
 - `--test` running tests after the one named, or not the ones before it.
-- A suite that stops printing when no node is there.
+- A suite that stops printing when no node is there, or ends 0 with its reports unsent.
 
 - **Stopped, it cleans up** (goal/G48.4; Andy: *"WHY THE FUCK ARE TEST RUNS STILL LITTERING SHIT ALL OVER THE PLACE"*): a
   suite asked to stop while a test runs runs its `test.after` and ends by itself within 10 seconds, so what it started is

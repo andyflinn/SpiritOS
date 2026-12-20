@@ -7,7 +7,6 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile, execFileSync } = require('child_process');
 const EventEmitter = require('events');
-const { DatabaseSync } = require('node:sqlite');
 const appServer = spirit.requireScript('spirit/server/app/script.js');
 const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const suiteJob = spirit.requireScript('spirit/app/testicle/job/run/script.js');
@@ -45,8 +44,7 @@ const RUN = spirit.runRoot;
 const testModule = spirit.requireScript('spirit/testicle/testModule/script.js');
 const STAND_IN = 'spirit/app/testicle/temp';
 
-const db = new DatabaseSync(path.join(STATE, 'testicle.db'));
-db.exec('PRAGMA busy_timeout = 5000');
+const db = spirit.requireScript('spirit/app/testicle/database/script.js').open({ dir: STATE });
 const scripts = spirit.requireScript('spirit/app/testicle/script/script.js').open(db);
 const suiteTable = spirit.requireScript('spirit/app/testicle/suite/script.js').open(db);
 const dependency = spirit.requireScript('spirit/app/testicle/dependency/script.js').open(db);
@@ -253,24 +251,9 @@ function chooseJob() {
   const rows = suiteTable.flagged().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); });
   const red = function (r) { return r.outcome === 'red' ? 1 : 0; };
   rows.sort(function (a, b) { return (isGeneral(b.suite) - isGeneral(a.suite)) || (runnerRank(a.suite) - runnerRank(b.suite)) || (red(b) - red(a)) || ((Number(a.ms) || 0) - (Number(b.ms) || 0)) || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
-  if (!rows.length) { const whole = wholeOwed(); if (!whole) startCognitive(); return whole; }
+  if (!rows.length) return wholeOwed();
   if (isGeneral(rows[0].suite)) return batchOf(rows[0].suite);
   return { script: rows[0].script, suite: rows[0].suite, title: '' };
-}
-const cognitiveStarted = Object.create(null);
-function startCognitive() {
-  const newest = Object.create(null);
-  suiteTable.flagged().filter(function (r) { return isCognitive(r.suite) && there(r.script) && there(r.suite); }).forEach(function (r) {
-    const row = suiteTable.get(r.script, r.suite);
-    newest[r.suite] = Math.max(newest[r.suite] || 0, Number(row && row.changed) || 0);
-  });
-  Object.keys(newest).forEach(function (suite) {
-    if (cognitiveStarted[suite] >= newest[suite]) return;
-    cognitiveStarted[suite] = Date.now();
-    const app = path.posix.dirname(path.posix.dirname(path.posix.dirname(suite)));
-    const branchScript = spirit.appParts(app).script;
-    Promise.resolve(spirit.requireScript(branchScript)).then(function (branch) { return branch.run({ script: '' }); }).then(null, function (e) { logError('starting the cognitive job ' + app, e); });
-  });
 }
 function batchOf(suite) {
   const mine = suiteTable.flagged().filter(function (r) { return r.suite === suite && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); })
@@ -406,7 +389,7 @@ function waits(why) {
   if (why === waitedFor) return;
   waitedFor = why;
   let owed = 0;
-  try { owed = scripts.owed(); } catch (e) { owed = -1; }
+  try { owed = classifyOwed(); } catch (e) { owed = -1; }
   if (owed) logError('runner waits, ' + owed + ' scripts owed a class: ' + why, null);
 }
 function nextJob() {
@@ -1014,7 +997,8 @@ function countsNow() {
 var OWED_GAP_MS = 1000;
 var owedToldAt = 0;
 var owedLater = null;
-function owedNow() { return { suites: suiteTable.owedRows(), classifications: scripts.owed() }; }
+function classifyOwed() { return scripts.owed(function (name) { return classifiable(name) && thereKeep(name); }); }
+function owedNow() { return { suites: suiteTable.owedRows(), classifications: classifyOwed() }; }
 function toldOwed() {
   let o = null;
   let reds = 0;

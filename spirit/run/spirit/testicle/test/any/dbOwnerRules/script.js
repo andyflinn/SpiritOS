@@ -2,7 +2,7 @@
 
 const OWNERS = {
   'node.db': 'spirit/nodeStore/script.js',
-  'testicle.db': 'spirit/app/testicle/engine/script.js',
+  'testicle.db': 'spirit/app/testicle/database/script.js',
   'desk.db': 'spirit/app/desk/engine/script.js',
   'chat.db': 'spirit/app/chat/engine/script.js',
   'agent.db': 'spirit/app/agent/engine/script.js',

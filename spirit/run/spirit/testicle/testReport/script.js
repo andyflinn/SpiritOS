@@ -3,6 +3,10 @@
 
 const SPIRIT = spirit;
 const path = require('path');
+if (!process.env.SPIRIT_TESTICLE_RUN) {
+  process.stderr.write('a suite runs only when testicle starts it: press it through spirit.app.testicle.run\n');
+  process.exit(1);
+}
 function paths() { return SPIRIT.requireScript('spirit/path/script.js'); }
 function titleType() { return SPIRIT.requireScript('spirit/type/string/description/script.js'); }
 function titleProblem(v) { try { titleType().isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a valid title'; } }
@@ -81,19 +85,15 @@ let reportGate = Promise.resolve();
 const reportsLanded = [];
 let reportChain = Promise.resolve();
 const pendingOf = Object.create(null);
-let nowhere = process.env.SPIRIT_NO_TESTICLE === '1';
 const lostReports = [];
-function unreachable(e) { return !!e && (e.code === 'no-node' || (!!e.cause && e.cause.code === 'ECONNREFUSED')); }
 function reportToTesticle(rec, verb, after) {
   reportsOut += 1;
   const sent = Promise.resolve(after).then(function () {
-    if (nowhere) return undefined;
     return Promise.resolve(SPIRIT.requireScript('spirit/app/testicle/script.js')).then(function (f) {
       if (f instanceof Error) throw f;
       return f[verb || 'testicle.result'](Object.assign({}, rec));
     });
   }).then(null, function (e) {
-    if (unreachable(e)) { nowhere = true; return; }
     lostReports.push(String((e && (e.message || e)) || e).slice(0, 300));
   }).then(function () { reportsOut -= 1; });
   reportsLanded.push(sent);
@@ -155,7 +155,7 @@ function wake() { if (woken) { const w = woken; woken = null; w(); } }
 let wholeLabAsked = false;
 test.wholeLab = function () { wholeLabAsked = true; };
 function askWholeLab() {
-  if (!wholeLabAsked || nowhere) return Promise.resolve(null);
+  if (!wholeLabAsked) return Promise.resolve(null);
   return Promise.resolve(SPIRIT.requireScript('spirit/app/testicle/script.js')).then(function (f) {
     if (f instanceof Error) return null;
     return f['suite.whole.lab']({ suite: SUITE_FILE });
@@ -418,7 +418,7 @@ async function runAll() {
   await runAfters();
   test.reportSuccessFailureCount();
   await Promise.all(reportsLanded);
-  if (lostReports.length) { process.stderr.write('\n' + lostReports.length + ' report(s) to testicle were refused and are lost, the first: ' + lostReports[0] + '\n'); }
+  if (lostReports.length) { process.stderr.write('\n' + lostReports.length + ' report(s) to testicle were refused or unheard and are lost, the first: ' + lostReports[0] + '\n'); }
   process.exit(test.failureCount > 0 || lostReports.length ? 1 : 0);
 }
 

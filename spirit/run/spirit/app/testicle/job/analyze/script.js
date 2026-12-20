@@ -4,10 +4,9 @@ const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { DatabaseSync } = require('node:sqlite');
 
 const RUN = process.cwd();
-const DB_FILE = path.join(RUN, ...SPIRIT.statePath('spirit/app/testicle').split('/'), 'data', 'testicle.db');
+const TESTICLE = SPIRIT.requireScript('spirit/app/testicle/database/script.js');
 const LIST_MAX = 5;
 const DIFF_MAX = 1500;
 const SETUP = /\bready\b|^the world|scratch node|chrome page/i;
@@ -18,10 +17,9 @@ const args = process.argv.slice(2);
 const ALL = args.indexOf('--all') !== -1;
 const given = args.filter(function (a) { return a !== '--all'; })[0];
 
-if (!fs.existsSync(DB_FILE)) fail('no testicle database at ' + DB_FILE);
 let db = null;
-try { db = new DatabaseSync(DB_FILE, { readOnly: true, timeout: 5000 }); } catch (e) { fail('the testicle database could not be opened: ' + (e && e.message)); }
-db.exec('PRAGMA busy_timeout = 5000');
+try { db = TESTICLE.open({ readOnly: true }); } catch (e) { fail('the testicle database could not be opened: ' + (e && e.message)); }
+if (!db) fail('no testicle database at ' + TESTICLE.file());
 
 const Q = {
   reds: db.prepare('SELECT * FROM testicle WHERE current = 1 AND verified = 0 ORDER BY severity DESC, tested DESC'),

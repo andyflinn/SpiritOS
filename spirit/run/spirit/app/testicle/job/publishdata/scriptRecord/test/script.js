@@ -28,6 +28,7 @@ const TESTS = [
   [X, GB, 'gb green', 1, 1, 0.3]
 ];
 const W0 = {};
+const writeAllAt = function (file, run, out) { const db = new DatabaseSync(file, { readOnly: true }); try { return W0.mod.writeAll(db, run, out); } finally { db.close(); } };
 function plant(root) {
   Object.keys(SIZES).forEach(function (f) {
     fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
@@ -227,9 +228,9 @@ test.run('writeAll is there, and a copy of the planted database has v deleted an
   W1.out = tempFolder('spirit/app/testicle/job/publishdata/scriptRecord/out');
   return typeof W0.mod.writeAll === 'function' || false;
 }, test.limit.quick);
-test.run('writeAll(dbFile, run, out) answers how many scripts it wrote and how many it left out as still flagged reClassify', 0.2, async function () {
+test.run('writeAll(db, run, out), handed an open database, answers how many scripts it wrote and how many it left out as still flagged reClassify', 0.2, async function () {
   if (!W0.mod || typeof W0.mod.writeAll !== 'function' || !W1.out) return false;
-  W1.told = await W0.mod.writeAll(W1.db, W0.root, W1.out);
+  W1.told = await writeAllAt(W1.db, W0.root, W1.out);
   return !!W1.told && W1.told.written === 4 && W1.told.left === 1;
 }, test.limit.quick);
 test.run('writeAll: every script of the database that is not deleted and not flagged reClassify has its fact in out, laid out like the run root', 0.2, function () {
@@ -248,7 +249,7 @@ test.run('writeAll writes into out only: the run root gets no file for a script 
 }, test.limit.quick);
 test.run('writeAll run again on the same database writes none: the bytes are the same', 0.2, async function () {
   if (!W1.told) return false;
-  const again = await W0.mod.writeAll(W1.db, W0.root, W1.out);
+  const again = await writeAllAt(W1.db, W0.root, W1.out);
   return !!again && again.written === 0 && again.left === 1;
 }, test.limit.quick);
 test.run('writeRecord given a part named gaps writes no gaps root: the old name is no part of the file any more', 0.4, async function () {
@@ -350,7 +351,7 @@ test.run('factOf: a script whose exposed table holds only the empty entry of its
 test.run('writeAll: a script whose exposed rows carry another hash than its own, and one with no exposed row, are left out and counted; the others are written', 0.6, async function () {
   if (!E.db || typeof W0.mod.writeAll !== 'function') return false;
   E.out = tempFolder('spirit/app/testicle/job/publishdata/scriptRecord/exposedOut');
-  E.told = await W0.mod.writeAll(E.db, E.root, E.out);
+  E.told = await writeAllAt(E.db, E.root, E.out);
   const has = function (s) { return fs.existsSync(recordPath(E.out, s)); };
   return (!!E.told && E.told.written === 3 && E.told.left === 2 && has(EA) && has(ED) && has(EE) && !has(EB) && !has(EC)) || false;
 }, test.limit.quick);
@@ -424,7 +425,7 @@ test.run('writeAll with a script.md beside a script files its spec in out: specO
   db.prepare('UPDATE script SET reClassify = 0 WHERE 1 = 1').run();
   db.close();
   W2.out = tempFolder('spirit/app/testicle/job/publishdata/scriptRecord/specout');
-  await W0.mod.writeAll(W2.db, W0.root, W2.out);
+  await writeAllAt(W2.db, W0.root, W2.out);
   const r = readRecord(W2.out, X);
   return !!r && same(r.spec, spec(MDX, X)) && !!r.fact;
 }, test.limit.quick);
@@ -438,7 +439,7 @@ test.run('writeAll: a spec already in out that is a valid doc is kept as it is, 
   if (!W2.out) return false;
   const keep = { segment: 'zz', title: 'Kept', paragraph: 'by hand' };
   await W0.mod.writeRecord(W2.out, X, { spec: keep });
-  await W0.mod.writeAll(W2.db, W0.root, W2.out);
+  await writeAllAt(W2.db, W0.root, W2.out);
   return same(readRecord(W2.out, X).spec, keep);
 }, test.limit.quick);
 test.run('writeAll: a spec in out that is no valid doc (no segment) is made again from the markdown', 0.4, async function () {
@@ -447,6 +448,6 @@ test.run('writeAll: a spec in out that is no valid doc (no segment) is made agai
   const held = JSON.parse(fs.readFileSync(file, 'utf8'));
   held.spec = { title: 'old', paragraph: 'no segment' };
   fs.writeFileSync(file, JSON.stringify(held, null, 2) + '\n');
-  await W0.mod.writeAll(W2.db, W0.root, W2.out);
+  await writeAllAt(W2.db, W0.root, W2.out);
   return same(readRecord(W2.out, X).spec, spec(MDX, X));
 }, test.limit.quick);

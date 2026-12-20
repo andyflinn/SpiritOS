@@ -239,7 +239,7 @@ function fakeNode() {
 function runSuite(run, rel, args, extraEnv) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
-    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
+    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
     Object.assign(env, extraEnv || {});
     const kid = spawn(process.execPath, spirit.requireScript('spirit/path/script.js').startArgs(rel, args || []), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
@@ -272,6 +272,20 @@ test.run('the probe suite runs to its end', 0.2, async function () {
   return /Test completed\./.test(W.probe.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 
+test.run('a suite not started by testicle refuses to run: started with no testicle run mark it says so, runs no test, reports nothing and exits 1', 0.9, async function () {
+  if (!W.tree) return false;
+  const before = W.node.sets.length;
+  const r = await new Promise(function (resolve) {
+    const env = Object.assign({}, process.env);
+    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
+    const kid = spawn(process.execPath, spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), { cwd: W.tree.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '';
+    kid.stdout.on('data', function (c) { out += c; });
+    kid.stderr.on('data', function (c) { out += c; });
+    kid.on('close', function (code) { resolve({ code: code, out: out }); });
+  });
+  return (r.code === 1 && /a suite runs only when testicle starts it/.test(r.out) && markIn(r.out, 'it passes') === '' && W.node.sets.length === before) || false;
+}, test.limit.slow, { why: 'it starts the planted suite as a process' });
 test.run('a body returning true passes, its title printed with ✅', 0.2, function () {
   return passed('it passes');
 }, test.limit.quick);
@@ -336,7 +350,7 @@ const stopProbe = async function (stop, file) {
   const dir = path.join(W.tree.run, 'spirit', 'zzprobe', 'test');
   ['stopped-started.txt', 'stopped-after.txt'].forEach(function (f) { try { fs.rmSync(path.join(dir, f), { force: true }); } catch (e) {  } });
   const env = Object.assign({}, process.env);
-  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
+  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
   const kid = spawn(process.execPath, spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/' + file, []), { cwd: W.tree.run, env: env, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
   let ended = false;
   kid.on('exit', function () { ended = true; });
@@ -515,8 +529,8 @@ test.run('a checkout with no node runs the probe suite', 0.2, async function () 
   W.quiet = await runSuite(W.quietTree.run, 'spirit/zzprobe/test/probe.js');
   return true;
 }, test.limit.slow, { why: 'it copies a second tree and runs a planted suite in it' });
-test.run('with no node a suite reports nowhere and still prints its lines', 0.2, function () {
-  return (markIn(W.quiet.out, 'it passes') === '✅' && /Test completed\./.test(W.quiet.out)) || false;
+test.run('with no node a suite still prints its lines, counts its reports lost and exits 1', 0.2, function () {
+  return (markIn(W.quiet.out, 'it passes') === '✅' && /Test completed\./.test(W.quiet.out) && /are lost/.test(W.quiet.out) && W.quiet.code === 1) || false;
 }, test.limit.quick);
 
 const FLOOD = [
@@ -659,7 +673,7 @@ test.run('a suite that sets a stand-in window with a spirit of its own, as eleme
 test.run('a report the node refuses is sent once, never again, counted lost, and the suite ends red', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/refused.js');
   const sent = (W.node.sets || []).filter(function (a) { return a.suite === 'spirit/zzprobe/test/refused.js' && a.test === 'refused, sent once'; });
-  return sent.length === 1 && run.code !== 0 && /refused and are lost/.test(run.out);
+  return sent.length === 1 && run.code !== 0 && /are lost/.test(run.out);
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 
 const MANY = [

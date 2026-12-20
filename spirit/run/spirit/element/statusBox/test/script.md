@@ -15,14 +15,16 @@ testicle's face is an element of its own"*, *"element/statusBox.js (the monitor 
   (`.testicle-icons`: the mode, the busy icon and one icon for each running job), room, then the counts on the right: unclassified,
   need running, blue, red (goal/G49.70).
 - **The mode first** (box v80, 2: *"🤖 auto / 🖖 interactive, ahead of the 🛌/🚶‍➡️ icon, from the stream"*): from testicle's
-  preferences, asked once, then followed in the branch the stream keeps.
+  preferences, asked when the box mounts, then followed in the branch the stream keeps; while no mode is shown (the ask failed
+  during a restart) it is asked again as the stream moves, at most every five seconds (Andy: *"there are re-start conditions
+  where the (auto/manual) icon in status go missing"*).
 - **The busy icon:** 🛌 idle, 🚶‍➡️ working, drawn through the icon element, from the stream's monitor; its title says idle or
   working.
 - **Job icons** (goal/G49.70): one icon, `[data-job=<job path>]`, for each running job among Run (▶️), classify (🧮), gaps (🔎) and Publish data (📝), the manifest's icon, its title the manifest's label; read from the job rows the page holds; an icon goes when its job ends.
 - **Counts** (goal/G49.70): `[data-unclassified]` the classifications owed and `[data-needrun]` the suites owed, then the blues and the reds, from the monitor row; each titled with its words, hidden at zero with its room kept.
 - **In a bubble** (Andy: *"the whole status block in a bubble, the icons vertically centered in that bubble."*): the box is
   the shared `.shell-bubble`, the icons centred in its height.
-- **Sized** (Andy: *"the icons must be of size 2em."*): the icons, the job icons included, at 2em; each count a box 3em wide, hidden at zero with its room kept.
+- **Sized** (Andy: *"the icons must be of size 2em."*): the icons, the job icons included, at 2em; each count a box 3em wide, hidden at zero with its room kept. A count of up to five digits stands whole in its box: a number wider than the box is drawn smaller until it fits (Andy: *"the largest number safely held needs at 5 digits safely displays"*).
 - **No test titles and no results** of suites or tests in the bar.
 - **The stream:** suites owed and classifications owed, sent when either changes and once to a page as it connects; while
   classifying, the running message names the classifier, its total and its count; no doing text.

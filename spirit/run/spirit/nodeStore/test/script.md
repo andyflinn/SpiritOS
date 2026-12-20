@@ -151,6 +151,6 @@ the label column `label` and the face column `face`:
 
 A node.db made before goal/G49.47 holds `spent` and `spentSince` in its provider and offer tables, the second NOT NULL with no default, and the code no longer writes them: every new provider or offer failed on that column (Andy: adding a provider answered *"the grants cannot be read"*). The test builds such a db with an old provider row and an old offer row, opens it, adds a provider and an offer, and finds the old rows kept with the new ones.
 
-## isDiscFailure (goal/G49.75: the relay processor calls it; it was lost with spirit/relay/store in goal/G49.43)
+## isDiscFailure (goal/G49.75: the relay processor calls it; it was lost when the relay's own store was removed in goal/G49.43)
 
 - `isDiscFailure(e)` says whether a write failed because the disc is full, read-only or out of reach: by the driver's code first (SQLITE_FULL 13, READONLY 8, IOERR 10, CANTOPEN 14, extended codes taken to their low byte), by the error's words when no code came (disk full, readonly database, ENOSPC, EROFS, EACCES, EPERM and the like); any other error is no disc failure. The relay processor answers a write it could not make with 507 when it says yes.
