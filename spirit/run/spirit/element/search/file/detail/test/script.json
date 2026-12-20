@@ -787,95 +787,155 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "ac54742c29294e75f9907fca758f3978d836eb03067fea73afaacc03f0c38dc4",
+    "hash": "ccb97d877cae1f77c962dfe03341e5dc9e1fd13780761e8373688b21f33020b5",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-haiku-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797718610746,
-      "executionTime": 29368,
-      "tokensIn": 10923,
-      "tokensOut": 1445
+      "startTime": 1797757758340,
+      "executionTime": 17467,
+      "tokensIn": 11399,
+      "tokensOut": 4095
     },
     "gaps": [
       {
-        "sentence": "Doc claims it fills its host and scrolls its own body (overflow auto on the first child). No test in the file's own suite verifies the overflow; the script sets it on firstElementChild only if present, and the doc defers to a rule module that is not in the facts.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "It fills its host and scrolls its own body"
-      },
-      {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, and the doc does not mention them. This is a mismatch between facts and test.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "test.run('destroy leaves its host empty', 0.2"
-      },
-      {
-        "sentence": "Doc says the detail shows 'its MIME type, then its size', but the test only checks that the text contains 'javascript' and some digit; order and size correctness are not verified, which is sloppy and undocumented.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return /javascript/i.test(t) && /\\d/.test(t);"
-      },
-      {
-        "sentence": "No test passes garbage arguments to create (missing opts, a non-string path, a nonexistent path, a null host). The script coerces the path with String() and an empty path, but this is not documented or tested.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "var path = String((opts && opts.path) || '');"
-      },
-      {
-        "sentence": "Doc says it is placed at spirit.required.spirit.element.search.file.detail, but the test checks spirit.element.search.file.detail, and facts list the exposed name as spirit.element.search.file.detail.create",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "placed at `spirit.required.spirit.element.search.file.detail`"
-      },
-      {
-        "sentence": "The doc cites a browser rule module searchPageRules, but the facts list no such general test; the general browser test is spirit/testicle/run/browser/script.js. The claim is unverified.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "`spirit/testicle/test/browser/searchPageRules/script.js`"
-      },
-      {
-        "sentence": "destroy before fstat loads (the 'gone' flag race) is untested and undocumented; the async path where create is called after destroy is never provoked.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (gone) return;"
-      },
-      {
-        "sentence": "The destroy test only checks that the host has no children. It does not check that a destroy before the async load finishes prevents drawing, nor that destroy is idempotent.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return { destroy: function () { gone = true; host.innerHTML = ''; } };"
-      },
-      {
-        "sentence": "Doc does not state that the host receives fstat's frame and the detail sets its overflow to auto. The behaviour is reachable but undocumented, and the test does not verify it.",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "The spec requires the detail to fill its host and scroll its own body (overflow auto), but nothing in the test checks overflow or the browser rule module.",
+        "severity": 0.9,
+        "confidence": 0.85,
         "quote": "if (frame && frame.style) frame.style.overflow = 'auto';"
       },
       {
-        "sentence": "The test only verifies a JS file. A file of an unknown type, a missing file, or a path error is never exercised, even though the doc says the detail is for files that neither opener takes.",
+        "sentence": "No test calls create with garbage arguments: missing opts, a non-string path, or an empty path.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "var path = String((opts && opts.path) || '');"
+      },
+      {
+        "sentence": "Facts list `spirit.element.search.file.detail.code` as exposed, but the script exports only `create`, so the exposed interface and facts disagree.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "Facts list 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and the sleep test as this script's tests, but the test file contains none of them.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "test.after(function () {"
+      },
+      {
+        "sentence": "The fstat failure branch (host.textContent = fstat.message) is never provoked by any test.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "if (fstat instanceof Error) { host.textContent = fstat.message; return; }"
+      },
+      {
+        "sentence": "The spec requires judging the scroll rule by spirit/testicle/test/browser/searchPageRules/script.js, which this test never calls.",
+        "severity": 0.7,
+        "confidence": 0.75,
+        "quote": "test.run('it draws with fstat, which it loads itself', 0.2, async function () {"
+      },
+      {
+        "sentence": "The test for the info text uses /javascript/i and any digit, which passes on any text; it does not check the MIME type or the size of the file.",
+        "severity": 0.7,
+        "confidence": 0.75,
+        "quote": "return /javascript/i.test(t) && /\\d/.test(t);"
+      },
+      {
+        "sentence": "Facts mark 'it draws with fstat, which it loads itself' as red (green: false), yet neither the spec nor the doc records that this test fails.",
+        "severity": 0.8,
+        "confidence": 0.7,
+        "quote": "test.run('it draws with fstat, which it loads itself', 0.2, async function () {"
+      },
+      {
+        "sentence": "Facts mark 'it shows the file's info: its MIME type and its size' as red, and the spec does not document the failing state.",
+        "severity": 0.8,
+        "confidence": 0.7,
+        "quote": "test.run('it shows the file\\'s info: its MIME type and its size', 0.2, async function () {"
+      },
+      {
+        "sentence": "The gone-before-fstat-resolves path in create (destroy called before parts resolves) is never tested.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "if (gone) return;"
+      },
+      {
+        "sentence": "The fill requirement (detail fills its host) is untested: no test measures the box size.",
+        "severity": 0.6,
+        "confidence": 0.65,
+        "quote": "return { destroy: function () { gone = true; host.innerHTML = ''; } };"
+      },
+      {
+        "sentence": "The spec places the detail at spirit.required.spirit.element.search.file.detail, but the test checks spirit.element.search.file.detail and the doc does not explain the difference.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "var at = (((window.spirit.element || {}).search || {}).file || {}).detail;"
+      },
+      {
+        "sentence": "The destroy test checks only children.length and never checks innerHTML or leftover text, so a non-element leftover would pass.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return document.getElementById(\"zzDetail\").children.length; })()"
+      },
+      {
+        "sentence": "The test reads and strips comments from the script into `code` but never asserts anything about it, so the variable is dead in the test.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "code = fs.existsSync(SRC) ? fs.readFileSync(SRC, 'utf8').replace(/\\/\\/[^\\n]*/g, '') : '';"
+      },
+      {
+        "sentence": "Several tests return false silently when the node or Chrome is not up, so failures caused by environment are not reported as errors and are not documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!node || !node.up || !chrome || chrome.error) return false;"
+      },
+      {
+        "sentence": "The spec states the detail draws file info with fstat, but its test does not verify the size shown, only a digit anywhere in the text.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "return /javascript/i.test(t) && /\\d/.test(t);"
+      },
+      {
+        "sentence": "The path argument defaults to '' and the test always passes 'spirit/script.js'; the default empty path is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "var path = String((opts && opts.path) || '');"
+      },
+      {
+        "sentence": "The test monkeypatches window.spirit.requireScript and never restores it, so the patch leaks into later steps on the same page.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "window.spirit.requireScript = function (p) { window.__asked.push(String(p));"
+      },
+      {
+        "sentence": "The spec's 'what the test must try to break' list includes a detail that shows nothing of the file, but the test only checks non-empty text of the element.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const shown = await until(function () { return text().then(function (t) {"
+      },
+      {
+        "sentence": "The spec says the Files app opens this detail for unknown file types, but no test or doc line checks the requiredBy relation with spirit/app/file/element/script.js.",
+        "severity": 0.4,
+        "confidence": 0.45,
+        "quote": "\"requiredBy\": [ \"spirit/app/file/element/script.js\" ]"
+      },
+      {
+        "sentence": "The fstat load is checked only through requireScript being asked, not through the file's exposed create, which is also counted by a patch that only checks create existence.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const PATH = 'spirit/script.js';"
+        "confidence": 0.35,
+        "quote": "if (typeof c === \"function\" && !m.__counted) {"
       },
       {
-        "sentence": "The test uses a fixed 300 ms setTimeout before create, even though the facts list a rule that no test sleeps on a fixed timer.",
+        "sentence": "The 'it loads on a page' test silently returns false when the answer is not the module; the loaded module check is not documented.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "setTimeout(r, 300)"
+        "confidence": 0.35,
+        "quote": "if (!E || typeof E.create !== \"function\" || at !== E) return false;"
       },
       {
-        "sentence": "The script requires fstat twice: once at module load (parts) and again inside create. The second call is redundant, and the doc does not mention it. This is questionable code.",
-        "severity": 0.2,
+        "sentence": "The 'it draws with fstat' test relies on window.__asked being filled before fstat is requested; ordering of the wait is not documented as a race.",
+        "severity": 0.3,
         "confidence": 0.3,
-        "quote": "window.spirit.requireScript('spirit/element/fstat/script.js').create(host, { path: path });"
-      },
-      {
-        "sentence": "The test replaces window.spirit.requireScript and monkey-patches fstat's create to count calls. The doc does not mention this approach.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "m.create = function () { window.__fstatMade += 1;"
+        "quote": "const drew = await until(function () { return js('window.__fstatMade > 0'); }, 10000);"
       }
     ]
   }

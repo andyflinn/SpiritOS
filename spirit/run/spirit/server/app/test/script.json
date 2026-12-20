@@ -1,197 +1,197 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "8414566fe761c0819016037a6eaa33a6510a833d933034e6d0a6eb37736e14d8",
+    "hash": "3f8b43aadedc55829bf70e1da1fb4f3927d6eaaca0ae5471b26c3e792cfa51a7",
     "head": {
       "job": "gaps",
-      "model": "deepseek-flash",
-      "provider": "deepseek",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797703423498,
-      "executionTime": 460150,
-      "tokensIn": 48649,
-      "tokensOut": 19886
+      "startTime": 1797757778326,
+      "executionTime": 74864,
+      "tokensIn": 74579,
+      "tokensOut": 3000
     },
     "gaps": [
       {
-        "sentence": "publishAndWait is exported but has no test and no documentation line.",
-        "severity": 0.9,
-        "confidence": 0.99,
-        "quote": "publishAndWait: publishAndWait,"
-      },
-      {
-        "sentence": "publishTo is exported but has no test and no documentation line.",
-        "severity": 0.9,
-        "confidence": 0.99,
-        "quote": "publishTo: publishTo,"
-      },
-      {
-        "sentence": "facts is empty, so it lists no exposed functions and none of the test's unique tests.",
-        "severity": 0.8,
-        "confidence": 0.99,
-        "quote": "{}"
-      },
-      {
-        "sentence": "start is exported but has no test and no documentation line.",
-        "severity": 0.85,
-        "confidence": 0.98,
-        "quote": "module.exports.start = start;"
-      },
-      {
-        "sentence": "matches is exported but has no test and no documentation line.",
-        "severity": 0.8,
-        "confidence": 0.98,
-        "quote": "matches: matches,"
-      },
-      {
-        "sentence": "Doc says a subscriber must answer within the publisher's waitMs or be dropped, but the script never reads opts.waitMs and implements no wait/timeout.",
-        "severity": 0.95,
-        "confidence": 0.97,
-        "quote": "A subscriber answering within the publisher's own wait (`waitMs`) stays subscribed; the rows that piled up meanwhile go in one bundle after it. Only an answer of no, or none within that wait, drops it."
-      },
-      {
-        "sentence": "The exported data getter is used by tests but never documented as an export.",
+        "sentence": "Doc claims a test that an app whose script cannot be loaded does not start, with start throwing the Error; the test file has no such test, and start is never called by any test.",
         "severity": 0.7,
-        "confidence": 0.97,
-        "quote": "get data() { return dataSet(); },"
+        "confidence": 0.9,
+        "quote": "an app whose script cannot be loaded (it throws, or is not there) does not start: `start` throws the Error"
       },
       {
-        "sentence": "The fallback option of createAppServer is undocumented and untested.",
-        "severity": 0.8,
-        "confidence": 0.96,
-        "quote": "const fallback = opts && typeof opts.fallback === 'function' ? opts.fallback : null;"
+        "sentence": "Doc describes a background-check test where contacts that refuse or stay silent are filtered from the list. No such test exists, and the script does no such filtering: remote {} returns remote.json's list and leaves the search to a job.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "After an empty call and a wait, the list holds this node and the first alone"
       },
       {
-        "sentence": "The exported job accessor is undocumented and untested.",
-        "severity": 0.75,
-        "confidence": 0.96,
-        "quote": "job: processJob,"
+        "sentence": "Several exported functions have no test and no doc line: publishAndWait, publishTo, matches, job, RESERVED and AUTO_VERBS.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "publishAndWait: publishAndWait,\n  publishTo: publishTo,"
       },
       {
-        "sentence": "addVerb, dropVerb and close are reachable through createAppServer but are undocumented and untested.",
-        "severity": 0.85,
-        "confidence": 0.95,
+        "sentence": "declareCodes (opts.codes) is reachable through serve but undocumented and untested. This includes its errors for a bad code name and for a shared code.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "function declareCodes(name, codes) {"
+      },
+      {
+        "sentence": "The background verb flag and the X-Spirit-Kind header are untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "if (a.kind === 'background') head['X-Spirit-Kind'] = 'background';"
+      },
+      {
+        "sentence": "addVerb and dropVerb on createAppServer are undocumented and untested, including their throw paths.",
+        "severity": 0.5,
+        "confidence": 0.85,
         "quote": "addVerb: function (name, declaration) {"
       },
       {
-        "sentence": "serve attaches follow and unfollow to the server, but neither is documented or directly tested.",
-        "severity": 0.8,
-        "confidence": 0.95,
-        "quote": "s.follow = function (key) {"
+        "sentence": "The body-size limit and the answer-size limit refusals are never provoked by a test and are undocumented.",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "answer = Promise.resolve(refusal('app-request-too-large'"
       },
       {
-        "sentence": "RESERVED is exported and checkVerbs rejects a verb named ok, but neither the export nor the reserved-name rule is documented or tested.",
-        "severity": 0.7,
-        "confidence": 0.94,
-        "quote": "const RESERVED = ['ok'];"
+        "sentence": "checkVerbs errors are never provoked: a reserved name, a bad verb name, a missing handler, and background not true.",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "throw new Error('appServer: \"' + name + '\" is reserved and cannot be a verb');"
       },
       {
-        "sentence": "On listen the server publishes an announce event with name and verb shapes, but this is undocumented and untested.",
-        "severity": 0.7,
-        "confidence": 0.94,
-        "quote": "spirit.eventStream.publish({ announce: { name: name, verbs: Object.keys(verbs).sort().map(function (n) {"
+        "sentence": "The fallback option and the claims() routing for non-JSON or non-POST requests are undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.85,
+        "quote": "if (fallback && !claims(httpReq)) return fallback(httpReq, res);"
       },
       {
-        "sentence": "checkVerbs' validation errors (non-object verbs, bad names, missing handlers, background not true) are not documented and not provoked by tests.",
-        "severity": 0.75,
-        "confidence": 0.93,
-        "quote": "if ('background' in v && v.background !== true) {"
+        "sentence": "The '502 on gate status 0' test is documented nowhere. The doc's shared-gate section covers only the accepts tests.",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "a server whose gate answers status 0 answers that call 502 and still answers the next"
       },
       {
-        "sentence": "The test that two simultaneous owner asks in client mode are serialized so the second reaches the sibling only after the first ends is not documented.",
-        "severity": 0.55,
-        "confidence": 0.92,
-        "quote": "test.run('in client mode two asks of the owner at once both answer, the second going to the sibling only once the first ended', 0.2, async function () {"
-      },
-      {
-        "sentence": "The test that a gate answering status 0 produces 502 and the server still answers ping is not documented.",
+        "sentence": "Doc says only an answer of no, or none within waitMs, drops a subscriber. The script never reads waitMs; it drops on any delivery that is not 200, and on queue overflow.",
         "severity": 0.6,
-        "confidence": 0.91,
-        "quote": "test.run('a server whose gate answers status 0 answers that call 502 and still answers the next', 0.8, function () {"
+        "confidence": 0.8,
+        "quote": "if (said !== 'taken') { if (subscribers.get(key) === q) subscribers.delete(key); return; }"
       },
       {
-        "sentence": "The cgi test proving a woken cgi does not subscribe again, preventing mutual wake loops, is not documented.",
-        "severity": 0.7,
-        "confidence": 0.91,
-        "quote": "test.run('in client mode a cgi woken by its sibling\\'s push does not subscribe again, so two nodes cannot wake each other forever', 0.8, async function () {"
-      },
-      {
-        "sentence": "The test that remote.json is written by rename rather than over the standing file is not documented.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "test.run('the app writes remote.json by rename, never over the standing file', 0.2, async function () {"
-      },
-      {
-        "sentence": "The test that a remote switch preserves the known list written by the search job is not documented.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "test.run('a switch keeps the list the search job wrote: the app replaces the choice only', 0.2, async function () {"
-      },
-      {
-        "sentence": "The test that an empty remote call starts spirit.job.peerbranchsearch.run with targetBranch set to this branch is not documented.",
-        "severity": 0.5,
-        "confidence": 0.89,
-        "quote": "test.run('remote {} starts spirit.job.peerbranchsearch.run with its own branch as targetBranch', 0.2, async function () {"
-      },
-      {
-        "sentence": "withAgents' stderr warning for verb files naming undeclared verbs is undocumented and untested.",
-        "severity": 0.65,
-        "confidence": 0.87,
-        "quote": "introSpector.stale(path.dirname(resolved), Object.keys(verbs)).forEach(function (file) {"
-      },
-      {
-        "sentence": "Doc describes a background check with three specific stand-in contacts and remote.json retaining the first, but no test creates those contacts or checks that behavior.",
-        "severity": 0.85,
-        "confidence": 0.86,
-        "quote": "the stand-in's contacts are one that lets this node in (its server refuses remote only as owner-only), one whose server loads but refuses it (not-granted), and one that stays silent."
-      },
-      {
-        "sentence": "serve's no---pipe and no---state exits are not documented and not tested.",
+        "sentence": "The serve() return value exposes follow, unfollow, cached and query. These are reachable but undocumented, and cached and query are untested; the doc names them only as 'not asserted yet'.",
         "severity": 0.6,
-        "confidence": 0.86,
-        "quote": "console.error('appServer: no --pipe; the node that starts an app server names its pipe');"
-      },
-      {
-        "sentence": "remoteList's byte-budget truncation and more flag are undocumented and not meaningfully tested with a full list.",
-        "severity": 0.55,
         "confidence": 0.8,
-        "quote": "if (Buffer.byteLength(JSON.stringify({ current: remote.current || me, items: out.concat([rows[i]]), more: true }), 'utf8') > ANSWER_ROOM) { more = true; break; }"
+        "quote": "s.query = function (key, verb, args, how) {"
       },
       {
-        "sentence": "The interface tests requiring every server/script.js and every serve caller to export the served interface are not documented.",
-        "severity": 0.45,
+        "sentence": "The no-remote-support refusal (remote:false in the manifest) is not tested or documented.",
+        "severity": 0.4,
         "confidence": 0.8,
-        "quote": "test.run('every script that calls appServer.serve exports what it serves: serve is handed module.exports = the verbs, or the very object the file exports', 0.8, function () {"
+        "quote": "if (remote.refused) throw Object.assign(new Error('no-remote-support')"
       },
       {
-        "sentence": "The test that a refused peerbranchsearch run is not an error and remote {} still answers the saved list is not documented.",
-        "severity": 0.45,
-        "confidence": 0.78,
-        "quote": "test.run('a refused search run is no error: remote {} answers the saved list', 0.2, async function () {"
+        "sentence": "subscribersFromGrants rebuilds subscribers from grants at start. It is untested and undocumented, and the fake grant search always returns no items.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "function subscribersFromGrants(name) {"
       },
       {
-        "sentence": "AUTO_VERBS is exported but not documented as part of the module interface; coverage is only indirect.",
+        "sentence": "withAgents prints introSpector stale-verb warnings. This is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "console.error('appServer: ' + file + ' names a verb this server does not declare');"
+      },
+      {
+        "sentence": "The handler-failed refusal for a throwing handler is not tested and not documented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "return marked(refusal('handler-failed', { verb: name }));"
+      },
+      {
+        "sentence": "Many tests are undocumented: the remote.json search-job tests (remote {} lists, peerbranchsearch, refused search, switch keeps list, rename), the 'tree holds serve scripts' tests and the exports-interface tests.",
         "severity": 0.4,
         "confidence": 0.75,
-        "quote": "AUTO_VERBS: AUTO_VERBS,"
+        "quote": "the app writes remote.json by rename, never over the standing file"
       },
       {
-        "sentence": "subscribe and unsubscribe refusing a caller with no key is undocumented and untested.",
-        "severity": 0.6,
-        "confidence": 0.68,
-        "quote": "if (!caller || !caller.key) throw refusedNoKey();"
+        "sentence": "The publisher QUEUE_MAX overflow drop is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.75,
+        "quote": "if (q.rows.length > QUEUE_MAX) { subscribers.delete(key); return; }"
       },
       {
-        "sentence": "subscribersFromGrants' recovery of subscriptions from grant-search labels is undocumented and only indirectly exercised.",
-        "severity": 0.65,
-        "confidence": 0.62,
-        "quote": "grant.search({ text: name })"
+        "sentence": "Facts list spirit.server.app.verbs as exposed, but module.exports has no verbs member. Facts and script do not match.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "\"spirit.server.app.verbs\""
       },
       {
-        "sentence": "The debug auto-verb handler that toggles debugLog and calls reportDebug is undocumented and not directly tested.",
-        "severity": 0.5,
+        "sentence": "The DEBUG debug verb toggle and its reportDebug path, and the --debug argument, are reachable but undocumented beyond the wrong-argument test.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "function withDebug(verbs) {"
+      },
+      {
+        "sentence": "The doc's leave claim is tested with process.exit stubbed and only one held delivery. The LEAVE_LIMIT_MS 20 s forced exit is untested and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "setTimeout(go, LEAVE_LIMIT_MS);"
+      },
+      {
+        "sentence": "The handling of a cgi run verb (letGo) is reachable and undocumented.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "if (isCgi && verbs.run && typeof verbs.run.handler === 'function') {"
+      },
+      {
+        "sentence": "Doc says a sender's branch is resolved by `branchPath`, but the script has no branchPath; it uses clientOf via appParts.",
+        "severity": 0.3,
+        "confidence": 0.65,
+        "quote": "(`branchPath` of it resolved from the run root)"
+      },
+      {
+        "sentence": "Facts lists tests not found in the test file, such as 'it leaves no temp folder behind' and 'it leaves no process behind'. Facts and test file do not match.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The cap test is sloppy: it asserts only a size between 4 and 16 MB, not the exact CACHE_MAX_NODE. The doc presents it as verifying the node cap.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "size > 4 * 1024 * 1024 && size <= 16 * 1024 * 1024"
+      },
+      {
+        "sentence": "The 'peer asking remote is refused' test checks only for a 4xx status, not the owner-only code. The weak assertion is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "return (a.status >= 400 && a.status < 500) || false;"
+      },
+      {
+        "sentence": "Doc says the follower's sender branch has a data.js, but the test plants a client/script.js.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "following a sender whose branch has a data.js here"
+      },
+      {
+        "sentence": "Doc says the cache is under spirit/state/<client>/<sender key>.json in a test title, but the script writes cache/<nodeId>.json. The title and doc are inconsistent with the script.",
+        "severity": 0.3,
         "confidence": 0.55,
-        "quote": "const now = spirit.debugLog(typeof a.on === 'boolean' ? a.on : undefined);"
+        "quote": "it saves the cache as spirit/state/<client>/<sender key>.json"
+      },
+      {
+        "sentence": "Dead code: grantBranch.forEach swallows a rejection on a non-promise array, and the dataSet() bare call has no effect. The doc does not mark either for removal.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "[grantBranch].forEach(function (b) { Promise.resolve(b).then(null, function () {  }); });"
+      },
+      {
+        "sentence": "No test drives createAppServer.route with garbage requests (non-object, many verbs). Only one garbage-arg test exists.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (!isPlain(req) || Object.keys(req).length !== 1) return Promise.resolve(refusal('bad-request'"
       }
     ]
   },

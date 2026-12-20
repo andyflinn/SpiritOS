@@ -1665,155 +1665,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "5ada7f3b4f480f6f2e8ba6c033a0953d6d15fedb002a5be8ce29e42772c1a3bc",
+    "hash": "cf32405747b298e6e7b12683a2c17ac01a2ea58073724f18f93f2f44364aebab",
     "head": {
       "job": "gaps",
-      "model": "deepseek-flash",
-      "provider": "deepseek",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797697324450,
-      "executionTime": 255347,
-      "tokensIn": 118408,
-      "tokensOut": 17543
+      "startTime": 1797757381725,
+      "executionTime": 267490,
+      "tokensIn": 124340,
+      "tokensOut": 12918
     },
     "gaps": [
       {
-        "sentence": "facts exposes spirit.app.testicle.engine.processes, but the script does not export any processes function",
-        "severity": 0.9,
-        "confidence": 0.95,
-        "quote": "\"spirit.app.testicle.engine.processes\""
-      },
-      {
-        "sentence": "the script exports wholeLab, but facts' exposed list omits it",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "module.exports = { wholeLab: wholeLab, runRed: runRed,"
-      },
-      {
-        "sentence": "the doc says every status message carries doing beside busy, but the script sends the field running",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "every message carries `doing` beside `busy`"
-      },
-      {
-        "sentence": "the doc says preferences takes {interactive: <bool>}, but the script reads a.preferences",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "const r = preferences.set(a && a.preferences);"
-      },
-      {
-        "sentence": "the doc says a job runs past 2 minutes is killed, but the script's JOB_LIMIT_MS is 5 minutes",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "const JOB_LIMIT_MS = 5 * 60 * 1000;"
-      },
-      {
-        "sentence": "the doc says the stand-in general tests are at temp/spirit/test/script-sibling-{general,node,browser}.js, but the test plants them under testicle/run/...",
-        "severity": 0.7,
-        "confidence": 0.85,
-        "quote": "const GEN = T + 'testicle/run/none/script.js', GNODE = T + 'testicle/run/node/script.js', GBR = T + 'testicle/run/browser/script.js';"
-      },
-      {
-        "sentence": "the exposed scriptSearch function has no documentation line",
-        "severity": 0.7,
-        "confidence": 0.85,
-        "quote": "function scriptSearch(a) {"
-      },
-      {
-        "sentence": "the doc says script.json.clear has no check of its own, but the test file has several scriptJson.clear checks",
-        "severity": 0.6,
-        "confidence": 0.85,
-        "quote": "no check of its own"
-      },
-      {
-        "sentence": "the doc says the scratch preferences.json says interactive false, but the test writes only debug true there",
-        "severity": 0.6,
-        "confidence": 0.85,
-        "quote": "put(path.relative(run, path.join(on, 'data', 'preferences.json')), JSON.stringify({ debug: true }));"
-      },
-      {
-        "sentence": "CODES contains lab-slot and node-not-up codes never thrown in the script, and the doc does not mark them for removal",
+        "sentence": "The spec mentions 'testicle.result', but the script exposes it as 'testSet'.",
         "severity": 0.5,
-        "confidence": 0.85,
-        "quote": "'node-not-up': { status: 504, text: 'the node of the slot did not come up' },"
+        "confidence": 1,
+        "quote": "function testSet(a) { ... }"
       },
       {
-        "sentence": "facts lists a test title not present in this script's test file",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "\"title\": \"no test sleeps on a fixed timer: every wait ends when what it waits for comes\""
-      },
-      {
-        "sentence": "tests for script.search exist but the doc never documents script.search",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "script.search answers the script rows of the table as items and more, the engine of testicle among them"
-      },
-      {
-        "sentence": "the doc says a start in interactive with nothing pressed classifies every live script, but the test expects no run at all for five seconds",
-        "severity": 0.6,
-        "confidence": 0.75,
-        "quote": "A start, interactive and nothing pressed: every live script is classified."
-      },
-      {
-        "sentence": "refused is exported but undocumented and not directly tested",
+        "sentence": "The spec mentions 'testicle.rename', but the script exposes it as 'testTitle'.",
         "severity": 0.5,
-        "confidence": 0.75,
+        "confidence": 1,
+        "quote": "function testTitle(a) { ... }"
+      },
+      {
+        "sentence": "The spec describes 'testicle.hold' as a verb, but the script exposes it as 'hold'.",
+        "severity": 0.5,
+        "confidence": 1,
+        "quote": "function hold(a, caller) {"
+      },
+      {
+        "sentence": "The spec does not document the 'processes' exposed function, although it is listed in facts as an exposed function.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "const PROCESSES = spirit.requireScript('spirit/app/testicle/engine/processes/script.js');"
+      },
+      {
+        "sentence": "The spec doesn't mention the 'refused' function, which is an exposed function used for error handling.",
+        "severity": 0.4,
+        "confidence": 0.9,
         "quote": "function refused(code) { return Object.assign(new Error(code), { refusal: code }); }"
       },
       {
-        "sentence": "runLimitGet/runLimitSet are exposed but their verbs are not documented",
+        "sentence": "The spec does not explicitly mention the 'redVerb' function, which is exposed.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "function redVerb() { ... }"
+      },
+      {
+        "sentence": "The doc file does not mention the 'busy' function, which is exposed.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "function busy() { return busyNow(); }"
+      },
+      {
+        "sentence": "The 'reds' function is exposed but not explicitly described as a standalone verb in the documentation's verb list.",
+        "severity": 0.4,
+        "confidence": 0.9,
+        "quote": "function reds() { return mostSevereFirst(testTable.reds().map(serve.test), true); }"
+      },
+      {
+        "sentence": "There is no test in the test file that calls 'testSet' or 'testTitle' with garbage arguments (like non-string or objects).",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "test.run('a hold without a test is refused..."
+      },
+      {
+        "sentence": "A claim in the doc file about 'one verb per action' is not explicitly verified by a dedicated test for all verbs.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "function runLimitGet() { return { runLimit: runLimits.get() }; }"
-      },
-      {
-        "sentence": "timeLimit is exposed but the verb is not documented",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "function timeLimit(a) {"
-      },
-      {
-        "sentence": "the ms/limitMs columns and testHash column are tested but not documented",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "the testicle table holds the columns ms and limitMs, whole numbers, 0 for every row that had none"
-      },
-      {
-        "sentence": "the doc says a fake is written once and never changed, but the test changes fakes with touch",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "A fake is written once and never changed."
-      },
-      {
-        "sentence": "the manifest remote-false test is not documented",
-        "severity": 0.4,
-        "confidence": 0.65,
-        "quote": "testicle's manifest.json sets remote false, and its remote refuses every call with \"no remote support\""
-      },
-      {
-        "sentence": "the doc says script.get's argument is name, but the test sends script",
-        "severity": 0.3,
-        "confidence": 0.55,
-        "quote": "const a = await ask('script.get', { script: ND });"
-      },
-      {
-        "sentence": "the doc says classify refuses both flags true, but no test provokes that refusal",
-        "severity": 0.3,
-        "confidence": 0.55,
-        "quote": "both flags true is refused (bad-request)"
-      },
-      {
-        "sentence": "the doc says a classifying script that reported nothing is failed at 0.8, but the fake only returns false and that silence case is not tested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "one it reported nothing for is failed `classifyable` at 0.8"
-      },
-      {
-        "sentence": "the doc says a script in a test folder with a row of its own is classified like any, but no test covers that case",
-        "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "a script in a test folder with a row of its own (a tool of the test system with a test of its own) is classified like any"
+        "quote": "one verb per action on its script, suite and testicle tables"
       }
     ]
   }

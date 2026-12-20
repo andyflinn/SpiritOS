@@ -776,29 +776,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "55f2a06ae4ec69486c2c719d710f205472989ac3997725e205e1df4b63924149",
+    "hash": "3e7e9f7ec293306aada2e99e2f99a1c2377ac55ee807bfa3bb4bbe918a21b727",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797717809934,
-      "executionTime": 21839,
-      "tokensIn": 11787,
-      "tokensOut": 195
+      "startTime": 1797757728657,
+      "executionTime": 29364,
+      "tokensIn": 12671,
+      "tokensOut": 1620
     },
     "gaps": [
       {
-        "sentence": "Doc names the API as spirit.required.search.app.row.create, but the script exposes spirit.element.search.app.row.create (facts and test use that name)",
-        "severity": 0.6,
-        "confidence": 0.7,
+        "sentence": "The doc says the API is `spirit.required.search.app.row.create`, but the test and facts use `spirit.element.search.app.row.create`",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "spirit.required.search.app.row.create(row) -> a row element"
       },
       {
-        "sentence": "The mount override (installs rowFormAppActive into the active cell, stops button clicks from propagating) is reachable and not documented",
+        "sentence": "The error-form test is in the test file but missing from the facts tests list, so facts and test file mismatch",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "when its Active form answers an Error, the Active cell says that error and nothing throws"
+      },
+      {
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no test sleeps...', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc claims 'Who paints, listens': the script subscribes to app watch and applies changes through the index dispatch. No test exercises the watch/dispatch path; the test calls apply directly",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "el.mount = function (hosts) {"
+        "confidence": 0.6,
+        "quote": "off = A.watch(function (key, v) {"
+      },
+      {
+        "sentence": "The installer form creation on success, `form.create(cell, {key: key})`, is undocumented and untested; only the Error branch is tested",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "installer = form.create(cell, { key: key });"
+      },
+      {
+        "sentence": "The click handler that stops propagation for buttons in the Active cell is undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "e.target.closest('button')) e.stopPropagation();"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (undefined, null, non-string fields), though the script coerces them",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var r = row || {};"
+      },
+      {
+        "sentence": "The facts list `spirit.element.search.app.row.code` as exposed, but the script exports only `create`; the doc does not mention `code` either",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "The dispatch function and index (the row index shared across rows, forKey) are undocumented and untested, including the unsubscribe function",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return function () { gone = true; if (off) off(); off = null; };"
+      },
+      {
+        "sentence": "destroy behavior (dropInstaller, destroy chain) is undocumented and untested for this script; only used in cleanup",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "el.destroy = function () { dropInstaller(); return destroy(); };"
+      },
+      {
+        "sentence": "Redundant and duplicated requireScript calls at the top (row and icon required three times, an app script required twice) look like dead code and are not marked for removal",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/element/search/app/rowFormAppActive/script.js'].forEach"
+      },
+      {
+        "sentence": "The 'shows the icon' test is loose: it accepts any svg or img, so it does not verify the icon, and this is not documented. The 'icon and label and nothing else' test relies on a shared variable t",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "/<svg|<img/.test(await html())"
+      },
+      {
+        "sentence": "The fallback in iconHtml, which returns esc(glyph) when icon.create is not a function, is unreachable or untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!(typeof window.spirit.requireScript('spirit/element/icon/script.js').create === 'function')) return esc(glyph);"
+      },
+      {
+        "sentence": "The doc claim 'a new label paints' (apply) is not documented, and the icon update on apply is not tested; only the label is checked",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "await chrome.evaluate('window.row.apply({ label: \"Zz New Label\""
+      },
+      {
+        "sentence": "The doc cites the Andy quote and the 'Who paints, listens' claim, but the test only checks apply, not listening; the quote claim has no direct test",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "**Who paints, listens** (Andy, G41.32): `apply` paints what the stream changed."
+      },
+      {
+        "sentence": "The doc says the Active cell shows the Error's message, but the script only handles an Error result; a rejected promise from requireScript has no handler and is untested",
+        "severity": 0.4,
+        "confidence": 0.3,
+        "quote": "Promise.resolve(window.spirit.requireScript('spirit/element/search/app/rowFormAppActive/script.js')).then(function (form) {"
       }
     ]
   }

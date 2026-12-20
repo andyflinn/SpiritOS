@@ -1159,131 +1159,131 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "7afbdfe058c6c58a6b112af30758cc1776050abae02884002ecf50b7d5c72186",
+    "hash": "8ecd0d34ef1f16117d0960b24c43f62d45cfd64eec0cafa6703187e4ba51916e",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797717632296,
-      "executionTime": 45018,
-      "tokensIn": 43017,
-      "tokensOut": 3371
+      "startTime": 1797757684591,
+      "executionTime": 43422,
+      "tokensIn": 43175,
+      "tokensOut": 3353
     },
     "gaps": [
       {
-        "sentence": "The spec says the default face is the dropdown, but with no options the script defaults to 'tiles'. The dropdown face is only reached when options are given without a face, and no test mounts it.",
+        "sentence": "The doc says the default face is the dropdown. The script defaults to tiles when options is omitted, and the test's mount() with no options relies on tiles.",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "var o = options || { face: 'tiles' };"
       },
       {
-        "sentence": "root.refresh is exposed by the script but is neither documented nor tested.",
+        "sentence": "The doc says the tile opens through spirit.app.<name>.createApp or spirit.elements.<name>.create. The script loads the face from S.appParts(dir).face via requireScript and calls its create, and throws if it has none.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "return Promise.resolve(S.appParts(dir).face);"
+      },
+      {
+        "sentence": "The doc claims Testicle's title bar holds the shared dropdown and that remote rows land in spirit.required.spirit.data.testicle.remote. The test says Chat and Icons get the dropdown and Testicle gets none, and it uses spirit.client['spirit.app.chat'].remote.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "Testicle's title bar, the row form naming it, holds the shared search dropdown"
+      },
+      {
+        "sentence": "The doc describes a large shell-part suite (zzshell, Home shell and Face shell dropdowns, Set button, Join) tested by ./shell.js. The test file has no such tests, and the script does not touch this behaviour.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "## The shell part: The shell app, and a shell that replaces itself"
+      },
+      {
+        "sentence": "The doc describes planted shell.mount variants (false, absent, \"true\", 1, null, no shell part, node.run) and a disk change to shell.mount. The test plants only zzmounted, zzserveronly and zzcgionly, and judges by element/script.js.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "root.refresh = function () { if (made) made.refresh(); };"
+        "quote": "every way of not saying it: `false`, absent, `\"true\"`, `1`, a `null` shell, no shell part, and a `node.run` app"
       },
       {
-        "sentence": "The dropdown face (detailBox, detailReady, the inline detail create) is reachable through the exported create but no test mounts or exercises it, and the doc does not mark it as untested.",
+        "sentence": "The facts list 15 panel tests as red (e.g. the three forms, Label, Activate/Deactivate rows). The doc does not mention these failures. The test also expects 4 forms while its title says three.",
         "severity": 0.6,
         "confidence": 0.6,
-        "quote": "detail = window.spirit.requireScript('spirit/element/search/app/detail/script.js').create(detailBox, { row: row });"
+        "quote": "test.run('the panel shows the title bar and three forms'"
       },
       {
-        "sentence": "The spec says options.toggle is gone. The tests still mount with toggle: true and press a toggle button, so the doc is untrue about the test or the script.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "await mount({ face: 'pane', toggle: true });"
-      },
-      {
-        "sentence": "options.hide is documented but no test passes it. The spec also cites hide: ['shell'], while the script always hides 'app', which is undocumented.",
+        "sentence": "The doc says hide is the app keys left out and the examples use hide: ['shell']. The script always hides 'app' and the doc does not say so. No test exercises options.hide.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "var hide = ['app'].concat(Array.isArray(o.hide) ? o.hide : []);"
       },
       {
-        "sentence": "The whole 'shell part' section has no matching test here, because no Home shell, Face shell, zzshell or Set button is exercised. Those doc claims are unverified or stale.",
+        "sentence": "The dropdown face, the documented default, is never mounted or tested. The test uses only pane and tiles, so the dropdown detail branch of pick() is unverified.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "*\"[armingButton-'Set']\"*: Zz Shell chosen in Home shell"
+        "quote": "detail = D.create(detailBox, { row: row });"
       },
       {
-        "sentence": "The spec describes shell.mount planting (false, absent, \"true\", 1, null, node.run) and mountRules. The test plants apps by kind (face, server, cgi) and never covers those shell.mount variants, so the spec is untrue about the test.",
-        "severity": 0.5,
+        "sentence": "root.refresh is reachable and exposed but neither documented nor tested.",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "one saying `shell.mount: true` ... `false`, absent, `\"true\"`, `1`, a `null` shell, no shell part, and a `node.run` app"
+        "quote": "root.refresh = function () { if (made) made.refresh(); };"
       },
       {
-        "sentence": "The spec says a tile opens its app through spirit.app.<name>.createApp or spirit.elements.<name>.create. The script loads S.appParts(dir).face and calls its create, so the doc is stale.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "var made = got && typeof got.create === 'function' ? got : null;"
-      },
-      {
-        "sentence": "The error thrown when an app face has no create is never provoked by a test. The spec does not document this failure, and no test passes garbage rows or options.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "throw new Error(dir + '/element.js places no element with a create');"
-      },
-      {
-        "sentence": "The Remote dropdown spec speaks of Testicle (the dropdown, its published remote row, and spirit.data.testicle.remote), but the tests use Chat and spirit.client['spirit.app.chat'].remote. The spec is untrue about the test, and Testicle is tested as having none.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "Testicle's published remote row reaches the page's `spirit.required.spirit.data.testicle.remote`"
-      },
-      {
-        "sentence": "The spec names the test file ./appSelector.js and says it is a single suite. The real test also has a shell-less section for the Remote dropdown, and the spec's shell section refers to ./shell.js, which this test does not contain.",
+        "sentence": "Facts list tests that are absent from the test file (it leaves nothing new in the run folder, no temp folder behind, no process behind). The test file and facts do not match.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "Its test is `./shell.js`: a real node on a lab node reset to the files under test"
+        "quote": "\"title\": \"it leaves no process behind\""
       },
       {
-        "sentence": "The spec writes state paths as spirit/state/<key>/node.json, but the test and script use spirit/state/app/<name>/node.json. The spec's api names (spirit.required.spirit.app.api.iconApp) also do not match the spirit.app.iconApp used in the test.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "A press writes `spirit/state/<key>/node.json`"
-      },
-      {
-        "sentence": "Several branches are untested and undocumented. They are: reusing an open layer (known.show()), the layer hiding itself when an app turns inactive, onFace closing the stack, and the double-destroy or gone guards.",
+        "sentence": "The facts list spirit.element.code and spirit.element.search as exposed, but the script exports only create. The doc documents only create and none of the others.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (kind === 'app' && now.active !== true && layer.shown()) layer.hide();"
+        "quote": "module.exports = { create: function (container, options)"
       },
       {
-        "sentence": "Dead code: `var S = window.spirit;` is unused in open(), and the inner `made` in launch shadows the outer one. The doc does not mark either for removal.",
+        "sentence": "The error paths (detail module failing to load, a face with no create, a stale pick) are neither tested nor documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!made) throw new Error(dir + '/element.js places no element with a create');"
+      },
+      {
+        "sentence": "The doc says options.toggle went, yet the tests still pass toggle: true. The option is ignored by the script, so the tests carry a dead argument that is not flagged.",
         "severity": 0.3,
         "confidence": 0.5,
+        "quote": "mount({ face: 'pane', toggle: true })"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (a null container, a non-object options, an unknown face). Garbage handling is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var face = o.face === 'pane' || o.face === 'tiles' ? o.face : 'dropdown';"
+      },
+      {
+        "sentence": "The doc says server.json and <name>.json changes are what is tested, and that the state path is spirit/state/<key>/node.json. The test uses manifest.json and spirit/state/app/<key>/node.json. The doc is stale about the test.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`server.json` changed on the disk changes the row on the page"
+      },
+      {
+        "sentence": "Dead or unused code in the script: an unused `var S` in open(), a `made` in launch() that shadows the outer one, and an unreachable `if (!stack) return` guard. None is marked for removal in the doc.",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "function open(kind, row, fill, look) {\n      var S = window.spirit;"
       },
       {
-        "sentence": "spirit.element.search is listed as exposed but the script exports only create. It is neither tested nor documented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "module.exports = { create: function (container, options) {"
-      },
-      {
-        "sentence": "The test 'the panel shows the title bar and three forms' asserts four forms (title plus three). The title says 'three forms' while the check requires length 4, which is sloppy and undocumented.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "return (l.length === 4) ? true : false;"
-      },
-      {
-        "sentence": "The facts list the tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer', but none appears in the test file. This is a mismatch between the facts and the test.",
+        "sentence": "Destroy is tested only for the emptied container. The cleanup of watches, the panel stack and the late-resolving promises (the gone flag) is untested and undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "quote": "watches.forEach(function (off) { off(); });"
       },
       {
-        "sentence": "'The app itself does not open' only checks that no text matching Uptime or waiting appears. This weak check is not documented as sloppy.",
+        "sentence": "The onFace handler (switching face through the toggle closes the stack and clears the detail) is reachable and tested only indirectly. It is undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return (!/Uptime|waiting/i.test("
+        "quote": "function onFace(now) {"
       },
       {
-        "sentence": "The spec says the pane test sets the icon via the dropdown and 'pressing the dropdown itself is not driven'. The Allow-row absence check reuses stale l from earlier, so it is not freshly checked after the rewrites.",
+        "sentence": "The doc says the test sets the icon through spirit.required.spirit.app.api.iconApp and pressing the dropdown is not driven. This sloppy coverage is only partly documented. Several tests only check text contains a label, or return false early on a guard.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "return (!l.slice(1).some(function (x) { return /allow .* as shell/i.test(x.words || ''); })) ? true : false;"
+        "quote": "pressing the dropdown itself is not driven."
       }
     ]
   }
