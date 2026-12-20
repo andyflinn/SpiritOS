@@ -51,7 +51,7 @@ goal/G43.5: `spirit/element/codeEditor/script.js`'s part of the element move. It
 
 - *"ALL move the fucking library inside run::/spirit/element/codeMirror/"*. CodeMirror's 15 files, licence included, stand there (that no file names its old place is `spirit/testicle/test/any/elementHomeRules/script.js`'s). On a real page, the provided node's face page in the world's Chrome (goal/G49.70; it plants nothing), the element draws from there with its sheet and search, and asks no other place.
 - Since goal/G49.15 (box v16): the page starts with `window.CodeMirror` on it, from face.html's tags, and no product file but
-  `spirit/shell/face.html` and `spirit/fs/fileSystem/script.js` (its one list of vendored folders) names the library's folder.
+  `spirit/shell/face.html`, testicle's bare mount page `spirit/app/testicle/pages/mount.html` (it carries face.html's tags, so an element is judged on the page it really runs on; Andy, goal/G49.75: "THE PAGE is supposed to load codeMirror") and `spirit/fs/fileSystem/script.js` (its one list of vendored folders) names the library's folder.
 
 The rest of the element move is the elementMove part of `spirit/test/script.md`.
 

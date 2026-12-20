@@ -281,7 +281,7 @@ async function loadMount(P, page, node, rel, answerMs) {
   P.leaked = await (async function () {
     const FRAME = 'zz-window-probe';
     await page.evaluate('new Promise(function (r) { var f = document.createElement("iframe"); f.id = ' + JSON.stringify(FRAME) + '; f.style.display = "none"; f.src = "about:blank"; f.onload = function () { r(true); }; document.body.appendChild(f); })');
-    const loaded = await page.evaluate('new Promise(function (r) { var w = document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow; var s = w.document.createElement("script"); s.src = "/spirit/script.js"; s.onload = function () { r(true); }; s.onerror = function () { r(false); }; w.document.head.appendChild(s); })');
+    const loaded = await page.evaluate('new Promise(function (r) { var w = document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow; var tags = Array.prototype.map.call(document.querySelectorAll("head script[src]"), function (t) { return t.getAttribute("src"); }).concat(["/spirit/script.js"]); (function next(i) { if (i >= tags.length) { r(true); return; } var s = w.document.createElement("script"); s.src = tags[i]; s.onload = function () { next(i + 1); }; s.onerror = function () { r(false); }; w.document.head.appendChild(s); }(0)); })');
     if (loaded !== true) return null;
     const tree = await page.send('Page.getFrameTree');
     const kids = ((tree.result && tree.result.frameTree && tree.result.frameTree.childFrames) || []).map(function (c) { return c.frame; });

@@ -254,6 +254,7 @@ html, body {
 /* The text view (goal/G29.12): CodeMirror as tall as its text, inside the page's rounded tile; a search match
    marked as the shared list marks one. */
 .text-view { margin-top: 1em; border-radius: 10px; overflow: hidden; }
+.text-view.flush { margin-top: 0; }
 .text-view .CodeMirror { height: auto; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
 /* A text view in a fill box (goal/G41.7, rule/16; Andy: "the codeMirror itself must b given a clearly limited area by
    its container"): CodeMirror takes exactly the box, and only the text scrolls. */

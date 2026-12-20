@@ -18,8 +18,7 @@
     return Promise.resolve(window.CodeMirror).then(function (CodeMirror) {
       if (typeof CodeMirror !== 'function') throw new Error('CodeMirror is not on this page');
       var place = document.createElement('div');
-      place.className = 'text-view fill';
-      if (place.style) place.style.marginTop = '0';
+      place.className = 'text-view fill flush';
       host.appendChild(place);
       var cm = CodeMirror(place, {
         value: String(o.text == null ? '' : o.text),
