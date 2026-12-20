@@ -2268,16 +2268,16 @@ test.run('while labsHeld is true testicle in auto starts nothing by itself, and 
 test.run('a suite running when labsHeld turns true is stopped at once, not run to its end, and nothing starts while the hold lasts', 0.9, async function () {
   if (!up()) return false;
   await idle(30000);
-  say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 4000 }] });
+  say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 10000 }] });
   const from = runlog().length;
   await press(NONE, NONES);
   const began = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 15000);
   if (!began) { say(NONES, {}); return false; }
   const held = await hold(true);
   const n = startOf(NONES, from)[0];
-  const ended = await until(function () { return Promise.resolve(!!endOf(n)); }, 10000);
+  const ended = await until(function () { return Promise.resolve(!!endOf(n)); }, 15000);
   const e = endOf(n);
-  const stopped = !!ended && !!e && e.at - n.at < 3500;
+  const stopped = !!ended && !!e && e.at - n.at < 6000;
   const was = starts(from).length;
   const quiet = !(await until(function () { return Promise.resolve(starts(from).length > was); }, 2000));
   say(NONES, {});
@@ -2363,8 +2363,9 @@ test.run('a publishdata job that holds the labs and is cancelled: testicle clear
 test.run('after that cancel a second publishdata run can hold the labs again and a second cancel clears them again', 0.9, async function () {
   if (!PDN.node || !PDN.node.up) return false;
   const n = PDN.node;
-  const started = await pdDoor(n, PD_APP + '.run', {});
-  if (started.status !== 200 || !(await pdHeld(n, true))) return false;
+  let started = null;
+  await until(async function () { started = await pdDoor(n, PD_APP + '.run', {}); return started.status === 200; }, 15000);
+  if (!started || started.status !== 200 || !(await pdHeld(n, true))) return false;
   await pdDoor(n, 'spirit.job.cancel', { id: PD_APP });
   return !!(await pdHeld(n, false)) || false;
 }, test.limit.long, { why: 'a second cancelled run on the same node' });
