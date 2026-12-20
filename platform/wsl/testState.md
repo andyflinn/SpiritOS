@@ -6,12 +6,12 @@ A red is a check that failed. Each row is one file: how many reds it has, and it
 
 | | File | Reds | Highest severity | Its most severe red | Checked |
 |---|---|---|---|---|---|
-| ❌ | `spirit/app/testicle/engine/script.js` | 2 | 0.90 | `spirit/app/testicle/engine/test/script.js` in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti | Sunday, December 20, 2026, 10:42 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 2 | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 20, 2026, 11:35 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 2 | 0.90 | `spirit/app/testicle/engine/test/script.js` in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti | Sunday, December 20, 2026, 14:48 UTC |
+| ❌ | `spirit/testicle/run/none/script.js` | 2 | 0.40 | `spirit/testicle/run/none/script.js` every file in a test folder matches a production file: none is garbage | Sunday, December 20, 2026, 17:25 UTC |
 
-**Written Sunday, December 20, 2026, 11:41 UTC on andy-wsl by publishdata at `c9d0c523a`, from this node's testicle database; no suite was re-run.**
+**Written Sunday, December 20, 2026, 17:41 UTC on andy-wsl by publishdata at `492b10dd9`, from this node's testicle database; no suite was re-run.**
 
-22924 tests, 22920 green, 4 red.
+22929 tests, 22925 green, 4 red.
 
 ## Cognitive
 
@@ -25,5 +25,5 @@ Every other red, one row each, the most severe first. The ones in the table abov
 
 | | File | Severity | Red | Checked |
 |---|---|---|---|---|
-| ❌ | `spirit/app/testicle/engine/script.js` | 0.60 | `spirit/app/testicle/engine/test/script.js` -node is handed node and none, never browser; -browser browser and none, never node | Sunday, December 20, 2026, 10:36 UTC |
-| ❌ | `spirit/testicle/run/none/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every spirit.requireScript of a written path names a file that exists | Sunday, December 20, 2026, 11:35 UTC |
+| ❌ | `spirit/app/testicle/engine/script.js` | 0.60 | `spirit/app/testicle/engine/test/script.js` -node is handed node and none, never browser; -browser browser and none, never node | Sunday, December 20, 2026, 14:43 UTC |
+| ❌ | `spirit/testicle/run/none/script.js` | 0.40 | `spirit/testicle/run/none/script.js` every spirit.requireScript of a written path names a file that exists | Sunday, December 20, 2026, 17:25 UTC |
