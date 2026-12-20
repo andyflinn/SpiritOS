@@ -59,7 +59,7 @@ window.opened = function () {
     var rows = null;
     var desk = new Proxy({}, { get: function (t, verb) { if (verb === 'client') return rows; return verb === 'then' ? undefined : function (args) { return api.verb('desk.' + String(verb), args).then(function (r) { return r.body; }); }; } });
     var real = spirit.requireScript;
-    spirit.requireScript = function (p) { return p === 'spirit/app/desk/script.js' ? Promise.resolve(desk) : real.apply(this, arguments); };
+    spirit.requireScript = function (p) { return p === 'spirit/app/desk/script.js' ? desk : real.apply(this, arguments); };
     return Promise.resolve(real.call(spirit, 'spirit/app/desk/client/script.js')).then(function (d) { rows = d || null; return spirit.requireScript('spirit/app/desk/element/desk/script.js'); });
   }).then(function (E) {
     // The element as spirit.requireScript handed it back (goal/G49.23: no spirit.required).
