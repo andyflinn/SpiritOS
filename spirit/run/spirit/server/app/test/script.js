@@ -93,6 +93,7 @@ const search = { runs: [], refuse: false };
 const sibling = { hold: false, waiting: [] };
 delete require.cache[require.resolve(path.join(RUN, 'spirit', 'client', 'script.js'))];
 const fake = {
+  runRoot: TREE,
   checkArgs: LOADER.checkArgs,
   checkRefusal: LOADER.checkRefusal,
   requireScript: function (p, key) {
@@ -151,8 +152,8 @@ Module._load = function (request, parent) {
   }
   return realLoad.apply(this, arguments);
 };
-globalThis.spirit = fake;
 if (process.platform === 'win32') PIPE = LOADER.requireScript('spirit/app/adapter/script.js').pipePathFor(TMP, 'spirit/app/' + NAME, 'win32');
+globalThis.spirit = fake;
 const childArgv = process.argv.slice();
 process.argv = [process.argv[0], path.join(TREE, 'spirit', 'app', NAME, NAME + '.js'), '--pipe', PIPE, '--state', path.join(stateOf(NAME), 'data')];
 
@@ -347,7 +348,7 @@ async function child(mode) {
   process.exit(0);
 }
 function runChild(mode, name, fam) {
-  const r = spawnSync(process.execPath, [SELF_FILE, '--child', mode, TMP, name, fam || BRANCH, TREE], { encoding: 'utf8', timeout: 30000 });
+  const r = spawnSync(process.execPath, ['spirit/server/script.js', '--run', path.relative(RUN, SELF_FILE).split(path.sep).join('/'), '--child', mode, TMP, name, fam || BRANCH, TREE], { cwd: RUN, encoding: 'utf8', timeout: 30000 });
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('RESULT ') === 0; })[0];
   try { return JSON.parse(line.slice(7)); } catch (e) { return {}; }
 }
@@ -432,7 +433,7 @@ function stateCachePart() {
   const os = require('os');
   const path = require('path');
   const { spawn, spawnSync, execSync } = require('child_process');
-  const RUN = spirit.runRoot;
+  const RUN = LOADER.runRoot;
   const REPO = path.resolve(RUN, '..', '..');
   let until, sleep;
 
@@ -491,7 +492,7 @@ function stateCachePart() {
       "S.serve({}, { stream: { translator: 'spirit/app/" + NAME + "/rows.js', cache: true, module: '" + KEPT_ID + "' } });",
       "setTimeout(function () { require('fs').writeFileSync(process.env.SAVED, JSON.stringify(S.saveCaches())); }, 1500);",
     ].join('\n') + '\n');
-    const nodeId = spawnSync(process.execPath, ['-e', "process.stdout.write(require('./spirit/client/script.js').nodeId(" + JSON.stringify(SENDER) + "))"], { cwd: run, encoding: 'utf8' }).stdout;
+    const nodeId = LOADER.requireScript('spirit/client/script.js').nodeId(SENDER);
     state = path.join(run, 'spirit', 'state', 'app', NAME);
     cache = path.join(state, 'cache');
     if (nodeId.length > 10) id = nodeId;

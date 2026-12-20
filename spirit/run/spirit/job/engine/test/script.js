@@ -1049,7 +1049,7 @@ function mountPart() {
     const folder = path.join(s.run, 'spirit', 'state', 'app', who, 'cache');
     fs.rmSync(folder, { recursive: true, force: true });
     fs.mkdirSync(folder, { recursive: true });
-    const id = spawnSync(process.execPath, ['-e', "process.stdout.write(require('./spirit/client/script.js').nodeId(" + JSON.stringify(SENDER) + "))"], { cwd: s.run, encoding: 'utf8' }).stdout;
+    const id = SPIRIT.requireScript('spirit/client/script.js').nodeId(SENDER);
     fs.writeFileSync(path.join(folder, id + '.json'), JSON.stringify({ key: SENDER, run: 'r', n: 1, rows: [{ kept: module }] }));
     const seen = path.join(s.marks, who + '-row-seen.json');
     fs.rmSync(seen, { force: true });

@@ -2,9 +2,9 @@
 const fs = require('fs');
 const path = require('path');
 const fsAsked = spirit.requireScript('spirit/fs/script.js');
-fsAsked.then(null, function () {  });
+Promise.resolve(fsAsked).then(null, function () {  });
 const appAsked = spirit.requireScript('spirit/app/script.js');
-appAsked.then(null, function () {  });
+Promise.resolve(appAsked).then(null, function () {  });
 const arrivals = spirit.requireScript('spirit/peer/arrivals/script.js');
 const streamBundle = spirit.requireScript('spirit/streamBundle/script.js');
 const trafficLog = spirit.requireScript('spirit/trafficLog/script.js');
@@ -51,7 +51,7 @@ function save(s) {
 function relative(p) { return p === ROOT ? '' : p.slice(ROOT.length + 1); }
 
 function there(p) {
-  return fsAsked.then(function (f) { return f.stat({ path: spirit.slashedPath(p) }); })
+  return Promise.resolve(fsAsked).then(function (f) { return f.stat({ path: spirit.slashedPath(p) }); })
     .then(function (b) { return !!b && typeof b.size === 'number'; }, function () { return false; });
 }
 
@@ -90,7 +90,7 @@ function apiAt(p) {
   const one = function (i) {
     if (i >= files.length) return Promise.resolve(null);
     const file = files[i];
-    return fsAsked.then(function (f) { return f.stat({ path: file }); }).then(function (b) {
+    return Promise.resolve(fsAsked).then(function (f) { return f.stat({ path: file }); }).then(function (b) {
       if (!b || typeof b.size !== 'number') return null;
       return branchAt(file);
     }).then(function (at) {
@@ -144,7 +144,7 @@ function verbCommandOf(s, verb, line) {
     if (!verb) { logged(s, line); return { ok: true, out: JSON.stringify(Object.keys(verbs).sort(), null, 2), path: s.path }; }
     if (!Object.prototype.hasOwnProperty.call(verbs, verb)) return refused(s, 'no-such-verb', 'no such verb at ' + s.path + ': ' + verb);
     const file = dirOf(s.path) + '/' + verb + '.json';
-    return fsAsked.then(function (f) { return f.load({ path: file }); }).then(function (r) {
+    return Promise.resolve(fsAsked).then(function (f) { return f.load({ path: file }); }).then(function (r) {
       const j = JSON.parse(String((r && r.text) || ''));
       const out = Object.assign({}, j, { usage: usageOf(verb, verbs[verb]) });
       logged(s, line);

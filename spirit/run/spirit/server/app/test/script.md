@@ -229,6 +229,7 @@ Andy: *"there can only be one canonical data set for that."*, *"the spirit.serve
 Planted app servers, started as the node starts one:
 
 - an app declaring `DEBUG`, `listener`, `remote`, `subscribe` or `unsubscribe` does not start, and its error names the verb;
+- an app whose script cannot be loaded (it throws, or is not there) does not start: `start` throws the Error `spirit.requireScript` answers, so the process ends with it and a non-zero exit code;
 - a verb whose typed reply has a field named `ok` is not served, at start or at the call;
 - `DEBUG` with a wrong argument is refused in the words the type check of `spirit/server/app/verbs/debug.json` makes;
 - the spirit object, asked `listener`, `remote` or `subscribe` with a wrong argument, refuses in those same words: it holds no rules of its own for them;

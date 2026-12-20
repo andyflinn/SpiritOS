@@ -449,7 +449,7 @@ function onePerPeer(key, ask) {
 }
 function deliver(key, q, bundle) {
   return onePerPeer(key, function () {
-    return peerFace(q.branch, key).then(function (branch) {
+    return Promise.resolve(peerFace(q.branch, key)).then(function (branch) {
       if (!branch || typeof branch.listener !== 'function') return null;
       return spirit.callOutcome(branch.listener({ json: JSON.stringify(bundle) }));
     });
@@ -553,7 +553,7 @@ function withPublisher(verbs, opts) {
 function subscribersFromGrants(name) {
   if (!publisher) return Promise.resolve(0);
   readListeners();
-  return spirit.callOutcome(grantBranch.then(function (grant) { return grant.search({ text: name }); })).then(function (r) {
+  return spirit.callOutcome(Promise.resolve(grantBranch).then(function (grant) { return grant.search({ text: name }); })).then(function (r) {
     const items = (r.body && Array.isArray(r.body.items)) ? r.body.items : [];
     const records = items.map(function (it) { try { return JSON.parse(it.label); } catch (e) { return null; } }).filter(Boolean);
     let n = 0;
@@ -894,7 +894,7 @@ function serve(verbs, opts) {
     const position = C.run ? { branch: name, run: C.run, since: C.n } : { branch: name };
     return s.follow(k).catch(function () { return false; }).then(function () {
       return onePerPeer(k, function () {
-        return spirit.callOutcome(peerFace(fam, k).then(function (p) {
+        return spirit.callOutcome(Promise.resolve(peerFace(fam, k)).then(function (p) {
           if (!p || typeof p.subscribe !== 'function') return { ok: false };
           return p.subscribe(position);
         }));
@@ -905,7 +905,7 @@ function serve(verbs, opts) {
     const k = String(key || '');
     if (!k || !verbs.listener) return Promise.resolve(false);
     followed.add(k);
-    return spirit.callOutcome(grantBranch.then(function (grant) { return grant.add({ key: k, path: name + '.listener' }); })).then(function (r) {
+    return spirit.callOutcome(Promise.resolve(grantBranch).then(function (grant) { return grant.add({ key: k, path: name + '.listener' }); })).then(function (r) {
       return r.status === 200 || (r.body && r.body.code === 'already-granted');
     });
   };
@@ -922,7 +922,7 @@ function serve(verbs, opts) {
     if (C.key !== k || !cacheBranch()) return Promise.resolve(null);
     const v = String(verb);
     return onePerPeer(k, function () {
-      return spirit.callOutcome(peerFace(cacheBranch(), k).then(function (p) {
+      return spirit.callOutcome(Promise.resolve(peerFace(cacheBranch(), k)).then(function (p) {
         if (!p || typeof p[v] !== 'function') throw Object.assign(new Error('the sender serves no verb ' + v), { code: 'no-such-verb' });
         return p[v](args || {});
       }));
@@ -965,6 +965,7 @@ module.exports = {
 };
 
 function start(script) {
-  spirit.requireScript(String(script));
+  const loaded = spirit.requireScript(String(script));
+  if (loaded instanceof Error) throw loaded;
 }
 module.exports.start = start;
