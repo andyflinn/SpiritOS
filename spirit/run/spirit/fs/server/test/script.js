@@ -230,6 +230,7 @@ test.run("the provided node's tree holds an app zzKept whose manifest turns intr
     const src = [
       "const fs = require('fs'), path = require('path');",
       "const run = process.argv[1];",
+      "require(path.join(run, 'spirit', 'script.js'));",
       "const jobs = require(path.join(run, 'spirit', 'job', 'engine', 'script.js')).installJobs(1);",
       "const W = require(path.join(run, 'spirit', 'fs', 'server', 'script.js'));",
       "const job = W.start(run, jobs);",
