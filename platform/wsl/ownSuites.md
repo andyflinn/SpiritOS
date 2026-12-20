@@ -1,6 +1,6 @@
 # The own suites
 
-**Written Sunday, December 20, 2026, 17:41 UTC on andy-wsl by publishdata at `492b10dd9`.**
+**Written Sunday, December 20, 2026, 18:38 UTC on andy-wsl by publishdata at `d7998fa6f`.**
 
 - `spirit/api/openaichat/client/script.js`, its suite `spirit/api/openaichat/client/test/script.js`: 5 green, 0 red
 - `spirit/api/openaichat/client/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -722,7 +722,7 @@
 - `spirit/sendMail/mailgun/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/sendMail/script.js`, its suite `spirit/sendMail/test/script.js`: 14 green, 0 red
 - `spirit/sendMail/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/server/app/script.js`, its suite `spirit/server/app/test/script.js`: 102 green, 0 red
+- `spirit/server/app/script.js`, its suite `spirit/server/app/test/script.js`: 101 green, 1 red
 - `spirit/server/app/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/server/app/verbs/script.js`, its suite `spirit/server/app/verbs/test/script.js`: 12 green, 0 red
 - `spirit/server/app/verbs/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
