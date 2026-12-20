@@ -2,92 +2,28 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/search/testicle/script.js",
-      "hash": "188790ad506d2203b162607ab7855537a8a03b4678c3027ac777c7a63dce34e3",
-      "size": 1488
+      "hash": "8992e768e3528eedb023e4b65aeb0de5f9a7a179921df720259b110fb51e7c43",
+      "size": 1324
     },
-    "reds": 0,
+    "reds": 44,
     "browser": true,
-    "node": false,
+    "node": true,
     "exposed": [
+      "spirit.element.search.testicle.code",
       "spirit.element.search.testicle.create"
     ],
     "requires": [
-      "spirit/app/client/script.js",
-      "spirit/app/script.js",
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/element/busyButton/script.js",
-      "spirit/element/fieldInput/script.js",
-      "spirit/element/fstat/script.js",
-      "spirit/element/icon/script.js",
-      "spirit/element/row/script.js",
-      "spirit/element/search/file/list/script.js",
-      "spirit/element/search/file/row/script.js",
-      "spirit/element/search/file/script.js",
-      "spirit/element/search/file/tile/script.js",
-      "spirit/element/search/script.js",
-      "spirit/element/search/suite/list/script.js",
-      "spirit/element/search/suite/row/script.js",
-      "spirit/element/search/suite/script.js",
-      "spirit/element/search/testicle/list/script.js",
-      "spirit/element/search/testicle/row/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/fs/client/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/fs/script.js",
-      "spirit/job/processjob/script.js",
-      "spirit/job/run/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/script.js",
-      "spirit/search/object/script.js",
-      "spirit/search/string/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/headLessChrome/script.js",
-      "spirit/testicle/hidden/script.js",
-      "spirit/testicle/labNodes/script.js",
-      "spirit/testicle/planter/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/time/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/object/suiteSearchAsk/script.js",
-      "spirit/type/object/suiteSetAsk/script.js",
-      "spirit/type/object/suiteVerdict/script.js",
-      "spirit/type/object/testRow/script.js",
-      "spirit/type/object/testicleResultAsk/script.js",
-      "spirit/type/object/testicleSearchAsk/script.js",
-      "spirit/type/object/textKeyPage/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/file/script/script.js",
-      "spirit/type/string/file/script/testicle/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/hex/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/testResult/script.js",
-      "spirit/type/string/word/script.js",
-      "spirit/word/script.js"
+      "spirit/element/search/testicle/list/script.js"
     ],
     "requiredBy": [
       "spirit/app/testicle/element/script.js"
     ],
     "testFile": {
-      "hash": "6e7e5cd63bceafbc7a78d1e80a1347526c2e78e0193b27a772c7ca4d5be0f803",
-      "size": 43271
+      "hash": "c17ce646596f9afb409330d4318d822e4953d506d26bba4538526a6aa2e39dbe",
+      "size": 43206
     },
     "tests": [
-      {
-        "title": "spirit/element/search/testicle/script.js is there",
-        "green": true,
-        "severity": 0.2
-      },
       {
         "title": "the face page has its spirit",
         "green": true,
@@ -97,11 +33,6 @@
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "its folder spirit/element/search/testicle/ holds its row and its detail, each its own script.js",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "its script selector is the file search, spirit/element/search/file/script.js, which it loads",
@@ -124,52 +55,12 @@
         "severity": 0.5
       },
       {
-        "title": "gamma's 2 failed tests are set on the node before the page opens",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the node holds 110 passing tests of beta at severity 1, 25 failing tests of alpha at 0.3, and alpha's quiet pass at 0",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "a fresh page opens the search again with no words and no selector",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "when opened with no words and no selector, the reds one answer holds show, and no success",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "when opened, the reds show the most severe first",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "green is pressed on the fresh page, and both filters are on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with both filters on, the reds show first",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with both filters on, one answer shows, far fewer than the 171 tests, and the page asks for no more",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with green off, the failures one answer holds show, and no success",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with red off and green on, the successes one answer holds show, and no failure",
         "green": true,
         "severity": 0.2
       },
@@ -209,221 +100,6 @@
         "severity": 0.2
       },
       {
-        "title": "tests of the planted scripts are set on the node",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "when opened, red is on and green is off",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "when opened, it shows the reds, every one of gamma's 2, in its one answer",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "when opened, it shows reds only, the most severe first",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the list draws the planted tests",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "green is pressed, and both filters are on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it lists each test once, by its current row alone",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the cells of each planted row can be read",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "typed words show the tests they find, the best match first",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the second column is the severity with two decimals, 0.00 and 1.00 too",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the third column is the title, shown in full",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "each row has five columns",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the first column is the result as an icon: ❌ for a failure, ✅ for a success",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the fourth column is the script as testicleWords names it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "hovering over a suite name shows its full name",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "every one of its five column headers is a sort trigger",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on the severity header sorts the rows by it, a second press the other way",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the fifth column is the suite as testicleWords names it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "hovering over a script name shows its full name",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on the title header sorts the rows by it, a second press the other way",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on the script header sorts the rows by it, a second press the other way",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on the suite header sorts the rows by it, a second press the other way",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on the header of the result sorts the failures and the successes apart, a second press the other way",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it has the filters red and green, both on once green was pressed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with red off and green on, only the successes show",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with red off, a press on green leaves it on: both off is refused",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with green off and red on, only the failures show",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with red off, a press on red leaves it on: both off is refused",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "both filters are on again",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it has two selectors, the script selector first, the suite selector second, each a dropdown",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with no script chosen, every script's tests show",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the script selector lists production scripts only: no test, no other kind of file",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a script chosen narrows the rows to that script's tests",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with a script chosen, the suite selector lists that script's suites",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a suite chosen narrows the rows to that suite's tests",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the suite unselected again, every suite of the script shows",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the script unselected again, every script's tests show",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with no script chosen, the suite selector lists the suites of every script",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with no script chosen, a suite of two scripts is listed once",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a suite chosen with no script shows that suite's tests of every script",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the suite unselected and no script chosen, every script's tests show again",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a test set on the node shows in the list with no press",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "destroy leaves its container empty",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -432,13 +108,278 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "spirit/element/search/testicle/script.js is there",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its folder spirit/element/search/testicle/ holds its row and its detail, each its own script.js",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "tests of the planted scripts are set on the node",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "gamma's 2 failed tests are set on the node before the page opens",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when opened, red is on and green is off",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "when opened, it shows the reds, every one of gamma's 2, in its one answer",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "when opened, it shows reds only, the most severe first",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "green is pressed, and both filters are on",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "with red off, a press on red leaves it on: both off is refused",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the list draws the planted tests",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "it lists each test once, by its current row alone",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the fifth column is the suite as testicleWords names it",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "with red off, a press on green leaves it on: both off is refused",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "it has the filters red and green, both on once green was pressed",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a press on the severity header sorts the rows by it, a second press the other way",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "every one of its five column headers is a sort trigger",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "with green off and red on, only the failures show",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a press on the header of the result sorts the failures and the successes apart, a second press the other way",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the second column is the severity with two decimals, 0.00 and 1.00 too",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "hovering over a script name shows its full name",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the fourth column is the script as testicleWords names it",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "typed words show the tests they find, the best match first",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "each row has five columns",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the first column is the result as an icon: ❌ for a failure, ✅ for a success",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a press on the title header sorts the rows by it, a second press the other way",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "with red off and green on, only the successes show",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a press on the script header sorts the rows by it, a second press the other way",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "hovering over a suite name shows its full name",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the third column is the title, shown in full",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the cells of each planted row can be read",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "it has two selectors, the script selector first, the suite selector second, each a dropdown",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite chosen narrows the rows to that suite's tests",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "with no script chosen, every script's tests show",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "with no script chosen, the suite selector lists the suites of every script",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a script chosen narrows the rows to that script's tests",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "destroy leaves its container empty",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite chosen with no script shows that suite's tests of every script",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "with the script unselected again, every script's tests show",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "with no script chosen, a suite of two scripts is listed once",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a test set on the node shows in the list with no press",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "with the suite unselected and no script chosen, every script's tests show again",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the script selector lists production scripts only: no test, no other kind of file",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "with a script chosen, the suite selector lists that script's suites",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "both filters are on again",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a press on the suite header sorts the rows by it, a second press the other way",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "with the suite unselected again, every suite of the script shows",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "when opened with no words and no selector, the reds one answer holds show, and no success",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when opened, the reds show the most severe first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "green is pressed on the fresh page, and both filters are on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with both filters on, the reds show first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with both filters on, one answer shows, far fewer than the 171 tests, and the page asks for no more",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with green off, the failures one answer holds show, and no success",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with red off and green on, the successes one answer holds show, and no failure",
+        "green": true,
+        "severity": 0.2
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
-        "size": 4358,
+        "hash": "b70603f1b7a45b3a567cf574c097571f8cced3c1f3b9694a6eaf589dceb53ad3",
+        "size": 4244,
         "tests": [
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -619,13 +560,70 @@
             "title": "there are searches to judge, a scratch node and a Chrome page",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "every row its searches draw is a row their branch of the store holds",
+            "green": true,
+            "severity": 0.4
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
+        "size": 1538,
+        "tests": [
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
-        "size": 10461,
+        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
+        "size": 10384,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -716,11 +714,6 @@
             "title": "every suite says its tests through test.run",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "it finds every test of a planted suite, and none in a comment",
@@ -873,11 +866,6 @@
             "severity": 0.4
           },
           {
-            "title": "it requires spirit.js first",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "no folder on its path is named by an old part name",
             "green": true,
             "severity": 0.6
@@ -943,11 +931,6 @@
             "severity": 0.4
           },
           {
-            "title": "no production module loads or requires a test file",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "each search's row is placed by its path",
             "green": true,
             "severity": 0.4
@@ -979,11 +962,6 @@
           },
           {
             "title": "its file is named by its word, never by an old search part name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeMirror.js, is the only one that makes one",
             "green": true,
             "severity": 0.4
           },
@@ -1101,13 +1079,58 @@
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeEditor/script.js, is the only one that makes one",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": false,
+            "severity": 0.6
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
-        "size": 16961,
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",

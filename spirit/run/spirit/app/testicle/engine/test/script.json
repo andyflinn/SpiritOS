@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/engine/script.js",
-      "hash": "bace1a4c9c02d346677e5a3bc64444012723fbead07b04af1b62a424033cedfa",
-      "size": 87962
+      "hash": "4625cdf25e79201901133f616f66103ccc7a8eb8d04aa01781bb5e52337a53ee",
+      "size": 88471
     },
-    "reds": 2,
+    "reds": 4,
     "browser": false,
     "node": true,
     "exposed": [
@@ -34,10 +34,10 @@
       "spirit.app.testicle.engine.testSearch",
       "spirit.app.testicle.engine.testSet",
       "spirit.app.testicle.engine.testTitle",
-      "spirit.app.testicle.engine.timeLimit"
+      "spirit.app.testicle.engine.timeLimit",
+      "spirit.app.testicle.engine.wholeLab"
     ],
     "requires": [
-      "spirit/app/testicle/client/script.js",
       "spirit/app/testicle/dependency/script.js",
       "spirit/app/testicle/engine/processes/script.js",
       "spirit/app/testicle/exposed/script.js",
@@ -48,75 +48,39 @@
       "spirit/app/testicle/rowsServed/script.js",
       "spirit/app/testicle/runAllResults/script.js",
       "spirit/app/testicle/runLimit/script.js",
-      "spirit/app/testicle/script.js",
       "spirit/app/testicle/script/script.js",
       "spirit/app/testicle/scriptJsonClear/script.js",
       "spirit/app/testicle/suite/script.js",
       "spirit/app/testicle/testicle/script.js",
       "spirit/app/testicle/titleRename/script.js",
       "spirit/app/testicle/turn/script.js",
-      "spirit/client/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/error/script.js",
-      "spirit/fs/client/script.js",
-      "spirit/fs/coreFiles/script.js",
       "spirit/fs/dataset/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/fs/script.js",
-      "spirit/grant/client/script.js",
-      "spirit/grant/script.js",
-      "spirit/introSpector/script.js",
-      "spirit/job/processjob/script.js",
       "spirit/job/run/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
-      "spirit/peer/client/script.js",
+      "spirit/path/script.js",
       "spirit/script.js",
       "spirit/search/object/script.js",
-      "spirit/search/string/script.js",
       "spirit/server/app/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/streamBundle/script.js",
       "spirit/tempFolder/script.js",
       "spirit/testicle/headLessChrome/script.js",
       "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
-      "spirit/testicle/planter/script.js",
+      "spirit/testicle/run/browser/script.js",
+      "spirit/testicle/run/node/script.js",
+      "spirit/testicle/run/none/script.js",
+      "spirit/testicle/scriptClassify/script.js",
       "spirit/testicle/testModule/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/testicle/verbRequest/script.js",
       "spirit/time/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/object/exposedList/script.js",
-      "spirit/type/object/exposedSetAsk/script.js",
-      "spirit/type/object/runAllCancelled/script.js",
-      "spirit/type/object/script.js",
-      "spirit/type/object/scriptAsk/script.js",
-      "spirit/type/object/suiteSetAsk/script.js",
-      "spirit/type/object/suiteVerdict/script.js",
-      "spirit/type/object/testRow/script.js",
-      "spirit/type/object/testicleResultAsk/script.js",
-      "spirit/type/object/testicleSearchAsk/script.js",
-      "spirit/type/object/textKeyPage/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/file/script/script.js",
-      "spirit/type/string/file/script/testicle/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/hex/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/word/script.js"
+      "spirit/type/object/cognitiveJob/script.js",
+      "spirit/type/string/description/script.js"
     ],
     "requiredBy": [
       "spirit/app/testicle/server/script.js"
     ],
     "testFile": {
-      "hash": "b260cfc6118edf7da2bb949f73a2db4e728ea4707c4e0de12c1e9258ff7e98f5",
-      "size": 159728
+      "hash": "23cd8dbb7a3d44ff5bde6376bbd9137a04a18f461d80074007e37d725c008534",
+      "size": 166348
     },
     "tests": [
       {
@@ -183,11 +147,6 @@
         "title": "a change shows one second later: the script row has the new bytes, its suites flagged needs running",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "preferences answers one object, preferences: interactive true and scriptJson false by default",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "manual, only one job pressed: no fake test runs but the one pressed, and the classifier ran once for it",
@@ -390,11 +349,6 @@
         "severity": 0.8
       },
       {
-        "title": "runAll asked while a run goes on ends that run's process, and the whole run follows",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "run.all.cancel.json sits beside run.all.json in testicle's folder, names a description and takes no argument",
         "green": true,
         "severity": 0.4
@@ -495,11 +449,6 @@
         "severity": 0.9
       },
       {
-        "title": "testicle.timeLimit with an ms that is no count, a fraction or a negative, is refused, and a whole ms is taken",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "testicle.timeLimit has the suite run again for that script",
         "green": true,
         "severity": 0.6
@@ -531,11 +480,6 @@
       },
       {
         "title": "the -general fake runs once, handed all three",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "-node is handed node and none, never browser; -browser browser and none, never node",
         "green": true,
         "severity": 0.6
       },
@@ -845,29 +789,14 @@
         "severity": 0.9
       },
       {
-        "title": "testicle.timeLimit sets the limit of a test with a row by hand and answers its row holding it; ms 0 takes it off",
-        "green": true,
-        "severity": 0.6
-      },
-      {
         "title": "the red count of the stream counts only rows of scripts that are on the disc: a red row of a script gone from the disc is not co",
         "green": true,
         "severity": 0.8
       },
       {
-        "title": "while the classifier runs testicle's own stream carries in ttlParts.classify the milliseconds left of the classify run, from abo",
-        "green": true,
-        "severity": 0.9
-      },
-      {
         "title": "preferences refuses a name the object does not hold and a value of the wrong type, and changes nothing",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "a run killed past its limit, leaving a folder in the run folder, is red on \"it leaves nothing new in the run folder\"",
-        "green": true,
-        "severity": 0.8
       },
       {
         "title": "with the labs held the queue is not counted: scripts changed in auto while labsHeld is set, no ttl above zero is heard",
@@ -980,14 +909,19 @@
         "severity": 0.4
       },
       {
-        "title": "runAll runs the own suites fastest first: the quickest of last time first, the slowest last",
-        "green": false,
+        "title": "however many timed runs testicle starts, it keeps one temp folder for their times: one owner row for it, not one per run",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a vendored script whose rows another testicle wrote into the database while this one runs is dropped, its rows with it, when tes",
+        "green": true,
         "severity": 0.8
       },
       {
-        "title": "in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti",
-        "green": false,
-        "severity": 0.9
+        "title": "a database already holding a vendored script's rows, testicle restarted on it: no row of it is left once testicle is idle after ",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no temp folder behind",
@@ -998,19 +932,165 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "a script's own test run adds nothing to its requires: none's own test loads spirit/tempFolder, and none still lists no tempFolde",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "suite.wholeLab grants the whole lab to the running suite before its first result alone: refused suite-not-running when it is not",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "runAll asked while a run goes on ends that run's process, and the whole run follows",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "suite.whole.lab grants the whole lab to the running suite before its first result alone: refused suite-not-running when it is no",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "-node is handed node and none, never browser; -browser browser and none, never node",
+        "green": false,
+        "severity": 0.6
+      },
+      {
+        "title": "a change to a script the classifier names, one of its parts, classifies every fake again too, as a change to the classifier itse",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a run killed past its limit, leaving a folder in the run folder, is red on \"it leaves nothing new in the run folder\"",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "testicle.timeLimit with an ms that is no count, a fraction or a negative, is refused, and a whole ms is taken",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "runAll runs the own suites fastest first: the quickest of last time first, the slowest last",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "preferences answers one object, preferences: interactive true and scriptJson false by default",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "while the classifier runs testicle's own stream carries in ttlParts.classify the milliseconds left of the classify run, from abo",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "testicle.timeLimit sets the limit of a test with a row by hand and answers its row holding it; ms 0 takes it off",
+        "green": true,
+        "severity": 0.6
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
-        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
-        "size": 1491,
-        "tests": []
+        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
+        "size": 1538,
+        "tests": [
+          {
+            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in",
+            "green": true,
+            "severity": 0.2
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
-        "size": 10461,
+        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
+        "size": 10384,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1048,19 +1128,9 @@
             "severity": 0.4
           },
           {
-            "title": "it requires spirit.js first",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a script reaches another only through what spirit.requireScript hands back",
             "green": true,
             "severity": 0.81
-          },
-          {
-            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "every production script has its own test",
@@ -1223,11 +1293,6 @@
             "severity": 0.4
           },
           {
-            "title": "no production module loads or requires a test file",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "no column list types a time as text",
             "green": true,
             "severity": 0.4
@@ -1286,11 +1351,6 @@
             "title": "it names neither spirit/run/process nor run://process, in code or comment",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "its first plain require is the spirit object, spirit/script.js",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "no script makes a time text with iso(ms)",
@@ -1531,13 +1591,58 @@
             "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": false,
+            "severity": 0.6
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
-        "size": 16961,
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",

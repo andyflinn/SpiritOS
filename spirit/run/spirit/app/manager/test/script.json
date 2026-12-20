@@ -2,94 +2,30 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/manager/script.js",
-      "hash": "7044aac4e4c4a1201217933bca72e326fbfb51c00033a51899e81bd4aef92a1a",
-      "size": 6038
+      "hash": "9577aa4a554dcd7d85cfb879ff0b3d9dc569832a0fb24ff69804adcc881fea15",
+      "size": 6044
     },
-    "reds": 0,
+    "reds": 1,
     "browser": false,
     "node": true,
     "exposed": [
       "spirit.app.manager.createApp"
     ],
     "requires": [
-      "spirit/app/client/script.js",
-      "spirit/app/pullorigin/client/script.js",
-      "spirit/app/pullorigin/engine/script.js",
-      "spirit/app/pullorigin/script.js",
-      "spirit/app/pushorigin/client/script.js",
-      "spirit/app/pushorigin/engine/script.js",
-      "spirit/app/pushorigin/script.js",
       "spirit/app/script.js",
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headlessbrowser/script.js",
-      "spirit/app/testicle/job/publishdata/client/script.js",
-      "spirit/app/testicle/job/publishdata/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/contact/faceHome/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/error/script.js",
-      "spirit/fs/chokidar/index.js",
       "spirit/fs/coreFiles/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/fs/filter/live/script.js",
-      "spirit/fs/server/script.js",
-      "spirit/git/push/script.js",
-      "spirit/grant/client/script.js",
-      "spirit/grant/script.js",
-      "spirit/introSpector/script.js",
-      "spirit/job/processjob/script.js",
-      "spirit/job/run/script.js",
+      "spirit/fs/dataset/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
-      "spirit/peer/client/script.js",
-      "spirit/relayAuth/script.js",
-      "spirit/relayRequest/script.js",
-      "spirit/relayUrl/script.js",
-      "spirit/script.js",
-      "spirit/seal/script.js",
-      "spirit/search/object/script.js",
-      "spirit/search/string/script.js",
-      "spirit/server/app/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/server/script.js",
-      "spirit/streamBundle/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/headLessChrome/script.js",
-      "spirit/testicle/hidden/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/testicle/verbRequest/script.js",
-      "spirit/time/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/object/activeAsk/script.js",
-      "spirit/type/object/iconAsk/script.js",
-      "spirit/type/object/labelAsk/script.js",
-      "spirit/type/object/manifest/script.js",
-      "spirit/type/object/qAsk/script.js",
-      "spirit/type/object/script.js",
-      "spirit/type/object/suiteSetAsk/script.js",
-      "spirit/type/object/suiteVerdict/script.js",
-      "spirit/type/object/testRow/script.js",
-      "spirit/type/object/testicleResultAsk/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/glyph/script.js",
-      "spirit/type/string/hex/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/label/script.js",
-      "spirit/type/string/word/script.js"
+      "spirit/search/object/script.js"
     ],
     "requiredBy": [
-      "spirit/script.js"
+      "spirit/server/script.js",
+      "spirit/testicle/test/any/movedFileRules/script.js"
     ],
     "testFile": {
-      "hash": "5ab9fc318dbc3e11e2dc18fa6962862657cfbff30e8396beae63b9f98bea45f1",
-      "size": 48585
+      "hash": "4988a8f0a79498bf6f9679c804a80b7977f8eb13eb3ea492d6653805d18e32ed",
+      "size": 48512
     },
     "tests": [
       {
@@ -178,11 +114,6 @@
         "severity": 0.2
       },
       {
-        "title": "a filter is refused at the door: there are none",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the plugins are the folders the app rule takes: appSelector and test are not taken for apps",
         "green": true,
         "severity": 0.2
@@ -194,21 +125,6 @@
       },
       {
         "title": "a folder of the old format, its own <name>.json beside <name>.js, is no app: the list leaves it out",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a folder with no manifest is not one",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "spirit/app/manager/script.js reaches the file/folder cache through spirit/fs/dataset/script.js",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "spirit/app/manager/script.js scans no folder on disc: no readdirSync and no existsSync",
         "green": true,
         "severity": 0.2
       },
@@ -623,22 +539,7 @@
         "severity": 0.2
       },
       {
-        "title": "the new app's row says its face and its server by its folders: shellMount true, nodeMount true, cgi false, no run or runOnly",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a new cgi app is found, its row cgi true with no run or runOnly, no face and no server",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the new app's row says remote false, as its manifest does",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a new app's manifest giving no remote leaves its row's remote true",
+        "title": "a filter is refused at the door: there are none",
         "green": true,
         "severity": 0.2
       },
@@ -656,14 +557,60 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
-        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
-        "size": 1491,
-        "tests": []
+        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
+        "size": 1538,
+        "tests": [
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
-        "size": 10461,
+        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
+        "size": 10384,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -717,11 +664,6 @@
           },
           {
             "title": "no column list types a time as text",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no production module loads or requires a test file",
             "green": true,
             "severity": 0.4
           },
@@ -807,11 +749,6 @@
           },
           {
             "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it requires spirit.js first",
             "green": true,
             "severity": 0.4
           },
@@ -979,11 +916,6 @@
             "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
             "green": true,
             "severity": 0.5
-          },
-          {
-            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
@@ -1164,13 +1096,58 @@
             "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": false,
+            "severity": 0.6
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
-        "size": 16961,
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",

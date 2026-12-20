@@ -116,5 +116,861 @@
         "quote": "const VENDORED_FOLDERS = LOADER.requireScript('spirit/path/script.js').VENDORED_FOLDERS;"
       }
     ]
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/element/codeEditor/script.js",
+      "hash": "17b3ffbe4e4fc05dfc883e041d887bdc4adb8376cf7ee1e9994a7488356c4d9e",
+      "size": 3205
+    },
+    "reds": 20,
+    "browser": true,
+    "node": true,
+    "exposed": [
+      "spirit.element.codeEditor.create"
+    ],
+    "requires": [],
+    "requiredBy": [
+      "spirit/app/desk/element/deskDetails/script.js",
+      "spirit/app/testicle/element/script.js",
+      "spirit/app/text/element/script.js",
+      "spirit/element/cognitiveJobEditor/script.js",
+      "spirit/element/introSpector/script.js",
+      "spirit/element/mdViewer/script.js",
+      "spirit/element/search/job/detail/script.js",
+      "spirit/element/search/script/detail/script.js",
+      "spirit/element/table/row/script.js",
+      "spirit/testicle/test/any/elementCodeRules/script.js"
+    ],
+    "testFile": {
+      "hash": "8fa34f68e74a94adc5745472950bcf9c40cc2951538ceea8ade014117478a281",
+      "size": 19130
+    },
+    "tests": [
+      {
+        "title": "spirit/element/codeEditor/script.js exists",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it puts itself on window.spirit.element as codeEditor, with create",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it makes a read view with the CodeMirror face.html put on the page",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it requires, reads and puts on the page no file of spirit/element/codeMirror/",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its code names no file of spirit/element/codeMirror/",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "nothing of it reads or asks for index.html",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a read view is a read-only CodeMirror",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "typing into a read view changes nothing",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a read view has line numbers and wrapping on, and the theme material-darker",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it shows the text it was given",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the first match gets the cursor",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "CodeMirror is refreshed after the turn it was made in (a hidden box measures nothing)",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a .md file is coloured as markdown",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every match is marked with the class text-view-match",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "mark, handed new words, marks again with the old marks cleared, and answers how many it marked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the first match is scrolled into view",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a line asked for wins over the first match (line 4 is put in view)",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a .txt file has no mode",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an edit view is an editable CodeMirror",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a view given no mode is a read view, and one given no text shows the empty string",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a .js file is coloured as javascript",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a .html file is coloured as htmlmixed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a .htm file is coloured as htmlmixed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "shell.css lets CodeMirror in a fill box take the box and scroll inside it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an edit view's value answers the text as typed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a .json file is coloured as javascript with its json flag set",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the view hands its CodeMirror as cm",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a .mjs file is coloured as javascript",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a .css file is coloured as css",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an .svg file is coloured as xml",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an .xml file is coloured as xml",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the library's 15 files, licence included, stand in spirit/element/codeMirror/",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no product file but face.html names the library's folder",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node answers, with a Chrome page on it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the page starts with CodeMirror on it, from face.html's script tags",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the element draws from that folder, with its sheet, its marks and its search keys",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the page asked the library's new place only",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a view made in a hidden box is refreshed again when its box becomes visible",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the box CodeMirror is drawn in is marked fill, the element's own mark and not its caller's: a caller wraps nothing and the view ",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/browser/script.js",
+        "hash": "b70603f1b7a45b3a567cf574c097571f8cced3c1f3b9694a6eaf589dceb53ad3",
+        "size": 4244,
+        "tests": [
+          {
+            "title": "it mounts by itself on a bare page that loads spirit.js and then this file alone",
+            "green": false,
+            "severity": 0.8
+          },
+          {
+            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, every input it draws has a maxlength",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
+            "green": false,
+            "severity": 0.6
+          },
+          {
+            "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "it keeps its height and its width when given far more than it holds",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "every pictograph it draws lies inside the icon element",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "it never grows its box, and the page never scrolls sideways",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "every field it draws stops at its limit, typed past it",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "every call it puts on the wire goes through spirit",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "a change written into what it watches redraws it",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
+            "green": false,
+            "severity": 0.8
+          },
+          {
+            "title": "it sent writes and watches the store's paths for them",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "while its writes were out it changed only busy marks, disabled buttons and fine print",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "its searches are each made with a branch of the store, no rows of their own",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "every row its searches draw is a row their branch of the store holds",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "destroyed, its box is empty",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "destroyed, it lets every subscription it made go",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
+            "green": false,
+            "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "nothing it runs throws",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "every file it asks for is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it says no error on the console",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it does not pollute the window namespace: no name of its own lands on the window",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "the page it is mounted on holds no name on the window but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "a scratch node with its DEBUG on and a Chrome page are ready",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the node answers its DEBUG page for it",
+            "green": true,
+            "severity": 0.4
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
+        "size": 1538,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
+        "size": 10384,
+        "tests": [
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reads no spirit.dataStore and asks for no client script: its rows come from the branch it requires",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands no search a matched() of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it takes no api from what it is handed",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": false,
+            "severity": 0.6
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
+            "green": true,
+            "severity": 0.4
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          }
+        ]
+      }
+    ]
   }
 }

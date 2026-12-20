@@ -86,5 +86,128 @@
         "quote": "const STRUNG = \"'use strict';\\nconst PAGE = \\\"fetch(base + '/spirit', { method: 'POST' })\\\";\\n\";"
       }
     ]
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/test/any/labCallRules/script.js",
+      "hash": "cfba1fdbdac8d52ac7be82c407128578adc8b753161371045cc8ed219bbc7121",
+      "size": 3863
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.test.any.labCallRules.appliesTo",
+      "spirit.testicle.test.any.labCallRules.checks",
+      "spirit.testicle.test.any.labCallRules.forbids",
+      "spirit.testicle.test.any.labCallRules.own",
+      "spirit.testicle.test.any.labCallRules.ownCalls",
+      "spirit.testicle.test.any.labCallRules.resource"
+    ],
+    "requires": [
+      "spirit/app/testicle/job/publishdata/measure/script.js",
+      "spirit/path/script.js",
+      "spirit/script.js",
+      "spirit/shell/boot/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/jobStream/script.js",
+      "spirit/testicle/test/any/moduleRules/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "7c21045b7fa386a02fb27b2670a897d99f72032c037537efb5c6d0b11bd89d65",
+      "size": 5256
+    },
+    "tests": [
+      {
+        "title": "it hands out appliesTo, resource none, own false, its forbids, checks and ownCalls",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it applies to product scripts, not to suites",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a product script posting to a node at a base of its own is red",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a product script posting to its own page origin is red: only the core is that door",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the core's doors, spirit/script.js and spirit/shell/boot/script.js, post freely",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "in headLessChrome only the post inside labCall goes free: the same post in another of its functions is red, and labCall elsewher",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a fetch written inside a string is no post, and a fetch of a node's root is no post to /spirit",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the three stream reads post freely in their own scripts, and nowhere else",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "checks judges every product script of a tree: the planted post red, its neighbours and its suite green",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          }
+        ]
+      }
+    ]
   }
 }

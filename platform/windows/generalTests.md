@@ -1,12 +1,12 @@
 # The general tests
 
-**Written Saturday, December 19, 2026, 02:11 UTC on Andy Flinn, the Monster by publishdata at `b33f5e325`.**
+**Written Sunday, December 20, 2026, 03:59 UTC on Andy Flinn, the Monster by publishdata at `05da6a3f4`.**
 
 | test | reach | slowest | fastest | average | green | red | probability of failure |
 |---|---|---|---|---|---|---|---|
-| ✅ `spirit/testicle/run/browser/script.js` | 456 | 42 s | 0.3 s | 1 s | 5869 | 0 | 0 |
-| ❌ `spirit/testicle/run/node/script.js` | 3 | 46 s | 2.2 s | 18 s | 80 | ❌ 1 | 0.012 |
-| ❌ `spirit/testicle/run/none/script.js` | 644 | 64 s | 1 s | 2.7 s | 54206 | ❌ 8 | 0 |
+| ❌ `spirit/testicle/run/browser/script.js` | 463 | 15 s | 0.3 s | 1.1 s | 5839 | ❌ 134 | 0.022 |
+| ❌ `spirit/testicle/run/node/script.js` | 318 | 36 s | 0.3 s | 1.1 s | 3546 | ❌ 3 | 0.001 |
+| ❌ `spirit/testicle/run/none/script.js` | 646 | 32 s | 1 s | 2.8 s | 55520 | ❌ 325 | 0.006 |
 
 <sub>test: the general test; ✅ when none of its checks is red.</sub><br>
 <sub>reach: how many script files it tested.</sub><br>

@@ -104,5 +104,142 @@
         "quote": "spirit.requireScript('spirit/testicle/test/any/moduleRules/script.js').codeOf(String(text), !!bare)"
       }
     ]
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/test/any/exposedRules/script.js",
+      "hash": "dffda033615c2209a3ee5bbc38a7c973e08c523689697dc7195f02cde7cff205",
+      "size": 8297
+    },
+    "reds": 1,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.test.any.exposedRules.appliesTo",
+      "spirit.testicle.test.any.exposedRules.checks",
+      "spirit.testicle.test.any.exposedRules.forbids",
+      "spirit.testicle.test.any.exposedRules.judgeFile",
+      "spirit.testicle.test.any.exposedRules.namesIn",
+      "spirit.testicle.test.any.exposedRules.own",
+      "spirit.testicle.test.any.exposedRules.resource",
+      "spirit.testicle.test.any.exposedRules.usesOf"
+    ],
+    "requires": [
+      "spirit/app/testicle/script.js",
+      "spirit/path/script.js",
+      "spirit/script.js",
+      "spirit/testicle/test/any/moduleRules/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "f65d621a8e07f022bbb72089a6663646df00f02d5eafc84b4e3ef9ecb8c02e95",
+      "size": 12041
+    },
+    "tests": [
+      {
+        "title": "it hands out appliesTo, its resource none, own false, its forbids, checks, usesOf, namesIn and judgeFile",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "appliesTo takes every .js file and nothing else",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "usesOf finds a name used through a variable holding a loaded script, on the answer itself, in a destructuring, on a spirit path ",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "usesOf finds nothing in a string a script plants, and holds no variable that keeps what a call on a loaded script answered",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "namesIn takes from what testicle files for a script the first name after the script's own path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "judgeFile: a script using only exposed names, through a variable, a spirit path or the spirit object, is green",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "judgeFile: a name a loaded script does not expose is red, through a variable, on the answer, in a destructuring, on a spirit pat",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "judgeFile: a computed name on a loaded script is red, and a use of a script testicle filed nothing for is red",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "judgeFile: a script reaching its own functions, by name or computed on its own table, is green",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "checks judges a script through testicle's filing on the node it runs with: a reach past what spirit/time exposes is red, its exp",
+        "green": false,
+        "severity": 0.6
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "judgeFile: a spirit path walked through a folder to a script placed deeper is no use of the script above it, and a name a script",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "judgeFile: a name that holds the spirit object in one function and something else in another is no holder of the spirit object: ",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          }
+        ]
+      }
+    ]
   }
 }

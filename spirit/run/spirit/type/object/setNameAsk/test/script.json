@@ -15,55 +15,12 @@
       "spirit.type.object.setNameAsk.ruleDescription"
     ],
     "requires": [
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/error/script.js",
-      "spirit/fs/coreFiles/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/grant/client/script.js",
-      "spirit/grant/script.js",
-      "spirit/introSpector/script.js",
-      "spirit/job/processjob/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/peer/client/script.js",
-      "spirit/script.js",
-      "spirit/search/object/script.js",
-      "spirit/search/string/script.js",
-      "spirit/server/app/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/streamBundle/script.js",
-      "spirit/testicle/hidden/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/object/suiteSetAsk/script.js",
-      "spirit/type/object/suiteVerdict/script.js",
-      "spirit/type/object/testRow/script.js",
-      "spirit/type/object/testicleResultAsk/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/hex/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/label/script.js",
-      "spirit/type/string/word/script.js"
+      "spirit/type/string/label/script.js"
     ],
-    "requiredBy": [
-      "spirit/element/introSpector/script.js",
-      "spirit/script.js",
-      "spirit/testicle/test/any/verbOpRules/script.js",
-      "spirit/testicle/test/app/browser/mountRules/script.js",
-      "spirit/testicle/test/browser/pageRules/script.js"
-    ],
+    "requiredBy": [],
     "testFile": {
-      "hash": "0d2224d29ed432c017a178173b1ecf31bbb3bceef6e8e0c6d9af6394e7d18811",
-      "size": 2489
+      "hash": "cc67f76cec9e9e64534b045bf27450ab68288a3439528b1c83a290b906063547",
+      "size": 2424
     },
     "tests": [
       {
@@ -131,7 +88,7 @@
       {
         "name": "spirit/testicle/run/browser/script.js",
         "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
-        "size": 4358,
+        "size": 4244,
         "tests": [
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -183,13 +140,13 @@
       {
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
-        "size": 1491,
+        "size": 1538,
         "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
         "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
-        "size": 10461,
+        "size": 10384,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -605,8 +562,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
-        "size": 16961,
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",

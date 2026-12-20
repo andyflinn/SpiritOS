@@ -86,5 +86,108 @@
         "quote": "const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); } };"
       }
     ]
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/test/any/oneNameRules/script.js",
+      "hash": "9b3853129e7e09082c9f78a920314bc2739de375e3783ba0ca270c8804f0f9eb",
+      "size": 2013
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.test.any.oneNameRules.aliasesIn",
+      "spirit.testicle.test.any.oneNameRules.appliesTo",
+      "spirit.testicle.test.any.oneNameRules.checks",
+      "spirit.testicle.test.any.oneNameRules.forbids",
+      "spirit.testicle.test.any.oneNameRules.own",
+      "spirit.testicle.test.any.oneNameRules.resource"
+    ],
+    "requires": [
+      "spirit/path/script.js",
+      "spirit/testicle/test/any/moduleRules/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "a829b2518e0d147efd0c0b2cb6d312b445747429c867c7ae69050d91293a62be",
+      "size": 4143
+    },
+    "tests": [
+      {
+        "title": "it hands out appliesTo, its resource none, own false, its forbids, checks and aliasesIn",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it applies to every script of the tree, tests too, and not to vendored code or a file that is no .js",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a script handing out each function under its own name is green",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a script exporting a function under another name is red, the alias named",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a script setting a member to a function of another name is red, as requireScript set to requireOne was",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "an alias written inside a string, and a member set to a value that is no declared function, keep the rule",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          }
+        ]
+      }
+    ]
   }
 }

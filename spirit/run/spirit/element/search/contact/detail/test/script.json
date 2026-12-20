@@ -2,68 +2,37 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/search/contact/detail/script.js",
-      "hash": "ed3208c57db62588918aab9d665be8a847f9e8b86eeec58731eee5cf15b8e0fd",
-      "size": 48367
+      "hash": "47827049234dbd294a636b59cedbee485acdcb082ad4f689796508be50c23fb3",
+      "size": 48994
     },
-    "reds": 0,
+    "reds": 64,
     "browser": true,
-    "node": false,
+    "node": true,
     "exposed": [
+      "spirit.element.search.contact.detail.code",
       "spirit.element.search.contact.detail.create"
     ],
     "requires": [
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/engine/processes/script.js",
-      "spirit/app/testicle/job/headlessbrowser/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
       "spirit/contact/ownerBadge/script.js",
+      "spirit/contact/script.js",
       "spirit/element/armingButton/script.js",
-      "spirit/element/busyButton/script.js",
       "spirit/element/faceForm/script.js",
       "spirit/element/fieldInput/script.js",
       "spirit/element/icon/script.js",
-      "spirit/element/inviteForm/script.js",
       "spirit/element/joinForm/script.js",
-      "spirit/element/rowForm/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/job/processjob/script.js",
-      "spirit/job/run/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/peer/packet/script.js",
-      "spirit/relayAuth/script.js",
-      "spirit/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/headLessChrome/script.js",
-      "spirit/testicle/hidden/script.js",
-      "spirit/testicle/labNodes/script.js",
-      "spirit/testicle/testReport/script.js",
       "spirit/time/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
       "spirit/type/number/float/script.js",
       "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/object/suiteSetAsk/script.js",
-      "spirit/type/object/suiteVerdict/script.js",
-      "spirit/type/object/testRow/script.js",
-      "spirit/type/object/testicleResultAsk/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/email/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/hex/script.js",
-      "spirit/type/string/json/script.js",
+      "spirit/type/string/label/script.js",
       "spirit/type/string/word/script.js"
     ],
-    "requiredBy": [],
+    "requiredBy": [
+      "spirit/element/search/contact/row/script.js",
+      "spirit/testicle/test/any/elementCodeRules/script.js"
+    ],
     "testFile": {
-      "hash": "5525f0727bf60ed0d9ee001d3238493d8b3f48e663741cb567f95efa13c38522",
-      "size": 83949
+      "hash": "593ab43693e101b7aaad317ecfe3316c6736f43cc2e03c580f9b7299fe5c6a11",
+      "size": 83785
     },
     "tests": [
       {
@@ -87,137 +56,7 @@
         "severity": 0.2
       },
       {
-        "title": "The contact detail loads the arming button element itself through the spirit object",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The contact detail is an element made by create, with no open of its own, so it opens as a panel",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The contact detail asks the node for the person's row when it opens",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The Block button is made by the arming button element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The armed Block button says \"Block — press again\"",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it is handed no api: the button hears a click elsewhere itself",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the button stands in the page",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The armed Forget button says nothing of seats or relays",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Forget is handed no api, and is in the page",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Pressing the armed Block button asks the node to block the row on screen",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The Forget button is made by the arming button element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The page closes once the row is forgotten",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its run posts nothing to any relay, the one this node owns included: no seat is removed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "two presses on the drawn Block block nobody without the element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "A blocked row offers a plain Unblock button and no Block button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it shows no unanswered inbound, no inbound rate and no outbound rate",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "A node's detail draws no 😏 button and no star button, starred or not",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it says what 😏 gives: a face there can run programs and change files on this machine",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on the button alone sends nothing: the arming button holds it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The second press asks the node to make that relay faceable",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "On a faceable relay's row the same button asks the node to take 😏 away",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "A relay with no seat draws no 😏 button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "its code names no api",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "A person's detail sends its title to the layer it is drawn in",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Pressing the armed Forget button asks the node to forget the row",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "mounted with its key alone, no layer, it reads the row and draws it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Forget is an arming button here too",
         "green": true,
         "severity": 0.2
       },
@@ -227,17 +66,7 @@
         "severity": 0.2
       },
       {
-        "title": "The person's detail shows none of the inbound or outbound rate numbers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "For a relay, the detail has no code of its own to disarm a button on a click elsewhere",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The detail of a person named carol is drawn with her facts",
         "green": true,
         "severity": 0.2
       },
@@ -247,197 +76,7 @@
         "severity": 0.2
       },
       {
-        "title": "The relay's Restart button is made by the arming button element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The armed Restart button says \"Restart? Every stream drops\"",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Pressing the armed Restart button posts a restart to the relay's config and nothing else",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "An invite's Revoke button is made by the arming button element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Pressing the armed Revoke button posts to the relay a revoke of the invite named saint",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The page closes once the node says the relay is removed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Pressing the armed Remove button asks the node to remove this relay",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "On a face, a relay's contact detail draws no 😏 button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a verb the node refuses says its status and words",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "A seated relay's contact detail draws its 😏 button as an arming button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "two presses on the drawn Remove remove nothing without the element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The relay's Leave button is made by the arming button element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The armed Leave button says \"Press again to leave\"",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Leave is handed no api: the button hears a click elsewhere itself",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Pressing the armed Leave button asks the node to leave this relay",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "For a relay, the detail loads the arming button element itself through the spirit object",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "For a relay, the detail is the same element made by create, told it is a relay, with no open of its own, so it opens as a panel",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "two presses on the drawn Leave leave nothing without the element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "A relay's detail draws its 😏 button as an arming button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a relay that does not claim this node names who must be trusted, \"says it is owned by\" its owner",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "😏 on a relay not claiming this node says its owner and whoever holds the relay can run programs and change files here",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it does not speak of having installed it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a press on the button alone sends nothing",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The second press on a relay's 😏 button asks the node to make that relay faceable",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a relay claiming this node says: \"If you DID install this relay on a VPS and you DID set its DNS records\"",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "😏 on a relay claiming this node says that otherwise the relay is lying",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Revoke is handed no api, and is in the page",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "on a faceable relay the same button takes 😏 away",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Each post to the relay goes through the node as a packet for that relay, in its envelope",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "A relay's detail sends its title to the layer it is drawn in",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "On a face, a relay's detail draws no 😏 button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Restart is handed no api, and is in the page",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The armed Remove button says \"Press again to remove\"",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The contact detail does not load the old relay panel, as it draws a relay's details itself",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The armed Revoke button names the invite, saying \"Revoke saint?\"",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The relay's Remove button is made by the arming button element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Remove is handed no api: the button hears a click elsewhere itself",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "The detail posts to a relay through the spirit object, which puts the post in its envelope, and encodes no packet of its own",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "A relay claiming this node is made faceable with the same 😏 button",
         "green": true,
         "severity": 0.2
       },
@@ -453,11 +92,6 @@
       },
       {
         "title": "Of its capacity a relay's facts show one figure, the members it can serve with the RAM it is given",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Holding a person's row in the cache, the detail draws a person's details by asking the node for the person's row",
         "green": true,
         "severity": 0.2
       },
@@ -602,11 +236,6 @@
         "severity": 0.7
       },
       {
-        "title": "Holding a relay's row in the cache, the detail draws the relay's details and does not ask for a person's row",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the row says no sendMail while the relay's owner has not confirmed his email",
         "green": true,
         "severity": 0.2
@@ -633,21 +262,6 @@
       },
       {
         "title": "the contact detail requires nothing from spirit/fuckingGarbage/ and reads no spirit.shell.factRow",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a label typed there is sent as spirit.contact.label with the relay's key and the typed words",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a relay's label block has the same elements and classes as a person's",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "A relay's detail draws the \"Change My Label\" block, its input holding the label this node gives the relay, as the node's relay r",
         "green": true,
         "severity": 0.2
       },
@@ -810,13 +424,368 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it is handed no api: the button hears a click elsewhere itself",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "Pressing the armed Block button asks the node to block the row on screen",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The Block button is made by the arming button element",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The armed Block button says \"Block — press again\"",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The person's detail shows none of the inbound or outbound rate numbers",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "the button stands in the page",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a press on the button alone sends nothing: the arming button holds it",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The armed Forget button says nothing of seats or relays",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "Forget is handed no api, and is in the page",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "its run posts nothing to any relay, the one this node owns included: no seat is removed",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "Forget is an arming button here too",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The page closes once the row is forgotten",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "A relay with no seat draws no 😏 button",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "A seated relay's contact detail draws its 😏 button as an arming button",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "A node's detail draws no 😏 button and no star button, starred or not",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "The detail of a person named carol is drawn with her facts",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "The Forget button is made by the arming button element",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "it says what 😏 gives: a face there can run programs and change files on this machine",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The second press asks the node to make that relay faceable",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "Pressing the armed Restart button posts a restart to the relay's config and nothing else",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The armed Remove button says \"Press again to remove\"",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The relay's Leave button is made by the arming button element",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "A relay's detail draws the \"Change My Label\" block, its input holding the label this node gives the relay, as the node's relay r",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "Pressing the armed Forget button asks the node to forget the row",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "A blocked row offers a plain Unblock button and no Block button",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "On a faceable relay's row the same button asks the node to take 😏 away",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "it shows no unanswered inbound, no inbound rate and no outbound rate",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a verb the node refuses says its status and words",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "mounted with its key alone, no layer, it reads the row and draws it",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "Pressing the armed Remove button asks the node to remove this relay",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "two presses on the drawn Leave leave nothing without the element",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "on a faceable relay the same button takes 😏 away",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "The armed Restart button says \"Restart? Every stream drops\"",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a relay's label block has the same elements and classes as a person's",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "a relay claiming this node says: \"If you DID install this relay on a VPS and you DID set its DNS records\"",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "a press on the button alone sends nothing",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a relay that does not claim this node names who must be trusted, \"says it is owned by\" its owner",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "A relay claiming this node is made faceable with the same 😏 button",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "Remove is handed no api: the button hears a click elsewhere itself",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "On a face, a relay's contact detail draws no 😏 button",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "The armed Revoke button names the invite, saying \"Revoke saint?\"",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "😏 on a relay claiming this node says that otherwise the relay is lying",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The relay's Remove button is made by the arming button element",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "Leave is handed no api: the button hears a click elsewhere itself",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "Restart is handed no api, and is in the page",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "An invite's Revoke button is made by the arming button element",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The armed Leave button says \"Press again to leave\"",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "Holding a relay's row in the cache, the detail draws the relay's details and does not ask for a person's row",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "Each post to the relay goes through the node as a packet for that relay, in its envelope",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "Pressing the armed Revoke button posts to the relay a revoke of the invite named saint",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "A relay's detail draws its 😏 button as an arming button",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "The second press on a relay's 😏 button asks the node to make that relay faceable",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "Revoke is handed no api, and is in the page",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "a label typed there is sent as spirit.contact.label with the relay's key and the typed words",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The relay's Restart button is made by the arming button element",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "On a face, a relay's detail draws no 😏 button",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "😏 on a relay not claiming this node says its owner and whoever holds the relay can run programs and change files here",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The page closes once the node says the relay is removed",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "two presses on the drawn Remove remove nothing without the element",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "two presses on the drawn Block block nobody without the element",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "Pressing the armed Leave button asks the node to leave this relay",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "The contact detail is an element made by create, with no open of its own, so it opens as a panel",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The contact detail loads the arming button element itself through the spirit object",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The contact detail asks the node for the person's row when it opens",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "For a relay, the detail is the same element made by create, told it is a relay, with no open of its own, so it opens as a panel",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The contact detail does not load the old relay panel, as it draws a relay's details itself",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "For a relay, the detail loads the arming button element itself through the spirit object",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Holding a person's row in the cache, the detail draws a person's details by asking the node for the person's row",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "A person's detail sends its title to the layer it is drawn in",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it does not speak of having installed it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "A relay's detail sends its title to the layer it is drawn in",
+        "green": false,
+        "severity": 0.2
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
-        "size": 4358,
+        "hash": "b70603f1b7a45b3a567cf574c097571f8cced3c1f3b9694a6eaf589dceb53ad3",
+        "size": 4244,
         "tests": [
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
@@ -899,6 +868,58 @@
             "severity": 0.4
           },
           {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": false,
+            "severity": 0.5
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
+        "size": 1538,
+        "tests": [
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
@@ -912,8 +933,8 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
-        "size": 10461,
+        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
+        "size": 10384,
         "tests": [
           {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
@@ -1126,16 +1147,6 @@
             "severity": 0.4
           },
           {
-            "title": "it requires, by its full path, the type file of every field it hands to fieldInput.attach",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it requires spirit.js first",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "its code names no old search part name",
             "green": true,
             "severity": 0.4
@@ -1177,11 +1188,6 @@
           },
           {
             "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
             "green": true,
             "severity": 0.4
           },
@@ -1271,11 +1277,6 @@
             "severity": 0.4
           },
           {
-            "title": "it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeMirror.js, is the only one that makes one",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "toISOString and toUTCString stand only in the doc writers",
             "green": true,
             "severity": 0.4
@@ -1327,11 +1328,6 @@
           },
           {
             "title": "every file in a test folder matches a production file: none is garbage",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no production module loads or requires a test file",
             "green": true,
             "severity": 0.4
           },
@@ -1399,13 +1395,68 @@
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeEditor/script.js, is the only one that makes one",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": false,
+            "severity": 0.6
+          },
+          {
+            "title": "its requires list names, by its full path, the type file of every field it hands to fieldInput.attach",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
-        "size": 16961,
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",

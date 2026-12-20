@@ -20,5 +20,778 @@
         "quote": "`SEAL_ENVELOPE` 185"
       }
     ]
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/limits/script.js",
+      "hash": "b84d08adf5bce4e3b746d1c06a2581235ca651b65eb4086c38aa182cb2fa2bad",
+      "size": 5240
+    },
+    "reds": 1,
+    "browser": true,
+    "node": true,
+    "exposed": [
+      "spirit.limits.ANSWER_MAX",
+      "spirit.limits.BODY_MAX",
+      "spirit.limits.CACHE_MAX_NODE",
+      "spirit.limits.CACHE_MAX_PAGE",
+      "spirit.limits.MAX_LAB_NODES",
+      "spirit.limits.MEMBER_IDLE_BYTES",
+      "spirit.limits.PAYLOAD_MAX",
+      "spirit.limits.PLAINTEXT_MAX",
+      "spirit.limits.SEALED_MAX",
+      "spirit.limits.SEAL_ENVELOPE",
+      "spirit.limits.SEAT_STREAMS",
+      "spirit.limits.STREAM_BACKLOG_MAX",
+      "spirit.limits.STREAM_EVENT_MAX",
+      "spirit.limits.WIRE_HEADROOM",
+      "spirit.limits.WIRE_OVERHEAD",
+      "spirit.limits.boundedGet",
+      "spirit.limits.fitsSealed",
+      "spirit.limits.fitsWrapped",
+      "spirit.limits.fitsWrappedReply",
+      "spirit.limits.idleMembersFor",
+      "spirit.limits.memberCostText",
+      "spirit.limits.membersFor",
+      "spirit.limits.ownIdleBytes",
+      "spirit.limits.platformFrom",
+      "spirit.limits.platformName"
+    ],
+    "requires": [],
+    "requiredBy": [
+      "spirit/app/adapter/script.js",
+      "spirit/app/agent/row/script.js",
+      "spirit/app/agent/run/script.js",
+      "spirit/app/chat/engine/script.js",
+      "spirit/app/desk/engine/script.js",
+      "spirit/app/desk/type/string/box/script.js",
+      "spirit/app/icons/engine/script.js",
+      "spirit/app/manager/script.js",
+      "spirit/app/pushorigin/engine/script.js",
+      "spirit/app/testicle/engine/script.js",
+      "spirit/app/testicle/job/publishdata/agentReadme/script.js",
+      "spirit/app/testicle/job/publishdata/cgi/script.js",
+      "spirit/app/testicle/lab/script.js",
+      "spirit/client/script.js",
+      "spirit/contact/faceHome/script.js",
+      "spirit/contact/hub/script.js",
+      "spirit/element/search/script.js",
+      "spirit/eventEngine/script.js",
+      "spirit/grant/auth/script.js",
+      "spirit/introSpector/script.js",
+      "spirit/job/engine/script.js",
+      "spirit/job/processjob/script.js",
+      "spirit/nodeSearches/script.js",
+      "spirit/peer/door/script.js",
+      "spirit/peer/packet/script.js",
+      "spirit/peer/post/script.js",
+      "spirit/provider/server/script.js",
+      "spirit/relay/processor/script.js",
+      "spirit/relayRequest/script.js",
+      "spirit/script.js",
+      "spirit/server/app/script.js",
+      "spirit/server/script.js",
+      "spirit/streamBundle/script.js",
+      "spirit/streamSink/script.js",
+      "spirit/testicle/garbageArguments/script.js",
+      "spirit/type/object/lab/script.js",
+      "spirit/type/string/json/script.js"
+    ],
+    "testFile": {
+      "hash": "57672b10bf07dbb10be137cefdb84e8053e96ed0643a2e3459bd4e2f776f47c0",
+      "size": 13307
+    },
+    "tests": [
+      {
+        "title": "the chosen bounds are a plaintext maximum of 16384, a payload maximum of 22528, a measured overhead of 246 and a headroom of 512",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the body maximum is the payload maximum plus the headroom, with no room for route hints",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the sealed maximum comes from the payload maximum, the floor taken outside the multiply; the answer maximum is half of it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "fitsSealed measures escaped UTF-8 bytes, not characters, saying yes at the ceiling and no one byte past it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a full plaintext maximum of ASCII seals within the payload maximum, so the promise apps were written against still travels",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "fitsWrapped builds the forward wrapper and measures it against the payload maximum, counting escaping",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "fitsWrappedReply builds the reply wrapper and measures it against the payload maximum the same way",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "boundedGet answers an entry that fits unchanged",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "boundedGet refuses an entry too big by name, with its size in bytes, and never cuts it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "boundedGet with no cap given bounds at the plaintext maximum",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the stream event maximum is the payload maximum plus the headroom, and the stream backlog maximum is two of them",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "membersFor(ram MB, at rest MB) counts every member at its own platform's idle cost plus three full stream backlogs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "idleMembersFor(ram MB, at rest MB) counts every member at its own platform's idle cost alone, more than membersFor",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the limits hold the measured idle cost of a member in bytes for each platform, MEMBER_IDLE_BYTES windows, wsl and ubuntu, each a",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "membersFor answers null with no RAM figure, and never a negative count when the relay at rest takes it all",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no guessed streams per megabyte is left: STREAMS_PER_MB and allowanceFor are gone",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on real seal output the wire size never passes four times the rounded-up third of the JSON text's UTF-8 bytes plus the seal enve",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the sealed maximum is a safe ceiling: the largest text it allows seals within the payload maximum, a text three bytes past it do",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "MAX_LAB_NODES is a whole number above zero, the most lab nodes testicle holds at once",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the limits name the node cache cap, CACHE_MAX_NODE, 16 MB",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the node cache cap is never below 4 MB and the browser cache cap is smaller than it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the one shared cache cap CACHE_MAX is gone",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the limits name the browser cache cap, CACHE_MAX_PAGE, 1 MB per branch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "platformFrom names every other Linux by the ID line of its os-release, quoted or not",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "platformFrom names Windows windows, and WSL wsl though its os-release says ubuntu",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "platformFrom keeps ubuntu for a Linux with no os-release file, or one with no ID line",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "platformFrom names FreeBSD freebsd",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "memberCostText writes a platform's idle figure into the MEMBER_IDLE_BYTES line, the keys sorted, a name with a hyphen quoted, an",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "platformFrom adds the processor on ARM: a Pi's Debian is debian-arm64, never the PC Debian's debian",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "platformName is platformFrom of this machine: its platform, processor, /proc/version, kernel release and /etc/os-release",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/browser/script.js",
+        "hash": "b70603f1b7a45b3a567cf574c097571f8cced3c1f3b9694a6eaf589dceb53ad3",
+        "size": 4244,
+        "tests": [
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "a scratch node with its DEBUG on and a Chrome page are ready",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the node answers its DEBUG page for it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with no element installed, nothing it runs throws",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "with no element installed, every file it asks for is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with no element installed, it says no error on the console",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with no element installed, it does not pollute the window namespace: no name of its own lands on the window",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "with no element installed, the page it is loaded on holds no name on the window but spirit",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
+        "size": 1538,
+        "tests": [
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
+        "size": 10384,
+        "tests": [
+          {
+            "title": "it loads no branch file by the branch name, only by its full path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is no api.js and no data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked holds the old word for a branch nowhere, in any case",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it seats every row a search offers its bucket, the words only ranking",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production code reads production code",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every table column that holds a time is INTEGER",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no column list types a time as text",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are scripts to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": false,
+            "severity": 0.6
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
+            "green": true,
+            "severity": 0.4
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          }
+        ]
+      }
+    ]
   }
 }

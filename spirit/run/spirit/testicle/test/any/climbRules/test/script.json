@@ -134,5 +134,145 @@
         "quote": "/['\"`]spirit['\"`]\\s*,\\s*['\"`]script\\.js['\"`]/.test(arg)"
       }
     ]
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/test/any/climbRules/script.js",
+      "hash": "ec7956f690b22fb9be74b9015fedd3915d3e38bcb0c5c578400743c80d34e792",
+      "size": 3866
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.test.any.climbRules.appliesTo",
+      "spirit.testicle.test.any.climbRules.checks",
+      "spirit.testicle.test.any.climbRules.climbs",
+      "spirit.testicle.test.any.climbRules.forbids",
+      "spirit.testicle.test.any.climbRules.loadsCore",
+      "spirit.testicle.test.any.climbRules.own",
+      "spirit.testicle.test.any.climbRules.resource"
+    ],
+    "requires": [
+      "spirit/path/script.js",
+      "spirit/script.js",
+      "spirit/testicle/test/any/moduleRules/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "be73cc5a86f8624fcbd8f35893fd93cf9bb8c09773fe7f86b2a58230e3576767",
+      "size": 7609
+    },
+    "tests": [
+      {
+        "title": "it hands out appliesTo, its resource none, own false, its forbids, checks, loadsCore and climbs",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "loadsCore finds a load of spirit/script.js by a climb, a joined path or a glued string, and no load of another script",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it applies to a script and not to a page",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a climb and a load of spirit/script.js written inside a string the script plants are no climb and no load",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "climbs finds a path climbed from the own folder and a require climbing up, and nothing in a plain script",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a planted script that loads only through spirit.requireScript keeps both checks",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a planted script loading spirit/script.js itself is red, whether by a climb, a joined path or a glued string",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "spirit/script.js climbing to the run folder keeps the climb check",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the starter loading spirit/script.js keeps the load check",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a planted script climbing from its own folder, by a path or by a require, is red on the climb check",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "handed no script, it judges the whole tree: green on a clean tree, red on a tree holding one loader",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a script that is not on disc is not judged",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "a starter climbing to spirit/script.js keeps the climb check; a starter climbing anywhere else, and any other script climbing to",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          }
+        ]
+      }
+    ]
   }
 }

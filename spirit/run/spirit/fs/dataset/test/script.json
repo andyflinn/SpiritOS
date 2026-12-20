@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/fs/dataset/script.js",
-      "hash": "c677b57f9690191ab2e667e2aec2526b573e2950c09c114bc53c6d1ff7216a6c",
-      "size": 1776
+      "hash": "0ed0b3dcf3e20c957788d0157af1d5ff8d21371a3abc9a55fcfe087feb47c495",
+      "size": 1747
     },
     "reds": 0,
     "browser": false,
@@ -20,64 +20,23 @@
       "spirit.fs.dataset.watch"
     ],
     "requires": [
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headlessbrowser/script.js",
-      "spirit/app/testicle/script.js",
       "spirit/client/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/error/script.js",
       "spirit/fs/client/script.js",
-      "spirit/fs/coreFiles/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/fs/script.js",
-      "spirit/grant/client/script.js",
-      "spirit/grant/script.js",
-      "spirit/introSpector/script.js",
-      "spirit/job/processjob/script.js",
-      "spirit/job/run/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/peer/client/script.js",
-      "spirit/script.js",
-      "spirit/search/object/script.js",
-      "spirit/search/string/script.js",
-      "spirit/server/app/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/streamBundle/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/headLessChrome/script.js",
-      "spirit/testicle/hidden/script.js",
-      "spirit/testicle/labNodes/script.js",
-      "spirit/testicle/planter/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/object/suiteSetAsk/script.js",
-      "spirit/type/object/suiteVerdict/script.js",
-      "spirit/type/object/testRow/script.js",
-      "spirit/type/object/testicleResultAsk/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/hex/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/word/script.js"
+      "spirit/fs/script.js"
     ],
     "requiredBy": [
-      "spirit/app/script.js",
+      "spirit/app/manager/script.js",
       "spirit/app/testicle/engine/script.js",
-      "spirit/app/testicle/server/script.js",
-      "spirit/contact/script.js",
-      "spirit/job/script.js",
-      "spirit/net/script.js",
-      "spirit/nodeSearches/script.js"
+      "spirit/contact/faceHome/script.js",
+      "spirit/eventEngine/script.js",
+      "spirit/fs/server/script.js",
+      "spirit/job/engine/script.js",
+      "spirit/nodeSearches/script.js",
+      "spirit/server/script.js"
     ],
     "testFile": {
-      "hash": "5032a918fc5cc4aa0ff1bf097592f63e96e0538757a1633543cd500d37ce805a",
-      "size": 9813
+      "hash": "426ec12171842e64ae1e0ff252817c3421176e158699ae0fc42b6b8418388e6f",
+      "size": 9725
     },
     "tests": [
       {
@@ -194,14 +153,14 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
-        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
-        "size": 1491,
+        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
+        "size": 1538,
         "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
-        "size": 10461,
+        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
+        "size": 10384,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -567,8 +526,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
-        "size": 16961,
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",
@@ -576,14 +535,14 @@
             "severity": 0.9
           },
           {
-            "title": "it loads, so it can be classified",
-            "green": true,
-            "severity": 0.8
-          },
-          {
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
           }
         ]
       }

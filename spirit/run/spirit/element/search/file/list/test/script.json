@@ -2,82 +2,30 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/search/file/list/script.js",
-      "hash": "3e604e1f6e5ceba7fae5c39b8bf683a8edadf33e10d10f72341034f69c8a71c9",
-      "size": 7866
+      "hash": "cd7fa7892f2b2141a8fb3d4ccdea0bc548afe1f8c1e3d5d76688d20a430aa08b",
+      "size": 8046
     },
-    "reds": 0,
+    "reds": 1,
     "browser": true,
-    "node": false,
+    "node": true,
     "exposed": [
+      "spirit.element.search.file.list.code",
       "spirit.element.search.file.list.create"
     ],
     "requires": [
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/job/headlessbrowser/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/element/fieldInput/script.js",
       "spirit/element/fstat/script.js",
       "spirit/element/icon/script.js",
-      "spirit/element/row/script.js",
       "spirit/element/search/file/row/script.js",
       "spirit/element/search/file/tile/script.js",
       "spirit/element/search/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/fs/client/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/fs/script.js",
-      "spirit/job/processjob/script.js",
-      "spirit/job/run/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/script.js",
-      "spirit/search/object/script.js",
-      "spirit/search/string/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/headLessChrome/script.js",
-      "spirit/testicle/hidden/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/time/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/object/suiteSetAsk/script.js",
-      "spirit/type/object/suiteVerdict/script.js",
-      "spirit/type/object/testRow/script.js",
-      "spirit/type/object/testicleResultAsk/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/hex/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/word/script.js",
-      "spirit/word/script.js"
+      "spirit/fs/script.js"
     ],
     "requiredBy": [
-      "spirit/app/cognitivejob/element/script.js",
-      "spirit/app/file/element/script.js",
-      "spirit/app/grants/element/script.js",
-      "spirit/app/media/element/script.js",
-      "spirit/app/testicle/element/script.js",
-      "spirit/app/text/element/script.js",
-      "spirit/element/cognitiveJobEditor/script.js",
-      "spirit/element/cognitiveTab/script.js",
-      "spirit/element/search/branch/script.js",
-      "spirit/element/search/bundle/detail/script.js",
-      "spirit/element/search/bundle/entry/list/script.js",
-      "spirit/element/search/bundle/entry/script.js",
-      "spirit/element/search/file/script.js",
-      "spirit/element/search/grant/grantsPanel/script.js",
-      "spirit/element/search/testicle/list/script.js",
-      "spirit/element/search/testicle/script.js"
+      "spirit/element/search/file/script.js"
     ],
     "testFile": {
-      "hash": "12435b4b808026828857f0776ac90d1e4f381da76c480b647256190aa0ae0e39",
-      "size": 13120
+      "hash": "3b6d6067e67a945a0bb713f257584955aa551cb34df5d1282859ef6196ba7709",
+      "size": 12961
     },
     "tests": [
       {
@@ -259,9 +207,34 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "26de759342cd4aeff30bb076dce48d74cfc933d3af491e24c3b3547f5445b378",
-        "size": 4358,
+        "hash": "b70603f1b7a45b3a567cf574c097571f8cced3c1f3b9694a6eaf589dceb53ad3",
+        "size": 4244,
         "tests": [
+          {
+            "title": "its search keeps the search rules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shared Chrome comes up",
+            "green": true,
+            "severity": 0.2
+          },
           {
             "title": "a scratch node with its DEBUG on and a Chrome page are ready",
             "green": true,
@@ -283,37 +256,12 @@
             "severity": 0.8
           },
           {
-            "title": "every file it asks for is there",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "it says no error on the console",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it does not pollute the window namespace: no name of its own lands on the window",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "mounted empty, every input it draws has a maxlength",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
+            "title": "every file it asks for is there",
             "green": true,
             "severity": 0.4
           },
@@ -323,7 +271,32 @@
             "severity": 0.4
           },
           {
-            "title": "every pictograph it draws lies inside the icon element",
+            "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "the page it is mounted on holds no name on the window but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it does not pollute the window namespace: no name of its own lands on the window",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every BRANCH it calls or watches could be judged: no BRANCH's interface was asked by other scripts past the watch's count before",
             "green": true,
             "severity": 0.4
           },
@@ -333,17 +306,7 @@
             "severity": 0.4
           },
           {
-            "title": "every field it draws stops at its limit, typed past it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every call it puts on the wire goes through spirit",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its searches are each made with a branch of the store, no rows of their own",
+            "title": "every row its searches draw is a row their branch of the store holds",
             "green": true,
             "severity": 0.4
           },
@@ -353,17 +316,37 @@
             "severity": 0.4
           },
           {
+            "title": "its searches are each made with a branch of the store, no rows of their own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
             "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "the page it is mounted on holds no name on the window but spirit",
+            "title": "every pictograph it draws lies inside the icon element",
             "green": true,
-            "severity": 0.7
+            "severity": 0.4
+          },
+          {
+            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
+            "green": true,
+            "severity": 0.8
           },
           {
             "title": "a change written into what it watches redraws it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every call it puts on the wire goes through spirit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every field it draws stops at its limit, typed past it",
             "green": true,
             "severity": 0.4
           },
@@ -373,36 +356,78 @@
             "severity": 0.4
           },
           {
-            "title": "its search keeps the search rules",
+            "title": "mounted empty, every input it draws has a maxlength",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it leaves nothing new in the run folder",
+            "title": "it leaves no temp folder behind",
             "green": true,
             "severity": 0.7
           },
           {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
+            "title": "it leaves no process behind",
             "green": true,
-            "severity": 0.8
+            "severity": 0.7
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
+        "size": 1538,
+        "tests": [
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
           },
           {
-            "title": "every row its searches draw is a row their branch of the store holds",
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
           },
           {
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
-        "size": 10461,
+        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
+        "size": 10384,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -525,11 +550,6 @@
             "severity": 0.4
           },
           {
-            "title": "no production module loads or requires a test file",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "the module asked is search.js or a module below it",
             "green": true,
             "severity": 0.2
@@ -645,17 +665,7 @@
             "severity": 0.4
           },
           {
-            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "the job list and its detail no longer stand in spirit/element/",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it requires spirit.js first",
             "green": true,
             "severity": 0.4
           },
@@ -810,11 +820,6 @@
             "severity": 0.2
           },
           {
-            "title": "it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeMirror.js, is the only one that makes one",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
@@ -878,13 +883,63 @@
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeEditor/script.js, is the only one that makes one",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": false,
+            "severity": 0.6
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
-        "size": 16961,
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",

@@ -1,0 +1,54 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/test/any/cacheRules/script.js",
+      "hash": "a9f26c7c51ba616b1f37219631de39ea4bc3e46fd9be252ad03710ed28542322",
+      "size": 2974
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.test.any.cacheRules.appliesTo",
+      "spirit.testicle.test.any.cacheRules.checks",
+      "spirit.testicle.test.any.cacheRules.forbids",
+      "spirit.testicle.test.any.cacheRules.keeps",
+      "spirit.testicle.test.any.cacheRules.own",
+      "spirit.testicle.test.any.cacheRules.resource"
+    ],
+    "requires": [
+      "spirit/path/script.js",
+      "spirit/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "030610a39a5c2dbdf244e09fe7834aee58ce2625b8a2ef412da87ebbea1c129f",
+      "size": 5590
+    },
+    "tests": [],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          }
+        ]
+      }
+    ]
+  }
+}

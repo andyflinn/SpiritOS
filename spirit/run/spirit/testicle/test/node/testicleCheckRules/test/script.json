@@ -2,47 +2,24 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/test/node/testicleCheckRules/script.js",
-      "hash": "49f6afed40916e774f19a1263c6874730125577d0357b36438fc6ca2bf22e542",
-      "size": 1278
+      "hash": "149c82f0d64f2ddbfb98080b5556b1687d0dcb446dcd2a72c3f0a146338f9978",
+      "size": 749
     },
-    "reds": 0,
+    "reds": 1,
     "browser": false,
     "node": true,
-    "exposed": [],
-    "requires": [
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/job/processjob/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/hidden/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/object/suiteSetAsk/script.js",
-      "spirit/type/object/suiteVerdict/script.js",
-      "spirit/type/object/testRow/script.js",
-      "spirit/type/object/testicleResultAsk/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/hex/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/word/script.js"
+    "exposed": [
+      "spirit.testicle.test.node.testicleCheckRules.appliesTo",
+      "spirit.testicle.test.node.testicleCheckRules.checks",
+      "spirit.testicle.test.node.testicleCheckRules.forbids",
+      "spirit.testicle.test.node.testicleCheckRules.own",
+      "spirit.testicle.test.node.testicleCheckRules.resource"
     ],
+    "requires": [],
     "requiredBy": [],
     "testFile": {
-      "hash": "4ba0f72a100aad94e0f1119724a9b7b1611233d152ea29697d7b1d36dac3ba8a",
-      "size": 5390
+      "hash": "da0b025b197dbeafca4310730370f27026cad0872f260736814123e9d3682b9e",
+      "size": 4547
     },
     "tests": [
       {
@@ -81,11 +58,6 @@
         "severity": 0.5
       },
       {
-        "title": "a script node can read passes \"node --check\" even if it throws when run, and one with a syntax error, or none there, is red",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -94,19 +66,29 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "a script node can read passes \"node --check\" even if it throws when run, and one with a syntax error, or none there, is red",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "node --check is its one check: how a script loads spirit/script.js is judged by the module rules alone",
+        "green": true,
+        "severity": 0.4
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
-        "size": 1491,
+        "size": 1538,
         "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
         "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
-        "size": 10461,
+        "size": 10384,
         "tests": [
           {
             "title": "its file is no api.js and no data.js",
@@ -407,8 +389,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
-        "size": 16961,
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
         "tests": [
           {
             "title": "it loads, so it can be classified",

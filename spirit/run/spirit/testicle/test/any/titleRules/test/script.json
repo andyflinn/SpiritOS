@@ -2,52 +2,29 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/test/any/titleRules/script.js",
-      "hash": "f5904a882475ee6d6e23f2db28bfe20a59fa73f3feb6e919df4f761e5fd3282b",
-      "size": 14221
+      "hash": "c88696909092c88c175fd6cdef05e66a78c86a0f035258de672e658abaa7c427",
+      "size": 14162
     },
     "reds": 0,
     "browser": false,
     "node": true,
-    "exposed": [],
+    "exposed": [
+      "spirit.testicle.test.any.titleRules.appliesTo",
+      "spirit.testicle.test.any.titleRules.checks",
+      "spirit.testicle.test.any.titleRules.forbids",
+      "spirit.testicle.test.any.titleRules.own",
+      "spirit.testicle.test.any.titleRules.resource"
+    ],
     "requires": [
-      "spirit/app/testicle/client/script.js",
-      "spirit/app/testicle/script.js",
-      "spirit/client/script.js",
-      "spirit/element/testicleWords/script.js",
-      "spirit/fs/fileSystem/script.js",
-      "spirit/job/processjob/script.js",
-      "spirit/limits/script.js",
-      "spirit/listLimiter/script.js",
-      "spirit/script.js",
-      "spirit/server/app/verbs/script.js",
-      "spirit/tempFolder/script.js",
-      "spirit/testicle/hidden/script.js",
-      "spirit/testicle/run/none/script.js",
-      "spirit/testicle/testReport/script.js",
-      "spirit/type/boolean/script.js",
-      "spirit/type/number/count/script.js",
-      "spirit/type/number/integer/script.js",
-      "spirit/type/number/probability/script.js",
-      "spirit/type/object/suiteSetAsk/script.js",
-      "spirit/type/object/suiteVerdict/script.js",
-      "spirit/type/object/testRow/script.js",
-      "spirit/type/object/testicleResultAsk/script.js",
-      "spirit/type/string/ID/script.js",
-      "spirit/type/string/IDNew/script.js",
-      "spirit/type/string/description/script.js",
-      "spirit/type/string/descriptionSelect/script.js",
-      "spirit/type/string/file/script.js",
-      "spirit/type/string/fileContent/script.js",
-      "spirit/type/string/fileSelect/script.js",
-      "spirit/type/string/hex/script.js",
-      "spirit/type/string/json/script.js",
-      "spirit/type/string/testResult/script.js",
-      "spirit/type/string/word/script.js"
+      "spirit/path/script.js",
+      "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/testModule/script.js",
+      "spirit/testicle/testReport/script.js"
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "06245386ae2d9ee70106005e554c6ff5d9ae3a983ce76acc2c023b392e3ab41d",
-      "size": 6493
+      "hash": "fc781a299fa8318326f07ce8e3809fbf6efd3a81ce4fe41be6492da98af4f454",
+      "size": 6419
     },
     "tests": [
       {
@@ -110,13 +87,13 @@
       {
         "name": "spirit/testicle/run/node/script.js",
         "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
-        "size": 1491,
+        "size": 1538,
         "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
         "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
-        "size": 10461,
+        "size": 10384,
         "tests": [
           {
             "title": "its file is no api.js and no data.js",
@@ -417,8 +394,8 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "b39fa193a8dc9caf07c962d93937a61f43a9bb73029e780d6e805895fc41312f",
-        "size": 16961,
+        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "size": 16479,
         "tests": [
           {
             "title": "it loads, so it can be classified",
