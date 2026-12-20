@@ -518,6 +518,8 @@ Andy: *"the exposed side table needs a second verb spirit.app.testicle.exposed.s
 
 - Lab nodes (goal/G49.60, box v50, Andy: *"testicle has to make sure that publishdata and the test processes do not compete for lab nodes"*): while the preference `labsHeld` is true, testicle starts no run, a press by hand waits and runs when it is false, and in auto the flagged suite starts when it is false; none is refused.
 
+- Publishdata and the suite and classify runs never cross (goal/G49.75, Andy: *"is it asserted that publishdata and classify/suite runs CANNOT cross each other?"*): a suite running when `labsHeld` turns true is stopped at once and nothing starts while the hold lasts; a pressed suite whose script is owed a class starts neither the classifier nor the suite while held, and once let go the classifier runs first. A classification already running when the hold comes is let finish; publishdata waits until testicle is not busy before it measures.
+
 - labsHeld is false at every start of the node (box v51).
 - Issue 11, the split, exposed first: `spirit/app/testicle/exposed/` with its own `script.js` and `test/script.js`, and the engine's source holds no SQL on the `exposed` table (the table's create, reads and writes live in the branch); the engine's own tests stay green around it.
 

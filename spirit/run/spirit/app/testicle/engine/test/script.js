@@ -2265,6 +2265,41 @@ test.run('while labsHeld is true testicle in auto starts nothing by itself, and 
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (quiet && !!ran) || false;
 }, test.limit.slow, { why: 'it holds the lab nodes in auto, changes a script, waits, lets go and waits for the run' });
+test.run('a suite running when labsHeld turns true is stopped at once, not run to its end, and nothing starts while the hold lasts', 0.9, async function () {
+  if (!up()) return false;
+  await idle(30000);
+  say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 4000 }] });
+  const from = runlog().length;
+  await press(NONE, NONES);
+  const began = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 15000);
+  if (!began) { say(NONES, {}); return false; }
+  const held = await hold(true);
+  const n = startOf(NONES, from)[0];
+  const ended = await until(function () { return Promise.resolve(!!endOf(n)); }, 10000);
+  const e = endOf(n);
+  const stopped = !!ended && !!e && e.at - n.at < 3500;
+  const was = starts(from).length;
+  const quiet = !(await until(function () { return Promise.resolve(starts(from).length > was); }, 2000));
+  say(NONES, {});
+  await hold(false);
+  await idle(30000);
+  return (held.status === 200 && stopped && quiet) || false;
+}, test.limit.long, { why: 'it runs a slow suite, holds the lab nodes during it and waits for its end' });
+test.run('while labsHeld is true a pressed suite whose script is owed a class starts neither the classifier nor the suite; let go, the classifier runs first', 0.9, async function () {
+  if (!up()) return false;
+  await idle(30000);
+  const h = await hold(true);
+  if (h.status !== 200) return false;
+  const from = runlog().length;
+  touch(NONE);
+  const r = await press(NONE, NONES);
+  const quiet = !(await until(function () { return Promise.resolve(starts(from).length > 0); }, 3000));
+  await hold(false);
+  const ran = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 40000);
+  const first = starts(from)[0];
+  await idle(30000);
+  return (r.status === 200 && quiet && !!ran && !!first && first.suite === CLS) || false;
+}, test.limit.long, { why: 'it holds the lab nodes, changes and presses a script, waits, lets go and waits for the classifier and the run' });
 test.run('labsHeld is false again at every start of the node: a publishdata that died holding the lab nodes cannot hold testicle for good', 0.9, async function () {
   if (!s) return false;
   const h = await hold(true);
