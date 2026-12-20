@@ -131,6 +131,14 @@ test.run('everySuite answers one row per suite name, sorted: test the highest, d
   const by = {}; r.forEach(function (x) { by[x.suite] = x; });
   return (json(r.map(function (x) { return x.suite; })) === json([AT, BT, G1, G2]) && by[BT].outcome === '' && by[BT].changed === 6 && by[G1].outcome === 'green' && by[G1].test === 0 && by[G1].changed === 5 && by[G2].outcome === 'red' && by[AT].outcome === '' && by[AT].test === 1 && by[AT].deleted === 0) || false;
 }, test.limit.quick);
+test.run('owedRows counts the live rows owing a run that testicle runs itself: a row of a gaps-job suite (a .json in a cognitive/job folder), run only by its button, is not counted (Andy: the Windows testicle seemed to stop with 19 owed)', 0.6, function () {
+  if (!E) return false;
+  const f = fresh();
+  const GAPS = 'spirit/app/zz/cognitive/job/zz.json';
+  f.x.put(A, G1, 'h', 1); f.x.put(B, G1, 'h', 1); f.x.put(A, GAPS, 'h', 1); f.x.put(B, GAPS, 'h', 1);
+  f.x.judge(B, G1, 'green', 2);
+  return f.x.owedRows() === 1 || false;
+}, test.limit.quick);
 test.run('flagged answers {script, suite, outcome, ms} of every live row owing a run, and owed counts the suite names among them, once each', 0.4, function () {
   if (!E) return false;
   const f = fresh();

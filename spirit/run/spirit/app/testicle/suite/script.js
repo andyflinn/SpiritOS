@@ -22,7 +22,7 @@ function open(db) {
   const everyRows = db.prepare("SELECT suite, MAX(test) AS test, MIN(deleted) AS deleted, MAX(changed) AS changed, CASE WHEN SUM(outcome = 'red') > 0 THEN 'red' WHEN SUM(outcome = 'green') = COUNT(*) THEN 'green' ELSE '' END AS outcome FROM suite GROUP BY suite ORDER BY suite");
   const flaggedRows = db.prepare('SELECT script, suite, outcome, ms FROM suite WHERE test = 1 AND deleted = 0 ORDER BY script, suite');
   const owedCount = db.prepare('SELECT COUNT(DISTINCT suite) AS n FROM suite WHERE test = 1 AND deleted = 0');
-  const owedRowCount = db.prepare('SELECT COUNT(*) AS n FROM suite WHERE test = 1 AND deleted = 0');
+  const owedRowCount = db.prepare('SELECT COUNT(*) AS n FROM suite WHERE test = 1 AND deleted = 0 AND ' + spirit.requireScript('spirit/app/testicle/testicle/script.js').NOT_COGNITIVE);
   const liveSuites = db.prepare('SELECT DISTINCT suite FROM suite WHERE deleted = 0 ORDER BY suite');
   const liveRows = db.prepare('SELECT script, suite, ms FROM suite WHERE deleted = 0 ORDER BY script, suite');
   const everyName = db.prepare('SELECT script AS name FROM suite UNION SELECT suite FROM suite');

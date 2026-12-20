@@ -88,5 +88,5 @@
     };
   }
 
-  if (typeof module === 'object' && module && module.exports) module.exports = { open };
+  if (typeof module === 'object' && module && module.exports) module.exports = { open, NOT_COGNITIVE };
 }());
